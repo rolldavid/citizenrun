@@ -142,8 +142,20 @@ export const TX_KENDALL_GOP_CFG: TxCountyPartyConfig = {
   quotePrefix: 'Precinct Chairs — Kendall County Republican Party',
 };
 
+export const TX_DENTON_DEM_CFG: TxCountyPartyConfig = {
+  key: 'tx-denton-democratic-precinct-chairs',
+  county: 'Denton',
+  fips: '48121',
+  party: 'democratic',
+  partyLabel: 'Democratic',
+  url: 'https://www.dentondemocrats.org/precinct-chairs',
+  host: 'www.dentondemocrats.org',
+  quotePrefix: 'Precinct Chairs - Denton County Democratic Party',
+};
+
 export const TX_COUNTY_PARTY_CONFIGS: readonly TxCountyPartyConfig[] = [
   TX_DENTON_CFG,
+  TX_DENTON_DEM_CFG,
   TX_MCLENNAN_CFG,
   TX_BASTROP_CFG,
   TX_COMAL_CFG,

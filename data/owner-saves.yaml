@@ -912,7 +912,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: wv-berkeley-commission-terms
   state: WV
   title: 'Berkeley County, West Virginia: the County Commission and its terms'

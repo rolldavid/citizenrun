@@ -433,7 +433,12 @@ statewide:
       source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
       quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
       citation: '15 Del. C. § 3101A'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://delcode.delaware.gov/title29/c029/index.html'
+        quote: 'The Auditor shall conduct audits of all the financial transactions of all state agencies. To the extent possible, the Auditor shall conduct the audits at least once every 2 years.'
+        citation: '29 Del. C. § 2906(a)'
     pay: null
     pay_range: null
     benefits: null

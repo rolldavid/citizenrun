@@ -174,7 +174,8 @@ function tracks(
     petitionOpens: null,
     // 1-22-7 (D): the petition is filed with the declaration.
     petitionDue: petition === null ? null : computed(filingDay.value, PETITION_WITH_DECLARATION),
-    fee: null,
+    // Local Election Act declarations carry no statutory filing fee.
+    fee: computed({ kind: 'none' }, DECLARATION),
     signatures:
       petition === null ? null : computed<SignatureRule>({ kind: 'fixed', count: 50 }, petition),
     alternatives: [],
@@ -191,8 +192,8 @@ function tracks(
     closesTime: computed('17:00', WRITE_IN),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' }, WRITE_IN),
+    signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     whereToFile: computed(
       'the county clerk of the county in which the candidate resides',

@@ -307,6 +307,9 @@ describe('Utah statute pass, county', () => {
     electionOfficer: `${CODE}Title20A/Chapter1/C20A-1-S102_2026050620260506.html`,
     sheriff: `${CODE}Title17/Chapter72/C17-72-S301_2026050620260506.html`,
     treasurer: `${CODE}Title17/Chapter74/C17-74-S301_2026050620260506.html`,
+    auditor: `${CODE}Title17/Chapter69/C17-69-S302_2025110620251206.html`,
+    recorder: `${CODE}Title17/Chapter71/C17-71-S302_2026050620260506.html`,
+    surveyor: `${CODE}Title17/Chapter73/C17-73-S301_2025110620251206.html`,
     termStart: `${CODE}Title17/Chapter66/C17-66-S202_2025110620251206.html`,
   };
   type PowerRow = [string, number, string | null];
@@ -445,9 +448,18 @@ describe('Utah statute pass, county', () => {
     expect(rowsOf(UTAH_COUNTY, 'Utah County Assessor')).toEqual([
       ['property-assessment', 3, URL.assessment],
     ]);
-    // A county-row-other office has no national default and no statute power: no rows.
-    for (const title of ['Utah County Auditor', 'Utah County Recorder', 'Utah County Surveyor']) {
-      expect(powersOf(UTAH_COUNTY, title), title).toEqual([]);
+    // A county-row-other office has no national default; the auditor, recorder and surveyor each
+    // carry the statute power quoted from their chapter (17-69-302, 17-71-302, 17-73-301).
+    for (const [title, expected] of [
+      ['Utah County Auditor', [['public-fund-investment', 2, URL.auditor]]],
+      ['Utah County Recorder', [['zoning-land-use', 1, URL.recorder]]],
+      ['Utah County Surveyor', [['zoning-land-use', 1, URL.surveyor]]],
+    ] as const) {
+      expect(rowsOf(UTAH_COUNTY, title), title).toEqual(expected);
+      expect(
+        powersOf(UTAH_COUNTY, title).every((r) => r.quote !== null),
+        title,
+      ).toBe(true);
     }
     // An optional-plan legislative body is a placeholder: no rows until its plan is read.
     expect(powersOf(MORGAN_COUNTY, 'Morgan County Legislative Body')).toEqual([]);

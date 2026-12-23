@@ -332,7 +332,12 @@ government_types:
           source_url: 'https://rockdalecountyga.gov/wp-content/uploads/2024/01/ROCKDALE-QUALIFYING-INFORMATION-2024-rev-12_7_23.pdf'
           quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
           citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.45.html'
+            quote: 'If any person makes an affidavit stating (1) that a sheriff is disqualified from acting in any proceeding, which disqualification was not apparent at the outset of the proceeding, or (2) that a sheriff or his deputy refuses to serve a writ or other process, then the clerk of the court from which the process issues shall place the process in the hands of the coroner for execution.'
+            citation: 'O.C.G.A. § 45-16-8 (release 86, 2022)'
         pay:
           local: true
         pay_range: null
@@ -585,7 +590,8 @@ government_types:
             source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html'
             quote: 'Except as provided in Code Section 48-5-309 with respect to the election of board members, each county board of tax assessors shall consist of not less than three nor more than five members to be appointed by the county governing authority.'
             citation: 'O.C.G.A. § 48-5-290(b) (release 86, 2022)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -792,7 +798,12 @@ government_types:
           source_url: 'https://www.claytoncountyga.gov/wp-content/uploads/2024/01/QUALIFYING-INFORMATION-2024.pdf'
           quote: 'PARTISAN OFFICES SOUGHT Judge, Probate Court Clerk of Superior Court Sheriff Tax Commissioner Chief Magistrate Judge Solicitor General County Commission, Chair County Commission, District 2 & 3 Board of Education, District 2, 3, 5, 6 & 7 Surveyor'
           citation: 'Clayton County Board of Elections & Registration, 2024 Qualifying Information Guide: partisan offices sought'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'It shall be the duty of the county surveyor: To observe punctually and carry into effect all such orders as he may receive from any officer who may lawfully command him; To partition lands, to make resurveys, to give plats of all surveys, and to administer all oaths required by law in such cases; To survey county lines and district lines and to make other surveys in which his county may be interested'
+            citation: 'O.C.G.A. § 36-7-8 (release 86, 2022)'
         pay:
           local: true
         pay_range: null
@@ -841,7 +852,12 @@ government_types:
           source_url: 'https://assets.cobbcounty.gov/files/2026-02/Qualifying%20Notice_Final.pdf'
           quote: 'Candidates for the following PARTISAN offices must qualify with their county political party and pay the set qualifying fee.'
           citation: 'Cobb County Board of Elections and Registration, qualifying notice of February 6, 2026'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'It shall be the duty of the county surveyor: To observe punctually and carry into effect all such orders as he may receive from any officer who may lawfully command him; To partition lands, to make resurveys, to give plats of all surveys, and to administer all oaths required by law in such cases; To survey county lines and district lines and to make other surveys in which his county may be interested'
+            citation: 'O.C.G.A. § 36-7-8 (release 86, 2022)'
         pay:
           local: true
         pay_range: null

@@ -893,6 +893,139 @@ describe('linking directors to expanded offices', () => {
       checked_at: '2026-12-14T00:00:00.000Z',
     });
   });
+
+  it('recovers TX/WA abbreviations, dotted/glued acronyms, and county-verified reordered district names without loosening county checks', () => {
+    expect(districtNameKey('Fixture Co. UD No. 15')).toBe(
+      districtNameKey('Fixture County Utility District 15'),
+    );
+    expect(districtNameKey('Fixture Co. DD No. 4')).toBe(
+      districtNameKey('Fixture County Drainage District 4'),
+    );
+    expect(districtNameKey('Fixture Co. UWCD No. 1')).toBe(
+      districtNameKey('Fixture County Underground Water Conservation District 1'),
+    );
+    expect(districtNameKey('NW Fixture Co. MWD')).toBe(
+      districtNameKey('Northwest Fixture County Municipal Water District'),
+    );
+    expect(districtNameKey('Fixture Co. FD 2')).toBe(
+      districtNameKey('Fixture County Fire District 2'),
+    );
+    expect(districtFallbackKey('Fixture Co. M.U.D. #7')).toBe(
+      districtFallbackKey('Fixture County Municipal Utility District No. 7'),
+    );
+    expect(districtFallbackKey('Fixture County MUD15')).toBe(
+      districtFallbackKey('Fixture County Municipal Utility District No. 15'),
+    );
+    expect(districtFallbackKey('Fixture County W.C.I.D. 1')).toBe(
+      districtFallbackKey('Fixture County Water Control and Improvement District No. 1'),
+    );
+
+    const txUnits: readonly SdUnit[] = [
+      {
+        key: 'census:480101',
+        name: 'MUNICIPAL UTILITY DISTRICT NO 5 OF FIXTURE COUNTY',
+        countyGeoid: '48201',
+      },
+      {
+        key: 'census:480102',
+        name: 'FIXTURE AND SAMPLE COUNTIES MUNICIPAL UTILITY DISTRICT 1',
+        countyGeoid: '48201',
+      },
+      {
+        key: 'census:480103',
+        name: 'FIXTURE COUNTY MUNICIPAL UTILITY DISTRICT NO 9',
+        countyGeoid: '48201',
+      },
+      {
+        key: 'census:480104',
+        name: 'OTHER COUNTY MUNICIPAL UTILITY DISTRICT NO 12',
+        countyGeoid: '48157',
+      },
+    ];
+    const txDistricts: readonly SdDistrict[] = [
+      {
+        source: 'tx-spdpid',
+        state: 'TX',
+        district_id: '910001',
+        name: 'Fixture County MUD No. 5',
+        kind: 'Municipal Utility District',
+        county_geoids: ['48201'],
+        website: null,
+        website_quote: null,
+        report_year: 2026,
+        source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+      },
+      {
+        source: 'tx-spdpid',
+        state: 'TX',
+        district_id: '910002',
+        name: 'Fixture-Sample County M.U.D. 1',
+        kind: 'Municipal Utility District',
+        county_geoids: ['48201'],
+        website: null,
+        website_quote: null,
+        report_year: 2026,
+        source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+      },
+      {
+        source: 'tx-spdpid',
+        state: 'TX',
+        district_id: '910003',
+        name: 'Fixture County MUD9',
+        kind: 'Municipal Utility District',
+        county_geoids: ['48201'],
+        website: null,
+        website_quote: null,
+        report_year: 2026,
+        source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+      },
+      {
+        // County mismatch MUST stay unplaced!
+        source: 'tx-spdpid',
+        state: 'TX',
+        district_id: '910004',
+        name: 'MUD No. 12 of Other County',
+        kind: 'Municipal Utility District',
+        county_geoids: ['48201'],
+        website: null,
+        website_quote: null,
+        report_year: 2026,
+        source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+      },
+    ];
+    const txOffices: readonly SdOffice[] = txUnits.map((u) => ({
+      slug: `tx-${u.key.slice(7)}-director`,
+      jurisdictionKey: u.key,
+      officeTypeId: 'water-district-board',
+      countyGeoid: u.countyGeoid,
+      inventory: 'modeled',
+      label: null,
+    }));
+    const txHolders: readonly SdHolderRow[] = txDistricts.map((d, i) =>
+      holder({
+        district_id: d.district_id,
+        district_name: d.name,
+        full_name: `Director ${String.fromCharCode(65 + i)} Sample`,
+        first_name: 'Director',
+        last_name: `Sample${String.fromCharCode(65 + i)}`,
+      }),
+    );
+
+    const linked = linkSdHolders({
+      districts: txDistricts,
+      holders: txHolders,
+      units: txUnits,
+      offices: txOffices,
+      today: '2026-12-23',
+    });
+    expect(linked.links.map((l) => [l.holder.district_id, l.unitKey])).toEqual([
+      ['910001', 'census:480101'],
+      ['910002', 'census:480102'],
+      ['910003', 'census:480103'],
+    ]);
+    expect(linked.counts['holder_no_unit']).toBe(1);
+    expect(linked.districtUnits.has('tx-spdpid:910004')).toBe(false);
+  });
 });
 
 describe('the row schema', () => {

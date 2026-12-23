@@ -319,6 +319,9 @@ export function MediaCarousel({
           {...(pagerIsStop
             ? {
                 tabIndex: 0 as const,
+                // A stop a screen reader lands on says what it is: the photos, and which one shows.
+                role: 'group' as const,
+                'aria-label': t('ui.media.photoOf', { current: page + 1, total: count }),
                 onFocus: () => {
                   onPageFocusChange(true);
                 },

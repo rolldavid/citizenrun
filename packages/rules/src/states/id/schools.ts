@@ -281,7 +281,8 @@ function trusteeTracks(contest: ContestRef, holidays: StateHolidays): readonly T
       // The nominating petition is the filing itself; no section read dates its first signature.
       petitionOpens: null,
       petitionDue: closes,
-      fee: null,
+      // Petition-only school trustee filing under Idaho Code § 34-1404; no statutory fee.
+      fee: computed({ kind: 'none' }, PETITION_WINDOW),
       signatures: computed<SignatureRule>({ kind: 'fixed', count: 5 }, FIVE_SIGNERS),
       alternatives: [],
       whereToFile: filing.whereToFile,
@@ -294,7 +295,7 @@ function trusteeTracks(contest: ContestRef, holidays: StateHolidays): readonly T
       closesTime: computed(FIVE_PM, TRUSTEE_WRITE_IN),
       petitionOpens: null,
       petitionDue: null,
-      fee: null,
+      fee: computed({ kind: 'none' }, TRUSTEE_WRITE_IN),
       signatures: computed({ kind: 'none' }, TRUSTEE_WRITE_IN),
       alternatives: [],
       whereToFile: computed('the clerk of the political subdivision', TRUSTEE_WRITE_IN),

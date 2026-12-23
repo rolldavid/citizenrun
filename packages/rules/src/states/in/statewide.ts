@@ -482,7 +482,11 @@ export const IN_NO_FEE: Citation = {
   validTo: null,
 };
 
-function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>, noon: Citation): TrackOut {
+function blankTrack(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+  noon: Citation,
+): Omit<TrackOut, 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -491,9 +495,7 @@ function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>, noon: Citation
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'none' }, IN_NO_FEE),
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }

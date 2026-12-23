@@ -61,7 +61,8 @@ party_committee:
         quote: 'A state party chairperson, a precinct party committee, a party district committee, or a candidate may not have more than one watcher on duty at a time in any precinct or counting center.'
         citation: 'AS 15.10.170(a)'
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility: []
@@ -93,7 +94,8 @@ party_committee:
         quote: 'means the political party committee that performs the executive function for a region representing an area larger than a precinct and smaller than the state;'
         citation: 'AS 15.80.010(25)'
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility: []

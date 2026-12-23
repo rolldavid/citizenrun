@@ -566,8 +566,8 @@ describe('New Mexico statute pass, school', () => {
     // allowance".
     const pec = mergedOffice('Public Education Commission, District 2');
     expect([pec.pay_kind, pec.pay_amount_cents, pec.pay_max_cents]).toEqual(['none', 0, null]);
-    // 21-13-13 gives a college board member travel expenses only, and no section read states a
-    // salary, a "no compensation" rule or a maximum: no pay and no ceiling.
+    // Community college board compensation is left local (`{ local: true }`), with no fixed
+    // statutory salary or ceiling on the expanded office.
     const college = mergedOffice('San Juan College Board, District 2');
     expect([
       college.pay_kind,
@@ -581,7 +581,7 @@ describe('New Mexico statute pass, school', () => {
       'san-juan-college-board',
       'luna-community-college-board',
     ]) {
-      expect(entries.get(key)?.pay, key).toBeNull();
+      expect(entries.get(key)?.pay, key).toEqual({ local: true });
     }
   });
 

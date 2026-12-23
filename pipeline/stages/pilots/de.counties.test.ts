@@ -565,20 +565,26 @@ describe('Delaware statute pass, county', () => {
     expect(
       powerRows(KENT, 'Kent County Levy Court Commissioner, At-Large').map((r) => r.power_id),
     ).not.toContain('public-employee-bargaining');
-    // The sheriffs have no statute row (no id names serving the courts' process), so their
-    // type's defaults stay, unquoted.
+    // The sheriffs carry 10 Del. C. § 2104(a) (attending the courts of law and equity),
+    // replacing the unquoted national default for `sheriff` (relevance 3 -> 2, quoted).
+    const SHERIFF_QUOTE =
+      'The sheriff of each county, in person or by a deputy, shall attend the several courts of law and equity during every term thereof in the sheriff’s county.';
+    expect([...(defaults.get('sheriff') ?? new Map<string, number>())].sort(byPower)).toEqual([
+      ['jail-and-patrol', 3],
+    ]);
     for (const [unit, title] of [
       [NEW_CASTLE, 'New Castle County Sheriff'],
       [KENT, 'Kent County Sheriff'],
       [SUSSEX, 'Sussex County Sheriff'],
     ] as const) {
-      expect(entryOf(unit, title).powers, title).toEqual([]);
-      const own = [...(defaults.get('sheriff') ?? new Map<string, number>())].sort(byPower);
-      expect(own.length, title).toBeGreaterThan(0);
       expect(
-        powerRows(unit, title).map((r) => [r.power_id, r.relevance, r.quote]),
+        entryOf(unit, title).powers.map((p) => [p.power, p.relevance, p.citation, p.source_url]),
         title,
-      ).toEqual(own.map(([id, relevance]) => [id, relevance, null]));
+      ).toEqual([['jail-and-patrol', 2, '10 Del. C. § 2104(a)', code('title10/c021')]]);
+      expect(
+        powerRows(unit, title).map((r) => [r.power_id, r.relevance, r.quote, r.source_url]),
+        title,
+      ).toEqual([['jail-and-patrol', 2, SHERIFF_QUOTE, code('title10/c021')]]);
     }
     // The row offices have no national default and no statute power, so no rows.
     expect(defaults.get('county-row-other')).toBeUndefined();

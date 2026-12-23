@@ -55,6 +55,8 @@ vi.mock('@/ui/components/list', async (original) => {
 const t = getI18n().t;
 
 const PHONE = [430, 932] as const;
+const COMPACT = [390, 844] as const;
+const TABLET = [820, 1180] as const;
 const DESKTOP = [1440, 900] as const;
 
 const FIXTURES: Readonly<Record<string, LandingViewModel>> = {
@@ -287,6 +289,31 @@ describe('LandingScreenView', () => {
     // No right column: the announcement bar already asks for the app.
     expect(screen.queryByRole('complementary')).toBeNull();
     expect(screen.getByTestId('landing.sign-up')).toBeTruthy();
+  });
+
+  it('has no right column at expanded', () => {
+    draw(landingSample, DESKTOP);
+    expect(screen.queryByTestId('feed.right-column')).toBeNull();
+    expect(screen.queryByTestId('nudge.right_rail')).toBeNull();
+    expect(screen.getByTestId('landing.sign-up')).toBeTruthy();
+  });
+
+  it('keeps the public footer in one order at every width', () => {
+    for (const viewport of [COMPACT, TABLET, DESKTOP]) {
+      draw(landingSample, viewport);
+      const openInApp = screen.getByTestId('public.open-in-app');
+      const signUp = screen.getByTestId('public.sign-up');
+      expect(
+        openInApp.compareDocumentPosition(signUp) & Node.DOCUMENT_POSITION_FOLLOWING,
+        String(viewport[0]),
+      ).not.toBe(0);
+      // The footer comes after the sample in the page, at every width.
+      expect(
+        screen.getByTestId('landing.list').compareDocumentPosition(openInApp) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        String(viewport[0]),
+      ).not.toBe(0);
+    }
   });
 
   it('the screen entry loads the page on demand', async () => {

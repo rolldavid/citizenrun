@@ -1021,11 +1021,94 @@ describe('PostScreenView', () => {
     expect(document.activeElement).not.toBe(screen.getByTestId('probe.heading'));
   });
 
+  it('is a page in the column at medium', () => {
+    draw(fixtures.postPhoto, MEDIUM);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByTestId('post.actions')).toBeTruthy();
+    expect(screen.getByTestId('post.comment-field')).toBeTruthy();
+  });
+
+  it('draws the media before the comments in the dialog at expanded', () => {
+    draw(fixtures.postDialog, EXPANDED);
+    const dialog = screen.getByRole('dialog', { name: 'Post' });
+    const actions = within(dialog).getByTestId('post.actions');
+    const composer = within(dialog).getByTestId('post.comment-field');
+    // The media comes first in the dialog, and the field is the last thing of its pane.
+    const media = within(dialog).getByTestId('post.media');
+    expect(before(media, within(dialog).getByTestId('post.author'))).toBe(true);
+    expect(before(media, composer)).toBe(true);
+    expect(before(actions, composer)).toBe(true);
+    const rows = within(dialog).getAllByTestId('post.comment-row');
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(before(row, composer)).toBe(true);
+    }
+  });
+
+  it('asks the repost question in a dialog at expanded', () => {
+    draw(fixtures.postRepostDialog, EXPANDED);
+    expect(screen.getByRole('dialog', { name: 'Repost to your followers?' })).toBeTruthy();
+    // The post stays drawn under the question.
+    expect(screen.getByTestId('post.actions')).toBeTruthy();
+  });
+
   it('in the medium shell a post opened over a page is still a page', () => {
     draw(fixtures.postDialog, MEDIUM);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByTestId('post.card')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: 'Post' })).toBeTruthy();
+  });
+
+  it('the comments of the two panes keep the gutter inside what scrolls', () => {
+    for (const vm of [fixtures.postPhoto, fixtures.postDialog]) {
+      draw(vm, EXPANDED);
+      // What holds the list reaches the pane's edges: nothing a row draws at the gutter is cut.
+      const list = screen.getByTestId('post.comments');
+      for (let holder = list.parentElement; holder !== null; holder = holder.parentElement) {
+        if (holder.contains(screen.getByTestId('post.author'))) break;
+        expect(holder.style.paddingLeft).toBe('');
+        expect(holder.style.paddingRight).toBe('');
+      }
+      // The caption over the rows, and each row, stand the gutter inside it.
+      const inset = [
+        screen.getByTestId('post.caption').closest('[data-part="header"]')?.firstElementChild,
+        ...screen
+          .getAllByTestId('post.comment-row')
+          .map((row) => row.closest('[data-cell]')?.firstElementChild),
+      ];
+      expect(inset.length).toBeGreaterThan(1);
+      for (const part of inset) {
+        if (!(part instanceof HTMLElement)) throw new Error('a row stands in no view of its own');
+        expect(part.style.paddingLeft).toBe('24px');
+        expect(part.style.paddingRight).toBe('24px');
+      }
+    }
+  });
+
+  it('loading by its address at expanded keeps the shape of the two panes', () => {
+    draw(fixtures.postLoading, EXPANDED);
+    const root = screen.getByTestId('post.screen');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: 'Post' })).toBeTruthy();
+    // The box of the media says the post is loading, once: no card with an avatar over the box.
+    const box = within(root).getByTestId('post.media-hero');
+    expect(within(root).getAllByRole('progressbar')).toHaveLength(1);
+    expect(within(box).getAllByRole('progressbar')).toHaveLength(1);
+    // The rows that stand for the author and the comments come after the box, as the pane does.
+    const rows = within(root)
+      .getAllByRole('progressbar', { hidden: true })
+      .filter((block) => !box.contains(block));
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(before(box, row)).toBe(true);
+    }
+    // Below expanded the post is a card over its comments, and so is what stands for it.
+    for (const viewport of [COMPACT, MEDIUM]) {
+      draw(fixtures.postLoading, viewport);
+      const card = screen.getByTestId('post.media-hero');
+      expect(within(card).queryByRole('progressbar')).toBeNull();
+      expect(within(screen.getByTestId('post.screen')).getAllByRole('progressbar')).toHaveLength(1);
+    }
   });
 
   it('loaded by its address at expanded, the post is the two panes as a page', () => {

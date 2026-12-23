@@ -142,6 +142,7 @@ const t = createI18n().getFixedT('en') as unknown as TFunction;
 /** The moment the fixtures' days were worked out from: their "today". */
 const NOW = new Date();
 const COMPACT = [390, 844] as const;
+const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 const MONTH_DAY = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
@@ -957,6 +958,19 @@ describe('ActivityScreenView', () => {
           expect(part.style.maxHeight).toBe('');
         }
       }
+    }
+  });
+
+  it('keeps its app bar title at every width', () => {
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      draw(fixtures.activityMixed, viewport);
+      const headings = screen.getAllByRole('heading', { level: 1 });
+      expect(
+        headings.map((heading) => heading.textContent),
+        String(viewport[0]),
+      ).toEqual([t('activity:title')]);
+      // A tab's root has no way back, at any width.
+      expect(screen.queryByTestId('shell.app-bar-back'), String(viewport[0])).toBeNull();
     }
   });
 

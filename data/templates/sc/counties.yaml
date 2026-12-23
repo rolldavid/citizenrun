@@ -673,7 +673,8 @@ government_types:
             source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
             quote: 'appropriations for general public works, including roads, drainage, street lighting, and other public works;'
             citation: 'S.C. Code § 4-9-30(5)(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1231,7 +1232,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1287,7 +1294,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1405,7 +1418,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1585,7 +1604,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1641,7 +1666,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1697,7 +1728,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1753,7 +1790,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1809,7 +1852,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1989,7 +2038,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2107,7 +2162,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:

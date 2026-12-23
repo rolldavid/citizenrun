@@ -234,7 +234,8 @@ government_types:
             source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K3-9005.htm'
             quote: '(1) To commence and prosecute all actions, suits, indictments and prosecutions, civil and criminal, in the circuit court for the county, in which the people of the State or county may be concerned.'
             citation: '55 ILCS 5/3-9005(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -446,7 +447,8 @@ government_types:
             source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1005.htm'
             quote: 'To cause to be erected, or otherwise provided, suitable buildings for, and maintain a county hospital and necessary branch hospitals and/or a county sheltered care home or county nursing home for the care of such sick, chronically ill or infirm persons as may by law be proper charges upon the county, or upon other governmental units, and to provide for the management of the same.'
             citation: '55 ILCS 5/5-1005(6)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

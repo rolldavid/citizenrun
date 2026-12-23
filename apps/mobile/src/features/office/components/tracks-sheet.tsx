@@ -15,7 +15,7 @@ import { space } from '@/ui/tokens';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentTracks } from './present-office';
 import type { OfficePageActions, RunStepProps } from './present-office';
-import { useSheetScroll } from './sheet-scroll';
+import { SHEET_SCROLL_CONTENT, useSheetScroll } from './sheet-scroll';
 
 export type TracksSheetProps = {
   open: boolean;
@@ -61,7 +61,11 @@ export function TracksSheet({
       detents={DETENTS}
       testID={OFFICE_TEST_IDS.stepsSheet}
     >
-      <ScrollView style={scroller}>
+      <ScrollView
+        style={scroller}
+        contentContainerStyle={SHEET_SCROLL_CONTENT}
+        showsVerticalScrollIndicator={false}
+      >
         {runSteps.map((step, index) => (
           <View key={step.key} style={index === 0 ? null : TRACK} testID={step.testID}>
             <View style={STEP_HEAD}>

@@ -14,7 +14,9 @@ import { size, space } from '@/ui/tokens';
 
 import type { LandingViewModel } from '../view-models/landing.types';
 
-const COLUMN: ViewStyle = { paddingTop: space.x6, paddingBottom: space.x2, gap: space.x4 };
+const COLUMN: ViewStyle = { paddingBottom: space.x2, gap: space.x4 };
+// On a phone the header keeps its own room above; from medium up the screen keeps it above a feed.
+const TOP: ViewStyle = { paddingTop: space.x6 };
 // With the column's gap, the room that sets the sample apart from the way to sign up.
 const SECTION: ViewStyle = { marginTop: space.x4 };
 const STORE_TEST_IDS = { apple: 'landing.store-apple', google: 'landing.store-google' };
@@ -49,7 +51,7 @@ export function LandingHeader({
   const inset = useLandingInset();
   const compact = breakpoint === 'compact';
   return (
-    <View style={[COLUMN, { paddingHorizontal: inset }]}>
+    <View style={[COLUMN, compact ? TOP : null, { paddingHorizontal: inset }]}>
       {compact ? <Wordmark variant="wordmark" capHeight={size.wordmarkCap.appBar} /> : null}
       <Text role="title" heading={1}>
         {t('feed:landing.title')}

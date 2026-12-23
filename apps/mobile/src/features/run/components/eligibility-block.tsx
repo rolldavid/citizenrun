@@ -88,6 +88,7 @@ export function EligibilityBlock({ data, t }: BlockProps): JSX.Element {
             contentContainerStyle={SHEET_SCROLL_CONTENT}
             keyboardShouldPersistTaps="handled"
             onFocus={passFocusOn}
+            showsVerticalScrollIndicator={false}
           >
             <Text role="body">{eligibilityRequirement(shown, t)}</Text>
             {shown.quote === null ? null : (

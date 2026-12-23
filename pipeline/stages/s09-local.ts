@@ -38,7 +38,7 @@ import { z } from 'zod';
 import { loadBodiesRegisters } from '../crawl/bodies-discover.ts';
 import type { SiteCandidate } from '../crawl/bodies-discover.ts';
 import type { GoverningBodyRow } from '../crawl/registry-schema.ts';
-import { seatKey } from '../crawlers/parsers/bodies/index.ts';
+import { seatKey, seatLabelOf } from '../crawlers/parsers/bodies/index.ts';
 import { meetingClassesOf } from '../crawlers/parsers/bodies/sentences.ts';
 import { contactFreeQuote, termEndDate } from '../extract/holder-details.ts';
 import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
@@ -81,7 +81,6 @@ import {
   charterOfficePatch,
   hydrateCharters,
   matchCharterUnit,
-  placeKey,
   recordsOfState,
 } from '../sources/corpus-charters.ts';
 import type { CharterPassResult, CharterRecord, CharterUnit } from '../sources/corpus-charters.ts';
@@ -110,8 +109,6 @@ import {
   SdDistrictSchema,
   SdHeaderError,
   SdHolderRowSchema,
-  districtFallbackKey,
-  districtNameKey,
   linkSdHolders,
   loadDolaDistricts,
   loadSpdpidRoster,
@@ -922,6 +919,112 @@ import {
   readLancasterRepublicanCommittee,
 } from '../sources/state-local-rosters/pa-party-batch2.ts';
 import {
+  PA_BERKS_DEMOCRATIC_COMMITTEE,
+  PA_BERKS_REPUBLICAN_COMMITTEE,
+  PA_CENTRE_DEMOCRATIC_COMMITTEE,
+  PA_CHESTER_DEMOCRATIC_COMMITTEE,
+  PA_CHESTER_REPUBLICAN_COMMITTEE,
+  PA_NORTHAMPTON_DEMOCRATIC_COMMITTEE,
+  PA_NORTHAMPTON_REPUBLICAN_COMMITTEE,
+  PA_PARTY_BATCH17_SOURCES,
+  paPartyBatch17Period,
+  readPaBerksDemocraticCommittee,
+  readPaBerksRepublicanCommittee,
+  readPaCentreDemocraticCommittee,
+  readPaChesterDemocraticCommittee,
+  readPaChesterRepublicanCommittee,
+  readPaNorthamptonDemocraticCommittee,
+  readPaNorthamptonRepublicanCommittee,
+} from '../sources/state-local-rosters/pa-party-batch17.ts';
+import {
+  NJ_OCEAN_DEMOCRATIC_COMMITTEE,
+  NJ_OCEAN_REPUBLICAN_COMMITTEE,
+  NJ_PARTY_BATCH17_SOURCES,
+  njPartyBatch17Period,
+  readNjOceanDemocraticCommittee,
+  readNjOceanRepublicanCommittee,
+} from '../sources/state-local-rosters/nj-party-batch17.ts';
+import {
+  MI_BAY_DEMOCRATIC_DELEGATES,
+  MI_BAY_REPUBLICAN_DELEGATES,
+  MI_PARTY_BATCH17_SOURCES,
+  miPartyBatch17Period,
+  readMiBayDemocraticDelegates,
+  readMiBayRepublicanDelegates,
+} from '../sources/state-local-rosters/mi-party-batch17.ts';
+import {
+  IL_PARTY_BATCH17_SOURCES,
+  IL_TAZEWELL_DEMOCRATIC_COMMITTEEPERSONS,
+  IL_WILLIAMSON_DEMOCRATIC_COMMITTEEPERSONS,
+  IL_WILLIAMSON_REPUBLICAN_COMMITTEEPERSONS,
+  ilPartyBatch17Period,
+  readIlTazewellDemocraticCommitteepersons,
+  readIlWilliamsonDemocraticCommitteepersons,
+  readIlWilliamsonRepublicanCommitteepersons,
+} from '../sources/state-local-rosters/il-party-batch17.ts';
+import {
+  CA_PARTY_BATCH17_SOURCES,
+  CA_SAN_DIEGO_DEMOCRATIC_CENTRAL_COMMITTEE,
+  CA_SAN_MATEO_DEMOCRATIC_CENTRAL_COMMITTEE,
+  caPartyBatch17Period,
+  readCaSanDiegoDemocraticCentralCommittee,
+  readCaSanMateoDemocraticCentralCommittee,
+} from '../sources/state-local-rosters/ca-party-batch17.ts';
+import {
+  MI_MACOMB_DEMOCRATIC_DELEGATES,
+  MI_MACOMB_REPUBLICAN_DELEGATES,
+  MI_OTTAWA_DEMOCRATIC_DELEGATES,
+  MI_OTTAWA_REPUBLICAN_DELEGATES,
+  MI_PARTY_BATCH16_SOURCES,
+  miPartyBatch16Period,
+  readMiMacombDemocraticDelegates,
+  readMiMacombRepublicanDelegates,
+  readMiOttawaDemocraticDelegates,
+  readMiOttawaRepublicanDelegates,
+} from '../sources/state-local-rosters/mi-party-batch16.ts';
+import {
+  NJ_CUMBERLAND_REPUBLICAN_COMMITTEE,
+  NJ_ESSEX_DEMOCRATIC_COMMITTEE,
+  NJ_PARTY_BATCH16_SOURCES,
+  NJ_SOMERSET_DEMOCRATIC_COMMITTEE,
+  njPartyBatch16Period,
+  readNjCumberlandRepublicanCommittee,
+  readNjEssexDemocraticCommittee,
+  readNjSomersetDemocraticCommittee,
+} from '../sources/state-local-rosters/nj-party-batch16.ts';
+import {
+  IL_BLOOMINGTON_DEMOCRATIC_COMMITTEEPERSONS,
+  IL_BLOOMINGTON_REPUBLICAN_COMMITTEEPERSONS,
+  IL_DUPAGE_DEMOCRATIC_COMMITTEEPERSONS,
+  IL_DUPAGE_REPUBLICAN_COMMITTEEPERSONS,
+  IL_KANKAKEE_DEMOCRATIC_COMMITTEEPERSONS,
+  IL_KANKAKEE_REPUBLICAN_COMMITTEEPERSONS,
+  IL_MADISON_DEMOCRATIC_COMMITTEEPERSONS,
+  IL_MADISON_REPUBLICAN_COMMITTEEPERSONS,
+  IL_MCHENRY_REPUBLICAN_COMMITTEEPERSONS,
+  IL_PARTY_BATCH16_SOURCES,
+  ilPartyBatch16Period,
+  readIlBloomingtonDemocraticCommitteepersons,
+  readIlBloomingtonRepublicanCommitteepersons,
+  readIlDuPageDemocraticCommitteepersons,
+  readIlDuPageRepublicanCommitteepersons,
+  readIlKankakeeDemocraticCommitteepersons,
+  readIlKankakeeRepublicanCommitteepersons,
+  readIlMadisonDemocraticCommitteepersons,
+  readIlMadisonRepublicanCommitteepersons,
+  readIlMcHenryRepublicanCommitteepersons,
+} from '../sources/state-local-rosters/il-party-batch16.ts';
+import {
+  PA_ALLEGHENY_REPUBLICAN_COMMITTEE,
+  PA_ERIE_DEMOCRATIC_COMMITTEE,
+  PA_ERIE_REPUBLICAN_COMMITTEE,
+  PA_PARTY_BATCH16_SOURCES,
+  paPartyBatch16Period,
+  readPaAlleghenyRepublicanCommittee,
+  readPaErieDemocraticCommittee,
+  readPaErieRepublicanCommittee,
+} from '../sources/state-local-rosters/pa-party-batch16.ts';
+import {
   TX_ATASCOSA_REPUBLICAN_CHAIRS,
   TX_GILLESPIE_REPUBLICAN_CHAIRS,
   TX_HAYS_DEMOCRATIC_CHAIRS,
@@ -1081,6 +1184,8 @@ import {
   WA_PARTY_BATCH5_SOURCES,
   readIslandRepublicanPcos,
   waBatch5Period,
+  waBatch5Title,
+  waBatch5Unit,
 } from '../sources/state-local-rosters/wa-party-batch5.ts';
 import {
   PA_LANCASTER_DEMOCRATIC_STATE_COMMITTEE,
@@ -1125,6 +1230,56 @@ import {
   waBatch4Title,
   waBatch4Unit,
 } from '../sources/state-local-rosters/wa-party-batch4.ts';
+import {
+  AZ_MARICOPA_REPUBLICAN_LD_CHAIRS,
+  AZ_PARTY_BATCH14_SOURCES,
+  readMaricopaRepublicanLdChairs,
+} from '../sources/state-local-rosters/az-party-batch14.ts';
+import {
+  CA_LA_DEMOCRATIC_CENTRAL_COMMITTEE,
+  CA_PARTY_BATCH14_SOURCES,
+  CA_SACRAMENTO_DEMOCRATIC_CENTRAL_COMMITTEE,
+  CA_SANTA_CLARA_DEMOCRATIC_CENTRAL_COMMITTEE,
+  CA_SF_DEMOCRATIC_CENTRAL_COMMITTEE,
+  readLaDemocraticCentralCommittee,
+  readSacramentoDemocraticCentralCommittee,
+  readSantaClaraDemocraticCentralCommittee,
+  readSfDemocraticCentralCommittee,
+} from '../sources/state-local-rosters/ca-party-batch14.ts';
+import {
+  IL_DEMOCRATIC_COUNTY_CHAIRS,
+  IL_PARTY_BATCH14_SOURCES,
+  readIlDemocraticCountyChairs,
+} from '../sources/state-local-rosters/il-party-batch14.ts';
+import {
+  MI_LIVINGSTON_DEMOCRATIC_DELEGATES,
+  MI_LIVINGSTON_REPUBLICAN_DELEGATES,
+  MI_OAKLAND_DEMOCRATIC_DELEGATES,
+  MI_OAKLAND_REPUBLICAN_DELEGATES,
+  MI_PARTY_BATCH14_SOURCES,
+  MI_SAGINAW_DEMOCRATIC_DELEGATES,
+  MI_SAGINAW_REPUBLICAN_DELEGATES,
+  readMiLivingstonDemocraticDelegates,
+  readMiLivingstonRepublicanDelegates,
+  readMiOaklandDemocraticDelegates,
+  readMiOaklandRepublicanDelegates,
+  readMiSaginawDemocraticDelegates,
+  readMiSaginawRepublicanDelegates,
+} from '../sources/state-local-rosters/mi-party-batch14.ts';
+import {
+  OH_HARDIN_DEMOCRATIC_COMMITTEE,
+  OH_HARDIN_REPUBLICAN_COMMITTEE,
+  OH_PARTY_BATCH14_SOURCES,
+  readHardinDemocraticCommittee,
+  readHardinRepublicanCommittee,
+} from '../sources/state-local-rosters/oh-party-batch14.ts';
+import {
+  PA_DELAWARE_DEMOCRATIC_LOCAL_CHAIRS,
+  PA_DELAWARE_REPUBLICAN_LOCAL_LEADERS,
+  PA_PARTY_BATCH14_SOURCES,
+  readDelawareDemocraticLocalChairs,
+  readDelawareRepublicanLocalLeaders,
+} from '../sources/state-local-rosters/pa-party-batch14.ts';
 import {
   WA_MRSC_PROFILES,
   WA_SOS_COUNTY_OFFICES,
@@ -1216,6 +1371,70 @@ import {
   readWvCountyClerks,
   wvSosClerkTitle,
 } from '../sources/state-local-rosters/wv-sos-clerks.ts';
+import {
+  AR_AAC_COUNTY_OFFICERS,
+  arAacOfficerTitle,
+  readArAacCountyOfficers,
+} from '../sources/state-local-rosters/ar-aac-county-officers.ts';
+import {
+  AR_DISTRICT_JUDGES,
+  readArDistrictJudges,
+} from '../sources/state-local-rosters/ar-district-judges.ts';
+import {
+  CA_ALAMEDA_JUDGES,
+  readCaAlamedaJudges,
+} from '../sources/state-local-rosters/ca-alameda-judges.ts';
+import {
+  CA_APPELLATE_JUDGES,
+  readCaAppellateJudges,
+} from '../sources/state-local-rosters/ca-appellate-judges.ts';
+import {
+  CA_FRESNO_JUDGES,
+  readCaFresnoJudges,
+} from '../sources/state-local-rosters/ca-fresno-judges.ts';
+import {
+  CA_MARIN_JUDGES,
+  readCaMarinJudges,
+} from '../sources/state-local-rosters/ca-marin-judges.ts';
+import {
+  CA_MONTEREY_JUDGES,
+  readCaMontereyJudges,
+} from '../sources/state-local-rosters/ca-monterey-judges.ts';
+import { CA_OC_JUDGES, readCaOcJudges } from '../sources/state-local-rosters/ca-oc-judges.ts';
+import {
+  CA_STANISLAUS_JUDGES,
+  readCaStanislausJudges,
+} from '../sources/state-local-rosters/ca-stanislaus-judges.ts';
+import {
+  FL_11CIR_JUDGES,
+  readFl11CirJudges,
+} from '../sources/state-local-rosters/fl-11cir-judges.ts';
+import {
+  FL_12CIR_JUDGES,
+  readFl12CirJudges,
+} from '../sources/state-local-rosters/fl-12cir-judges.ts';
+import {
+  FL_19CIR_JUDGES,
+  readFl19CirJudges,
+} from '../sources/state-local-rosters/fl-19cir-judges.ts';
+import { FL_9CIR_JUDGES, readFl9CirJudges } from '../sources/state-local-rosters/fl-9cir-judges.ts';
+import {
+  IA_IDALS_SWCD_COMMISSIONERS,
+  readIaIdalsSwcdCommissioners,
+} from '../sources/state-local-rosters/ia-idals-swcd-commissioners.ts';
+import {
+  MI_MACDC_DRAIN_COMMISSIONERS,
+  miMacdcDrainTitle,
+  readMiMacdcDrainCommissioners,
+} from '../sources/state-local-rosters/mi-macdc-drain-commissioners.ts';
+import {
+  MO_APPELLATE_JUDGES,
+  readMoAppellateJudges,
+} from '../sources/state-local-rosters/mo-appellate-judges.ts';
+import {
+  WY_WAM_MUNICIPAL,
+  readWyWamMunicipal,
+} from '../sources/state-local-rosters/wy-wam-municipal.ts';
 import {
   TX_SOS_COUNTY_OFFICERS,
   readTxSosCountyOfficers,
@@ -1695,6 +1914,93 @@ import {
   readPaPhiladelphiaCouncil,
 } from '../sources/state-local-rosters/pa-philadelphia-council.ts';
 import {
+  ME_MPA_DISTRICT_ATTORNEYS,
+  readMeMpaDistrictAttorneys,
+} from '../sources/state-local-rosters/me-mpa-district-attorneys.ts';
+import {
+  ME_MACD_CONSERVATION_WEBSITES,
+  readMeMacdConservationWebsites,
+} from '../sources/state-local-rosters/me-macd-conservation-websites.ts';
+import {
+  ME_MRDA_DEEDS_WEBSITES,
+  readMeMrdaDeedsWebsites,
+} from '../sources/state-local-rosters/me-mrda-deeds-websites.ts';
+import {
+  NH_NHSA_SHERIFFS,
+  nhNhsaSheriffTitle,
+  readNhNhsaSheriffs,
+} from '../sources/state-local-rosters/nh-nhsa-sheriffs.ts';
+import {
+  NH_NHDEEDS_REGISTERS,
+  nhNhdeedsRegisterTitle,
+  readNhNhdeedsRegisters,
+} from '../sources/state-local-rosters/nh-nhdeeds-registers.ts';
+import {
+  NH_CONCORD_COUNCIL,
+  readNhConcordCouncil,
+} from '../sources/state-local-rosters/nh-concord-council.ts';
+import {
+  MA_MSA_SHERIFFS,
+  maMsaSheriffTitle,
+  readMaMsaSheriffs,
+} from '../sources/state-local-rosters/ma-msa-sheriffs.ts';
+import {
+  MA_SOMERVILLE_COUNCIL,
+  readMaSomervilleCouncil,
+} from '../sources/state-local-rosters/ma-somerville-council.ts';
+import {
+  RI_PAWTUCKET_COUNCIL,
+  readRiPawtucketCouncil,
+} from '../sources/state-local-rosters/ri-pawtucket-council.ts';
+import {
+  RI_EASTPROV_COUNCIL,
+  readRiEastProvidenceCouncil,
+} from '../sources/state-local-rosters/ri-eastprovidence-council.ts';
+import {
+  DC_DEMOCRATIC_STATE_COMMITTEE,
+  readDcDemocraticStateCommittee,
+} from '../sources/state-local-rosters/dc-democratic-state-committee.ts';
+import {
+  VT_SAS_STATES_ATTORNEYS,
+  readVtSasStatesAttorneys,
+  vtSasOfficerTitle,
+} from '../sources/state-local-rosters/vt-sas-states-attorneys.ts';
+import {
+  IN_ICAA_ASSESSORS,
+  inIcaaAssessorTitle,
+  readInIcaaAssessors,
+} from '../sources/state-local-rosters/in-icaa-assessors.ts';
+import {
+  IN_CARMEL_COUNCIL,
+  readInCarmelCouncil,
+} from '../sources/state-local-rosters/in-carmel-council.ts';
+import {
+  MS_JACKSON_COUNCIL,
+  readMsJacksonCouncil,
+} from '../sources/state-local-rosters/ms-jackson-council.ts';
+import {
+  MS_BILOXI_COUNCIL,
+  readMsBiloxiCouncil,
+} from '../sources/state-local-rosters/ms-biloxi-council.ts';
+import {
+  SC_SCCA_CORONERS,
+  readScSccaCoroners,
+  scSccaCoronerTitle,
+} from '../sources/state-local-rosters/sc-scca-coroners.ts';
+import {
+  HI_JUDICIARY_JUDGES,
+  readHiJudiciaryJudges,
+} from '../sources/state-local-rosters/hi-judiciary-judges.ts';
+import {
+  NE_JUDICIAL_JUDGES,
+  readNeJudicialJudges,
+} from '../sources/state-local-rosters/ne-judicial-judges.ts';
+import {
+  KS_KSA_SHERIFFS,
+  ksKsaSheriffTitle,
+  readKsKsaSheriffs,
+} from '../sources/state-local-rosters/ks-ksa-sheriffs.ts';
+import {
   OH_COLUMBUS_COUNCIL,
   readOhColumbusCouncil,
 } from '../sources/state-local-rosters/oh-columbus-council.ts';
@@ -1706,6 +2012,180 @@ import {
   LA_NEW_ORLEANS_COUNCIL,
   readLaNewOrleansCouncil,
 } from '../sources/state-local-rosters/la-new-orleans-council.ts';
+import {
+  MI_JACKSON_DEMOCRATIC_DELEGATES,
+  MI_JACKSON_REPUBLICAN_DELEGATES,
+  MI_LENAWEE_DEMOCRATIC_DELEGATES,
+  MI_LENAWEE_REPUBLICAN_DELEGATES,
+  MI_MONTCALM_DEMOCRATIC_DELEGATES,
+  MI_MONTCALM_REPUBLICAN_DELEGATES,
+  MI_MUSKEGON_DEMOCRATIC_DELEGATES,
+  MI_MUSKEGON_REPUBLICAN_DELEGATES,
+  MI_PARTY_BATCH15_SOURCES,
+  MI_ST_CLAIR_DEMOCRATIC_DELEGATES,
+  MI_ST_CLAIR_REPUBLICAN_DELEGATES,
+  MI_WAYNE_DEMOCRATIC_DELEGATES,
+  MI_WAYNE_REPUBLICAN_DELEGATES,
+  miPartyBatch15Period,
+  readMiJacksonDemocraticDelegates,
+  readMiJacksonRepublicanDelegates,
+  readMiLenaweeDemocraticDelegates,
+  readMiLenaweeRepublicanDelegates,
+  readMiMontcalmDemocraticDelegates,
+  readMiMontcalmRepublicanDelegates,
+  readMiMuskegonDemocraticDelegates,
+  readMiMuskegonRepublicanDelegates,
+  readMiStClairDemocraticDelegates,
+  readMiStClairRepublicanDelegates,
+  readMiWayneDemocraticDelegates,
+  readMiWayneRepublicanDelegates,
+} from '../sources/state-local-rosters/mi-party-batch15.ts';
+import {
+  NJ_BURLINGTON_DEMOCRATIC_COMMITTEE,
+  NJ_CAMDEN_REPUBLICAN_COMMITTEE,
+  NJ_HUNTERDON_DEMOCRATIC_COMMITTEE,
+  NJ_HUNTERDON_REPUBLICAN_COMMITTEE,
+  NJ_PARTY_BATCH15_SOURCES,
+  njPartyBatch15Period,
+  readNjBurlingtonDemocraticCommittee,
+  readNjCamdenRepublicanCommittee,
+  readNjHunterdonDemocraticCommittee,
+  readNjHunterdonRepublicanCommittee,
+} from '../sources/state-local-rosters/nj-party-batch15.ts';
+import {
+  GA_CPCJ_PROBATE_JUDGES,
+  gaCpcjProbateJudgeTitle,
+  readGaCpcjProbateJudges,
+} from '../sources/state-local-rosters/ga-cpcj-probate-judges.ts';
+import {
+  IA_ILR_RECORDERS,
+  iaIlrRecorderTitle,
+  readIaIlrRecorders,
+} from '../sources/state-local-rosters/ia-ilr-recorders.ts';
+import {
+  IL_ISA_SHERIFFS,
+  ilIsaSheriffTitle,
+  readIlIsaSheriffs,
+} from '../sources/state-local-rosters/il-isa-sheriffs.ts';
+import {
+  LA_LCCA_CLERKS,
+  laLccaClerkTitle,
+  readLaLccaClerks,
+} from '../sources/state-local-rosters/la-lcca-clerks.ts';
+import {
+  LA_LSA_SHERIFFS,
+  laLsaSheriffTitle,
+  readLaLsaSheriffs,
+} from '../sources/state-local-rosters/la-lsa-sheriffs.ts';
+import {
+  MI_MSA_SHERIFFS,
+  miMsaSheriffTitle,
+  readMiMsaSheriffs,
+} from '../sources/state-local-rosters/mi-msa-sheriffs.ts';
+import {
+  MO_MACCEA_CLERKS,
+  moMacceaClerkTitle,
+  readMoMacceaClerks,
+} from '../sources/state-local-rosters/mo-maccea-clerks.ts';
+import {
+  OR_OSSA_SHERIFFS,
+  orOssaSheriffTitle,
+  readOrOssaSheriffs,
+} from '../sources/state-local-rosters/or-ossa-sheriffs.ts';
+import {
+  SD_SDSA_SHERIFFS,
+  readSdSdsaSheriffs,
+  sdSdsaSheriffTitle,
+} from '../sources/state-local-rosters/sd-sdsa-sheriffs.ts';
+import {
+  TN_TNDAGC_ATTORNEYS,
+  readTnTndagcAttorneys,
+  tnTndagcAttorneyTitle,
+} from '../sources/state-local-rosters/tn-tndagc-attorneys.ts';
+import {
+  TX_SAT_SHERIFFS,
+  readTxSatSheriffs,
+  txSatSheriffTitle,
+} from '../sources/state-local-rosters/tx-sat-sheriffs.ts';
+import {
+  UT_USA_SHERIFFS,
+  readUtUsaSheriffs,
+  utUsaSheriffTitle,
+} from '../sources/state-local-rosters/ut-usa-sheriffs.ts';
+import {
+  VA_VCCA_CLERKS,
+  readVaVccaClerks,
+  vaVccaClerkTitle,
+} from '../sources/state-local-rosters/va-vcca-clerks.ts';
+import {
+  WI_WCCA_CLERKS,
+  readWiWccaClerks,
+  wiWccaClerkTitle,
+} from '../sources/state-local-rosters/wi-wcca-clerks.ts';
+import {
+  AZ_AZLEAGUE_MUNICIPAL,
+  readAzAzleagueMunicipal,
+} from '../sources/state-local-rosters/az-azleague-municipal.ts';
+import {
+  TN_CTAS_COUNTY_OFFICERS,
+  readTnCtasCountyOfficers,
+  tnCtasCountyOfficerTitle,
+} from '../sources/state-local-rosters/tn-ctas-county-officers.ts';
+import {
+  NM_COUNTIES_OFFICERS,
+  nmCountiesOfficerTitle,
+  readNmCountiesOfficers,
+} from '../sources/state-local-rosters/nm-counties-officers.ts';
+import {
+  IL_ILSAAP_STATES_ATTORNEYS,
+  ilIlsaapStatesAttorneyTitle,
+  readIlIlsaapStatesAttorneys,
+} from '../sources/state-local-rosters/il-ilsaap-states-attorneys.ts';
+import {
+  IA_ISSDA_SHERIFFS,
+  iaIssdaSheriffTitle,
+  readIaIssdaSheriffs,
+} from '../sources/state-local-rosters/ia-issda-sheriffs.ts';
+import {
+  SC_SCATT_OFFICERS,
+  readScScattOfficers,
+  scScattOfficerTitle,
+} from '../sources/state-local-rosters/sc-scatt-officers.ts';
+import {
+  OH_CTAO_TREASURERS,
+  ohCtaoTreasurerTitle,
+  readOhCtaoTreasurers,
+} from '../sources/state-local-rosters/oh-ctao-treasurers.ts';
+import {
+  SD_SDSAA_STATES_ATTORNEYS,
+  readSdSdsaaStatesAttorneys,
+  sdSdsaaStatesAttorneyTitle,
+} from '../sources/state-local-rosters/sd-sdsaa-states-attorneys.ts';
+import {
+  PA_PRODA_RECORDERS,
+  paProdaRecorderTitle,
+  readPaProdaRecorders,
+} from '../sources/state-local-rosters/pa-proda-recorders.ts';
+import {
+  IL_CHICAGO_ALDERPERSONS,
+  ilChicagoAlderpersonTitle,
+  readIlChicagoAlderpersons,
+} from '../sources/state-local-rosters/il-chicago-alderpersons.ts';
+import {
+  GA_PACGA_PROSECUTORS,
+  gaPacgaProsecutorTitle,
+  readGaPacgaProsecutors,
+} from '../sources/state-local-rosters/ga-pacga-prosecutors.ts';
+import {
+  IL_IARSS_SUPERINTENDENTS,
+  ilIarssSuperintendentTitle,
+  readIlIarssSuperintendents,
+} from '../sources/state-local-rosters/il-iarss-superintendents.ts';
+import {
+  FL_FPDA_PUBLIC_DEFENDERS,
+  flFpdaPublicDefenderTitle,
+  readFlFpdaPublicDefenders,
+} from '../sources/state-local-rosters/fl-fpda-public-defenders.ts';
 import {
   TN_CTAS_COUNTY_MAYORS,
   readTnCtasCountyMayors,
@@ -1801,6 +2281,89 @@ import {
   VA_VASWCD_WEBSITES,
   readVaVaswcdWebsites,
 } from '../sources/state-local-rosters/va-conservation-websites.ts';
+import {
+  WA_WACO_OFFICERS,
+  waWacoOfficerTitle,
+  readWaWacoOfficers,
+} from '../sources/state-local-rosters/wa-waco-officers.ts';
+import {
+  TX_CTAT_TREASURERS,
+  txCtatTreasurerTitle,
+  readTxCtatTreasurers,
+} from '../sources/state-local-rosters/tx-ctat-treasurers.ts';
+import {
+  PA_PACOURTS_CLERKS,
+  paPacourtsClerkTitle,
+  readPaPacourtsClerks,
+} from '../sources/state-local-rosters/pa-pacourts-clerks.ts';
+import {
+  MO_MCTA_TREASURERS,
+  moMctaTreasurerTitle,
+  readMoMctaTreasurers,
+} from '../sources/state-local-rosters/mo-mcta-treasurers.ts';
+import {
+  TN_CTAS_CIRCUIT_CLERKS,
+  tnCtasCircuitClerkTitle,
+  readTnCtasCircuitClerks,
+} from '../sources/state-local-rosters/tn-ctas-circuit-clerks.ts';
+import {
+  IN_ACCCIND_CLERKS,
+  inAcccindClerkTitle,
+  readInAcccindClerks,
+} from '../sources/state-local-rosters/in-acccind-clerks.ts';
+import {
+  NE_JUDICIAL_DISTRICT_CLERKS,
+  neJudicialDistrictClerkTitle,
+  readNeJudicialDistrictClerks,
+} from '../sources/state-local-rosters/ne-judicial-district-clerks.ts';
+import {
+  OK_CAAOK_ASSESSORS,
+  okCaaokAssessorTitle,
+  readOkCaaokAssessors,
+} from '../sources/state-local-rosters/ok-caaok-assessors.ts';
+import {
+  OK_CTAO_TREASURERS,
+  okCtaoTreasurerTitle,
+  readOkCtaoTreasurers,
+} from '../sources/state-local-rosters/ok-ctao-treasurers.ts';
+import {
+  LA_LAA_ASSESSORS,
+  laLaaAssessorTitle,
+  readLaLaaAssessors,
+} from '../sources/state-local-rosters/la-laa-assessors.ts';
+import {
+  SC_CPC_SOLICITORS,
+  scCpcSolicitorTitle,
+  readScCpcSolicitors,
+} from '../sources/state-local-rosters/sc-cpc-solicitors.ts';
+import {
+  MI_OAKLAND_COMMISSION,
+  readMiOaklandCommission,
+} from '../sources/state-local-rosters/mi-oakland-commission.ts';
+import {
+  NY_ERIE_LEGISLATURE,
+  readNyErieLegislature,
+} from '../sources/state-local-rosters/ny-erie-legislature.ts';
+import {
+  MD_PRINCEGEORGES_COUNCIL,
+  readMdPrinceGeorgesCouncil,
+} from '../sources/state-local-rosters/md-princegeorges-council.ts';
+import {
+  MI_DETROIT_COUNCIL,
+  readMiDetroitCouncil,
+} from '../sources/state-local-rosters/mi-detroit-council.ts';
+import {
+  WA_KING_COUNCIL,
+  readWaKingCouncil,
+} from '../sources/state-local-rosters/wa-king-council.ts';
+import {
+  VA_LOUDOUN_SUPERVISORS,
+  readVaLoudounSupervisors,
+} from '../sources/state-local-rosters/va-loudoun-supervisors.ts';
+import {
+  AZ_MESA_COUNCIL,
+  readAzMesaCouncil,
+} from '../sources/state-local-rosters/az-mesa-council.ts';
 import {
   OR_OPENDATA_LIBRARY_DISTRICTS,
   readOrLibraryDistricts,
@@ -1963,6 +2526,14 @@ import {
   readOaklandDemocraticOfficers,
 } from '../sources/state-local-rosters/mi-party-batch2.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
+import {
+  inIraRecorderTitle,
+  ksKrodaRegisterTitle,
+  meMccaOfficerTitle,
+  msMschcaClerkTitle,
+  neNecaaAttorneyTitle,
+  neNsaSheriffTitle,
+} from './local/officer-titles.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
 import type { LocalPositionHolder } from '../sources/wikidata-local.ts';
@@ -1976,6 +2547,17 @@ import {
   placeMember,
   readBodyPages,
 } from './local/bodies.ts';
+import {
+  DirectoryTelemetryCollector,
+  actionableDirectoryTelemetry,
+  classifyDirectoryRole,
+  directoryPlaceKey,
+  matchCanonicalRowOfficer,
+  matchDirectoryUnit,
+  matchesCombinedPartyOfficeTitle,
+  normalizeExactTitle,
+} from './local/directory-match.ts';
+import type { DirectoryMatchTelemetry, DirectoryUnitRef } from './local/directory-match.ts';
 import { coloradoNotices } from './local/co-notices.ts';
 import { CO_NOTICE_INDEX, CO_NOTICE_SOURCE } from '../sources/state-local-rosters/co-notices.ts';
 import { marylandSchoolHoldings } from './local/md-schools.ts';
@@ -2755,261 +3337,12 @@ export function rosterPersonKey(officeKey: string, key: string): string {
 
 // The unit a directory row names.
 
-/** The jurisdiction kinds a directory's unit kind can be. */
-function unitKinds(kind: DirectoryHolder['unit_kind']): readonly BJurisdiction['kind'][] {
-  switch (kind) {
-    case 'county':
-      return ['county'];
-    case 'township':
-      return ['township'];
-    case 'city':
-    case 'town':
-    case 'village':
-    case 'borough':
-    case 'municipality':
-      return ['city', 'township'];
-    case 'school_district':
-      return ['school_district'];
-    case 'special_district':
-      return ['special_district'];
-    case null:
-      return ['county', 'city', 'township'];
-  }
-}
-
-/** Place key with additional Mount/Mt, Sainte/Ste, consolidated/charter, and plantation/CDP folding for directory matching. */
-function directoryPlaceKey(name: string): string {
-  const normalized = name
-    .replace(
-      /^(?:the\s+)?(?:parish|charter\s+township|civil\s+township|consolidated\s+city(?:-county)?|metropolitan\s+government)\s+of\s+/iu,
-      '',
-    )
-    .replace(/\bmt\.?\s+/giu, 'mount ')
-    .replace(/\bste\.?\s+/giu, 'sainte ')
-    .replace(/\s+(?:plantation|cdp|civil\s+township|consolidated\s+city(?:-county)?)$/iu, '');
-  return placeKey(normalized);
-}
-
-function sortedTokensKey(spaced: string): string {
-  const tokens = spaced.split(' ').filter((token) => token !== '');
-  return tokens.length >= 2 ? [...tokens].sort().join(' ') : '';
-}
-
-function specialDistrictRelaxedBag(name: string): string {
-  const tokens = districtFallbackKey(name)
-    .split(' ')
-    .filter((token) => token !== '');
-  if (tokens.length < 2) return '';
-  const hasConservation = tokens.includes('conservation');
-  const hasHospital = tokens.includes('hospital');
-  const filtered = tokens.filter((token) => {
-    if (hasConservation && token === 'county') return false;
-    if (hasHospital && token === 'public') return false;
-    return true;
-  });
-  return filtered.length >= 2 ? [...filtered].sort().join(' ') : '';
-}
-
-const SCHOOL_TOKENS: Readonly<Record<string, string>> = {
-  sd: 'school district',
-  isd: 'independent school district',
-  usd: 'unified school district',
-  cusd: 'community unit school district',
-  ccsd: 'community consolidated school district',
-  uhsd: 'union high school district',
-  dist: 'district',
-  distr: 'district',
-  sch: 'school',
-  schl: 'school',
-  schs: 'schools',
-  schls: 'schools',
-  pub: 'public',
-  co: 'county',
-  cnty: 'county',
-  ind: 'independent',
-  indep: 'independent',
-  unif: 'unified',
-  cons: 'consolidated',
-  consol: 'consolidated',
-  comm: 'community',
-  elem: 'elementary',
-  jt: 'joint',
-  jnt: 'joint',
-  st: 'saint',
-  ste: 'sainte',
-  mt: 'mount',
-  ft: 'fort',
-  vly: 'valley',
-  spgs: 'springs',
-  crk: 'creek',
-  hts: 'heights',
-  hgts: 'heights',
-};
-
-const SCHOOL_DROPPED: ReadonlySet<string> = new Set(['the', 'of', 'no', 'number', 'num', 'in']);
-const SCHOOL_BOILERPLATE: ReadonlySet<string> = new Set([
-  'school',
-  'schools',
-  'district',
-  'public',
-  'unified',
-  'independent',
-  'consolidated',
-  'community',
-  'unit',
-  'union',
-  'joint',
-  'elementary',
-  'high',
-  'division',
-  'system',
-  'board',
-  'education',
-]);
-
-/** Normalized school-district comparison key handling common abbreviations, `No.`, leading zeros, and district codes. */
-function schoolDistrictKey(name: string): string {
-  const prepared = name
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/['’]/gu, '')
-    .replace(/&/gu, ' and ')
-    .replace(/#/gu, ' ')
-    .replace(/\b(re|r|jt|c)\s*-\s*0*(\d+[a-z]?)\b/gu, '$1$2')
-    .replace(/[^a-z0-9]+/gu, ' ')
-    .trim();
-  const rawTokens = prepared === '' ? [] : prepared.split(' ');
-  const expanded: string[] = [];
-  for (let i = 0; i < rawTokens.length; i += 1) {
-    const token = rawTokens[i] ?? '';
-    if (token === '') continue;
-    const next = rawTokens[i + 1] ?? '';
-    if ((token === 're' || token === 'r' || token === 'jt') && /^\d+[a-z]?$/u.test(next)) {
-      expanded.push(`${token}${next.replace(/^0+(?=\d)/u, '')}`);
-      i += 1;
-      continue;
-    }
-    if (/^\d+$/u.test(token)) {
-      expanded.push(String(Number(token)));
-      continue;
-    }
-    if (/^0+\d+[a-z]$/u.test(token)) {
-      expanded.push(token.replace(/^0+(?=\d)/u, ''));
-      continue;
-    }
-    const mapped = SCHOOL_TOKENS[token];
-    if (mapped !== undefined) {
-      expanded.push(...mapped.split(' '));
-    } else {
-      expanded.push(token);
-    }
-  }
-  return expanded.filter((token) => token !== '' && !SCHOOL_DROPPED.has(token)).join(' ');
-}
-
-/** Secondary school-district key removing generic organizational words while preserving geographic words and numbers. */
-function schoolDistrictFallbackKey(name: string): string {
-  const withoutParens = name.replace(/\s*\([^)]*\)\s*/gu, ' ').trim();
-  const base = schoolDistrictKey(withoutParens !== '' ? withoutParens : name);
-  if (base === '') return '';
-  const kept = base.split(' ').filter((token) => token !== '' && !SCHOOL_BOILERPLATE.has(token));
-  return kept.join(' ');
-}
-
 /** The one unit of the state with the row's name and a kind it can be; null when none or several. */
 export function directoryUnit(
   row: Pick<DirectoryHolder, 'unit_name' | 'unit_kind'>,
-  units: readonly Pick<BJurisdiction, 'source_key' | 'kind' | 'name'>[],
+  units: readonly DirectoryUnitRef[],
 ): string | null {
-  const kinds = unitKinds(row.unit_kind);
-  if (row.unit_kind === 'special_district') {
-    const key = districtNameKey(row.unit_name);
-    if (key === '') return null;
-    const exact = units.filter(
-      (unit) => kinds.includes(unit.kind) && districtNameKey(unit.name) === key,
-    );
-    if (exact.length === 1) return exact[0]?.source_key ?? null;
-    if (exact.length > 1) return null;
-    const fallbackKey = districtFallbackKey(row.unit_name);
-    if (fallbackKey === '') return null;
-    const fallback = units.filter(
-      (unit) => kinds.includes(unit.kind) && districtFallbackKey(unit.name) === fallbackKey,
-    );
-    if (fallback.length === 1) return fallback[0]?.source_key ?? null;
-    if (fallback.length > 1) return null;
-    const bagKey = sortedTokensKey(fallbackKey);
-    if (bagKey !== '') {
-      const byBag = units.filter(
-        (unit) =>
-          kinds.includes(unit.kind) && sortedTokensKey(districtFallbackKey(unit.name)) === bagKey,
-      );
-      if (byBag.length === 1) return byBag[0]?.source_key ?? null;
-      if (byBag.length > 1) return null;
-    }
-    const relaxedKey = specialDistrictRelaxedBag(row.unit_name);
-    if (relaxedKey !== '') {
-      const byRelaxed = units.filter(
-        (unit) => kinds.includes(unit.kind) && specialDistrictRelaxedBag(unit.name) === relaxedKey,
-      );
-      if (byRelaxed.length === 1) return byRelaxed[0]?.source_key ?? null;
-    }
-    return null;
-  }
-  if (row.unit_kind === 'school_district') {
-    const key = schoolDistrictKey(row.unit_name);
-    if (key === '') return null;
-    const exact = units.filter(
-      (unit) => kinds.includes(unit.kind) && schoolDistrictKey(unit.name) === key,
-    );
-    if (exact.length === 1) return exact[0]?.source_key ?? null;
-    if (exact.length > 1) return null;
-    const fallbackKey = schoolDistrictFallbackKey(row.unit_name);
-    if (fallbackKey === '') return null;
-    const fallback = units.filter(
-      (unit) => kinds.includes(unit.kind) && schoolDistrictFallbackKey(unit.name) === fallbackKey,
-    );
-    if (fallback.length === 1) return fallback[0]?.source_key ?? null;
-    if (fallback.length > 1) return null;
-    const bagKey = sortedTokensKey(fallbackKey);
-    if (bagKey !== '') {
-      const byBag = units.filter(
-        (unit) =>
-          kinds.includes(unit.kind) &&
-          sortedTokensKey(schoolDistrictFallbackKey(unit.name)) === bagKey,
-      );
-      if (byBag.length === 1) return byBag[0]?.source_key ?? null;
-      if (byBag.length > 1) return null;
-    }
-    // When a directory appends a numeric district code (`Seattle SD 001`) while the modeled unit
-    // omits any number (`Seattle Public Schools`), match only if the stem is unique and the unit
-    // carries no conflicting number.
-    const stemMatch = /^(.+?)\s+\d+$/u.exec(fallbackKey);
-    const stem = stemMatch?.[1]?.trim() ?? '';
-    if (stem !== '' && !/\d/u.test(stem)) {
-      const byStem = units.filter((unit) => {
-        if (!kinds.includes(unit.kind)) return false;
-        const unitKey = schoolDistrictFallbackKey(unit.name);
-        return unitKey === stem;
-      });
-      if (byStem.length === 1) return byStem[0]?.source_key ?? null;
-    }
-    return null;
-  }
-  const key = directoryPlaceKey(row.unit_name);
-  if (key === '') return null;
-  const found = units.filter(
-    (unit) => kinds.includes(unit.kind) && directoryPlaceKey(unit.name) === key,
-  );
-  if (found.length === 1) return found[0]?.source_key ?? null;
-  // When a directory explicitly names a city, village, or borough (e.g., NY/WI municipalities
-  // that share a name with a neighboring Census township/town), prefer the unique `city` unit
-  // over a `township`.
-  if (row.unit_kind === 'city' || row.unit_kind === 'village' || row.unit_kind === 'borough') {
-    const cities = found.filter((unit) => unit.kind === 'city');
-    if (cities.length === 1) return cities[0]?.source_key ?? null;
-  }
-  return null;
+  return matchDirectoryUnit(row, units);
 }
 
 const SCHOOL_SUFFIX =
@@ -3049,40 +3382,29 @@ function vaSchoolUnit(
   return matched.length === 1 ? (matched[0]?.source_key ?? null) : null;
 }
 
-/** A body's name or a member's title: the words of a governing body. */
-const BODY_WORDS =
-  /\b(?:council(?:member|man|woman|person|lor|or)?s?|supervisors?|commissioners?|county\s+commission|city\s+commission|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|select\s?board|trustees?|legislature|legislators?|board\s+of\s+education|school\s+board|school\s+committee|board\s+of\s+directors|(?:soil\s+and\s+water\s+)?conservation\s+district\s+directors?|governing\s+board|freeholders|township\s+committee|town\s+board|village\s+board)\b/i;
-/** Bodies that are not the unit's governing body. */
-const OTHER_BODY_WORDS =
-  /\b(?:elections?|canvass|zoning|planning|appeals|library|health|assessment|equalization|review|ethics|personnel|civil\s+service)\b/i;
-const VICE = /\b(?:vice|deputy)[-\s]+mayor\b|\bmayor\s+pro[-\s]?tem/i;
-
 /** What a directory row's holder holds: the mayor, the county executive, a body seat, or another office. */
 export function directoryRole(
   row: Pick<DirectoryHolder, 'office_title' | 'body_name' | 'role'>,
+  unitKind?: BJurisdiction['kind'],
 ): 'mayor' | 'executive' | 'member' | null {
-  const title = row.office_title ?? '';
-  const body = row.body_name ?? '';
-  if (
-    /\b(?:county\s+(?:executive|mayor)|parish\s+president)\b/i.test(title) ||
-    /^\s*county\s+judge(?:\s*[-–—/]?\s*executive)?\s*$/i.test(title)
-  ) {
-    return 'executive';
-  }
-  if (/\bmayor\b/i.test(title) && !VICE.test(title)) return 'mayor';
-  const named = `${title} ${body}`;
-  if (OTHER_BODY_WORDS.test(named)) return null;
-  if (BODY_WORDS.test(named) || VICE.test(title)) return 'member';
-  return null;
+  return classifyDirectoryRole(row, unitKind);
 }
 
-/** The governing body's office types of a unit kind (DATA-records-bodies; PIPE-expand step 3). */
+/** The governing body's office types of a unit kind, with safe consolidated city-county fallback. */
 function bodyTypes(kind: BJurisdiction['kind'], offices: readonly BodyOffice[]): readonly string[] {
   switch (kind) {
     case 'county':
-      return ['county-commission'];
+      return offices.some((o) => o.officeTypeId === 'county-commission')
+        ? ['county-commission']
+        : offices.some((o) => o.officeTypeId === 'city-council')
+          ? ['city-council']
+          : ['county-commission'];
     case 'city':
-      return ['city-council'];
+      return offices.some((o) => o.officeTypeId === 'city-council')
+        ? ['city-council']
+        : offices.some((o) => o.officeTypeId === 'county-commission')
+          ? ['county-commission']
+          : ['city-council'];
     case 'township':
       return ['township-board'];
     case 'school_district':
@@ -3142,6 +3464,8 @@ export type DirectoryPlacement = {
   readonly listed: readonly ListedHolderRow[];
   readonly candidates: SiteCandidates;
   readonly counts: Readonly<Record<string, number>>;
+  /** Per-directory zero-PII placement telemetry with match rates and top unmatched structural samples. */
+  readonly telemetry: readonly DirectoryMatchTelemetry[];
 };
 
 // A county directory includes elected officers who do not sit on its governing board.
@@ -3191,6 +3515,7 @@ const exactTitles = new Map<
   ...OH_PARTY_BATCH6_SOURCES.map((s) => [s.key, ohLakeTitle] as const),
   ...TX_PARTY_BATCH4_CONFIGS.map((s) => [s.key, txBatch4Title] as const),
   [WA_LD38_DEMOCRATIC_PCOS.key, waBatch3Title],
+  [WA_ISLAND_REPUBLICAN_PCOS.key, waBatch5Title],
   ...txChairs.map((s) => [s.key, txChairTitle] as const),
   ...TX_COUNTY_PARTY_CONFIGS.map((s) => [s.key, txCountyPartyTitle] as const),
   ...TX_PARTY_BATCH3_CONFIGS.map((s) => [s.key, txCountyPartyTitle] as const),
@@ -3261,11 +3586,62 @@ const exactTitles = new Map<
   [CO_CCCA_CLERKS.key, coCccaClerkTitle],
   [AL_OPS_ATTORNEYS.key, alOpsAttorneyTitle],
   [NC_NCCDA_ATTORNEYS.key, ncNccdaAttorneyTitle],
+  [GA_CPCJ_PROBATE_JUDGES.key, gaCpcjProbateJudgeTitle],
+  [IA_ILR_RECORDERS.key, iaIlrRecorderTitle],
+  [IL_ISA_SHERIFFS.key, ilIsaSheriffTitle],
+  [LA_LCCA_CLERKS.key, laLccaClerkTitle],
+  [LA_LSA_SHERIFFS.key, laLsaSheriffTitle],
+  [MI_MSA_SHERIFFS.key, miMsaSheriffTitle],
+  [MO_MACCEA_CLERKS.key, moMacceaClerkTitle],
+  [OR_OSSA_SHERIFFS.key, orOssaSheriffTitle],
+  [SD_SDSA_SHERIFFS.key, sdSdsaSheriffTitle],
+  [TN_TNDAGC_ATTORNEYS.key, tnTndagcAttorneyTitle],
+  [TX_SAT_SHERIFFS.key, txSatSheriffTitle],
+  [UT_USA_SHERIFFS.key, utUsaSheriffTitle],
+  [VA_VCCA_CLERKS.key, vaVccaClerkTitle],
+  [WI_WCCA_CLERKS.key, wiWccaClerkTitle],
+  [TN_CTAS_COUNTY_OFFICERS.key, tnCtasCountyOfficerTitle],
+  [NM_COUNTIES_OFFICERS.key, nmCountiesOfficerTitle],
+  [IL_ILSAAP_STATES_ATTORNEYS.key, ilIlsaapStatesAttorneyTitle],
+  [IA_ISSDA_SHERIFFS.key, iaIssdaSheriffTitle],
+  [SC_SCATT_OFFICERS.key, scScattOfficerTitle],
+  [OH_CTAO_TREASURERS.key, ohCtaoTreasurerTitle],
+  [SD_SDSAA_STATES_ATTORNEYS.key, sdSdsaaStatesAttorneyTitle],
+  [PA_PRODA_RECORDERS.key, paProdaRecorderTitle],
+  [IL_CHICAGO_ALDERPERSONS.key, ilChicagoAlderpersonTitle],
+  [GA_PACGA_PROSECUTORS.key, gaPacgaProsecutorTitle],
+  [AR_AAC_COUNTY_OFFICERS.key, arAacOfficerTitle],
+  [MI_MACDC_DRAIN_COMMISSIONERS.key, miMacdcDrainTitle],
+  [IL_IARSS_SUPERINTENDENTS.key, ilIarssSuperintendentTitle],
+  [FL_FPDA_PUBLIC_DEFENDERS.key, flFpdaPublicDefenderTitle],
   [LA_LDAA_ATTORNEYS.key, laLdaaAttorneyTitle],
   [MD_MSA_SHERIFFS.key, mdMsaSheriffTitle],
   [TN_CTAS_COUNTY_MAYORS.key, tnCtasCountyMayorTitle],
   [NV_LEAGUE_MUNICIPAL.key, nvLeagueMayorTitle],
   [IL_COOK_OFFICIALS.key, ilCookOfficialTitle],
+  [KS_KRODA_REGISTERS_OF_DEEDS.key, ksKrodaRegisterTitle],
+  [IN_IRA_RECORDERS.key, inIraRecorderTitle],
+  [MS_MSCHCA_CHANCERY_CLERKS.key, msMschcaClerkTitle],
+  [NE_NECAA_COUNTY_ATTORNEYS.key, neNecaaAttorneyTitle],
+  [NE_NSA_SHERIFFS.key, neNsaSheriffTitle],
+  [WA_WACO_OFFICERS.key, waWacoOfficerTitle],
+  [TX_CTAT_TREASURERS.key, txCtatTreasurerTitle],
+  [PA_PACOURTS_CLERKS.key, paPacourtsClerkTitle],
+  [MO_MCTA_TREASURERS.key, moMctaTreasurerTitle],
+  [TN_CTAS_CIRCUIT_CLERKS.key, tnCtasCircuitClerkTitle],
+  [IN_ACCCIND_CLERKS.key, inAcccindClerkTitle],
+  [NE_JUDICIAL_DISTRICT_CLERKS.key, neJudicialDistrictClerkTitle],
+  [OK_CAAOK_ASSESSORS.key, okCaaokAssessorTitle],
+  [OK_CTAO_TREASURERS.key, okCtaoTreasurerTitle],
+  [LA_LAA_ASSESSORS.key, laLaaAssessorTitle],
+  [SC_CPC_SOLICITORS.key, scCpcSolicitorTitle],
+  [NH_NHSA_SHERIFFS.key, nhNhsaSheriffTitle],
+  [NH_NHDEEDS_REGISTERS.key, nhNhdeedsRegisterTitle],
+  [MA_MSA_SHERIFFS.key, maMsaSheriffTitle],
+  [VT_SAS_STATES_ATTORNEYS.key, vtSasOfficerTitle],
+  [IN_ICAA_ASSESSORS.key, inIcaaAssessorTitle],
+  [SC_SCCA_CORONERS.key, scSccaCoronerTitle],
+  [KS_KSA_SHERIFFS.key, ksKsaSheriffTitle],
 ]);
 
 // Numbered rosters have an independent VTD key as well as a printed name.
@@ -3333,23 +3709,10 @@ const numberedPrecincts = new Map([
 const fallbackExactTitles = new Map<
   string,
   (unitName: string, role: string, seat: string | null) => string | null
->([[WA_PDC_OFFICIALS.key, (unitName, role) => waPdcRowOfficeTitle(unitName, role)]]);
-
-function normalizeExactTitle(title: string): string {
-  return title
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[‘’]/gu, "'")
-    .replace(/[–—]/gu, '-')
-    .replace(/\bst\.?\s+/gu, 'saint ')
-    .replace(/\bste\.?\s+/gu, 'sainte ')
-    .replace(/\bft\.?\s+/gu, 'fort ')
-    .replace(/\bmt\.?\s+/gu, 'mount ')
-    .replace(/\bprecinct\s+0+(\d+)/gu, 'precinct $1')
-    .replace(/\s+/gu, ' ')
-    .trim();
-}
+>([
+  [WA_PDC_OFFICIALS.key, (unitName, role) => waPdcRowOfficeTitle(unitName, role)],
+  [ME_MCCA_COUNTY_OFFICIALS.key, meMccaOfficerTitle],
+]);
 
 function exactDirectorySeat(
   target: string | null,
@@ -3366,6 +3729,15 @@ function exactDirectorySeat(
         return officeTitle !== undefined && normalizeExactTitle(officeTitle) === normTarget;
       });
     }
+  }
+  if (found.length === 0) {
+    found = offices.filter((o) => {
+      if (o.officeTypeId !== 'party-precinct-committee' && o.officeTypeId !== 'party-committee') {
+        return false;
+      }
+      const officeTitle = records.get(o.slug)?.title;
+      return officeTitle !== undefined && matchesCombinedPartyOfficeTitle(target, officeTitle);
+    });
   }
   const only = found[0];
   if (!only || records.get(only.slug)?.placeholder !== false) return { listed: 'no_office' };
@@ -3402,6 +3774,22 @@ export function placeDirectoryRows(input: {
   const counts: Record<string, number> = {};
   const bump = (name: string): void => {
     counts[name] = (counts[name] ?? 0) + 1;
+  };
+  const telemetry = new DirectoryTelemetryCollector();
+  const noteDrop = (
+    row: DirectoryHolder,
+    reason:
+      | 'unit_unmatched'
+      | 'office_not_body'
+      | 'no_office'
+      | 'seat_unknown'
+      | 'not_current'
+      | 'directory_out_of_scope'
+      | 'manual_out_of_scope'
+      | 'retained_expired',
+  ): void => {
+    bump(reason);
+    telemetry.noteDrop(row.directory, reason, row);
   };
   const unitByKey = new Map(input.units.map((unit) => [unit.source_key, unit]));
   const officesByUnit = new Map<string, BodyOffice[]>();
@@ -3479,34 +3867,27 @@ export function placeDirectoryRows(input: {
     ? texasDistrictSeats(input)
     : null;
   const texasTax = input.rows.some((row) => isTxTax(row.directory)) ? txTaxSeats(input) : null;
-  const louisiana = input.rows.some(
-    (row) =>
-      row.directory.startsWith('la-sos-') &&
-      row.directory !== LA_MUNICIPAL_MAYORS.key &&
-      row.directory !== LA_LOCAL_OFFICIALS.key,
-  )
+  const laLegacyKeys = new Set<string>(laSources.map((s) => s.key));
+  const ksTownshipKeys = new Set<string>(ksTownships.map((s) => s.key));
+  const ndTownshipKeys = new Set<string>(ndTownships.map((s) => s.key));
+  const kyLegacyKeys = new Set<string>(kySources.map((s) => s.key));
+  const arLegacyKeys = new Set<string>(arCounties.map((s) => s.key));
+  const okLegacyKeys = new Set<string>(okCounties.map((s) => s.key));
+  const iaLegacyKeys = new Set<string>([
+    ...iowaDirectories.map((s) => s.key),
+    ...extensionDays,
+    ...leagueDays,
+  ]);
+  const louisiana = input.rows.some((row) => laLegacyKeys.has(row.directory))
     ? louisianaSeats(input)
     : null;
   const carrollParty = input.rows.some((row) => row.directory === MD_CARROLL_PARTY.key)
     ? carrollPartySeats(input)
     : null;
-  const kansas = input.rows.some(
-    (row) =>
-      row.directory.startsWith('ks-') &&
-      row.directory !== KS_COUNTY_CLERKS.key &&
-      row.directory !== KS_KRODA_REGISTERS_OF_DEEDS.key,
-  )
+  const kansas = input.rows.some((row) => ksTownshipKeys.has(row.directory))
     ? ksSeats(input)
     : null;
-  const northDakota = input.rows.some(
-    (row) =>
-      row.directory.startsWith('nd-') &&
-      row.directory !== ND_CITY_WEBSITES.key &&
-      row.directory !== ND_COURTS_OFFICERS.key &&
-      row.directory !== ND_COUNTY_AUDITORS.key &&
-      row.directory !== ND_NDACO_COMMISSIONERS.key &&
-      row.directory !== ND_NDACO_COUNTY_WEBSITES.key,
-  )
+  const northDakota = input.rows.some((row) => ndTownshipKeys.has(row.directory))
     ? ndSeats(input)
     : null;
   const waWinners = input.rows.some((row) => waElectedSource(row.directory))
@@ -3538,25 +3919,16 @@ export function placeDirectoryRows(input: {
   const townships = input.rows.some((row) => /^mn-\d{5}-townships$/.test(row.directory))
     ? townshipSeats(input)
     : null;
-  const kentucky = input.rows.some(
-    (row) => row.directory.startsWith('ky-') && row.directory !== KY_COUNTY_WEBSITES.key,
-  )
+  const kentucky = input.rows.some((row) => kyLegacyKeys.has(row.directory))
     ? kentuckySeats(input)
     : null;
   const singleCounty = input.rows.some((row) => singleCountySource(row.directory))
     ? singleCountySeats(input)
     : null;
-  const arkansas = input.rows.some(
-    (row) => row.directory.startsWith('ar-') && row.directory !== AR_SCHOOL_WEBSITES.key,
-  )
+  const arkansas = input.rows.some((row) => arLegacyKeys.has(row.directory))
     ? arkansasSeats(input)
     : null;
-  const oklahoma = input.rows.some(
-    (row) =>
-      row.directory.startsWith('ok-') &&
-      row.directory !== OK_SCHOOL_WEBSITES.key &&
-      row.directory !== OK_OKC_COUNCIL.key,
-  )
+  const oklahoma = input.rows.some((row) => okLegacyKeys.has(row.directory))
     ? oklahomaSeats(input)
     : null;
   const sussex = input.rows.some((row) => row.directory === SUSSEX_COMMITTEE.key)
@@ -3570,15 +3942,7 @@ export function placeDirectoryRows(input: {
     ? municipalMayorSeats(input)
     : null;
   const mta = input.rows.some((r) => isMta(r.directory)) ? mtaSeats(input, directSites) : null;
-  const iowa = input.rows.some(
-    (row) =>
-      row.directory.startsWith('ia-') &&
-      row.directory !== IA_LOCAL_WEBSITES.key &&
-      row.directory !== IA_ICAA_ATTORNEYS.key &&
-      row.directory !== IA_ISACA_AUDITORS.key,
-  )
-    ? iowaSeats(input)
-    : null;
+  const iowa = input.rows.some((row) => iaLegacyKeys.has(row.directory)) ? iowaSeats(input) : null;
   const texasOffices = input.rows.some((r) => txChairSource(r.directory))
     ? txChairOffices(input.refs)
     : null;
@@ -3659,19 +4023,10 @@ export function placeDirectoryRows(input: {
         isIllinoisTownship(row.directory) ||
         row.directory === NJ_DCA ||
         singleCountySource(row.directory) ||
-        (row.directory.startsWith('la-sos-') &&
-          row.directory !== LA_MUNICIPAL_MAYORS.key &&
-          row.directory !== LA_LOCAL_OFFICIALS.key) ||
-        (row.directory.startsWith('ks-') &&
-          row.directory !== KS_COUNTY_CLERKS.key &&
-          row.directory !== KS_KRODA_REGISTERS_OF_DEEDS.key) ||
-        (row.directory.startsWith('nd-') &&
-          row.directory !== ND_CITY_WEBSITES.key &&
-          row.directory !== ND_COURTS_OFFICERS.key &&
-          row.directory !== ND_COUNTY_AUDITORS.key &&
-          row.directory !== ND_NDACO_COMMISSIONERS.key &&
-          row.directory !== ND_NDACO_COUNTY_WEBSITES.key) ||
-        (row.directory.startsWith('ky-') && row.directory !== KY_COUNTY_WEBSITES.key)) &&
+        laLegacyKeys.has(row.directory) ||
+        ksTownshipKeys.has(row.directory) ||
+        ndTownshipKeys.has(row.directory) ||
+        kyLegacyKeys.has(row.directory)) &&
         (checkedAt.slice(0, 10) !== row.read_on ||
           status === 'refused' ||
           status === 'terms_refused')) ||
@@ -3699,10 +4054,11 @@ export function placeDirectoryRows(input: {
             row.term_start > row.read_on.slice(0, row.term_start.length)) ||
           (row.council_term !== undefined && row.council_term.termEnd < input.today)))
     ) {
-      bump('retained_expired');
+      noteDrop(row, 'retained_expired');
       continue;
     }
     bump('rows');
+    telemetry.noteRow(row.directory);
     const texas = row.directory === TX_DEMOCRATIC_CHAIRS.key;
     const carolina = row.directory === SC_DEMOCRATIC_CHAIRS.key;
     const partyChair = texas || carolina;
@@ -3711,6 +4067,7 @@ export function placeDirectoryRows(input: {
     const sangamon = row.directory === SANGAMON_COMMITTEE.key;
     const mchenry = row.directory === MCHENRY_DEMOCRATIC_PCS.key;
     const waLd38 = row.directory === WA_LD38_DEMOCRATIC_PCOS.key;
+    const waIsland = row.directory === WA_ISLAND_REPUBLICAN_PCOS.key;
     const txBatch5 = txBatch5Config(row.directory);
     const countySeat =
       orPcp?.get(row) ??
@@ -3749,19 +4106,10 @@ export function placeDirectoryRows(input: {
         row.directory === TX_COURTS ||
         row.directory.startsWith('mi-mta-') ||
         singleCountySource(row.directory) ||
-        (row.directory.startsWith('la-sos-') &&
-          row.directory !== LA_MUNICIPAL_MAYORS.key &&
-          row.directory !== LA_LOCAL_OFFICIALS.key) ||
+        laLegacyKeys.has(row.directory) ||
         row.directory === MD_CARROLL_PARTY.key ||
-        (row.directory.startsWith('ks-') &&
-          row.directory !== KS_COUNTY_CLERKS.key &&
-          row.directory !== KS_KRODA_REGISTERS_OF_DEEDS.key) ||
-        (row.directory.startsWith('nd-') &&
-          row.directory !== ND_CITY_WEBSITES.key &&
-          row.directory !== ND_COURTS_OFFICERS.key &&
-          row.directory !== ND_COUNTY_AUDITORS.key &&
-          row.directory !== ND_NDACO_COMMISSIONERS.key &&
-          row.directory !== ND_NDACO_COUNTY_WEBSITES.key) ||
+        ksTownshipKeys.has(row.directory) ||
+        ndTownshipKeys.has(row.directory) ||
         isTxTax(row.directory) ||
         row.directory === MS_DIRECTORY.key ||
         oregonCommittee(row.directory) ||
@@ -3769,25 +4117,20 @@ export function placeDirectoryRows(input: {
         row.directory === ALLEGHENY_COMMITTEE.key ||
         row.directory === PHILADELPHIA_COMMITTEE.key ||
         row.directory === PA_DCED_OFFICIALS.key ||
-        (row.directory.startsWith('ky-') && row.directory !== KY_COUNTY_WEBSITES.key) ||
-        (row.directory.startsWith('ar-') && row.directory !== AR_SCHOOL_WEBSITES.key) ||
-        (row.directory.startsWith('ok-') &&
-          row.directory !== OK_SCHOOL_WEBSITES.key &&
-          row.directory !== OK_OKC_COUNCIL.key) ||
+        kyLegacyKeys.has(row.directory) ||
+        arLegacyKeys.has(row.directory) ||
+        okLegacyKeys.has(row.directory) ||
         row.directory === rockIsland.key ||
         isIllinoisTownship(row.directory) ||
         wiTownBook(row.directory) ||
-        (row.directory.startsWith('ia-') &&
-          row.directory !== IA_LOCAL_WEBSITES.key &&
-          row.directory !== IA_ICAA_ATTORNEYS.key &&
-          row.directory !== IA_ISACA_AUDITORS.key) ||
+        iaLegacyKeys.has(row.directory) ||
         row.directory.startsWith('sc-masc-') ||
         row.directory === NJ_DCA ||
         isSiteKey(row.directory) ||
         /^mn-\d{5}-townships$/.test(row.directory)) &&
       !countySeat
     ) {
-      bump('directory_out_of_scope');
+      noteDrop(row, 'directory_out_of_scope');
       continue;
     }
     const numbered = numberedPrecincts.get(row.directory);
@@ -3799,17 +4142,25 @@ export function placeDirectoryRows(input: {
       (txBatch4?.usesTx26Map ? txBatch4 : undefined);
     const precinctCounty =
       numbered?.fips ??
-      (sangamon ? '17167' : mchenry ? '17111' : waLd38 ? '53061' : committee?.fips);
+      (sangamon
+        ? '17167'
+        : mchenry
+          ? '17111'
+          : waLd38
+            ? '53061'
+            : waIsland
+              ? '53029'
+              : committee?.fips);
     const districtKey = numbered?.district(row);
     if (
       (texasPrecinct || row.directory === TWIN_FALLS.key) &&
       (status !== 'ok' || checkedAt.slice(0, 10) !== row.read_on)
     ) {
-      bump('directory_out_of_scope');
+      noteDrop(row, 'directory_out_of_scope');
       continue;
     }
     if (numbered && (!districtKey || districtCounts.get(row.unit_name + '|' + districtKey) !== 1)) {
-      bump('directory_out_of_scope');
+      noteDrop(row, 'directory_out_of_scope');
       continue;
     }
     const vaSchool =
@@ -3829,23 +4180,25 @@ export function placeDirectoryRows(input: {
                 ? mchenryUnit(row, input.units, input.today)
                 : waLd38
                   ? waBatch3Unit(row, input.units, input.today)
-                  : committee
-                    ? ohioCommitteeUnit(committee, row, input.units, input.today)
-                    : partyChair
-                      ? (texas ? texasChairUnit : southCarolinaChairUnit)(
-                          row,
-                          input.units,
-                          input.today,
-                        )
-                      : vaSchool
-                        ? vaSchoolUnit(row, input.units)
-                        : directoryUnit(row, input.units);
+                  : waIsland
+                    ? waBatch5Unit(row, input.units, input.today)
+                    : committee
+                      ? ohioCommitteeUnit(committee, row, input.units, input.today)
+                      : partyChair
+                        ? (texas ? texasChairUnit : southCarolinaChairUnit)(
+                            row,
+                            input.units,
+                            input.today,
+                          )
+                        : vaSchool
+                          ? vaSchoolUnit(row, input.units)
+                          : directoryUnit(row, input.units);
     if (unitKey === null) {
       if (texasPrecinct) {
-        bump('directory_out_of_scope');
+        noteDrop(row, 'directory_out_of_scope');
         continue;
       }
-      bump('unit_unmatched');
+      noteDrop(row, 'unit_unmatched');
       if (row.name !== null) {
         listed.push({
           source: 'directory',
@@ -3877,7 +4230,7 @@ export function placeDirectoryRows(input: {
             Date.parse(row.saved_at) > Date.parse(attemptedAt))) ||
         !row.source_url.startsWith(MO_MANUAL.url + '#page='))
     ) {
-      bump('manual_out_of_scope');
+      noteDrop(row, 'manual_out_of_scope');
       continue;
     }
     const tennessee = row.directory === TN_COMPTROLLER.key || row.directory === TN_SHERIFFS.key;
@@ -3885,7 +4238,7 @@ export function placeDirectoryRows(input: {
       tennessee &&
       (unit?.state !== 'TN' || unit.kind !== 'county' || !inTennesseeScope(row, input.today))
     ) {
-      bump('directory_out_of_scope');
+      noteDrop(row, 'directory_out_of_scope');
       continue;
     }
     const dakota = row.directory === SD_MANUAL.key;
@@ -3901,7 +4254,7 @@ export function placeDirectoryRows(input: {
         !row.source_url.startsWith(SD_MANUAL.url + '#page=') ||
         !/^(?:32[5-9]|33[0-3])$/u.test(row.source_url.slice(SD_MANUAL.url.length + 6)))
     ) {
-      bump('directory_out_of_scope');
+      noteDrop(row, 'directory_out_of_scope');
       continue;
     }
     const illinois = row.directory === IL_CIRCUIT_CLERKS.key;
@@ -3909,14 +4262,14 @@ export function placeDirectoryRows(input: {
       illinois &&
       (unit?.state !== 'IL' || unit.kind !== 'county' || !inIllinoisClerkScope(row, input.today))
     ) {
-      bump('directory_out_of_scope');
+      noteDrop(row, 'directory_out_of_scope');
       continue;
     }
     if (
       row.directory === WI_CIRCUIT_CLERKS.key &&
       (unit?.state !== 'WI' || unit.kind !== 'county' || !inWisconsinCircuitScope(row, input.today))
     ) {
-      bump('directory_out_of_scope');
+      noteDrop(row, 'directory_out_of_scope');
       continue;
     }
     if (
@@ -3932,7 +4285,7 @@ export function placeDirectoryRows(input: {
             wiCountyTitle(row.unit_name, row.office_title ?? ''),
         )?.officeTypeId !== wiCountyOfficeType(row.office_title))
     ) {
-      bump('directory_out_of_scope');
+      noteDrop(row, 'directory_out_of_scope');
       continue;
     }
     const nyc = row.directory === NYC_COUNCIL.key;
@@ -3957,7 +4310,7 @@ export function placeDirectoryRows(input: {
         row.term_start !== null ||
         row.term_end !== null)
     ) {
-      bump('directory_out_of_scope');
+      noteDrop(row, 'directory_out_of_scope');
       continue;
     }
     const anc = row.directory === DC_ANC.key;
@@ -3968,7 +4321,7 @@ export function placeDirectoryRows(input: {
         unit.kind !== 'city' ||
         !inAncScope(row, input.today))
     ) {
-      bump('directory_out_of_scope');
+      noteDrop(row, 'directory_out_of_scope');
       continue;
     }
     const titleFor = exactTitles.get(row.directory);
@@ -4013,10 +4366,10 @@ export function placeDirectoryRows(input: {
         [row.office_title, row.body_name].join(' '),
       )
     ) {
-      bump('office_not_body');
+      noteDrop(row, 'office_not_body');
       continue;
     }
-    const role = exact ? null : directoryRole(row);
+    const role = exact ? null : directoryRole(row, kind);
 
     // Candidate sites for discovery: the unit's site, with the body's page as its members page.
     const site = row.unit_site ?? null;
@@ -4058,14 +4411,31 @@ export function placeDirectoryRows(input: {
 
     if (row.name === null) continue;
     bump('holders');
+    telemetry.noteHolder(row.directory);
     const fallbackTitleFor =
       !exact && role === null ? fallbackExactTitles.get(row.directory) : undefined;
     const fallbackExactTarget =
       fallbackTitleFor !== undefined && row.office_title !== null
         ? fallbackTitleFor(unit?.name ?? row.unit_name, row.office_title, row.seat)
         : null;
-    if (role === null && !exact && fallbackExactTarget === null) {
-      bump('office_not_body');
+    const fallbackExactPlacement =
+      fallbackExactTarget !== null
+        ? exactDirectorySeat(fallbackExactTarget, unitOffices, input.records)
+        : null;
+    const fallbackExactMatched =
+      fallbackExactPlacement !== null && !('listed' in fallbackExactPlacement);
+    const canonicalRowPlacement =
+      !exact && role === null && !fallbackExactMatched && row.directory !== SC_SPD_DIRECTORY.key
+        ? matchCanonicalRowOfficer({
+            officeTitle: row.office_title,
+            seat: row.seat,
+            unitName: unit?.name ?? row.unit_name,
+            unitOffices,
+            records: input.records,
+          })
+        : null;
+    if (role === null && !exact && fallbackExactTarget === null && canonicalRowPlacement === null) {
+      noteDrop(row, 'office_not_body');
       noteDirectoryZeroYield(bodyOffices, row, checkedAt, status);
       continue;
     }
@@ -4073,7 +4443,7 @@ export function placeDirectoryRows(input: {
       (row.term_end !== null && row.term_end < input.today.slice(0, row.term_end.length)) ||
       (row.term_start !== null && row.term_start > input.today.slice(0, row.term_start.length))
     ) {
-      bump('not_current');
+      noteDrop(row, 'not_current');
       continue;
     }
     // The biennial SPD directory lists entire boards, including appointees.
@@ -4083,7 +4453,7 @@ export function placeDirectoryRows(input: {
       const reason = bodyOffices.some((o) => input.records?.get(o.slug)?.placeholder === false)
         ? 'seat_unknown'
         : 'no_office';
-      bump(reason);
+      noteDrop(row, reason);
       noteDirectoryZeroYield(bodyOffices, row, checkedAt, status);
       listed.push({
         source: 'directory',
@@ -4146,13 +4516,37 @@ export function placeDirectoryRows(input: {
         ? primary
         : exactDirectorySeat(byUnitName, exactCandidates, input.records);
     };
-    let placement = countySeat
+    const placedViaCanonicalRow =
+      canonicalRowPlacement !== null && !('listed' in canonicalRowPlacement);
+    let placement: ReturnType<typeof placeMember> = countySeat
       ? { slug: countySeat.slug, seat: null }
-      : role === null
-        ? resolveExactTitle()
-        : placeMember({ role, seat: row.seat }, bodyOffices, unitOffices);
-    // School boards elected district-wide from numbered director districts (`District 1`..`5`)
-    // share one multi-seat at-large school-board office; accept only within the office's seat bound.
+      : fallbackExactMatched
+        ? fallbackExactPlacement
+        : canonicalRowPlacement !== null
+          ? canonicalRowPlacement
+          : role === null
+            ? resolveExactTitle()
+            : placeMember({ role, seat: row.seat }, bodyOffices, unitOffices);
+    // Consolidated city-boroughs (`Mayor of Juneau`, `Mayor of Anchorage`) model their mayor under
+    // `county-executive`; similarly, consolidated `Mayor-President` offices sit under `mayor`.
+    if (
+      'listed' in placement &&
+      placement.listed === 'no_office' &&
+      role === 'mayor' &&
+      input.records !== undefined
+    ) {
+      const execMayors = unitOffices.filter((o) => {
+        if (o.officeTypeId !== 'county-executive' || o.seats !== 1) return false;
+        const rec = input.records?.get(o.slug);
+        return rec !== undefined && !rec.placeholder && /\bmayor\b/iu.test(rec.title);
+      });
+      if (execMayors.length === 1 && execMayors[0] !== undefined) {
+        placement = { slug: execMayors[0].slug, seat: null };
+      }
+    }
+    // School boards elected district-wide from numbered director districts (`District 1`..`N`,
+    // `Zone 1`..`N`, `Area 1`..`N`, `Subdistrict 1`..`N`) share one multi-seat school-board office;
+    // accept only when the district number lies within the office's seat count.
     if (
       'listed' in placement &&
       placement.listed === 'seat_unknown' &&
@@ -4167,14 +4561,16 @@ export function placeDirectoryRows(input: {
         seatKey(bodyOffices[0].label) === 'at-large') &&
       input.records?.get(bodyOffices[0].slug)?.placeholder === false
     ) {
-      const seatNumMatch = /^(?:District|Zone|Area)\s+([1-9]\d{0,2})$/iu.exec(row.seat.trim());
+      const seatNumMatch = /^(?:District|Zone|Area|Sub-?district)\s+([1-9]\d{0,2})$/iu.exec(
+        row.seat.trim(),
+      );
       const seatNum = seatNumMatch?.[1] !== undefined ? Number(seatNumMatch[1]) : null;
       if (seatNum !== null && seatNum <= bodyOffices[0].seats) {
         placement = { slug: bodyOffices[0].slug, seat: row.seat };
       }
     }
     if ('listed' in placement) {
-      bump(placement.listed);
+      noteDrop(row, placement.listed);
       const zeroTargets =
         role === null
           ? exactCandidates.length > 0 && exactCandidates.length <= 10
@@ -4197,10 +4593,12 @@ export function placeDirectoryRows(input: {
       row.directory === TWIN_FALLS.key &&
       twinFallsOffice(input.refs, districtKey) !== placement.slug
     ) {
-      bump('directory_out_of_scope');
+      noteDrop(row, 'directory_out_of_scope');
       continue;
     }
     bump('placed');
+    if (placedViaCanonicalRow) bump('canonical_row_placed');
+    telemetry.notePlaced(row.directory, placedViaCanonicalRow);
     const proof = medium(
       row.source_url,
       row.quote,
@@ -4239,9 +4637,26 @@ export function placeDirectoryRows(input: {
       row.directory === WA_LD38_DEMOCRATIC_PCOS.key ||
       row.directory === WA_KITSAP_DEMOCRATIC_PCOS.key ||
       IL_PARTY_BATCH3_SOURCES.some((s) => s.key === row.directory) ||
+      IL_PARTY_BATCH16_SOURCES.some((s) => s.key === row.directory) ||
+      MI_PARTY_BATCH16_SOURCES.some((s) => s.key === row.directory) ||
+      NJ_PARTY_BATCH16_SOURCES.some((s) => s.key === row.directory) ||
       OH_PARTY_BATCH6_SOURCES.some((s) => s.key === row.directory) ||
+      MI_PARTY_BATCH15_SOURCES.some((s) => s.key === row.directory) ||
+      NJ_PARTY_BATCH15_SOURCES.some((s) => s.key === row.directory) ||
       FL_PARTY_BATCH1_SOURCES.some((s) => s.key === row.directory) ||
       PA_PARTY_BATCH2_SOURCES.some((s) => s.key === row.directory) ||
+      PA_PARTY_BATCH16_SOURCES.some((s) => s.key === row.directory) ||
+      PA_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+      NJ_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+      MI_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+      IL_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+      CA_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+      AZ_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
+      CA_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
+      IL_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
+      MI_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
+      OH_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
+      PA_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
       MD_PARTY_BATCH1_SOURCES.some((s) => s.key === row.directory) ||
       MD_PARTY_BATCH2_SOURCES.some((s) => s.key === row.directory) ||
       txCountyPartyConfig(row.directory) !== undefined ||
@@ -4332,7 +4747,16 @@ export function placeDirectoryRows(input: {
     });
     bump('directory_roster_zero_yield');
   }
-  return { holdings, facts, attempts, zeroYields, listed, candidates, counts };
+  return {
+    holdings,
+    facts,
+    attempts,
+    zeroYields,
+    listed,
+    candidates,
+    counts,
+    telemetry: telemetry.snapshot(),
+  };
 }
 
 /** A directory row as the stored read keeps it: only the fields matching reads. */
@@ -4361,9 +4785,26 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     row.directory === WA_LD38_DEMOCRATIC_PCOS.key ||
     row.directory === WA_KITSAP_DEMOCRATIC_PCOS.key ||
     IL_PARTY_BATCH3_SOURCES.some((s) => s.key === row.directory) ||
+    IL_PARTY_BATCH16_SOURCES.some((s) => s.key === row.directory) ||
+    MI_PARTY_BATCH16_SOURCES.some((s) => s.key === row.directory) ||
+    NJ_PARTY_BATCH16_SOURCES.some((s) => s.key === row.directory) ||
     OH_PARTY_BATCH6_SOURCES.some((s) => s.key === row.directory) ||
+    MI_PARTY_BATCH15_SOURCES.some((s) => s.key === row.directory) ||
+    NJ_PARTY_BATCH15_SOURCES.some((s) => s.key === row.directory) ||
     FL_PARTY_BATCH1_SOURCES.some((s) => s.key === row.directory) ||
     PA_PARTY_BATCH2_SOURCES.some((s) => s.key === row.directory) ||
+    PA_PARTY_BATCH16_SOURCES.some((s) => s.key === row.directory) ||
+    PA_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+    NJ_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+    MI_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+    IL_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+    CA_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+    AZ_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
+    CA_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
+    IL_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
+    MI_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
+    OH_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
+    PA_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
     MD_PARTY_BATCH1_SOURCES.some((s) => s.key === row.directory) ||
     MD_PARTY_BATCH2_SOURCES.some((s) => s.key === row.directory) ||
     txCountyPartyConfig(row.directory) !== undefined ||
@@ -5254,6 +5695,8 @@ async function runRosters(
     const districtBoard = !duplicateKeys.has(ref.slug)
       ? metropolitanDistrict(state, ref, row)
       : undefined;
+    const rawLabel = seatLabelOf(title) ?? officeLabel(title, ref.district_key);
+    const seatLabel = officeSeatLabel(title, ref.district_key);
     return {
       ...(districtBoard ? { districtBoard } : {}),
       ...(!duplicateKeys.has(ref.slug) &&
@@ -5264,7 +5707,10 @@ async function runRosters(
       jurisdictionKey: ref.jurisdiction_key,
       officeTypeId: ref.office_type_id,
       seats: ref.seats,
-      label: officeSeatLabel(title, ref.district_key),
+      label: seatLabel ?? rawLabel,
+      ...(rawLabel !== null && seatLabel === null
+        ? { jurisdictionDistrictLabel: true as const }
+        : {}),
     };
   });
   const seats = new Map(bodyOffices.map((office) => [office.slug, office.seats]));
@@ -5727,6 +6173,12 @@ async function runRosters(
         (state === 'OH' &&
           ohLakePeriod(ctx.today) &&
           OH_PARTY_BATCH6_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'MI' &&
+          miPartyBatch15Period(ctx.today) &&
+          MI_PARTY_BATCH15_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'NJ' &&
+          njPartyBatch15Period(ctx.today) &&
+          NJ_PARTY_BATCH15_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'FL' &&
           flBrowardPeriod(ctx.today) &&
           FL_PARTY_BATCH1_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -5798,6 +6250,33 @@ async function runRosters(
         (state === 'PA' &&
           paBatch2Period(ctx.today) &&
           PA_PARTY_BATCH2_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'PA' &&
+          paPartyBatch16Period(ctx.today) &&
+          PA_PARTY_BATCH16_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'MI' &&
+          miPartyBatch16Period(ctx.today) &&
+          MI_PARTY_BATCH16_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'NJ' &&
+          njPartyBatch16Period(ctx.today) &&
+          NJ_PARTY_BATCH16_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'IL' &&
+          ilPartyBatch16Period(ctx.today) &&
+          IL_PARTY_BATCH16_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'PA' &&
+          paPartyBatch17Period(ctx.today) &&
+          PA_PARTY_BATCH17_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'NJ' &&
+          njPartyBatch17Period(ctx.today) &&
+          NJ_PARTY_BATCH17_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'MI' &&
+          miPartyBatch17Period(ctx.today) &&
+          MI_PARTY_BATCH17_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'IL' &&
+          ilPartyBatch17Period(ctx.today) &&
+          IL_PARTY_BATCH17_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'CA' &&
+          caPartyBatch17Period(ctx.today) &&
+          CA_PARTY_BATCH17_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'PA' &&
           paBatch3Period(ctx.today) &&
           PA_PARTY_BATCH3_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -6102,6 +6581,13 @@ async function runRosters(
       }
     }
     add('directory_', placed.counts);
+    const actionableTelemetry = actionableDirectoryTelemetry(placed.telemetry);
+    if (actionableTelemetry.length > 0) {
+      ctx.log.info('local.directory_match_telemetry', {
+        state,
+        directories: actionableTelemetry,
+      });
+    }
     appendAll(holdings, placed.holdings);
     appendAll(facts, placed.facts);
     appendAll(linkAttempts, placed.attempts);
@@ -6856,6 +7342,9 @@ const GATED_DIRECTORY_READERS: ReadonlySet<string> = new Set([
   ST_CLAIR_DEMOCRATIC_PCS.key,
   KANE_COMMITTEE.key,
   ...IL_PARTY_BATCH3_SOURCES.map((s) => s.key),
+  ...IL_PARTY_BATCH16_SOURCES.map((s) => s.key),
+  ...MI_PARTY_BATCH16_SOURCES.map((s) => s.key),
+  ...NJ_PARTY_BATCH16_SOURCES.map((s) => s.key),
   NYC_COUNCIL.key,
   AK_COUNCILS.key,
   IN_AIM.key,
@@ -6865,6 +7354,8 @@ const GATED_DIRECTORY_READERS: ReadonlySet<string> = new Set([
   ...ohioBatch7Sources.map((s) => s.key),
   HENRY_OH_COMMITTEE.key,
   ...OH_PARTY_BATCH6_SOURCES.map((s) => s.key),
+  ...MI_PARTY_BATCH15_SOURCES.map((s) => s.key),
+  ...NJ_PARTY_BATCH15_SOURCES.map((s) => s.key),
   ...FL_PARTY_BATCH1_SOURCES.map((s) => s.key),
   ...ohioBatch4Sources.map((s) => s.key),
   ...ohioBatch8Sources.map((s) => s.key),
@@ -6893,6 +7384,18 @@ const GATED_DIRECTORY_READERS: ReadonlySet<string> = new Set([
   ALLEGHENY_COMMITTEE.key,
   PHILADELPHIA_COMMITTEE.key,
   ...PA_PARTY_BATCH2_SOURCES.map((s) => s.key),
+  ...PA_PARTY_BATCH16_SOURCES.map((s) => s.key),
+  ...PA_PARTY_BATCH17_SOURCES.map((s) => s.key),
+  ...NJ_PARTY_BATCH17_SOURCES.map((s) => s.key),
+  ...MI_PARTY_BATCH17_SOURCES.map((s) => s.key),
+  ...IL_PARTY_BATCH17_SOURCES.map((s) => s.key),
+  ...CA_PARTY_BATCH17_SOURCES.map((s) => s.key),
+  ...AZ_PARTY_BATCH14_SOURCES.map((s) => s.key),
+  ...CA_PARTY_BATCH14_SOURCES.map((s) => s.key),
+  ...IL_PARTY_BATCH14_SOURCES.map((s) => s.key),
+  ...MI_PARTY_BATCH14_SOURCES.map((s) => s.key),
+  ...OH_PARTY_BATCH14_SOURCES.map((s) => s.key),
+  ...PA_PARTY_BATCH14_SOURCES.map((s) => s.key),
   PA_DCED_OFFICIALS.key,
   SC_DIRECTORY.key,
   SC_DNR.key,
@@ -6942,6 +7445,9 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [AZ_APPELLATE_JUDGES.key, readAzAppellateJudges],
     [AZ_MARICOPA_JUDGES.key, readAzMaricopaJudges],
     [AZ_ASA_SHERIFFS.key, readAzAsaSheriffs],
+    [AZ_MESA_COUNCIL.key, readAzMesaCouncil],
+    [AZ_AZLEAGUE_MUNICIPAL.key, readAzAzleagueMunicipal],
+    [AZ_MARICOPA_REPUBLICAN_LD_CHAIRS.key, (ctx) => readMaricopaRepublicanLdChairs(ctx)],
   ],
   CA: [
     [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
@@ -6960,6 +7466,31 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CA_CDAA_ATTORNEYS.key, readCaCdaaAttorneys],
     [CA_CAA_OFFICERS.key, readCaCaaOfficers],
     [CA_CACTTC_COUNTY_WEBSITES.key, readCaCacttcCountyWebsites],
+    [CA_LA_DEMOCRATIC_CENTRAL_COMMITTEE.key, (ctx) => readLaDemocraticCentralCommittee(ctx)],
+    [CA_SF_DEMOCRATIC_CENTRAL_COMMITTEE.key, (ctx) => readSfDemocraticCentralCommittee(ctx)],
+    [
+      CA_SANTA_CLARA_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+      (ctx) => readSantaClaraDemocraticCentralCommittee(ctx),
+    ],
+    [
+      CA_SACRAMENTO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+      (ctx) => readSacramentoDemocraticCentralCommittee(ctx),
+    ],
+    [CA_APPELLATE_JUDGES.key, (ctx) => readCaAppellateJudges(ctx)],
+    [CA_OC_JUDGES.key, (ctx) => readCaOcJudges(ctx)],
+    [CA_ALAMEDA_JUDGES.key, (ctx) => readCaAlamedaJudges(ctx)],
+    [CA_FRESNO_JUDGES.key, (ctx) => readCaFresnoJudges(ctx)],
+    [CA_STANISLAUS_JUDGES.key, (ctx) => readCaStanislausJudges(ctx)],
+    [CA_MONTEREY_JUDGES.key, (ctx) => readCaMontereyJudges(ctx)],
+    [CA_MARIN_JUDGES.key, (ctx) => readCaMarinJudges(ctx)],
+    [
+      CA_SAN_DIEGO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+      (ctx) => readCaSanDiegoDemocraticCentralCommittee(ctx),
+    ],
+    [
+      CA_SAN_MATEO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+      (ctx) => readCaSanMateoDemocraticCentralCommittee(ctx),
+    ],
   ],
   CO: [
     [CO_COURTS.key, readCoCourts],
@@ -6984,6 +7515,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [DC_ANC.key, readAncDirectory],
     [DC_COUNCIL_MEMBERS.key, readDcCouncilMembers],
     [DC_SBOE_MEMBERS.key, readDcSboeMembers],
+    [DC_DEMOCRATIC_STATE_COMMITTEE.key, readDcDemocraticStateCommittee],
   ],
   DE: [
     [DE_LOCAL_WEBSITES.key, (ctx) => readDelawareLocalWebsites(ctx)],
@@ -6995,6 +7527,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [HI_HONOLULU_COUNCIL.key, readHonoluluCouncil],
     [HI_KAUAI_COUNCIL.key, readKauaiCouncil],
     [HI_MAUI_COUNCIL.key, readHiMauiCouncil],
+    [HI_JUDICIARY_JUDGES.key, readHiJudiciaryJudges],
   ],
   GA: [
     [GA_SHERIFFS.key, readGaSheriffs],
@@ -7005,6 +7538,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [GA_SWCC_SUPERVISORS.key, readGaSwccSupervisors],
     [GA_DEKALB_COMMISSION.key, readDeKalbCommission],
     [GA_ACCG_COUNTY_WEBSITES.key, readGaAccgCountyWebsites],
+    [GA_CPCJ_PROBATE_JUDGES.key, readGaCpcjProbateJudges],
+    [GA_PACGA_PROSECUTORS.key, readGaPacgaProsecutors],
   ],
   FL: [
     [FL_DOS.key, () => Promise.resolve(readFloridaDos())],
@@ -7021,7 +7556,12 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [FL_FSA_SHERIFFS.key, readFlFsaSheriffs],
     [FL_FSE_SUPERVISORS.key, readFlFseSupervisors],
     [FL_DOR_WEBSITES.key, readFlDorWebsites],
+    [FL_FPDA_PUBLIC_DEFENDERS.key, readFlFpdaPublicDefenders],
     [FL_FAC_COMMISSIONERS.key, (ctx) => readFlFacCommissioners(ctx)],
+    [FL_11CIR_JUDGES.key, (ctx) => readFl11CirJudges(ctx)],
+    [FL_9CIR_JUDGES.key, (ctx) => readFl9CirJudges(ctx)],
+    [FL_12CIR_JUDGES.key, (ctx) => readFl12CirJudges(ctx)],
+    [FL_19CIR_JUDGES.key, (ctx) => readFl19CirJudges(ctx)],
   ],
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
@@ -7043,6 +7583,9 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [IN_AIM.key, readInAim],
     [IN_IASWCD_SWCD_WEBSITES.key, readInIaswcdSwcdWebsites],
     [IN_IRA_RECORDERS.key, readInIraRecorders],
+    [IN_ACCCIND_CLERKS.key, readInAcccindClerks],
+    [IN_ICAA_ASSESSORS.key, readInIcaaAssessors],
+    [IN_CARMEL_COUNCIL.key, readInCarmelCouncil],
   ],
   IA: [
     ...iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
@@ -7050,7 +7593,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [IA_APPELLATE_JUDGES.key, readIaAppellateJudges],
     [IA_IDALS_SWCD_WEBSITES.key, readIaSwcdWebsites],
     [IA_ICAA_ATTORNEYS.key, readIaIcaaAttorneys],
+    [IA_ILR_RECORDERS.key, readIaIlrRecorders],
+    [IA_ISSDA_SHERIFFS.key, (ctx) => readIaIssdaSheriffs(ctx)],
     [IA_ISACA_AUDITORS.key, readIaIsacaAuditors],
+    [IA_IDALS_SWCD_COMMISSIONERS.key, (ctx) => readIaIdalsSwcdCommissioners(ctx)],
   ],
   LA: [
     ...laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
@@ -7059,13 +7605,23 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [LA_EBR_SCHOOL_BOARDS.key, readLaEbrSchoolBoards],
     [LA_EBR_COUNCILS.key, readLaEbrCouncils],
     [LA_NEW_ORLEANS_COUNCIL.key, readLaNewOrleansCouncil],
+    [LA_LCCA_CLERKS.key, readLaLccaClerks],
+    [LA_LSA_SHERIFFS.key, readLaLsaSheriffs],
     [LA_LDAA_ATTORNEYS.key, readLaLdaaAttorneys],
+    [LA_LAA_ASSESSORS.key, readLaLaaAssessors],
   ],
   MA: [
     [MA_BOSTON_COUNCIL.key, readBostonCouncil],
     [MA_MACD_CONSERVATION_WEBSITES.key, readMaMacdConservationWebsites],
+    [MA_MSA_SHERIFFS.key, readMaMsaSheriffs],
+    [MA_SOMERVILLE_COUNCIL.key, readMaSomervilleCouncil],
   ],
-  ME: [[ME_MCCA_COUNTY_OFFICIALS.key, readMeMccaCountyOfficials]],
+  ME: [
+    [ME_MCCA_COUNTY_OFFICIALS.key, readMeMccaCountyOfficials],
+    [ME_MPA_DISTRICT_ATTORNEYS.key, readMeMpaDistrictAttorneys],
+    [ME_MACD_CONSERVATION_WEBSITES.key, readMeMacdConservationWebsites],
+    [ME_MRDA_DEEDS_WEBSITES.key, readMeMrdaDeedsWebsites],
+  ],
   MD: [
     [MD_MANUAL.key, (ctx) => readMarylandManual(ctx)],
     [MD_CARROLL_PARTY.key, readCarrollParty],
@@ -7080,6 +7636,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MD_MONTGOMERY_DEM_PARTY.key, readMontgomeryDemocraticCommittee],
     [MD_BALTIMORE_GOP_PARTY.key, readBaltimoreRepublicanCommittee],
     [MD_WORCESTER_DEM_PARTY.key, readWorcesterDemocraticCommittee],
+    [MD_PRINCEGEORGES_COUNCIL.key, readMdPrinceGeorgesCouncil],
   ],
   MI: [
     [MI_SOS.key, () => Promise.resolve(readMichiganSos())],
@@ -7089,7 +7646,35 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MI_CLINTON_DEMOCRATIC_DELEGATES.key, readMiClintonDemocraticDelegates],
     [MI_GRAND_TRAVERSE_DEMOCRATIC_DELEGATES.key, readMiGrandTraverseDemocraticDelegates],
     [MI_PAAM_PROSECUTORS.key, readMiPaamProsecutors],
+    [MI_MSA_SHERIFFS.key, readMiMsaSheriffs],
+    [MI_WAYNE_DEMOCRATIC_DELEGATES.key, (ctx) => readMiWayneDemocraticDelegates(ctx)],
+    [MI_WAYNE_REPUBLICAN_DELEGATES.key, (ctx) => readMiWayneRepublicanDelegates(ctx)],
+    [MI_ST_CLAIR_DEMOCRATIC_DELEGATES.key, (ctx) => readMiStClairDemocraticDelegates(ctx)],
+    [MI_ST_CLAIR_REPUBLICAN_DELEGATES.key, (ctx) => readMiStClairRepublicanDelegates(ctx)],
+    [MI_MONTCALM_DEMOCRATIC_DELEGATES.key, (ctx) => readMiMontcalmDemocraticDelegates(ctx)],
+    [MI_MONTCALM_REPUBLICAN_DELEGATES.key, (ctx) => readMiMontcalmRepublicanDelegates(ctx)],
+    [MI_JACKSON_DEMOCRATIC_DELEGATES.key, (ctx) => readMiJacksonDemocraticDelegates(ctx)],
+    [MI_JACKSON_REPUBLICAN_DELEGATES.key, (ctx) => readMiJacksonRepublicanDelegates(ctx)],
+    [MI_MUSKEGON_DEMOCRATIC_DELEGATES.key, (ctx) => readMiMuskegonDemocraticDelegates(ctx)],
+    [MI_MUSKEGON_REPUBLICAN_DELEGATES.key, (ctx) => readMiMuskegonRepublicanDelegates(ctx)],
+    [MI_LENAWEE_DEMOCRATIC_DELEGATES.key, (ctx) => readMiLenaweeDemocraticDelegates(ctx)],
+    [MI_LENAWEE_REPUBLICAN_DELEGATES.key, (ctx) => readMiLenaweeRepublicanDelegates(ctx)],
+    [MI_MACOMB_DEMOCRATIC_DELEGATES.key, (ctx) => readMiMacombDemocraticDelegates(ctx)],
+    [MI_MACOMB_REPUBLICAN_DELEGATES.key, (ctx) => readMiMacombRepublicanDelegates(ctx)],
+    [MI_OTTAWA_DEMOCRATIC_DELEGATES.key, (ctx) => readMiOttawaDemocraticDelegates(ctx)],
+    [MI_OTTAWA_REPUBLICAN_DELEGATES.key, (ctx) => readMiOttawaRepublicanDelegates(ctx)],
     [MI_OAKLAND_DEMOCRATIC_OFFICERS.key, readOaklandDemocraticOfficers],
+    [MI_OAKLAND_DEMOCRATIC_DELEGATES.key, (ctx) => readMiOaklandDemocraticDelegates(ctx)],
+    [MI_OAKLAND_REPUBLICAN_DELEGATES.key, (ctx) => readMiOaklandRepublicanDelegates(ctx)],
+    [MI_LIVINGSTON_DEMOCRATIC_DELEGATES.key, (ctx) => readMiLivingstonDemocraticDelegates(ctx)],
+    [MI_LIVINGSTON_REPUBLICAN_DELEGATES.key, (ctx) => readMiLivingstonRepublicanDelegates(ctx)],
+    [MI_SAGINAW_DEMOCRATIC_DELEGATES.key, (ctx) => readMiSaginawDemocraticDelegates(ctx)],
+    [MI_SAGINAW_REPUBLICAN_DELEGATES.key, (ctx) => readMiSaginawRepublicanDelegates(ctx)],
+    [MI_MACDC_DRAIN_COMMISSIONERS.key, (ctx) => readMiMacdcDrainCommissioners(ctx)],
+    [MI_BAY_DEMOCRATIC_DELEGATES.key, (ctx) => readMiBayDemocraticDelegates(ctx)],
+    [MI_BAY_REPUBLICAN_DELEGATES.key, (ctx) => readMiBayRepublicanDelegates(ctx)],
+    [MI_OAKLAND_COMMISSION.key, readMiOaklandCommission],
+    [MI_DETROIT_COUNCIL.key, readMiDetroitCouncil],
   ],
   MN: [
     [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
@@ -7108,11 +7693,16 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MO_STC_OFFICERS.key, (ctx) => readMoStcCountyOfficers(ctx)],
     [MO_DNR_SWCD_WEBSITES.key, readMoSwcdWebsites],
     [MO_MAPA_PROSECUTORS.key, readMoMapaProsecutors],
+    [MO_MACCEA_CLERKS.key, readMoMacceaClerks],
+    [MO_APPELLATE_JUDGES.key, (ctx) => readMoAppellateJudges(ctx)],
+    [MO_MCTA_TREASURERS.key, readMoMctaTreasurers],
   ],
   MS: [
     [MS_DIRECTORY.key, readMississippi],
     [MS_MSCHCA_CHANCERY_CLERKS.key, readMsMschcaChanceryClerks],
     [MS_MSA_SHERIFFS.key, readMsMsaSheriffs],
+    [MS_JACKSON_COUNCIL.key, readMsJacksonCouncil],
+    [MS_BILOXI_COUNCIL.key, readMsBiloxiCouncil],
   ],
   MT: [
     [MT_DISTRICT_CLERKS.key, (ctx) => readMontanaDistrictClerks(ctx)],
@@ -7124,6 +7714,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ...ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
     [KS_COUNTY_CLERKS.key, (ctx) => readKansasCountyClerks(ctx)],
     [KS_KRODA_REGISTERS_OF_DEEDS.key, readKsKrodaRegistersOfDeeds],
+    [KS_KSA_SHERIFFS.key, readKsKsaSheriffs],
   ],
   ND: [
     ...ndTownships.map((s): DirectoryReader => [s.key, (ctx) => readNdTownships(ctx, s)]),
@@ -7151,12 +7742,20 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NE_NECAA_COUNTY_ATTORNEYS.key, readNeNecaaCountyAttorneys],
     [NE_NSA_SHERIFFS.key, readNeNsaSheriffs],
     [NE_LONM_WEBSITES.key, readNeLonmWebsites],
+    [NE_JUDICIAL_DISTRICT_CLERKS.key, readNeJudicialDistrictClerks],
+    [NE_JUDICIAL_JUDGES.key, readNeJudicialJudges],
   ],
-  NH: [[NH_NHACD_CONSERVATION_WEBSITES.key, readNhNhacdConservationWebsites]],
+  NH: [
+    [NH_NHACD_CONSERVATION_WEBSITES.key, readNhNhacdConservationWebsites],
+    [NH_NHSA_SHERIFFS.key, readNhNhsaSheriffs],
+    [NH_NHDEEDS_REGISTERS.key, readNhNhdeedsRegisters],
+    [NH_CONCORD_COUNCIL.key, readNhConcordCouncil],
+  ],
   NM: [
     [NM_COUNTY_CLERKS.key, (ctx) => readNewMexicoCountyClerks(ctx)],
     [NM_APPELLATE_JUDGES.key, readNmAppellateJudges],
     [NM_MUNICIPAL_WEBSITES.key, readNmMunicipalWebsites],
+    [NM_COUNTIES_OFFICERS.key, readNmCountiesOfficers],
     [NM_COUNTIES_COMMISSIONERS.key, readNmCountiesCommissioners],
   ],
   NV: [
@@ -7175,6 +7774,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NY_DAASNY_DISTRICT_ATTORNEYS.key, readNyDaasnyDistrictAttorneys],
     [NY_MONROE_LEGISLATURE.key, readMonroeLegislature],
     [NY_NYSSA_SHERIFFS.key, readNyNyssaSheriffs],
+    [NY_ERIE_LEGISLATURE.key, readNyErieLegislature],
   ],
   NJ: [
     [NJ_DCA, readNjMayors],
@@ -7192,7 +7792,16 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NJ_HUNTERDON_DEMOCRATIC_CHAIRS.key, readHunterdonDemocraticChairs],
     [NJ_GOV_WEBSITES.key, readNjWebsites],
     [NJ_JERSEYCITY_COUNCIL.key, readJerseyCityCouncil],
+    [NJ_HUNTERDON_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjHunterdonDemocraticCommittee(ctx)],
+    [NJ_HUNTERDON_REPUBLICAN_COMMITTEE.key, (ctx) => readNjHunterdonRepublicanCommittee(ctx)],
+    [NJ_BURLINGTON_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjBurlingtonDemocraticCommittee(ctx)],
+    [NJ_CAMDEN_REPUBLICAN_COMMITTEE.key, (ctx) => readNjCamdenRepublicanCommittee(ctx)],
+    [NJ_ESSEX_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjEssexDemocraticCommittee(ctx)],
+    [NJ_SOMERSET_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjSomersetDemocraticCommittee(ctx)],
+    [NJ_CUMBERLAND_REPUBLICAN_COMMITTEE.key, (ctx) => readNjCumberlandRepublicanCommittee(ctx)],
     [NJ_COANJ_OFFICERS.key, readNjCoanjOfficers],
+    [NJ_OCEAN_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjOceanDemocraticCommittee(ctx)],
+    [NJ_OCEAN_REPUBLICAN_COMMITTEE.key, (ctx) => readNjOceanRepublicanCommittee(ctx)],
   ],
   KY: [
     ...kySources.map((s): DirectoryReader => [s.key, (ctx) => readKentucky(ctx, s)]),
@@ -7208,6 +7817,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ...arCounties.map((s): DirectoryReader => [s.key, (ctx) => readArkansas(ctx, s)]),
     [AR_SCHOOL_WEBSITES.key, (ctx) => readArSchoolWebsites(ctx)],
     [AR_ARACD_MEETINGS.key, readArArcdMeetings],
+    [AR_AAC_COUNTY_OFFICERS.key, (ctx) => readArAacCountyOfficers(ctx)],
+    [AR_DISTRICT_JUDGES.key, (ctx) => readArDistrictJudges(ctx)],
   ],
   OK: [
     [OK_OKC_COUNCIL.key, readOkcCouncil],
@@ -7215,6 +7826,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ...okCounties.map((s): DirectoryReader => [s.key, (ctx) => readOklahoma(ctx, s)]),
     [OK_TULSA_COUNCIL.key, readTulsaCouncil],
     [OK_SCHOOL_WEBSITES.key, (ctx) => readOkSchoolWebsites(ctx)],
+    [OK_CAAOK_ASSESSORS.key, readOkCaaokAssessors],
+    [OK_CTAO_TREASURERS.key, readOkCtaoTreasurers],
   ],
   OH: [
     [OH_COURTS.key, readOhCourts],
@@ -7227,6 +7840,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [OH_COLUMBUS_COUNCIL.key, readOhColumbusCouncil],
     [OH_OPAA_PROSECUTORS.key, readOhOpaaProsecutors],
     [OH_CAAO_AUDITORS.key, readOhCaaoAuditors],
+    [OH_CTAO_TREASURERS.key, (ctx) => readOhCtaoTreasurers(ctx)],
     ...ohioCommitteeSources.map((s): DirectoryReader => [
       s.key,
       (ctx) => readOhioCommittee(ctx, s),
@@ -7237,6 +7851,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [OH_LAKE_DEMOCRATIC_COMMITTEE.key, readLakeDemocraticCommittee],
     [OH_LAKE_REPUBLICAN_COMMITTEE.key, readLakeRepublicanCommittee],
     [OH_DEMOCRATIC_COUNTY_CHAIRS.key, readOhioDemocraticChairs],
+    [OH_HARDIN_DEMOCRATIC_COMMITTEE.key, (ctx) => readHardinDemocraticCommittee(ctx)],
+    [OH_HARDIN_REPUBLICAN_COMMITTEE.key, (ctx) => readHardinRepublicanCommittee(ctx)],
     ...ohioBatch4Sources.map((s): DirectoryReader => [s.key, (ctx) => readOhioBatch4(ctx, s)]),
     ...ohioBatch8Sources.map((s): DirectoryReader => [s.key, (ctx) => readOhioBatch8(ctx, s)]),
   ],
@@ -7252,7 +7868,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [OR_MULTNOMAH_COMMISSION.key, readMultnomahCommission],
     [OR_JUDGES.key, readOrJudges],
     [OR_ODA_SWCD.key, (ctx) => readOrOdaSwcd(ctx)],
-    [OR_PORTLAND_COUNCIL.key, readPortlandCouncil],
+    [OR_OSSA_SHERIFFS.key, readOrOssaSheriffs],
   ],
   PA: [
     [PA_PLEAS.key, readPaPleas],
@@ -7285,8 +7901,22 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [PA_LANCASTER_REPUBLICAN_COMMITTEE.key, readLancasterRepublicanCommittee],
     [PA_CHESTER_DEMOCRATIC_STATE_COMMITTEE.key, readChesterDemocraticStateCommittee],
     [PA_ALLEGHENY_REPUBLICAN_LOCAL_CHAIRS.key, readAlleghenyRepublicanLocalChairs],
+    [PA_DELAWARE_DEMOCRATIC_LOCAL_CHAIRS.key, (ctx) => readDelawareDemocraticLocalChairs(ctx)],
+    [PA_DELAWARE_REPUBLICAN_LOCAL_LEADERS.key, (ctx) => readDelawareRepublicanLocalLeaders(ctx)],
     [PA_PDAA_ATTORNEYS.key, readPaPdaaAttorneys],
+    [PA_ALLEGHENY_REPUBLICAN_COMMITTEE.key, (ctx) => readPaAlleghenyRepublicanCommittee(ctx)],
+    [PA_ERIE_DEMOCRATIC_COMMITTEE.key, (ctx) => readPaErieDemocraticCommittee(ctx)],
+    [PA_ERIE_REPUBLICAN_COMMITTEE.key, (ctx) => readPaErieRepublicanCommittee(ctx)],
+    [PA_PRODA_RECORDERS.key, readPaProdaRecorders],
     [PA_LANCASTER_DEMOCRATIC_STATE_COMMITTEE.key, readLancasterDemocraticStateCommittee],
+    [PA_BERKS_DEMOCRATIC_COMMITTEE.key, (ctx) => readPaBerksDemocraticCommittee(ctx)],
+    [PA_BERKS_REPUBLICAN_COMMITTEE.key, (ctx) => readPaBerksRepublicanCommittee(ctx)],
+    [PA_CHESTER_DEMOCRATIC_COMMITTEE.key, (ctx) => readPaChesterDemocraticCommittee(ctx)],
+    [PA_CHESTER_REPUBLICAN_COMMITTEE.key, (ctx) => readPaChesterRepublicanCommittee(ctx)],
+    [PA_NORTHAMPTON_DEMOCRATIC_COMMITTEE.key, (ctx) => readPaNorthamptonDemocraticCommittee(ctx)],
+    [PA_NORTHAMPTON_REPUBLICAN_COMMITTEE.key, (ctx) => readPaNorthamptonRepublicanCommittee(ctx)],
+    [PA_CENTRE_DEMOCRATIC_COMMITTEE.key, (ctx) => readPaCentreDemocraticCommittee(ctx)],
+    [PA_PACOURTS_CLERKS.key, readPaPacourtsClerks],
   ],
   IL: [
     ...illinoisTownships.map((s): DirectoryReader => [
@@ -7308,18 +7938,76 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [IL_DEKALB_COMMITTEE.key, readDeKalbCommittee],
     [IL_LIVINGSTON_COMMITTEE.key, readLivingstonCommittee],
     [IL_RANDOLPH_COMMITTEE.key, readRandolphCommittee],
+    [IL_ISA_SHERIFFS.key, readIlIsaSheriffs],
+    [
+      IL_DUPAGE_DEMOCRATIC_COMMITTEEPERSONS.key,
+      (ctx) => readIlDuPageDemocraticCommitteepersons(ctx),
+    ],
+    [
+      IL_DUPAGE_REPUBLICAN_COMMITTEEPERSONS.key,
+      (ctx) => readIlDuPageRepublicanCommitteepersons(ctx),
+    ],
+    [
+      IL_MADISON_DEMOCRATIC_COMMITTEEPERSONS.key,
+      (ctx) => readIlMadisonDemocraticCommitteepersons(ctx),
+    ],
+    [
+      IL_MADISON_REPUBLICAN_COMMITTEEPERSONS.key,
+      (ctx) => readIlMadisonRepublicanCommitteepersons(ctx),
+    ],
+    [
+      IL_MCHENRY_REPUBLICAN_COMMITTEEPERSONS.key,
+      (ctx) => readIlMcHenryRepublicanCommitteepersons(ctx),
+    ],
+    [
+      IL_KANKAKEE_DEMOCRATIC_COMMITTEEPERSONS.key,
+      (ctx) => readIlKankakeeDemocraticCommitteepersons(ctx),
+    ],
+    [
+      IL_KANKAKEE_REPUBLICAN_COMMITTEEPERSONS.key,
+      (ctx) => readIlKankakeeRepublicanCommitteepersons(ctx),
+    ],
+    [
+      IL_BLOOMINGTON_DEMOCRATIC_COMMITTEEPERSONS.key,
+      (ctx) => readIlBloomingtonDemocraticCommitteepersons(ctx),
+    ],
+    [
+      IL_BLOOMINGTON_REPUBLICAN_COMMITTEEPERSONS.key,
+      (ctx) => readIlBloomingtonRepublicanCommitteepersons(ctx),
+    ],
+    [IL_ILSAAP_STATES_ATTORNEYS.key, (ctx) => readIlIlsaapStatesAttorneys(ctx)],
+    [IL_CHICAGO_ALDERPERSONS.key, readIlChicagoAlderpersons],
+    [IL_IARSS_SUPERINTENDENTS.key, readIlIarssSuperintendents],
     [IL_COOK_DEMOCRATIC_COMMITTEEPERSONS.key, readCookDemocraticCommitteepersons],
+    [IL_DEMOCRATIC_COUNTY_CHAIRS.key, (ctx) => readIlDemocraticCountyChairs(ctx)],
+    [
+      IL_WILLIAMSON_DEMOCRATIC_COMMITTEEPERSONS.key,
+      (ctx) => readIlWilliamsonDemocraticCommitteepersons(ctx),
+    ],
+    [
+      IL_WILLIAMSON_REPUBLICAN_COMMITTEEPERSONS.key,
+      (ctx) => readIlWilliamsonRepublicanCommitteepersons(ctx),
+    ],
+    [
+      IL_TAZEWELL_DEMOCRATIC_COMMITTEEPERSONS.key,
+      (ctx) => readIlTazewellDemocraticCommitteepersons(ctx),
+    ],
   ],
   RI: [
     [RI_MUNICIPAL_WEBSITES.key, (ctx) => readRhodeIslandMunicipalWebsites(ctx)],
     [RI_SOS_MUNICIPAL_OFFICIALS.key, readRiSosMunicipalOfficials],
+    [RI_PAWTUCKET_COUNCIL.key, readRiPawtucketCouncil],
+    [RI_EASTPROV_COUNCIL.key, readRiEastProvidenceCouncil],
   ],
   SC: [
     [SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs],
     [SC_DIRECTORY.key, readScDirectory],
     [SC_DNR.key, readScDnr],
     [SC_SCSA_SHERIFFS.key, readScScsaSheriffs],
+    [SC_SCCA_CORONERS.key, readScSccaCoroners],
     [SC_SEC_WEBSITES.key, readScSecWebsites],
+    [SC_CPC_SOLICITORS.key, readScCpcSolicitors],
+    [SC_SCATT_OFFICERS.key, readScScattOfficers],
   ],
   SD: [
     [SD_MANUAL.key, readSouthDakotaManual],
@@ -7327,16 +8015,21 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [SD_JUDGES.key, readSdJudges],
     [SD_SUPREME_COURT.key, readSdSupremeCourt],
     [SD_SCHOOL_WEBSITES.key, (ctx) => readSdSchoolWebsites(ctx)],
+    [SD_SDSA_SHERIFFS.key, readSdSdsaSheriffs],
+    [SD_SDSAA_STATES_ATTORNEYS.key, readSdSdsaaStatesAttorneys],
   ],
   TN: [
     [TN_COMPTROLLER.key, readTennesseeComptroller],
     [TN_SHERIFFS.key, readTennesseeSheriffs],
     [TN_MEMPHIS_COUNCIL.key, readMemphisCouncil],
+    [TN_TNDAGC_ATTORNEYS.key, readTnTndagcAttorneys],
+    [TN_CTAS_COUNTY_OFFICERS.key, readTnCtasCountyOfficers],
     [TN_CTAS_COUNTY_MAYORS.key, readTnCtasCountyMayors],
     [TN_CTAS_COUNTY_COMMISSIONERS.key, readTnCtasCountyCommissioners],
     [TN_CTAS_COUNTY_WEBSITES.key, readTnCtasCountyWebsites],
     [TN_MTAS_MAYORS.key, readTnMtasMayors],
     [TN_MTAS_GOVERNING_BODIES.key, readTnMtasGoverningBodies],
+    [TN_CTAS_CIRCUIT_CLERKS.key, readTnCtasCircuitClerks],
   ],
   TX: [
     [TX_DEMOCRATIC_CHAIRS.key, readTexasDemocraticChairs],
@@ -7383,13 +8076,16 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_TRAVIS_COMMISSION.key, readTravisCommission],
     [TX_DALLAS_COMMISSION.key, readDallasCommission],
     [TX_HARRIS_OFFICIALS.key, readTxHarrisOfficials],
+    [TX_SAT_SHERIFFS.key, readTxSatSheriffs],
     [TX_ASKTED_SCHOOL_WEBSITES.key, readTxSchoolWebsites],
+    [TX_CTAT_TREASURERS.key, readTxCtatTreasurers],
   ],
   UT: [
     [UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)],
     [UT_JUDGES.key, readUtJudges],
     [UT_SLCO_COUNCIL.key, readSlcoCouncil],
     [UT_USBE_SCHOOL_WEBSITES.key, readUtUsbeSchoolWebsites],
+    [UT_USA_SHERIFFS.key, readUtUsaSheriffs],
   ],
   VA: [
     [VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)],
@@ -7399,13 +8095,16 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [VA_DCR_SWCD_DIRECTORS.key, (ctx) => readVaDcrSwcdDirectors(ctx)],
     [VA_VASWCD_WEBSITES.key, readVaVaswcdWebsites],
     [VA_FAIRFAX_SUPERVISORS.key, readFairfaxSupervisors],
+    [VA_VCCA_CLERKS.key, readVaVccaClerks],
     [VA_CASC_ATTORNEYS.key, readVaCascAttorneys],
+    [VA_LOUDOUN_SUPERVISORS.key, readVaLoudounSupervisors],
   ],
   VT: [
     ...vtBooks.map((s): DirectoryReader => [s.key, (ctx) => readVtTown(ctx, s)]),
     [VT_JP, readVtJustices],
     [VT_CLERKS_TREASURERS.key, (ctx) => readVtClerksTreasurers(ctx)],
     [VT_MUNICIPAL_WEBSITES.key, readVtMunicipalWebsites],
+    [VT_SAS_STATES_ATTORNEYS.key, readVtSasStatesAttorneys],
   ],
   WA: [
     [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],
@@ -7427,6 +8126,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [WA_KITSAP_DEMOCRATIC_PCOS.key, readKitsapDemocraticPcos],
     [WA_REPUBLICAN_COUNTY_OFFICERS.key, readWaRepublicanCountyOfficers],
     [WA_ISLAND_REPUBLICAN_PCOS.key, readIslandRepublicanPcos],
+    [WA_WACO_OFFICERS.key, readWaWacoOfficers],
+    [WA_KING_COUNCIL.key, readWaKingCouncil],
     ...waElectedSources.map((s): DirectoryReader => [s.key, (ctx) => readWaElected(ctx, s)]),
   ],
   WV: [
@@ -7446,11 +8147,13 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [WI_MADISON_COUNCIL.key, readMadisonCouncil],
     [WI_MILWAUKEE_COUNCIL.key, readMilwaukeeCouncil],
     ...wiTownBooks.map((s): DirectoryReader => [s.key, (ctx) => readWiTownBoards(ctx, s)]),
+    [WI_WCCA_CLERKS.key, readWiWccaClerks],
   ],
   WY: [
     [WY_COUNTY_CLERKS.key, (ctx) => readWyomingCountyClerks(ctx)],
     [WY_JUDGES.key, readWyJudges],
     [WY_CONSERVATION_WEBSITES.key, readWyConservationWebsites],
+    [WY_WAM_MUNICIPAL.key, (ctx) => readWyWamMunicipal(ctx)],
   ],
 };
 

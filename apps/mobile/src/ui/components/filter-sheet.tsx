@@ -142,6 +142,7 @@ function Panel({
       <ScrollView
         style={PANEL_BODY}
         contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: space.x2 }}
+        showsVerticalScrollIndicator={false}
       >
         <Sections sections={sections} />
       </ScrollView>
@@ -212,7 +213,7 @@ export function FilterSheet({
         </SheetFoot>
       }
     >
-      <ScrollView>
+      <ScrollView showsVerticalScrollIndicator={false}>
         <Sections sections={sections} />
       </ScrollView>
     </Sheet>

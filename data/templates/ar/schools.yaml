@@ -47,7 +47,8 @@ government_types:
             source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
             quote: 'If a majority of the qualified voters in the school district voting in the school election approve the rate of tax proposed by the Board of Directors, then the tax at the rate approved shall be collected as provided by law.'
             citation: 'Ark. Const. art. 14, § 3(c)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

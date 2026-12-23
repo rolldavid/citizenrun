@@ -62,21 +62,28 @@ function recipient(office: OfficeRef): string | null {
   }
 }
 
+type TrackWithoutWhere = Omit<TrackOut, 'whereToFile'> & {
+  readonly whereToFile?: TrackOut['whereToFile'];
+};
+
 export function withPartisanOffice(
   office: OfficeRef,
   contest: ContestRef,
-  tracks: readonly TrackOut[],
+  tracks: readonly TrackWithoutWhere[],
 ): readonly TrackOut[] {
+  const materialize = (list: readonly TrackWithoutWhere[]): readonly TrackOut[] =>
+    list.map((track) => ({ ...track, whereToFile: track.whereToFile ?? null }));
   if (
     contest.date < validFrom ||
     (contest.kind !== 'primary' && contest.kind !== 'general') ||
     tracks.length === 0
   )
-    return tracks;
+    return materialize(tracks);
   const value = recipient(office);
-  if (!value) return tracks;
+  if (!value) return materialize(tracks);
   return tracks.map((track) => {
-    if (track.whereToFile !== null) return track;
+    const existing = track.whereToFile ?? null;
+    if (existing !== null) return { ...track, whereToFile: existing };
     const citation =
       track.track === 'write_in'
         ? AFFIDAVIT
@@ -84,6 +91,6 @@ export function withPartisanOffice(
             track.petitionDue !== null
           ? PETITION
           : null;
-    return citation ? { ...track, whereToFile: { value, citation } } : track;
+    return { ...track, whereToFile: citation ? { value, citation } : null };
   });
 }

@@ -415,18 +415,25 @@ describe('Montana statute pass, county', () => {
     // Nor is the clerk and recorder's statewide-rules default.
     const clerk = powersOf(mergedOffice(BEAVERHEAD, 'Beaverhead County Clerk and Recorder').slug);
     expect(clerk.map((r) => r.power_id)).toEqual(['election-administration']);
-    // The assessor's entry has no powers (15-8-101 gives the department of revenue full charge of
-    // assessing), so the expansion keeps its type's national default, at low with no quote.
-    expect(entry('county', 'assessor').powers).toEqual([]);
+    // The assessor's entry carries MCA 7-4-3007(1) (assessor certification training, relevance 1),
+    // replacing the county-assessor national default with its quoted statutory row.
+    const assessorQuote =
+      'each assessor, before entering the duties of office, shall: (a) take and file with the county clerk the constitutional oath of office; and (b) certify to the county clerk that: (i) the assessor has satisfactorily completed the assessor certification training as provided in 15-7-106(4); or (ii) the assessor intends to take the assessor certification training';
+    const assessorUrl =
+      'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0300/section_0070/0070-0040-0300-0070.html';
+    expect(entry('county', 'assessor').powers).toEqual([
+      {
+        power: 'property-assessment',
+        relevance: 1,
+        source_url: assessorUrl,
+        quote: assessorQuote,
+        citation: 'MCA 7-4-3007(1)',
+      },
+    ]);
     const assessor = powersOf(mergedOffice(BEAVERHEAD, 'Beaverhead County Assessor').slug);
-    expect(assessor.map((r) => [r.power_id, r.relevance, r.quote, r.confidence])).toEqual(
-      [...(defaults.get('county-assessor') ?? [])].map(([power, relevance]) => [
-        power,
-        relevance,
-        null,
-        'low',
-      ]),
-    );
+    expect(
+      assessor.map((r) => [r.power_id, r.relevance, r.source_url, r.quote, r.confidence]),
+    ).toEqual([['property-assessment', 1, assessorUrl, assessorQuote, 'low']]);
     // Butte-Silver Bow's council carries the general Montana governing-body statutory powers.
     expect(entry('municipality', 'butte-silver-bow-council-of-commissioners').powers).toHaveLength(
       7,

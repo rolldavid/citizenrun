@@ -20,6 +20,18 @@ function Waiting({ title }: { title: string }): JSX.Element {
     </View>
   );
 }
+/**
+ * The right column while Home's first page is on its way: both modules waiting, so the column
+ * beside them stands where the feed's column will.
+ */
+export function HomeAsideLoading({ t }: { t: TFunction }): JSX.Element {
+  return (
+    <View testID="feed.right-column" style={{ gap: space.x6 }}>
+      <Waiting title={t('feed:aside.deadlines')} />
+      <Waiting title={t('feed:aside.people')} />
+    </View>
+  );
+}
 /** Home's modules for the right column. The screen's frame draws the column round them. */
 export function HomeAside({
   aside,

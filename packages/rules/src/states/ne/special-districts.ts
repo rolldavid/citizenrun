@@ -238,7 +238,8 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
 function track(
   kind: TrackKind,
   closesOn: Computed<IsoDate>,
-  rest: Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
+  rest: Pick<TrackOut, 'fee' | 'signatures' | 'whereToFile'> &
+    Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
 ): TrackOut {
   return {
     track: kind,
@@ -247,10 +248,7 @@ function track(
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
     ...rest,
   };

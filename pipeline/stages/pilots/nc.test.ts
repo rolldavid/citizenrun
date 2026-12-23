@@ -326,10 +326,12 @@ describe('North Carolina statute powers, eligibility and trial courts', () => {
     const expected: Record<string, readonly string[]> = {
       governor: ['state-legislation', 'utility-rates', 'state-education-policy'],
       'lieutenant-governor': ['state-legislation', 'state-education-policy'],
+      'secretary-of-state': ['election-rules-enforcement', 'state-land-leasing'],
       treasurer: ['public-fund-investment', 'state-education-policy', 'utility-rates'],
       auditor: ['poll-worker-appointments'],
       'superintendent-of-public-instruction': ['state-education-policy'],
       'attorney-general': ['charging-decisions'],
+      'commissioner-of-agriculture': ['soil-water-conservation'],
       'commissioner-of-labor': ['labor-law-enforcement'],
       'commissioner-of-insurance': ['insurance-rate-review'],
       'durham-county-board-of-commissioners': [
@@ -341,10 +343,12 @@ describe('North Carolina statute powers, eligibility and trial courts', () => {
         'tax-abatements',
       ],
       sheriff: ['jail-and-patrol'],
+      'register-of-deeds': ['property-tax-levy'],
       'clerk-of-superior-court': ['housing-court'],
       'charlotte-mayor': ['zoning-land-use', 'property-tax-levy'],
       'charlotte-city-council-at-large': COUNCIL_POWERS,
       'charlotte-city-council-district': COUNCIL_POWERS,
+      'raleigh-mayor': ['zoning-land-use', 'property-tax-levy'],
       'raleigh-city-council-at-large': COUNCIL_POWERS,
       'raleigh-city-council-district-a': COUNCIL_POWERS,
       'raleigh-city-council-district-b': COUNCIL_POWERS,
@@ -366,15 +370,6 @@ describe('North Carolina statute powers, eligibility and trial courts', () => {
         expect(power.source_url, `${key} ${power.power}`).toMatch(NCLEG);
         expect(power.citation, `${key} ${power.power}`).not.toBe('');
       }
-    }
-    // The record lists no statute power of these offices among the power list's ids.
-    for (const key of [
-      'secretary-of-state',
-      'commissioner-of-agriculture',
-      'register-of-deeds',
-      'raleigh-mayor',
-    ]) {
-      expect(byKey.get(key)?.powers, key).toEqual([]);
     }
     for (const officeType of ['state-senate', 'state-house'] as const) {
       expect(

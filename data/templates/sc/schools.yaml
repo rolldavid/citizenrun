@@ -63,7 +63,8 @@ government_types:
             source_url: 'https://www.scstatehouse.gov/code/t59c019.php'
             quote: 'Employ teachers from those having certificates from the State Board of Education, fix their salaries and discharge them when good and sufficient reasons for so doing present themselves, subject to the supervision of the county board of education.'
             citation: 'S.C. Code § 59-19-90(2)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -122,7 +123,8 @@ government_types:
             source_url: 'https://www.scstatehouse.gov/code/t59c019.php'
             quote: 'Employ teachers from those having certificates from the State Board of Education, fix their salaries and discharge them when good and sufficient reasons for so doing present themselves, subject to the supervision of the county board of education.'
             citation: 'S.C. Code § 59-19-90(2), as § 59-19-100 gives a countywide board the powers of trustees'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -185,7 +187,8 @@ government_types:
             source_url: 'https://www.scstatehouse.gov/code/t59c019.php'
             quote: 'Employ teachers from those having certificates from the State Board of Education, fix their salaries and discharge them when good and sufficient reasons for so doing present themselves, subject to the supervision of the county board of education.'
             citation: 'S.C. Code § 59-19-90(2), as § 59-19-100 gives a countywide board the powers of trustees'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

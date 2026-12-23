@@ -325,7 +325,9 @@ const PETITION: readonly Versioned<PetitionRule>[] = versions(
   [PETITION_2024_FROM, null, PETITION_RULE_2024],
 );
 
-function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+type PartialWhereTrack = Omit<TrackOut, 'whereToFile'>;
+
+function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): PartialWhereTrack {
   return {
     track: kind,
     opensOn: null,
@@ -333,10 +335,10 @@ function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    // Petition/assembly/write-in filing; Colorado charges no statutory filing fee.
+    fee: computed({ kind: 'none' }, closesOn.citation),
     signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -349,7 +351,7 @@ function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
  * past votes or a count in each congressional district (1-4-801(2)), which `SignatureRule` cannot
  * state, so it is null.
  */
-function partyPrimary(ctx: FilingContext): TrackOut {
+function partyPrimary(ctx: FilingContext): PartialWhereTrack {
   const year = yearOf(ctx.contest.date);
   const window = selectVersion(PETITION, ctx.contest.date)(year, ctx.holidays);
   return {
@@ -441,7 +443,7 @@ const UNAFFILIATED_DUE: readonly Versioned<UnaffiliatedDue>[] = versions(
  * running mate files on the same petition and days. The count is a share of a district's votes or
  * a count in each congressional district (1-4-802(1)(c)), which `SignatureRule` cannot state.
  */
-function unaffiliated(ctx: FilingContext): TrackOut {
+function unaffiliated(ctx: FilingContext): PartialWhereTrack {
   const opensCitation = selectVersion(UNAFFILIATED_OPENS, ctx.contest.date);
   const due = selectVersion(UNAFFILIATED_DUE, ctx.contest.date);
   const closes = computed(
@@ -466,7 +468,7 @@ const WRITE_IN = crs(
 );
 
 /** The 67th day before a primary or the 110th before the general election (1-1-106(5)). */
-function writeIn(ctx: FilingContext): TrackOut {
+function writeIn(ctx: FilingContext): PartialWhereTrack {
   const days = ctx.contest.kind === 'primary' ? 67 : 110;
   return {
     ...blankTrack(
@@ -480,7 +482,7 @@ function writeIn(ctx: FilingContext): TrackOut {
   };
 }
 
-function filingTracks(ctx: FilingContext): readonly TrackOut[] {
+function filingTracks(ctx: FilingContext): readonly PartialWhereTrack[] {
   if (ctx.office.trackSet !== CO_MAJOR_PARTY) {
     // CO_PENSION_TRUSTEE: the board sets the elections (24-51-203(2)(a)); no filing is stated.
     return [];

@@ -394,10 +394,18 @@ describe('Texas statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The Agriculture Code gives the commissioner no power an id names, and the type
-    // (statewide-executive-other) has no national default, so the office has no power rows.
-    expect(entry('agriculture-commissioner').powers).toEqual([]);
-    expect(powerRows('Commissioner of Agriculture')).toEqual([]);
+    // The Commissioner of Agriculture carries Tex. Agric. Code § 12.002 (soil-water-conservation,
+    // relevance 1); statewide-executive-other has no national default.
+    const agPower = {
+      power: 'soil-water-conservation',
+      relevance: 1,
+      citation: 'Tex. Agric. Code § 12.002',
+      source_url: CODE('AG/htm/AG.12'),
+      quote:
+        'The department shall encourage the proper development and promotion of agriculture, horticulture, and other industries that grow, process, or produce products in this state.',
+    };
+    expect(entry('agriculture-commissioner').powers).toEqual([agPower]);
+    expect(powerRows('Commissioner of Agriculture')).toEqual(asRows([agPower]));
     // The Railroad Commission's list replaces its type's defaults: it leases no state land, so
     // the state-land-leasing default is not carried.
     expect(powerRows('Railroad Commissioner').map((r) => r[0])).not.toContain('state-land-leasing');

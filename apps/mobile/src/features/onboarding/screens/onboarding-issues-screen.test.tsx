@@ -451,6 +451,22 @@ describe('IssuesStepView', () => {
     return screen.getByTestId('probe.issues');
   }
 
+  it('under another screen a load that failed stands alone, without the line that says what to pick', () => {
+    for (const vm of [fixtures.issuesError, fixtures.issuesOffline]) {
+      const alone = drawStep(vm, null, false);
+      expect(within(alone).queryByText('Fixture helper'), vm.status).toBeNull();
+      expect(screen.getByTestId('probe.issues-retry'), vm.status).toBeTruthy();
+      // The step keeps its heading and the line under it.
+      const step = drawStep(vm, 'Fixture heading', false);
+      expect(within(step).getByText('Fixture helper'), vm.status).toBeTruthy();
+    }
+    // The line stands over the skeleton and over the grid.
+    expect(
+      within(drawStep(fixtures.issuesLoading, null, false)).getByText('Fixture helper'),
+    ).toBeTruthy();
+    expect(within(drawStep(READY, null, false)).getByText('Fixture helper')).toBeTruthy();
+  });
+
   it('draws under another screen with its own names and ids', () => {
     const root = drawStep(READY, null, false);
     // The app bar's title is the one heading.

@@ -257,8 +257,9 @@ function aprilTracks(
       closesTime: computed('17:00', window.closes),
       petitionOpens: null,
       petitionDue: null,
-      fee: null,
-      signatures: null,
+      // No petition and no filing fee is required for these special-district declarations.
+      fee: computed({ kind: 'none' }, window.closes),
+      signatures: computed({ kind: 'none' }, window.closes),
       alternatives: [],
       whereToFile: where === null ? null : selectVersion(where, contest.date),
       withdrawalDeadline: computed(daysBefore(contest.date, WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL),

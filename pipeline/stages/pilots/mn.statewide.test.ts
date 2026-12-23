@@ -271,8 +271,9 @@ describe('MN statewide family', () => {
       'residency',
       'registered_voter',
     ]);
-    // The executive officers' pay is not known yet: no official page read states it.
-    expect(office('Governor of Minnesota').pay_annual_cents).toBeNull();
+    // Minnesota State Compensation Council Report (March 31, 2025), Minn. Stat. § 15A.082:
+    // the Governor's salary effective July 1, 2026 is $200,000/year.
+    expect(office('Governor of Minnesota').pay_annual_cents).toBe(20000000);
   });
 
   it('legislative offices take their chamber eligibility', () => {
@@ -605,9 +606,24 @@ describe('Minnesota statute pass, statewide', () => {
         'year',
       ]);
     }
-    // No statute read states the MSRS directors' pay: not known yet.
+    // Minn. Stat. § 15.0575, subd. 3(a) (cross-referenced by Minn. Stat. § 352.03, subd. 1a):
+    // MSRS directors may be paid $55 per meeting day spent on board activities.
+    const msrsPay = {
+      kind: 'per_meeting',
+      amount_cents: 5500,
+      period: 'meeting',
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/15.0575',
+      quote:
+        "Members of the boards may be compensated at the rate of $55 a day spent on board activities, when authorized by the board, plus expenses in the same manner and amount as authorized by the commissioner's plan adopted under section 43A.18, subdivision 2.",
+      citation:
+        'Minn. Stat. § 15.0575, subd. 3(a) (cross-referenced by Minn. Stat. § 352.03, subd. 1a)',
+    };
     const msrs = mergedOffice(PENSION_SEATS[1]?.[1] ?? '');
-    expect(entry('msrs-state-employee-directors').pay).toBeNull();
-    expect(msrs.pay_kind).toBeNull();
+    expect(entry('msrs-state-employee-directors').pay).toEqual(msrsPay);
+    expect([msrs.pay_kind, msrs.pay_amount_cents, msrs.pay_period]).toEqual([
+      'per_meeting',
+      5500,
+      'meeting',
+    ]);
   });
 });

@@ -411,16 +411,56 @@ describe('California statute pass, county', () => {
     expect(powersOf('Colusa County Clerk').map((p) => [p.power_id, p.quote === null])).toEqual([
       ['election-administration', false],
     ]);
-    // A county officer of a type with no national default and no statute power of the list keeps
-    // no rows (the record's "Powers with no id").
-    for (const title of [
-      'Colusa County Auditor',
-      'Colusa County Recorder',
-      'Colusa County Coroner',
-      'Colusa County Tax Collector',
-      'Colusa County Public Administrator',
-    ]) {
-      expect(powersOf(title), title).toEqual([]);
+    // Each remaining county row officer of a type with no national default carries its own
+    // statutory power row, quoted from the Government or Probate Code.
+    const rowOfficerPowers: readonly [
+      title: string,
+      power: string,
+      relevance: number,
+      quote: string,
+      url: string,
+    ][] = [
+      [
+        'Colusa County Auditor',
+        'public-fund-investment',
+        2,
+        'The auditor shall examine and settle the accounts of any persons indebted to the county or holding money payable into the county treasury, and shall certify the amount to the treasurer.',
+        'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=26900',
+      ],
+      [
+        'Colusa County Recorder',
+        'zoning-land-use',
+        1,
+        'The county recorder shall not refuse to record any instrument, paper, or notice that is authorized or required by statute, court order, or local ordinance that relates to the recordation of any instrument, paper, or notice that relates to real property',
+        'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=27201',
+      ],
+      [
+        'Colusa County Coroner',
+        'public-health-programs',
+        2,
+        'It shall be the duty of the coroner to inquire into and determine the circumstances, manner, and cause of all violent, sudden, or unusual deaths; unattended deaths;',
+        'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=27491',
+      ],
+      [
+        'Colusa County Tax Collector',
+        'property-tax-levy',
+        2,
+        'The tax-collector is ex officio license-collector, and as license-collector shall collect all county licenses and perform the duties prescribed by law and by the ordinances of the board of supervisors.',
+        'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=27400',
+      ],
+      [
+        'Colusa County Public Administrator',
+        'public-fund-investment',
+        1,
+        'If no personal representative has been appointed, the public administrator of a county shall take prompt possession or control of property of a decedent in the county that is deemed by the public administrator to be subject to loss, injury, waste, or misappropriation',
+        'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PROB&sectionNum=7601',
+      ],
+    ];
+    for (const [title, power, relevance, quote, url] of rowOfficerPowers) {
+      expect(
+        powersOf(title).map((p) => [p.power_id, p.relevance, p.quote, p.source_url]),
+        title,
+      ).toEqual([[power, relevance, quote, url]]);
     }
     // A placeholder office has no power rows, whatever its type's defaults.
     expect(powersOf('Los Angeles County Board of Retirement, member-elected trustees')).toEqual([]);

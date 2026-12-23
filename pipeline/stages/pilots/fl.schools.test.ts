@@ -690,9 +690,8 @@ describe('Florida statute pass, school', () => {
       member.pay_max_annual_cents,
     ]).toEqual(['salary', 5501400, 'year', 5501400, null, null, null]);
     // Every other board: s. 1001.395(3) makes the salary the formula amount or the district's
-    // beginning salary for teachers with a bachelor's degree, whichever is less. No official
-    // source read states that lesser figure for a district, and a figure computed by hand is never
-    // written, so pay stays "not known yet".
+    // beginning salary for teachers with a bachelor's degree, whichever is less; each entry is
+    // marked local (`{ local: true }`) and the expanded office carries no pay figure.
     for (const [unit, title] of [
       [ORANGE, 'Orange County School District School Board'],
       [LIBERTY, 'Liberty County School District School Board'],
@@ -704,8 +703,8 @@ describe('Florida statute pass, school', () => {
         title,
       ).toEqual([null, null, null, null]);
     }
-    expect(mergedEntry('orange-school-board').pay).toBeNull();
-    expect(mergedEntry('school-board').pay).toBeNull();
+    expect(mergedEntry('orange-school-board').pay).toEqual({ local: true });
+    expect(mergedEntry('school-board').pay).toEqual({ local: true });
     // The elected superintendent's pay is the county pay formula (s. 1001.47) the module computes,
     // never a figure written in the template. For Liberty it is $152,716 a year, the figure the
     // Office of Economic and Demographic Research's Table 3 for fiscal year 2026-27 states for the

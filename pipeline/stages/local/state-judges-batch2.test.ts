@@ -84,7 +84,9 @@ describe('state-judges-batch2 placer', () => {
     expect(isStateJudgeBatch2Directory(AZ_MARICOPA_JUDGES.key)).toBe(true);
     expect(isStateJudgeBatch2Directory('unrelated-dir')).toBe(false);
     expect(hasStateJudgeBatch2('OR')).toBe(true);
-    expect(hasStateJudgeBatch2('FL')).toBe(false);
+    expect(hasStateJudgeBatch2('FL')).toBe(true);
+    expect(hasStateJudgeBatch2('CA')).toBe(true);
+    expect(hasStateJudgeBatch2('RI')).toBe(false);
   });
 
   it('places state-level judicial rows onto exact non-placeholder offices with termEnd', () => {

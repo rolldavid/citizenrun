@@ -17,6 +17,7 @@ import { useShortcut } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
+import { useLargerText } from './crowded-beside';
 import { GroupCard } from './group-card';
 import { Pressable } from './pressable';
 import { Tag } from './tag';
@@ -84,6 +85,9 @@ const HEAD_STOP: ViewStyle = { ...LINE, outlineStyle: 'solid', outlineWidth: 0 }
 const CARD: ViewStyle = { borderRadius: radius.card, overflow: 'hidden' };
 const EMPTY: ViewStyle = { padding: space.cardPadding };
 const CELL: ViewStyle = { justifyContent: 'center', paddingHorizontal: space.x2 };
+// With larger text the words of a cell wrap and its row grows: the words keep room above and
+// below them, so two lines never touch the rows on either side.
+const CELL_WRAPS: ViewStyle = { paddingVertical: space.x1 };
 // A column with no width of its own shares the room the others leave, and is never narrower than
 // two targets and the room between them. The width is what the row is measured with before the
 // room is shared, so a cell's own content never widens the table.
@@ -131,9 +135,10 @@ function endAligned(column: Column): boolean {
   return column.numeric === true || column.align === 'end';
 }
 
-function boxOf(column: Column): ViewStyle {
+function boxOf(column: Column, wraps: boolean): ViewStyle {
   return {
     ...CELL,
+    ...(wraps ? CELL_WRAPS : {}),
     ...(column.width === undefined ? SHARED : { width: column.width }),
     ...(endAligned(column) ? END : START),
   };
@@ -148,10 +153,11 @@ function wordsOf(value: DisplayValue, about: (value: string) => string): string 
  * C-Table: results history and every admin table. One card with eyebrow column heads and no lines,
  * every other row on the ground of the page, numbers right-aligned in fixed-width digits, and the unknown tag where a value is not
  * known. When the columns do not fit, the table scrolls sideways inside its own box and its
- * first column stays. A row that opens something is one target; Up and Down move focus between
- * such rows, and the focused row shows a bar at its left edge. In a table that scrolls sideways
- * and has no such row, the row of column heads is a stop for the keyboard, whose arrow keys then
- * bring every column into view; the focus ring stands round the card.
+ * first column stays. A cell is one line, cut at its column's edge; with larger text its words
+ * wrap and the row grows, so no value is cut. A row that opens something is one target; Up and
+ * Down move focus between such rows, and the focused row shows a bar at its left edge. In a table
+ * that scrolls sideways and has no such row, the row of column heads is a stop for the keyboard,
+ * whose arrow keys then bring every column into view; the focus ring stands round the card.
  *
  * With `keyboard`, J and K move the row focus from anywhere on the screen, and the screen is told
  * which row has it. Enter stays the focused row's own press.
@@ -176,6 +182,8 @@ export function Table({
   const [headFocused, setHeadFocused] = useState(false);
   const required = columns.reduce((width, column) => width + (column.width ?? NARROWEST), 0);
   const stacked = reflow && rows.length > 0 && boxWidth > 0 && boxWidth < required;
+  // A column keeps its width at any text size, so larger text needs a second line in it.
+  const larger = useLargerText();
 
   // The sideways offset moves the first column back by as much, on the UI thread (DS-motion).
   const offset = useSharedValue(0);
@@ -289,7 +297,11 @@ export function Table({
       const content = draw(column);
       if (index > 0) {
         return (
-          <View key={column.id} role={role ?? undefined} style={boxOf(column)}>
+          <View
+            key={column.id}
+            role={role ?? undefined}
+            style={boxOf(column, larger && column.singleLine !== true)}
+          >
             {content}
           </View>
         );
@@ -298,7 +310,12 @@ export function Table({
         <Animated.View
           key={column.id}
           role={role ?? undefined}
-          style={[boxOf(column), HELD, { backgroundColor: ground }, held]}
+          style={[
+            boxOf(column, larger && column.singleLine !== true),
+            HELD,
+            { backgroundColor: ground },
+            held,
+          ]}
         >
           {bar ? <View style={[FOCUS_BAR, { backgroundColor: theme.color.text }]} /> : null}
           {content}
@@ -325,7 +342,7 @@ export function Table({
     ) : (
       <Text
         role="body"
-        {...(stacked && !column.singleLine ? {} : { numberOfLines: 1 })}
+        {...((stacked || larger) && !column.singleLine ? {} : { numberOfLines: 1 })}
         tabular={column.numeric === true}
         align={!stacked && endAligned(column) ? 'end' : 'start'}
       >
@@ -437,6 +454,7 @@ export function Table({
           setRowsWidth(width);
         }}
         contentContainerStyle={opens.length === 0 ? CONTENT : [CONTENT, RING_ROOM]}
+        showsHorizontalScrollIndicator={false}
       >
         <View
           role="row"

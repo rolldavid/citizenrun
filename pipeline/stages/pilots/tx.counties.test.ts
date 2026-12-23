@@ -582,13 +582,20 @@ describe('Texas statute pass, county', () => {
         title,
       ).toBe(true);
     }
-    // No one section grants the power to every criminal district attorney of an entry (each county's
-    // section of Gov't Code ch. 44 speaks for its own office, some of qualifications only), so the
-    // entry writes none and the type's default stands without a quote.
-    expect(countyEntry('criminal-district-attorney-1').powers).toEqual([]);
+    // Criminal district attorneys carry Tex. Code Crim. Proc. art. 2A.102(a) (charging-decisions,
+    // relevance 3), replacing the unquoted national default with a statutory quote.
+    const cdaPower = {
+      power: 'charging-decisions',
+      relevance: 3,
+      citation: 'Tex. Code Crim. Proc. art. 2A.102(a)',
+      source_url: `${STATUTES}CR/htm/CR.2A.htm`,
+      quote:
+        "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases.",
+    };
+    expect(countyEntry('criminal-district-attorney-1').powers).toEqual([cdaPower]);
     expect(
       powerRows(mergedOffice(GALVESTON, 'Galveston County Criminal District Attorney').slug),
-    ).toEqual([...(defaults.get('district-attorney') ?? [])].map(([p, r]) => [p, r, null, null]));
+    ).toEqual([[cdaPower.power, cdaPower.relevance, cdaPower.quote, cdaPower.source_url]]);
     // The district clerk's type has no default and its entry no power: it has no rows.
     expect(defaults.get('county-row-other')).toBeUndefined();
     expect(countyEntry('district-clerk').powers).toEqual([]);

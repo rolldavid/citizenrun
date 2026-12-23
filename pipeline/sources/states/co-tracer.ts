@@ -750,6 +750,8 @@ export function parseCoContribution(
 export type CoAmendment = {
   readonly recordId: string;
   readonly amended: boolean;
+  /** True when the row is filed as an amendment (`Amendment` Y). */
+  readonly amendment: boolean;
   /** The record a linked row names; null for a row that names none. */
   readonly target: string | null;
   readonly cents: number | null;
@@ -761,13 +763,15 @@ const NO_RECORD = /^0*$/u;
 
 /** The amendment columns of one row (the file's own: `Amended`, `Amendment`, `AmendedRecordID`). */
 export function amendmentOf(record: readonly string[], cols: Columns): CoAmendment {
+  const recordId = cell(record, cols.at('RecordID'));
   const target = cell(record, cols.at('AmendedRecordID'));
   const type = contributionTypeOf(cell(record, cols.at('ContributionType')));
   const isAmendment = cell(record, cols.at('Amendment')).toUpperCase() === 'Y';
   return {
-    recordId: cell(record, cols.at('RecordID')),
+    recordId,
     amended: cell(record, cols.at('Amended')).toUpperCase() === 'Y',
-    target: isAmendment && !NO_RECORD.test(target) ? target : null,
+    amendment: isAmendment,
+    target: isAmendment && !NO_RECORD.test(target) && target !== recordId ? target : null,
     cents: centsOf(cell(record, cols.at('ContributionAmount'))),
     linkedRefund: CO_LINKED_TYPES.includes(type),
   };
@@ -775,17 +779,21 @@ export function amendmentOf(record: readonly string[], cols: Columns): CoAmendme
 
 /**
  * The amendment rule (`superseded_original`) over the rows of the window's committees in every
- * file read, whatever their dates: a record marked amended and the linked row that reverses its
- * amount exactly are both superseded, so the record counts once, as amended. A record marked
- * amended with no reversal read (its only linked row a refund, or its amendment in a file not
- * read) is kept as filed, and so is every other row.
+ * file read, whatever their dates: any non-refund amendment row that names an earlier record
+ * (`Amendment` Y, `AmendedRecordID` non-zero) supersedes that target record whether or not a
+ * matching reversal row was filed, and any non-refund negative amendment row (a reversal, matched
+ * or unmatched) is itself superseded. When multiple non-reversal replacements point to the same
+ * target and at least one is not flagged `Amended`, earlier replacements flagged `Amended` are
+ * also superseded; unamended split replacements stay kept. A record marked amended whose only
+ * linked row is a refund, or with no linked amendment read, is kept as filed.
  */
 export class CoAmendments {
   readonly #amended = new Map<string, number>();
   readonly #linked: {
     readonly recordId: string;
-    readonly target: string;
+    readonly target: string | null;
     readonly cents: number;
+    readonly amended: boolean;
   }[] = [];
 
   add(amendment: CoAmendment): void {
@@ -795,28 +803,51 @@ export class CoAmendments {
     if (amendment.amended) {
       this.#amended.set(amendment.recordId, amendment.cents);
     }
-    if (amendment.target !== null && !amendment.linkedRefund) {
+    if (
+      !amendment.linkedRefund &&
+      (amendment.target !== null || (amendment.amendment && amendment.cents < 0))
+    ) {
       this.#linked.push({
         recordId: amendment.recordId,
         target: amendment.target,
         cents: amendment.cents,
+        amended: amendment.amended,
       });
     }
   }
 
-  /** The superseded records: each reversed record and its reversal. */
+  /** The superseded records: superseded targets, reversal rows and intermediate amended replacements. */
   superseded(): Set<string> {
     const out = new Set<string>();
+    const replacementsByTarget = new Map<
+      string,
+      { readonly recordId: string; readonly amended: boolean }[]
+    >();
     for (const linked of this.#linked) {
-      const cents = this.#amended.get(linked.target);
-      if (
-        cents !== undefined &&
-        linked.cents === -cents &&
-        !out.has(linked.target) &&
-        !out.has(linked.recordId)
-      ) {
+      const targetCents = linked.target === null ? undefined : this.#amended.get(linked.target);
+      const isReversal =
+        linked.cents < 0 ||
+        (targetCents !== undefined && targetCents < 0 && linked.cents === -targetCents);
+      if (linked.target !== null) {
         out.add(linked.target);
+      }
+      if (isReversal) {
         out.add(linked.recordId);
+        continue;
+      }
+      if (linked.target !== null) {
+        const list = replacementsByTarget.get(linked.target) ?? [];
+        list.push({ recordId: linked.recordId, amended: linked.amended });
+        replacementsByTarget.set(linked.target, list);
+      }
+    }
+    for (const replacements of replacementsByTarget.values()) {
+      if (replacements.some((row) => !row.amended && !out.has(row.recordId))) {
+        for (const row of replacements) {
+          if (row.amended) {
+            out.add(row.recordId);
+          }
+        }
       }
     }
     return out;

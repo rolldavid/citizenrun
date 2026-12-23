@@ -91,15 +91,20 @@ function Panes({
   const rowPad: ViewStyle = { paddingHorizontal: layout.gutter - space.cardPadding };
 
   const items = useMemo(() => commentItems(data.comments.items), [data.comments.items]);
+  // The comments keep the gutter inside what scrolls, as they do on the post's page: the list
+  // reaches the pane's edges, so a row's menu button and a focus ring at the gutter are drawn whole.
+  const { gutter } = layout;
   const renderItem = useCallback(
     (item: CommentItem): ReactElement => (
-      <CommentListRow item={item} data={data} onOpenMenu={openComment} />
+      <View style={{ paddingHorizontal: gutter }}>
+        <CommentListRow item={item} data={data} onOpenMenu={openComment} />
+      </View>
     ),
-    [data, openComment],
+    [data, openComment, gutter],
   );
 
   const header = (
-    <View>
+    <View style={pad}>
       {post.caption === null || post.caption === '' ? null : (
         <View style={CAPTION}>
           <LinkifiedText text={post.caption} role="body" testID="post.caption" />
@@ -173,7 +178,7 @@ function Panes({
                 testID="post.author"
               />
             </View>
-            <View style={[LIST, pad]}>
+            <View style={LIST}>
               <List<CommentItem>
                 items={items}
                 renderItem={renderItem}

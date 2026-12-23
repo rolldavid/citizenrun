@@ -58,7 +58,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=5-205&enactments=false'
             quote: 'A municipality may provide for the control and management of its finances. (2) The municipality may: (i) designate the banks or trust companies of the State in which the municipality shall deposit all money belonging to the municipality;'
             citation: 'Md. Code, Local Government § 5-205(a)(1), (2)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

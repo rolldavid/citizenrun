@@ -17,6 +17,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
 
 import type { AppShellProps, NavItemId } from './app-shell';
+import { useBreakpoint } from './use-breakpoint';
 
 export type RailProps = {
   /** 'icons': the narrow rail of icons alone. 'labeled': the wide rail, each icon with its label. */
@@ -89,6 +90,11 @@ const ROW_BADGE: ViewStyle = {
   right: space.x3,
   justifyContent: 'center',
 };
+// At a larger text size a word and a wide count do not fit the row at its usual spacing: the count
+// goes to the row's edge and the gap before it closes, so the word keeps its line.
+const ROW_TIGHT: ViewStyle = { paddingRight: space.x1 };
+const BADGE_ROOM_TIGHT: ViewStyle = { marginLeft: -space.x3 };
+const ROW_BADGE_TIGHT: ViewStyle = { right: space.x1 };
 // Over the square of the icons rail, with the icon's box where the square draws the icon.
 const SQUARE_BADGE: ViewStyle = {
   position: 'absolute',
@@ -159,6 +165,9 @@ function RailItem({
   onPress,
 }: RailItemProps): JSX.Element {
   const theme = useTheme();
+  const layout = useBreakpoint();
+  // True when text is drawn larger than the type roles give it, by the app's scale or the system's.
+  const tight = count > 0 && theme.textScale * layout.fontScale > 1;
   // Post opens the create dialog and goes nowhere itself.
   const role = item === 'post' ? 'button' : 'link';
   const testID = `shell.rail-${item}`;
@@ -178,22 +187,33 @@ function RailItem({
           radius={radius.control}
           onPress={onPress}
         >
-          <View style={[ROW, isActive ? { backgroundColor: theme.color.tintBlue } : null]}>
+          <View
+            style={[
+              ROW,
+              tight ? ROW_TIGHT : null,
+              isActive ? { backgroundColor: theme.color.tintBlue } : null,
+            ]}
+          >
             {icon}
             <View style={ROW_LABEL}>
-              <Text role={isActive ? 'bodyStrong' : 'body'} tone={isActive ? 'brand' : 'primary'}>
+              {/* One word on one line: it is cut at the row's end, never broken inside itself. */}
+              <Text
+                role={isActive ? 'bodyStrong' : 'body'}
+                tone={isActive ? 'brand' : 'primary'}
+                numberOfLines={1}
+              >
                 {label}
               </Text>
             </View>
             {count > 0 ? (
-              <View style={BADGE_ROOM} pointerEvents="none">
+              <View style={[BADGE_ROOM, tight ? BADGE_ROOM_TIGHT : null]} pointerEvents="none">
                 <CountBadge count={count} size="row" />
               </View>
             ) : null}
           </View>
         </Pressable>
         {count > 0 ? (
-          <View style={ROW_BADGE} pointerEvents="none">
+          <View style={[ROW_BADGE, tight ? ROW_BADGE_TIGHT : null]} pointerEvents="none">
             <CountBadge count={count} size="row" {...badgeId} />
           </View>
         ) : null}

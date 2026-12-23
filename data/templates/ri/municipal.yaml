@@ -1186,7 +1186,27 @@ government_types:
         schedule: ri_muni_unresolved
         track_set: ri_muni_unresolved
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm'
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm'
+            quote: 'Cities shall have the same authority as is granted to towns except that authority granted to the qualified electors of a town and to town councils shall be exercised in the case of a city by the city council.'
+            citation: 'R.I. Gen. Laws § 44-3-9(b)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm'
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm'
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -2285,7 +2305,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE45/45-3/45-3-18.htm'
+            quote: 'Every moderator has the power to manage and regulate the business of each meeting, conforming to law, and to maintain peace and good order at the meeting.'
+            citation: 'R.I. Gen. Laws § 45-3-18'
         pay:
           local: true
         pay_range: null
@@ -2527,7 +2552,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE45/45-3/45-3-18.htm'
+            quote: 'Every moderator has the power to manage and regulate the business of each meeting, conforming to law, and to maintain peace and good order at the meeting.'
+            citation: 'R.I. Gen. Laws § 45-3-18'
         pay:
           local: true
         pay_range: null
@@ -2686,7 +2716,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE45/45-3/45-3-18.htm'
+            quote: 'Every moderator has the power to manage and regulate the business of each meeting, conforming to law, and to maintain peace and good order at the meeting.'
+            citation: 'R.I. Gen. Laws § 45-3-18'
         pay:
           local: true
         pay_range: null
@@ -2858,7 +2893,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE45/45-3/45-3-18.htm'
+            quote: 'Every moderator has the power to manage and regulate the business of each meeting, conforming to law, and to maintain peace and good order at the meeting.'
+            citation: 'R.I. Gen. Laws § 45-3-18'
         pay:
           local: true
         pay_range: null
@@ -3212,7 +3252,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE45/45-3/45-3-18.htm'
+            quote: 'Every moderator has the power to manage and regulate the business of each meeting, conforming to law, and to maintain peace and good order at the meeting.'
+            citation: 'R.I. Gen. Laws § 45-3-18'
         pay:
           local: true
         pay_range: null
@@ -3384,7 +3429,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE45/45-3/45-3-18.htm'
+            quote: 'Every moderator has the power to manage and regulate the business of each meeting, conforming to law, and to maintain peace and good order at the meeting.'
+            citation: 'R.I. Gen. Laws § 45-3-18'
         pay:
           local: true
         pay_range: null
@@ -3482,7 +3532,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE45/45-3/45-3-18.htm'
+            quote: 'Every moderator has the power to manage and regulate the business of each meeting, conforming to law, and to maintain peace and good order at the meeting.'
+            citation: 'R.I. Gen. Laws § 45-3-18'
         pay:
           local: true
         pay_range: null
@@ -3858,7 +3913,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE45/45-3/45-3-18.htm'
+            quote: 'Every moderator has the power to manage and regulate the business of each meeting, conforming to law, and to maintain peace and good order at the meeting.'
+            citation: 'R.I. Gen. Laws § 45-3-18'
         pay:
           local: true
         pay_range: null
@@ -3895,7 +3955,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE45/45-3/45-3-18.htm'
+            quote: 'Every moderator has the power to manage and regulate the business of each meeting, conforming to law, and to maintain peace and good order at the meeting.'
+            citation: 'R.I. Gen. Laws § 45-3-18'
         pay:
           local: true
         pay_range: null
@@ -4314,7 +4379,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE45/45-3/45-3-18.htm'
+            quote: 'Every moderator has the power to manage and regulate the business of each meeting, conforming to law, and to maintain peace and good order at the meeting.'
+            citation: 'R.I. Gen. Laws § 45-3-18'
         pay:
           local: true
         pay_range: null
@@ -4711,7 +4781,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE45/45-3/45-3-18.htm'
+            quote: 'Every moderator has the power to manage and regulate the business of each meeting, conforming to law, and to maintain peace and good order at the meeting.'
+            citation: 'R.I. Gen. Laws § 45-3-18'
         pay:
           local: true
         pay_range: null
@@ -4836,7 +4911,27 @@ government_types:
         schedule: ri_muni_unresolved
         track_set: ri_muni_unresolved
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm'
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm'
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm'
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm'
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null

@@ -37,11 +37,14 @@ export type MenuProps = {
 /** The most actions a menu holds. */
 const MAX_ITEMS = 7;
 
+// A row is as high as a target at least and has no fixed height: a label that wraps keeps room
+// above and below it, so two rows never read as one block of lines.
 const ROW: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
   gap: space.x3,
   paddingHorizontal: space.x4,
+  paddingVertical: space.x2,
 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 

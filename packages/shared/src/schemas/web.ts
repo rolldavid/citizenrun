@@ -1,15 +1,6 @@
 import { z } from 'zod';
 import { OfficeDetailSchema, OfficeSummarySchema, PersonDetailSchema } from './civic.ts';
 import type { OFFICE_USER_CONTENT_KEYS, PERSON_USER_CONTENT_KEYS } from './civic.ts';
-import { CommitteeDetailSchema, MoneyMethodSchema, PersonMoneySchema } from './funding.ts';
-import {
-  CorrectionsPageSchema,
-  ExecutiveActionRowPageSchema,
-  MeasureDetailSchema,
-  PersonRecordSchema,
-  RecordVoteRowPageSchema,
-  RubricSchema,
-} from './record.ts';
 import { PostViewSchema } from './posts.ts';
 import { UserProfileSchema } from './user-profile.ts';
 
@@ -123,73 +114,3 @@ export const PublicPageDataSchema = z.discriminatedUnion('route', [
 ]);
 
 export type PublicPageData = z.infer<typeof PublicPageDataSchema>;
-
-/**
- * The JSON in `#os-page-data` of a record page (E-RWEB-01 to E-RWEB-08, D-949): the exact
- * logged-out body of the `/v1` read the screen makes, under the switches, holds and overrides in
- * force. These are the record-page members of the public pages' data union.
- */
-export const RecordPageDataSchema = z
-  .discriminatedUnion('route', [
-    z.object({
-      v: z.literal(1),
-      route: z.literal('person_funding'),
-      params: z.object({ slug: z.string() }),
-      mode: z.literal('placeholder'),
-      data: PersonMoneySchema,
-    }),
-    z.object({
-      v: z.literal(1),
-      route: z.literal('committee'),
-      params: z.object({ fecId: z.string() }),
-      mode: z.literal('placeholder'),
-      data: CommitteeDetailSchema,
-    }),
-    z.object({
-      v: z.literal(1),
-      route: z.literal('how_we_count'),
-      params: z.object({}),
-      mode: z.literal('placeholder'),
-      // Each part is null while its switch is off (E-RWEB-03).
-      data: z.object({ money: MoneyMethodSchema.nullable(), rubric: RubricSchema.nullable() }),
-    }),
-    z.object({
-      v: z.literal(1),
-      route: z.literal('corrections'),
-      params: z.object({}),
-      mode: z.literal('placeholder'),
-      data: CorrectionsPageSchema,
-    }),
-    z.object({
-      v: z.literal(1),
-      route: z.literal('person_record'),
-      params: z.object({ slug: z.string() }),
-      mode: z.literal('placeholder'),
-      data: PersonRecordSchema,
-    }),
-    z.object({
-      v: z.literal(1),
-      route: z.literal('person_record_issue'),
-      params: z.object({ slug: z.string(), issueId: z.string() }),
-      mode: z.literal('placeholder'),
-      data: RecordVoteRowPageSchema,
-    }),
-    // E-RWEB-08: the first page of E-REC-12.
-    z.object({
-      v: z.literal(1),
-      route: z.literal('person_record_actions'),
-      params: z.object({ slug: z.string() }),
-      mode: z.literal('placeholder'),
-      data: ExecutiveActionRowPageSchema,
-    }),
-    z.object({
-      v: z.literal(1),
-      route: z.literal('measure'),
-      params: z.object({ slug: z.string() }),
-      mode: z.literal('placeholder'),
-      data: MeasureDetailSchema,
-    }),
-  ])
-  .meta({ id: 'RecordPageData' });
-
-export type RecordPageData = z.infer<typeof RecordPageDataSchema>;

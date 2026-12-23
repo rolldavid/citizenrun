@@ -144,7 +144,12 @@ statewide:
       source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'
       quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election'
       citation: '17 V.S.A. § 2351'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'The Lieutenant-Governor shall be President of the Senate, except when exercising the office of Governor, or when the office of the Lieutenant-Governor shall be vacant, or in the absence of the Lieutenant-Governor, in which cases the Senate shall appoint one of its own members to be President of the Senate, pro tempore. And the President of the Senate shall have a casting vote, but no other.'
+        citation: 'Vt. Const. ch. II, § 19'
     pay:
       kind: 'salary'
       amount_cents: 10336900
@@ -332,7 +337,12 @@ statewide:
       source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'
       quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election'
       citation: '17 V.S.A. § 2351'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://legislature.vermont.gov/statutes/section/32/003/00163'
+        quote: 'In addition to any other duties prescribed by law, the Auditor of Accounts shall: (1) Annually perform or contract for: (A) an audit of the basic financial statements of the State of Vermont'
+        citation: '32 V.S.A. § 163(1)'
     pay:
       kind: 'salary'
       amount_cents: 15441300

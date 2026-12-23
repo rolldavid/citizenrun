@@ -402,7 +402,11 @@ function whereToFile(contest: ContestRef): Computed<string> {
 
 const ONE_PERCENT: FeeRule = { kind: 'percent_of_annual_pay', percent: 1 };
 
-function track(kind: TrackKind, closesOn: Computed<IsoDate>, contest: ContestRef): TrackOut {
+function track(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+  contest: ContestRef,
+): Omit<TrackOut, 'fee' | 'signatures'> {
   return {
     track: kind,
     opensOn: null,
@@ -410,8 +414,6 @@ function track(kind: TrackKind, closesOn: Computed<IsoDate>, contest: ContestRef
     closesTime: computed('17:00', FIVE_PM),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
     whereToFile: whereToFile(contest),
     withdrawalDeadline: null,

@@ -198,6 +198,7 @@ function AuthButtonsPage({ vm }: { vm: AuthButtonsViewModel }): JSX.Element {
           paddingTop: space.x6,
           paddingBottom: space.x12,
         }}
+        showsVerticalScrollIndicator={false}
       >
         <View role="main">
           <Text role="title" heading={1}>

@@ -22,7 +22,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { personDepthOf } from '@/lib/view-models/depth';
 import { motion } from '@/ui/motion';
-import { color } from '@/ui/tokens';
+import { color, space } from '@/ui/tokens';
 
 import { PersonScreen, PersonScreenView } from './person-screen';
 
@@ -700,6 +700,26 @@ describe('PersonScreenView', () => {
       expect(screen.getAllByRole('link'), slug).toContain(row);
       expect(row.getAttribute('href'), slug).toBe(`/office/${slug}`);
     }
+  });
+
+  it('the district card stands clear of the last office held', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.personSeatMap);
+      const card = screen.getByTestId('person.mini-map');
+      const rows = screen.getAllByTestId(/^person\.seat-/u);
+      const last = rows[rows.length - 1];
+      if (last === undefined) throw new Error('the fixture holds no office');
+      expect(last.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+      // jsdom lays nothing out: the room is read on the view that holds the card under the rows.
+      let holder: HTMLElement = card;
+      while (holder.parentElement !== null && !holder.parentElement.contains(last)) {
+        holder = holder.parentElement;
+      }
+      expect(holder).not.toBe(card);
+      expect(window.getComputedStyle(holder).paddingTop).toBe(`${String(space.x2)}px`);
+    }
+    setViewport(...COMPACT);
   });
 
   it('stale shows the offline line over the page', () => {
@@ -2192,6 +2212,15 @@ describe('the person page of a visitor with no session on the web', () => {
     expect(dataOf(fixtures.personUnclaimed).publicPage).toBeNull();
     draw(fixtures.personUnclaimed);
     expect(screen.queryByTestId('public.footer')).toBeNull();
+  });
+
+  it('keeps the public footer at expanded when logged out', () => {
+    setViewport(...EXPANDED);
+    draw(fixtures.personLoggedOut);
+    const footer = screen.getByTestId('public.footer');
+    // The page's last thing, after the header and the posts under it.
+    expect(follows(screen.getByTestId('person.header'), footer)).toBe(true);
+    expect(follows(screen.getByTestId('person.posts'), footer)).toBe(true);
   });
 
   it('Follow leads where the view-model says', () => {

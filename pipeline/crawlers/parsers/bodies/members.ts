@@ -125,15 +125,17 @@ const SEAT_KIND_ALIAS: Readonly<Record<string, string>> = {
   dist: 'district',
   div: 'division',
   pct: 'precinct',
+  pl: 'place',
   pos: 'position',
   'sub-district': 'subdistrict',
   'sub-dist': 'subdistrict',
   subdist: 'subdistrict',
+  wd: 'ward',
 };
 const SEAT =
-  /\b(district|dist\.?|ward|position|pos\.?|seat|precinct|pct\.?|zone|area|sub-?district|sub-?dist\.?|division|div\.?|post|place|region|group)\s*(?:no\.?|number|#|[:–—-])?\s*([0-9A-Za-z]{1,6})\b/gi;
+  /\b(district|dist\.?|ward|wd\.?|position|pos\.?|seat|precinct|pct\.?|zone|area|sub-?dist(?:rict)?\.?|division|div\.?|post|place|pl\.?|region|group)\s*(?:no\.?|number|#|[:–—-])?\s*([0-9A-Za-z]{1,6})\b/gi;
 const ORDINAL_SEAT =
-  /\b(1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|11th|12th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)\s+(district|dist\.?|ward|position|pos\.?|seat|precinct|pct\.?|zone|area|sub-?district|sub-?dist\.?|division|div\.?|post|place|region|group)\b/gi;
+  /\b(1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|11th|12th|13th|14th|15th|16th|17th|18th|19th|20th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth)\s+(district|dist\.?|ward|wd\.?|position|pos\.?|seat|precinct|pct\.?|zone|area|sub-?dist(?:rict)?\.?|division|div\.?|post|place|pl\.?|region|group)\b/gi;
 const NUMBER_WORDS: readonly string[] = [
   'one',
   'two',
@@ -147,6 +149,14 @@ const NUMBER_WORDS: readonly string[] = [
   'ten',
   'eleven',
   'twelve',
+  'thirteen',
+  'fourteen',
+  'fifteen',
+  'sixteen',
+  'seventeen',
+  'eighteen',
+  'nineteen',
+  'twenty',
 ];
 const ORDINAL_NUMBERS: Readonly<Record<string, string>> = {
   '1st': '1',
@@ -161,6 +171,14 @@ const ORDINAL_NUMBERS: Readonly<Record<string, string>> = {
   '10th': '10',
   '11th': '11',
   '12th': '12',
+  '13th': '13',
+  '14th': '14',
+  '15th': '15',
+  '16th': '16',
+  '17th': '17',
+  '18th': '18',
+  '19th': '19',
+  '20th': '20',
   first: '1',
   second: '2',
   third: '3',
@@ -173,6 +191,14 @@ const ORDINAL_NUMBERS: Readonly<Record<string, string>> = {
   tenth: '10',
   eleventh: '11',
   twelfth: '12',
+  thirteenth: '13',
+  fourteenth: '14',
+  fifteenth: '15',
+  sixteenth: '16',
+  seventeenth: '17',
+  eighteenth: '18',
+  nineteenth: '19',
+  twentieth: '20',
 };
 const ROMAN_SEATS: Readonly<Record<string, string>> = {
   ii: '2',
@@ -184,8 +210,18 @@ const ROMAN_SEATS: Readonly<Record<string, string>> = {
   ix: '9',
   xi: '11',
   xii: '12',
+  xiii: '13',
+  xiv: '14',
+  xv: '15',
+  xvi: '16',
+  xvii: '17',
+  xviii: '18',
+  xix: '19',
+  xx: '20',
 };
 const AT_LARGE = /\bat[- ]large\b/i;
+const AT_LARGE_LABEL_ONLY =
+  /^(?:at[- ]large|area[- ]?wide|city[- ]?wide|county[- ]?wide|district[- ]?wide|borough[- ]?wide|parish[- ]?wide|town[- ]?wide)$/i;
 export const AT_LARGE_LABEL = 'At Large';
 
 function capitalised(s: string): string {
@@ -201,14 +237,16 @@ function normaliseSeatKind(raw: string): string | null {
 function seatId(raw: string): string | null {
   if (/^\d{1,3}[A-Z]?$/.test(raw)) return raw;
   if (/^[A-Z]$/.test(raw)) return raw;
-  if (/^(?:II|III|IV|VI|VII|VIII|IX|XI|XII)$/.test(raw)) return raw;
+  if (/^(?:II|III|IV|VI|VII|VIII|IX|XI|XII|XIII|XIV|XV|XVI|XVII|XVIII|XIX|XX)$/.test(raw)) {
+    return raw;
+  }
   const word = NUMBER_WORDS.indexOf(raw.toLowerCase());
   return word === -1 ? null : capitalised(raw);
 }
 
 /**
  * The seat label a text states: `District 3`, `Ward 2`, `Position 8`, `Seat A` (a number, a
- * capital letter, a multi-character Roman numeral, an ordinal or a number word up to twelve with a
+ * capital letter, a multi-character Roman numeral, an ordinal or a number word up to twenty with a
  * seat word), else `At Large`; null when it states neither.
  */
 export function seatLabelOf(text: string | null): string | null {
@@ -228,18 +266,33 @@ export function seatLabelOf(text: string | null): string | null {
 
 /** The key two seat labels are compared by: the identifier, number words as digits, lower case. */
 export function seatKey(label: string): string | null {
-  if (AT_LARGE.test(label)) return 'at-large';
   const text = label.trim();
-  const parts = /^(?:([a-z]+)\s*(?:no\.?|number|#)?\s*)?([0-9a-z]{1,6})$/i.exec(text);
-  if (parts === null) return null;
-  const kind = (parts[1] ?? '').toLowerCase();
-  if (kind !== '' && !SEAT_KINDS.has(kind)) return null;
+  if (AT_LARGE_LABEL_ONLY.test(text)) return 'at-large';
+  // Strip surrounding `At-Large` qualifiers when paired with an explicit numbered/lettered seat
+  // (`At-Large Position 1`, `Post 2 At Large`, `At-Large Seat A`) so numbered at-large seats stay distinct.
+  const withoutAtLarge = AT_LARGE.test(text)
+    ? text
+        .replace(/\bat[- ]large\b/gi, ' ')
+        .replace(/^[\s,:-]+|[\s,:-]+$/g, '')
+        .replace(/\s+/g, ' ')
+    : text;
+  if (withoutAtLarge === '') return 'at-large';
+  const parts = /^(?:([a-z-]+)\s*(?:no\.?|number|#)?\s*)?([0-9a-z]{1,6})$/i.exec(withoutAtLarge);
+  if (parts === null) {
+    return AT_LARGE.test(text) ? 'at-large' : null;
+  }
+  const rawKind = (parts[1] ?? '').toLowerCase().replace(/\.$/, '');
+  const kind = rawKind === '' ? '' : (SEAT_KIND_ALIAS[rawKind] ?? rawKind);
+  if (kind !== '' && !SEAT_KINDS.has(kind)) {
+    return AT_LARGE.test(text) ? 'at-large' : null;
+  }
   const id = (parts[2] ?? '').toLowerCase();
   const roman = ROMAN_SEATS[id];
   if (roman !== undefined) return roman;
   const word = NUMBER_WORDS.indexOf(id);
   const normal = word === -1 ? id.replace(/^0+(?=\d)/, '') : String(word + 1);
-  return /^\d{1,3}[a-z]?$|^[a-z]$/.test(normal) ? normal : null;
+  if (/^\d{1,3}[a-z]?$|^[a-z]$/.test(normal)) return normal;
+  return AT_LARGE.test(text) ? 'at-large' : null;
 }
 
 /** What a title makes its holder, or null when it names no seat (staff, a blank title). */

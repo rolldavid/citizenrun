@@ -63,7 +63,8 @@ party_committee:
         quote: 'the chair of the county central committees of the two political parties having the highest number of registered voters in the county shall each submit a list of ten names to the secretary.'
         citation: '26 O.S. § 14-115.5(B)'
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility: []
@@ -95,7 +96,8 @@ party_committee:
         quote: 'The nominations must be submitted in writing and signed by at least two members of each county central committee.'
         citation: '26 O.S. § 2-111'
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility: []
