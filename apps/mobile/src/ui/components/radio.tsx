@@ -67,7 +67,9 @@ export function Radio({
       hover="fill"
       focusable={focusable}
       testID={testID}
-      onPress={onSelect}
+      onPress={() => {
+        onSelect();
+      }}
       {...(helper === undefined ? {} : { hint: helper })}
       {...(ref === undefined ? {} : { ref })}
     >
