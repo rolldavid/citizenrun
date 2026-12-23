@@ -94,6 +94,8 @@ function explicitParameters(
     listMyBookmarks: [{ query: {} }],
     // The default list, and the nation's, which holds the office A saved.
     listOffices: [{ query: {} }, { query: { scope: 'nation' } }],
+    // The public district of the office A saved.
+    getMapPlace: [{ path: { districtId: target.officeDistrictId }, query: {} }],
     // The holder of the office A saved.
     getPerson: [{ path: { idOrSlug: target.personSlug }, query: {} }],
     // A name search that reaches the factory's county and its offices.
@@ -279,6 +281,7 @@ type Target = {
   picks: { issueId: string; starred: boolean }[];
   districtIds: string[];
   officeId: string;
+  officeDistrictId: string;
   officeSlug: string;
   personId: string;
   personSlug: string;
@@ -343,7 +346,7 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
   // election and filing tracks, so A's feed holds events for it.
   const shape = await insertBallotShape(db, 'NONPARTISAN_WITH_INCUMBENT', testApp.deps.clock);
   const [office] = await db
-    .select({ id: offices.id, slug: offices.slug })
+    .select({ id: offices.id, slug: offices.slug, districtId: offices.districtId })
     .from(offices)
     .where(eq(offices.id, shape.officeId));
   if (office === undefined) {
@@ -451,6 +454,7 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
     picks,
     districtIds,
     officeId: office.id,
+    officeDistrictId: office.districtId,
     officeSlug: office.slug,
     personId: holder.id,
     personSlug: holder.slug,
@@ -636,6 +640,10 @@ describe('the private columns', () => {
             // INV-06: the office A saved is not saved for anyone else.
             expect(response.status).toBe(200);
             expect(body).toContain('"bookmarked":false');
+          }
+          if (operation.operationId === 'getMapPlace') {
+            // The place is public, and a real answer is read here.
+            expect(response.status, label).toBe(auth === null ? 401 : 200);
           }
           if (operation.operationId === 'listOffices') {
             // Anyone's list holds the office A saved, not saved for B or for a visitor.

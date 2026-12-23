@@ -49,6 +49,17 @@ const ALLOW_WHEN_SUSPENDED = [
 ];
 // The routes that need a sign-in within 15 minutes: export, its download and deletion.
 const RECENT_SIGN_IN = ['deleteMe', 'getExportDownload', 'requestExport'];
+// The reads a visitor has beside a signed-in person, whose view can hold less: a session that ended
+// is refused there and never becomes a visitor (D-1088).
+const STALE_SESSION_REFUSED = [
+  'getLanding',
+  'listExplore',
+  'listOffices',
+  'lookupZip',
+  'queryExplore',
+  'queryOffices',
+  'search',
+];
 // The provider routes verified by signature, which skip the request-forgery check (D-169, D-242,
 // D-246).
 const ORIGIN_EXEMPT = ['appleSignInCallback', 'receiveAppleNotification', 'receiveResendWebhook'];
@@ -623,6 +634,12 @@ describe('the access matrix', () => {
   it('allowWhenSuspended routes are exactly the listed writes', () => {
     expect(idsWhere((operation) => operation.route['allowWhenSuspended'] === true)).toEqual(
       ALLOW_WHEN_SUSPENDED,
+    );
+  });
+
+  it('the reads opened to visitors refuse a session that ended', () => {
+    expect(idsWhere((operation) => operation.route['staleSession'] === 'refuse')).toEqual(
+      STALE_SESSION_REFUSED,
     );
   });
 

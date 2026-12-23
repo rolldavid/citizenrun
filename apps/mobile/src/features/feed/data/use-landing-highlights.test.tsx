@@ -1,6 +1,7 @@
-import { waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
@@ -12,13 +13,31 @@ let stub: ApiStub;
 beforeEach(() => {
   stub = installApiStub([]);
   configureTestApiClient();
+  setSessionPresence('absent');
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  resetSessionPresence();
 });
 
 describe('useLandingHighlights', () => {
+  it('asks once the session is known, not before', async () => {
+    resetSessionPresence();
+    stub.use([
+      { method: 'GET', path: '/v1/landing', reply: json(200, { offices: [], strip: [] }) },
+    ]);
+    const { result } = renderHookWithClient(() => useLandingHighlights());
+    await act(() => Promise.resolve());
+    expect(stub.requests).toEqual([]);
+    act(() => {
+      setSessionPresence('absent');
+    });
+    await waitFor(() => {
+      expect(result.current.status).toBe('ready');
+    });
+  });
+
   it('gives the offices and the strip, which may be empty', async () => {
     const body = { offices: [], strip: [] };
     stub.use([{ method: 'GET', path: '/v1/landing', reply: json(200, body) }]);

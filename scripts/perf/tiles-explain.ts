@@ -148,7 +148,7 @@ export function targetStatement(
     return maskTileSql({ z, x, y, band, version: inputs.version, states: inputs.maskStates });
   }
   const level = DISTRICT_LEVEL_OF[target.layer];
-  const band = districtBandForZoom(z);
+  const band = districtBandForZoom(z, level);
   if (level === undefined || band === null) {
     throw new RangeError('A district layer has no band at this zoom.');
   }

@@ -1,16 +1,38 @@
 // MAP-parity: the 12 layer states of the layer tests (TEST-map-style-parity) and the fixture deps.
-import { MAP_LEGEND, mapThemeTokens } from '@citizenrun/shared';
+import { MAP_SOURCE_IDS, mapThemeTokens } from '@citizenrun/shared';
 
 import type { ThemeName } from '@/ui/tokens';
 
-import type { ColorSlot, MapLayerDeps, MapLayerState, MapLevel } from '../layers';
+import type { MapLayerDeps, MapLayerState, MapLevel } from '../layers';
+import { mapLevelTokens } from '../level-tokens';
+import { buildMatchCount } from '../match-count';
+import type { MapFilter, MatchCount } from '../match-count';
 import {
+  FIXTURE_FILTER_KEYS,
   FIXTURE_OFFICE_TYPES,
   FIXTURE_SPRITE_NAMES,
   FIXTURE_TODAY,
 } from './tile-properties.fixtures';
 
-const RENT: ColorSlot = { mode: { kind: 'issue', issueId: 'rent-housing' }, metric: 'opportunity' };
+export const NO_FILTER: MapFilter = {
+  issueId: null,
+  level: null,
+  minPayCents: null,
+  fitsDayJob: false,
+  maxHours: null,
+  minEase: null,
+  deadlineWithin: null,
+};
+/** One issue chip and a pay floor: the profiles that pass are summed. */
+export const RENT_PAID: MapFilter = {
+  ...NO_FILTER,
+  issueId: 'rent-housing',
+  minPayCents: 4_000_000,
+};
+
+export function fixtureMatch(filter: MapFilter): MatchCount {
+  return buildMatchCount(filter, FIXTURE_FILTER_KEYS, FIXTURE_TODAY);
+}
 
 function levelState(level: MapLevel): MapLayerState {
   const off = { visible: false, shown: false };
@@ -19,14 +41,15 @@ function levelState(level: MapLevel): MapLayerState {
     levels: {
       federal: level === 'federal' ? on : off,
       state: level === 'state' ? on : off,
-      local: level === 'local' ? on : off,
       county: level === 'county' ? on : off,
+      local: level === 'local' ? on : off,
+      special: level === 'special' ? on : off,
     },
-    slots: { a: RENT, b: RENT, active: 'a' },
-    dimmed: false,
+    chosen: level,
+    match: fixtureMatch(NO_FILTER),
+    issueId: null,
     selectedDistrict: null,
     selectedPlaceTileId: null,
-    viewerTileIds: { federal: [], state: [], local: [101, 102], county: [] },
     today: FIXTURE_TODAY,
     pinsShown: true,
     pulse: 'high',
@@ -34,29 +57,24 @@ function levelState(level: MapLevel): MapLayerState {
   };
 }
 
-function onLocal(change: Partial<MapLayerState>, slot?: ColorSlot): MapLayerState {
-  const base = levelState('local');
-  const slots = slot === undefined ? base.slots : { a: slot, b: slot, active: 'a' as const };
-  return { ...base, slots, ...change };
+function onLocal(change: Partial<MapLayerState>): MapLayerState {
+  return { ...levelState('local'), ...change };
 }
 
 export const LAYER_TEST_STATES: readonly { name: string; state: MapLayerState }[] = [
   { name: 'federal', state: levelState('federal') },
   { name: 'state', state: levelState('state') },
-  { name: 'local', state: levelState('local') },
   { name: 'county', state: levelState('county') },
-  {
-    name: 'mine-ease',
-    state: onLocal(
-      {},
-      { mode: { kind: 'mine', issueIds: ['rent-housing', 'climate', 'schools'] }, metric: 'ease' },
-    ),
-  },
-  { name: 'all-pay', state: onLocal({}, { mode: { kind: 'all' }, metric: 'pay' }) },
-  { name: 'issue-deadline', state: onLocal({}, { ...RENT, metric: 'deadline' }) },
+  { name: 'local', state: levelState('local') },
+  { name: 'special', state: levelState('special') },
+  { name: 'filtered', state: onLocal({ match: fixtureMatch(RENT_PAID), issueId: 'rent-housing' }) },
   {
     name: 'district-selected',
-    state: onLocal({ selectedDistrict: { level: 'local', tileId: 101 }, dimmed: true }),
+    state: onLocal({ selectedDistrict: { source: 'county', tileId: 101 } }),
+  },
+  {
+    name: 'precinct-selected',
+    state: onLocal({ selectedDistrict: { source: 'precinct', tileId: 202 } }),
   },
   { name: 'place-selected', state: onLocal({ selectedPlaceTileId: 1030 }) },
   { name: 'pins-hidden', state: onLocal({ pinsShown: false }) },
@@ -68,7 +86,8 @@ export const LAYER_TEST_STATES: readonly { name: string; state: MapLayerState }[
 export function fixtureDeps(theme: ThemeName, hover: boolean): MapLayerDeps {
   return {
     tokens: mapThemeTokens(theme),
-    legend: MAP_LEGEND,
+    levels: mapLevelTokens(theme),
+    sources: MAP_SOURCE_IDS,
     clusterBelowZoom: 13,
     officeTypes: FIXTURE_OFFICE_TYPES,
     spriteNames: FIXTURE_SPRITE_NAMES,

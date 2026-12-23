@@ -52,6 +52,17 @@ describe('cameraPadding', () => {
     expect(padding.right).toBe(32);
     expect(padding.bottom).toBe(104);
   });
+
+  it('keeps clear of a panel over the left of the map through insets.left', () => {
+    const layout = {
+      insets: { top: 0, right: 0, bottom: 0, left: 0 },
+      topRowHeight: 44,
+      legendHeight: 0,
+      zoomButtonsShown: false,
+    };
+    expect(cameraPadding(layout).left).toBe(12);
+    expect(cameraPadding({ ...layout, insets: { ...layout.insets, left: 372 } }).left).toBe(384);
+  });
 });
 
 describe('legendLift', () => {

@@ -59,6 +59,7 @@ export const queryOfficesRoute = defineRoute({
   },
   meta: {
     auth: 'optional',
+    staleSession: 'refuse',
     public: true,
     rateLimit: 'explore_list',
     bodyLimitBytes: OFFICE_QUERY_BODY_MAX_BYTES,

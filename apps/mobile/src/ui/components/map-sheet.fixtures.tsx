@@ -239,6 +239,149 @@ export const STATES = {
     offices: [PRESIDENT, COUNCIL, TREASURER, WATER, CLERK, SCHOOLS],
     testID: 'gallery.map-sheet-president',
   },
+  // One district's offices, each with the mark of its level of government.
+  levels: {
+    ...SHARED,
+    offices: [
+      { ...COUNCIL, level: { id: 'local', label: 'Local' } },
+      { ...TREASURER, level: { id: 'county', label: 'County' } },
+      { ...WATER, level: { id: 'special', label: 'Special' } },
+      { ...CLERK, level: { id: 'county', label: 'County' } },
+      { ...SCHOOLS, level: { id: 'local', label: 'Local' } },
+      { ...PRESIDENT, level: { id: 'federal', label: 'Federal' } },
+    ],
+    testID: 'gallery.map-sheet-levels',
+  },
+  // The place's counts could not be read: the sentence and the way to try again.
+  byLevelFailed: {
+    ...SHARED,
+    place: { title: 'Fixture Wren County', countLabel: null },
+    offices: [],
+    groups: [],
+    status: 'empty',
+    emptyText: 'Something went wrong. Try again.',
+    retry: { label: 'Try again', onPress: nothing },
+    testID: 'gallery.map-sheet-by-level-failed',
+  },
+  // The place is named while its offices are counted.
+  byLevelLoading: {
+    ...SHARED,
+    place: { title: 'Fixture Wren County', countLabel: null },
+    offices: [],
+    groups: [],
+    status: 'loading',
+    testID: 'gallery.map-sheet-by-level-loading',
+  },
+  // One level could not be read; the others stand. The level being read keeps room for its two rows.
+  byLevelPartFailed: {
+    ...SHARED,
+    place: {
+      title: 'Fixture Wren County',
+      countLabel: '5 offices a resident can vote for or run for',
+    },
+    offices: [],
+    groups: [
+      {
+        level: 'county',
+        heading: 'County · 3 offices',
+        open: true,
+        onToggle: nothing,
+        offices: [],
+        loading: false,
+        failed: {
+          text: "These offices didn't load.",
+          retry: { label: 'Try again', onPress: nothing },
+        },
+        more: null,
+      },
+      {
+        level: 'federal',
+        heading: 'Federal · 2 offices',
+        open: true,
+        onToggle: nothing,
+        offices: [],
+        loading: true,
+        expected: 2,
+        more: null,
+      },
+    ],
+    testID: 'gallery.map-sheet-by-level-part-failed',
+  },
+  // A county's offices by level: its own level first, open on three rows of seven; one level
+  // closed, one being read, and the rest open on the rows they have.
+  byLevel: {
+    ...SHARED,
+    place: {
+      title: 'Fixture Wren County',
+      countLabel: '19 offices a resident can vote for or run for',
+    },
+    offices: [],
+    groups: [
+      {
+        level: 'county',
+        heading: 'County · 7 offices',
+        open: true,
+        onToggle: nothing,
+        offices: [TREASURER, CLERK, DISTRICT_2],
+        loading: false,
+        more: { label: 'Show all 7', onPress: nothing },
+      },
+      {
+        level: 'local',
+        heading: 'Local · 2 offices',
+        open: true,
+        onToggle: nothing,
+        offices: [COUNCIL, SCHOOLS],
+        loading: false,
+        more: null,
+      },
+      {
+        level: 'special',
+        heading: 'Special · 2 offices',
+        open: true,
+        onToggle: nothing,
+        offices: [
+          { ...WATER, line: `${WATER.line} · Placed approximately` },
+          { ...FIRE, line: `${FIRE.line} · Placed approximately` },
+        ],
+        loading: false,
+        more: null,
+      },
+      {
+        level: 'state',
+        heading: 'State · 6 offices',
+        open: true,
+        onToggle: nothing,
+        offices: [],
+        loading: true,
+        more: null,
+      },
+      {
+        level: 'federal',
+        heading: 'Federal · 2 offices',
+        open: false,
+        onToggle: nothing,
+        offices: [],
+        loading: false,
+        more: null,
+      },
+    ],
+    focusHeading: false,
+    testID: 'gallery.map-sheet-by-level',
+  },
+  // The filters leave the place no office.
+  byLevelEmpty: {
+    ...SHARED,
+    place: {
+      title: 'Fixture Wren County',
+      countLabel: '0 offices a resident can vote for or run for',
+    },
+    offices: [],
+    groups: [],
+    status: 'empty',
+    emptyText: 'No offices here match your filters.',
+    testID: 'gallery.map-sheet-by-level-empty',
+  },
 } as const satisfies Readonly<Record<string, MapSheetProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};
@@ -262,4 +405,10 @@ export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> 
   win: WELL,
   payUpTo: WELL,
   president: WELL,
+  levels: WELL,
+  byLevelFailed: WELL,
+  byLevelLoading: WELL,
+  byLevelPartFailed: WELL,
+  byLevel: WELL,
+  byLevelEmpty: WELL,
 };

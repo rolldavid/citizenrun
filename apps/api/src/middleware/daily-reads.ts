@@ -13,7 +13,6 @@ import { visitorTotalsOf } from '../services/usage/visitor-reading.ts';
 import {
   addrKey,
   countWindow,
-  readWindow,
   retryAfterSeconds,
   userKey,
   windowStart,
@@ -22,10 +21,10 @@ import type { RouteMetaIndex } from './route-meta.ts';
 
 // The daily limits on reading the civic data (D-1093), for each address without an account, for each
 // IPv6 network of such addresses, and for each account. The day's count is in `rate_limits`, so every
-// replica and a restarted one share it. A replica adds to it a hundred units at a time and counts
-// between in memory, so few reads write to the database and most people never cause one (D-240,
-// D-1093). Only how much was read is kept, never what was read. On a day of unusual reading the
-// allowance of a visitor is smaller (D-1096).
+// replica and a restarted one share it. A replica counts in memory, adds to it a hundred units at a
+// time once the read is answered, and learns there what the others counted: no read waits for the
+// count, and most people never cause a query (D-240, D-1093). Only how much was read is kept, never
+// what was read. On a day of unusual reading the allowance of a visitor is smaller (D-1096).
 
 /** The units a replica counts in memory before it adds them to the shared count. */
 export const DAILY_FLUSH_UNITS = 100;
@@ -36,13 +35,21 @@ const WINDOW = '1d';
 const NO_ADDRESS = 'none';
 
 // `held` is what the reads not yet answered may still count for.
-type Entry = { windowStart: number; shared: number; pending: number; held: number };
+type Entry = {
+  windowStart: number;
+  shared: number;
+  pending: number;
+  held: number;
+  isWriting: boolean;
+};
 
 /** Who is reading: the account, or the hashes of the address and its IPv6 network when there is none. */
 export type Reader = { userId: string | null; addrHash: string | null; networkHash: string | null };
 type Subject = { key: string; limit: number; highDayLimit: number };
 type Counted = Subject & { entry: Entry };
-type SpendResult = { ok: true; release: () => void } | { ok: false; retryAfterSeconds: number };
+// `finish` is called once, when the read is answered, with the units it counts for beyond the first.
+type SpendResult =
+  { ok: true; finish: (more: number) => void } | { ok: false; retryAfterSeconds: number };
 type IsHighDay = (now: Date) => Promise<boolean>;
 
 type DailyMeter = {
@@ -53,6 +60,8 @@ type DailyMeter = {
     now: Date,
     held?: number,
   ): Promise<SpendResult>;
+  /** Resolves when every write started so far has settled. */
+  settled(): Promise<void>;
 };
 
 // What one read counts against: the account alone, or the address and the /48 it is in.
@@ -89,29 +98,24 @@ function isPast(counted: readonly Counted[], limit: 'limit' | 'highDayLimit'): b
  * the smaller allowance, so light readers never cause a look.
  */
 export function createDailyMeter(
-  db: Deps['db'],
+  { db, logger }: Pick<Deps, 'db' | 'logger'>,
   isHighDay: IsHighDay,
   maxKeys: number = DAILY_METER_MAX_KEYS,
 ): DailyMeter {
   // In the order of use, the one unused longest first.
   const entries = new Map<string, Entry>();
 
-  async function entryOf(key: string, now: Date): Promise<Entry> {
+  const writes = new Set<Promise<void>>();
+
+  function entryOf(key: string, now: Date): Entry {
     const start = windowStart(WINDOW, now).getTime();
     const known = entries.get(key);
+    entries.delete(key);
     if (known?.windowStart === start) {
-      entries.delete(key);
       entries.set(key, known);
       return known;
     }
-    const shared = await readWindow(db, key, WINDOW, now);
-    // Another request of the same reader may have made the entry meanwhile.
-    const made = entries.get(key);
-    if (made?.windowStart === start) {
-      return made;
-    }
-    const entry: Entry = { windowStart: start, shared, pending: 0, held: 0 };
-    entries.delete(key);
+    const entry: Entry = { windowStart: start, shared: 0, pending: 0, held: 0, isWriting: false };
     if (entries.size >= maxKeys) {
       const [oldest] = entries.keys();
       if (oldest !== undefined) {
@@ -122,26 +126,29 @@ export function createDailyMeter(
     return entry;
   }
 
-  async function flush(key: string, entry: Entry, now: Date): Promise<void> {
+  // One write at a time for a key. Units that could not be stored are kept for the next.
+  async function write(key: string, entry: Entry, now: Date): Promise<void> {
     const units = entry.pending;
+    entry.isWriting = true;
     entry.pending = 0;
     entry.shared += units;
     try {
       const total = await countWindow(db, key, WINDOW, now, units);
       entry.shared = Math.max(entry.shared, total);
-    } catch (error) {
+    } catch {
       entry.shared -= units;
       entry.pending += units;
-      throw error;
+      logger.warn('daily_reads.count_failed', {});
     }
+    entry.isWriting = false;
   }
 
   return {
     async spend(reader, kind, units, now, held = 0) {
-      const counted: Counted[] = [];
-      for (const subject of subjectsOf(reader, kind)) {
-        counted.push({ ...subject, entry: await entryOf(subject.key, now) });
-      }
+      const counted: Counted[] = subjectsOf(reader, kind).map((subject) => ({
+        ...subject,
+        entry: entryOf(subject.key, now),
+      }));
       const isHigh = isPast(counted, 'highDayLimit') && (await isHighDay(now));
       // Every subject has room, or nothing is counted.
       if (isPast(counted, isHigh ? 'highDayLimit' : 'limit')) {
@@ -151,22 +158,22 @@ export function createDailyMeter(
         entry.pending += units;
         entry.held += held;
       }
-      const release = (): void => {
-        for (const { entry } of counted) {
-          entry.held -= held;
-        }
-      };
-      try {
-        for (const { key, entry } of counted) {
-          if (entry.pending >= DAILY_FLUSH_UNITS) {
-            await flush(key, entry, now);
+      return {
+        ok: true,
+        finish: (more) => {
+          for (const { key, entry } of counted) {
+            entry.held -= held;
+            entry.pending += more;
+            if (entry.pending >= DAILY_FLUSH_UNITS && !entry.isWriting) {
+              const written = write(key, entry, now).finally(() => writes.delete(written));
+              writes.add(written);
+            }
           }
-        }
-      } catch (error) {
-        release();
-        throw error;
-      }
-      return { ok: true, release };
+        },
+      };
+    },
+    async settled() {
+      await Promise.all(writes);
     },
   };
 }
@@ -183,11 +190,21 @@ export function readerOf(c: Context<RouterEnv>, viewer: { userId: string } | nul
   };
 }
 
+function meterOf(deps: Deps): DailyMeter {
+  let meter = meterByDeps.get(deps);
+  if (meter === undefined) {
+    meter = createDailyMeter(deps, (at) => visitorTotalsOf(deps).isHighDay(at));
+    meterByDeps.set(deps, meter);
+  }
+  return meter;
+}
+
 /**
  * Counts `units` of a day's reading for the account, or for the address and its IPv6 network when
  * there is none, and says whether a limit was already reached. A refused read counts nothing. What a
  * visitor reads also goes into the day's totals, which the owner is told of when they are unusual.
- * `held` more units stay set aside until `release`, so reads sent at once do not all pass together.
+ * `held` more units stay set aside until `finish`, so reads sent at once do not all pass together.
+ * Nothing is written before `finish`, and `finish` waits for no write.
  */
 export async function spendDailyReads(
   deps: Deps,
@@ -197,16 +214,22 @@ export async function spendDailyReads(
   now: Date,
   held = 0,
 ): Promise<SpendResult> {
-  let meter = meterByDeps.get(deps);
-  if (meter === undefined) {
-    meter = createDailyMeter(deps.db, (at) => visitorTotalsOf(deps).isHighDay(at));
-    meterByDeps.set(deps, meter);
+  const result = await meterOf(deps).spend(reader, kind, units, now, held);
+  if (!result.ok || reader.userId !== null || kind === 'zip') {
+    return result;
   }
-  const result = await meter.spend(reader, kind, units, now, held);
-  if (result.ok && reader.userId === null && kind !== 'zip') {
-    await visitorTotalsOf(deps).add(kind, units, now);
-  }
-  return result;
+  return {
+    ok: true,
+    finish: (more) => {
+      result.finish(more);
+      visitorTotalsOf(deps).add(kind, units + more, now);
+    },
+  };
+}
+
+/** Resolves when every write of the day's counts started so far has settled. */
+export async function dailyReadsSettled(deps: Deps): Promise<void> {
+  await Promise.all([meterByDeps.get(deps)?.settled(), visitorTotalsOf(deps).settled()]);
 }
 
 /** Tells the daily limit how much this answer holds: the rows of a list, or the weight of a page. */
@@ -236,15 +259,7 @@ export function dailyReads(deps: Deps, index: RouteMetaIndex): MiddlewareHandler
     try {
       await next();
     } finally {
-      result.release();
-    }
-    const rest = c.get('readUnits') - 1;
-    if (rest > 0) {
-      try {
-        await spendDailyReads(deps, reader, kind, rest, now);
-      } catch {
-        // The answer is made. The meter keeps units it could not store and stores them next time.
-      }
+      result.finish(Math.max(0, c.get('readUnits') - 1));
     }
   };
 }
