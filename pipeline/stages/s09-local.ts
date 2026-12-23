@@ -1861,6 +1861,62 @@ import {
   coCctptaTreasurerTitle,
   readCoCctptaTreasurers,
 } from '../sources/state-local-rosters/co-cctpta-treasurers.ts';
+import {
+  DC_COUNCIL_MEMBERS,
+  readDcCouncilMembers,
+} from '../sources/state-local-rosters/dc-council-members.ts';
+import {
+  DC_SBOE_MEMBERS,
+  readDcSboeMembers,
+} from '../sources/state-local-rosters/dc-sboe-members.ts';
+import {
+  HI_MAUI_COUNCIL,
+  readHiMauiCouncil,
+} from '../sources/state-local-rosters/hi-maui-council.ts';
+import {
+  IN_IRA_RECORDERS,
+  readInIraRecorders,
+} from '../sources/state-local-rosters/in-ira-recorders.ts';
+import {
+  KS_KRODA_REGISTERS_OF_DEEDS,
+  readKsKrodaRegistersOfDeeds,
+} from '../sources/state-local-rosters/ks-kroda-registers-of-deeds.ts';
+import {
+  MA_MACD_CONSERVATION_WEBSITES,
+  readMaMacdConservationWebsites,
+} from '../sources/state-local-rosters/ma-macd-conservation-websites.ts';
+import {
+  ME_MCCA_COUNTY_OFFICIALS,
+  readMeMccaCountyOfficials,
+} from '../sources/state-local-rosters/me-mcca-county-officials.ts';
+import {
+  MN_MASWCD_SWCD_WEBSITES,
+  readMnMaswcdSwcdWebsites,
+} from '../sources/state-local-rosters/mn-maswcd-swcd-websites.ts';
+import {
+  MS_MSCHCA_CHANCERY_CLERKS,
+  readMsMschcaChanceryClerks,
+} from '../sources/state-local-rosters/ms-mschca-chancery-clerks.ts';
+import {
+  NE_NECAA_COUNTY_ATTORNEYS,
+  readNeNecaaCountyAttorneys,
+} from '../sources/state-local-rosters/ne-necaa-county-attorneys.ts';
+import {
+  NE_NSA_SHERIFFS,
+  readNeNsaSheriffs,
+} from '../sources/state-local-rosters/ne-nsa-sheriffs.ts';
+import {
+  NH_NHACD_CONSERVATION_WEBSITES,
+  readNhNhacdConservationWebsites,
+} from '../sources/state-local-rosters/nh-nhacd-conservation-websites.ts';
+import {
+  NJ_COANJ_OFFICERS,
+  readNjCoanjOfficers,
+} from '../sources/state-local-rosters/nj-coanj-officers.ts';
+import {
+  RI_SOS_MUNICIPAL_OFFICIALS,
+  readRiSosMunicipalOfficials,
+} from '../sources/state-local-rosters/ri-sos-municipal-officials.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
@@ -3161,7 +3217,10 @@ export function placeDirectoryRows(input: {
     ? carrollPartySeats(input)
     : null;
   const kansas = input.rows.some(
-    (row) => row.directory.startsWith('ks-') && row.directory !== KS_COUNTY_CLERKS.key,
+    (row) =>
+      row.directory.startsWith('ks-') &&
+      row.directory !== KS_COUNTY_CLERKS.key &&
+      row.directory !== KS_KRODA_REGISTERS_OF_DEEDS.key,
   )
     ? ksSeats(input)
     : null;
@@ -3329,7 +3388,9 @@ export function placeDirectoryRows(input: {
         (row.directory.startsWith('la-sos-') &&
           row.directory !== LA_MUNICIPAL_MAYORS.key &&
           row.directory !== LA_LOCAL_OFFICIALS.key) ||
-        (row.directory.startsWith('ks-') && row.directory !== KS_COUNTY_CLERKS.key) ||
+        (row.directory.startsWith('ks-') &&
+          row.directory !== KS_COUNTY_CLERKS.key &&
+          row.directory !== KS_KRODA_REGISTERS_OF_DEEDS.key) ||
         (row.directory.startsWith('nd-') &&
           row.directory !== ND_CITY_WEBSITES.key &&
           row.directory !== ND_COURTS_OFFICERS.key &&
@@ -3418,7 +3479,9 @@ export function placeDirectoryRows(input: {
           row.directory !== LA_MUNICIPAL_MAYORS.key &&
           row.directory !== LA_LOCAL_OFFICIALS.key) ||
         row.directory === MD_CARROLL_PARTY.key ||
-        (row.directory.startsWith('ks-') && row.directory !== KS_COUNTY_CLERKS.key) ||
+        (row.directory.startsWith('ks-') &&
+          row.directory !== KS_COUNTY_CLERKS.key &&
+          row.directory !== KS_KRODA_REGISTERS_OF_DEEDS.key) ||
         (row.directory.startsWith('nd-') &&
           row.directory !== ND_CITY_WEBSITES.key &&
           row.directory !== ND_COURTS_OFFICERS.key &&
@@ -6600,7 +6663,11 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CT_GOV_WEBSITES.key, readCtWebsites],
     [CT_PROBATE_JUDGES.key, readCtProbateJudges],
   ],
-  DC: [[DC_ANC.key, readAncDirectory]],
+  DC: [
+    [DC_ANC.key, readAncDirectory],
+    [DC_COUNCIL_MEMBERS.key, readDcCouncilMembers],
+    [DC_SBOE_MEMBERS.key, readDcSboeMembers],
+  ],
   DE: [
     [DE_LOCAL_WEBSITES.key, (ctx) => readDelawareLocalWebsites(ctx)],
     [DE_SCHOOL_BOARDS.key, readDeSchoolBoards],
@@ -6610,6 +6677,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   HI: [
     [HI_HONOLULU_COUNCIL.key, readHonoluluCouncil],
     [HI_KAUAI_COUNCIL.key, readKauaiCouncil],
+    [HI_MAUI_COUNCIL.key, readHiMauiCouncil],
   ],
   GA: [
     [GA_SHERIFFS.key, readGaSheriffs],
@@ -6654,6 +6722,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   IN: [
     [IN_AIM.key, readInAim],
     [IN_IASWCD_SWCD_WEBSITES.key, readInIaswcdSwcdWebsites],
+    [IN_IRA_RECORDERS.key, readInIraRecorders],
   ],
   IA: [
     ...iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
@@ -6672,7 +6741,11 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [LA_NEW_ORLEANS_COUNCIL.key, readLaNewOrleansCouncil],
     [LA_LDAA_ATTORNEYS.key, readLaLdaaAttorneys],
   ],
-  MA: [[MA_BOSTON_COUNCIL.key, readBostonCouncil]],
+  MA: [
+    [MA_BOSTON_COUNCIL.key, readBostonCouncil],
+    [MA_MACD_CONSERVATION_WEBSITES.key, readMaMacdConservationWebsites],
+  ],
+  ME: [[ME_MCCA_COUNTY_OFFICIALS.key, readMeMccaCountyOfficials]],
   MD: [
     [MD_MANUAL.key, (ctx) => readMarylandManual(ctx)],
     [MD_CARROLL_PARTY.key, readCarrollParty],
@@ -6704,6 +6777,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MN_AMC_WEBSITES.key, readMnAmcWebsites],
     ...mnTownships.map((s): DirectoryReader => [s.key, (ctx) => readTownships(ctx, s)]),
     [MN_STPAUL_COUNCIL.key, readStPaulCouncil],
+    [MN_MASWCD_SWCD_WEBSITES.key, readMnMaswcdSwcdWebsites],
   ],
   MO: [
     [MO_MANUAL.key, readMissouriManual],
@@ -6716,6 +6790,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   MS: [
     [MS_DIRECTORY.key, readMississippi],
+    [MS_MSCHCA_CHANCERY_CLERKS.key, readMsMschcaChanceryClerks],
     [MS_MSA_SHERIFFS.key, readMsMsaSheriffs],
   ],
   MT: [
@@ -6727,6 +6802,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   KS: [
     ...ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
     [KS_COUNTY_CLERKS.key, (ctx) => readKansasCountyClerks(ctx)],
+    [KS_KRODA_REGISTERS_OF_DEEDS.key, readKsKrodaRegistersOfDeeds],
   ],
   ND: [
     ...ndTownships.map((s): DirectoryReader => [s.key, (ctx) => readNdTownships(ctx, s)]),
@@ -6749,8 +6825,11 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   NE: [
     [NE_DOR_ASSESSORS.key, readNeDorAssessors],
+    [NE_NECAA_COUNTY_ATTORNEYS.key, readNeNecaaCountyAttorneys],
+    [NE_NSA_SHERIFFS.key, readNeNsaSheriffs],
     [NE_LONM_WEBSITES.key, readNeLonmWebsites],
   ],
+  NH: [[NH_NHACD_CONSERVATION_WEBSITES.key, readNhNhacdConservationWebsites]],
   NM: [
     [NM_COUNTY_CLERKS.key, (ctx) => readNewMexicoCountyClerks(ctx)],
     [NM_APPELLATE_JUDGES.key, readNmAppellateJudges],
@@ -6787,6 +6866,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NJ_HUNTERDON_DEMOCRATIC_CHAIRS.key, readHunterdonDemocraticChairs],
     [NJ_GOV_WEBSITES.key, readNjWebsites],
     [NJ_JERSEYCITY_COUNCIL.key, readJerseyCityCouncil],
+    [NJ_COANJ_OFFICERS.key, readNjCoanjOfficers],
   ],
   KY: [
     ...kySources.map((s): DirectoryReader => [s.key, (ctx) => readKentucky(ctx, s)]),
@@ -6901,7 +6981,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [IL_LIVINGSTON_COMMITTEE.key, readLivingstonCommittee],
     [IL_RANDOLPH_COMMITTEE.key, readRandolphCommittee],
   ],
-  RI: [[RI_MUNICIPAL_WEBSITES.key, (ctx) => readRhodeIslandMunicipalWebsites(ctx)]],
+  RI: [
+    [RI_MUNICIPAL_WEBSITES.key, (ctx) => readRhodeIslandMunicipalWebsites(ctx)],
+    [RI_SOS_MUNICIPAL_OFFICIALS.key, readRiSosMunicipalOfficials],
+  ],
   SC: [
     [SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs],
     [SC_DIRECTORY.key, readScDirectory],

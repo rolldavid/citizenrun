@@ -49939,3 +49939,379 @@
   notes: 'Verified 2026-12-23: robots.txt on cctpta.org answered 200 with empty Disallow. Reads county treasurer heading, sitting treasurer name, and validated county website across Colorado non-consolidated counties (excluding appointed Denver and Broomfield charter treasurers); addresses, phones, faxes, and emails are dropped at parse.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: me-mcca-county-officials
+  kind: crawl_host
+  name: 'Maine County Commissioners Association Directory of Maine Counties'
+  publisher: 'Maine County Commissioners Association'
+  url: https://www.mainecounties.org/directory.html
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public annual Directory of Maine Counties PDF published by the Maine County Commissioners Association covering all 16 Maine counties (County Commissioners, Sheriffs, Registers of Deeds, Judges of Probate, Registers of Probate, District Attorneys, Treasurers, and official county websites). No website terms of use page found in the 2026-12-23 review; robots.txt allows /directory.html and /uploads/. All addresses, phones, faxes, emails, and appointed/deputy staff are excluded at parse.'
+  licence_spdx: null
+  attribution: 'Maine County Commissioners Association'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: ME
+  hosts: [www.mainecounties.org]
+  robots_decisions:
+    - {
+        url: 'https://www.mainecounties.org/directory.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.mainecounties.org disallows only /ajax/, /apps/, and specific external links under User-agent *. Dynamically discovers the latest Directory of Maine Counties PDF and extracts sitting elected officials and official county websites across all 16 counties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ri-sos-municipal-officials
+  kind: crawl_host
+  name: 'Rhode Island Department of State Municipal Officials Directory'
+  publisher: 'Rhode Island Department of State'
+  url: https://opengov.sos.ri.gov/GOVDirectoryPublic/OfficialSearch?topmenuId=105&page=IdxMuni
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official public Government Directory published by the Rhode Island Department of State covering all 39 Rhode Island cities and towns. No restrictive terms of use page found in the 2026-12-23 review; robots.txt answered 404 (every path allowed). Reads only column 0 of the Administration (Mayor only), Council, and School Committee tables; phone numbers, emails, addresses, and appointed staff are never parsed or retained.'
+  licence_spdx: null
+  attribution: 'Rhode Island Department of State'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: RI
+  hosts: [opengov.sos.ri.gov]
+  robots_decisions:
+    - {
+        url: 'https://opengov.sos.ri.gov/GOVDirectoryPublic/OfficialSearch?topmenuId=105&page=IdxMuni',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on opengov.sos.ri.gov answered 404 (every path allowed). Extracts sitting Mayors, City/Town Council members, and School Committee members across all 39 Rhode Island municipalities.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ms-mschca-chancery-clerks
+  kind: crawl_host
+  name: 'Mississippi Chancery Clerks Association Directory'
+  publisher: 'Mississippi Chancery Clerks Association'
+  url: https://www.mschca.org/directory/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of sitting elected Mississippi Chancery Clerks across all 82 counties (Miss. Const. art. 6, § 168) published by MSCHCA. No terms of use page found in the 2026-12-23 review; robots.txt allows all paths under User-agent *. Reads only county headings and clerk names; street addresses, P.O. boxes, phone/fax numbers, and email addresses are dropped at parse.'
+  licence_spdx: null
+  attribution: 'Mississippi Chancery Clerks Association'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MS
+  hosts: [www.mschca.org]
+  robots_decisions:
+    - {
+        url: 'https://www.mschca.org/directory/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.mschca.org has User-agent * with empty Disallow. Single-page directory covering all 82 Mississippi county Chancery Clerks.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: in-ira-recorders
+  kind: crawl_host
+  name: 'Indiana Recorders Association County Map Directory'
+  publisher: 'Indiana Recorders Association'
+  url: https://indianarecorders.org/about-us/map-of-indiana-counties/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of sitting elected Indiana County Recorders across all 92 counties (Ind. Const. art. 6, § 2) published by IRA. No terms of use page found in the 2026-12-23 review; robots.txt disallows only /wp-admin/ and /imunify-bot-check. Reads only county names, recorder names, and official office URLs from the embedded map config.'
+  licence_spdx: null
+  attribution: 'Indiana Recorders Association'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IN
+  hosts: [indianarecorders.org]
+  robots_decisions:
+    - {
+        url: 'https://indianarecorders.org/about-us/map-of-indiana-counties/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on indianarecorders.org allows /about-us/map-of-indiana-counties/. Single-page interactive map covering all 92 Indiana County Recorders.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ne-necaa-county-attorneys
+  kind: crawl_host
+  name: 'Nebraska County Attorneys Association Directory'
+  publisher: 'Nebraska County Attorneys Association'
+  url: https://necaa.org/county-attorneys/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of sitting elected Nebraska County Attorneys (Neb. Rev. Stat. § 32-522) published by NECAA. No terms of use page found in the 2026-12-23 review; robots.txt disallows only /calendar/action:* paths. Reads only county headings and the County Attorney name line; addresses, phones, faxes, emails, and deputy lists are never parsed or retained.'
+  licence_spdx: null
+  attribution: 'Nebraska County Attorneys Association'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NE
+  hosts: [necaa.org]
+  robots_decisions:
+    - {
+        url: 'https://necaa.org/county-attorneys/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on necaa.org allows /county-attorneys/. Single-page directory covering Nebraska County Attorneys across 93 counties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ne-nsa-sheriffs
+  kind: crawl_host
+  name: "Nebraska Sheriffs' Association County Sheriffs Directory"
+  publisher: "Nebraska Sheriffs' Association"
+  url: https://www.nebraskasheriffsassociation.com/sheriffs-1
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of sitting elected Nebraska County Sheriffs across all 93 counties (Neb. Rev. Stat. § 32-520) published by NSA. No terms of use page found in the 2026-12-23 review; robots.txt allows /sheriffs-1 under User-agent *. Reads only county-and-sheriff h3 headings; sibling address, phone, fax, and email paragraphs are never parsed or retained.'
+  licence_spdx: null
+  attribution: "Nebraska Sheriffs' Association"
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NE
+  hosts: [www.nebraskasheriffsassociation.com]
+  robots_decisions:
+    - {
+        url: 'https://www.nebraskasheriffsassociation.com/sheriffs-1',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.nebraskasheriffsassociation.com allows /sheriffs-1 under User-agent *. Single-page directory covering all 93 Nebraska County Sheriffs.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-coanj-officers
+  kind: crawl_host
+  name: 'Constitutional Officers Association of New Jersey Member Directories'
+  publisher: 'Constitutional Officers Association of New Jersey'
+  url: https://coanj.com/member-list/sheriffs/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide member directories of sitting elected New Jersey County Sheriffs (21 counties), County Surrogates (21 counties), and County Registers of Deeds and Mortgages (N.J. Const. art. VII, § II, ¶ 2) published by COANJ. No terms of use page found in the 2026-12-23 review; robots.txt disallows only /wp-admin/. Reads only officer names, county-office labels, and official office URLs; addresses, phones, and emails are dropped at parse.'
+  licence_spdx: null
+  attribution: 'Constitutional Officers Association of New Jersey'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NJ
+  hosts: [coanj.com]
+  robots_decisions:
+    - {
+        url: 'https://coanj.com/member-list/sheriffs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://coanj.com/member-list/surrogates/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://coanj.com/member-list/registers/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on coanj.com disallows only /wp-admin/. Three clean HTML pages covering all 21 NJ County Sheriffs, 21 NJ County Surrogates, and NJ County Registers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: dc-council-members
+  kind: crawl_host
+  name: 'Council of the District of Columbia Councilmembers Directory'
+  publisher: 'Council of the District of Columbia'
+  url: https://dccouncil.gov/councilmembers/
+  terms_url: https://dccouncil.gov/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official public directory of all 13 sitting elected members of the Council of the District of Columbia (D.C. Code § 1-204.01). Privacy policy reviewed 2026-12-23 covers only visitor privacy with no restriction on automated reading or public-record reuse; robots.txt allows all paths under User-agent *. Contains zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Council of the District of Columbia'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: DC
+  hosts: [dccouncil.gov]
+  robots_decisions:
+    - {
+        url: 'https://dccouncil.gov/councilmembers/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on dccouncil.gov allows all paths under User-agent *. Single-page roster of Chairman, 4 At-Large Councilmembers (including Chairperson Pro Tempore), and Wards 1-8.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: dc-sboe-members
+  kind: crawl_host
+  name: 'District of Columbia State Board of Education Members Directory'
+  publisher: 'District of Columbia State Board of Education'
+  url: https://sboe.dc.gov/page/board-biographies
+  terms_url: https://dc.gov/page/terms-and-conditions-use
+  terms_read_on: 2026-12-23
+  basis: 'Official public directory of the nine directly elected voting members of the D.C. State Board of Education (D.C. Code § 38-2651). DC.gov Terms and Conditions of Use allow reading and citing public government records; robots.txt allows /page/board-biographies. Excludes non-voting student representatives and contains zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'District of Columbia State Board of Education'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: DC
+  hosts: [sboe.dc.gov]
+  robots_decisions:
+    - {
+        url: 'https://sboe.dc.gov/page/board-biographies',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on sboe.dc.gov allows /page/board-biographies. Single-page roster of all 9 elected voting SBOE members with seats, officer roles, and term ranges.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nh-nhacd-conservation-websites
+  kind: crawl_host
+  name: 'New Hampshire Association of Conservation Districts Directory (Websites)'
+  publisher: 'New Hampshire Association of Conservation Districts'
+  url: https://www.nhacd.net/conservation-districts-1
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of all 10 New Hampshire County Conservation District official websites (N.H. Rev. Stat. Ann. § 432:10) published by NHACD. No terms of use page found in the 2026-12-23 review; robots.txt explicitly allows / under User-agent *. Reads only domain-text district website links; phones, addresses, emails, and staff names are never parsed or retained.'
+  licence_spdx: null
+  attribution: 'New Hampshire Association of Conservation Districts'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NH
+  hosts: [www.nhacd.net]
+  robots_decisions:
+    - {
+        url: 'https://www.nhacd.net/conservation-districts-1',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.nhacd.net explicitly allows / under User-agent *. Single-page directory covering all 10 New Hampshire county conservation district websites.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-macd-conservation-websites
+  kind: crawl_host
+  name: 'Massachusetts Association of Conservation Districts Directory (Websites)'
+  publisher: 'Massachusetts Association of Conservation Districts'
+  url: https://massacd.org/conservationdistricts/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of active Massachusetts Conservation District official websites (Mass. Gen. Laws ch. 21, § 21) published by MACD. No terms of use page found in the 2026-12-23 review; robots.txt disallows only /wp-admin/. Reads only district headings and validated official district website URLs; addresses, P.O. boxes, phones, and inactive districts are excluded.'
+  licence_spdx: null
+  attribution: 'Massachusetts Association of Conservation Districts'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MA
+  hosts: [massacd.org]
+  robots_decisions:
+    - {
+        url: 'https://massacd.org/conservationdistricts/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on massacd.org disallows only /wp-admin/. Single-page directory covering active Massachusetts conservation district official websites.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: hi-maui-council
+  kind: crawl_host
+  name: 'County of Maui County Council Members'
+  publisher: 'Maui County Council'
+  url: https://mauicounty.us/councilmembers/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official public directory of sitting Maui County Council members (Charter of the County of Maui § 3-1) published at mauicounty.us/councilmembers/. No restrictive terms of use page found in the 2026-12-23 review; robots.txt disallows only /wp-admin/. Reads only councilmember names, Chair/Vice-Chair roles, and profile URLs while excluding In Memoriam and vacant entries.'
+  licence_spdx: null
+  attribution: 'Maui County Council'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: HI
+  hosts: [mauicounty.us]
+  robots_decisions:
+    - {
+        url: 'https://mauicounty.us/councilmembers/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on mauicounty.us disallows only /wp-admin/. Single-page official roster of sitting Maui County Council members.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-kroda-registers-of-deeds
+  kind: crawl_host
+  name: 'Kansas Register of Deeds Association Directory'
+  publisher: 'Kansas Register of Deeds Association'
+  url: https://ksrods.com/contact-information/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of sitting elected Kansas County Registers of Deeds across all 105 counties (Kan. Stat. Ann. § 19-1201) published by KRODA. No terms of use page found in the 2026-12-23 review; robots.txt disallows only /wp-admin/. Reads only County and Name columns; phone and email columns are never parsed or retained.'
+  licence_spdx: null
+  attribution: 'Kansas Register of Deeds Association'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: KS
+  hosts: [ksrods.com]
+  robots_decisions:
+    - {
+        url: 'https://ksrods.com/contact-information/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on ksrods.com disallows only /wp-admin/. Single-page statewide table covering all 105 Kansas County Registers of Deeds.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-maswcd-swcd-websites
+  kind: crawl_host
+  name: 'Minnesota Association of SWCDs Directory (Websites)'
+  publisher: 'Minnesota Association of Soil and Water Conservation Districts'
+  url: https://www.maswcd.org/find-your-swcd
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of official Minnesota Soil and Water Conservation District websites (Minn. Stat. ch. 103C) published by MASWCD across ~88 SWCDs. No terms of use page found in the 2026-12-23 review; robots.txt explicitly allows / under User-agent *. Reads only district names and validated official district website URLs; zero personal data is present.'
+  licence_spdx: null
+  attribution: 'Minnesota Association of Soil and Water Conservation Districts'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MN
+  hosts: [www.maswcd.org]
+  robots_decisions:
+    - {
+        url: 'https://www.maswcd.org/find-your-swcd',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.maswcd.org explicitly allows / under User-agent *. Single-page directory covering ~88 Minnesota SWCD official websites.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
