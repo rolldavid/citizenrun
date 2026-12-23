@@ -51,11 +51,6 @@ export const feed = {
   },
   landing: {
     title: 'See the offices you could run for.',
-    body: 'What each one pays, what it decides, and how to file. Every figure links to its source.',
-    signUp: 'Sign up',
-    sampleTitle: 'Offices across the country',
-    cardReason: 'An office you could run for',
-    end: 'Sign up to see the offices where you live.',
     promisePay: 'Get paid <n>{{pay}}</n> {{period}}.',
     promisePayHours_one: 'Get paid <n>{{pay}}</n> {{period}}, for about {{count}} hour a week.',
     promisePayHours_other: 'Get paid <n>{{pay}}</n> {{period}}, for about {{count}} hours a week.',

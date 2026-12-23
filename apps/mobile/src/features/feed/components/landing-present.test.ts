@@ -1,13 +1,12 @@
-import { issueMatchLine, runAgainstAltText } from '@citizenrun/cards';
+import { runAgainstAltText } from '@citizenrun/cards';
 import type { RunAgainstModel } from '@citizenrun/cards';
 import { createI18n } from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
-import type { OfficeEntry } from '@/lib/view-models/common.types';
 
-import { presentLandingCard } from './landing-present';
+import { presentLandingCard, presentPromise, runsOf } from './landing-present';
 
 // The presenter's closing text is pure and lives in C-DeadlineLine's file. The parts that draw the
 // line load modules only a page or a phone can, and this project has neither.
@@ -18,131 +17,134 @@ vi.mock('@/ui/components/text', () => ({ Text: (): null => null }));
 const t = createI18n().getFixedT('en') as unknown as TFunction;
 const ctx = { locale: 'en', now: new Date('2026-11-15T17:00:00.000Z') };
 
-const noop = (): void => undefined;
+const TREASURER = fixtureOfficeSummary({
+  title: 'County Treasurer',
+  level: 'county',
+  state: 'ZZ',
+  payKind: 'salary',
+  payAnnualCents: 5290000,
+  hoursPerWeek: 20,
+  headlineIssueId: 'property-taxes',
+  impact: 86,
+  impactMode: 'single_issue',
+  impactIssueId: 'property-taxes',
+  votesToWin: 2100,
+  filingStatus: 'open',
+  filingDeadline: { date: '2026-11-27', time: null, timezone: 'America/Chicago' },
+  fieldMeta: {},
+});
 
-/** A sample entry as the landing view-model builds one: every action leads to sign-in. */
-function entryOf(office: OfficeSummary): OfficeEntry {
-  return {
-    office,
-    href: `/office/${office.slug}`,
-    itemKey: `office:${office.id}`,
-    actions: {
-      runState: 'idle',
-      runUnavailable: null,
-      following: false,
-      bookmarked: false,
-      onRun: noop,
-      onToggleFollow: noop,
-      onToggleBookmark: noop,
-    },
-  };
+function said(overrides: Partial<OfficeSummary>): string {
+  return presentPromise({ ...TREASURER, ...overrides }, t, 'en')
+    .sentence.map((run) => run.text)
+    .join('');
 }
 
-// An invented county office with both scores and an exact district.
-const COUNTY = fixtureOfficeSummary({
-  ease: 71,
-  easeConfidence: 'medium',
-  impact: 48,
-  impactMode: 'personal',
+describe('runsOf', () => {
+  it('splits a sentence at its tags and keeps every word', () => {
+    expect(runsOf('Get paid <n>$1</n> a year.')).toEqual([
+      { text: 'Get paid ', tag: null },
+      { text: '$1', tag: 'n' },
+      { text: ' a year.', tag: null },
+    ]);
+    expect(runsOf('No tag, and 2 < 3.')).toEqual([{ text: 'No tag, and 2 < 3.', tag: null }]);
+  });
+});
+
+describe('presentPromise', () => {
+  it('says what one office pays, asks and decides, with its figures marked', () => {
+    const promise = presentPromise(TREASURER, t, 'en');
+    expect(promise.sentence.map((run) => run.text).join('')).toBe(
+      'Get paid $52,900 a year, for about 20 hours a week, to have high impact on property taxes. It takes about 2,100 votes to win.',
+    );
+    expect(promise.sentence.filter((run) => run.tag === 'n').map((run) => run.text)).toEqual([
+      '$52,900',
+      '2,100',
+    ]);
+    expect(promise.source).toContain('That one is County Treasurer in ');
+  });
+
+  it('leaves out the clause of each part that is not known', () => {
+    expect(said({ hoursPerWeek: null })).toBe(
+      'Get paid $52,900 a year, to have high impact on property taxes. It takes about 2,100 votes to win.',
+    );
+    expect(said({ votesToWin: null, impact: null })).toBe(
+      'Get paid $52,900 a year, for about 20 hours a week.',
+    );
+    expect(said({ hoursPerWeek: null, impact: null, votesToWin: null })).toBe(
+      'Get paid $52,900 a year.',
+    );
+  });
+
+  it('says impact on an issue only where the score is about that issue', () => {
+    expect(said({ impactMode: 'personal', impactIssueId: null })).not.toContain('impact');
+    expect(said({ impactIssueId: 'schools' })).not.toContain('impact');
+    expect(
+      said({ headlineIssueId: 'medicare-for-all', impactIssueId: 'medicare-for-all' }),
+    ).toContain('high impact on Medicare for All.');
+  });
+
+  it('says the pay as its source gives it', () => {
+    const monthly = { payAnnualCents: null, payAmountCents: 30000 } as const;
+    expect(said({ ...monthly, payPeriod: 'month' })).toContain('Get paid $300 a month');
+    expect(said({ ...monthly, payPeriod: 'meeting' })).toContain('Get paid $300 per meeting');
+    expect(
+      said({
+        fieldMeta: {
+          payAnnualCents: {
+            sourceUrl: null,
+            sourceLabel: null,
+            confidence: 'low',
+            verified: false,
+            asOf: null,
+            quote: null,
+          } as unknown as NonNullable<OfficeSummary['fieldMeta']['payAnnualCents']>,
+        },
+      }),
+    ).toContain('Get paid about $52,900 a year');
+  });
+
+  it('says what the product shows where there is no office or no pay on record', () => {
+    const plain = t('feed:landing.promisePlain');
+    for (const promise of [
+      presentPromise(null, t, 'en'),
+      presentPromise({ ...TREASURER, payKind: 'none', payAnnualCents: 0 }, t, 'en'),
+      presentPromise(
+        { ...TREASURER, payAnnualCents: null, payAmountCents: null, payPeriod: null },
+        t,
+        'en',
+      ),
+    ]) {
+      expect(promise).toEqual({ sentence: [{ text: plain, tag: null }], source: null });
+    }
+  });
 });
 
 describe('presentLandingCard', () => {
-  it('the reason is the landing sentence', () => {
-    const { card } = presentLandingCard(entryOf(COUNTY), t, ctx, noop);
-    expect(card.header.reason).toBe('An office you could run for');
-    expect(card.header.reason).toBe(t('feed:landing.cardReason'));
+  it('leads with the days left to file, then the level and the place', () => {
+    const { line, place } = presentLandingCard(TREASURER, t, ctx);
+    expect(line).toBe('Filing closes in 12 days');
+    expect(place).toBe(`County office · ${TREASURER.jurisdiction.name}, ZZ`);
   });
 
-  it('the match line is the level label', () => {
-    expect(COUNTY.level).toBe('county');
-    expect(presentLandingCard(entryOf(COUNTY), t, ctx, noop).card.header.match).toBe(
-      'County office',
+  it('says today on the last day, and where filing stands on any other', () => {
+    const today = { date: '2026-11-15', time: null, timezone: 'America/Chicago' };
+    expect(presentLandingCard({ ...TREASURER, filingDeadline: today }, t, ctx).line).toBe(
+      'Filing closes today',
     );
-    // An office whose district is not exact: the office presenter alone words it for a signed-in
-    // viewer, who has districts. A visitor has none.
-    const approximate: OfficeSummary = {
-      ...COUNTY,
-      district: { ...COUNTY.district, geometryQuality: 'county_approx' },
-    };
-    expect(issueMatchLine(approximate, [], t)).toBe('May include you. Check your district.');
-    expect(presentLandingCard(entryOf(approximate), t, ctx, noop).card.header.match).toBe(
-      'County office',
-    );
+    const unknown = { filingDeadline: null, filingStatus: 'dates_not_known' } as const;
+    expect(presentLandingCard({ ...TREASURER, ...unknown }, t, ctx).line).toMatch(/not known yet/);
   });
 
-  it('every level has its label', () => {
-    const labels = (['local', 'county', 'state', 'federal', 'special'] as const).map(
-      (level) => presentLandingCard(entryOf({ ...COUNTY, level }), t, ctx, noop).card.header.match,
-    );
-    expect(labels).toEqual([
-      'Local office',
-      'County office',
-      'State office',
-      'Federal office',
-      'Special district',
-    ]);
-  });
-
-  it('sources and meters open the office page', () => {
-    const onOpenOffice = vi.fn();
-    const { card } = presentLandingCard(entryOf(COUNTY), t, ctx, onOpenOffice);
-    expect(COUNTY.ease).not.toBeNull();
-    expect(COUNTY.impact).not.toBeNull();
-    card.source.onPress();
-    card.ease?.onPress();
-    card.impact?.onPress();
-    expect(onOpenOffice).toHaveBeenCalledTimes(3);
-  });
-
-  it('the card id is the landing id', () => {
-    const { card } = presentLandingCard(entryOf(COUNTY), t, ctx, noop);
-    expect(card.testID).toBe('landing.sample-card');
-    expect(card.actions.testID).toBe('landing.sample-card-actions');
-  });
-
-  it('no sticker and no photo', () => {
-    // An open seat is a status a feed card may print as a sticker.
-    const open: OfficeSummary = { ...COUNTY, openSeat: 'vacant' };
-    const model = presentLandingCard(entryOf(open), t, ctx, noop).page.model as RunAgainstModel;
+  it('draws the run-against page with no photo and no sticker, named by its alt text', () => {
+    const open: OfficeSummary = { ...TREASURER, openSeat: 'vacant' };
+    const { page } = presentLandingCard(open, t, ctx);
+    const model = page.model as RunAgainstModel;
+    expect(page.template).toBe('run_against');
     expect(model.top.sticker).toBeNull();
     expect(model.top.photoHref).toBeNull();
-  });
-
-  it('no menu', () => {
-    expect(presentLandingCard(entryOf(COUNTY), t, ctx, noop).card.onOpenMenu).toBeNull();
-  });
-
-  it('the page is a run-against page', () => {
-    const { page, card } = presentLandingCard(entryOf(COUNTY), t, ctx, noop);
-    const alt = runAgainstAltText(
-      { office: COUNTY, featuredPerson: null, lastResult: null },
-      t,
-      ctx,
+    expect(page.alt).toBe(
+      runAgainstAltText({ office: open, featuredPerson: null, lastResult: null }, t, ctx),
     );
-    expect(page.template).toBe('run_against');
-    expect(page.key).toBe(COUNTY.id);
-    expect(page.officeId).toBe(COUNTY.id);
-    expect(page.alt).toBe(alt);
-    expect(alt).toContain('County Treasurer');
-    // The card's box says the same words, and the component draws the canvas.
-    expect(card.altText).toBe(alt);
-    expect('canvas' in card).toBe(false);
-  });
-
-  it('the card keeps the entry: its page, its key and its actions', () => {
-    const onToggleFollow = vi.fn();
-    const entry = entryOf(COUNTY);
-    const { card } = presentLandingCard(
-      { ...entry, actions: { ...entry.actions, onToggleFollow } },
-      t,
-      ctx,
-      noop,
-    );
-    expect(card.href).toBe(`/office/${COUNTY.slug}`);
-    expect(card.itemKey).toBe(`office:${COUNTY.id}`);
-    expect(card.actions.following).toBe(false);
-    expect(card.actions.bookmarked).toBe(false);
-    card.actions.onToggleFollow();
-    expect(onToggleFollow).toHaveBeenCalledTimes(1);
   });
 });

@@ -4,11 +4,16 @@
 import {
   landingAllUnknown,
   landingFontsPending,
+  landingLoading,
   landingLongText,
   landingNext,
   landingNoSample,
-  landingNoStores,
   landingSample,
+  landingSignedIn,
+  landingThin,
+  landingZipFailed,
+  landingZipInvalid,
+  landingZipLooking,
 } from './view-models/landing.fixtures';
 
 export * as homeFixtures from './view-models/home.fixtures';
@@ -16,8 +21,13 @@ export * as homeFixtures from './view-models/home.fixtures';
 /** SCR-landing's states, by name; the module's shared offices are no state of the screen. */
 export const landingFixtures = {
   landingSample,
+  landingLoading,
   landingNoSample,
-  landingNoStores,
+  landingThin,
+  landingSignedIn,
+  landingZipInvalid,
+  landingZipLooking,
+  landingZipFailed,
   landingNext,
   landingAllUnknown,
   landingLongText,
