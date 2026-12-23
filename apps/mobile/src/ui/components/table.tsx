@@ -85,6 +85,9 @@ const HEAD_STOP: ViewStyle = { ...LINE, outlineStyle: 'solid', outlineWidth: 0 }
 const CARD: ViewStyle = { borderRadius: radius.card, overflow: 'hidden' };
 const EMPTY: ViewStyle = { padding: space.cardPadding };
 const CELL: ViewStyle = { justifyContent: 'center', paddingHorizontal: space.x2 };
+// With larger text the words of a cell wrap and its row grows: the words keep room above and
+// below them, so two lines never touch the rows on either side.
+const CELL_WRAPS: ViewStyle = { paddingVertical: space.x1 };
 // A column with no width of its own shares the room the others leave, and is never narrower than
 // two targets and the room between them. The width is what the row is measured with before the
 // room is shared, so a cell's own content never widens the table.
@@ -132,9 +135,10 @@ function endAligned(column: Column): boolean {
   return column.numeric === true || column.align === 'end';
 }
 
-function boxOf(column: Column): ViewStyle {
+function boxOf(column: Column, wraps: boolean): ViewStyle {
   return {
     ...CELL,
+    ...(wraps ? CELL_WRAPS : {}),
     ...(column.width === undefined ? SHARED : { width: column.width }),
     ...(endAligned(column) ? END : START),
   };
@@ -293,7 +297,11 @@ export function Table({
       const content = draw(column);
       if (index > 0) {
         return (
-          <View key={column.id} role={role ?? undefined} style={boxOf(column)}>
+          <View
+            key={column.id}
+            role={role ?? undefined}
+            style={boxOf(column, larger && column.singleLine !== true)}
+          >
             {content}
           </View>
         );
@@ -302,7 +310,12 @@ export function Table({
         <Animated.View
           key={column.id}
           role={role ?? undefined}
-          style={[boxOf(column), HELD, { backgroundColor: ground }, held]}
+          style={[
+            boxOf(column, larger && column.singleLine !== true),
+            HELD,
+            { backgroundColor: ground },
+            held,
+          ]}
         >
           {bar ? <View style={[FOCUS_BAR, { backgroundColor: theme.color.text }]} /> : null}
           {content}
