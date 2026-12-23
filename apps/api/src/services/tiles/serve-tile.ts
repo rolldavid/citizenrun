@@ -114,7 +114,7 @@ function defaultBuildSql(req: TileRequest, inputs: TileInputs): SQL {
     if (level === 'special') {
       return specialTileSql({ z, x, y, precinct: false, issues: inputs.issues });
     }
-    const band = districtBandForZoom(z);
+    const band = districtBandForZoom(z, level);
     if (band === null) {
       throw new Error('A district tile was built outside its zoom range.');
     }

@@ -212,6 +212,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   tile_versions: { rules: ['N14'] },
   tile_mask_unions: { rules: ['N15'] },
   district_labels: { none: 'replaced from the districts before each tile version' },
+  place_labels: { none: 'replaced from the Census place names before each tile version' },
   special_shapes: { none: 'replaced from the districts before each tile version' },
   district_office_counts: { none: 'replaced from the offices before each tile version' },
   district_overlaps: { none: 'follows the district boundaries' },

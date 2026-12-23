@@ -20,11 +20,11 @@ export type TileLayer = (typeof TILE_LAYERS)[number];
 export type DistrictLevel = 'federal' | 'state' | 'county' | 'local';
 export const DISTRICT_LEVELS: readonly DistrictLevel[] = ['federal', 'state', 'county', 'local'];
 
-/** Zoom range per layer, both ends included (L-tile-serve step 3, D-204 rule 2; `districts-state` from 7, D-929; the last three D-1087). */
+/** Zoom range per layer, both ends included (L-tile-serve step 3, D-204 rule 2; `districts-state` holds the states alone below STATE_CHAMBERS_MIN_ZOOM, D-1095; the last three D-1087). */
 export const TILE_LAYER_ZOOMS: Readonly<Record<TileLayer, { minzoom: number; maxzoom: number }>> = {
   offices: { minzoom: 3, maxzoom: 14 },
   'districts-federal': { minzoom: 3, maxzoom: 12 },
-  'districts-state': { minzoom: 7, maxzoom: 12 },
+  'districts-state': { minzoom: 3, maxzoom: 12 },
   'districts-county': { minzoom: 5, maxzoom: 12 },
   'districts-local': { minzoom: 8, maxzoom: 12 },
   mask: { minzoom: 3, maxzoom: 10 },
@@ -32,6 +32,9 @@ export const TILE_LAYER_ZOOMS: Readonly<Record<TileLayer, { minzoom: number; max
   precincts: { minzoom: 12, maxzoom: 12 },
   labels: { minzoom: 3, maxzoom: 13 },
 };
+
+/** The state legislative districts join the states in `districts-state` from this zoom (D-929). */
+export const STATE_CHAMBERS_MIN_ZOOM = 7;
 
 /** A district whose source key begins with this is never in a tile: the nation's (L-tile-districts, D-943). */
 export const UNDRAWN_DISTRICT_KEY_PREFIX = 'nation:';
@@ -66,13 +69,13 @@ export function layerShowsZoom(layer: TileLayer, z: number): boolean {
   return Number.isInteger(z) && z >= minzoom && z <= maxzoom;
 }
 
-/** The district_display band of zoom z: 0 for 3-4, 1 for 5-7, 2 for 8-10, 3 for 11-12, else null. */
-export function districtBandForZoom(z: number): 0 | 1 | 2 | 3 | null {
+/** The district_display band of zoom z: 0 for 3-4 (1 for the states, which have no band 0), 1 for 5-7, 2 for 8-10, 3 for 11-12, else null. */
+export function districtBandForZoom(z: number, level?: DistrictLevel): 0 | 1 | 2 | 3 | null {
   if (!Number.isInteger(z) || z < 3 || z > 12) {
     return null;
   }
   if (z <= 4) {
-    return 0;
+    return level === 'state' ? 1 : 0;
   }
   if (z <= 7) {
     return 1;

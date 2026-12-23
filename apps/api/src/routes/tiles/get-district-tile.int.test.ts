@@ -108,6 +108,29 @@ describe('GET /tiles/:version/districts/:level/:z/:x/:y.mvt', () => {
     }
   });
 
+  it('a state has its outline from zoom 3, without its legislative districts', async () => {
+    const { db } = testApp.deps;
+    const at: LngLat = [-98.75, 39.75];
+    await db.execute(
+      sql`update districts set source_key = 'tiger:state:99' where id = ${world.districts.state.id}::uuid`,
+    );
+    for (const z of [3, 6]) {
+      const [outline, ...others] = await districtFeatures('state', tileOf(at, z));
+      expect(others).toEqual([]);
+      expect(outline?.id).toBe(world.districts.state.tileId);
+      expect(outline?.properties).toEqual({
+        district_id: world.districts.state.id,
+        name: 'Fixture State District',
+        n: 0,
+        kind: 'state',
+        st: 'ZZ',
+      });
+    }
+    expect((await requestTile(testApp, pathOf('state', tileOf(at, 2)))).status).toBe(
+      EMPTY_TILE_STATUS,
+    );
+  });
+
   it('properties match 03b', async () => {
     const county = featureWithId(
       await districtFeatures('county', tileOf(world.labelPoints.county, 8)),

@@ -1,3 +1,4 @@
+import type { CensusPlace } from './map-derived.ts';
 import { MAP_LEGEND, tileOf } from '@citizenrun/shared';
 import type { LngLat, LngLatBounds } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -15,18 +16,21 @@ import {
   dropGoneSpecialShapes,
   refreshDistrictLabels,
   refreshDistrictOfficeCounts,
+  refreshPlaceLabels,
   refreshSpecialShapes,
   selectTileFilterKeys,
 } from './map-derived.ts';
 import { selectCoveredLabelTiles, selectCoveredSpecialTiles } from './tiles-covered.ts';
 import {
   districtTileFeatures,
+  districtTileSql,
   labelTileFeatures,
   labelTileSql,
   officeTileFeatures,
   selectTileIssueIds,
   specialTileFeatures,
   specialTileSql,
+  stateOutlineTileFeatures,
 } from './tiles.ts';
 
 const BOX: LngLatBounds = [-99.8, 40.2, -99.7, 40.3];
@@ -142,6 +146,26 @@ describe('the labels', () => {
     });
   });
 
+  it('drops the word a Massachusetts city keeps from its days as a town, and no other', async () => {
+    const made: [string, string, string, string][] = [
+      ['tiger:place:2581005', 'MA', 'Winthrop Town city', 'Winthrop'],
+      ['tiger:place:2578972', 'MA', 'Weymouth Town city', 'Weymouth'],
+      ['tiger:place:2507000', 'MA', 'Boston city', 'Boston'],
+      ['tiger:place:5414610', 'WV', 'Charles Town city', 'Charles Town'],
+      ['tiger:place:2355225', 'ME', 'Old Town city', 'Old Town'],
+      ['tiger:place:5432908', 'WV', 'Grant Town town', 'Grant Town'],
+    ];
+    for (const [sourceKey, state, name] of made) {
+      const { id } = await insertJurisdiction(db(), { state });
+      await insertDistrict(db(), { sourceKey, name, level: 'local', jurisdictionId: id });
+    }
+    await refreshDistrictLabels(db());
+    const names = Object.entries(await labels()).map(([key, [name]]) => [key, name]);
+    expect(Object.fromEntries(names)).toEqual(
+      Object.fromEntries(made.map(([key, , , label]) => [key, label])),
+    );
+  });
+
   it('leaves out a one-county court district that bears the county name, and a retired district', async () => {
     const jurisdiction = await insertJurisdiction(db(), { state: 'ZZ' });
     const district = (sourceKey: string, name: string) =>
@@ -202,6 +226,103 @@ describe('the labels', () => {
       expect(await bytesOf(labelTileSql({ z, ...tile }))).toBeGreaterThan(0);
       expect(await propsOf(labelTileFeatures({ z, x: tile.x + 1, y: tile.y }))).toEqual([]);
     }
+  });
+});
+
+describe('the places with no government', () => {
+  const place = (geoid: string, name: string, more: Partial<CensusPlace> = {}): CensusPlace => {
+    const [lng, lat] = INSIDE;
+    return { geoid, state: 'ZZ', name, lng, lat, population: null, ...more };
+  };
+
+  async function placeNames(): Promise<Record<string, [string, number, number]>> {
+    const rows = await db().execute<{ geoid: string; name: string; z: number; rank: number }>(
+      sql`select geoid, name, min_zoom as z, rank from place_labels`,
+      'objects',
+    );
+    return Object.fromEntries(rows.map((row) => [row.geoid, [row.name, row.z, row.rank]]));
+  }
+
+  async function town(sourceKey: string, name: string): Promise<void> {
+    const jurisdiction = await insertJurisdiction(db(), { state: 'ZZ' });
+    await insertDistrict(db(), {
+      sourceKey,
+      name,
+      level: 'local',
+      wkt: wktOf(BOX),
+      jurisdictionId: jurisdiction.id,
+    });
+  }
+
+  it('names a place by its people, and gives way to the government of the same name', async () => {
+    await town('tiger:cousub:9900100001', 'Harbor township');
+    await town('tiger:place:9900009', 'Urban Fixture CDP');
+    await refreshDistrictLabels(db());
+    const places = [
+      place('9900001', 'Kailua', { population: 40_000 }),
+      place('9900002', 'Tiny Kailua', { population: 0 }),
+      place('9900003', 'Uncounted'),
+      place('9900004', 'Harbor'),
+      place('9900005', 'Harbor', { lng: -98 }),
+      place('9900009', 'Urban Fixture'),
+      place('9800001', 'Elsewhere', { state: 'YY' }),
+    ];
+    expect(await refreshPlaceLabels(db(), places)).toBe(4);
+    expect(await placeNames()).toEqual({
+      '9900001': ['Kailua', 8, -40_000],
+      '9900002': ['Tiny Kailua', 11, 0],
+      '9900003': ['Uncounted', 11, 0],
+      '9900005': ['Harbor', 11, 0],
+    });
+    expect(await refreshPlaceLabels(db(), places)).toBe(0);
+    expect(await refreshPlaceLabels(db(), places.slice(0, 1))).toBe(3);
+  });
+
+  it('writes a name alone into the label tile', async () => {
+    await town('tiger:place:9900001', 'Harbor city');
+    await refreshDistrictLabels(db());
+    await refreshPlaceLabels(db(), [place('9900002', 'Kailua', { population: 40_000 })]);
+    expect(await selectCoveredLabelTiles(db(), { z: 7 })).toEqual([]);
+    expect(await selectCoveredLabelTiles(db(), { z: 8 })).toEqual([tileAt(INSIDE, 8)]);
+    const tile = { z: 12, ...tileAt(INSIDE, 12) };
+    const [first, second] = await propsOf(labelTileFeatures(tile));
+    expect(first).toEqual({ name: 'Kailua', kind: 'place', rank: -40_000 });
+    expect(second).toMatchObject({ name: 'Harbor', kind: 'city', level: 'local' });
+    expect(await bytesOf(labelTileSql(tile))).toBeGreaterThan(0);
+  });
+});
+
+describe('the state outlines', () => {
+  it('hold the states alone below zoom 7, without the score keys', async () => {
+    const jurisdiction = await insertJurisdiction(db(), { state: 'ZZ' });
+    const wkt = wktOf([-104, 37, -95, 43]);
+    const base = { level: 'state', jurisdictionId: jurisdiction.id, wkt };
+    const state = await insertDistrict(db(), {
+      ...base,
+      sourceKey: 'tiger:state:99',
+      name: 'Fixture State',
+    });
+    await insertDistrict(db(), { ...base, sourceKey: 'tiger:sldu:99001', name: 'Senate 1' });
+    await db().execute(sql`insert into district_display (district_id, zoom_band, level, geom)
+      select district_id, 1, level, geom from district_display where zoom_band = 3`);
+    await insertOffice(db(), { districtId: state.id, state: 'ZZ' });
+    const issues = await selectTileIssueIds(db());
+    const tile = { z: 3, ...tileAt(INSIDE, 3) };
+    const [outline, ...others] = await propsOf(stateOutlineTileFeatures({ ...tile, issues }));
+    expect(others).toEqual([]);
+    expect(outline).toMatchObject({
+      district_id: state.id,
+      name: 'Fixture State',
+      kind: 'state',
+      st: 'ZZ',
+      n: 1,
+    });
+    expect(outline).not.toHaveProperty('e');
+    const legend = MAP_LEGEND;
+    const served = { ...tile, level: 'state', band: 1, issues, legend } as const;
+    expect(await bytesOf(districtTileSql(served))).toBeGreaterThan(0);
+    const at7 = { ...served, z: 7, ...tileAt(INSIDE, 7) };
+    expect(await propsOf(districtTileFeatures(at7))).toHaveLength(2);
   });
 });
 

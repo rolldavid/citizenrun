@@ -55,7 +55,7 @@ export async function selectCoveredLabelTiles(db: Db | Tx, p: { z: number }): Pr
   return db.execute<TileXYRow>(
     // index: none: every label is read once per zoom
     sql`select distinct floor((st_x(l.point) + w.h) / w.size)::int as x, floor((w.h - st_y(l.point)) / w.size)::int as y
-from district_labels l,
+from (select point, min_zoom from district_labels union all select point, min_zoom from place_labels) l,
      (select 20037508.342789244::float8 as h, (40075016.68557849 / (2 ^ ${p.z}::int))::float8 as size) w
 where l.min_zoom <= ${p.z}::int
 order by x, y`,

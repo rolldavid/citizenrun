@@ -42,10 +42,9 @@ describe('J-places.overlaps', () => {
     }
   });
 
-  it('works out every place, then finds nothing due', async () => {
+  it('works out every place', async () => {
     expect((await runJob(placesOverlapsJob, {})).outcome).toBe('completed');
-    const all = await pairs();
-    expect(all).toEqual(
+    expect(await pairs()).toEqual(
       expect.arrayContaining([
         'tiger:county:99001 > tiger:cd:9901',
         'tiger:county:99001 > tiger:place:9900001',
@@ -54,6 +53,12 @@ describe('J-places.overlaps', () => {
       ]),
     );
     expect(lastRun()).toMatchObject({ more: false });
+  });
+
+  it('is idempotent', async () => {
+    expect((await runJob(placesOverlapsJob, {})).outcome).toBe('completed');
+    const all = await pairs();
+    expect(all).not.toEqual([]);
     expect((await runJob(placesOverlapsJob, {})).outcome).toBe('completed');
     expect(lastRun()).toMatchObject({ districts: 0, more: false });
     expect(await pairs()).toEqual(all);
