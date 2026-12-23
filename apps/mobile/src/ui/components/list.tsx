@@ -733,23 +733,42 @@ export function List<T>({
 
   // A request to show the last item. What was just sent is often drawn a moment after the request:
   // the list goes to its end at once, and once more when the next item arrives.
+  // Android runs a scroll before the drawing it still owes, so a busy phone can go to the end that was
+  // there before the item: the list asks once more when two frames have been drawn.
   const lastEndRequest = useRef(scrollToEndRequest);
   const awaitsItem = useRef(false);
   const itemCount = useRef(items.length);
+  const endFrame = useRef(0);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(endFrame.current);
+    },
+    [],
+  );
   useEffect(() => {
+    const goToEnd = (): void => {
+      const go = (): void => {
+        listRef.current?.scrollToEnd({ animated: !reducedMotion });
+      };
+      go();
+      cancelAnimationFrame(endFrame.current);
+      endFrame.current = requestAnimationFrame(() => {
+        endFrame.current = requestAnimationFrame(go);
+      });
+    };
     const grew = items.length > itemCount.current;
     itemCount.current = items.length;
     if (lastEndRequest.current !== scrollToEndRequest) {
       lastEndRequest.current = scrollToEndRequest;
       if (scrollToEndRequest !== undefined) {
         awaitsItem.current = !grew;
-        listRef.current?.scrollToEnd({ animated: !reducedMotion });
+        goToEnd();
       }
       return;
     }
     if (grew && awaitsItem.current) {
       awaitsItem.current = false;
-      listRef.current?.scrollToEnd({ animated: !reducedMotion });
+      goToEnd();
     }
   }, [scrollToEndRequest, items.length, reducedMotion]);
 

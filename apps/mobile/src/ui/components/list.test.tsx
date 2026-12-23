@@ -893,6 +893,30 @@ describe('List', () => {
     view.rerender(thread(2, rows.slice(0, 24)));
     expect(flash.scrollToEnd).toHaveBeenCalledTimes(3);
 
+    // Two frames later it asks again, once: a busy phone can scroll before the item is drawn.
+    cleanup();
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+    try {
+      flash.scrollToEnd.mockClear();
+      const busy = renderWithProviders(thread(0));
+      busy.rerender(thread(1, rows.slice(0, 21)));
+      expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
+      vi.advanceTimersToNextFrame();
+      expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
+      vi.advanceTimersToNextFrame();
+      expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
+      vi.runAllTimers();
+      expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
+      // A list that is closed first asks nothing more.
+      busy.rerender(thread(2, rows.slice(0, 22)));
+      expect(flash.scrollToEnd).toHaveBeenCalledTimes(3);
+      cleanup();
+      vi.runAllTimers();
+      expect(flash.scrollToEnd).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
+
     // Under reduced motion it jumps.
     cleanup();
     flash.scrollToEnd.mockClear();
