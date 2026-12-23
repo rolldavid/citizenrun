@@ -96,7 +96,11 @@ export function LevelGlyph({
  * The mark of a level of government: the level's tint with its glyph in the level's color. The
  * level's word stands beside it, or is its accessible name: a level is never shown by color alone.
  */
-export function LevelMark({ level: id, size: sizeName = 'row', label }: LevelMarkProps): JSX.Element {
+export function LevelMark({
+  level: id,
+  size: sizeName = 'row',
+  label,
+}: LevelMarkProps): JSX.Element {
   const theme = useTheme();
   const light = theme.name === 'light';
   const side = size.levelMark[sizeName];
