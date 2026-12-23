@@ -641,6 +641,25 @@ describe('the web map surface', () => {
     ]);
   });
 
+  it('the second click of a double click is the zoom and is not a press', async () => {
+    const map = await load();
+    const presses: MapHit[] = [];
+    const { glMap } = await mount(
+      map,
+      surfaceProps({
+        onPress: (hit) => {
+          presses.push(hit);
+        },
+      }),
+    );
+    fire(glMap, 'style.load');
+    const at = { point: { x: 10, y: 20 }, lngLat: { lng: -78.6, lat: 35.7 } };
+    fire(glMap, 'click', { ...at, originalEvent: { detail: 1 } });
+    fire(glMap, 'click', { ...at, originalEvent: { detail: 2 } });
+    fire(glMap, 'click', { ...at, originalEvent: { detail: 3 } });
+    expect(presses).toHaveLength(1);
+  });
+
   it('hover is reported when the feature under the pointer changes, and the cursor follows', async () => {
     const map = await load();
     const hovers: (MapHit | null)[] = [];
