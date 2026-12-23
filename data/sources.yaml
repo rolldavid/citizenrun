@@ -6671,6 +6671,214 @@
       every_days: 365,
     }
 
+- id: ga-sos-results
+  kind: adapter
+  name: Georgia statewide official election results (Enhanced Voting)
+  publisher: Georgia Secretary of State
+  url: https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia
+  terms_url: https://georgia.gov/privacysecurity
+  terms_read_on: 2026-12-23
+  basis: Official public election results published by the Georgia Secretary of State on its Enhanced Voting portal; Georgia.gov privacy and security policy states no restriction on automated reading or public reuse.
+  licence_spdx: null
+  attribution: Georgia Secretary of State
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  hosts: [results.sos.ga.gov]
+  results_host: true
+  state: GA
+  robots_decisions:
+    - {
+        url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://results.sos.ga.gov/results/public/api/elections/Georgia/2024NovGen/data',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  notes: 'Robots, results.sos.ga.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. The jurisdiction endpoint lists 119 official elections (2018-2026); each election /data JSON returns statewide contests, candidate party codes, write-ins, and isOfficialResults (verified live on 2024NovGen with 295 contests and 432 candidates, and 11032026GeneralAndSpecialElection with 273 contests). Election-night reading: none is allowed.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Unofficial returns the morning after each election and the certified canvass',
+      every_days: 365,
+    }
+
+- id: ma-sos-results
+  kind: adapter
+  name: Massachusetts official certified election results (PD43+ Election Statistics)
+  publisher: Secretary of the Commonwealth of Massachusetts
+  url: https://electionstats.state.ma.us/elections/search/year_from:2024/year_to:2024/stage:General
+  terms_url: https://www.mass.gov/massgov-terms-of-use
+  terms_read_on: 2026-12-23
+  basis: Official certified election statistics published by the Secretary of the Commonwealth on PD43+ (electionstats.state.ma.us); robots.txt explicitly allows all paths and Mass.gov terms place no restriction on reading public election statistics.
+  licence_spdx: null
+  attribution: Secretary of the Commonwealth of Massachusetts
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  hosts: [electionstats.state.ma.us]
+  results_host: true
+  state: MA
+  robots_decisions:
+    - {
+        url: 'https://electionstats.state.ma.us/elections/search/year_from:2024/year_to:2024/stage:General',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  notes: 'Robots, electionstats.state.ma.us: /robots.txt answered 200 on 2026-12-23 with all Disallow directives commented out ("Production: allow all"). Each biennial search page (/elections/search/year_from:<year>/year_to:<year>/stage:<General|Primaries>) holds all contests, districts, parties, named write-ins, All Others totals, and certified vote counts in #search_results_table (verified live on 2022, 2024, and 2026). Election-night reading: none is allowed.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Certified biennial state primary and general election statistics', every_days: 365 }
+
+- id: sd-sos-results
+  kind: adapter
+  name: South Dakota official statewide election results
+  publisher: South Dakota Secretary of State
+  url: https://electionresults.sd.gov/resultsSW.aspx?type=SWR&map=CTY&eid=684
+  terms_url: https://www.sd.gov/bit?id=sdrs_kb_article_view&spa=1&sys_kb_id=d9449aa41b8c811062c8a8eae54bcbf2&sysparm_article=KB0010221
+  terms_read_on: 2026-12-23
+  basis: Official public election results published by the South Dakota Secretary of State; State of South Dakota terms allow informational public use with no restriction on automated reading.
+  licence_spdx: null
+  attribution: South Dakota Secretary of State
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  hosts: [electionresults.sd.gov]
+  results_host: true
+  state: SD
+  robots_decisions:
+    - {
+        url: 'https://electionresults.sd.gov/resultsSW.aspx?type=SWR&map=CTY&eid=684',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  notes: 'Robots, electionresults.sd.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. One of two South Dakota results sources: server-rendered statewide race cards at /resultsSW.aspx?type=SWR&map=CTY[&eid=<id>] for 2018-2026 primaries and generals (verified live on 2022, 2024, and 2026). Election-night reading: none is allowed.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Unofficial returns the morning after each election and the certified canvass',
+      every_days: 365,
+    }
+
+- id: sd-sos-results-leg
+  kind: adapter
+  name: South Dakota official legislative election results
+  publisher: South Dakota Secretary of State
+  url: https://electionresults.sd.gov/resultsSW.aspx?type=LEG&map=DIST&eid=684
+  terms_url: https://www.sd.gov/bit?id=sdrs_kb_article_view&spa=1&sys_kb_id=d9449aa41b8c811062c8a8eae54bcbf2&sysparm_article=KB0010221
+  terms_read_on: 2026-12-23
+  basis: Official public election results published by the South Dakota Secretary of State; State of South Dakota terms allow informational public use with no restriction on automated reading.
+  licence_spdx: null
+  attribution: South Dakota Secretary of State
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  hosts: [electionresults.sd.gov]
+  results_host: true
+  state: SD
+  robots_decisions:
+    - {
+        url: 'https://electionresults.sd.gov/resultsSW.aspx?type=LEG&map=DIST&eid=684',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  notes: 'One of two South Dakota results sources (robots as sd-sos-results): server-rendered legislative district race cards at /resultsSW.aspx?type=LEG&map=DIST[&eid=<id>] for 2018-2026 primaries and generals (verified live with 72 legislative contests in 2022, 2024, and 2026 generals). Election-night reading: none is allowed.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Unofficial returns the morning after each election and the certified canvass',
+      every_days: 365,
+    }
+
+- id: ut-ltgov-results
+  kind: adapter
+  name: Utah statewide official election results (Enhanced Voting)
+  publisher: Office of the Lieutenant Governor of Utah
+  url: https://electionresults.utah.gov/results/public/api/jurisdictions/Utah
+  terms_url: https://www.utah.gov/disclaimer.html
+  terms_read_on: 2026-12-23
+  basis: Official public election results published by the Office of the Lieutenant Governor of Utah; Utah.gov disclaimer permits viewing, copying, and distributing information for personal or informational use with no restriction on automated reading.
+  licence_spdx: null
+  attribution: Office of the Lieutenant Governor of Utah
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  hosts: [electionresults.utah.gov]
+  results_host: true
+  state: UT
+  robots_decisions:
+    - {
+        url: 'https://electionresults.utah.gov/results/public/api/jurisdictions/Utah',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://electionresults.utah.gov/results/public/api/elections/Utah/general11052024/data',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  notes: 'Robots, electionresults.utah.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. The jurisdiction endpoint lists official elections from 2023 on; each election /data JSON returns contests, candidate parties, write-ins, and isOfficialResults (verified live on general11052024 with 145 contests and 303 candidates, primary06252024 with 34 contests, and General11032026 with 135 contests). Election-night reading: none is allowed.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Unofficial returns the morning after each election and the certified canvass',
+      every_days: 365,
+    }
+
+- id: wv-sos-results
+  kind: adapter
+  name: West Virginia statewide official election results (Clarity ENR)
+  publisher: West Virginia Secretary of State
+  url: https://results.enr.clarityelections.com/WV/
+  terms_url: https://www.wv.gov/policies/Pages/default.aspx
+  terms_read_on: 2026-12-23
+  basis: Official public election results published by the West Virginia Secretary of State via Clarity ENR; WV.gov policies place no restriction on automated reading or public reuse.
+  licence_spdx: null
+  attribution: West Virginia Secretary of State
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  hosts: [results.enr.clarityelections.com]
+  results_host: true
+  state: WV
+  certified_label: Official Results
+  robots_decisions:
+    - {
+        url: 'https://results.enr.clarityelections.com/WV/122766/current_ver.txt',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://results.enr.clarityelections.com/WV/122766/356048/reports/detailxml.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404 on 2026-12-23, so every path is allowed. Statewide Clarity ENR sites linked from sos.wv.gov/elections/election-data/historical-election-results-and-turnout cover all 2018-2026 primary and general elections (10 verified sites; e.g., 2024 General 122766 with 129 contests and 218 choices, 2024 Primary 120641 with 538 contests, 2026 General 127496 with 126 contests). json/en/electionsettings.json prints "Official Results" once certified. Election-night reading: none is allowed.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Unofficial returns the morning after each election and the certified canvass',
+      every_days: 365,
+    }
+
 - id: ia-sos-results
   kind: adapter
   name: Iowa official canvass results
