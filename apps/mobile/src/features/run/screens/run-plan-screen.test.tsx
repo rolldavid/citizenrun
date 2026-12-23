@@ -233,6 +233,37 @@ describe('RunPlanScreenView', () => {
     expect(precedes(calendar, screen.getByTestId('run.petition'))).toBe(true);
   });
 
+  it('puts the calendar beside the checklist at expanded', () => {
+    const { calendar } = planOf(fixtures.runPlanOpen);
+    const control = calendar.oneTap ? 'run.calendar-add' : 'run.calendar-download';
+    // Beside the plan the calendar is the right column, which follows the whole plan.
+    setViewport(...EXPANDED);
+    draw(fixtures.runPlanOpen);
+    expect(screen.getAllByTestId(control)).toHaveLength(1);
+    expect(precedes(screen.getByTestId('run.withdraw'), screen.getByTestId(control))).toBe(true);
+    // In one column it stands in its own place, before the plan's end.
+    setViewport(...MEDIUM);
+    draw(fixtures.runPlanOpen);
+    expect(screen.getAllByTestId(control)).toHaveLength(1);
+    expect(precedes(screen.getByTestId(control), screen.getByTestId('run.withdraw'))).toBe(true);
+  });
+
+  it('is a page with back and no grabber at medium', () => {
+    setViewport(...MEDIUM);
+    draw(fixtures.runPlanOpen);
+    expect(screen.queryByLabelText(english('common:ui.sheet.close'))).toBeNull();
+    expect(screen.getByLabelText(english('common:ui.nav.back'))).toBeTruthy();
+  });
+
+  it('opens the form sheet as a dialog at medium', () => {
+    setViewport(...MEDIUM);
+    draw(fixtures.runPlanFill);
+    const holders = screen
+      .getAllByRole('dialog')
+      .filter((dialog) => dialog.contains(screen.getByTestId('run.fill-submit')));
+    expect(holders.length).toBeGreaterThan(0);
+  });
+
   it("the plan's blocks in order", () => {
     draw(fixtures.runPlanOpen);
     const column = screen.getByTestId('run.sheet-scroll');

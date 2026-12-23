@@ -3589,3 +3589,52 @@ describe('the office page as the page of a card transition', () => {
     expect(routerCalls).toHaveLength(1);
   });
 });
+
+describe('the office page at medium and expanded widths', () => {
+  afterEach(() => {
+    cleanup();
+    setViewport(...COMPACT);
+  });
+
+  it('logged out at medium shows the public footer in place of the action row', () => {
+    setViewport(...MEDIUM);
+    draw(fixtures.officeLoggedOut);
+    expect(screen.getByTestId('office.public-footer')).toBeTruthy();
+    expect(screen.queryByTestId('office.actions')).toBeNull();
+  });
+
+  it('never draws the action row and the public footer together', () => {
+    for (const viewport of [COMPACT, MEDIUM]) {
+      const where = String(viewport[0]);
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeLoggedOut);
+      expect(screen.getByTestId('office.public-footer'), where).toBeTruthy();
+      expect(screen.queryByTestId('office.actions'), where).toBeNull();
+      draw(fixtures.officeReady);
+      expect(screen.getByTestId('office.actions'), where).toBeTruthy();
+      expect(screen.queryByTestId('office.public-footer'), where).toBeNull();
+    }
+  });
+
+  it('draws the action card after the content at expanded', () => {
+    setViewport(...EXPANDED);
+    draw(fixtures.officeReady);
+    const actions = screen.getAllByTestId('office.actions');
+    expect(actions).toHaveLength(1);
+    const [row] = actions;
+    if (row === undefined) {
+      throw new Error('the page draws no actions');
+    }
+    expect(follows(screen.getByTestId('office.deal-line'), row)).toBe(true);
+    // The card is the one place the actions stand: no bar is drawn under the page.
+    expect(screen.getByTestId('office.action-card').contains(row)).toBe(true);
+  });
+
+  it('opens the filing steps as a dialog at medium', () => {
+    setViewport(...MEDIUM);
+    draw(fixtures.officeReady);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByTestId('office.steps-open'));
+    expect(screen.getByRole('dialog', { name: english('office:filing.stepsTitle') })).toBeTruthy();
+  });
+});
