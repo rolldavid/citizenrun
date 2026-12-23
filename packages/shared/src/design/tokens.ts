@@ -188,7 +188,8 @@ export const fixed = {
   notificationTint: '#3F5BFF', // the Android notification icon tint
   emailBg: WHITE, // the ground of an email: ink on white (D-525)
   appIconField: ['#1E44F0', '#6B3DF2', '#2A49F3'], // the stops of gradient.hero, at 0, 0.5 and 1, with no glow
-  appIconLetters: WHITE,
+  appIconMark: WHITE, // the mark on the app icon's field
+  appIconTintedField: ['#313131', '#141414'], // the gray ground of the icon iOS tints, top to bottom; iOS reads that icon's brightness alone
   deviceCalendar: '#2747F5', // the app-owned calendar on Android (PM-calendar); equals color.light.brand
 } as const;
 
@@ -543,7 +544,6 @@ export const size = {
   badgeRow: 20, // an unread count at the right end of an expanded rail row
   unreadDot: 8,
   wordmarkCap: { appBar: 17, rail: 20, splash: 20, minimum: 14 },
-  monogramRail: 20, // cap height of the letters CR at the top of the medium rail
   sheetGrabber: { width: 36, height: 4 },
   switchTrack: { width: 44, height: 26 },
   switchThumb: 17,

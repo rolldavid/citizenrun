@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { env } from 'node:process';
-import { BRAND, EMAIL_STYLES, createI18n } from '@citizenrun/shared';
+import { BRAND, EMAIL_MARK_STYLES, EMAIL_STYLES, createI18n } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { BYTES_PER_GB, COST_LINES } from '../../jobs/ops/cost-lines.ts';
 import { testWorkerEnv } from '../../testing/env.ts';
@@ -92,12 +92,13 @@ describe('renderOpsAlert', () => {
     for (const value of styles) {
       expect(members).toContain(value);
     }
-    // Every element the layout draws carries its style: body, container, heading, paragraph,
-    // rule and footer.
+    // Every element the layout draws carries its style: body, container, the lockup's, heading,
+    // paragraph, rule and footer.
     expect(new Set(styles)).toEqual(
       new Set([
         EMAIL_STYLES.body,
         EMAIL_STYLES.container,
+        ...Object.values(EMAIL_MARK_STYLES),
         EMAIL_STYLES.heading,
         EMAIL_STYLES.paragraph,
         EMAIL_STYLES.rule,
