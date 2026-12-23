@@ -2,7 +2,7 @@ import { postPageMeta } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { RenderResult } from '@testing-library/react';
-import { createElement, useImperativeHandle } from 'react';
+import { createElement, useEffect, useImperativeHandle } from 'react';
 import type { ComponentType, JSX, ReactElement, ReactNode, Ref } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,11 +14,13 @@ import { getI18n } from '@/lib/i18n';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
 import { headFake } from '@/test/platform/head';
+import { linksFake } from '@/test/platform/links';
 import { videoFake } from '@/test/platform/video';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { resetRouterMock, routerCalls } from '@/test/router-mock';
+import { resetRouterMock, routerCalls, setScreenFocused } from '@/test/router-mock';
 import { ToastHost } from '@/ui/components/toast';
+import { useActiveShortcuts } from '@/ui/shortcuts';
 import { radius, size, space } from '@/ui/tokens';
 
 import { PostScreen, PostScreenView } from './post-screen';
@@ -233,6 +235,53 @@ async function doubleTap(): Promise<void> {
   });
   act(() => {
     taps.made.at(-1)?.onActivate?.();
+  });
+}
+
+/** The keys that are live in the top layer, as the shortcut list would name them. */
+const live = { keys: [] as string[] };
+
+function LiveKeys(): null {
+  const list = useActiveShortcuts();
+  useEffect(() => {
+    live.keys = list.map((entry) => `${entry.key}: ${entry.description}`);
+  }, [list]);
+  return null;
+}
+
+const LIKE_KEY = 'l: Like this post, or undo the like';
+
+function KeyedPage({ vm }: { vm: PostViewModel }): JSX.Element {
+  return (
+    <>
+      <Page vm={vm} />
+      <LiveKeys />
+    </>
+  );
+}
+
+/** Renders the screen beside a probe of the live keys, in place of whatever was drawn before. */
+function drawWithKeys(
+  vm: PostViewModel,
+  viewport: readonly [number, number] = COMPACT,
+): RenderResult {
+  cleanup();
+  live.keys = [];
+  setViewport(viewport[0], viewport[1]);
+  return renderWithProviders(<KeyedPage vm={vm} />);
+}
+
+/** A key as the page reports it, with no modifier and outside a text field. */
+function pressKey(key: string): void {
+  act(() => {
+    linksFake.emitKey({
+      key,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      inTextField: false,
+      preventDefault: () => undefined,
+    });
   });
 }
 
@@ -1041,6 +1090,90 @@ describe('PostScreenView', () => {
     draw(fixtures.postStale);
     expect(screen.getByTestId('post.card')).toBeTruthy();
     expect(document.body.textContent).toMatch(/offline|No connection/iu);
+  });
+});
+
+describe("the post's key", () => {
+  it('L likes the post', () => {
+    const onToggleLike = vi.fn();
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      onToggleLike.mockClear();
+      drawWithKeys(withEntry(fixtures.postPhoto, { onToggleLike }), viewport);
+      const where = String(viewport[0]);
+      expect(live.keys, where).toContain(LIKE_KEY);
+      pressKey('l');
+      expect(onToggleLike, where).toHaveBeenCalledTimes(1);
+      // The key does what the like control does, once a press.
+      fireEvent.click(screen.getByTestId('post.like'));
+      expect(onToggleLike, where).toHaveBeenCalledTimes(2);
+      pressKey('L');
+      expect(onToggleLike, where).toHaveBeenCalledTimes(3);
+    }
+  });
+
+  it('L works in the desktop dialog', () => {
+    const onToggleLike = vi.fn();
+    const base = withEntry(fixtures.postDialog, { onToggleLike });
+    drawWithKeys(base, EXPANDED);
+    expect(screen.getByTestId('post.dialog')).toBeTruthy();
+    // The dialog is the layer on top, and the key is registered inside it.
+    expect(live.keys).toEqual([LIKE_KEY]);
+    pressKey('l');
+    expect(onToggleLike).toHaveBeenCalledTimes(1);
+
+    // With the post's menu open over the dialog the key waits.
+    fireEvent.click(screen.getByTestId('post.menu-button'));
+    expect(screen.getByTestId('post.menu')).toBeTruthy();
+    expect(live.keys).not.toContain(LIKE_KEY);
+    pressKey('l');
+    expect(onToggleLike).toHaveBeenCalledTimes(1);
+
+    // And under the repost dialog.
+    const repostFlow = readyOf(fixtures.postRepostDialog).data.repostFlow;
+    drawWithKeys(withData(base, { repostFlow }), EXPANDED);
+    expect(screen.getByTestId('post.repost-dialog')).toBeTruthy();
+    expect(live.keys).not.toContain(LIKE_KEY);
+    pressKey('l');
+    expect(onToggleLike).toHaveBeenCalledTimes(1);
+  });
+
+  it('L waits for a live post', () => {
+    for (const [name, vm] of [
+      ['postProcessing', fixtures.postProcessing],
+      ['postRemoved', fixtures.postRemoved],
+      ['postHeld', fixtures.postHeld],
+      // Shown from the device with no connection, the like control is off and so is its key.
+      ['postStale', fixtures.postStale],
+    ] as const) {
+      const onToggleLike = vi.fn();
+      for (const viewport of [COMPACT, EXPANDED]) {
+        drawWithKeys(withEntry(vm, { onToggleLike }), viewport);
+        expect(live.keys, name).not.toContain(LIKE_KEY);
+        pressKey('l');
+        expect(onToggleLike, name).not.toHaveBeenCalled();
+      }
+    }
+    // The states that draw no post register nothing either.
+    for (const vm of [fixtures.postLoading, fixtures.postNotFound, fixtures.postOffline]) {
+      drawWithKeys(vm);
+      expect(live.keys).not.toContain(LIKE_KEY);
+    }
+  });
+
+  it('a covered post registers no L', () => {
+    const onToggleLike = vi.fn();
+    setScreenFocused(false);
+    drawWithKeys(withEntry(fixtures.postPhoto, { onToggleLike }));
+    expect(live.keys).not.toContain(LIKE_KEY);
+    pressKey('l');
+    expect(onToggleLike).not.toHaveBeenCalled();
+    // In front again, the same post answers.
+    act(() => {
+      setScreenFocused(true);
+    });
+    expect(live.keys).toContain(LIKE_KEY);
+    pressKey('l');
+    expect(onToggleLike).toHaveBeenCalledTimes(1);
   });
 });
 

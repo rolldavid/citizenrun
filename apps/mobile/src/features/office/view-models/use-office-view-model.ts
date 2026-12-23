@@ -183,7 +183,7 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
         return;
       }
       reportAction('follow');
-      toggles.setFollowing(detail.id, !detail.viewer.following);
+      toggles.setFollowing(detail, !detail.viewer.following);
     },
     onToggleBookmark: () => {
       if (signInFirst() || detail === undefined) {

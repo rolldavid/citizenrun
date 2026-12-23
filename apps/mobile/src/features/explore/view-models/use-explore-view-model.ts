@@ -656,6 +656,10 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         onViewportChange: (viewport) => {
           update({ sessionViewport: viewport });
         },
+        // Done with: the next mount of the map must not make the same move again.
+        onCameraRequestEnd: (seq) => {
+          update((current) => (current.cameraRequest?.seq === seq ? { cameraRequest: null } : {}));
+        },
         onStateChange: (mapState) => {
           // Every mount of the map reports a state: the first one uses the first open up.
           if (userId !== null) markFirstOpenPlayed(userId);

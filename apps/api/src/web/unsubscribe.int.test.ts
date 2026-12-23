@@ -92,8 +92,8 @@ function expectPageHeaders(response: Response): void {
   expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
   expect(response.headers.get('cache-control')).toBe('no-store');
   expect(response.headers.get('x-robots-tag')).toBe('noindex');
-  expect(response.headers.get('content-security-policy')).toBeNull();
-  const policy = response.headers.get('content-security-policy-report-only') ?? '';
+  expect(response.headers.get('content-security-policy-report-only')).toBeNull();
+  const policy = response.headers.get('content-security-policy') ?? '';
   expect(directive(policy, 'script-src')).toContain(SCRIPT_HASH);
   expect(directive(policy, 'script-src')).not.toContain("'unsafe-inline'");
 }
@@ -374,7 +374,7 @@ describe('the unsubscribe routes', () => {
       'content-type',
       'cache-control',
       'x-robots-tag',
-      'content-security-policy-report-only',
+      'content-security-policy',
     ]) {
       expect(head.headers.get(name), name).toBe(get.headers.get(name));
     }
