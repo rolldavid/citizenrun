@@ -1555,6 +1555,69 @@ import {
   txHarrisOfficialTitle,
 } from '../sources/state-local-rosters/tx-harris-officials.ts';
 import {
+  KY_KACO_OFFICIALS,
+  kyKacoOfficialTitle,
+  readKyKacoOfficials,
+} from '../sources/state-local-rosters/ky-kaco-officials.ts';
+import {
+  NC_NCARD_REGISTERS,
+  ncNcardRegisterTitle,
+  readNcNcardRegisters,
+} from '../sources/state-local-rosters/nc-ncard-registers.ts';
+import {
+  NV_NACO_OFFICIALS,
+  nvNacoOfficialTitle,
+  readNvNacoOfficials,
+} from '../sources/state-local-rosters/nv-naco-officials.ts';
+import {
+  VA_CASC_ATTORNEYS,
+  readVaCascAttorneys,
+  vaCascAttorneyTitle,
+} from '../sources/state-local-rosters/va-casc-attorneys.ts';
+import {
+  MS_MSA_SHERIFFS,
+  msMsaSheriffTitle,
+  readMsMsaSheriffs,
+} from '../sources/state-local-rosters/ms-msa-sheriffs.ts';
+import {
+  CO_CCCA_CLERKS,
+  coCccaClerkTitle,
+  readCoCccaClerks,
+} from '../sources/state-local-rosters/co-ccca-clerks.ts';
+import { MN_AMC_CHAIRS, readMnAmcChairs } from '../sources/state-local-rosters/mn-amc-chairs.ts';
+import {
+  MN_AMC_WEBSITES,
+  readMnAmcWebsites,
+} from '../sources/state-local-rosters/mn-amc-websites.ts';
+import {
+  AL_OPS_ATTORNEYS,
+  alOpsAttorneyTitle,
+  readAlOpsAttorneys,
+} from '../sources/state-local-rosters/al-ops-attorneys.ts';
+import {
+  NC_NCCDA_ATTORNEYS,
+  ncNccdaAttorneyTitle,
+  readNcNccdaAttorneys,
+} from '../sources/state-local-rosters/nc-nccda-attorneys.ts';
+import {
+  LA_LDAA_ATTORNEYS,
+  laLdaaAttorneyTitle,
+  readLaLdaaAttorneys,
+} from '../sources/state-local-rosters/la-ldaa-attorneys.ts';
+import {
+  MD_MSA_SHERIFFS,
+  mdMsaSheriffTitle,
+  readMdMsaSheriffs,
+} from '../sources/state-local-rosters/md-msa-sheriffs.ts';
+import {
+  MD_MML_WEBSITES,
+  readMdMmlWebsites,
+} from '../sources/state-local-rosters/md-mml-websites.ts';
+import {
+  NE_LONM_WEBSITES,
+  readNeLonmWebsites,
+} from '../sources/state-local-rosters/ne-lonm-websites.ts';
+import {
   PA_PHILADELPHIA_COUNCIL,
   readPaPhiladelphiaCouncil,
 } from '../sources/state-local-rosters/pa-philadelphia-council.ts';
@@ -2657,6 +2720,16 @@ const exactTitles = new Map<
   [OK_OKC_COUNCIL.key, okOkcTitle],
   [CA_BOE_OFFICERS.key, caBoeOfficerTitle],
   [TX_HARRIS_OFFICIALS.key, txHarrisOfficialTitle],
+  [KY_KACO_OFFICIALS.key, kyKacoOfficialTitle],
+  [NC_NCARD_REGISTERS.key, ncNcardRegisterTitle],
+  [NV_NACO_OFFICIALS.key, nvNacoOfficialTitle],
+  [VA_CASC_ATTORNEYS.key, vaCascAttorneyTitle],
+  [MS_MSA_SHERIFFS.key, msMsaSheriffTitle],
+  [CO_CCCA_CLERKS.key, coCccaClerkTitle],
+  [AL_OPS_ATTORNEYS.key, alOpsAttorneyTitle],
+  [NC_NCCDA_ATTORNEYS.key, ncNccdaAttorneyTitle],
+  [LA_LDAA_ATTORNEYS.key, laLdaaAttorneyTitle],
+  [MD_MSA_SHERIFFS.key, mdMsaSheriffTitle],
 ]);
 
 // Numbered rosters have an independent VTD key as well as a printed name.
@@ -6184,6 +6257,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [AL_COUNTY_OFFICERS.key, (ctx) => readAlabamaCountyOfficers(ctx)],
     [AL_DOR_OFFICERS.key, readAlDorOfficers],
     [AL_APPELLATE_JUDGES.key, readAlAppellateJudges],
+    [AL_OPS_ATTORNEYS.key, readAlOpsAttorneys],
   ],
   AZ: [
     [AZ_MARICOPA_SUPERVISORS.key, readMaricopaSupervisors],
@@ -6219,6 +6293,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CO_DOLA_WEBSITES.key, readCoDolaWebsites],
     [CO_DENVER_COUNCIL.key, readDenverCouncil],
     [CO_AURORA_COUNCIL.key, readAuroraCouncil],
+    [CO_CCCA_CLERKS.key, (ctx) => readCoCccaClerks(ctx)],
   ],
   CT: [
     ...ctBooks.map((s): DirectoryReader => [s.key, (ctx) => readCtTown(ctx, s)]),
@@ -6291,6 +6366,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [LA_EBR_SCHOOL_BOARDS.key, readLaEbrSchoolBoards],
     [LA_EBR_COUNCILS.key, readLaEbrCouncils],
     [LA_NEW_ORLEANS_COUNCIL.key, readLaNewOrleansCouncil],
+    [LA_LDAA_ATTORNEYS.key, readLaLdaaAttorneys],
   ],
   MA: [[MA_BOSTON_COUNCIL.key, readBostonCouncil]],
   MD: [
@@ -6300,6 +6376,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MD_FREDERICK_PARTY.key, readFrederickParty],
     [MD_ANNE_ARUNDEL_PARTY.key, readAnneArundelParty],
     [MD_CALVERT_REPUBLICAN_COMMITTEE.key, readCalvertParty],
+    [MD_MSA_SHERIFFS.key, readMdMsaSheriffs],
+    [MD_MML_WEBSITES.key, readMdMmlWebsites],
   ],
   MI: [
     [MI_SOS.key, () => Promise.resolve(readMichiganSos())],
@@ -6308,6 +6386,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   MN: [
     [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
     [MN_MINNEAPOLIS_COUNCIL.key, readMinneapolisCouncil],
+    [MN_AMC_CHAIRS.key, readMnAmcChairs],
+    [MN_AMC_WEBSITES.key, readMnAmcWebsites],
     ...mnTownships.map((s): DirectoryReader => [s.key, (ctx) => readTownships(ctx, s)]),
     [MN_STPAUL_COUNCIL.key, readStPaulCouncil],
   ],
@@ -6320,7 +6400,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MO_DNR_SWCD_WEBSITES.key, readMoSwcdWebsites],
     [MO_MAPA_PROSECUTORS.key, readMoMapaProsecutors],
   ],
-  MS: [[MS_DIRECTORY.key, readMississippi]],
+  MS: [
+    [MS_DIRECTORY.key, readMississippi],
+    [MS_MSA_SHERIFFS.key, readMsMsaSheriffs],
+  ],
   MT: [
     [MT_DISTRICT_CLERKS.key, (ctx) => readMontanaDistrictClerks(ctx)],
     [MT_SUPREME_COURT.key, readMtSupremeCourt],
@@ -6344,8 +6427,13 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NC_SWCD_SUPERVISORS.key, readNcSwcdSupervisors],
     [NC_CHARLOTTE_COUNCIL.key, readCharlotteCouncil],
     [NC_NCSA_SHERIFFS.key, readNcNcsaSheriffs],
+    [NC_NCARD_REGISTERS.key, readNcNcardRegisters],
+    [NC_NCCDA_ATTORNEYS.key, readNcNccdaAttorneys],
   ],
-  NE: [[NE_DOR_ASSESSORS.key, readNeDorAssessors]],
+  NE: [
+    [NE_DOR_ASSESSORS.key, readNeDorAssessors],
+    [NE_LONM_WEBSITES.key, readNeLonmWebsites],
+  ],
   NM: [
     [NM_COUNTY_CLERKS.key, (ctx) => readNewMexicoCountyClerks(ctx)],
     [NM_APPELLATE_JUDGES.key, readNmAppellateJudges],
@@ -6355,6 +6443,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NV_CLARK_COMMISSION.key, readClarkCommission],
     [NV_LAS_VEGAS_COUNCIL.key, readLasVegasCouncil],
     [NV_SCHOOL_WEBSITES.key, (ctx) => readNvSchoolWebsites(ctx)],
+    [NV_NACO_OFFICIALS.key, (ctx) => readNvNacoOfficials(ctx)],
   ],
   NY: [
     [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
@@ -6378,6 +6467,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [KY_APPELLATE_JUDGES.key, readKyAppellateJudges],
     [KY_COUNTY_WEBSITES.key, (ctx) => readKentuckyCountyWebsites(ctx)],
     [KY_DOR_PVA.key, (ctx) => readKyDorPva(ctx)],
+    [KY_KACO_OFFICIALS.key, readKyKacoOfficials],
   ],
   AR: [
     [AR_CIRCUITS.key, readCircuitJudges],
@@ -6388,8 +6478,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   OK: [
     [OK_OKC_COUNCIL.key, readOkcCouncil],
-    ...okCounties.map((s): DirectoryReader => [s.key, (ctx) => readOklahoma(ctx, s)]),
     [OK_DAC_ATTORNEYS.key, readOkDacAttorneys],
+    ...okCounties.map((s): DirectoryReader => [s.key, (ctx) => readOklahoma(ctx, s)]),
     [OK_TULSA_COUNCIL.key, readTulsaCouncil],
     [OK_SCHOOL_WEBSITES.key, (ctx) => readOkSchoolWebsites(ctx)],
   ],
@@ -6547,6 +6637,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [VA_SHERIFFS.key, readVaSheriffs],
     [VA_GOV_WEBSITES.key, readVaWebsites],
     [VA_FAIRFAX_SUPERVISORS.key, readFairfaxSupervisors],
+    [VA_CASC_ATTORNEYS.key, readVaCascAttorneys],
   ],
   VT: [
     ...vtBooks.map((s): DirectoryReader => [s.key, (ctx) => readVtTown(ctx, s)]),

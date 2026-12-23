@@ -47493,3 +47493,367 @@
   notes: 'Verified 2026-12-22: www.calvertgop.org/robots.txt allows /central-committee under User-agent *. Reads only member names and committee titles from h3/strong pairs and strips all mailto links and email addresses at parse time.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-kaco-officials
+  kind: crawl_host
+  name: 'Kentucky Association of Counties County Officials Directory'
+  publisher: 'Kentucky Association of Counties (KACo)'
+  url: 'https://www.kaco.org/county-information/county-officials-directory/?coId=All&title=All'
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public statewide directory of sitting elected county officials across all 120 Kentucky counties published by the Kentucky Association of Counties. No restrictive terms of use are published on www.kaco.org; street addresses and phone numbers are dropped at parse.'
+  licence_spdx: null
+  attribution: 'Kentucky Association of Counties (KACo)'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  notes: null
+  state: KY
+  hosts: [www.kaco.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.kaco.org/county-information/county-officials-directory/?coId=All&title=All',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+
+- id: nc-ncard-registers
+  kind: crawl_host
+  name: 'North Carolina Association of Registers of Deeds County Directory'
+  publisher: 'North Carolina Association of Registers of Deeds (NCARD)'
+  url: 'https://www.ncard.us/find-your-register-of-deeds/'
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public directory of sitting elected North Carolina Registers of Deeds, official Register of Deeds office websites, and County Commissioners across all 100 counties published via WordPress REST pages on www.ncard.us. No restrictive terms of use are published; addresses, phones, faxes, and emails are dropped at parse.'
+  licence_spdx: null
+  attribution: 'North Carolina Association of Registers of Deeds (NCARD)'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  notes: null
+  state: NC
+  hosts: [www.ncard.us]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.ncard.us/wp-json/wp/v2/pages?per_page=100&page=1&_fields=slug,title,link,content',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+
+- id: nv-naco-officials
+  kind: crawl_host
+  name: 'Nevada Association of Counties Annual County Directory'
+  publisher: 'Nevada Association of Counties (NACO)'
+  url: 'https://www.nvnaco.org/resources/county-directory.php'
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Annual statewide directory PDF of sitting elected county officials and official county websites across all 16 Nevada counties and Carson City published by the Nevada Association of Counties. No restrictive terms of use are published; addresses, phones, emails, and appointed staff are dropped at parse.'
+  licence_spdx: null
+  attribution: 'Nevada Association of Counties (NACO)'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  notes: null
+  state: NV
+  hosts: [www.nvnaco.org, nvnaco.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.nvnaco.org/resources/county-directory.php',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+
+- id: va-casc-attorneys
+  kind: crawl_host
+  name: "Virginia Commonwealth's Attorneys' Services Council Directory"
+  publisher: "Commonwealth's Attorneys' Services Council (Virginia)"
+  url: 'https://www.cas.state.va.us/attorney-search/'
+  terms_url: 'https://www.cas.state.va.us/web-policy/'
+  terms_read_on: 2026-12-22
+  basis: "Official .state.va.us directory of sitting elected Commonwealth's Attorneys across Virginia counties and independent cities published by the Commonwealth's Attorneys' Services Council. The CASC Web Policy states that the site exists to expand citizen access to government information with no restriction on automated reading or reuse; contact fields are dropped at parse."
+  licence_spdx: null
+  attribution: "Commonwealth's Attorneys' Services Council (Virginia)"
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  notes: null
+  state: VA
+  hosts: [www.cas.state.va.us]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.cas.state.va.us/wp-content/themes/cas/ajax-functions.php',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+
+- id: ms-msa-sheriffs
+  kind: crawl_host
+  name: "Mississippi Sheriffs' Association Directory"
+  publisher: "Mississippi Sheriffs' Association"
+  url: 'https://www.mssheriff.org/directory'
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: "Public statewide directory of sitting elected County Sheriffs across Mississippi counties published by the Mississippi Sheriffs' Association. robots.txt allows all paths (User-agent: *, Disallow:) and no restrictive terms of use are published; addresses, phones, and faxes are dropped at parse."
+  licence_spdx: null
+  attribution: "Mississippi Sheriffs' Association"
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  notes: null
+  state: MS
+  hosts: [www.mssheriff.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.mssheriff.org/directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+
+- id: co-ccca-clerks
+  kind: crawl_host
+  name: 'Colorado County Clerks Association Roster'
+  publisher: 'Colorado County Clerks Association (CCCA)'
+  url: 'https://www.clerkandrecorder.org/find-your-county-clerk'
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public statewide PDF roster of Colorado County Clerks and Recorders across all 64 counties published by the Colorado County Clerks Association. robots.txt allows /find-your-county-clerk and /s/ paths and no restrictive terms of use are published; addresses, phones, faxes, and emails are never parsed.'
+  licence_spdx: null
+  attribution: 'Colorado County Clerks Association (CCCA)'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  notes: null
+  state: CO
+  hosts: [www.clerkandrecorder.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.clerkandrecorder.org/find-your-county-clerk',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+
+- id: mn-amc-chairs
+  kind: crawl_host
+  name: 'Association of Minnesota Counties Board Chairs Directory'
+  publisher: 'Association of Minnesota Counties (AMC)'
+  url: 'https://www.mncounties.org/aboutmnc/counties/county_board_chairs.php'
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public statewide table of sitting County Board Chairs across all 87 Minnesota counties published by the Association of Minnesota Counties. No robots.txt (404) and no restrictive terms of use are published.'
+  licence_spdx: null
+  attribution: 'Association of Minnesota Counties (AMC)'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  notes: null
+  state: MN
+  hosts: [www.mncounties.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.mncounties.org/aboutmnc/counties/county_board_chairs.php',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+
+- id: mn-amc-county-websites
+  kind: crawl_host
+  name: 'Association of Minnesota Counties County Websites Directory'
+  publisher: 'Association of Minnesota Counties (AMC)'
+  url: 'https://www.mncounties.org/aboutmnc/counties/county_websites.php'
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public statewide directory of official county government websites across all 87 Minnesota counties published by the Association of Minnesota Counties. No robots.txt (404) and no restrictive terms of use are published.'
+  licence_spdx: null
+  attribution: 'Association of Minnesota Counties (AMC)'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  notes: null
+  state: MN
+  hosts: [www.mncounties.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.mncounties.org/aboutmnc/counties/county_websites.php',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+
+- id: al-ops-attorneys
+  kind: crawl_host
+  name: 'Alabama Office of Prosecution Services District Attorney Directory'
+  publisher: 'Alabama Office of Prosecution Services'
+  url: 'https://ops.alabama.gov/find-my-district-attorney/'
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official .gov directory of sitting elected Alabama Judicial Circuit District Attorneys published by the Alabama Office of Prosecution Services. robots.txt allows all public pages and no restrictive terms of use are published; addresses, phones, and faxes are dropped at parse.'
+  licence_spdx: null
+  attribution: 'Alabama Office of Prosecution Services'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  notes: null
+  state: AL
+  hosts: [ops.alabama.gov]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://ops.alabama.gov/find-my-district-attorney/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+
+- id: nc-nccda-attorneys
+  kind: crawl_host
+  name: 'North Carolina Conference of District Attorneys Directory'
+  publisher: 'North Carolina Conference of District Attorneys (NCCDA)'
+  url: 'https://www.ncdistrictattorney.org/citizens/find-your-da/'
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public statewide directory of sitting elected North Carolina District Attorneys across all prosecutorial districts published by the North Carolina Conference of District Attorneys. robots.txt allows non-query public paths and no restrictive terms of use are published.'
+  licence_spdx: null
+  attribution: 'North Carolina Conference of District Attorneys (NCCDA)'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  notes: null
+  state: NC
+  hosts: [www.ncdistrictattorney.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.ncdistrictattorney.org/citizens/find-your-da/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+
+- id: la-ldaa-attorneys
+  kind: crawl_host
+  name: 'Louisiana District Attorneys Association Roster'
+  publisher: 'Louisiana District Attorneys Association (LDAA)'
+  url: 'https://www.ldaa.org/find-your-prosecutor'
+  terms_url: 'https://www.ldaa.org/privacy-policy'
+  terms_read_on: 2026-12-22
+  basis: 'Public statewide roster of sitting elected Louisiana District Attorneys and office websites across all 42 judicial districts published by the Louisiana District Attorneys Association. robots.txt allows all paths (User-agent: *, Disallow:) and the privacy policy states the site is publicly accessible with no reuse or automation restriction; addresses and phones are dropped at parse.'
+  licence_spdx: null
+  attribution: 'Louisiana District Attorneys Association (LDAA)'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  notes: null
+  state: LA
+  hosts: [www.ldaa.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.ldaa.org/find-your-prosecutor',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+
+- id: md-msa-sheriffs
+  kind: crawl_host
+  name: "Maryland Sheriffs' Association Meet The Sheriffs Directory"
+  publisher: "Maryland Sheriffs' Association"
+  url: 'https://www.mdsheriffs.org/meet-the-sheriffs'
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: "Public statewide directory of sitting elected Sheriffs and official Sheriff office websites across all 23 Maryland counties and Baltimore City published by the Maryland Sheriffs' Association. robots.txt allows /meet-the-sheriffs and no restrictive terms of use are published."
+  licence_spdx: null
+  attribution: "Maryland Sheriffs' Association"
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  notes: null
+  state: MD
+  hosts: [www.mdsheriffs.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.mdsheriffs.org/meet-the-sheriffs',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+
+- id: md-mml-municipal-websites
+  kind: crawl_host
+  name: 'Maryland Municipal League Member Cities and Towns Websites'
+  publisher: 'Maryland Municipal League (MML)'
+  url: 'https://www.mdmunicipal.org/member-cities-and-towns'
+  terms_url: 'https://www.mdmunicipal.org/privacy-policy'
+  terms_read_on: 2026-12-22
+  basis: 'Public directory of official municipal websites for Maryland cities and towns published by the Maryland Municipal League. robots.txt allows /member-cities-and-towns and the privacy policy governs only visitor data collection with no automation or reuse restriction.'
+  licence_spdx: null
+  attribution: 'Maryland Municipal League (MML)'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  notes: null
+  state: MD
+  hosts: [www.mdmunicipal.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.mdmunicipal.org/member-cities-and-towns',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+
+- id: ne-lonm-municipal-websites
+  kind: crawl_host
+  name: 'League of Nebraska Municipalities Member Websites Directory'
+  publisher: 'League of Nebraska Municipalities'
+  url: 'https://www.lonm.org/about/municipal-members/members.html'
+  terms_url: 'https://www.lonm.org/about/municipal-members/members.html'
+  terms_read_on: 2026-12-22
+  basis: 'Public directory of official websites for Nebraska cities and villages published by the League of Nebraska Municipalities. robots.txt explicitly allows all paths (Allow: /) and site terms cover only donation refunds with no automation or reuse restriction.'
+  licence_spdx: null
+  attribution: 'League of Nebraska Municipalities'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  notes: null
+  state: NE
+  hosts: [www.lonm.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.lonm.org/about/municipal-members/members.html',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
