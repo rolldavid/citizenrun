@@ -1309,7 +1309,6 @@ describe('MapSheet', () => {
     const level = vi.fn();
     const { testID, groups } = STATES.byLevelPartFailed;
     const [county, federal] = groups;
-    if (county?.failed == null || federal === undefined) throw new Error('no failed fixture');
     draw(
       {
         ...STATES.byLevelPartFailed,

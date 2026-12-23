@@ -1130,6 +1130,8 @@ describe('OfficeMap', () => {
     const button = screen.getByTestId('explore.map-wide');
     expect(button.textContent).toBe('');
     expect(button.getAttribute('aria-label')).toBe('Wider map');
+    // The prompt leaves the zoom buttons at its right clear: the map less its insets, a button and a gap.
+    expect(screen.getByTestId('explore.map-notes').style.maxWidth).toBe('204px');
   });
 
   it('says what choosing a place gives until one is chosen', () => {

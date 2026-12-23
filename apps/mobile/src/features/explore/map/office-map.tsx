@@ -163,7 +163,6 @@ const BOTTOM_RIGHT: ViewStyle = {
 const CREDIT_CORNER: ViewStyle = { position: 'absolute', right: mapStyle.controlInset };
 // What the map says about itself in its corner: how to use it, and what it leaves out.
 const NOTES: ViewStyle = {
-  maxWidth: mapStyle.noticeMaxWidth,
   gap: space.x1,
   paddingVertical: space.x2,
   paddingHorizontal: space.x3,
@@ -816,6 +815,14 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const wideBeside = size === null || size.width >= mapStyle.wideButtonBesideFrom;
   // On a desktop, where the map can be made wide, the locate and zoom buttons stand at the bottom right.
   const controlsBelow = wide !== null;
+  // Beside the list a map can be too narrow for a whole note and the zoom buttons at its right.
+  const notesWidth =
+    controlsBelow && size !== null
+      ? Math.min(
+          mapStyle.noticeMaxWidth,
+          size.width - 2 * mapStyle.controlInset - sizes.target - space.x2,
+        )
+      : mapStyle.noticeMaxWidth;
   const notice = noticeKindFor({
     isOffline,
     status: status.kind,
@@ -1032,11 +1039,14 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         >
           {prompted || impactFilterSet || myIssuesSet ? (
             <View
+              // A drag that starts on the note moves the map under it.
+              pointerEvents="none"
               style={[
                 NOTES,
-                { backgroundColor: theme.color.surface },
+                { maxWidth: notesWidth, backgroundColor: theme.color.surface },
                 elevationStyle(theme.name, 'card'),
               ]}
+              testID="explore.map-notes"
             >
               {prompted ? (
                 <Text role="captionStrong" testID="explore.map-prompt">
