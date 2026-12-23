@@ -46,6 +46,7 @@ import {
   insertPushTicket,
   insertPushToken,
   insertRecordBody,
+  insertRestoreCredential,
   insertResult,
   insertModelVersion,
   insertSuggestion,
@@ -488,6 +489,7 @@ const EXPECTED_OBJECTS = {
     'auth_identities',
     'email_codes',
     'sessions',
+    'restore_credentials',
     'auth_challenges',
     'user_consents',
     'reserved_handles',
@@ -594,6 +596,8 @@ const EXPECTED_OBJECTS = {
     'sessions_token_hash_key',
     'sessions_user',
     'sessions_expires',
+    'restore_credentials_pkey',
+    'restore_credentials_session_id_key',
     'auth_challenges_pkey',
     'auth_challenges_secret_hash_key',
     'auth_challenges_expires',
@@ -1031,6 +1035,8 @@ const EXPECTED_OBJECTS = {
     'email_codes_pending_token_hash_key',
     'sessions_pkey',
     'sessions_token_hash_key',
+    'restore_credentials_pkey',
+    'restore_credentials_session_id_key',
     'auth_challenges_pkey',
     'auth_challenges_secret_hash_key',
     'user_consents_pkey',
@@ -1172,6 +1178,7 @@ const EXPECTED_OBJECTS = {
 const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   auth_identities_user_id_fkey: 'c',
   sessions_user_id_fkey: 'c',
+  restore_credentials_session_id_fkey: 'c',
   auth_challenges_user_id_fkey: 'c',
   auth_challenges_session_id_fkey: 'c',
   user_consents_user_id_fkey: 'c',
@@ -2351,6 +2358,20 @@ describe('the run and notification tables', () => {
           where user_id = ${user.id}::uuid and dedupe_key is null`,
     );
     expect(unkeyed?.n).toBe(2);
+  });
+
+  it('a restore key ends with its session, which holds one at most', async () => {
+    const db = getTestDb();
+    const key = await insertRestoreCredential(db);
+    const other = await insertRestoreCredential(db);
+    expect(
+      databaseError(await failureOf(insertRestoreCredential(db, { sessionId: key.sessionId }))),
+    ).toMatchObject({ constraint: 'restore_credentials_session_id_key' });
+    await db.execute(sql`delete from sessions where id = ${key.sessionId}::uuid`);
+    const left = await rows<{ credential_id: string }>(
+      sql`select credential_id from restore_credentials`,
+    );
+    expect(left).toEqual([{ credential_id: other.credentialId }]);
   });
 
   it('push tokens end with their session and take their tickets', async () => {
