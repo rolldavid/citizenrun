@@ -4262,6 +4262,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/activity/activityLongText',
     auth: 'none',
   },
+  {
+    id: 'activity-activity-all-unknown',
+    path: '/dev/screens/activity/activityAllUnknown',
+    auth: 'none',
+  },
   // The own profile, a tab root in the app's shell with Profile active.
   {
     id: 'profile-own-profile-loading',
@@ -6672,6 +6677,36 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/settings-about/aboutM1?textScale=1.3',
     auth: 'none',
   },
+  {
+    id: 'create-create-long-text-x130',
+    path: '/dev/screens/create/createLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'p-id-post-long-text-x130',
+    path: '/dev/screens/p-id/postLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-long-text-x130',
+    path: '/dev/screens/messages/inboxLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-long-text-x130',
+    path: '/dev/screens/messages-requests/requestsLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-long-text-x130',
+    path: '/dev/screens/messages-id/threadLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'messages-split-inbox-expanded-x130',
+    path: '/dev/screens/messages-split/inboxExpanded?textScale=1.3',
+    auth: 'none',
+  },
   // The social screens.
   // SCR-create: the pick, crop and details stages, the dialog form and every refusal before upload.
   { id: 'create-create-pick', path: '/dev/screens/create/createPick', auth: 'none' },
@@ -6718,6 +6753,13 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'create-create-tag-limit', path: '/dev/screens/create/createTagLimit', auth: 'none' },
+  { id: 'create-create-all-unknown', path: '/dev/screens/create/createAllUnknown', auth: 'none' },
+  { id: 'create-create-long-text', path: '/dev/screens/create/createLongText', auth: 'none' },
+  {
+    id: 'create-create-details-long-caption',
+    path: '/dev/screens/create/createDetailsLongCaption',
+    auth: 'none',
+  },
   { id: 'create-create-paused', path: '/dev/screens/create/createPaused', auth: 'none' },
   {
     id: 'create-create-web-video-paused',
@@ -6893,6 +6935,7 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'p-id-post-long-caption', path: '/dev/screens/p-id/postLongCaption', auth: 'none' },
+  { id: 'p-id-post-long-text', path: '/dev/screens/p-id/postLongText', auth: 'none' },
   // The report sheet, the block dialog and the share menu, one state of a flow in each.
   { id: 'dev-safety-report-closed', path: '/dev/screens/dev-safety/reportClosed', auth: 'none' },
   {
@@ -7570,6 +7613,7 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'messages-inbox-long-names', path: '/dev/screens/messages/inboxLongNames', auth: 'none' },
+  { id: 'messages-inbox-long-text', path: '/dev/screens/messages/inboxLongText', auth: 'none' },
   { id: 'messages-inbox-error', path: '/dev/screens/messages/inboxError', auth: 'none' },
   { id: 'messages-inbox-offline', path: '/dev/screens/messages/inboxOffline', auth: 'none' },
   { id: 'messages-inbox-stale', path: '/dev/screens/messages/inboxStale', auth: 'none' },
@@ -7594,6 +7638,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-requests-requests-long-text',
+    path: '/dev/screens/messages-requests/requestsLongText',
+    auth: 'none',
+  },
+  {
     id: 'messages-requests-requests-error',
     path: '/dev/screens/messages-requests/requestsError',
     auth: 'none',
@@ -7615,6 +7664,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'messages-id-thread-active', path: '/dev/screens/messages-id/threadActive', auth: 'none' },
+  {
+    id: 'messages-id-thread-all-unknown',
+    path: '/dev/screens/messages-id/threadAllUnknown',
+    auth: 'none',
+  },
   { id: 'messages-id-thread-new', path: '/dev/screens/messages-id/threadNew', auth: 'none' },
   {
     id: 'messages-id-thread-new-active',
