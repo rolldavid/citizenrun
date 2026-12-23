@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { SEARCH_RERANK_MODEL, isRerankHoldout, normalizeQuery } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
   COORDINATE_BUDGETS,
@@ -23,6 +24,7 @@ import {
   MODEL_ARM_WAIT_MS,
   MODEL_SOURCE_BUCKET,
   PerfStop,
+  SEARCH_MODEL_WAIT_MS,
   STANDIN_DATA_BUCKET,
   SYNTHETIC_MODELS_SOURCE,
   assertLocalStore,
@@ -31,15 +33,20 @@ import {
   feedOnlySchedule,
   mineStateCheck,
   modelObjectKeys,
+  nearUtcDayEnd,
   nearestRankP95,
   parsePerfApiArgs,
   readPeopleFile,
   recordPathFor,
   recordsSchedule,
   rankerVersionString,
+  rerankCheck,
+  rerankExpectation,
+  searchModelObjectKeys,
   serverTimingMs,
   snapshotArmMatches,
   withFeedArm,
+  withSearchModel,
   writeRecordFile,
 } from './api.ts';
 import type {
@@ -416,6 +423,10 @@ type Overrides = {
   officeDur?: (index: number) => number;
   locationTiming?: boolean;
   searchStatus?: (index: number) => number;
+  /** What GET /v1/search answers for a question; a null searchId and no item when absent. */
+  search?: (question: string, index: number) => { searchId: string | null; items: unknown[] };
+  /** How many districts GET /v1/me/districts lists. */
+  districts?: number;
   me?: { id: string; personalize: boolean };
 };
 
@@ -511,6 +522,10 @@ function harness(
         needsLocation = false;
         return json(200, { onboardingStep: 'done' });
       }
+      if (method === 'GET' && path === '/v1/me/districts') {
+        const items = Array.from({ length: overrides.districts ?? 1 }, () => ({ exact: true }));
+        return json(200, { items });
+      }
       if (method === 'GET' && path === '/v1/feed' && url.search === '?refresh=1') {
         if (needsLocation) return error(403, 'onboarding_incomplete');
         const index = feedPoints.length;
@@ -593,7 +608,11 @@ function harness(
         if (status !== 200) {
           return error(status, 'internal');
         }
-        return json(200, { searchId: null, intent: 'power', powers: [], items: [] }, 40);
+        const answer = overrides.search?.(url.searchParams.get('q') ?? '', searchCalls - 1) ?? {
+          searchId: null,
+          items: [],
+        };
+        return json(200, { ...answer, intent: 'power', powers: [] }, 40);
       }
       return error(404, 'not_found');
     };
@@ -1412,8 +1431,203 @@ describe('the records run (PC12C-39, E-REC-01)', () => {
   });
 });
 
+const VERSION = '20270316-aaaaaaa';
+const FEED_NAMES = ['feed_engage', 'feed_deep', 'feed_hide'];
+
+// A stand-in in memory: model_versions, feed_snapshots, search_log, users, the two buckets and the clock.
+
+type ModelRow = {
+  id: string;
+  name: string;
+  version: string;
+  status: 'candidate' | 'active' | 'retired';
+  hasModel: boolean;
+  retiredAt: number | null;
+};
+
+function standIn(
+  h: ReturnType<typeof harness>,
+  options: {
+    snapshot?: (build: number) => { arm: string; model_version: string | null } | null;
+    registers?: boolean;
+    rows?: ModelRow[];
+    userId?: string;
+    source?: boolean;
+    /** The models the worker registers and the source bucket holds. */
+    names?: readonly string[];
+    /** The rows of search_log. */
+    searchLog?: () => number;
+  } = {},
+) {
+  const rows: ModelRow[] = options.rows ?? [];
+  const buckets = new Map<string, Map<string, Uint8Array>>([
+    [MODEL_SOURCE_BUCKET, new Map()],
+    [STANDIN_DATA_BUCKET, new Map()],
+  ]);
+  const encode = (text: string) => new TextEncoder().encode(text);
+  if (options.source ?? true) {
+    for (const key of (options.names ?? FEED_NAMES).flatMap((name) =>
+      ['model', 'metrics', 'parity'].map((file) => `models/${name}/${VERSION}/${file}.json`),
+    )) {
+      const body = key.endsWith('/model.json')
+        ? JSON.stringify({ format: 'gbdt-v1', trees: Array.from({ length: 300 }, () => ({})) })
+        : '{}';
+      buckets.get(MODEL_SOURCE_BUCKET)?.set(key, encode(body));
+    }
+  }
+  const log: string[] = [];
+  let dbOpen = 0;
+  let dbClosed = 0;
+  let enqueued = 0;
+  let signalHandler: (() => Promise<void>) | null = null;
+  let uninstalled = 0;
+  let snapshotBuild = 0;
+  const nowMs = () => h.deps.nowMs();
+
+  const query = (text: string, params: readonly unknown[] = []) => {
+    const sql = text.replace(/\s+/g, ' ').trim();
+    log.push(sql);
+    const result = (list: QueryRow[], rowCount = list.length) =>
+      Promise.resolve({ rows: list, rowCount });
+    if (sql.includes('clock_timestamp()')) return result([{ ms: nowMs() }]);
+    if (sql.startsWith("select name, version from model_versions where status = 'active'")) {
+      const names = params[0] as string[];
+      return result(
+        rows.filter((r) => r.status === 'active' && names.includes(r.name)).map((r) => ({ ...r })),
+      );
+    }
+    if (sql.startsWith('select id from users')) {
+      return result(options.userId === undefined ? [{ id: SERVED_ID }] : [{ id: options.userId }]);
+    }
+    if (sql.includes('max(retired_at)')) {
+      const names = params[0] as string[];
+      const times = rows
+        .filter((r) => names.includes(r.name))
+        .map((r) => r.retiredAt)
+        .filter((t): t is number => t !== null);
+      return result([{ ms: times.length === 0 ? null : Math.max(...times) }]);
+    }
+    if (sql.startsWith('select model is not null as has_model')) {
+      const row = rows.find((r) => r.name === params[0] && r.version === params[1]);
+      return result(row === undefined ? [] : [{ has_model: row.hasModel }]);
+    }
+    if (sql.startsWith('select name, version, status, id from model_versions')) {
+      const names = params[0] as string[];
+      return result(
+        rows
+          .filter((r) => r.version === params[1] && names.includes(r.name))
+          .map((r) => ({ ...r })),
+      );
+    }
+    if (sql === 'select count(*)::int as n from search_log') {
+      return result([{ n: options.searchLog?.() ?? 0 }]);
+    }
+    if (sql.includes('from feed_snapshots')) {
+      snapshotBuild += 1;
+      const row =
+        options.snapshot !== undefined
+          ? options.snapshot(snapshotBuild)
+          : rows.some((r) => r.status === 'active')
+            ? { arm: 'model', model_version: rankerVersionString(VERSION) }
+            : { arm: 'rules', model_version: null };
+      return result(row === null ? [] : [row]);
+    }
+    if (sql.includes("set status = 'retired'") && sql.includes('name = any($1)')) {
+      const names = params[0] as string[];
+      const hit = rows.filter((r) => names.includes(r.name) && r.status === 'active');
+      for (const r of hit) {
+        r.status = 'retired';
+        r.retiredAt = nowMs();
+      }
+      return result([], hit.length);
+    }
+    if (sql.includes("set status = 'retired'") && sql.includes('name = $1')) {
+      const hit = rows.filter((r) => r.name === params[0] && r.status === 'active');
+      for (const r of hit) {
+        r.status = 'retired';
+        r.retiredAt = nowMs();
+      }
+      return result([], hit.length);
+    }
+    if (sql.includes("set status = 'active'")) {
+      const row = rows.find((r) => r.name === params[0] && r.version === params[1]);
+      if (row === undefined || !row.hasModel) return result([], 0);
+      row.status = 'active';
+      row.retiredAt = null;
+      return result([], 1);
+    }
+    if (sql.includes('jsonb_array_length')) return result([{ trees: 300, bytes: 4_000_000 }]);
+    throw new Error(`unexpected statement: ${sql}`);
+  };
+  const db: FeedArmDb = {
+    query,
+    transaction: async (body) => {
+      await body(query);
+    },
+    close: () => {
+      dbClosed += 1;
+      return Promise.resolve();
+    },
+  };
+  const store: FeedArmStore = {
+    get: (bucket, key) => Promise.resolve(buckets.get(bucket)?.get(key) ?? null),
+    put: (bucket, key, body) => {
+      buckets.get(bucket)?.set(key, body);
+      return Promise.resolve();
+    },
+    remove: (bucket, keys) => {
+      for (const key of keys) buckets.get(bucket)?.delete(key);
+      return Promise.resolve();
+    },
+    list: (bucket, prefix) =>
+      Promise.resolve([...(buckets.get(bucket)?.keys() ?? [])].filter((k) => k.startsWith(prefix))),
+  };
+  const ports: FeedArmPorts = {
+    openDb: () => {
+      dbOpen += 1;
+      return db;
+    },
+    openStore: () => store,
+    enqueueModelsPoll: () => {
+      enqueued += 1;
+      if (options.registers ?? true) {
+        for (const [i, name] of (options.names ?? FEED_NAMES).entries()) {
+          if (!rows.some((r) => r.name === name && r.version === VERSION)) {
+            rows.push({
+              id: `row-${String(i)}`,
+              name,
+              version: VERSION,
+              status: 'candidate',
+              hasModel: true,
+              retiredAt: null,
+            });
+          }
+        }
+      }
+      return Promise.resolve();
+    },
+    onSignal: (handler) => {
+      signalHandler = handler;
+      return () => {
+        uninstalled += 1;
+      };
+    },
+  };
+  h.deps.feedArm = ports;
+  return {
+    rows,
+    buckets,
+    log,
+    dataKeys: () => [...(buckets.get(STANDIN_DATA_BUCKET)?.keys() ?? [])],
+    dbOpen: () => dbOpen,
+    dbClosed: () => dbClosed,
+    enqueued: () => enqueued,
+    signal: () => signalHandler,
+    uninstalled: () => uninstalled,
+  };
+}
+
 describe('feed-arm runs (L-feed-arm)', () => {
-  const VERSION = '20270316-aaaaaaa';
   const ARM_OUT = '/p/m13-api-feed-model.json';
 
   it('the feed arm takes one output', () => {
@@ -1725,182 +1939,6 @@ describe('feed-arm runs (L-feed-arm)', () => {
     expect(keys.slice(0, 2)).toEqual(['budget', 'date']);
   });
 
-  // A stand-in in memory: model_versions, feed_snapshots, users, the two buckets and the clock.
-
-  type ModelRow = {
-    id: string;
-    name: string;
-    version: string;
-    status: 'candidate' | 'active' | 'retired';
-    hasModel: boolean;
-    retiredAt: number | null;
-  };
-
-  function standIn(
-    h: ReturnType<typeof harness>,
-    options: {
-      snapshot?: (build: number) => { arm: string; model_version: string | null } | null;
-      registers?: boolean;
-      rows?: ModelRow[];
-      userId?: string;
-      source?: boolean;
-    } = {},
-  ) {
-    const rows: ModelRow[] = options.rows ?? [];
-    const buckets = new Map<string, Map<string, Uint8Array>>([
-      [MODEL_SOURCE_BUCKET, new Map()],
-      [STANDIN_DATA_BUCKET, new Map()],
-    ]);
-    const encode = (text: string) => new TextEncoder().encode(text);
-    if (options.source ?? true) {
-      for (const key of modelObjectKeys(VERSION)) {
-        const body = key.endsWith('/model.json')
-          ? JSON.stringify({ format: 'gbdt-v1', trees: Array.from({ length: 300 }, () => ({})) })
-          : '{}';
-        buckets.get(MODEL_SOURCE_BUCKET)?.set(key, encode(body));
-      }
-    }
-    const log: string[] = [];
-    let dbOpen = 0;
-    let dbClosed = 0;
-    let enqueued = 0;
-    let signalHandler: (() => Promise<void>) | null = null;
-    let uninstalled = 0;
-    let snapshotBuild = 0;
-    const nowMs = () => h.deps.nowMs();
-
-    const query = (text: string, params: readonly unknown[] = []) => {
-      const sql = text.replace(/\s+/g, ' ').trim();
-      log.push(sql);
-      const result = (list: QueryRow[], rowCount = list.length) =>
-        Promise.resolve({ rows: list, rowCount });
-      if (sql.includes('clock_timestamp()')) return result([{ ms: nowMs() }]);
-      if (sql.startsWith("select name, version from model_versions where status = 'active'")) {
-        return result(rows.filter((r) => r.status === 'active').map((r) => ({ ...r })));
-      }
-      if (sql.startsWith('select id from users')) {
-        return result(
-          options.userId === undefined ? [{ id: SERVED_ID }] : [{ id: options.userId }],
-        );
-      }
-      if (sql.includes('max(retired_at)')) {
-        const times = rows.map((r) => r.retiredAt).filter((t): t is number => t !== null);
-        return result([{ ms: times.length === 0 ? null : Math.max(...times) }]);
-      }
-      if (sql.startsWith('select model is not null as has_model')) {
-        const row = rows.find((r) => r.name === params[0] && r.version === params[1]);
-        return result(row === undefined ? [] : [{ has_model: row.hasModel }]);
-      }
-      if (sql.startsWith('select name, version, status, id from model_versions')) {
-        return result(rows.filter((r) => r.version === params[1]).map((r) => ({ ...r })));
-      }
-      if (sql.includes('from feed_snapshots')) {
-        snapshotBuild += 1;
-        const row =
-          options.snapshot !== undefined
-            ? options.snapshot(snapshotBuild)
-            : rows.some((r) => r.status === 'active')
-              ? { arm: 'model', model_version: rankerVersionString(VERSION) }
-              : { arm: 'rules', model_version: null };
-        return result(row === null ? [] : [row]);
-      }
-      if (sql.includes("set status = 'retired'") && sql.includes('name = any($1)')) {
-        const names = params[0] as string[];
-        const hit = rows.filter((r) => names.includes(r.name) && r.status === 'active');
-        for (const r of hit) {
-          r.status = 'retired';
-          r.retiredAt = nowMs();
-        }
-        return result([], hit.length);
-      }
-      if (sql.includes("set status = 'retired'") && sql.includes('name = $1')) {
-        const hit = rows.filter((r) => r.name === params[0] && r.status === 'active');
-        for (const r of hit) {
-          r.status = 'retired';
-          r.retiredAt = nowMs();
-        }
-        return result([], hit.length);
-      }
-      if (sql.includes("set status = 'active'")) {
-        const row = rows.find((r) => r.name === params[0] && r.version === params[1]);
-        if (row === undefined || !row.hasModel) return result([], 0);
-        row.status = 'active';
-        row.retiredAt = null;
-        return result([], 1);
-      }
-      if (sql.includes('jsonb_array_length')) return result([{ trees: 300, bytes: 4_000_000 }]);
-      throw new Error(`unexpected statement: ${sql}`);
-    };
-    const db: FeedArmDb = {
-      query,
-      transaction: async (body) => {
-        await body(query);
-      },
-      close: () => {
-        dbClosed += 1;
-        return Promise.resolve();
-      },
-    };
-    const store: FeedArmStore = {
-      get: (bucket, key) => Promise.resolve(buckets.get(bucket)?.get(key) ?? null),
-      put: (bucket, key, body) => {
-        buckets.get(bucket)?.set(key, body);
-        return Promise.resolve();
-      },
-      remove: (bucket, keys) => {
-        for (const key of keys) buckets.get(bucket)?.delete(key);
-        return Promise.resolve();
-      },
-      list: (bucket, prefix) =>
-        Promise.resolve(
-          [...(buckets.get(bucket)?.keys() ?? [])].filter((k) => k.startsWith(prefix)),
-        ),
-    };
-    const ports: FeedArmPorts = {
-      openDb: () => {
-        dbOpen += 1;
-        return db;
-      },
-      openStore: () => store,
-      enqueueModelsPoll: () => {
-        enqueued += 1;
-        if (options.registers ?? true) {
-          for (const [i, name] of ['feed_engage', 'feed_deep', 'feed_hide'].entries()) {
-            if (!rows.some((r) => r.name === name && r.version === VERSION)) {
-              rows.push({
-                id: `row-${String(i)}`,
-                name,
-                version: VERSION,
-                status: 'candidate',
-                hasModel: true,
-                retiredAt: null,
-              });
-            }
-          }
-        }
-        return Promise.resolve();
-      },
-      onSignal: (handler) => {
-        signalHandler = handler;
-        return () => {
-          uninstalled += 1;
-        };
-      },
-    };
-    h.deps.feedArm = ports;
-    return {
-      rows,
-      buckets,
-      log,
-      dataKeys: () => [...(buckets.get(STANDIN_DATA_BUCKET)?.keys() ?? [])],
-      dbOpen: () => dbOpen,
-      dbClosed: () => dbClosed,
-      enqueued: () => enqueued,
-      signal: () => signalHandler,
-      uninstalled: () => uninstalled,
-    };
-  }
-
   const MODEL_ARGS = [
     '--base-url',
     BASE,
@@ -2195,5 +2233,441 @@ describe('feed-arm runs (L-feed-arm)', () => {
     standIn(remote);
     expect(await main(['--list-data-models'], remote.deps)).toBe(2);
     expect(remote.printed).toEqual(['perf.failed step=args reason=store_not_local']);
+  });
+});
+
+describe('search-model runs (L-search-rerank)', () => {
+  const ON_OUT = '/p/m13-api-explore-rerank.json';
+  const DAY = '2027-03-05T12:00:00.000Z';
+  const ON = ['--search-model', 'on', '--search-model-version', VERSION];
+  const ON_ARGS = ['--base-url', BASE, ...ON, '--email', 'load_21@example.test', '--out', ON_OUT];
+  const OFF_ARGS = [
+    '--base-url',
+    BASE,
+    '--search-model',
+    'off',
+    '--email',
+    'load_21@example.test',
+    '--out',
+    ON_OUT,
+  ];
+
+  it('the search model takes one output', () => {
+    const args = parsePerfApiArgs([
+      '--base-url',
+      BASE,
+      '--search-model',
+      'off',
+      '--out',
+      '/tmp/a.json',
+    ]);
+    expect(args).toMatchObject({
+      searchModel: 'off',
+      searchModelVersion: null,
+      feedArm: null,
+      modelSetup: true,
+      out: '/tmp/a.json',
+      outDir: null,
+      budgets: ['BUD-api-explore'],
+      databaseUrl: 'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_standin',
+    });
+    const dir = parsePerfApiArgs([
+      ...['--base-url', BASE, '--search-model', 'off'],
+      ...['--out-dir', '/tmp/x', '--prefix', 'm13-'],
+    ]);
+    expect(recordPathFor(dir, 'BUD-api-explore')).toBe('/tmp/x/m13-BUD-api-explore.json');
+    expect(argsError(['--base-url', BASE, '--search-model', 'off']).message).toContain('--out');
+    expect(
+      argsError([
+        ...['--base-url', BASE, '--search-model', 'off'],
+        ...['--out', 'a.json', '--out-dir', '/tmp/x'],
+      ]).message,
+    ).toContain('--out-dir');
+    expect(
+      argsError(['--base-url', BASE, '--search-model', 'both', '--out', 'a.json']).message,
+    ).toBe('--search-model must be on or off');
+  });
+
+  it('the search model needs a version when on', () => {
+    const on = ['--base-url', BASE, '--search-model', 'on', '--out', '/tmp/a.json'];
+    expect(argsError(on).message).toContain('--search-model-version');
+    const malformed = argsError([...on, '--search-model-version', '2027-03-06']);
+    expect(malformed.message).toContain('--search-model-version');
+    expect(malformed.message).not.toContain('2027-03-06');
+    expect(
+      argsError([
+        ...['--base-url', BASE, '--search-model', 'off', '--out', '/tmp/a.json'],
+        ...['--search-model-version', '20270306-abcdef0'],
+      ]).message,
+    ).toContain('--search-model-version');
+    expect(
+      argsError(['--base-url', BASE, '--out', OUT, '--search-model-version', '20270306-abcdef0'])
+        .message,
+    ).toContain('--search-model-version');
+  });
+
+  it('the search model is local unless the owner set it up', () => {
+    const staging = [...ON, '--out', '/tmp/a.json', '--base-url', 'https://staging.example.test'];
+    const error = argsError(staging);
+    expect(error.message).toContain('--base-url');
+    expect(error.message).not.toContain('staging.example.test');
+    expect(parsePerfApiArgs([...staging, '--no-model-setup'])).toMatchObject({
+      searchModel: 'on',
+      searchModelVersion: VERSION,
+      modelSetup: false,
+    });
+    const otherDb = argsError([
+      ...ON_ARGS,
+      '--database-url',
+      'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_e2e',
+    ]);
+    expect(otherDb.message).toContain('--database-url');
+    expect(otherDb.message).not.toContain('citizenrun_e2e');
+  });
+
+  it('the search model measures one budget', () => {
+    const off = ['--base-url', BASE, '--search-model', 'off', '--out', 'a.json'];
+    for (const extra of [
+      ['--feed-arm', 'rules'],
+      ['--address'],
+      ['--budgets', 'BUD-api-explore'],
+      ['--records'],
+      ['--list-data-models'],
+    ]) {
+      expect(argsError([...off, ...extra]).message, extra[0]).toContain(extra[0]);
+    }
+  });
+
+  it('no setup only with the model on', () => {
+    expect(
+      argsError([
+        ...['--base-url', BASE, '--search-model', 'off'],
+        ...['--no-model-setup', '--out', '/tmp/a.json'],
+      ]).message,
+    ).toContain('--no-model-setup');
+  });
+
+  it('the copied keys', () => {
+    expect(searchModelObjectKeys('20270306-abcdef0')).toEqual([
+      'models/search_rerank/20270306-abcdef0/model.json',
+      'models/search_rerank/20270306-abcdef0/metrics.json',
+      'models/search_rerank/20270306-abcdef0/parity.json',
+    ]);
+  });
+
+  it('which searches are held out', () => {
+    const question = 'Who sets my electric rates?';
+    expect(rerankExpectation(question, new Date('2027-03-05T12:00:00Z'), 'on')).toBe('holdout');
+    expect(rerankExpectation(question, new Date('2027-03-06T12:00:00Z'), 'on')).toBe('reranked');
+    expect(rerankExpectation(question, new Date('2027-03-05T12:00:00Z'), 'off')).toBe('rules');
+  });
+
+  it('the rerank check', () => {
+    expect(rerankCheck('reranked', 3, null)).toBe(true);
+    expect(rerankCheck('reranked', 3, 'x.y')).toBe(false);
+    expect(rerankCheck('holdout', 3, 'x.y')).toBe(true);
+    expect(rerankCheck('holdout', 3, null)).toBe(false);
+    expect(rerankCheck('holdout', 0, null)).toBe(true);
+    expect(rerankCheck('holdout', 0, 'x.y')).toBe(false);
+    expect(rerankCheck('rules', 2, 'x.y')).toBe(true);
+    expect(rerankCheck('rules', 2, null)).toBe(false);
+  });
+
+  it('near the end of the UTC day', () => {
+    expect(nearUtcDayEnd(new Date('2027-03-05T22:59:59Z'))).toBe(false);
+    expect(nearUtcDayEnd(new Date('2027-03-05T23:00:00Z'))).toBe(true);
+  });
+
+  it('a search-model record holds no account and no question', () => {
+    const samples = Array.from({ length: 400 }, (_, i) => 1 + (i % 200));
+    // The run's account and code sit beside the metadata and must not reach the record.
+    const meta = { ...META, email: 'load_21@example.test', code: '123456' };
+    const record = withSearchModel(
+      buildRecord('BUD-api-explore', samples, meta, {
+        search: part(samples.slice(0, 200)),
+        list: part(samples.slice(200)),
+      }),
+      {
+        searchModel: 'on',
+        searchModelVersion: VERSION,
+        searchModelFile: { bytes: 1_600_000, trees: 300 },
+        rerankCheck: {
+          searches: 200,
+          reranked: 150,
+          holdout: 40,
+          holdoutLogged: 40,
+          noOffices: 10,
+          logDelta: 40,
+        },
+        modelsSource: SYNTHETIC_MODELS_SOURCE,
+      },
+    );
+    const text = JSON.stringify(record);
+    expect(text).not.toContain('@');
+    expect(text).not.toContain('123456');
+    for (const question of PERF_SEARCH_QUESTIONS) {
+      expect(text).not.toContain(question);
+    }
+    expect(record.statistic.valueMs).toBe(190);
+    expect(Object.keys(record).slice(-6)).toEqual([
+      'notes',
+      'searchModel',
+      'searchModelVersion',
+      'searchModelFile',
+      'rerankCheck',
+      'modelsSource',
+    ]);
+  });
+
+  /**
+   * An API over the stand-in in memory: with search_rerank active it logs only the holdout, else
+   * every search; a search that shows no office is never logged.
+   */
+  function searchStandIn(
+    options: {
+      districts?: number;
+      at?: string;
+      rows?: ModelRow[];
+      source?: boolean;
+      registers?: boolean;
+      /** Changes the answer of one search (1-based). */
+      tamper?: { sample: number; searchId: string | null };
+      /** Rows another writer adds to search_log during the search part. */
+      strayRows?: number;
+    } = {},
+  ) {
+    const start = Date.parse(options.at ?? DAY);
+    const rows = options.rows ?? [];
+    let logRows = 479;
+    let counted = false;
+    const now = (): Date => new Date(start + h.deps.nowMs());
+    const h = harness({
+      districts: options.districts ?? 1,
+      search: (question, index) => {
+        // One question of the forty finds a person only.
+        const office = index % PERF_SEARCH_QUESTIONS.length !== 7;
+        const items = office
+          ? [{ kind: 'person' }, { kind: 'office' }, { kind: 'office' }]
+          : [{ kind: 'person' }];
+        const active = rows.some((r) => r.name === SEARCH_RERANK_MODEL && r.status === 'active');
+        const inRulesOrder = !active || isRerankHoldout(normalizeQuery(question) ?? '', now());
+        const logged = office && inRulesOrder;
+        if (logged) logRows += 1;
+        const searchId = logged ? `fixture-search-${String(index)}` : null;
+        return options.tamper?.sample === index + 1
+          ? { searchId: options.tamper.searchId, items }
+          : { searchId, items };
+      },
+    });
+    h.deps.now = now;
+    const s = standIn(h, {
+      rows,
+      names: [SEARCH_RERANK_MODEL],
+      ...(options.source === undefined ? {} : { source: options.source }),
+      ...(options.registers === undefined ? {} : { registers: options.registers }),
+      searchLog: () => {
+        if (counted) logRows += options.strayRows ?? 0;
+        counted = true;
+        return logRows;
+      },
+    });
+    return { h, s };
+  }
+
+  function expectNoQuestion(h: ReturnType<typeof harness>): void {
+    const text = [...h.printed, ...h.written.values()].join('\n');
+    expect(text).not.toMatch(/@[a-z]/);
+    for (const secret of [CODE, TOKEN, SERVED_ID, 'fixture-search']) {
+      expect(text).not.toContain(secret);
+    }
+    expect(text).not.toMatch(/"lat"|"lng"/);
+    for (const question of PERF_SEARCH_QUESTIONS) {
+      expect(text).not.toContain(question);
+    }
+  }
+
+  const retired = (over: Partial<ModelRow> = {}): ModelRow => ({
+    id: 'kept',
+    name: SEARCH_RERANK_MODEL,
+    version: VERSION,
+    status: 'retired',
+    hasModel: true,
+    retiredAt: -120_000,
+    ...over,
+  });
+
+  it('a run with the model on sets it up, checks every search and cleans up', async () => {
+    const { h, s } = searchStandIn();
+    expect(await main(ON_ARGS, h.deps)).toBe(0);
+    expect(s.enqueued()).toBe(1);
+    expect(h.sleeps).toContain(SEARCH_MODEL_WAIT_MS);
+    expect(h.counts.get('search')).toBe(200);
+    expect(h.counts.get('location') ?? 0).toBe(0);
+    // The five passes over the 39 questions that show an office, by the date's holdout.
+    const heldOut = PERF_SEARCH_QUESTIONS.filter(
+      (question, i) => i !== 7 && isRerankHoldout(normalizeQuery(question) ?? '', new Date(DAY)),
+    ).length;
+    expect(heldOut).toBeGreaterThan(0);
+    const record = JSON.parse(h.written.get(ON_OUT) ?? '{}') as Record<string, unknown>;
+    expect(record).toMatchObject({
+      budget: 'BUD-api-explore',
+      environment: 'local',
+      sampleSize: 400,
+      searchModel: 'on',
+      searchModelVersion: VERSION,
+      searchModelFile: { trees: 300 },
+      rerankCheck: {
+        searches: 200,
+        reranked: 195 - heldOut * 5,
+        holdout: heldOut * 5,
+        holdoutLogged: heldOut * 5,
+        noOffices: 5,
+        logDelta: heldOut * 5,
+      },
+      modelsSource: SYNTHETIC_MODELS_SOURCE,
+    });
+    expect(Object.keys(record.parts as object)).toHaveLength(12);
+    expect(s.rows.map((r) => r.status)).toEqual(['retired']);
+    expect(s.dataKeys()).toEqual([]);
+    expect(h.printed).toContain('perf.teardown deactivated=1 removed=3 data_model_keys=0');
+    expect(s.uninstalled()).toBe(1);
+    expect(s.dbClosed()).toBe(1);
+    expect(h.printed.every((line) => line.startsWith('perf.'))).toBe(true);
+    expectNoQuestion(h);
+  });
+
+  it('a viewer with no district is located once', async () => {
+    const { h } = searchStandIn({ districts: 0 });
+    expect(await main(ON_ARGS, h.deps)).toBe(0);
+    expect(h.counts.get('location')).toBe(1);
+    expect(h.bodies.filter((body) => body.includes('"lat"'))).toEqual([
+      JSON.stringify({ lat: PERF_POINTS[0]?.lat, lng: PERF_POINTS[0]?.lng, precision: 'exact' }),
+    ]);
+  });
+
+  it('a run with the model off waits out a retirement and finds every search logged', async () => {
+    const { h, s } = searchStandIn({ rows: [retired({ retiredAt: -1_000 })] });
+    expect(await main(OFF_ARGS, h.deps)).toBe(0);
+    expect(h.sleeps[0]).toBeGreaterThanOrEqual(SEARCH_MODEL_WAIT_MS - 1_000 - 100);
+    expect(s.enqueued()).toBe(0);
+    expect(h.printed.some((line) => line.startsWith('perf.teardown'))).toBe(false);
+    const record = JSON.parse(h.written.get(ON_OUT) ?? '{}') as Record<string, unknown>;
+    expect(record).toMatchObject({ searchModel: 'off', searchModelVersion: null, sampleSize: 400 });
+    for (const key of ['searchModelFile', 'rerankCheck', 'modelsSource']) {
+      expect(record).not.toHaveProperty(key);
+    }
+    expectNoQuestion(h);
+  });
+
+  it('the model off runs in the last hour of the UTC day and the model on does not', async () => {
+    const late = '2027-03-05T23:00:00.000Z';
+    const on = searchStandIn({ at: late });
+    expect(await main(ON_ARGS, on.h.deps)).toBe(5);
+    expect(on.h.printed).toEqual(['perf.stop reason=utc_day_end']);
+    expect(on.h.headersSeen).toHaveLength(0);
+    expect(on.s.dbOpen()).toBe(0);
+    const off = searchStandIn({ at: late });
+    expect(await main(OFF_ARGS, off.h.deps)).toBe(0);
+  });
+
+  it('an active search model stops the preflight and an active feed model does not', async () => {
+    for (const argv of [ON_ARGS, OFF_ARGS]) {
+      const active = searchStandIn({ rows: [retired({ status: 'active', retiredAt: null })] });
+      expect(await main(argv, active.h.deps)).toBe(2);
+      expect(active.h.printed.at(-1)).toBe('perf.failed step=preflight reason=models_active');
+      // A model this run did not put into service stays as it was.
+      expect(active.s.rows[0]?.status).toBe('active');
+      expect(active.h.written.size).toBe(0);
+    }
+    const feed = searchStandIn({
+      rows: [retired({ name: 'feed_deep', status: 'active', retiredAt: null })],
+    });
+    expect(await main(ON_ARGS, feed.h.deps)).toBe(0);
+    expect(feed.s.rows.find((r) => r.name === 'feed_deep')?.status).toBe('active');
+  });
+
+  it('a search served against its expectation fails after the teardown with no record', async () => {
+    const logged = searchStandIn({ tamper: { sample: 42, searchId: 'fixture-search-x' } });
+    const heldOut = isRerankHoldout(
+      normalizeQuery(PERF_SEARCH_QUESTIONS[1] ?? '') ?? '',
+      new Date(DAY),
+    );
+    expect(heldOut).toBe(false);
+    expect(await main(ON_ARGS, logged.h.deps)).toBe(1);
+    expect(logged.h.printed.at(-1)).toBe(
+      'perf.failed step=measure reason=rerank_mismatch sample=42',
+    );
+    expect(logged.h.printed.at(-2)).toBe('perf.teardown deactivated=1 removed=3 data_model_keys=0');
+    expect(logged.h.written.size).toBe(0);
+
+    const unlogged = searchStandIn({ tamper: { sample: 3, searchId: null } });
+    expect(await main(OFF_ARGS, unlogged.h.deps)).toBe(1);
+    expect(unlogged.h.printed.at(-1)).toBe(
+      'perf.failed step=measure reason=rerank_mismatch sample=3',
+    );
+  });
+
+  it('a search_log that grew by anything else fails the run', async () => {
+    for (const argv of [ON_ARGS, OFF_ARGS]) {
+      const { h, s } = searchStandIn({ strayRows: 1 });
+      expect(await main(argv, h.deps)).toBe(1);
+      expect(h.printed.at(-1)).toMatch(/^perf\.failed step=measure reason=log_mismatch /);
+      expect(h.written.size).toBe(0);
+      expect(s.dataKeys()).toEqual([]);
+    }
+  });
+
+  it('a missing source changes nothing and a registration that never comes is cleaned up', async () => {
+    const source = searchStandIn({ source: false });
+    expect(await main(ON_ARGS, source.h.deps)).toBe(1);
+    expect(source.h.printed.at(-1)).toBe(
+      'perf.failed step=copy reason=source_missing name=search_rerank',
+    );
+    expect(source.s.dataKeys()).toEqual([]);
+    const silent = searchStandIn({ registers: false });
+    expect(await main(ON_ARGS, silent.h.deps)).toBe(1);
+    expect(silent.h.printed.at(-1)).toBe('perf.failed step=register reason=timeout');
+    expect(silent.s.dataKeys()).toEqual([]);
+  });
+
+  it('a library error is named by its class only', async () => {
+    class FixtureStoreError extends Error {}
+    const { h } = searchStandIn();
+    const ports = h.deps.feedArm;
+    if (ports === undefined) throw new Error('the stand-in sets the ports');
+    h.deps.feedArm = {
+      ...ports,
+      enqueueModelsPoll: () => Promise.reject(new FixtureStoreError('secretpass at a host')),
+    };
+    expect(await main(ON_ARGS, h.deps)).toBe(1);
+    expect(h.printed.at(-1)).toBe('perf.failed step=register reason=FixtureStoreError');
+  });
+
+  it('a run without model setup checks every search and touches no database', async () => {
+    const { h, s } = searchStandIn({ rows: [retired({ status: 'active', retiredAt: null })] });
+    const argv = [
+      ...['--base-url', 'https://staging.example.test', ...ON],
+      ...['--no-model-setup', '--out', ON_OUT],
+    ];
+    expect(await main(argv, h.deps)).toBe(0);
+    expect(s.dbOpen()).toBe(0);
+    expect(s.rows[0]?.status).toBe('active');
+    const record = JSON.parse(h.written.get(ON_OUT) ?? '{}') as Record<string, unknown>;
+    expect(record).toMatchObject({
+      environment: 'staging',
+      searchModel: 'on',
+      searchModelVersion: VERSION,
+      rerankCheck: { searches: 200, noOffices: 5 },
+    });
+    expect(record.rerankCheck).not.toHaveProperty('logDelta');
+    expect(record).not.toHaveProperty('searchModelFile');
+    expect(record).not.toHaveProperty('modelsSource');
+  });
+
+  it('a staging base URL exits 2 before any request', async () => {
+    const { h } = searchStandIn();
+    const argv = [...ON, '--base-url', 'https://staging.example.test', '--out', '/tmp/x.json'];
+    expect(await main(argv, h.deps)).toBe(2);
+    expect(h.headersSeen).toHaveLength(0);
   });
 });
