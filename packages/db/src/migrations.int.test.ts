@@ -4916,8 +4916,7 @@ describe('the office rank columns migration', () => {
   const INDEXES = [
     {
       name: 'offices_state_overall',
-      // Its INCLUDE columns come from the covering index migration.
-      def: 'CREATE INDEX offices_state_overall ON public.offices USING btree (state, overall_base DESC NULLS LAST, id) INCLUDE (ease, scale, pivot, term_factor, pay_factor, confidence_factor) WHERE ((retired_at IS NULL) AND (NOT placeholder))',
+      def: 'CREATE INDEX offices_state_overall ON public.offices USING btree (state, overall_base DESC NULLS LAST, id) WHERE ((retired_at IS NULL) AND (NOT placeholder))',
     },
     {
       name: 'offices_state_pay_hourly',
