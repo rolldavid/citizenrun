@@ -1,0 +1,159 @@
+import { posts, users } from '@citizenrun/db';
+import type { NewOfficeRow } from '@citizenrun/db';
+import {
+  insertBlock,
+  insertCandidacy,
+  insertElection,
+  insertOffice,
+  insertPost,
+  insertPostTag,
+  insertReport,
+  insertUser,
+} from '@citizenrun/db/testing';
+import { LandingHighlightsSchema } from '@citizenrun/shared';
+import type { LandingHighlights } from '@citizenrun/shared';
+import { eq } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { LANDING_OFFICES_KEEP_MS, LANDING_STRIP_KEEP_MS } from '../../services/explore/landing.ts';
+import { createTestApp } from '../../testing/app.ts';
+import type { TestApp } from '../../testing/app.ts';
+import { signIn } from '../../testing/auth.ts';
+import type { TestAuth } from '../../testing/request.ts';
+
+// E-EXP-07 GET /v1/landing, on factory rows of the fixture state ZZ.
+
+const NOW = new Date('2027-03-05T12:00:00.000Z');
+const DAY_MS = 86_400_000;
+// The account-age rule reads the database's own clock.
+const AUTHOR_SINCE = new Date('2026-01-01T00:00:00.000Z');
+
+let testApp: TestApp;
+
+beforeEach(async () => {
+  testApp = await createTestApp();
+  testApp.deps.clock.set(NOW);
+});
+
+function inDays(days: number): string {
+  return new Date(NOW.getTime() + days * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** A paid council seat whose filing closes in 30 days, with the given columns changed. */
+async function seat(overrides: Partial<NewOfficeRow> = {}): Promise<string> {
+  const office = await insertOffice(testApp.deps.db, {
+    officeTypeId: 'city-council',
+    payAnnualCents: 1_200_000,
+    payKind: 'salary',
+    nextFilingDeadline: inDays(30),
+    ...overrides,
+  });
+  return office.id;
+}
+
+async function landing(auth: TestAuth | null = null): Promise<LandingHighlights> {
+  const response = await testApp.request.get('/v1/landing', { auth });
+  const text = await response.text();
+  expect(response.status, text).toBe(200);
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  return LandingHighlightsSchema.parse(JSON.parse(text));
+}
+
+async function postOn(officeId: string): Promise<{ id: string; authorId: string }> {
+  const author = await insertUser(testApp.deps.db, {
+    createdAt: AUTHOR_SINCE,
+  });
+  const post = await insertPost(testApp.deps.db, {
+    authorId: author.id,
+    createdAt: new Date(NOW.getTime() - DAY_MS),
+  });
+  await insertPostTag(testApp.deps.db, {
+    postId: post.id,
+    targetType: 'office',
+    targetId: officeId,
+  });
+  return { id: post.id, authorId: author.id };
+}
+
+describe('GET /v1/landing', () => {
+  it('with nothing to show both lists are empty', async () => {
+    expect(await landing()).toEqual({ offices: [], strip: [] });
+  });
+
+  it('shows only paid seats a voter can hold whose filing closes soon', async () => {
+    const shown = await seat();
+    await seat({ payAnnualCents: null, payKind: null });
+    await seat({ payAnnualCents: 0, payKind: 'none' });
+    await seat({ nextFilingDeadline: inDays(3) });
+    await seat({ nextFilingDeadline: inDays(200) });
+    await seat({ nextFilingDeadline: null });
+    await seat({ officeTypeId: 'district-attorney' });
+    await seat({ placeholder: true });
+    await seat({ retiredAt: NOW });
+    await seat({
+      eligibility: [{ kind: 'other', value: 'Must be a licensed attorney.' }],
+    });
+    const { offices } = await landing();
+    expect(offices.map((office) => office.id)).toEqual([shown]);
+  });
+
+  it('shows public posts first, then candidates, the same to everyone', async () => {
+    const officeId = await seat();
+    const post = await postOn(officeId);
+    const election = await insertElection(testApp.deps.db, {
+      officeId,
+      electionDate: inDays(90),
+    });
+    const candidacy = await insertCandidacy(testApp.deps.db, {
+      electionId: election.id,
+      status: 'filed',
+    });
+    const reader = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, reader, 'bearer', {
+      expiresAt: new Date(NOW.getTime() + 30 * DAY_MS),
+    });
+    const visitor = await landing();
+    expect(
+      visitor.strip.map((item) => (item.kind === 'post' ? item.post.id : item.candidacy.id)),
+    ).toEqual([post.id, candidacy.id]);
+    // Nothing depends on who asks, a block included.
+    await insertBlock(testApp.deps.db, { blockerId: reader.id, blockedId: post.authorId });
+    expect(await landing(auth)).toEqual(visitor);
+  });
+
+  it('a post that is held is gone from the next answer, though its id is still kept', async () => {
+    const post = await postOn(await seat());
+    expect((await landing()).strip).toHaveLength(1);
+    await testApp.deps.db.update(posts).set({ status: 'held' }).where(eq(posts.id, post.id));
+    expect((await landing()).strip).toEqual([]);
+  });
+
+  it('a candidacy with an open report, and a suspended author, are gone from the next answer', async () => {
+    const officeId = await seat();
+    const post = await postOn(officeId);
+    const election = await insertElection(testApp.deps.db, {
+      officeId,
+      electionDate: inDays(90),
+    });
+    const candidacy = await insertCandidacy(testApp.deps.db, {
+      electionId: election.id,
+      status: 'filed',
+    });
+    expect((await landing()).strip).toHaveLength(2);
+    await insertReport(testApp.deps.db, { targetType: 'candidacy', targetId: candidacy.id });
+    await testApp.deps.db
+      .update(users)
+      .set({ status: 'suspended', suspendedAt: NOW, suspendedReason: 'other' })
+      .where(eq(users.id, post.authorId));
+    expect((await landing()).strip).toEqual([]);
+  });
+
+  it('keeps the ids for a while and then reads them again', async () => {
+    const first = await seat();
+    expect((await landing()).offices.map((office) => office.id)).toEqual([first]);
+    await seat({ nextFilingDeadline: inDays(20) });
+    testApp.deps.clock.set(new Date(NOW.getTime() + LANDING_STRIP_KEEP_MS));
+    expect((await landing()).offices).toHaveLength(1);
+    testApp.deps.clock.set(new Date(NOW.getTime() + LANDING_OFFICES_KEEP_MS));
+    expect((await landing()).offices).toHaveLength(2);
+  });
+});

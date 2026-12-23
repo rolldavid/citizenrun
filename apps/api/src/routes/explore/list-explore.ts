@@ -13,7 +13,7 @@ import { exploreGrid } from '../../services/explore/explore-grid.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
-/** E-EXP-03 `GET /v1/explore`: the Explore grid, offices only for now. */
+/** E-EXP-03 `GET /v1/explore`: the Explore grid. A visitor reads the nation or one state (D-1088). */
 export const listExploreRoute = defineRoute({
   method: 'get',
   path: '/explore',
@@ -27,11 +27,14 @@ export const listExploreRoute = defineRoute({
       content: { 'application/json': { schema: ExploreItemPageSchema } },
     },
     400: { description: 'The request or the cursor is not valid.', content: ERROR_RESPONSE },
-    401: { description: 'No valid session.', content: ERROR_RESPONSE },
+    401: {
+      description: 'The session is not valid, or a visitor asked for their own districts.',
+      content: ERROR_RESPONSE,
+    },
     426: { description: 'The build is too old.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
-  meta: { auth: 'user', rateLimit: 'explore_list' },
+  meta: { auth: 'optional', public: true, rateLimit: 'explore_list' },
   errors: [
     'invalid_request',
     'invalid_cursor',
@@ -50,13 +53,10 @@ type ListExploreInput = {
 /** The handler of E-EXP-03. Writes nothing; the query string is never logged. */
 export function listExploreHandler(deps: Deps): Handler<RouterEnv, string, ListExploreInput> {
   return async (c) => {
-    const viewer = c.get('viewer');
-    if (viewer === null) {
-      throw new Error('The middleware chain set no viewer.');
-    }
     const query = c.req.valid('query');
     const page = await exploreGrid(deps, {
-      viewerId: viewer.userId,
+      viewerId: c.get('viewer')?.userId ?? null,
+      home: null,
       issue: query.issue ?? null,
       scope: query.scope ?? null,
       state: query.state ?? null,

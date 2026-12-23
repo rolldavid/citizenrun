@@ -11,6 +11,7 @@ import {
 } from './civic.ts';
 import type { JurisdictionKind, Level, OfficeSort } from './civic.ts';
 import { pageSchema } from './common.ts';
+import { ZipCodeSchema } from './geo.ts';
 import { PostViewSchema } from './posts.ts';
 
 // The request schemas of the `explore` area. In a query string a list is one comma-separated
@@ -254,16 +255,19 @@ export const QueryOfficesBodySchema = z
     limit: z.number().int().min(1).max(OFFICE_LIST_LIMIT_MAX).default(OFFICE_LIST_LIMIT_DEFAULT),
     near: NearFilterSchema.optional(),
     bbox: BboxFilterSchema.optional(),
+    /** The districts at the centre of this ZIP code stand in for the viewer's own (D-1088). */
+    zip: ZipCodeSchema.optional(),
   })
   .meta({ id: 'QueryOfficesBody' });
 
 export type QueryOfficesBody = z.infer<typeof QueryOfficesBodySchema>;
 
-/** A validated body of E-EXP-02 as the office list query, with its `near` and `bbox` apart (pure). */
+/** A validated body of E-EXP-02 as the office list query, with its `near`, `bbox` and `zip` apart (pure). */
 export function officeListQueryOfBody(body: QueryOfficesBody): {
   query: OfficeListQuery;
   near: NearFilter | null;
   bbox: BboxFilter | null;
+  zip: string | null;
 } {
   const query: OfficeListQuery = {
     ...(body.scope === undefined ? {} : { scope: body.scope }),
@@ -286,7 +290,7 @@ export function officeListQueryOfBody(body: QueryOfficesBody): {
     ...(body.cursor === undefined ? {} : { cursor: body.cursor }),
     limit: body.limit,
   };
-  return { query, near: body.near ?? null, bbox: body.bbox ?? null };
+  return { query, near: body.near ?? null, bbox: body.bbox ?? null, zip: body.zip ?? null };
 }
 
 export const EXPLORE_QUERY_LIMIT_MAX = 48; // E-EXP-03
@@ -310,6 +314,23 @@ export const ListExploreQuerySchema = z
   .meta({ id: 'ListExploreQuery' });
 
 export type ListExploreQuery = z.infer<typeof ListExploreQuerySchema>;
+
+/** The body of `POST /v1/explore/query` (E-EXP-06): the grid from the districts of a ZIP code out. */
+export const QueryExploreBodySchema = z
+  .object({
+    zip: ZipCodeSchema,
+    issue: IssueIdSchema.optional(),
+    cursor: z.string().max(EXPLORE_CURSOR_MAX_CHARS).optional(),
+    limit: z
+      .number()
+      .int()
+      .min(1)
+      .max(EXPLORE_QUERY_LIMIT_MAX)
+      .default(EXPLORE_QUERY_LIMIT_DEFAULT),
+  })
+  .meta({ id: 'QueryExploreBody' });
+
+export type QueryExploreBody = z.infer<typeof QueryExploreBodySchema>;
 
 /** The query of `GET /v1/search` (E-EXP-04): 1 to 200 characters before normalising. */
 export const SearchQuerySchema = z
@@ -378,7 +399,32 @@ export const ExploreItemSchema = z
 
 export type ExploreItem = z.infer<typeof ExploreItemSchema>;
 
-/** A page of the Explore grid (`Page<ExploreItem>`). */
-export const ExploreItemPageSchema = pageSchema(ExploreItemSchema, 'ExploreItemPage');
+/**
+ * A page of the Explore grid (`Page<ExploreItem>`). Its cursor is as long as the list accepts: a
+ * visitor's is the grid's own cursor inside a signed one (D-1088).
+ */
+export const ExploreItemPageSchema = pageSchema(ExploreItemSchema, 'ExploreItemPage')
+  .extend({ nextCursor: z.string().max(EXPLORE_CURSOR_MAX_CHARS).nullable() })
+  .meta({ id: 'ExploreItemPage' });
 
 export type ExploreItemPage = z.infer<typeof ExploreItemPageSchema>;
+
+export const LANDING_OFFICES_MAX = 4; // E-EXP-07
+export const LANDING_STRIP_MAX = 8; // E-EXP-07
+
+/** One item of the landing page's strip: a public post or a candidate who is running. */
+export const LandingStripItemSchema = z
+  .discriminatedUnion('kind', [PostExploreItemSchema, CandidateExploreItemSchema])
+  .meta({ id: 'LandingStripItem' });
+
+export type LandingStripItem = z.infer<typeof LandingStripItemSchema>;
+
+/** The answer of `GET /v1/landing` (E-EXP-07, D-1088): real rows only; either list may be empty. */
+export const LandingHighlightsSchema = z
+  .object({
+    offices: z.array(OfficeSummarySchema).max(LANDING_OFFICES_MAX),
+    strip: z.array(LandingStripItemSchema).max(LANDING_STRIP_MAX),
+  })
+  .meta({ id: 'LandingHighlights' });
+
+export type LandingHighlights = z.infer<typeof LandingHighlightsSchema>;

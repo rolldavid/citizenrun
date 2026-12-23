@@ -451,7 +451,7 @@ describe('the key ring', () => {
     expect(Object.isFrozen(rotated.current['identity-hash'])).toBe(true);
   });
 
-  it("SignedPurpose lists the registry's four purposes", () => {
+  it("SignedPurpose lists the registry's five purposes", () => {
     const lifetimes = (purpose: SignedPurpose): number => {
       switch (purpose) {
         case 'search':
@@ -462,11 +462,19 @@ describe('the key ring', () => {
           return 600;
         case 'public_form':
           return 7200;
+        case 'visitor_cursor':
+          return 86_400;
         default:
           return assertNever(purpose);
       }
     };
-    const purposes: SignedPurpose[] = ['search', 'unsubscribe', 'apple_state', 'public_form'];
+    const purposes: SignedPurpose[] = [
+      'search',
+      'unsubscribe',
+      'apple_state',
+      'public_form',
+      'visitor_cursor',
+    ];
     for (const purpose of purposes) {
       const token = signToken(ring, purpose, {}, lifetimes(purpose), NOW);
       expect(verifyToken(ring, purpose, token, NOW)).toEqual({});

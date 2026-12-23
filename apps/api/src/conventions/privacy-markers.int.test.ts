@@ -99,6 +99,7 @@ function explicitParameters(
     // A name search that reaches the factory's county and its offices.
     search: [{ query: { q: 'fixture county' } }],
     listExplore: [{ query: {} }],
+    getLanding: [{ query: {} }],
     // B's own Activity, beside A's notifications about A's private declaration.
     listNotifications: [{ query: {} }],
     // B's own offers of help, received and made.
@@ -637,12 +638,10 @@ describe('the private columns', () => {
             expect(body).toContain('"bookmarked":false');
           }
           if (operation.operationId === 'listOffices') {
-            // The list needs a session; B's list holds the office A saved, not saved for B.
-            expect(response.status).toBe(auth === null ? 401 : 200);
-            if (auth !== null) {
-              expect(body).toContain(target.officeId);
-              expect(body).toContain('"bookmarked":false');
-            }
+            // Anyone's list holds the office A saved, not saved for B or for a visitor.
+            expect(response.status).toBe(200);
+            expect(body).toContain(target.officeId);
+            expect(body).toContain('"bookmarked":false');
           }
           if (operation.operationId === 'getPerson') {
             expect(response.status).toBe(200);

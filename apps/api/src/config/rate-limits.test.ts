@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { RATE_LIMIT_POLICIES } from './rate-limits.ts';
 
+const VISITOR_HOUR = {
+  subject: 'ip',
+  action: 'visitor_hour',
+  limit: 6000,
+  window: '1h',
+  store: 'memory',
+  when: 'logged_out',
+};
+
 // The records and funding rows, written out by hand.
 const RECORD_ROWS = {
   'funding.read': [
@@ -13,6 +22,7 @@ const RECORD_ROWS = {
       store: 'memory',
       when: 'logged_out',
     },
+    VISITOR_HOUR,
   ],
   'record.read': [
     { subject: 'user', action: 'record_read', limit: 600, window: '1m', store: 'db' },
@@ -24,6 +34,7 @@ const RECORD_ROWS = {
       store: 'memory',
       when: 'logged_out',
     },
+    VISITOR_HOUR,
   ],
   'record.report': [
     { subject: 'user', action: 'record_report', limit: 5, window: '1m', store: 'db' },
@@ -84,6 +95,18 @@ describe('rate-limit policies', () => {
         { subject: 'user', action: 'geo_suggest', limit: 30, window: '1m', store: 'db' },
         { subject: 'user', action: 'geo_suggest_day', limit: 150, window: '1d', store: 'db' },
       ],
+      'geo.zip': [
+        { subject: 'user', action: 'geo_zip', limit: 30, window: '1m', store: 'db' },
+        {
+          subject: 'ip',
+          action: 'geo_zip',
+          limit: 60,
+          window: '1m',
+          store: 'memory',
+          when: 'logged_out',
+        },
+        VISITOR_HOUR,
+      ],
       'uploads.create': [
         { subject: 'user', action: 'uploads', limit: 30, window: '1m', store: 'db' },
       ],
@@ -122,9 +145,32 @@ describe('rate-limit policies', () => {
           store: 'memory',
           when: 'logged_out',
         },
+        VISITOR_HOUR,
       ],
-      explore_list: [{ subject: 'user', action: 'explore', limit: 120, window: '1m', store: 'db' }],
-      search: [{ subject: 'user', action: 'search', limit: 60, window: '1m', store: 'db' }],
+      explore_list: [
+        { subject: 'user', action: 'explore', limit: 120, window: '1m', store: 'db' },
+        {
+          subject: 'ip',
+          action: 'explore',
+          limit: 240,
+          window: '1m',
+          store: 'memory',
+          when: 'logged_out',
+        },
+        VISITOR_HOUR,
+      ],
+      search: [
+        { subject: 'user', action: 'search', limit: 60, window: '1m', store: 'db' },
+        {
+          subject: 'ip',
+          action: 'search',
+          limit: 120,
+          window: '1m',
+          store: 'memory',
+          when: 'logged_out',
+        },
+        VISITOR_HOUR,
+      ],
       search_click: [{ subject: 'user', action: 'sclick', limit: 60, window: '1m', store: 'db' }],
       office_toggle: [{ subject: 'user', action: 'toggle', limit: 120, window: '1m', store: 'db' }],
       field_report: [{ subject: 'user', action: 'freport', limit: 5, window: '1m', store: 'db' }],
@@ -162,6 +208,7 @@ describe('rate-limit policies', () => {
       'social.publicRead': [
         { subject: 'user', action: 'pub_read', limit: 300, window: '1m', store: 'db' },
         { subject: 'ip', action: 'pub_read', limit: 120, window: '1m', store: 'memory' },
+        VISITOR_HOUR,
       ],
       'social.list': [{ subject: 'user', action: 'list', limit: 60, window: '1m', store: 'db' }],
       'follow.write': [{ subject: 'user', action: 'follow', limit: 60, window: '1m', store: 'db' }],

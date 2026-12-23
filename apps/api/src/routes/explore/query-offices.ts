@@ -1,5 +1,6 @@
 import type { Handler } from 'hono';
 import {
+  ApiError,
   ErrorEnvelopeSchema,
   OFFICE_QUERY_BODY_MAX_BYTES,
   OfficeListPageSchema,
@@ -12,12 +13,13 @@ import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { listOffices, NO_OFFICE_LIST_OPTIONS } from '../../services/explore/list-offices.ts';
+import { zipHome } from '../../services/geo/zip-place.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
 /**
- * E-EXP-02 `POST /v1/offices/query`: the office list with `near` and `bbox`. A read sent as `POST`,
- * because coordinates may not travel in a URL.
+ * E-EXP-02 `POST /v1/offices/query`: the office list with `near`, `bbox` and `zip`. A read sent as `POST`,
+ * because neither coordinates nor a ZIP code may travel in a URL. A visitor may send `zip` only.
  */
 export const queryOfficesRoute = defineRoute({
   method: 'post',
@@ -37,7 +39,11 @@ export const queryOfficesRoute = defineRoute({
       content: { 'application/json': { schema: OfficeListPageSchema } },
     },
     400: { description: 'The request or the cursor is not valid.', content: ERROR_RESPONSE },
-    401: { description: 'No valid session.', content: ERROR_RESPONSE },
+    401: {
+      description:
+        'The session is not valid, or a visitor asked for their own districts, a point or a box.',
+      content: ERROR_RESPONSE,
+    },
     403: {
       description: 'The request-forgery check failed, or the account is suspended.',
       content: ERROR_RESPONSE,
@@ -50,7 +56,12 @@ export const queryOfficesRoute = defineRoute({
     426: { description: 'The build is too old.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
-  meta: { auth: 'user', rateLimit: 'explore_list', bodyLimitBytes: OFFICE_QUERY_BODY_MAX_BYTES },
+  meta: {
+    auth: 'optional',
+    public: true,
+    rateLimit: 'explore_list',
+    bodyLimitBytes: OFFICE_QUERY_BODY_MAX_BYTES,
+  },
   errors: [
     'invalid_request',
     'invalid_cursor',
@@ -70,18 +81,24 @@ type QueryOfficesInput = {
   out: { json: QueryOfficesBody };
 };
 
-/** The handler of E-EXP-02. The body, and the coordinates in it, are never logged. */
+/** The handler of E-EXP-02. The body, and the coordinates or the ZIP code in it, are never logged. */
 export function queryOfficesHandler(deps: Deps): Handler<RouterEnv, string, QueryOfficesInput> {
   return async (c) => {
     const viewer = c.get('viewer');
-    if (viewer === null) {
-      throw new Error('The middleware chain set no viewer.');
+    const { query, near, bbox, zip } = officeListQueryOfBody(c.req.valid('json'));
+    if (viewer === null && (near !== null || bbox !== null)) {
+      // No exact place is taken from a visitor: a ZIP code is all Explore asks for (D-1088).
+      throw new ApiError('unauthenticated');
     }
-    const { query, near, bbox } = officeListQueryOfBody(c.req.valid('json'));
     const page = await listOffices(
       deps,
       { viewer, query, now: deps.clock.now() },
-      { ...NO_OFFICE_LIST_OPTIONS, near, bbox },
+      {
+        ...NO_OFFICE_LIST_OPTIONS,
+        near,
+        bbox,
+        home: zip === null ? null : await zipHome(deps.db, zip),
+      },
     );
     return respond(c, OfficeListPageSchema, page);
   };

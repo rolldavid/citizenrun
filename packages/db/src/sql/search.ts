@@ -155,16 +155,18 @@ limit ${limit}`,
   return toPowerOfficeRows(rows);
 }
 
-/** L-search-office-sql: at most SEARCH_MAX_OFFICES offices in tier order (tier 1 is read whole and may pass it); [] when no power is kept. */
+/** L-search-office-sql: at most SEARCH_MAX_OFFICES offices in tier order (tier 1 is read whole and may pass it); [] when no power is kept. A visitor (null) has the nation's tier alone. */
 export async function powerOffices(
   db: Db | Tx,
-  input: { keptPowerIds: readonly string[]; viewerId: string },
+  input: { keptPowerIds: readonly string[]; viewerId: string | null },
 ): Promise<string[]> {
   if (input.keptPowerIds.length === 0) {
     return [];
   }
-  const tier1 = await powerOfficesInViewerDistricts(db, input.keptPowerIds, input.viewerId);
-  const state = await viewerSearchState(db, input.viewerId);
+  const { viewerId } = input;
+  const tier1 =
+    viewerId === null ? [] : await powerOfficesInViewerDistricts(db, input.keptPowerIds, viewerId);
+  const state = viewerId === null ? null : await viewerSearchState(db, viewerId);
   if (state !== null) {
     const ids = tier1.map((row) => row.officeId);
     const room = SEARCH_MAX_OFFICES - tier1.length;

@@ -8,6 +8,20 @@ export type RateLimitRule = {
   when?: 'logged_out'; // the rule applies only when the request has no viewer
 };
 
+/**
+ * One budget an hour for each address over every logged-out read of `/v1` (D-1088): room for people
+ * behind one office network, too little to copy the site. The web pages, their preview images, the
+ * sitemaps and the tiles are not in it, so search engines and link previews are not held back.
+ */
+const VISITOR_HOUR = {
+  subject: 'ip',
+  action: 'visitor_hour',
+  limit: 6000,
+  window: '1h',
+  store: 'memory',
+  when: 'logged_out',
+} as const satisfies RateLimitRule;
+
 /** Every rate-limit policy, by name; each route names exactly one. */
 export const RATE_LIMIT_POLICIES = {
   'auth.emailStart': [{ subject: 'ip', action: 'auth_code', limit: 10, window: '1h', store: 'db' }], // E-AUTH-01
@@ -53,6 +67,19 @@ export const RATE_LIMIT_POLICIES = {
     { subject: 'user', action: 'geo_suggest', limit: 30, window: '1m', store: 'db' },
     { subject: 'user', action: 'geo_suggest_day', limit: 150, window: '1d', store: 'db' },
   ],
+  // E-GEO-02
+  'geo.zip': [
+    { subject: 'user', action: 'geo_zip', limit: 30, window: '1m', store: 'db' },
+    {
+      subject: 'ip',
+      action: 'geo_zip',
+      limit: 60,
+      window: '1m',
+      store: 'memory',
+      when: 'logged_out',
+    },
+    VISITOR_HOUR,
+  ],
   'uploads.create': [{ subject: 'user', action: 'uploads', limit: 30, window: '1m', store: 'db' }], // E-UPL-01
   'me.pushToken': [{ subject: 'user', action: 'push_token', limit: 30, window: '1h', store: 'db' }], // E-ME-15
   'me.events': [{ subject: 'user', action: 'app_events', limit: 10, window: '1m', store: 'db' }], // E-ME-17
@@ -82,9 +109,34 @@ export const RATE_LIMIT_POLICIES = {
       store: 'memory',
       when: 'logged_out',
     },
+    VISITOR_HOUR,
   ],
-  explore_list: [{ subject: 'user', action: 'explore', limit: 120, window: '1m', store: 'db' }], // E-EXP-01
-  search: [{ subject: 'user', action: 'search', limit: 60, window: '1m', store: 'db' }], // E-EXP-04
+  // E-EXP-01, E-EXP-02, E-EXP-03, E-EXP-06, E-EXP-07
+  explore_list: [
+    { subject: 'user', action: 'explore', limit: 120, window: '1m', store: 'db' },
+    {
+      subject: 'ip',
+      action: 'explore',
+      limit: 240,
+      window: '1m',
+      store: 'memory',
+      when: 'logged_out',
+    },
+    VISITOR_HOUR,
+  ],
+  // E-EXP-04
+  search: [
+    { subject: 'user', action: 'search', limit: 60, window: '1m', store: 'db' },
+    {
+      subject: 'ip',
+      action: 'search',
+      limit: 120,
+      window: '1m',
+      store: 'memory',
+      when: 'logged_out',
+    },
+    VISITOR_HOUR,
+  ],
   search_click: [{ subject: 'user', action: 'sclick', limit: 60, window: '1m', store: 'db' }], // E-EXP-05
   office_toggle: [{ subject: 'user', action: 'toggle', limit: 120, window: '1m', store: 'db' }], // E-OFF-04 to E-OFF-07
   field_report: [{ subject: 'user', action: 'freport', limit: 5, window: '1m', store: 'db' }], // E-OFF-09; the daily limit is counted from field_reports
@@ -126,6 +178,7 @@ export const RATE_LIMIT_POLICIES = {
       store: 'memory',
       when: 'logged_out',
     },
+    VISITOR_HOUR,
   ],
   'record.read': [
     { subject: 'user', action: 'record_read', limit: 600, window: '1m', store: 'db' },
@@ -137,6 +190,7 @@ export const RATE_LIMIT_POLICIES = {
       store: 'memory',
       when: 'logged_out',
     },
+    VISITOR_HOUR,
   ],
   'record.report': [
     { subject: 'user', action: 'record_report', limit: 5, window: '1m', store: 'db' },
@@ -148,6 +202,7 @@ export const RATE_LIMIT_POLICIES = {
   'social.publicRead': [
     { subject: 'user', action: 'pub_read', limit: 300, window: '1m', store: 'db' },
     { subject: 'ip', action: 'pub_read', limit: 120, window: '1m', store: 'memory' },
+    VISITOR_HOUR,
   ],
   'social.list': [{ subject: 'user', action: 'list', limit: 60, window: '1m', store: 'db' }], // E-USR-03, E-USR-04, E-USR-09
   'follow.write': [{ subject: 'user', action: 'follow', limit: 60, window: '1m', store: 'db' }], // E-USR-05, E-USR-06

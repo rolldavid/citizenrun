@@ -110,6 +110,7 @@ async function stream(
   return postStreamPage(
     testApp.deps.db,
     world.viewerId,
+    { userId: world.viewerId },
     phase,
     cursor,
     take,
