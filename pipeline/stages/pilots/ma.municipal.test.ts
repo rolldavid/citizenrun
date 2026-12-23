@@ -282,6 +282,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'town-treasurer': [['public-fund-investment', 3]],
   // c. 39, § 15: the moderator presides over town meeting proceedings and declares all votes.
   'town-moderator': [['election-administration', 1]],
+  // c. 87, § 2: the tree warden has the care and control of all public shade trees in the town.
+  'town-tree-warden': [['soil-water-conservation', 2]],
 };
 
 /** Rows sorted by their first item, the power id. */
@@ -359,9 +361,18 @@ describe('Massachusetts statute pass, municipal', () => {
       }
     }
     expect(found).toEqual(STATUTE_POWERS);
-    // The tree warden keeps the public shade trees: no id names it, and `township-officer` has no
-    // national default. The moderator carries c. 39, § 15's meeting-voting supervision power.
-    expect(entry('town-tree-warden').powers).toEqual([]);
+    // The tree warden has care and control of public shade trees (c. 87, § 2), and the moderator
+    // carries c. 39, § 15's meeting-voting supervision power.
+    expect(entry('town-tree-warden').powers).toEqual([
+      {
+        power: 'soil-water-conservation',
+        relevance: 2,
+        source_url: `${GENERAL_LAWS}TitleXIV/Chapter87/Section2`,
+        quote:
+          'He shall have the care and control of all public shade trees, shrubs and growths in the town, except those within a state highway, and those in public parks or open places under the jurisdiction of the park commissioners, and shall have care and control of the latter, if so requested in writing by the park commissioners, and shall enforce all the provisions of law for the preservation of such trees, shrubs and growths.',
+        citation: 'M.G.L. c. 87, § 2',
+      },
+    ]);
     expect(entry('town-moderator').powers.map((p) => [p.power, p.relevance])).toEqual([
       ['election-administration', 1],
     ]);
@@ -381,6 +392,7 @@ describe('Massachusetts statute pass, municipal', () => {
       [NANTUCKET_TOWN, 'Nantucket town Town Clerk', 'town-clerk'],
       [NANTUCKET_TOWN, 'Nantucket town Town Treasurer', 'town-treasurer'],
       [NANTUCKET_TOWN, 'Nantucket town Moderator', 'town-moderator'],
+      [NANTUCKET_TOWN, 'Nantucket town Tree Warden', 'town-tree-warden'],
     ];
     for (const [jurisdiction, title, key] of cases) {
       expect(powerRows(jurisdiction, title), title).toEqual(entryRows(key));
@@ -406,8 +418,7 @@ describe('Massachusetts statute pass, municipal', () => {
         `${GENERAL_LAWS}TitleVII/Chapter44/Section55`,
       ],
     ]);
-    // Offices with no quoted power have no rows: the tree warden and the two placeholders.
-    expect(powerRows(NANTUCKET_TOWN, 'Nantucket town Tree Warden')).toEqual([]);
+    // Expanded placeholder offices have no power rows.
     expect(powerRows(NANTUCKET_TOWN, 'Nantucket town Select Board')).toEqual([]);
     expect(powerRows(CHELSEA_CITY, 'Chelsea city City Council')).toEqual([]);
   });

@@ -50,7 +50,8 @@ party_committee:
           source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.04'
           quote: 'the committee shall proceed to organize by the election of a chairman, vice-chairman, treasurer, secretary'
           citation: 'R.C. 3517.04, county central committee organization'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:
@@ -116,7 +117,8 @@ party_committee:
           source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.04'
           quote: 'the committee shall proceed to organize by the election of a chairman, vice-chairman, treasurer, secretary'
           citation: 'R.C. 3517.04, county central committee organization'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

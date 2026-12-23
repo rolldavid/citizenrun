@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -47,6 +47,7 @@ import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
 import * as emptyStateFixtures from '@/ui/components/empty-state.fixtures';
 import * as factRowFixtures from '@/ui/components/fact-row.fixtures';
 import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
+import * as fieldProofSheetFixtures from '@/ui/components/field-proof-sheet.fixtures';
 import * as filingCardFixtures from '@/ui/components/filing-card.fixtures';
 import * as filingTimelineFixtures from '@/ui/components/filing-timeline.fixtures';
 import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
@@ -124,6 +125,7 @@ import * as personRowFixtures from '@/ui/components/person-row.fixtures';
 import * as petitionTrackerFixtures from '@/ui/components/petition-tracker.fixtures';
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
 import * as popoverFixtures from '@/ui/components/popover.fixtures';
+import * as positionSummaryFixtures from '@/ui/components/position-summary.fixtures';
 import * as postCardFixtures from '@/ui/components/post-card.fixtures';
 import * as postStateBlockFixtures from '@/ui/components/post-state-block.fixtures';
 import * as pressableFixtures from '@/ui/components/pressable.fixtures';
@@ -168,6 +170,7 @@ import * as tooltipFixtures from '@/ui/components/tooltip.fixtures';
 import * as underReviewFixtures from '@/ui/components/under-review.fixtures';
 import * as uploadProgressFixtures from '@/ui/components/upload-progress.fixtures';
 import * as videoPlayerFixtures from '@/ui/components/video-player.fixtures';
+import * as winPathFixtures from '@/ui/components/win-path.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
 import * as appBarFixtures from '@/ui/shells/app-bar.fixtures';
 import * as appShellFixtures from '@/ui/shells/app-shell.fixtures';
@@ -175,6 +178,8 @@ import * as railFixtures from '@/ui/shells/rail.fixtures';
 import * as rightColumnFixtures from '@/ui/shells/right-column.fixtures';
 import * as tabBarFixtures from '@/ui/shells/tab-bar.fixtures';
 import { ISSUE_IDS, color, gutter, issue, size } from '@/ui/tokens';
+
+import GalleryRoute from '../../../../app/dev/gallery';
 
 import { GalleryScreen } from './gallery-screen';
 import type { GalleryScreenProps } from './gallery-screen';
@@ -197,6 +202,9 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
+/** The query the route reads, set by the cases that draw the route. */
+const query = vi.hoisted<{ params: Record<string, string> }>(() => ({ params: {} }));
+
 // A card's media box with an address and a double tap asks the router for the way there. The
 // stand-in every test file gets has no router, so this one is that stand-in with one.
 vi.mock('expo-router', async () => {
@@ -210,6 +218,7 @@ vi.mock('expo-router', async () => {
       routerModule.useFocusEffect(effect);
     },
     useRouter: (): typeof routerModule.router => routerModule.router,
+    useLocalSearchParams: (): Record<string, string> => query.params,
   };
 });
 
@@ -323,6 +332,11 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   },
   { id: 'C-SourceLink', slug: 'source-link', states: Object.keys(sourceLinkFixtures.STATES) },
   { id: 'C-SourcesSheet', slug: 'sources-sheet', states: Object.keys(sourcesSheetFixtures.STATES) },
+  {
+    id: 'C-FieldProofSheet',
+    slug: 'field-proof-sheet',
+    states: Object.keys(fieldProofSheetFixtures.STATES),
+  },
   { id: 'C-Prose', slug: 'prose', states: Object.keys(proseFixtures.STATES) },
   { id: 'C-PhotoCredit', slug: 'photo-credit', states: Object.keys(photoCreditFixtures.STATES) },
   { id: 'C-StatRow', slug: 'stat-row', states: Object.keys(statRowFixtures.STATES) },
@@ -335,6 +349,12 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-DealLine', slug: 'deal-line', states: Object.keys(dealLineFixtures.STATES) },
   { id: 'C-Meter', slug: 'meter', states: Object.keys(meterFixtures.STATES) },
   { id: 'C-MeterInputs', slug: 'meter-inputs', states: Object.keys(meterInputsFixtures.STATES) },
+  { id: 'C-WinPath', slug: 'win-path', states: Object.keys(winPathFixtures.STATES) },
+  {
+    id: 'C-PositionSummary',
+    slug: 'position-summary',
+    states: Object.keys(positionSummaryFixtures.STATES),
+  },
   { id: 'C-DeadlineRing', slug: 'deadline-ring', states: Object.keys(deadlineRingFixtures.STATES) },
   {
     id: 'C-DeadlineBlock',
@@ -638,6 +658,17 @@ const CIVIC_SLUGS = [
   'mini-map-still',
 ] as const;
 
+/** The component fixtures files on disk, read as text for their names. */
+const FIXTURE_FILES = import.meta.glob('../../../ui/components/*.fixtures.tsx', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+/** The kebab name of each component that has a fixtures file. */
+const FIXTURE_SLUGS = Object.keys(FIXTURE_FILES).map((path) =>
+  path.replace(/^.*\/|\.fixtures\.tsx$/g, ''),
+);
+
 const DEFAULTS: GalleryScreenProps = {
   initialTheme: 'system',
   initialTextScale: 1,
@@ -807,6 +838,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-ConfidenceBadge',
       'C-SourceLink',
       'C-SourcesSheet',
+      'C-FieldProofSheet',
       'C-Prose',
       'C-PhotoCredit',
       'C-StatRow',
@@ -815,6 +847,8 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-DealLine',
       'C-Meter',
       'C-MeterInputs',
+      'C-WinPath',
+      'C-PositionSummary',
       'C-DeadlineRing',
       'C-DeadlineBlock',
       'C-DeadlineLine',
@@ -1394,5 +1428,101 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
     // The one call is the key subscription of the shortcut provider the test renders around the screen.
     expect(linksFake.calls).toEqual([{ op: 'subscribeKeyDown' }]);
     fetched.mockRestore();
+  });
+
+  it('offers the theme, text scale and reduced motion controls', () => {
+    draw({ only: 'text', initialTheme: 'dark', initialTextScale: 1.3, initialReducedMotion: true });
+    const chosen = (label: string): (string | null)[] => {
+      const row = screen.getAllByText(label).find(ownElement)?.parentElement?.parentElement;
+      return within(row as HTMLElement)
+        .getAllByRole('button', { pressed: true })
+        .map((button) => button.getAttribute('data-testid'));
+    };
+    expect(chosen('Theme')).toEqual(['gallery.theme-dark']);
+    expect(chosen('Text')).toEqual(['gallery.text-130']);
+    expect(chosen('Motion')).toEqual(['gallery.motion-reduced']);
+  });
+
+  it('starts at the text scale the route passes', () => {
+    const drawRoute = (params: Record<string, string>): void => {
+      cleanup();
+      query.params = { only: 'text', ...params };
+      renderWithProviders(<GalleryRoute />);
+    };
+    const pressed = (testID: string): string | null =>
+      screen.getByTestId(testID).getAttribute('aria-pressed');
+    drawRoute({ textScale: '1.3' });
+    expect(pressed('gallery.text-130')).toBe('true');
+    expect(pressed('gallery.text-100')).toBe('false');
+    drawRoute({});
+    expect(pressed('gallery.text-100')).toBe('true');
+    expect(pressed('gallery.text-130')).toBe('false');
+  });
+
+  it('a proof sheet opens from its button and closes again', async () => {
+    draw({ only: 'field-proof-sheet' });
+    expect(screen.queryByTestId('gallery.field-proof-sheet-single')).toBeNull();
+    press('gallery.open-field-proof-sheet-single');
+    expect(screen.getByTestId('gallery.field-proof-sheet-single')).toBeDefined();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.keyUp(document, { key: 'Escape' });
+    // The sheet stays drawn while it leaves.
+    await waitFor(() => {
+      expect(screen.queryByTestId('gallery.field-proof-sheet-single')).toBeNull();
+    });
+  });
+
+  it('a part of the win path and the quotes of a position open and close when pressed', () => {
+    draw({ only: 'win-path' });
+    const part = screen.getByTestId('gallery.win-path-one-open-record');
+    const toggle = part.matches('[aria-expanded]')
+      ? part
+      : (part.querySelector<HTMLElement>('[aria-expanded]') as HTMLElement);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    draw({ only: 'position-summary' });
+    const quotes = screen.getByTestId('gallery.position-summary-model-quotes');
+    expect(quotes.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(quotes);
+    expect(quotes.getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+// The whole gallery once, read into plain names: the files on disk are the list it is held to.
+describe('the gallery is complete', () => {
+  let headings: (string | null)[] = [];
+  let labels = new Map<string | undefined, string | null | undefined>();
+
+  beforeAll(() => {
+    setViewport(1440, 900);
+    draw();
+    headings = sectionHeadings();
+    labels = new Map(
+      cells().map((cell) => [cell.dataset.testid, cell.firstElementChild?.textContent]),
+    );
+    cleanup();
+  }, 60_000);
+
+  it('shows every component that has a fixtures file', () => {
+    expect(FIXTURE_SLUGS.length).toBeGreaterThan(0);
+    const missing = FIXTURE_SLUGS.filter((slug) => {
+      const component = COMPONENTS.find((entry) => entry.slug === slug);
+      return component === undefined || !headings.includes(component.id);
+    });
+    expect(missing).toEqual([]);
+  });
+
+  it('renders every state of every component fixture', () => {
+    const missing = FIXTURE_SLUGS.flatMap((slug) => {
+      const states = COMPONENTS.find((entry) => entry.slug === slug)?.states ?? [];
+      return states.length === 0
+        ? [slug]
+        : states
+            .filter((state) => labels.get(`gallery.cell-${slug}-${kebab(state)}`) !== state)
+            .map((state) => `${slug} ${state}`);
+    });
+    expect(missing).toEqual([]);
   });
 });

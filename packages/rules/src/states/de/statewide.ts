@@ -266,7 +266,8 @@ const HALF_PAST_FOUR = '16:30';
 function track(
   kind: TrackKind,
   closesOn: Computed<IsoDate>,
-  rest: Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
+  rest: Pick<TrackOut, 'fee' | 'signatures' | 'whereToFile'> &
+    Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
 ): TrackOut {
   return {
     track: kind,
@@ -275,10 +276,7 @@ function track(
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
     ...rest,
   };
@@ -294,6 +292,7 @@ function notification(office: OfficeRef, year: number, holidays: StateHolidays):
     closesTime: computed(NOON, NOTIFICATION_DAY),
     // The party's state or county chair sets the fee, at most 1% of the term's salary (§ 3103(b)):
     // no amount the code fixes.
+    fee: null,
     signatures: computed(
       { kind: 'none' },
       isDistrict(office) ? DISTRICT_NOTICE_PLACE : STATE_NOTICE_PLACE,

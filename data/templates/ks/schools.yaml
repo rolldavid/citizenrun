@@ -199,7 +199,8 @@ government_types:
           - *school-investment
         # Trustees are paid their expenses only and no section read names compensation (K.S.A.
         # 71-201(a)): not known yet.
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -295,7 +296,8 @@ government_types:
             citation: 'K.S.A. 12-1675(a)'
         # Trustees are paid their expenses only and no section read names compensation (K.S.A.
         # 71-201(a)): not known yet.
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -375,7 +377,8 @@ government_types:
           - *college-levy
           - *college-staff-pay
           - *school-investment
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

@@ -39,7 +39,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/23A-32-2.html'
         quote: 'An appeal to the Supreme Court may be taken by the defendant from final judgment of conviction.'
         citation: 'SDCL § 23A-32-2'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19942196
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Supreme Court Justice (5) | $199,421.96'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility:
@@ -110,7 +116,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/23A-32-2.html'
         quote: 'An appeal to the Supreme Court may be taken by the defendant from final judgment of conviction.'
         citation: 'SDCL § 23A-32-2'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19942196
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Supreme Court Justice (5) | $199,421.96'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility:
@@ -181,7 +193,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/23A-32-2.html'
         quote: 'An appeal to the Supreme Court may be taken by the defendant from final judgment of conviction.'
         citation: 'SDCL § 23A-32-2'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19942196
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Supreme Court Justice (5) | $199,421.96'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility:
@@ -252,7 +270,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/23A-32-2.html'
         quote: 'An appeal to the Supreme Court may be taken by the defendant from final judgment of conviction.'
         citation: 'SDCL § 23A-32-2'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19942196
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Supreme Court Justice (5) | $199,421.96'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility:
@@ -323,7 +347,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/23A-32-2.html'
         quote: 'An appeal to the Supreme Court may be taken by the defendant from final judgment of conviction.'
         citation: 'SDCL § 23A-32-2'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19942196
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Supreme Court Justice (5) | $199,421.96'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility:
@@ -395,7 +425,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/21-16-3.html'
         quote: 'Any circuit court or magistrate court presided over by a magistrate judge has jurisdiction in any case of forcible entry and detainer, or of detainer only, of real property or an occupied structure within its county.'
         citation: 'SDCL 21-16-3'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18626585
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Circuit Court Judges | $186,265.85'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility:
@@ -467,7 +503,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/21-16-3.html'
         quote: 'Any circuit court or magistrate court presided over by a magistrate judge has jurisdiction in any case of forcible entry and detainer, or of detainer only, of real property or an occupied structure within its county.'
         citation: 'SDCL 21-16-3'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18626585
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Circuit Court Judges | $186,265.85'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility:
@@ -539,7 +581,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/21-16-3.html'
         quote: 'Any circuit court or magistrate court presided over by a magistrate judge has jurisdiction in any case of forcible entry and detainer, or of detainer only, of real property or an occupied structure within its county.'
         citation: 'SDCL 21-16-3'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18626585
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Circuit Court Judges | $186,265.85'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility:
@@ -611,7 +659,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/21-16-3.html'
         quote: 'Any circuit court or magistrate court presided over by a magistrate judge has jurisdiction in any case of forcible entry and detainer, or of detainer only, of real property or an occupied structure within its county.'
         citation: 'SDCL 21-16-3'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18626585
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Circuit Court Judges | $186,265.85'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility:
@@ -683,7 +737,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/21-16-3.html'
         quote: 'Any circuit court or magistrate court presided over by a magistrate judge has jurisdiction in any case of forcible entry and detainer, or of detainer only, of real property or an occupied structure within its county.'
         citation: 'SDCL 21-16-3'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18626585
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Circuit Court Judges | $186,265.85'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility:
@@ -755,7 +815,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/21-16-3.html'
         quote: 'Any circuit court or magistrate court presided over by a magistrate judge has jurisdiction in any case of forcible entry and detainer, or of detainer only, of real property or an occupied structure within its county.'
         citation: 'SDCL 21-16-3'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18626585
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Circuit Court Judges | $186,265.85'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility:
@@ -827,7 +893,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/21-16-3.html'
         quote: 'Any circuit court or magistrate court presided over by a magistrate judge has jurisdiction in any case of forcible entry and detainer, or of detainer only, of real property or an occupied structure within its county.'
         citation: 'SDCL 21-16-3'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18626585
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Circuit Court Judges | $186,265.85'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility:

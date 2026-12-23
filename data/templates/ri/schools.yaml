@@ -129,7 +129,8 @@ government_types:
             source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE28/28-9.3/28-9.3-2.htm'
             quote: 'The certified teachers in the public school system in any city, town, or regional school district have the right to negotiate professionally and to bargain collectively with their respective school committees and to be represented by an association or labor organization in the negotiation or collective bargaining concerning hours, salary, working conditions, and all other terms and conditions of professional employment.'
             citation: 'R.I. Gen. Laws § 28-9.3-2(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -176,7 +177,8 @@ government_types:
             source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE28/28-9.3/28-9.3-2.htm'
             quote: 'The certified teachers in the public school system in any city, town, or regional school district have the right to negotiate professionally and to bargain collectively with their respective school committees and to be represented by an association or labor organization in the negotiation or collective bargaining concerning hours, salary, working conditions, and all other terms and conditions of professional employment.'
             citation: 'R.I. Gen. Laws § 28-9.3-2(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -224,7 +226,8 @@ government_types:
             source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE28/28-9.3/28-9.3-2.htm'
             quote: 'The certified teachers in the public school system in any city, town, or regional school district have the right to negotiate professionally and to bargain collectively with their respective school committees and to be represented by an association or labor organization in the negotiation or collective bargaining concerning hours, salary, working conditions, and all other terms and conditions of professional employment.'
             citation: 'R.I. Gen. Laws § 28-9.3-2(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

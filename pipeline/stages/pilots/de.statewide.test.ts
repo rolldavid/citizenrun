@@ -489,6 +489,7 @@ describe('Delaware statute pass, statewide', () => {
       'insurance-commissioner',
       'attorney-general',
       'state-treasurer',
+      'auditor-of-accounts',
     ]);
     // One body's quote is never another body's.
     const quoteOwners = new Map<string, Set<string>>();
@@ -521,11 +522,25 @@ describe('Delaware statute pass, statewide', () => {
     // The Attorney General's default is carried with its quote.
     expect([...(defaults.get('attorney-general') ?? [])]).toEqual([['labor-law-enforcement', 2]]);
     expect(powerRows('attorney-general').every((r) => r[2] !== null && r[3] !== null)).toBe(true);
-    // The Auditor of Accounts audits (29 Del. C. § 2906), which no power id names; its type has no
-    // default, so the office has no power rows.
+    // The Auditor of Accounts' type has no national default, so it carries only its 29 Del. C.
+    // § 2906(a) audit power row.
+    const AUDITOR_QUOTE =
+      'The Auditor shall conduct audits of all the financial transactions of all state agencies. To the extent possible, the Auditor shall conduct the audits at least once every 2 years.';
     expect(defaults.get('statewide-executive-other')).toBeUndefined();
-    expect(mergedEntry('auditor-of-accounts').powers).toEqual([]);
-    expect(powerRows('auditor-of-accounts')).toEqual([]);
+    expect(
+      mergedEntry('auditor-of-accounts').powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.citation,
+        p.source_url,
+        p.quote,
+      ]),
+    ).toEqual([
+      ['public-fund-investment', 2, '29 Del. C. § 2906(a)', CODE('title29/c029'), AUDITOR_QUOTE],
+    ]);
+    expect(powerRows('auditor-of-accounts')).toEqual([
+      ['public-fund-investment', 2, CODE('title29/c029'), AUDITOR_QUOTE],
+    ]);
     // The Senate carries both national defaults, quoted from the vesting clause, and the
     // confirmation of the judges the Governor appoints (art. IV, § 3(a)). The House has no power
     // beyond lawmaking that an id names, so it keeps its defaults.

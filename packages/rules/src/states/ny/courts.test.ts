@@ -396,8 +396,8 @@ describe('New York courts part', () => {
       'the Board of Elections in the City of New York',
       null,
     ]);
-    // The Election Law charges no fee, and no section says so: not known yet.
-    expect(tracks(erie, PRIMARY_2026)[0]?.fee).toBeNull();
+    // Petition-only filing; New York Election Law charges no filing fee.
+    expect(tracks(erie, PRIMARY_2026)[0]?.fee?.value).toEqual({ kind: 'none' });
   });
 
   it('Supreme Court has no primary track', () => {

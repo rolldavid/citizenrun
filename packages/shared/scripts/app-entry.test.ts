@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
@@ -12,6 +12,8 @@ const REPO = resolve(PACKAGE, '../..');
 const FULL_ENTRY = join(PACKAGE, 'src/index.ts');
 const APP_ENTRY = join(PACKAGE, 'src/index.app.ts');
 const SCANNED = ['apps/mobile', 'packages/cards'];
+// The store art's scripts run in Node and read the full root; Metro never builds them.
+const NODE_ONLY = join(REPO, 'apps/mobile/store');
 const SKIPPED_FOLDERS = new Set(['node_modules', 'dist', 'ios', 'android', 'web-build']);
 const SOURCE_FILE = /\.(?:[cm]?[jt]s|[jt]sx)$/;
 const ROOT_SPECIFIER = '@citizenrun/shared';
@@ -43,6 +45,9 @@ function sourceFiles(folder: string): string[] {
       continue;
     }
     const path = join(folder, entry.name);
+    if (path === NODE_ONLY) {
+      continue;
+    }
     if (entry.isDirectory()) {
       files.push(...sourceFiles(path));
     } else if (SOURCE_FILE.test(entry.name)) {
@@ -110,11 +115,46 @@ function rootNames(path: string): string[] {
   return names;
 }
 
+/** The package's modules `entry` loads when it runs, its type imports and `import()` calls aside. */
+function loadedModules(entry: string): Set<string> {
+  const loaded = new Set<string>();
+  const waiting = [entry];
+  for (let path = waiting.pop(); path !== undefined; path = waiting.pop()) {
+    if (loaded.has(path)) {
+      continue;
+    }
+    loaded.add(path);
+    const { outputText } = ts.transpileModule(readFileSync(path, 'utf8'), {
+      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext },
+    });
+    const source = ts.createSourceFile(path, outputText, ts.ScriptTarget.Latest);
+    for (const statement of source.statements) {
+      if (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) {
+        const specifier = statement.moduleSpecifier;
+        if (specifier !== undefined && ts.isStringLiteral(specifier)) {
+          if (specifier.text.startsWith('.')) {
+            waiting.push(resolve(dirname(path), specifier.text));
+          }
+        }
+      }
+    }
+  }
+  return loaded;
+}
+
 describe('the app entry of @citizenrun/shared', () => {
   const { full, app } = entryNames();
 
   it('exports only names the full root exports', () => {
     expect(app.filter((name) => !full.includes(name))).toEqual([]);
+  });
+
+  it('loads none of the record and funding schemas, which the app reads as types', () => {
+    const loaded = [...loadedModules(APP_ENTRY)].map((path) => relative(PACKAGE, path));
+    expect(loaded).toContain('src/schemas/web.ts');
+    for (const module of ['schemas/record.ts', 'schemas/funding.ts', 'bundle/money-schemas.ts']) {
+      expect(loaded).not.toContain(`src/${module}`);
+    }
   });
 
   it('is what Metro resolves on the web and native builds, and Node and tsc read the full root', () => {
@@ -127,6 +167,21 @@ describe('the app entry of @citizenrun/shared', () => {
       types: './src/index.ts',
       default: './src/index.ts',
     });
+  });
+
+  it('no file Metro builds imports the Node-only store scripts', () => {
+    const importers = sourceFiles(join(REPO, 'apps/mobile'))
+      .filter((path) => !/\.test\.tsx?$/.test(path))
+      .filter((path) =>
+        ts
+          .preProcessFile(readFileSync(path, 'utf8'), true, true)
+          .importedFiles.some(
+            ({ fileName }) =>
+              fileName.startsWith('.') &&
+              `${resolve(dirname(path), fileName)}${sep}`.startsWith(`${NODE_ONLY}${sep}`),
+          ),
+      );
+    expect(importers.map((path) => relative(REPO, path))).toEqual([]);
   });
 
   it('holds every name the app and the cards package import from the root', () => {

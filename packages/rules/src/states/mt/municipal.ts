@@ -200,7 +200,10 @@ function dueDay(
   return computed(moved, moved === unrolled ? citation : NEXT_BUSINESS_DAY);
 }
 
-function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -208,10 +211,7 @@ function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -237,6 +237,8 @@ function declarationTrack(contest: ContestRef, holidays: StateHolidays): TrackOu
     ...emptyTrack('nonpartisan', closes),
     opensOn: dueDay(contest.date, window.opensDays, window.citation, holidays),
     closesTime: computed('17:00', window.citation),
+    // MCA 13-10-202: $15 or 1% of annual salary if salaried, $0 otherwise; varies by office.
+    fee: null,
     signatures: computed({ kind: 'none' }, DECLARATION_ONLY),
     whereToFile: computed('the county election administrator', WHERE),
     withdrawalDeadline: computed(closes.value, WITHDRAWAL),
@@ -271,6 +273,7 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
   return {
     ...emptyTrack('write_in', dueDay(contest.date, days, citation, holidays)),
     closesTime: computed('17:00', citation),
+    fee: null,
     signatures: computed({ kind: 'none' }, citation),
     whereToFile: computed('the election administrator', citation),
   };

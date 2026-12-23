@@ -67,6 +67,103 @@ const CONTACT_PLACEHOLDERS = [
   'childSafetyContactEmail',
 ] as const;
 
+// The periods the recheck and the retention rules give, word for word.
+const BACKUPS = 'Database backups last up to 27 days';
+const REPLAY_LOG = "A keyed hash of a deleted account's id stays in our restore log for 35 days";
+const MEDIA_TRASH =
+  'Photos and videos removed by a moderator or by our cleanup are kept for 7 days in a holding area that nobody can view, then deleted. Photos and videos we remove after an intimate-image request or for a legal reason, and an upload we refuse because it matches an image removed after an intimate-image request, are deleted at once, with no copy in the holding area. A photo our checks block in a direct message is deleted after 24 hours, with no copy in the holding area.';
+const MEDIA_TRASH_ON_DELETION =
+  'When you delete your account, your photos and videos are deleted at once, with no copy in the holding area. A copy already there, because a moderator or our cleanup removed the item earlier, is deleted within 7 days.';
+const REQUEST_LOGS = 'Railway keeps its platform request logs for 30 days.';
+const RESPONSE_PERIOD = 'We answer within 45 days.';
+/** Every item of "How long we keep data": how it starts, and its period. */
+const RETENTION: readonly (readonly [start: string, period: string])[] = [
+  ['Email address:', 'until deletion'],
+  ['Handle, name, bio, link and profile photo:', '90 days'],
+  ['Sign-in methods:', 'until deletion'],
+  ["Apple's refresh token:", 'until deletion'],
+  ['Session tokens:', '90 days'],
+  ['The public half of an Android sign-in key:', 'until the session that made it ends'],
+  ['Sign-in codes and other one-time sign-in tokens:', '1 day'],
+  ['Age record:', 'until deletion'],
+  ['Agreements:', 'until deletion'],
+  ['Settings:', 'until deletion'],
+  ['Private calendar feed address:', 'until you change it'],
+  ['Push tokens and time zone:', '180 days'],
+  ['Suspension status and reason:', 'until deletion'],
+  ['Keyed hashes of a suspended identity:', '1 year'],
+  ["Keyed hash of a deleted account's handle:", '90 days'],
+  ['Issue picks:', 'until deletion'],
+  ['Feed weights, which rank your feed:', '2% a day'],
+  ['Districts and how precisely you set your location:', 'until deletion'],
+  ['Exact location and typed addresses:', 'not stored'],
+  ['The map area you view:', 'not stored'],
+  ['Bookmarks:', 'until deletion'],
+  ['Private runs, their progress and ballot line:', 'until deletion'],
+  ['Public runs:', '14 days after the filing deadline'],
+  ['Follows of accounts and candidates:', 'until deletion'],
+  ['Follows of offices:', 'until deletion'],
+  ['Accounts you block:', 'until either account is deleted'],
+  ['Likes:', 'until deletion'],
+  ['Posts and reposts:', '30 days'],
+  ['Link-preview images:', '30 days'],
+  ['Original uploads:', '24 hours'],
+  ['Image checks (scores and content hashes):', 'as long as the photo or video'],
+  ['Comments:', '30 days'],
+  ['Direct messages and their photos:', '14 days'],
+  ['Copies of messages taken for a report:', '90 days after the decision'],
+  ['Reports you file:', '1 year after the decision'],
+  ['Moderation flags and automatic verdicts:', '1 year'],
+  ['Offers to help a candidate:', 'until either account is deleted'],
+  ['Claims of a candidate page, with the evidence, website and address:', 'until deletion'],
+  ['Photos for a candidate page:', 'until deletion'],
+  ['The log of merged and split candidate records:', 'permanently'],
+  ['Reports about wrong office facts:', '1 year after the decision'],
+  ['Notifications:', '180 days'],
+  ['Prepared feeds:', '24 hours'],
+  ['What you saw and did in the feed:', '180 days after the end of the month'],
+  ['The list of items already shown to you:', '30 days'],
+  ['Items you hide:', 'until deletion'],
+  ['The numbers used to rank items:', '180 days after the end of the month'],
+  ['Suggestions of accounts and offices to follow:', 'every night'],
+  ['Search queries:', '90 days'],
+  ['The product event log:', '180 days after the end of the month'],
+  ['Error reports:', '14 days'],
+  ['Hashed network addresses:', '2 days'],
+  ['Platform request logs:', '30 days'],
+  ['Service logs:', '30 days'],
+  ['Material under a legal hold:', '365 days'],
+  ['Removal, correction and intimate-image requests:', '1 year after the decision'],
+  ['Copyright notices upheld against your account:', 'until deletion'],
+  ['The log of what admins do:', 'permanently'],
+  ['The record of what AI screening costs:', '24 months'],
+  ['Export files:', '24 hours'],
+  ['Photos and videos removed', '7 days'],
+  ['Database backups', '27 days'],
+  ['A keyed hash of a deleted', '35 days'],
+  ['Training files:', 'every week'],
+  ['Trained models:', 'permanently'],
+  ['The register of models:', '90 days'],
+  ['Candidate lists as officials published them:', '400 days'],
+  ["Answers you choose to give about an election's outcome:", 'permanently'],
+  ['Reports about a wrong vote, amount or label:', '1 year after the decision'],
+  ['Items hidden during a dispute, and corrections we apply:', '1 year'],
+  ['Replies on a claimed candidate page:', 'the claim ends'],
+  ['The list of places where voting records are switched on:', 'permanently'],
+  ['If we email officials or committees about their record, the log of those notices:', '90 days'],
+  ['Original federal campaign finance filings, which name donors:', '7 days'],
+  ['Files that public agencies publish in bulk, some of which name donors', 'permanently'],
+  ['The transactions behind a federal campaign finance figure we show:', '400 days'],
+  ['Samples we keep to check how donations were sorted by industry:', '400 days'],
+  ['Public pay registers, which say what offices pay:', 'permanently'],
+  ['On your device:', '30 days'],
+  ['Calendar events you add from the app on Android:', 'until you withdraw from that run'],
+  [
+    'The random identifiers that our update and notification services use',
+    'until you remove the app',
+  ],
+];
+
 function values(overrides: Partial<PlaceholderValues> = {}): PlaceholderValues {
   return {
     ...placeholderValues({ appName: APP_NAME, publicUrl: PUBLIC_URL, contacts: FIXTURE_CONTACTS }),
@@ -90,6 +187,29 @@ function reasonOf(run: () => unknown): string | null {
 
 function draft(file: string): string {
   return readFileSync(join(DOCUMENTS_DIR, 'en', file), 'utf8');
+}
+
+/** One `##` section: from its heading to the next `##` heading, or to the end. */
+function section(src: string, heading: string): string {
+  const start = src.indexOf(`\n## ${heading}\n`);
+  expect(start, heading).toBeGreaterThan(-1);
+  const end = src.indexOf('\n## ', start + 1);
+  return src.slice(start, end === -1 ? undefined : end);
+}
+
+/** The list items of a section, without their marker. */
+function items(text: string): string[] {
+  return text
+    .split('\n')
+    .filter((line) => line.startsWith('- '))
+    .map((line) => line.slice(2));
+}
+
+/** The one list item of a section that starts with `start`. */
+function itemOf(text: string, start: string): string {
+  const found = items(text).filter((item) => item.startsWith(start));
+  expect(found, start).toHaveLength(1);
+  return found[0] ?? '';
 }
 
 function count(text: string, needle: string): number {
@@ -366,52 +486,261 @@ describe('contacts', () => {
 });
 
 describe('required content', () => {
-  it('the privacy policy names every recipient', () => {
+  it('the privacy policy names every launch recipient', () => {
     const privacy = draft('privacy.md');
-    for (const text of [
+    const recipients = section(privacy, 'Who receives data');
+    for (const name of [
       'Railway',
       'Tigris',
       'Resend',
       'Geoapify',
       'US Census Geocoder',
       'Anthropic',
-      'Expo',
+      'Expo push service',
+      "Expo's update service",
       'Apple',
       'Google',
       'OpenFreeMap',
       'Cloudflare',
       'GitHub',
       'NCMEC',
+      'law enforcement',
+    ]) {
+      expect(recipients, name).toContain(name);
+    }
+    // One item per recipient, in one order.
+    expect(items(recipients).map((item) => /^\*\*(.+?)\*\*/.exec(item)?.[1])).toEqual([
+      'Railway',
+      'Tigris',
+      'Resend',
+      'Geoapify',
+      'The US Census Geocoder',
+      'Anthropic',
+      'The Expo push service',
+      'Apple and Google sign-in',
+      "Google's device backup",
+      'OpenFreeMap',
+      "Expo's update service",
+      'GitHub',
+      'The app stores',
+      'NCMEC',
+    ]);
+    for (const text of [
       'not end-to-end encrypted',
       'never sold',
       'Do-not-track',
-      'We answer within 45 days.',
       '{{supportEmail}}',
     ]) {
       expect(privacy, text).toContain(text);
     }
   });
 
-  it('the terms hold the zero-tolerance sentence and the parental-controls notice', () => {
+  it('the privacy policy states the backup, restore-log and media-trash periods', () => {
+    const privacy = draft('privacy.md');
+    const kept = section(privacy, 'How long we keep data');
+    const deleting = section(privacy, 'Deleting your account');
+    for (const text of [BACKUPS, REPLAY_LOG, MEDIA_TRASH]) {
+      expect(kept, text).toContain(text);
+    }
+    expect(items(kept)).toContain(MEDIA_TRASH);
+    for (const text of [BACKUPS, REPLAY_LOG, MEDIA_TRASH_ON_DELETION]) {
+      expect(deleting, text).toContain(text);
+    }
+    for (const text of ['27 days', '35 days', '7 days']) {
+      expect(privacy, text).toContain(text);
+    }
+    // Neither sentence would be true: only a request deletes an intimate image at once, and a
+    // refused upload never enters the holding area.
+    expect(privacy).not.toContain('when we remove an intimate image');
+    expect(privacy).not.toContain('including an upload we refuse');
+  });
+
+  it('the privacy policy states every launch retention period', () => {
+    const kept = section(draft('privacy.md'), 'How long we keep data');
+    for (const [start, period] of RETENTION) {
+      expect(itemOf(kept, start), start).toContain(period);
+    }
+    expect(items(kept)).toHaveLength(RETENTION.length);
+    // Not every copy goes: the files saved by hand stay.
+    expect(itemOf(kept, 'Candidate lists as officials published them:')).toContain('permanently');
+    expect(itemOf(kept, 'Files that public agencies publish in bulk')).toContain(
+      'the two newest copies of each file',
+    );
+    expect(kept).toContain('cleaned up once a week');
+  });
+
+  it('the privacy policy says who holds what when a report is open at deletion', () => {
+    const deleting = section(draft('privacy.md'), 'Deleting your account');
+    expect(itemOf(deleting, 'Content of yours that is under an open report')).toContain(
+      'at most 30 days',
+    );
+    const childSafety = itemOf(deleting, 'If an open report is about child safety');
+    for (const text of ['email address', 'sign-in identifiers', 'for the same time']) {
+      expect(childSafety, text).toContain(text);
+    }
+    // The deletion page states the same list, word for word.
+    const page = section(draft('delete-account.md'), 'What is kept');
+    expect(items(page)).toEqual(items(deleting));
+  });
+
+  it('the privacy policy states what the map, the address services and the update service receive', () => {
+    const recipients = section(draft('privacy.md'), 'Who receives data');
+    const map = itemOf(recipients, '**OpenFreeMap**');
+    expect(map).toContain('network address');
+    expect(map).toContain('map area');
+    expect(itemOf(recipients, '**Geoapify**')).toContain('no identifier');
+    expect(itemOf(recipients, '**The US Census Geocoder**')).toContain('no identifier');
+    const updates = itemOf(recipients, "**Expo's update service**");
+    for (const text of [
+      'network address',
+      'platform',
+      'app version',
+      'a random identifier made for each install of the app',
+      'any that recently failed to start',
+      'last error',
+    ]) {
+      expect(updates, text).toContain(text);
+    }
+    const push = itemOf(recipients, '**The Expo push service**');
+    for (const text of [
+      'push token',
+      'notification text',
+      "the app's id",
+      'a random identifier kept on your phone',
+      'network address',
+    ]) {
+      expect(push, text).toContain(text);
+    }
+    const deviceBackup = itemOf(recipients, "**Google's device backup**");
+    for (const text of ['public half', 'first 24 hours', 'until the session that made it ends']) {
+      expect(deviceBackup, text).toContain(text);
+    }
+  });
+
+  it('the privacy policy says what the AI provider receives and asks no permission it does not ask', () => {
+    const privacy = draft('privacy.md');
+    const provider = itemOf(section(privacy, 'Who receives data'), '**Anthropic**');
+    for (const text of [
+      'captions, comments and bios',
+      'direct messages are never sent',
+      'employer, occupation and organization',
+      'officials, candidates and their campaigns publish',
+      'votes, bills, official acts and statements',
+      'within 30 days',
+      'up to 2 years',
+      'up to 7 years',
+    ]) {
+      expect(provider, text).toContain(text);
+    }
+    for (const page of LEGAL_PAGES) {
+      expect(draft(page.file), page.file).not.toMatch(/with your permission|only if you agree/i);
+    }
+  });
+
+  it('the privacy policy says how public records and donors are handled', () => {
+    const records = section(draft('privacy.md'), 'Public records we show');
+    for (const text of [
+      "never show or list an individual donor's name",
+      'fewer than five individuals',
+      'marked as written by AI',
+      'Report a problem',
+      '[Support](/support)',
+    ]) {
+      expect(records, text).toContain(text);
+    }
+  });
+
+  it('the privacy policy states the request-log retention as rechecked', () => {
+    expect(count(draft('privacy.md'), REQUEST_LOGS)).toBe(1);
+  });
+
+  it('the privacy policy states the response period for requests', () => {
+    expect(section(draft('privacy.md'), 'Your state privacy rights')).toContain(RESPONSE_PERIOD);
+  });
+
+  it('the terms state the repeat-infringer policy and the counter-notice address', () => {
+    const copyright = section(draft('terms.md'), 'Copyright and repeat infringers');
+    for (const text of [
+      'We put material back no sooner than 10 and no later than 14 business days after we forward a valid counter-notice, unless the person who sent the notice tells us they have filed a court action.',
+      'An account with three upheld copyright notices within 180 days is suspended.',
+      '{{dmcaAgentAddress}}',
+      '{{dmcaAgentEmail}}',
+      'counter-notice',
+      '](/dmca)',
+    ]) {
+      expect(copyright, text).toContain(text);
+    }
+  });
+
+  it('the terms keep the zero-tolerance sentence and the parental-controls notice', () => {
     const terms = draft('terms.md');
     for (const text of [
       'We have zero tolerance for objectionable content and abusive users.',
-      '47 U.S.C. 230(d)',
-      'parental control protections',
+      'As 47 U.S.C. 230(d) requires, we tell you that parental control protections, such as computer hardware, software or filtering services, are commercially available and may help limit access to material that is harmful to minors.',
       'This app is not affiliated with and does not represent any government or political entity.',
     ]) {
       expect(terms, text).toContain(text);
     }
   });
 
-  it('the content policy holds the policy line and the 24-hour target', () => {
+  it('the terms link every information page', () => {
+    const html = loadWith(NULL_CONTACTS).html.terms;
+    const start = html.indexOf('<h2>Related pages</h2>');
+    expect(start).toBeGreaterThan(-1);
+    const related = html.slice(start, html.indexOf('<h2>', start + 1));
+    expect([...related.matchAll(/href="([^"]*)"/g)].map((match) => match[1])).toEqual([
+      '/privacy',
+      '/content-policy',
+      '/child-safety',
+      '/delete-account',
+      '/dmca',
+      '/support',
+      '/report-intimate-image',
+      '/credits',
+    ]);
+  });
+
+  it('the content policy holds the policy line, every category and the 24-hour sentence', () => {
     const policy = draft('content-policy.md');
     for (const text of [
       'Hard criticism, satire and strong language about candidates, officials and their records stay up.',
-      'within 24 hours',
-      'how, when or where to vote',
+      'Plain profanity is never a reason to hold or remove',
+      'We decide on every report within 24 hours, and we tell the person who reported and the author the outcome.',
+      '](/child-safety)',
+      '](/report-intimate-image)',
+      '](/dmca)',
     ]) {
       expect(policy, text).toContain(text);
+    }
+    const removed = section(policy, 'What we remove');
+    expect([...removed.matchAll(/^### (.+)$/gm)].map((match) => match[1])).toEqual([
+      'Harassment',
+      'Threats',
+      'Doxxing',
+      'Impersonation',
+      'Sexual content',
+      'Violent content',
+      'False claims about how, when or where to vote',
+      'Manipulated media of a real candidate or official',
+      'Intimate images shared without consent',
+      'Child sexual abuse and exploitation',
+      'Spam',
+      'Copyright infringement',
+    ]);
+  });
+
+  it('the legal documents share one effective date', () => {
+    const { terms, content_policy, privacy_policy } = LEGAL_VERSIONS;
+    expect(terms).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(content_policy).toBe(terms);
+    expect(privacy_policy).toBe(terms);
+  });
+
+  it('the final documents carry no draft wording', () => {
+    // The bracketed letters keep the pattern from matching itself.
+    const pattern = /\b(draft|drafts|t[b]d|to[d]o|placeholder|lorem)\b/i;
+    for (const page of LEGAL_PAGES) {
+      expect(pattern.exec(draft(page.file))?.[0], page.file).toBeUndefined();
     }
   });
 
@@ -430,18 +759,18 @@ describe('required content', () => {
     }
   });
 
-  it('the drafts link only to pages that exist', () => {
-    // The document pages, and the app's sign-in screen on its way to the deletion screen.
+  it('the documents link only to pages that exist', () => {
+    // The nine document pages, and the app's sign-in screen on its way to the deletion screen.
     const existing: string[] = [...LEGAL_PAGES.map((page) => page.path), DELETE_ACCOUNT_SIGN_IN];
-    const pages = loadWith(NULL_CONTACTS);
+    expect(existing).toHaveLength(10);
     for (const page of LEGAL_PAGES) {
-      const hrefs = [...pages.html[page.id].matchAll(/href="([^"]*)"/g)].map((match) => match[1]);
-      for (const href of hrefs) {
-        // An outside source (the credits) is any https link the renderer accepted.
-        if (href === `${PUBLIC_URL}${page.path}` || href === '/' || href?.startsWith('https://')) {
-          continue;
-        }
-        expect(existing, `${page.file} ${String(href)}`).toContain(href);
+      const { bodyHtml } = renderDocument(draft(page.file), {
+        values: values(),
+        pendingText: PENDING,
+      });
+      const hrefs = [...bodyHtml.matchAll(/href="([^"]*)"/g)].map((match) => match[1] ?? '');
+      for (const href of hrefs.filter((link) => link.startsWith('/'))) {
+        expect(existing, `${page.file} ${href}`).toContain(href);
       }
     }
   });

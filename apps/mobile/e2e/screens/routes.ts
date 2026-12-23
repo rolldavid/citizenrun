@@ -132,6 +132,18 @@ function typeHandle(value: string): (page: Page) => Promise<void> {
   return (page) => typeInto(page, 'onboarding.handle-field', value);
 }
 
+/**
+ * Types the start of an address into a location screen's field and waits for the button that finds
+ * the districts of a typed address. The button is drawn only while the field holds three characters
+ * or more, and what is typed is the screen's own state, which no fixture holds.
+ */
+function typeAddress(field: string, find: string): (page: Page) => Promise<void> {
+  return async (page) => {
+    await typeInto(page, field, '100 Fixture Street');
+    await expect(page.getByTestId(find)).toBeVisible();
+  };
+}
+
 /** The longest handle the field takes, which is the one its line about length stands under. */
 const LONGEST_HANDLE = 'test_fixture_handles';
 
@@ -366,7 +378,7 @@ async function nudgeActivityEmpty(page: Page): Promise<void> {
 }
 
 /** From this width on Home has its right column. */
-const RIGHT_COLUMN_FROM_PX = 1024;
+const RIGHT_COLUMN_FROM_PX = 1148;
 
 /**
  * Home with the bar closed and no further page of its feed: the feed goes on as it is scrolled, so
@@ -816,6 +828,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-field-proof-sheet',
+    path: '/dev/gallery?only=field-proof-sheet',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-prose',
     path: '/dev/gallery?only=prose',
     auth: 'none',
@@ -860,6 +878,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-meter-inputs',
     path: '/dev/gallery?only=meter-inputs',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-win-path',
+    path: '/dev/gallery?only=win-path',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-position-summary',
+    path: '/dev/gallery?only=position-summary',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1808,6 +1838,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-field-proof-sheet-x130',
+    path: '/dev/gallery?only=field-proof-sheet&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-prose-x130',
     path: '/dev/gallery?only=prose&textScale=1.3',
     auth: 'none',
@@ -1852,6 +1888,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-meter-inputs-x130',
     path: '/dev/gallery?only=meter-inputs&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-win-path-x130',
+    path: '/dev/gallery?only=win-path&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-position-summary-x130',
+    path: '/dev/gallery?only=position-summary&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -3101,6 +3149,7 @@ export const SCREENS: ScreenEntry[] = [
     id: 'onboarding-location-location-suggestions-none',
     path: '/dev/screens/onboarding-location/locationSuggestionsNone',
     auth: 'none',
+    prepare: typeAddress('onboarding.location-address', 'onboarding.location-find'),
   },
   {
     id: 'onboarding-location-location-sending',
@@ -3398,6 +3447,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'home-home-feed',
     path: '/dev/screens/home/homeFeed',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-feed-store',
+    path: '/dev/screens/home/homeFeedStore',
     auth: 'none',
   },
   {
@@ -4703,6 +4757,7 @@ export const SCREENS: ScreenEntry[] = [
     id: 'settings-location-location-suggestions-none',
     path: '/dev/screens/settings-location/locationSuggestionsNone',
     auth: 'none',
+    prepare: typeAddress('settings.location-address', 'settings.location-find'),
   },
   {
     id: 'settings-location-location-sending',
@@ -4768,6 +4823,12 @@ export const SCREENS: ScreenEntry[] = [
     id: 'settings-location-settings-location-saved',
     path: '/dev/screens/settings-location/settingsLocationSaved',
     auth: 'none',
+  },
+  {
+    id: 'settings-location-remove-dialog',
+    path: '/dev/screens/settings-location/settingsLocationSet',
+    auth: 'none',
+    prepare: openSettingsDialog('settings.location-remove', 'settings.location-remove-dialog'),
   },
   {
     id: 'settings-location-settings-location-remove-sending',

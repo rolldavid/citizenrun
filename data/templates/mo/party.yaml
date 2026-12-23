@@ -60,8 +60,19 @@ party_committee:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.611'
         quote: "Except as provided in subsection 4 of section 115.613, any registered voter of the county or a city not within a county may have such voter's name printed on the primary ballot of such voter's party as a candidate for county or city committeeman or committeewoman by filing a declaration of candidacy in the office of the county or city election authority and by paying any filing fee required by subsection 2 of this section."
         citation: 'RSMo 115.611.1'
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.605'
+          quote: 'Each party committee shall be selected as provided in this subchapter for the purpose of representing and acting for the party in the interim between party conventions.'
+          citation: 'RSMo 115.605'
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.363'
+          quote: 'Except as provided in section 115.361, a party nominating committee of a political party may select a party candidate for nomination to an office on the primary election ballot'
+          citation: 'RSMo 115.363.1'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:
@@ -106,8 +117,19 @@ party_committee:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.611'
         quote: "Except as provided in subsection 4 of section 115.613, any registered voter of the county or a city not within a county may have such voter's name printed on the primary ballot of such voter's party as a candidate for county or city committeeman or committeewoman by filing a declaration of candidacy in the office of the county or city election authority and by paying any filing fee required by subsection 2 of this section."
         citation: 'RSMo 115.611.1'
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.605'
+          quote: 'Each party committee shall be selected as provided in this subchapter for the purpose of representing and acting for the party in the interim between party conventions.'
+          citation: 'RSMo 115.605'
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.363'
+          quote: 'Except as provided in section 115.361, a party nominating committee of a political party may select a party candidate for nomination to an office on the primary election ballot'
+          citation: 'RSMo 115.363.1'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

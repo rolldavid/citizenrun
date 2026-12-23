@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 import type { FocusEvent, ViewStyle } from 'react-native';
 
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { size, space } from '@/ui/tokens';
+import { rule, size, space } from '@/ui/tokens';
 
 import { Button } from './button';
 import { Link } from './link';
@@ -47,9 +47,12 @@ const DETENTS = ['half', 'full'] as const;
 /** The least height the form's scroll area keeps in a short window: three rows. */
 const LEAST_HEIGHT = size.listRowMin * 3;
 
+// The room a focus ring takes outside its control. A scroll area cuts what leaves it, so the area
+// reaches that far past the form on every side and the form keeps its place.
+const RING_ROOM = rule.focus + rule.focusGap;
 // The form scrolls inside its sheet, and a short one takes its own height.
-const SHRINKS: ViewStyle = { flexGrow: 0, flexShrink: 1 };
-const FORM: ViewStyle = { gap: space.x4 };
+const SHRINKS: ViewStyle = { flexGrow: 0, flexShrink: 1, margin: -RING_ROOM };
+const FORM: ViewStyle = { gap: space.x4, padding: RING_ROOM };
 const LINKS: ViewStyle = { gap: space.x1 };
 const ERROR: ViewStyle = { marginTop: space.x4 };
 const SENT: ViewStyle = { alignItems: 'flex-start', gap: space.x3 };
@@ -159,7 +162,12 @@ export function ReportSheet({
         />
       }
     >
-      <ScrollView style={scroller} keyboardShouldPersistTaps="handled" onFocus={passFocusOn}>
+      <ScrollView
+        style={scroller}
+        keyboardShouldPersistTaps="handled"
+        onFocus={passFocusOn}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={FORM}>
           {note === null ? null : (
             <Text role="caption" tone="secondary" testID={`${testID}-note`}>

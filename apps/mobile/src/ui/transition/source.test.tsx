@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { Profiler, useContext, useEffect } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { BackHandler, View } from 'react-native';
@@ -122,6 +122,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // Unmounting can start a fade: on the real clock it would outlive the test environment.
+  cleanup();
   vi.useRealTimers();
   vi.restoreAllMocks();
 });

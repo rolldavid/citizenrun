@@ -125,7 +125,7 @@ function retentionTrack(contest: ContestRef, holidays: StateHolidays): TrackOut 
     closesTime: { value: '17:00', citation: NEXT_BUSINESS_DAY },
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: { value: { kind: 'none' }, citation: REQUEST_BY_AUGUST_1 },
     signatures: { value: { kind: 'none' }, citation: REQUEST_BY_AUGUST_1 },
     alternatives: [],
     whereToFile: { value: 'the Secretary of State', citation: REQUEST_BY_AUGUST_1 },

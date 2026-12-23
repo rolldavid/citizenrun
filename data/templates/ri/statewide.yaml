@@ -152,8 +152,19 @@ statewide:
       source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-1.htm'
       quote: 'A primary election for the nomination of candidates for each political party shall be held in each voting district in the manner provided in this chapter on the eighth Tuesday preceding biennial state elections.'
       citation: 'R.I. Gen. Laws § 17-15-1'
-    powers: []
-    pay: null
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://rilegislature.gov/riconstitution/Constitution/C09.aspx'
+        quote: 'If the office of the governor shall be vacant by reason of death, resignation, impeachment or inability to serve, the lieutenant governor shall fill the office of governor, and exercise the powers and authority appertaining thereto, until a governor is qualified to act, or until the office is filled at the next election.'
+        citation: 'R.I. Const. art. IX, § 9'
+    pay:
+      kind: 'salary'
+      amount_cents: 13751000
+      period: 'year'
+      source_url: 'https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf'
+      quote: 'Lt. Governor, Secretary of State, General Treasurer * 531 F $137,510.00'
+      citation: 'Rhode Island Division of Human Resources, Schedule 500, July 1, 2026, grade 531, fixed annual salary. R.I. Gen. Laws §§ 36-6-1 and 36-6-2, term adjustment under R.I. Const. art. IV § 1.'
     pay_range: null
     benefits: null
     eligibility: []
@@ -218,7 +229,13 @@ statewide:
         source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-6/17-6-1.htm'
         quote: 'The secretary of state shall maintain a central register of all persons registered to vote in the several cities and towns and shall add, amend, delete, and cancel any names appearing on the register as certified to the secretary by the several local boards and by the state board.'
         citation: 'R.I. Gen. Laws § 17-6-1(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13751000
+      period: 'year'
+      source_url: 'https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf'
+      quote: 'Lt. Governor, Secretary of State, General Treasurer * 531 F $137,510.00'
+      citation: 'Rhode Island Division of Human Resources, Schedule 500, July 1, 2026, grade 531, fixed annual salary. R.I. Gen. Laws §§ 36-6-1 and 36-6-2, term adjustment under R.I. Const. art. IV § 1.'
     pay_range: null
     benefits: null
     eligibility: []
@@ -288,7 +305,13 @@ statewide:
         source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE28/28-14/28-14-22.htm'
         quote: 'It shall be the duty of the attorney general to prosecute actions, both civil and criminal, for those violations of this chapter that come to his or her knowledge and to independently enforce the provisions of this chapter.'
         citation: 'R.I. Gen. Laws § 28-14-22'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14610700
+      period: 'year'
+      source_url: 'https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf'
+      quote: 'Attorney General * 535 F $146,107.00'
+      citation: 'Rhode Island Division of Human Resources, Schedule 500, July 1, 2026, grade 535, fixed annual salary. R.I. Gen. Laws §§ 36-6-1 and 36-6-2, term adjustment under R.I. Const. art. IV § 1.'
     pay_range: null
     benefits: null
     eligibility: []
@@ -358,7 +381,13 @@ statewide:
         source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE42/42-10/42-10-23.htm'
         quote: 'The general treasurer shall designate the banks or trust companies in which all monies of the state, including pension funds, shall be deposited, and may change the banks and trust companies previously designated.'
         citation: 'R.I. Gen. Laws § 42-10-23(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13751000
+      period: 'year'
+      source_url: 'https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf'
+      quote: 'Lt. Governor, Secretary of State, General Treasurer * 531 F $137,510.00'
+      citation: 'Rhode Island Division of Human Resources, Schedule 500, July 1, 2026, grade 531, fixed annual salary. R.I. Gen. Laws §§ 36-6-1 and 36-6-2, term adjustment under R.I. Const. art. IV § 1.'
     pay_range: null
     benefits: null
     eligibility: []
@@ -390,7 +419,12 @@ statewide:
     schedule: 'ri_pension_board'
     track_set: 'ri_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+        quote: 'There is hereby authorized, created and established in the office of the general treasurer an independent retirement board which shall hold and administer, in trust, the funds of the retirement system in accordance with the provisions of chapters 8 — 10 of this title and shall perform such functions as authorized by law.'
+        citation: 'R.I. Gen. Laws § 36-8-4(a)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -434,7 +468,12 @@ statewide:
     schedule: 'ri_pension_board'
     track_set: 'ri_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+        quote: 'There is hereby authorized, created and established in the office of the general treasurer an independent retirement board which shall hold and administer, in trust, the funds of the retirement system in accordance with the provisions of chapters 8 — 10 of this title and shall perform such functions as authorized by law.'
+        citation: 'R.I. Gen. Laws § 36-8-4(a)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -478,7 +517,12 @@ statewide:
     schedule: 'ri_pension_board'
     track_set: 'ri_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+        quote: 'There is hereby authorized, created and established in the office of the general treasurer an independent retirement board which shall hold and administer, in trust, the funds of the retirement system in accordance with the provisions of chapters 8 — 10 of this title and shall perform such functions as authorized by law.'
+        citation: 'R.I. Gen. Laws § 36-8-4(a)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -522,7 +566,12 @@ statewide:
     schedule: 'ri_pension_board'
     track_set: 'ri_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+        quote: 'There is hereby authorized, created and established in the office of the general treasurer an independent retirement board which shall hold and administer, in trust, the funds of the retirement system in accordance with the provisions of chapters 8 — 10 of this title and shall perform such functions as authorized by law.'
+        citation: 'R.I. Gen. Laws § 36-8-4(a)'
     pay:
       kind: 'none'
       amount_cents: 0

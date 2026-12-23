@@ -8,7 +8,8 @@ const MAIN = '[role="main"], main';
 /** What a layer over the page, or a screen in front of another, keeps out of the keyboard's reach. */
 const HELD_OUT = '[inert], [aria-hidden="true"]';
 
-function isElement(host: unknown): host is HTMLElement {
+/** True for a view's element on the web; false for a phone's view, which stands in no page. */
+export function isElement(host: unknown): host is HTMLElement {
   return (
     typeof host === 'object' &&
     host !== null &&
@@ -24,7 +25,7 @@ export function pageOf(host: unknown): Document | null {
 }
 
 /** True where the keyboard can reach `element`: nothing holds it out, and the page draws it. */
-function inReach(element: Element): boolean {
+export function inReach(element: Element): boolean {
   if (element.closest(HELD_OUT) !== null) {
     return false;
   }

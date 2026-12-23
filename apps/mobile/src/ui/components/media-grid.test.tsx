@@ -153,6 +153,8 @@ const STATE_NAMES = [
   'mixedNarrow',
   'photoNoBlurhash',
   'photosLoading',
+  'hover',
+  'pressed',
 ] as const;
 
 const ALL: Readonly<Record<StateName, MediaGridProps>> = STATES;
@@ -322,7 +324,7 @@ describe('MediaGrid', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the fifteen states', () => {
+  it('the fixtures hold the seventeen states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.media-grid-${kebab(state)}`);
@@ -386,8 +388,44 @@ describe('MediaGrid', () => {
       const ids = ALL[state].cells.map((cell) => cell.id);
       expect(new Set(ids).size, state).toBe(ids.length);
     }
-    expect(PREVIEW).toEqual({});
+    // The two states a pointer makes are Explore's grid again, each under its own test id; what
+    // forces the state is the preview, never a prop.
+    for (const state of ['hover', 'pressed'] as const) {
+      expect(STATES[state]).toMatchObject({ columns: 2, gap: 'pip', status: 'ready' });
+      expect(STATES[state].cells.map((cell) => cell.id)).toEqual(
+        STATES.explore.cells.map((cell) => cell.id),
+      );
+      expect(Object.keys(STATES[state]).sort()).toEqual(Object.keys(STATES.explore).sort());
+    }
+    expect(PREVIEW).toEqual({ hover: { hovered: true }, pressed: { pressed: true } });
     expect(GROUND).toEqual({});
+  });
+
+  it('renders the hover state', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const grid = draw(STATES.hover, 360, { theme }, PREVIEW.hover);
+      const cells = cellsOf(grid, STATES.hover);
+      expect(cells).toHaveLength(6);
+      for (const cell of cells) {
+        // Each cell draws the one outline of a cell under a pointer, in the theme's rule.
+        const outlines = outlinesIn(cell);
+        expect(outlines).toHaveLength(1);
+        expect(outlines[0]?.style.borderTopColor).toBe(written(color[theme].rule));
+        // Nothing is pressed: the content is where it rests.
+        expect(AT_REST).toContain(frameOf(cell).style.transform);
+      }
+    }
+  });
+
+  it('renders the pressed state', () => {
+    const grid = draw(STATES.pressed, 360, {}, PREVIEW.pressed);
+    const cells = cellsOf(grid, STATES.pressed);
+    expect(cells).toHaveLength(6);
+    for (const cell of cells) {
+      // Each cell's content is where a press moves it, and no outline is drawn.
+      expect(frameOf(cell).style.transform).toBe(`scale(${String(motion.scale.press)})`);
+      expect(outlinesIn(cell)).toHaveLength(0);
+    }
   });
 
   it('has a label and a role', () => {
@@ -578,6 +616,32 @@ describe('MediaGrid', () => {
     cleanup();
     renderWithProviders(<MediaGrid {...STATES.loading} />);
     expect(screen.getByTestId(STATES.loading.testID).childElementCount).toBe(0);
+  });
+
+  it('the list keeps the room of a focus ring at each side beside a column, and none on a phone', () => {
+    const room = rule.focus + rule.focusGap;
+    const list = (): HTMLElement => screen.getByTestId(`${STATES.threeColumns.testID}-list`);
+    const inset = (): unknown =>
+      (flash.props.at(-1) as FlashListProps<unknown> | undefined)?.contentContainerStyle;
+    for (const viewport of [
+      [820, 1180],
+      [1440, 900],
+    ] as const) {
+      setViewport(viewport[0], viewport[1]);
+      draw(STATES.threeColumns, 889);
+      // The scroller reaches that far past the cells on each side and its content is inset by the
+      // same: the cells stand where they stood, and a ring at the grid's edge is drawn whole.
+      expect(list().style.marginLeft, String(viewport[0])).toBe(`-${String(room)}px`);
+      expect(list().style.marginRight, String(viewport[0])).toBe(`-${String(room)}px`);
+      expect(inset(), String(viewport[0])).toEqual({ paddingHorizontal: room });
+    }
+    // A phone's grid runs to the window's edges: there is no room to take.
+    setViewport(390, 844);
+    draw(STATES.explore, 390);
+    expect(screen.getByTestId(`${STATES.explore.testID}-list`).style.marginLeft).toBe('');
+    expect(inset()).toBeUndefined();
+    // The window the cases after this one draw in.
+    setViewport(1024, 768);
   });
 
   it('the hover outline', () => {

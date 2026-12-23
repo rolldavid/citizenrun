@@ -366,6 +366,8 @@ function ListRowParts({
             hover="fill"
             feedback="fill"
             radius={floating ? radius.small : radius.none}
+            // The link's line stands inside the row's padding: its target reaches up to a full one.
+            drawn={{ width: size.target, height: least - space.x2 * 2 }}
             testID={testID}
           >
             {({ hovered, pressed }) => (

@@ -40,21 +40,28 @@ const KEPT = [
   'Material we are legally required to preserve.',
   'Reports that were decided, with your name unlinked.',
   'Content under an open report, until it is decided and for 30 days at most.',
+  'If an open report is about child safety, also your email address, handle, sign-in identifiers and the original files it concerns, for the same time, so that a report to NCMEC can say whose account it was.',
   'Records of moderation decisions.',
-  'If the account was suspended, a keyed fingerprint of its sign-in, so it cannot sign up again.',
-  'Encrypted backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.',
+  'If the account was suspended or is under a legal hold, a keyed fingerprint of its sign-in, so it cannot sign up again.',
+  'Backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.',
+  'Copies of photos and videos that a moderator or our cleanup removed before you deleted your account, for up to 7 days.',
 ];
 
-/** Renders the screen from one view-model, in place of whatever was drawn before. */
-function draw(vm: SettingsDeleteViewModel): HTMLElement {
+/** Renders the screen in a window of one size, in place of whatever was drawn before. */
+function drawAt(vm: SettingsDeleteViewModel, width: number, height: number): HTMLElement {
   cleanup();
-  setViewport(390, 844);
+  setViewport(width, height);
   renderWithProviders(
     <ToastHost>
       <SettingsDeleteAccountScreenView vm={vm} />
     </ToastHost>,
   );
   return screen.getByTestId('settings.delete');
+}
+
+/** Renders the screen from one view-model on a phone, in place of whatever was drawn before. */
+function draw(vm: SettingsDeleteViewModel): HTMLElement {
+  return drawAt(vm, 390, 844);
 }
 
 /** A ready fixture with some of its data replaced. */
@@ -134,6 +141,21 @@ describe('SettingsDeleteAccountScreenView', () => {
     expect(onConfirm).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('settings.delete-confirm'));
     expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('puts Delete account last in the confirming dialog at expanded', () => {
+    drawAt(fixtures.deleteConfirm, 1440, 900);
+    const dialog = screen.getByRole('alertdialog');
+    expect(dialog).toBe(screen.getByTestId('settings.delete-dialog'));
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
+    const confirm = screen.getByTestId('settings.delete-confirm');
+    expect(dialog.contains(confirm)).toBe(true);
+    expect(confirm.textContent).toBe('Delete account');
+    expect(cancel.compareDocumentPosition(confirm) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    // No answer of the dialog follows it, and focus never starts on it.
+    const answers = within(dialog).getAllByRole('button');
+    expect(answers[answers.length - 1]).toBe(confirm);
+    expect(document.activeElement).not.toBe(confirm);
   });
 
   it('reauth, error, suspended', () => {

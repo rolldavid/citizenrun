@@ -527,7 +527,13 @@ legislature:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
       citation: 'NRS 293.175(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13000
+      period: 'day'
+      source_url: 'https://www.leg.state.nv.us/nrs/nrs-218a.html'
+      quote: 'Each Legislator is entitled to receive as compensation $130 per day for each day of service'
+      citation: 'NRS 218A.630(1)'
     schedule: 'nv_legislature'
     track_set: 'nv_partisan'
     powers:
@@ -592,7 +598,13 @@ legislature:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
       citation: 'NRS 293.175(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13000
+      period: 'day'
+      source_url: 'https://www.leg.state.nv.us/nrs/nrs-218a.html'
+      quote: 'Each Legislator is entitled to receive as compensation $130 per day for each day of service'
+      citation: 'NRS 218A.630(1)'
     schedule: 'nv_legislature'
     track_set: 'nv_partisan'
     powers:

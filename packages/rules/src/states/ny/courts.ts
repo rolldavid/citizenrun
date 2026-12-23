@@ -294,8 +294,8 @@ function partyPrimaryTrack(office: OfficeRef, primary: IsoDate): TrackOut {
     closesTime: closesTime(office),
     petitionOpens: { value: addDays(closes, in2026 ? -41 : -37), citation: signing },
     petitionDue: { value: closes, citation: window },
-    // The Election Law charges no filing fee; with no section to cite, the fee is not known yet.
-    fee: null,
+    // Petition-only filing; New York Election Law charges no filing fee.
+    fee: { value: { kind: 'none' }, citation: window },
     signatures: designatingSigners(office),
     alternatives: [],
     whereToFile: whereToFile(office),
@@ -355,7 +355,7 @@ function independentTrack(office: OfficeRef, general: IsoDate): TrackOut {
     closesTime: closesTime(office),
     petitionOpens: { value: addDays(closes, -42), citation: INDEPENDENT_SIGNING },
     petitionDue: { value: closes, citation: INDEPENDENT_WINDOW },
-    fee: null,
+    fee: { value: { kind: 'none' }, citation: INDEPENDENT_WINDOW },
     signatures: independentSigners(office),
     alternatives: [],
     whereToFile: whereToFile(office),

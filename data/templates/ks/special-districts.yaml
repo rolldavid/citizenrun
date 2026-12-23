@@ -410,7 +410,8 @@ special_districts:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch17/017_013_0039.html'
             quote: 'The board of directors of such cemetery district shall have entire control of raising such permanent fund, the loaning of the same, and collecting and disbursing the income therefrom. The treasurer shall be custodian of such fund.'
             citation: 'K.S.A. 17-1339 (permanent fund, subject to K.S.A. 17-1338 and donor instructions)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

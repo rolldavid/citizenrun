@@ -5205,7 +5205,8 @@ government_types:
             source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
             quote: 'The justice court shall have jurisdiction concurrent with the circuit court over all crimes whereof the punishment prescribed does not extend beyond a fine and imprisonment in the county jail;'
             citation: 'Miss. Const. art. 6, § 171'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

@@ -287,7 +287,10 @@ export function mondayBeforePrimary(year: number): IsoDate {
   return addDays(augustPrimaryDate(year), -1);
 }
 
-function baseTrack(kind: TrackKind, closes: Computed<IsoDate>): TrackOut {
+function baseTrack(
+  kind: TrackKind,
+  closes: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -295,10 +298,7 @@ function baseTrack(kind: TrackKind, closes: Computed<IsoDate>): TrackOut {
     closesTime: computed(NOON, closes.citation),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }

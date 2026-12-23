@@ -299,10 +299,14 @@ function declarationTrack(election: IsoDate, holidays: StateHolidays): TrackOut 
     closesTime: computed(CLOSING_HOUR, window.citation),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    // RSMo 115.127.5 declaration of candidacy requires no statewide filing fee or nominating petition.
+    fee: computed({ kind: 'none' }, window.citation),
+    signatures: computed({ kind: 'none' }, window.citation),
     alternatives: [],
-    whereToFile: null,
+    whereToFile: computed(
+      'the election authority or political subdivision conducting the election',
+      window.citation,
+    ),
     withdrawalDeadline: computed(tuesdayBefore(election, WITHDRAWAL_TUESDAY), WITHDRAWAL),
   };
 }

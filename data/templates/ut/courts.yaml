@@ -53,7 +53,12 @@ statewide:
         quote: 'a judgment, or an interlocutory appeal of an order, of a district court involving: (A) an election or voting contest; or (B) the establishment of boundaries of political districts for purposes of an election'
         citation: 'Utah Code § 78A-3-102(3)(a)(viii)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 24720000
+      max_cents: 24725000
+      source_url: 'https://le.utah.gov/xcode/Title67/Chapter8/C67-8-S2_2026031320260313.pdf'
+      quote: 'a judicial salary for a judge of a court of record shall be based on the following percentage of the salary for a district court judge: (a) 100% for a juvenile court judge; (b) 100% for a Business and Chancery Court judge; (c) 105% for a Constitutional Court judge if Title 78A, Chapter 5b, Constitutional Court, takes effect as described in Section 78A-5b-102; (d) 105% for a Court of Appeals judge; and (e) 110% for a Supreme Court justice.'
+      citation: 'Utah Code § 67-8-2(2)(e) and 2026 S.B. 8, item 175 (110% of ,750 district court judge salary = ,225, rounded to nearest )'
     benefits: null
     eligibility:
       - kind: 'min_age'
@@ -136,7 +141,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78A/Chapter4/C78A-4-S103_2026031320260313.html'
         quote: 'appeals from a court of record in criminal cases, except those involving a conviction or charge of a first degree felony or capital felony'
         citation: 'Utah Code § 78A-4-103(3)(e)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23600000
+      period: 'year'
+      source_url: 'https://le.utah.gov/xcode/Title67/Chapter8/C67-8-S2_2026031320260313.pdf'
+      quote: 'Except as provided in Subsection (3), a judicial salary for a judge of a court of record shall be based on the following percentage of the salary for a district court judge: (a) 100% for a juvenile court judge; (b) 100% for a Business and Chancery Court judge; (c) 105% for a Constitutional Court judge if Title 78A, Chapter 5b, Constitutional Court, takes effect as described in Section 78A-5b-102; (d) 105% for a Court of Appeals judge;'
+      citation: 'Utah Code § 67-8-2(2)(d). 105% Court of Appeals base, excluding additional duties. FY 2027 district salary $224,750, rounded after applying the percentage to the nearest $50 under S.B. 8, item 175, https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
     pay_range: null
     benefits: null
     eligibility:
@@ -214,8 +225,24 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
-    pay: null
+    powers:
+      - power: 'labor-law-enforcement'
+        relevance: 1
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5a/C78A-5a-S103_2025090120250507.html'
+        quote: 'The Business and Chancery Court has jurisdiction, concurrent with the district court, over an action: (a) seeking monetary damages of at least $300,000 or seeking solely equitable relief; and (b) (i) with a claim arising from: (N) a noncompete agreement, a nonsolicitation agreement, or a nondisclosure or confidentiality agreement, regardless of whether the agreement is oral or written'
+        citation: 'Utah Code 78A-5a-103(1)(b)(i)(N)'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5a/C78A-5a-S103_2025090120250507.html'
+        quote: '(J) a dispute between a business organization and an insurer regarding a commercial insurance policy;'
+        citation: 'Utah Code 78A-5a-103(1)(b)(i)(J)'
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/xcode/Title67/Chapter8/C67-8-S2_2026031320260313.pdf'
+      quote: 'Except as provided in Subsection (3), a judicial salary for a judge of a court of record shall be based on the following percentage of the salary for a district court judge: (a) 100% for a juvenile court judge; (b) 100% for a Business and Chancery Court judge; (c) 105% for a Constitutional Court judge if Title 78A, Chapter 5b, Constitutional Court, takes effect as described in Section 78A-5b-102; (d) 105% for a Court of Appeals judge;'
+      citation: 'Utah Code § 67-8-2(2)(b). 100% Business and Chancery Court base, excluding additional duties. FY 2027 district salary $224,750, rounded after applying the percentage to the nearest $50 under S.B. 8, item 175, https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
     pay_range: null
     benefits: null
     eligibility:
@@ -304,7 +331,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78B/Chapter6/C78B-6-S811_2026050620260506.html'
         quote: 'issue an order of restitution regardless of whether a judgment is entered.'
         citation: 'Utah Code 78B-6-811(1)(a)(ii)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
+      quote: 'The Legislature intends the salary for a District 1739 Court judge for the fiscal year beginning July 1, 2026, 1740 and ending June 30, 2027, shall be $224,750. The 1741 Legislature intends that other judicial salaries shall be 1742 calculated in accordance with the formula set forth in 1743 UCA Title 67 Chapter 8 Section 2 and rounded to the 1744 nearest $50.'
+      citation: 'Utah S.B. 8 (2026), item 175, lines 1738–1744. Annual District Court base for July 1, 2026 through June 30, 2027. Excludes presiding and additional judicial duties.'
     pay_range: null
     benefits: null
     eligibility:
@@ -399,7 +432,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78B/Chapter6/C78B-6-S811_2026050620260506.html'
         quote: 'issue an order of restitution regardless of whether a judgment is entered.'
         citation: 'Utah Code 78B-6-811(1)(a)(ii)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
+      quote: 'The Legislature intends the salary for a District 1739 Court judge for the fiscal year beginning July 1, 2026, 1740 and ending June 30, 2027, shall be $224,750. The 1741 Legislature intends that other judicial salaries shall be 1742 calculated in accordance with the formula set forth in 1743 UCA Title 67 Chapter 8 Section 2 and rounded to the 1744 nearest $50.'
+      citation: 'Utah S.B. 8 (2026), item 175, lines 1738–1744. Annual District Court base for July 1, 2026 through June 30, 2027. Excludes presiding and additional judicial duties.'
     pay_range: null
     benefits: null
     eligibility:
@@ -494,7 +533,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78B/Chapter6/C78B-6-S811_2026050620260506.html'
         quote: 'issue an order of restitution regardless of whether a judgment is entered.'
         citation: 'Utah Code 78B-6-811(1)(a)(ii)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
+      quote: 'The Legislature intends the salary for a District 1739 Court judge for the fiscal year beginning July 1, 2026, 1740 and ending June 30, 2027, shall be $224,750. The 1741 Legislature intends that other judicial salaries shall be 1742 calculated in accordance with the formula set forth in 1743 UCA Title 67 Chapter 8 Section 2 and rounded to the 1744 nearest $50.'
+      citation: 'Utah S.B. 8 (2026), item 175, lines 1738–1744. Annual District Court base for July 1, 2026 through June 30, 2027. Excludes presiding and additional judicial duties.'
     pay_range: null
     benefits: null
     eligibility:
@@ -589,7 +634,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78B/Chapter6/C78B-6-S811_2026050620260506.html'
         quote: 'issue an order of restitution regardless of whether a judgment is entered.'
         citation: 'Utah Code 78B-6-811(1)(a)(ii)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
+      quote: 'The Legislature intends the salary for a District 1739 Court judge for the fiscal year beginning July 1, 2026, 1740 and ending June 30, 2027, shall be $224,750. The 1741 Legislature intends that other judicial salaries shall be 1742 calculated in accordance with the formula set forth in 1743 UCA Title 67 Chapter 8 Section 2 and rounded to the 1744 nearest $50.'
+      citation: 'Utah S.B. 8 (2026), item 175, lines 1738–1744. Annual District Court base for July 1, 2026 through June 30, 2027. Excludes presiding and additional judicial duties.'
     pay_range: null
     benefits: null
     eligibility:
@@ -684,7 +735,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78B/Chapter6/C78B-6-S811_2026050620260506.html'
         quote: 'issue an order of restitution regardless of whether a judgment is entered.'
         citation: 'Utah Code 78B-6-811(1)(a)(ii)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
+      quote: 'The Legislature intends the salary for a District 1739 Court judge for the fiscal year beginning July 1, 2026, 1740 and ending June 30, 2027, shall be $224,750. The 1741 Legislature intends that other judicial salaries shall be 1742 calculated in accordance with the formula set forth in 1743 UCA Title 67 Chapter 8 Section 2 and rounded to the 1744 nearest $50.'
+      citation: 'Utah S.B. 8 (2026), item 175, lines 1738–1744. Annual District Court base for July 1, 2026 through June 30, 2027. Excludes presiding and additional judicial duties.'
     pay_range: null
     benefits: null
     eligibility:
@@ -779,7 +836,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78B/Chapter6/C78B-6-S811_2026050620260506.html'
         quote: 'issue an order of restitution regardless of whether a judgment is entered.'
         citation: 'Utah Code 78B-6-811(1)(a)(ii)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
+      quote: 'The Legislature intends the salary for a District 1739 Court judge for the fiscal year beginning July 1, 2026, 1740 and ending June 30, 2027, shall be $224,750. The 1741 Legislature intends that other judicial salaries shall be 1742 calculated in accordance with the formula set forth in 1743 UCA Title 67 Chapter 8 Section 2 and rounded to the 1744 nearest $50.'
+      citation: 'Utah S.B. 8 (2026), item 175, lines 1738–1744. Annual District Court base for July 1, 2026 through June 30, 2027. Excludes presiding and additional judicial duties.'
     pay_range: null
     benefits: null
     eligibility:
@@ -874,7 +937,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78B/Chapter6/C78B-6-S811_2026050620260506.html'
         quote: 'issue an order of restitution regardless of whether a judgment is entered.'
         citation: 'Utah Code 78B-6-811(1)(a)(ii)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
+      quote: 'The Legislature intends the salary for a District 1739 Court judge for the fiscal year beginning July 1, 2026, 1740 and ending June 30, 2027, shall be $224,750. The 1741 Legislature intends that other judicial salaries shall be 1742 calculated in accordance with the formula set forth in 1743 UCA Title 67 Chapter 8 Section 2 and rounded to the 1744 nearest $50.'
+      citation: 'Utah S.B. 8 (2026), item 175, lines 1738–1744. Annual District Court base for July 1, 2026 through June 30, 2027. Excludes presiding and additional judicial duties.'
     pay_range: null
     benefits: null
     eligibility:
@@ -969,7 +1038,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78B/Chapter6/C78B-6-S811_2026050620260506.html'
         quote: 'issue an order of restitution regardless of whether a judgment is entered.'
         citation: 'Utah Code 78B-6-811(1)(a)(ii)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
+      quote: 'The Legislature intends the salary for a District 1739 Court judge for the fiscal year beginning July 1, 2026, 1740 and ending June 30, 2027, shall be $224,750. The 1741 Legislature intends that other judicial salaries shall be 1742 calculated in accordance with the formula set forth in 1743 UCA Title 67 Chapter 8 Section 2 and rounded to the 1744 nearest $50.'
+      citation: 'Utah S.B. 8 (2026), item 175, lines 1738–1744. Annual District Court base for July 1, 2026 through June 30, 2027. Excludes presiding and additional judicial duties.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1059,7 +1134,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html'
         quote: 'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;'
         citation: 'Utah Code § 78A-6-103(1)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/xcode/Title67/Chapter8/C67-8-S2_2026031320260313.pdf'
+      quote: 'Except as provided in Subsection (3), a judicial salary for a judge of a court of record shall be based on the following percentage of the salary for a district court judge: (a) 100% for a juvenile court judge; (b) 100% for a Business and Chancery Court judge; (c) 105% for a Constitutional Court judge if Title 78A, Chapter 5b, Constitutional Court, takes effect as described in Section 78A-5b-102; (d) 105% for a Court of Appeals judge;'
+      citation: 'Utah Code § 67-8-2(2)(a). 100% juvenile court base, excluding additional duties. FY 2027 district salary $224,750, rounded after applying the percentage to the nearest $50 under S.B. 8, item 175, https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
     pay_range: null
     benefits: null
     eligibility:
@@ -1149,7 +1230,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html'
         quote: 'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;'
         citation: 'Utah Code § 78A-6-103(1)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/xcode/Title67/Chapter8/C67-8-S2_2026031320260313.pdf'
+      quote: 'Except as provided in Subsection (3), a judicial salary for a judge of a court of record shall be based on the following percentage of the salary for a district court judge: (a) 100% for a juvenile court judge; (b) 100% for a Business and Chancery Court judge; (c) 105% for a Constitutional Court judge if Title 78A, Chapter 5b, Constitutional Court, takes effect as described in Section 78A-5b-102; (d) 105% for a Court of Appeals judge;'
+      citation: 'Utah Code § 67-8-2(2)(a). 100% juvenile court base, excluding additional duties. FY 2027 district salary $224,750, rounded after applying the percentage to the nearest $50 under S.B. 8, item 175, https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
     pay_range: null
     benefits: null
     eligibility:
@@ -1239,7 +1326,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html'
         quote: 'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;'
         citation: 'Utah Code § 78A-6-103(1)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/xcode/Title67/Chapter8/C67-8-S2_2026031320260313.pdf'
+      quote: 'Except as provided in Subsection (3), a judicial salary for a judge of a court of record shall be based on the following percentage of the salary for a district court judge: (a) 100% for a juvenile court judge; (b) 100% for a Business and Chancery Court judge; (c) 105% for a Constitutional Court judge if Title 78A, Chapter 5b, Constitutional Court, takes effect as described in Section 78A-5b-102; (d) 105% for a Court of Appeals judge;'
+      citation: 'Utah Code § 67-8-2(2)(a). 100% juvenile court base, excluding additional duties. FY 2027 district salary $224,750, rounded after applying the percentage to the nearest $50 under S.B. 8, item 175, https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
     pay_range: null
     benefits: null
     eligibility:
@@ -1329,7 +1422,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html'
         quote: 'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;'
         citation: 'Utah Code § 78A-6-103(1)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/xcode/Title67/Chapter8/C67-8-S2_2026031320260313.pdf'
+      quote: 'Except as provided in Subsection (3), a judicial salary for a judge of a court of record shall be based on the following percentage of the salary for a district court judge: (a) 100% for a juvenile court judge; (b) 100% for a Business and Chancery Court judge; (c) 105% for a Constitutional Court judge if Title 78A, Chapter 5b, Constitutional Court, takes effect as described in Section 78A-5b-102; (d) 105% for a Court of Appeals judge;'
+      citation: 'Utah Code § 67-8-2(2)(a). 100% juvenile court base, excluding additional duties. FY 2027 district salary $224,750, rounded after applying the percentage to the nearest $50 under S.B. 8, item 175, https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
     pay_range: null
     benefits: null
     eligibility:
@@ -1419,7 +1518,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html'
         quote: 'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;'
         citation: 'Utah Code § 78A-6-103(1)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/xcode/Title67/Chapter8/C67-8-S2_2026031320260313.pdf'
+      quote: 'Except as provided in Subsection (3), a judicial salary for a judge of a court of record shall be based on the following percentage of the salary for a district court judge: (a) 100% for a juvenile court judge; (b) 100% for a Business and Chancery Court judge; (c) 105% for a Constitutional Court judge if Title 78A, Chapter 5b, Constitutional Court, takes effect as described in Section 78A-5b-102; (d) 105% for a Court of Appeals judge;'
+      citation: 'Utah Code § 67-8-2(2)(a). 100% juvenile court base, excluding additional duties. FY 2027 district salary $224,750, rounded after applying the percentage to the nearest $50 under S.B. 8, item 175, https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
     pay_range: null
     benefits: null
     eligibility:
@@ -1509,7 +1614,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html'
         quote: 'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;'
         citation: 'Utah Code § 78A-6-103(1)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/xcode/Title67/Chapter8/C67-8-S2_2026031320260313.pdf'
+      quote: 'Except as provided in Subsection (3), a judicial salary for a judge of a court of record shall be based on the following percentage of the salary for a district court judge: (a) 100% for a juvenile court judge; (b) 100% for a Business and Chancery Court judge; (c) 105% for a Constitutional Court judge if Title 78A, Chapter 5b, Constitutional Court, takes effect as described in Section 78A-5b-102; (d) 105% for a Court of Appeals judge;'
+      citation: 'Utah Code § 67-8-2(2)(a). 100% juvenile court base, excluding additional duties. FY 2027 district salary $224,750, rounded after applying the percentage to the nearest $50 under S.B. 8, item 175, https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
     pay_range: null
     benefits: null
     eligibility:
@@ -1599,7 +1710,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html'
         quote: 'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;'
         citation: 'Utah Code § 78A-6-103(1)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/xcode/Title67/Chapter8/C67-8-S2_2026031320260313.pdf'
+      quote: 'Except as provided in Subsection (3), a judicial salary for a judge of a court of record shall be based on the following percentage of the salary for a district court judge: (a) 100% for a juvenile court judge; (b) 100% for a Business and Chancery Court judge; (c) 105% for a Constitutional Court judge if Title 78A, Chapter 5b, Constitutional Court, takes effect as described in Section 78A-5b-102; (d) 105% for a Court of Appeals judge;'
+      citation: 'Utah Code § 67-8-2(2)(a). 100% juvenile court base, excluding additional duties. FY 2027 district salary $224,750, rounded after applying the percentage to the nearest $50 under S.B. 8, item 175, https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
     pay_range: null
     benefits: null
     eligibility:
@@ -1689,7 +1806,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html'
         quote: 'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;'
         citation: 'Utah Code § 78A-6-103(1)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22475000
+      period: 'year'
+      source_url: 'https://le.utah.gov/xcode/Title67/Chapter8/C67-8-S2_2026031320260313.pdf'
+      quote: 'Except as provided in Subsection (3), a judicial salary for a judge of a court of record shall be based on the following percentage of the salary for a district court judge: (a) 100% for a juvenile court judge; (b) 100% for a Business and Chancery Court judge; (c) 105% for a Constitutional Court judge if Title 78A, Chapter 5b, Constitutional Court, takes effect as described in Section 78A-5b-102; (d) 105% for a Court of Appeals judge;'
+      citation: 'Utah Code § 67-8-2(2)(a). 100% juvenile court base, excluding additional duties. FY 2027 district salary $224,750, rounded after applying the percentage to the nearest $50 under S.B. 8, item 175, https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=52'
     pay_range: null
     benefits: null
     eligibility:

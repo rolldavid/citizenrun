@@ -165,7 +165,12 @@ government_types:
           source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
           quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT526/'
+            quote: 'Within ten days after assuming the duties of the office, each county clerk shall appoint a deputy county clerk by an instrument in writing filed and recorded in his office.'
+            citation: 'N.Y. County Law § 526(1)'
         pay:
           local: true
         pay_range: null
@@ -481,7 +486,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT223'
             quote: 'The board of supervisors shall have power to, and may, appropriate and pay out for the general improvement of agriculture and the soil such sums as it may deem proper for the expense of creating and maintaining soil conservation districts, and assisting districts in carrying out the provisions of the soil conservation districts law.'
             citation: 'N.Y. County Law §§ 223(1), 150-a(2)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

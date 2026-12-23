@@ -5,6 +5,7 @@ export * from './reference.ts';
 export * from './safety.ts';
 export * from './uploads.ts';
 export * from './web.ts';
+export * from './record-page-data.ts';
 export * from './admin-actions.ts';
 export * from './field-meta.ts';
 export * from './civic.ts';

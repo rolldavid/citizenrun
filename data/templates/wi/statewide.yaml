@@ -157,7 +157,12 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5/02'
       quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
       citation: 'Wis. Stat. 5.02 (5) and (12s)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'Upon the governor’s death, resignation or removal from office, the lieutenant governor shall become governor for the balance of the unexpired term.'
+        citation: 'Wis. Const. art. V, § 7(1)'
     pay:
       kind: 'salary'
       amount_cents: 8742300
@@ -440,7 +445,12 @@ statewide:
     schedule: 'wi_pension_board'
     track_set: 'wi_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/40.03'
+        quote: 'Shall authorize and terminate the payment of all annuities and death benefits, except disability annuities, in accordance with this chapter'
+        citation: 'Wis. Stat. § 40.03(1)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -473,7 +483,12 @@ statewide:
     schedule: 'wi_pension_board'
     track_set: 'wi_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/40.03'
+        quote: 'Shall authorize and terminate the payment of all annuities and death benefits, except disability annuities, in accordance with this chapter'
+        citation: 'Wis. Stat. § 40.03(1)(a)'
     pay: null
     pay_range: null
     benefits: null

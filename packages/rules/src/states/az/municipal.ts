@@ -209,7 +209,10 @@ const NO_FEE: Citation = {
   validTo: null,
 };
 
-function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -218,9 +221,7 @@ function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'none' }, NO_FEE),
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -242,6 +243,8 @@ function nominationTrack(contest: ContestRef, holidays: StateHolidays): TrackOut
     opensOn: computed(daysBefore(contest.date, 150), NONPARTISAN_WINDOW),
     closesTime: computed('17:00', CITY_CLERK),
     petitionDue: computed(closesOn.value, PETITION),
+    // Signature count is a share of qualified signers in the municipality; not modeled.
+    signatures: null,
     whereToFile: computed(CLERK, CITY_CLERK),
   };
 }

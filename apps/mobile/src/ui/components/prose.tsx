@@ -27,16 +27,16 @@ const BEFORE_HEADING: ViewStyle = { marginTop: space.x8 };
 const ITEM: ViewStyle = { flexDirection: 'row', alignItems: 'flex-start' };
 const ITEM_WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const MARK: ViewStyle = { marginRight: space.x2 };
-const SQUARE: ViewStyle = {
+const MARKER: ViewStyle = {
   width: size.listMarker,
   height: size.listMarker,
-  borderRadius: radius.none,
+  borderRadius: radius.full,
 };
 
 /** A space as wide as a figure: it stands where a shorter number has no digit. */
 const FIGURE_SPACE = '\u2007';
 
-/** A list of a long-form page: a small square before each item, or its number when ordered. */
+/** A list of a long-form page: a small round brand marker before each item, or its number when ordered. */
 function ProseList({
   ordered,
   items,
@@ -45,12 +45,12 @@ function ProseList({
   items: readonly ReactNode[];
 }): JSX.Element {
   const theme = useTheme();
-  // The square stands at the middle of the item's first line, however large the text is drawn.
+  // The marker stands at the middle of the item's first line, however large the text is drawn.
   const firstLine = typeRoles.body.lineHeight * theme.textScale;
-  const square: ViewStyle = {
-    ...SQUARE,
+  const marker: ViewStyle = {
+    ...MARKER,
     marginTop: (firstLine - size.listMarker) / 2,
-    backgroundColor: theme.color.text,
+    backgroundColor: theme.color.brand,
   };
   // Every number takes the room of the last one, so the items' words stand in one line.
   const digits = String(items.length).length;
@@ -65,7 +65,7 @@ function ProseList({
                 {`${String(index + 1).padStart(digits, FIGURE_SPACE)}.`}
               </Text>
             ) : (
-              <View style={square} />
+              <View style={marker} />
             )}
           </View>
           <View style={ITEM_WORDS}>
@@ -91,7 +91,7 @@ function isLoneLink(text: ReactNode): boolean {
 /**
  * C-Prose: long-form text inside the app, in one column no wider than a line reads well. A title,
  * section headings, paragraphs and lists, left-aligned and selectable, with nothing drawn and no
- * color. A link is the caller's inline C-Link inside a block's text.
+ * color but a list's brand marker. A link is the caller's inline C-Link inside a block's text.
  */
 export function Prose({ blocks, testID }: ProseProps): JSX.Element {
   return (

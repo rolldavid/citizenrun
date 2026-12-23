@@ -596,8 +596,15 @@ describe('Iowa statute pass, merged', () => {
       ['tax-abatements', 3, `${CODE}427B.1.pdf`],
       ['zoning-land-use', 3, `${CODE}335.3.pdf`],
     ]);
-    // The recorder: no section read grants a power an id names, and its type has no default.
-    expect(powersOf(capture('counties'), POLK, 'Polk County Recorder')).toEqual([]);
+    // The recorder collects the real estate transfer tax under Iowa Code § 428A.5.
+    expect(powersOf(capture('counties'), POLK, 'Polk County Recorder')).toEqual([
+      [
+        'property-tax-levy',
+        1,
+        'The amount of tax imposed by this chapter shall be paid to the county recorder in the county where the real property is located and the amount received shall appear on the face of the document or instrument.',
+        `${CODE}428A.5.pdf`,
+      ],
+    ]);
   });
 
   it("municipal: a mayor-council mayor's veto and police chief", () => {

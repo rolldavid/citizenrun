@@ -659,7 +659,7 @@ describe('Maine statute pass, merged', () => {
     expect(entry(r, 'swcd-supervisors').pay).toEqual({ local: true });
   });
 
-  it('courts: a judge of probate takes office on 1 January and keeps the type defaults', () => {
+  it('courts: a judge of probate takes office on 1 January and carries statutory probate powers', () => {
     const r = family('courts');
     // 4 M.R.S. 301: "they enter upon the discharge of their duties on the first day of January
     // following their election"; Cumberland's judge is elected in 2026.
@@ -667,8 +667,8 @@ describe('Maine statute pass, merged', () => {
     expect(start?.value).toEqual(JANUARY_FIRST_NEXT_YEAR);
     expect(start?.source_url).toBe(`${STATUTES}4/title4sec301.html`);
     expect(start === null ? null : termStartDate(start.value, 2026)).toBe('2027-01-01');
-    // No power id covers probate jurisdiction (4 M.R.S. 251), so the list stays empty and the
-    // type's national defaults stay, unquoted.
+    // 4 M.R.S. § 201 (contempt authority) and § 252 (equity jurisdiction over estates, wills and
+    // trusts) replace the trial-judge national defaults.
     expect(
       powers(r, CUMBERLAND_COUNTY, 'Cumberland County Judge of Probate').map((p) => [
         p.power_id,
@@ -676,8 +676,16 @@ describe('Maine statute pass, merged', () => {
         p.quote,
       ]),
     ).toEqual([
-      ['bail-and-sentencing', 3, null],
-      ['housing-court', 2, null],
+      [
+        'bail-and-sentencing',
+        1,
+        'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.',
+      ],
+      [
+        'public-fund-investment',
+        1,
+        'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.',
+      ],
     ]);
   });
 

@@ -210,6 +210,23 @@ describe('Sheet', () => {
     expect(within(untitled).getByRole('heading', { name: 'Sources' })).toBeDefined();
   });
 
+  it('is a dialog at medium and expanded', () => {
+    // The first state of the fixtures: every one of them is open.
+    const first = STATES.open;
+    for (const viewport of [MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      const frame = draw(first);
+      expect(screen.getByRole('dialog', { name: first.title }), String(viewport[0])).toBe(frame);
+      // The grabber and its name belong to the phone's sheet alone. The scrim behind the frame
+      // carries the same word, so the frame is where the name is looked for.
+      expect(screen.queryByTestId(`${first.testID}-grabber`), String(viewport[0])).toBeNull();
+      expect(
+        within(frame).queryByRole('button', { name: 'Close' }),
+        String(viewport[0]),
+      ).toBeNull();
+    }
+  });
+
   it('is a dialog with its title on a phone', () => {
     setViewport(...COMPACT);
     const frame = draw(STATES.open);

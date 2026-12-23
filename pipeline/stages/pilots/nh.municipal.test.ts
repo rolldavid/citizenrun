@@ -197,9 +197,29 @@ describe('New Hampshire municipal family', () => {
         'Trustee of trust funds': [['public-fund-investment', 3, '31-25.htm']],
       });
     }
-    // No transfer of selectmen’s statutory powers to Salem’s charter council.
-    const salem = officesOf(run, SALEM).map((o) => o.slug);
-    expect(run.expand.officePowers.filter((p) => salem.includes(p.office_key))).toEqual([]);
+    // Salem's charter council and elected town officers carry the same statutory town powers,
+    // while library trustees have no power id in the list.
+    const salemPowers = officesOf(run, SALEM).map((office) => {
+      const rows = run.expand.officePowers.filter((p) => p.office_key === office.slug);
+      const title = office.title.split(',')[0];
+      const actual = rows.map((p) => {
+        expect(p.quote).toBeTruthy();
+        return [p.power_id, p.relevance, p.source_url?.split('/').at(-1)];
+      });
+      return [title, actual.sort()];
+    });
+    expect(Object.fromEntries(salemPowers)).toEqual({
+      'Library trustee': [],
+      'Supervisor of the checklist': [['election-administration', 3, '654-25.htm']],
+      'Town Councilor': [['public-fund-investment', 2, '41-9.htm']],
+      'Town clerk': [['election-administration', 2, '657-15.htm']],
+      'Town moderator': [
+        ['election-administration', 3, '659-9.htm'],
+        ['poll-worker-appointments', 2, '658-7.htm'],
+      ],
+      'Town treasurer': [['public-fund-investment', 3, '41-29.htm']],
+      'Trustee of trust funds': [['public-fund-investment', 3, '31-25.htm']],
+    });
   });
 
   it('a town gets its defaults', () => {
@@ -570,6 +590,12 @@ describe('New Hampshire statute pass, municipal', () => {
       [WILTON, 'Town clerk, Wilton town', CLERK],
       [WEARE, 'Town treasurer, Weare town', TREASURER],
       [BOW, 'Trustee of trust funds, Bow town', TRUSTEES],
+      [SALEM, 'Town Councilor, Salem town', SELECT_BOARD],
+      [SALEM, 'Town moderator, Salem town', MODERATOR],
+      [SALEM, 'Supervisor of the checklist, Salem town', SUPERVISORS],
+      [SALEM, 'Town clerk, Salem town', CLERK],
+      [SALEM, 'Town treasurer, Salem town', TREASURER],
+      [SALEM, 'Trustee of trust funds, Salem town', TRUSTEES],
       [CONCORD, 'Mayor, Concord city', CONCORD_COUNCIL],
       [CONCORD, 'City Councilor at large, Concord city', CONCORD_COUNCIL],
       [CONCORD, 'Ward Councilor, Concord city Ward 3', CONCORD_COUNCIL],
@@ -605,20 +631,11 @@ describe('New Hampshire statute pass, municipal', () => {
     ).toBe(
       'The City Council shall by Ordinance regulate the reporting of contributions to, and expenditures by, a candidate or political committee made for the purpose of influencing the election of any candidate for the office of Mayor, Councilor-at-large or Ward Councilor, or any person or committee for the purpose of influencing the passage of any ballot or referendum question.',
     );
-    // Every entry of the family carries statute powers but Salem's seven, whose charter council
-    // takes none of the selectmen's statutory powers.
+    // Every entry of the family carries statute powers except Salem's library trustees.
     const bare = municipalEntries()
       .filter((o) => o.powers.length === 0)
       .map((o) => o.key);
-    expect(bare).toEqual([
-      'salem-town-council',
-      'salem-moderator',
-      'salem-supervisors',
-      'salem-clerk',
-      'salem-treasurer',
-      'salem-library-trustees',
-      'salem-trust-trustees',
-    ]);
+    expect(bare).toEqual(['salem-library-trustees']);
     expect(municipalEntries()).toHaveLength(29);
   });
 
@@ -704,7 +721,7 @@ describe('New Hampshire statute pass, municipal', () => {
 
   it('elected superintendents, regents and township officers', () => {
     // The town officers RSA 669:15 and 31:22 make elective in every town are township officers of
-    // the town, each with its statute powers but Salem's, which take none under its charter; no
+    // the town, each with its statute powers (Salem's library trustees have no power id); no
     // superintendent or regent reaches a town or city.
     const officers = (unit: string) =>
       officesOf(merged, unit)
@@ -726,11 +743,11 @@ describe('New Hampshire statute pass, municipal', () => {
     ]);
     expect(officers(SALEM)).toEqual([
       ['Library trustee, Salem town', 3, ''],
-      ['Supervisor of the checklist, Salem town', 3, ''],
-      ['Town clerk, Salem town', 1, ''],
-      ['Town moderator, Salem town', 1, ''],
-      ['Town treasurer, Salem town', 1, ''],
-      ['Trustee of trust funds, Salem town', 3, ''],
+      ['Supervisor of the checklist, Salem town', 3, 'election-administration 3'],
+      ['Town clerk, Salem town', 1, 'election-administration 2'],
+      ['Town moderator, Salem town', 1, 'election-administration 3, poll-worker-appointments 2'],
+      ['Town treasurer, Salem town', 1, 'public-fund-investment 3'],
+      ['Trustee of trust funds, Salem town', 3, 'public-fund-investment 3'],
     ]);
     for (const unit of ALL) {
       expect(

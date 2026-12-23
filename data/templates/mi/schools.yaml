@@ -82,7 +82,8 @@ government_types:
             source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-1223'
             quote: 'If authorized by resolution of the board of a school district, the treasurer may invest debt retirement funds, building and site funds, building and site sinking funds, or general funds of the district.'
             citation: 'MCL 380.1223(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -163,7 +164,8 @@ government_types:
             source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-1223'
             quote: 'If authorized by resolution of the board of a school district, the treasurer may invest debt retirement funds, building and site funds, building and site sinking funds, or general funds of the district.'
             citation: 'MCL 380.1223(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -232,7 +234,8 @@ government_types:
             source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-1223'
             quote: 'If authorized by resolution of the board of a school district, the treasurer may invest debt retirement funds, building and site funds, building and site sinking funds, or general funds of the district.'
             citation: 'MCL 380.1223(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -502,7 +505,13 @@ statewide:
         source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VIII-3'
         quote: 'Leadership and general supervision over all public education, including adult education and instructional programs in state institutions, except as to institutions of higher education granting baccalaureate degrees, is vested in a state board of education. It shall serve as the general planning and coordinating body for all public education, including higher education, and shall advise the legislature as to the financial requirements in connection therewith.'
         citation: 'Mich. Const. 1963, art. VIII, § 3'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 10000
+      period: 'meeting'
+      source_url: 'https://www.legislature.mi.gov/documents/2025-2026/publicact/htm/2026-PA-0021.htm'
+      quote: 'The per diem payments are set at the following rates : (a) State board of education - president - $110.00 per day. (b) State board of education - member other than president - $100.00 per day. (2) The department shall not pay a state board of education member a per diem for more than 30 days per year.'
+      citation: '2026 PA 21, art. 3, § 351 (FY 2026-27 ordinary member per diem, capped at 30 days per year; president receives $110.00 per day).'
     pay_range: null
     benefits: null
     eligibility:
@@ -564,7 +573,13 @@ statewide:
         source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-390-5'
         quote: 'The regents shall have power to enact ordinances, by-laws and regulations for the government of the university; to elect a president, to fix, increase and reduce the regular number of professors and tutors, and to appoint the same, and to determine the amount of their salaries'
         citation: 'MCL 390.5'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-390-22'
+      quote: 'The regents and visitors of the university shall each receive pay for the actual and necessary expenses incurred by them in the performance of their duties, which shall be paid out of the university interest fund.'
+      citation: 'MCL 390.22 (reimbursement of actual and necessary expenses only; no salary)'
     pay_range: null
     benefits: null
     eligibility:

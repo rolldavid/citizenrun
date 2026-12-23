@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import type { RenderResult } from '@testing-library/react';
 import { useContext, useEffect } from 'react';
 import type { JSX } from 'react';
@@ -353,6 +353,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // Unmounting can start a fade: on the real clock it would outlive the test environment.
+  cleanup();
   vi.useRealTimers();
   vi.restoreAllMocks();
 });

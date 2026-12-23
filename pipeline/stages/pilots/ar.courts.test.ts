@@ -572,16 +572,55 @@ describe('Arkansas statute pass, court', () => {
     // The circuit judges' list holds the type's two defaults, now with their quotes; the state
     // district judges' list lowers sentencing to 2 (misdemeanours and preliminary felony matters).
     expect([...(defaults.get('trial-judge') ?? [])].sort(byPower)).toEqual(CIRCUIT);
-    // The appellate courts: no default for the type and no power of the list in what was read,
-    // so no rows.
+    // The appellate courts have no national default for their type, so they carry only the
+    // constitutional jurisdiction rows written on their entries (Ark. Const. amend. 80, §§ 2, 4, 5).
     expect(defaults.get('state-appellate-judge')).toBeUndefined();
     const appellate = familyEntries().filter((e) => e.office_type === 'state-appellate-judge');
     expect(appellate).toHaveLength(13);
+    const SUPREME_COURT_URL = 'https://www.arcourts.gov/courts/supreme-court';
+    const APPEALS_URL = 'https://www.arcourts.gov/courts/court-of-appeals';
+    const SUPREME_QUOTE =
+      'The Supreme Court has statewide appellate jurisdiction and such other original jurisdiction as provided by the Constitution. Id. at §2. The Arkansas Supreme Court exercises general superintending control over all courts of the state. Id. at §4.';
+    const APPEALS_QUOTE =
+      'The jurisdiction of the Arkansas Court of Appeals is determined by the Arkansas Supreme Court. See Ark. Sup. Ct. R. 1-2 ("Appellate jurisdiction of the Supreme Court and Court of Appeals").';
     for (const entry of appellate) {
-      expect(entry.powers, entry.key).toEqual([]);
+      if (entry.key.startsWith('supreme-court-')) {
+        expect(
+          entry.powers.map((p) => [p.power, p.relevance, p.citation, p.source_url]),
+          entry.key,
+        ).toEqual([
+          [
+            'bail-and-sentencing',
+            2,
+            'Ark. Const. amend. 80, §§ 2, 4 (Arkansas Judiciary)',
+            SUPREME_COURT_URL,
+          ],
+        ]);
+      } else {
+        expect(
+          entry.powers.map((p) => [p.power, p.relevance, p.citation, p.source_url]),
+          entry.key,
+        ).toEqual([
+          [
+            'bail-and-sentencing',
+            2,
+            'Ark. Const. amend. 80, § 5; Ark. Sup. Ct. R. 1-2 (Arkansas Judiciary)',
+            APPEALS_URL,
+          ],
+        ]);
+      }
     }
-    expect(powersOf(STATE, 'Chief Justice of the Arkansas Supreme Court')).toEqual([]);
-    expect(powersOf(STATE, `${APPEALS} 6`)).toEqual([]);
+    expect(
+      powersOf(STATE, 'Chief Justice of the Arkansas Supreme Court').map((r) => [
+        r.power_id,
+        r.relevance,
+        r.quote,
+        r.source_url,
+      ]),
+    ).toEqual([['bail-and-sentencing', 2, SUPREME_QUOTE, SUPREME_COURT_URL]]);
+    expect(
+      powersOf(STATE, `${APPEALS} 6`).map((r) => [r.power_id, r.relevance, r.quote, r.source_url]),
+    ).toEqual([['bail-and-sentencing', 2, APPEALS_QUOTE, APPEALS_URL]]);
   });
 
   it('trial courts sit on their county unions', () => {

@@ -603,6 +603,24 @@ describe('UserProfileScreenView', () => {
     }
   });
 
+  it('opens the followers list as a dialog at medium and expanded', () => {
+    for (const viewport of [MEDIUM, EXPANDED]) {
+      draw(fixtures.userFollowers, viewport);
+      const dialog = screen.getByRole('dialog', { name: 'Followers' });
+      expect(dialog, String(viewport[0])).toBe(screen.getByTestId(LIST));
+      // A sheet's handle is the phone's: nothing here closes the list but the dialog's own scrim.
+      expect(
+        screen.queryAllByLabelText('Close').map((element) => element.getAttribute('data-testid')),
+        String(viewport[0]),
+      ).toEqual([`${LIST}-scrim`]);
+    }
+    // On a phone the same list is the sheet, whose handle closes it too.
+    draw(fixtures.userFollowers, COMPACT);
+    expect(
+      screen.queryAllByLabelText('Close').map((element) => element.getAttribute('data-testid')),
+    ).toContain(`${LIST}-grabber`);
+  });
+
   it('Running rows show only what the view-model holds', () => {
     draw(fixtures.userRunning);
     gridAt(COMPACT[0]);
@@ -824,6 +842,13 @@ describe("the account's page of a visitor with no session on the web", () => {
     expect(fixtures.userDefault.data.publicPage).toBeNull();
     draw(fixtures.userDefault);
     expect(screen.queryByTestId('public.footer')).toBeNull();
+  });
+
+  it('keeps the public footer at expanded when logged out', () => {
+    draw(fixtures.userLoggedOut, EXPANDED);
+    const footer = screen.getByTestId('public.footer');
+    // The page's last thing, after the account's posts.
+    expect(before(screen.getByTestId('profile.content'), footer)).toBe(true);
   });
 
   it('the whole content carries data-nosnippet', () => {

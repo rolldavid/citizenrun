@@ -79,6 +79,7 @@ import { SOURCE as nySboeResults } from './ny.ts';
 import { nycSource } from './nyc.ts';
 import { SOURCE as ohSosResults } from './oh.ts';
 import { SOURCE as okSosResults } from './ok.ts';
+import { SOURCE as orSosResults } from './or.ts';
 import { SOURCE as paDosResults } from './pa.ts';
 import { SOURCE as riBoeResults } from './ri.ts';
 import { scResults } from './sc.ts';
@@ -170,6 +171,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   NY: [nySboeResults, nycSource],
   OH: [ohSosResults],
   OK: [okSosResults],
+  OR: [orSosResults],
   PA: [paDosResults],
   RI: [riBoeResults],
   SC: [scResults],

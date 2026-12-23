@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { repoRoot } from './lib/repo-root.ts';
 
 // apps/mobile/babel.config.cjs writes each value imported by name from the generated API client's
-// entry as a request of its own, which metro.config.cjs resolves to the file that defines it.
+// entry, or from the shared package's, as a request of its own, which metro.config.cjs resolves to
+// the file that defines it.
 
 type Babel = {
   transformSync: (
@@ -18,10 +19,10 @@ const fromApp = createRequire(join(APP, 'package.json'));
 const fromPreset = createRequire(fromApp.resolve('babel-preset-expo'));
 const babel = fromPreset('@babel/core') as Babel;
 
-function transform(code: string): string {
+function transform(code: string, cwd = APP): string {
   const result = babel.transformSync(code, {
     filename: join(APP, 'src/lib/sample.ts'),
-    cwd: APP,
+    cwd,
     root: APP,
     configFile: join(APP, 'babel.config.cjs'),
     caller: { name: 'metro', bundler: 'metro', platform: 'web' },
@@ -62,14 +63,45 @@ describe('babel.config.cjs', () => {
     expect(requests(code)).toEqual(['@citizenrun/shared/api/getMe', '@citizenrun/shared/api']);
   });
 
+  it('gives each value imported from the shared entry a request of its own', () => {
+    const code = transform(
+      [
+        "import type { Brand } from '@citizenrun/shared';",
+        "import { ApiError, type ErrorCode, LIMITS as limits } from '@citizenrun/shared';",
+        'export const used = (a: Brand, b: ErrorCode) => [a, b, ApiError, limits];',
+      ].join('\n'),
+    );
+    expect(requests(code)).toEqual([
+      '@citizenrun/shared/root/ApiError',
+      '@citizenrun/shared/root/LIMITS',
+    ]);
+  });
+
+  it('gives each value exported again from the shared entry a request of its own', () => {
+    const code = transform("export { motion, LIMITS as limits } from '@citizenrun/shared';");
+    expect(requests(code)).toEqual([
+      '@citizenrun/shared/root/motion',
+      '@citizenrun/shared/root/LIMITS',
+    ]);
+    expect(code).toContain('limits');
+  });
+
+  it('keeps the shared entry whole in a build of another app', () => {
+    const code = transform(
+      "import { ApiError } from '@citizenrun/shared';\nexport const used = ApiError;",
+      repoRoot(),
+    );
+    expect(requests(code)).toEqual(['@citizenrun/shared']);
+  });
+
   it('leaves other imports alone', () => {
     const code = transform(
       [
-        "import { ApiError } from '@citizenrun/shared';",
+        "import { countClaim } from '@citizenrun/shared/record';",
         "import { session } from '@/platform/session';",
-        'export const used = [ApiError, session];',
+        'export const used = [countClaim, session];',
       ].join('\n'),
     );
-    expect(requests(code)).toEqual(['@citizenrun/shared', '@/platform/session']);
+    expect(requests(code)).toEqual(['@citizenrun/shared/record', '@/platform/session']);
   });
 });

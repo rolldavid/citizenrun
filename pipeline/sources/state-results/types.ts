@@ -84,6 +84,7 @@ export type ResultsSourceId =
   | 'nm-sos-results'
   | 'nv-sos-results'
   | 'ok-sos-results'
+  | 'or-sos-results'
   | 'ri-boe-results'
   | 'sc-results'
   | 'sd-sos-results'

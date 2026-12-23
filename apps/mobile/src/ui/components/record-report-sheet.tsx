@@ -134,7 +134,12 @@ export function RecordReportSheet({
               </Text>
             </View>
           </View>
-          <ScrollView style={scroller} keyboardShouldPersistTaps="handled" onFocus={passFocusOn}>
+          <ScrollView
+            style={scroller}
+            keyboardShouldPersistTaps="handled"
+            onFocus={passFocusOn}
+            showsVerticalScrollIndicator={false}
+          >
             <View style={FORM}>
               <View>
                 <Text role="body">{accepted}</Text>

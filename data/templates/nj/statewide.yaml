@@ -164,7 +164,12 @@ statewide:
       source_url: 'https://www.njleg.state.nj.us/constitution'
       quote: 'The candidate of each political party for election to the office of Lieutenant Governor shall be selected by the candidate of that party nominated for election to the office of Governor.'
       citation: 'N.J. Const. art. V, § I, ¶ 4'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'the Lieutenant Governor shall become Governor, until a new Governor is elected and qualifies.'
+        citation: 'N.J. Const. art. V, § I, ¶ 6'
     pay:
       kind: 'salary'
       amount_cents: 21000000

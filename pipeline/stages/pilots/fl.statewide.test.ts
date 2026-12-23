@@ -535,9 +535,16 @@ describe('Florida statute pass, statewide', () => {
       CONSTITUTION,
       'Every bill passed by the legislature shall be presented to the governor for approval and shall become a law if the governor approves and signs it, or fails to veto it within seven consecutive days after presentation.',
     ]);
-    // The Lieutenant Governor performs only the duties the Governor assigns or the law prescribes
-    // (Art. IV, s. 2): no power an id names, and the type has no default.
-    expect(powerRows('lieutenant-governor')).toEqual([]);
+    // The Lieutenant Governor performs duties pertaining to the office of governor assigned by
+    // the governor or prescribed by law (Art. IV, s. 2), grounded under state-legislation at 1.
+    expect(powerRows('lieutenant-governor')).toEqual([
+      [
+        'state-legislation',
+        1,
+        `${CONSTITUTION}#A4S02`,
+        'There shall be a lieutenant governor, who shall perform such duties pertaining to the office of governor as shall be assigned by the governor, except when otherwise provided by law, and such other duties as may be prescribed by law.',
+      ],
+    ]);
     // The Attorney General may sue to enforce the minimum wage (Art. X, s. 24(e)) and appoints the
     // statewide prosecutor (Art. IV, s. 4(b)).
     expect(summary('attorney-general')).toEqual([
@@ -569,6 +576,7 @@ describe('Florida statute pass, statewide', () => {
     }
     expect(withPowers.map((e) => e.key)).toEqual([
       'governor',
+      'lieutenant-governor',
       'attorney-general',
       'chief-financial-officer',
       'commissioner-of-agriculture',

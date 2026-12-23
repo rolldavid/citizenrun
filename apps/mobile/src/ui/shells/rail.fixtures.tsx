@@ -118,8 +118,64 @@ export const STATES = {
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
+  // The items under a pointer, under a press and with the keyboard's focus, in each form.
+  labeledHovered: {
+    variant: 'labeled',
+    active: 'home',
+    unread: { messages: 0, activity: 0 },
+    place: null,
+    onNavigate: () => undefined,
+    onReselect: () => undefined,
+  },
+  labeledPressed: {
+    variant: 'labeled',
+    active: 'home',
+    unread: { messages: 0, activity: 0 },
+    place: null,
+    onNavigate: () => undefined,
+    onReselect: () => undefined,
+  },
+  labeledFocused: {
+    variant: 'labeled',
+    active: 'home',
+    unread: { messages: 0, activity: 0 },
+    place: null,
+    onNavigate: () => undefined,
+    onReselect: () => undefined,
+  },
+  iconsHovered: {
+    variant: 'icons',
+    active: 'home',
+    unread: { messages: 0, activity: 0 },
+    place: null,
+    onNavigate: () => undefined,
+    onReselect: () => undefined,
+  },
+  iconsPressed: {
+    variant: 'icons',
+    active: 'home',
+    unread: { messages: 0, activity: 0 },
+    place: null,
+    onNavigate: () => undefined,
+    onReselect: () => undefined,
+  },
+  iconsFocused: {
+    variant: 'icons',
+    active: 'home',
+    unread: { messages: 0, activity: 0 },
+    place: null,
+    onNavigate: () => undefined,
+    onReselect: () => undefined,
+  },
 } as const satisfies Readonly<Record<string, RailProps>>;
 
-export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};
+export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {
+  labeledHovered: { hovered: true },
+  labeledPressed: { pressed: true },
+  labeledFocused: { focused: true },
+  iconsHovered: { hovered: true },
+  iconsPressed: { pressed: true },
+  iconsFocused: { focused: true },
+};
 
 export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> = {};

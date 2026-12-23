@@ -176,7 +176,7 @@ describe('Colorado courts part', () => {
     expect(track?.track).toBe('incumbent');
     expect(track?.whereToFile?.value).toBe('the secretary of state');
     expect(track?.whereToFile?.citation.citation).toBe('Colo. Const. art. VI, sec. 25');
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.petitionDue).toBeNull();
     // Art. VI, sec. 25 states no hour.
@@ -363,7 +363,7 @@ describe('Colorado courts statute pass', () => {
       expect(track?.whereToFile?.value).toBe(
         'the Election Commission of the City and County of Denver',
       );
-      expect(track?.fee).toBeNull();
+      expect(track?.fee?.value).toEqual({ kind: 'none' });
     }
   });
 });

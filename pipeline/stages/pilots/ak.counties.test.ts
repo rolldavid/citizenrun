@@ -553,8 +553,11 @@ describe('Alaska statute pass, county', () => {
         .map((r): PowerRow => [r.power_id, r.relevance])
         .sort(byPower),
     ).toEqual([...BOROUGH_MAYOR].sort(byPower));
-    // The assembly placeholder entry: its office takes no powers, so no defaults either.
-    expect(mergedEntry('borough-assembly').powers).toEqual([]);
+    // The assembly placeholder entry carries the general-law borough assembly powers; its
+    // placeholder office still expands with no power rows.
+    expect(mergedEntry('borough-assembly').powers).toEqual(
+      mergedEntry('matanuska-susitna-borough-assembly').powers,
+    );
     expect(powersOf(HAINES, 'Haines Borough Assembly')).toEqual([]);
   });
 

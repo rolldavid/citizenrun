@@ -404,7 +404,7 @@ export const ROWS: readonly RestrictedRow[] = [
   {
     id: 'mobile-node',
     files: ['apps/mobile/**'],
-    ignores: ['apps/mobile/e2e/**', 'apps/mobile/*.config.*'],
+    ignores: ['apps/mobile/e2e/**', 'apps/mobile/store/**', 'apps/mobile/*.config.*'],
     patterns: [
       { regex: '^node:', message: 'App code runs on phones and in browsers: no node: module.' },
       {

@@ -491,9 +491,27 @@ describe('Iowa statute pass, county', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The recorder's entry gives no powers and its type has no national default, so it has none.
-    expect(countyEntry('county-recorder').powers).toEqual([]);
-    expect(powerRows(STORY_COUNTY, 'Story County Recorder')).toEqual([]);
+    // The recorder's type has no national default; its entry carries real estate transfer tax
+    // collection under Iowa Code § 428A.5.
+    const recorderPower = {
+      power: 'property-tax-levy',
+      relevance: 1,
+      source_url: 'https://www.legis.iowa.gov/docs/code/428A.5.pdf',
+      quote:
+        'The amount of tax imposed by this chapter shall be paid to the county recorder in the county where the real property is located and the amount received shall appear on the face of the document or instrument.',
+      citation: 'Iowa Code § 428A.5',
+    };
+    expect(countyEntry('county-recorder').powers).toEqual([recorderPower]);
+    expect(
+      powerRows(STORY_COUNTY, 'Story County Recorder').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+        p.quote,
+      ]),
+    ).toEqual([
+      [recorderPower.power, recorderPower.relevance, recorderPower.source_url, recorderPower.quote],
+    ]);
     // A board entry with statute powers carries no default the pass could not quote: the national
     // county-commission default local-wage-labor-standards is gone (331.304(12)(a) bars a county
     // from setting wage and leave terms), and no row is left without its quote.

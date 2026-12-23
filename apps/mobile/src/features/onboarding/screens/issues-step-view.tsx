@@ -273,11 +273,16 @@ export function IssuesStepView({
             {heading}
           </Text>
         )}
-        <View style={heading === null ? null : HELPER}>
-          <Text role="body" tone="secondary">
-            {helper}
-          </Text>
-        </View>
+        {/* Under another screen's title a load that failed stands alone, as that screen's other
+          states do: the line that says how many to pick is left out. The step keeps its heading
+          and its line. */}
+        {failed && heading === null ? null : (
+          <View style={heading === null ? null : HELPER}>
+            <Text role="body" tone="secondary">
+              {helper}
+            </Text>
+          </View>
+        )}
         {/* An empty state brings its own room above it. */}
         <View style={failed ? null : CONTROL}>{controlOf()}</View>
       </View>
