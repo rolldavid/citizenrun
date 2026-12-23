@@ -231,9 +231,9 @@ export function bodyOfficeOf(
 }
 
 function effectiveOfficeLabel(
-  office: Pick<BodyOffice, 'label' | 'jurisdictionDistrictLabel' | 'schoolBoard'>,
+  office: Pick<BodyOffice, 'label' | 'jurisdictionDistrictLabel'>,
 ): string | null {
-  return office.jurisdictionDistrictLabel === true && !office.schoolBoard ? null : office.label;
+  return office.jurisdictionDistrictLabel === true ? null : office.label;
 }
 
 /** A body page's stored HTML and when it was last checked. */
@@ -763,7 +763,13 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
       const placement =
         member.family === 'school_board' && bodyOffices.length === 1 && bodyOffices[0]?.schoolBoard
           ? { slug: bodyOffices[0].slug, seat: null }
-          : placeMember(member, bodyOffices, unitOffices);
+          : member.family !== 'school_board' &&
+              bodyOffices.length === 1 &&
+              bodyOffices[0]?.schoolBoard &&
+              bodyOffices[0].label !== null &&
+              bodyOffices[0].jurisdictionDistrictLabel === true
+            ? ({ listed: 'seat_unknown' } as const)
+            : placeMember(member, bodyOffices, unitOffices);
       if ('listed' in placement) {
         listed.push(listedRow(body.unit_key, member, stored, placement.listed));
         continue;

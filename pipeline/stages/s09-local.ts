@@ -4162,7 +4162,9 @@ export function placeDirectoryRows(input: {
       bodyOffices.length === 1 &&
       bodyOffices[0] !== undefined &&
       bodyOffices[0].seats > 1 &&
-      (bodyOffices[0].label === null || seatKey(bodyOffices[0].label) === 'at-large') &&
+      (bodyOffices[0].label === null ||
+        bodyOffices[0].jurisdictionDistrictLabel === true ||
+        seatKey(bodyOffices[0].label) === 'at-large') &&
       input.records?.get(bodyOffices[0].slug)?.placeholder === false
     ) {
       const seatNumMatch = /^(?:District|Zone|Area)\s+([1-9]\d{0,2})$/iu.exec(row.seat.trim());
