@@ -313,10 +313,6 @@ async function publicPages(context: BrowserContext, testInfo: TestInfo): Promise
   return pages;
 }
 
-function isDesktop(testInfo: TestInfo): boolean {
-  return testInfo.project.name.startsWith('desktop');
-}
-
 function baseUrlOf(testInfo: TestInfo): string {
   const base = testInfo.project.use.baseURL;
   if (base === undefined) {

@@ -819,8 +819,11 @@ describe('who is running, and the action card', () => {
     expect(presentActionCard(dataOf(fixtures.officeNoElection).office, t, ctx).filing).toBeNull();
 
     // No day count where filing is not open: the closing line stands alone.
-    for (const name of ['officeClosed', 'officeNotOpenYet'] as const) {
-      const card = presentActionCard(dataOf(fixtures[name]).office, t, ctx);
+    for (const [name, vm] of [
+      ['officeClosed', fixtures.officeClosed],
+      ['officeNotOpenYet', fixtures.officeNotOpenYet],
+    ] as const) {
+      const card = presentActionCard(dataOf(vm).office, t, ctx);
       expect(card.filing, name).toMatchObject({ days: null, caution: null });
       expect(card.filing?.head, name).not.toBe('');
     }
@@ -876,8 +879,11 @@ describe('the first facts', () => {
       value: { text: 'Fri, Nov 27', about: false },
       daysLeft: { count: '12', words: 'days left' },
     });
-    for (const name of ['officeAllUnknown', 'officeNoElection'] as const) {
-      expect(heroOf(dataOf(fixtures[name])).deadline, name).toBeNull();
+    for (const [name, vm] of [
+      ['officeAllUnknown', fixtures.officeAllUnknown],
+      ['officeNoElection', fixtures.officeNoElection],
+    ] as const) {
+      expect(heroOf(dataOf(vm)).deadline, name).toBeNull();
     }
   });
 

@@ -1384,7 +1384,7 @@ export function presentPay(
               footingOf(
                 pay.field,
                 payLabel,
-                value.text === null ? null : sentence,
+                sentence,
                 depth.proofs[pay.field],
                 t,
                 ctx,

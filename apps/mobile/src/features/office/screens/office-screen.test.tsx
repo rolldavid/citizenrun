@@ -1317,10 +1317,14 @@ describe('OfficeScreenView', () => {
     const unknown = new RegExp(english('common:notKnownYet'), 'giu');
     for (const viewport of [COMPACT, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
-      for (const name of ['officeAllUnknown', 'officeGaps', 'officeMinimal'] as const) {
-        draw(fixtures[name]);
+      for (const [name, vm] of [
+        ['officeAllUnknown', fixtures.officeAllUnknown],
+        ['officeGaps', fixtures.officeGaps],
+        ['officeMinimal', fixtures.officeMinimal],
+      ] as const) {
+        draw(vm);
         const where = `${name} at ${String(viewport[0])}`;
-        const { sections } = dataOf(fixtures[name]);
+        const { sections } = dataOf(vm);
         // A fact is on the page or it is not: none is a tile or a row that says it is unknown.
         for (const field of document.querySelectorAll('[data-testid^="office.field-"]')) {
           const id = field.getAttribute('data-testid') ?? '';
