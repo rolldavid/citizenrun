@@ -8,6 +8,7 @@ import type { OfficeEntry } from '@/lib/view-models/common.types';
 import { head } from '@/platform/head';
 import { List } from '@/ui/components/list';
 import { Screen } from '@/ui/components/screen';
+import { HeroSourceScope } from '@/ui/transition';
 
 import type { LandingViewModel } from '../view-models/landing.types';
 import { useLandingViewModel } from '../view-models/use-landing-view-model';
@@ -46,24 +47,27 @@ export function LandingPageView({ vm }: { vm: LandingViewModel }): JSX.Element {
       footer={<PublicFooter chrome={vm.publicPage} testID="public.footer" />}
       testID="landing.screen"
     >
-      <List
-        items={sample ?? NO_SAMPLE}
-        renderItem={renderCard}
-        keyOf={keyOf}
-        typeOf={typeOf}
-        separator="dotted"
-        status="end"
-        header={
-          <LandingHeader
-            signUpHref={signUpHref}
-            stores={vm.stores}
-            showSectionHeader={sample !== null}
-          />
-        }
-        // With no sample the header's button is the one call to sign up.
-        end={sample === null ? null : <LandingEnd signUpHref={signUpHref} />}
-        testID="landing.list"
-      />
+      {/* Each office of the sample opens its public page by MO-card-to-page. */}
+      <HeroSourceScope testID="landing.card-hero">
+        <List
+          items={sample ?? NO_SAMPLE}
+          renderItem={renderCard}
+          keyOf={keyOf}
+          typeOf={typeOf}
+          separator="dotted"
+          status="end"
+          header={
+            <LandingHeader
+              signUpHref={signUpHref}
+              stores={vm.stores}
+              showSectionHeader={sample !== null}
+            />
+          }
+          // With no sample the header's button is the one call to sign up.
+          end={sample === null ? null : <LandingEnd signUpHref={signUpHref} />}
+          testID="landing.list"
+        />
+      </HeroSourceScope>
     </Screen>
   );
 }

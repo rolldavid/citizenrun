@@ -10,7 +10,7 @@ import type {
   ReloadReason,
 } from '@/platform/links/types';
 
-/** openIssuedUrl records no URL (a presigned link is a secret); openMail records no address. */
+/** openIssuedUrl records no URL (a presigned link is a secret); openMail records no address; runViewTransition no node. */
 export type LinksFakeCall =
   | { op: 'openExternal'; url: string }
   | { op: 'openIssuedUrl' }
@@ -22,7 +22,8 @@ export type LinksFakeCall =
   | { op: 'fontsReady'; faces: readonly PageFontFace[] }
   | { op: 'followAppTarget'; href: string }
   | { op: 'sendBeacon'; nudgeId: NudgeId; target: BeaconTarget | null }
-  | { op: 'removePublicHero' };
+  | { op: 'removePublicHero' }
+  | { op: 'runViewTransition'; name: string | null };
 
 /** A scripted app target: one answer for every path, or a function of the path the code passed. */
 export type ScriptedAppTarget = AppTarget | null | ((path: string) => AppTarget | null);
@@ -42,6 +43,7 @@ const state: {
   fontsReady: boolean;
   appTarget: ScriptedAppTarget;
   publicPageData: PublicPageData | null;
+  viewTransitionsSupported: boolean;
 } = {
   appSettingsSupported: true,
   storeListingSupported: false,
@@ -51,6 +53,7 @@ const state: {
   fontsReady: true,
   appTarget: null,
   publicPageData: null,
+  viewTransitionsSupported: false,
 };
 
 export const links: Links = {
@@ -114,6 +117,19 @@ export const links: Links = {
   sendBeacon: (nudgeId, target) => {
     calls.push({ op: 'sendBeacon', nudgeId, target });
   },
+  get viewTransitionsSupported() {
+    return state.viewTransitionsSupported;
+  },
+  runViewTransition: async (request) => {
+    calls.push({ op: 'runViewTransition', name: request.name });
+    const supported = state.viewTransitionsSupported;
+    try {
+      await request.update();
+    } catch {
+      return supported ? 'skipped' : 'unsupported'; // the module never rejects
+    }
+    return supported ? 'transitioned' : 'unsupported';
+  },
 };
 
 export const linksFake = {
@@ -159,6 +175,10 @@ export const linksFake = {
   scriptIssuedUrl: (outcome: OpenOutcome): void => {
     state.issuedUrl = outcome;
   },
+  /** False by default (the phone apps, and a browser without View Transitions). */
+  setViewTransitionsSupported: (value: boolean): void => {
+    state.viewTransitionsSupported = value;
+  },
   scriptFontsReady: (answer: boolean): void => {
     state.fontsReady = answer;
   },
@@ -179,5 +199,6 @@ export const linksFake = {
     state.fontsReady = true;
     state.appTarget = null;
     state.publicPageData = null;
+    state.viewTransitionsSupported = false;
   },
 };
