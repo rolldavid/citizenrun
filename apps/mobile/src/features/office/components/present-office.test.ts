@@ -46,7 +46,12 @@ import {
 } from './present-office';
 import type { Fact, OfficePageActions } from './present-office';
 import { presentResults } from './present-office-scores';
-import { presentHolderRecord, presentPersonDepth, presentWin } from './present-office-win';
+import {
+  presentHolderRecord,
+  presentPersonDepth,
+  presentWin,
+  winNamesCommittees,
+} from './present-office-win';
 import type { PersonDepthBind } from './present-office-win';
 
 // The closing text and the map row's words are pure and live in their components' files. The parts
@@ -1744,6 +1749,50 @@ describe('what it takes to win, how to run and how to support', () => {
     expect(win?.parts.every((part) => part.proof === null || part.proof.onReport === null)).toBe(
       true,
     );
+  });
+
+  it("names no committee's kind before the names have loaded", () => {
+    const { money } = WIN.win.path;
+    const holder = money.holders[0];
+    const whole = holder?.kinds ?? null;
+    if (holder === undefined || whole === null) {
+      throw new Error('the fixture has a holder with a breakdown');
+    }
+    /** The office, its first holder's money cut to `kinds`. */
+    const withKinds = (kinds: Partial<typeof whole>): OfficeReadyData => ({
+      ...WIN,
+      win: {
+        ...WIN.win,
+        path: {
+          ...WIN.win.path,
+          money: { ...money, holders: [{ ...holder, kinds: { ...whole, ...kinds } }] },
+        },
+      },
+    });
+    const committees = [{ fecKind: 'pac_labor', cents: 2_000_000 }];
+    const data = withKinds({ committees });
+    expect(winNamesCommittees(data.win)).toBe(true);
+    expect(winNamesCommittees(withKinds({ committees: [] }).win)).toBe(false);
+
+    // The app before the funding, record and method catalogs have loaded: their keys read as keys.
+    const early = ((key: string, vars?: Readonly<Record<string, string | number>>) =>
+      /^(funding|record|method):/u.test(key) ? key : t(key, vars)) as TFunction;
+    const RAW = /(funding|record|method):[a-z]/u;
+    expect(JSON.stringify(presentWin(data, early, ctx, pageActions()))).toMatch(RAW);
+    expect(JSON.stringify(presentWin(data, early, ctx, pageActions(), false))).not.toMatch(RAW);
+
+    const waiting = presentWin(data, t, ctx, pageActions(), false);
+    const full = presentWin(data, t, ctx, pageActions());
+    const detailsOf = (win: typeof full): string[] =>
+      (win?.parts.find((part) => part.key === 'money')?.details ?? []).map((line) =>
+        JSON.stringify(line),
+      );
+    // One sentence waits; the headline and the rest of the card stand as they will.
+    expect(detailsOf(full).length - detailsOf(waiting).length).toBe(1);
+    expect(waiting?.headline.map((line) => line.text)).toEqual(
+      full?.headline.map((line) => line.text),
+    );
+    expect(waiting?.parts.map((part) => part.key)).toEqual(full?.parts.map((part) => part.key));
   });
 
   it('the headline leads the block', () => {

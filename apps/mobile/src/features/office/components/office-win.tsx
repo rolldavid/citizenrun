@@ -1,12 +1,13 @@
 import type { JSX } from 'react';
 import { View } from 'react-native';
 
+import { useRecordCatalogs } from '@/lib/record-catalogs';
 import { WinPath } from '@/ui/components/win-path';
 
 import { UnknownLine } from './office-missing';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
-import { presentWin } from './present-office-win';
+import { presentWin, winNamesCommittees } from './present-office-win';
 
 /**
  * Block 3c: what it takes to win the office, under the deal (D-943, D-948). One card: the headline,
@@ -16,7 +17,10 @@ import { presentWin } from './present-office-win';
  */
 export function OfficeWin({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
   const page = useOfficeSheets();
-  const win = presentWin(data, t, ctx, page);
+  // The kinds of committees are worded in a catalog that loads on demand.
+  const named = winNamesCommittees(data.win);
+  const loaded = useRecordCatalogs(named);
+  const win = presentWin(data, t, ctx, page, loaded || !named);
   return win === null ? null : (
     <View>
       <WinPath {...win} />
