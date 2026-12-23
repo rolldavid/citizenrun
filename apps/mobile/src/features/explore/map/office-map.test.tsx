@@ -842,7 +842,7 @@ describe('OfficeMap', () => {
     };
     const fill = layer('cr-local-fill').paint['fill-color'];
     expect(JSON.stringify(layer('cr-pins-hit').filter)).not.toContain('c:');
-    expect(screen.queryByTestId('explore.map-impact-note')).toBeNull();
+    expect(screen.queryByTestId('explore.map-filter-note')).toBeNull();
 
     drawn.redraw({ level: 'local', filter: RENT_PAID });
     expect(JSON.stringify(layer('cr-pins-hit').filter)).toContain('c:l2112.1');
@@ -852,9 +852,21 @@ describe('OfficeMap', () => {
     expect(layer('cr-local-fill').paint['fill-color']).toEqual(fill);
 
     drawn.redraw({ level: 'local', filter: NO_FILTER, impactFilterSet: true });
-    expect(screen.getByTestId('explore.map-impact-note').textContent).toBe(
+    expect(screen.getByTestId('explore.map-filter-note').textContent).toBe(
       'The map does not use the Impact filter. The list does.',
     );
+    // "My issues" narrows the list and not the map: the map says that too, alone or with Impact.
+    drawn.redraw({ level: 'local', filter: NO_FILTER, myIssuesSet: true });
+    expect(screen.getByTestId('explore.map-filter-note').textContent).toBe(
+      'The map shows offices for every issue. The list shows My issues.',
+    );
+    drawn.redraw({ level: 'local', filter: NO_FILTER, myIssuesSet: true, impactFilterSet: true });
+    expect(screen.getByTestId('explore.map-filter-note').textContent).toBe(
+      'The map shows offices for every issue and does not use the Impact filter. The list does both.',
+    );
+    // An issue chip narrows both: nothing to say.
+    drawn.redraw({ level: 'local', filter: RENT_PAID });
+    expect(screen.queryByTestId('explore.map-filter-note')).toBeNull();
   });
 
   it('a pin under a filter is named with the offices that pass it', () => {

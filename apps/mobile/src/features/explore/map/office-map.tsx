@@ -238,6 +238,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     level,
     filter,
     impactFilterSet,
+    myIssuesSet,
     wide,
     selection,
     highlight,
@@ -1002,13 +1003,17 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             );
           }}
         >
-          {impactFilterSet ? (
+          {impactFilterSet || myIssuesSet ? (
             <View
               style={[STATUS_LINE, NOTE, { backgroundColor: theme.color.surface }]}
-              testID="explore.map-impact-note"
+              testID="explore.map-filter-note"
             >
               <Text role="caption" tone="secondary">
-                {t('explore:map.impactNotOnMap')}
+                {impactFilterSet && myIssuesSet
+                  ? t('explore:map.myIssuesImpactNotOnMap')
+                  : impactFilterSet
+                    ? t('explore:map.impactNotOnMap')
+                    : t('explore:map.myIssuesNotOnMap')}
               </Text>
             </View>
           ) : null}

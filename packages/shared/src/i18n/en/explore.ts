@@ -148,6 +148,9 @@ export const explore = {
     wideOff: 'Show the list',
     wideEscHint: 'Esc',
     impactNotOnMap: 'The map does not use the Impact filter. The list does.',
+    myIssuesNotOnMap: 'The map shows offices for every issue. The list shows My issues.',
+    myIssuesImpactNotOnMap:
+      'The map shows offices for every issue and does not use the Impact filter. The list does both.',
     showWholeMap: 'Whole map',
     zoomToOffices: 'Zoom to offices',
     zoomInNotice: 'Zoom in to see offices.',

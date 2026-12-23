@@ -656,6 +656,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         level,
         filter: mapFilter,
         impactFilterSet: unmappedFilters(filters).includes('minImpact'),
+        // "My issues" sends the viewer's issues to the list; the map counts every office.
+        myIssuesSet: selectedIssueId === null && viewerIssueIds.length > 0,
         selection,
         highlight: state.highlight,
         cameraRequest: state.cameraRequest,

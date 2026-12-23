@@ -75,6 +75,8 @@ export type OfficeMapProps = {
   filter: MapFilter; // what narrows the map: the chosen issue and the filters a tile can answer
   /** Whether a filter is set that the map cannot apply (Impact): the map says so. */
   impactFilterSet: boolean;
+  /** Whether the list is narrowed to the viewer's own issues, which the map is not: the map says so. */
+  myIssuesSet: boolean;
   /** Wider map (desktop only): null where the map has no list beside it to hide. */
   wide: { on: boolean; onToggle: () => void } | null;
   selection: MapSelection | null;

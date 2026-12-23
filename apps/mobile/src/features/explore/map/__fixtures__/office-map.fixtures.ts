@@ -158,6 +158,7 @@ export function officeMapProps(overrides?: Partial<OfficeMapProps>): OfficeMapPr
     level: 'federal',
     filter: NO_FILTER,
     impactFilterSet: false,
+    myIssuesSet: false,
     wide: null,
     selection: null,
     highlight: null,

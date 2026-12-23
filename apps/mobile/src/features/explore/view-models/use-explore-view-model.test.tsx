@@ -320,6 +320,19 @@ describe('useExploreViewModel', () => {
     expect(data.setLocationHref).toBe('/settings/location');
   });
 
+  it("tells the map when the list is narrowed to the viewer's issues, which the map is not", async () => {
+    const hook = await withMap();
+    // "My issues" is chosen and the viewer follows two issues.
+    expect(propsOf(hook).myIssuesSet).toBe(true);
+    expect(propsOf(hook).impactFilterSet).toBe(false);
+    act(() => {
+      dataOf(hook).onSelectIssue('climate');
+    });
+    await until(() => propsOf(hook).filter.issueId === 'climate');
+    // An issue chip narrows the list and the map alike.
+    expect(propsOf(hook).myIssuesSet).toBe(false);
+  });
+
   it('a chip narrows the mixed grid', async () => {
     const hook = await loaded();
     act(() => {

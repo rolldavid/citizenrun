@@ -356,6 +356,7 @@ const MAP_PROPS: MapProps = {
     deadlineWithin: null,
   },
   impactFilterSet: false,
+  myIssuesSet: false,
   selection: null,
   highlight: null,
   cameraRequest: null,
