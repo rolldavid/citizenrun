@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
+import { restartMissingRuns } from '../account/next-run.ts';
 import {
   REPORT_HOLD_CHECK_SECONDS,
   REPORT_HOLD_MAX_DAYS,
@@ -10,8 +11,8 @@ import {
 import { recordDigestCounts } from '../records/digest-counts.ts';
 import type { JobDefinition } from '../types.ts';
 
-// J-reports.sla: the moderation clocks' hourly alerts and the daily count digest. It writes no
-// row; every alert goes through J-notify.event or J-ops.alert, whose dedupe keys and throttles
+// J-reports.sla: the moderation clocks' hourly alerts, the restart of a deletion that lost its next
+// run, and the daily count digest. It writes no row; every alert goes through J-notify.event or J-ops.alert, whose dedupe keys and throttles
 // absorb a repeated run. Every "now" is the job clock's.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -135,12 +136,12 @@ async function stuckDeletions(ctx: JobContext, now: Date): Promise<number> {
   const cutoff = new Date(now.getTime() - STUCK_DELETION_MS);
   // A decision is seen at the job's next look; two of them before it counts as missed.
   const seenBy = new Date(now.getTime() - 2 * REPORT_HOLD_CHECK_SECONDS * 1000);
-  const holdCutoff = new Date(cutoff.getTime() - REPORT_HOLD_MAX_DAYS * DAY_MS);
+  const holdCutoff = new Date(now.getTime() - REPORT_HOLD_MAX_DAYS * DAY_MS);
   const [row] = await ctx.db.execute<{ count: number }>(
     sql`select count(*)::int as count from users u
         where u.status = 'deleting'
           and u.deletion_requested_at < ${cutoff.toISOString()}::timestamptz
-          and (u.deletion_requested_at < ${holdCutoff.toISOString()}::timestamptz
+          and (u.deletion_requested_at <= ${holdCutoff.toISOString()}::timestamptz
             or not ${emptiedUser()}
             or not ${reportKeepsContent(sql`u.id`, seenBy)})`,
     'objects',
@@ -220,7 +221,8 @@ async function digest(ctx: JobContext, now: Date): Promise<void> {
 
 /**
  * J-reports.sla: `hourly` raises the open reports' clock, the removal requests' due and overdue
- * alerts, the unfiled CyberTipline reports' daily task and the stuck deletions' alert; `digest`
+ * alerts, the unfiled CyberTipline reports' daily task and the stuck deletions' alert, and
+ * restarts each deletion whose next run is missing or overdue; `digest`
  * sends the day's moderation counts. Logs counts only.
  */
 export const reportsSla: JobDefinition<'reports.sla'> = {
@@ -237,6 +239,7 @@ export const reportsSla: JobDefinition<'reports.sla'> = {
     const removals = await removalClock(ctx, now);
     const cybertip = await cybertipClock(ctx, now);
     const stuck = await stuckDeletions(ctx, now);
-    ctx.log.info('reports.sla.hourly', { reports, ...removals, cybertip, stuck });
+    const restarted = await restartMissingRuns(ctx);
+    ctx.log.info('reports.sla.hourly', { reports, ...removals, cybertip, stuck, restarted });
   },
 };

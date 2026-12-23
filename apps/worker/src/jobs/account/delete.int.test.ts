@@ -61,7 +61,7 @@ import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { and, eq, gte, lt, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { testWorkerEnv } from '../../testing/env.ts';
 import type { EveryKind, EveryKindOptions } from '../../testing/every-kind.ts';
 import { insertEveryKind } from '../../testing/every-kind.ts';
@@ -1964,6 +1964,21 @@ describe('J-account.delete', () => {
     expect(await userCount(again)).toBe(1);
     expect(await signInsOf(again)).toHaveLength(3);
     expect(await rowsHolding('legal_holds', 'id', holdId)).toBe(1);
+    // The legal hold leaves the ban a suspension for it would: of the plain values, not the held.
+    const ring = testKeys();
+    expect(new Set((await bansStored()).map((ban) => ban.identityHash))).toEqual(
+      new Set([
+        keyedHash(ring, { kind: 'email', email: kind.user.email }),
+        ...signIns.map((row) =>
+          keyedHash(ring, {
+            kind: 'subject',
+            provider: row.provider as 'email' | 'apple' | 'google',
+            subject: row.subject,
+          }),
+        ),
+      ]),
+    );
+    expect((await bansStored()).every((ban) => ban.reason === 'legal')).toBe(true);
 
     for (const value of [kind.user.email, kind.user.handle, kind.user.id]) {
       expect(anyLineHolds(value)).toBe(false);
@@ -2004,6 +2019,8 @@ describe('J-account.delete', () => {
 
       expect(await signInsOf(kind.user.id)).toEqual([]);
       expect(await objectsOf(kind.user.id)).toEqual([]);
+      // No hold and no suspension, so no ban, as after any deletion.
+      expect(await bansStored()).toEqual([]);
       if (end === 'other') {
         // The other report still keeps the post, and no identity with it.
         expect(await rowsNaming(kind.user.id)).toEqual({ 'posts.author_id': 1 });
@@ -2030,6 +2047,42 @@ describe('J-account.delete', () => {
       expect(await rowsNaming(author.id), reason).toEqual({ 'posts.author_id': 1 });
       expect(await filledColumns(author.id), reason).toEqual({});
     }
+  });
+
+  it('waits for a decision with nothing else locked', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    // The run lowers the counters of the other user's post, which a decision on the comment locks.
+    const report = await insertReport(getTestDb(), {
+      reporterId: kind.other.id,
+      targetType: 'comment',
+      targetId: kind.social.userCommentId,
+    });
+    await markDeleting(kind.user.id);
+
+    const running: Promise<void>[] = [];
+    await getTestDb().transaction(async (admin) => {
+      await admin.execute(sql`select id from reports where id = ${report.id}::uuid for update`);
+      running.push(run(kind.user.id, clock));
+      await vi.waitFor(
+        async () => {
+          const [row] = await admin.execute<{ waiting: boolean }>(
+            sql`select exists (select 1 from pg_locks l
+                  join pg_stat_activity a on a.pid = l.pid
+                  where not l.granted and a.datname = current_database()) as waiting`,
+            'objects',
+          );
+          expect(row?.waiting).toBe(true);
+        },
+        { timeout: 15_000, interval: 50 },
+      );
+      // `nowait` fails at once when the waiting run holds the row.
+      await admin.execute(
+        sql`select id from posts where id = ${kind.social.otherPostId}::uuid for update nowait`,
+      );
+    });
+    await Promise.all(running);
+    expect(await rowsNaming(kind.user.id)).toEqual({ 'comments.author_id': 1 });
   });
 
   it('waits while a legal hold on their content is being made', async () => {

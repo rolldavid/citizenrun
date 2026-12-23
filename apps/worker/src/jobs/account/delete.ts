@@ -9,6 +9,8 @@ import {
   follows,
   isHeldIdentity,
   isHeldIdentitySql,
+  legalHolds,
+  plainIdentity,
   postTags,
   posts,
   rateLimits,
@@ -38,12 +40,14 @@ import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError, RetryableJobError, errorClassOf } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { appleRevokeConfig, revokeAppleToken } from './apple-revoke.ts';
+import { enqueueNextRun } from './next-run.ts';
 import {
   REPORT_HOLD_CHECK_SECONDS,
   deleteAllButHold,
   emptiedUser,
   findReportHold,
   holdSecondsLeft,
+  lockHoldReports,
 } from './report-hold.ts';
 import type { ReportHold } from './report-hold.ts';
 
@@ -96,7 +100,10 @@ async function checkpoint(ctx: JobContext): Promise<void> {
 }
 
 type DeletingUser = {
+  /** Null also when the address is held: it is no longer theirs to write to (D-1079). */
   email: string | null;
+  /** The address as it was, held or not. */
+  plainEmail: string | null;
   emailStatus: string;
   handle: string | null;
   locale: string;
@@ -130,8 +137,8 @@ async function loadDeletingUser(ctx: JobContext, userId: string): Promise<Deleti
     return null;
   }
   return {
-    // A held address (D-1079) is no longer theirs to write to, and a new account may use it.
     email: user.email === null || isHeldIdentity(userId, user.email) ? null : user.email,
+    plainEmail: user.email === null ? null : plainIdentity(userId, user.email),
     emailStatus: user.emailStatus,
     handle: user.handle,
     locale: user.locale,
@@ -652,14 +659,33 @@ function isIdentityProvider(provider: string): provider is 'email' | 'apple' | '
   return provider === 'email' || provider === 'apple' || provider === 'google';
 }
 
-// Step 7: a suspended account leaves the keyed hashes of each sign-in identity and of its
-// email, so neither can sign up again; nothing is stored in clear.
+// Why the account's identity is banned; null when it is not. A suspension carries its reason, one
+// without is recorded as `other`. A legal hold suspends an active account for `legal`; it leaves a
+// `deleting` one to this job (D-407), so the hold itself bans here.
+async function banReasonOf(
+  ctx: JobContext,
+  userId: string,
+  user: DeletingUser,
+): Promise<string | null> {
+  if (user.suspendedAt !== null) {
+    return user.suspendedReason ?? 'other';
+  }
+  // index: legal_holds_user
+  const [hold] = await ctx.db
+    .select({ id: legalHolds.id })
+    .from(legalHolds)
+    .where(and(eq(legalHolds.userId, userId), eq(legalHolds.status, 'active')))
+    .limit(1);
+  return hold === undefined ? null : 'legal';
+}
+
+// Step 7: a suspended or legally held account leaves the keyed hashes of each sign-in identity and
+// of its email, so neither can sign up again; nothing is stored in clear.
 async function banIdentities(ctx: JobContext, userId: string, user: DeletingUser): Promise<number> {
-  if (user.suspendedAt === null) {
+  const reason = await banReasonOf(ctx, userId, user);
+  if (reason === null) {
     return 0;
   }
-  // A suspension carries its reason; one without is recorded as `other`.
-  const reason = user.suspendedReason ?? 'other';
   // index: auth_identities_user
   const identities = await ctx.db
     .select({ provider: authIdentities.provider, subject: authIdentities.subject })
@@ -667,10 +693,6 @@ async function banIdentities(ctx: JobContext, userId: string, user: DeletingUser
     .where(eq(authIdentities.userId, userId));
   const rows: { identityHash: string; kind: 'subject' | 'email'; reason: string }[] = [];
   for (const identity of identities) {
-    // The run that held a sign-in method wrote its ban.
-    if (isHeldIdentity(userId, identity.subject)) {
-      continue;
-    }
     if (!isIdentityProvider(identity.provider)) {
       throw new PermanentJobError('An identity names an unknown provider.');
     }
@@ -678,15 +700,15 @@ async function banIdentities(ctx: JobContext, userId: string, user: DeletingUser
       identityHash: keyedHash(ctx.keys, {
         kind: 'subject',
         provider: identity.provider,
-        subject: identity.subject,
+        subject: plainIdentity(userId, identity.subject),
       }),
       kind: 'subject',
       reason,
     });
   }
-  if (user.email !== null) {
+  if (user.plainEmail !== null) {
     rows.push({
-      identityHash: keyedHash(ctx.keys, { kind: 'email', email: user.email }),
+      identityHash: keyedHash(ctx.keys, { kind: 'email', email: user.plainEmail }),
       kind: 'email',
       reason,
     });
@@ -748,11 +770,13 @@ async function finishWithHold(
     Math.min(REPORT_HOLD_CHECK_SECONDS, holdSecondsLeft(requestedAt, now)),
   );
   const counted = await ctx.db.transaction(async (tx) => {
+    // Before lowerCounters, which locks other people's posts.
+    await lockHoldReports(tx, hold);
     const lowered = await lowerCounters(tx, userId);
     if (!(await deleteAllButHold(tx, userId, hold, now))) {
       return null;
     }
-    await ctx.enqueue('account.delete', { userId, skipDeferral: false }, { tx, startAfter });
+    await enqueueNextRun(ctx, tx, { userId, skipDeferral: false }, startAfter);
     return lowered;
   });
   if (counted === null) {
@@ -802,10 +826,8 @@ export const accountDelete: JobDefinition<'account.delete'> = {
 
     // The wait ends with the hold's job, which is retried twice and then fails for good.
     if (await legalHoldRunning(ctx, userId)) {
-      await ctx.enqueue(
-        'account.delete',
-        { userId, skipDeferral },
-        { startAfter: LEGAL_HOLD_WAIT_SECONDS },
+      await ctx.db.transaction((tx) =>
+        enqueueNextRun(ctx, tx, { userId, skipDeferral }, LEGAL_HOLD_WAIT_SECONDS),
       );
       ctx.log.info('account.delete.waiting', { reason: 'legal_hold' });
       return;

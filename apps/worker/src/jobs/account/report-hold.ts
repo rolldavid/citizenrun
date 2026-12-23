@@ -320,10 +320,23 @@ async function trimKeptRows(tx: Tx, hold: ReportHold, now: Date): Promise<void> 
 }
 
 /**
+ * Locks the hold's reports, before any other row of the transaction. An admin's decision locks the
+ * same reports first, in id order, and only then posts, comments and accounts, so whichever comes
+ * second waits here with nothing locked.
+ */
+export async function lockHoldReports(tx: Tx, hold: ReportHold): Promise<void> {
+  // index: reports_pkey
+  await tx.execute(
+    sql`select id from reports where id = any(${uuids(hold.reportIds)}) order by id for share`,
+  );
+}
+
+/**
  * Deletes the user row, so every foreign key does to the account what it does in a full deletion,
  * and puts back a row with the same id that holds only the reported content. The kept rows wait
  * under a stand-in row meanwhile, so nothing has to be listed table by table and a table added
- * later is covered. False when the user row is gone. Runs in the caller's transaction.
+ * later is covered. False when the user row is gone. Runs in the caller's transaction, after
+ * lockHoldReports.
  */
 export async function deleteAllButHold(
   tx: Tx,
@@ -331,11 +344,6 @@ export async function deleteAllButHold(
   hold: ReportHold,
   now: Date,
 ): Promise<boolean> {
-  // A decision locks its reports first, in id order: so does this, and neither waits on the other
-  // with a lock in hand. index: reports_pkey
-  await tx.execute(
-    sql`select id from reports where id = any(${uuids(hold.reportIds)}) order by id for share`,
-  );
   const [user] = await tx
     .select({
       createdAt: users.createdAt,
