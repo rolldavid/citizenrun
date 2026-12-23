@@ -24,6 +24,7 @@ import {
 import { outcomes, reconcile } from '../ops/collection/feedback.ts';
 import { learn } from '../ops/collection/learning.ts';
 import { LISTING_DATASET } from '../sources/census-gus.ts';
+import { SOURCE_IDS as CO_SPECIAL_DISTRICT_IDS } from '../sources/state-local-rosters/co-special-district-boards.ts';
 import { localPastHoldersUrl, parseLocalHolders } from '../sources/wikidata-local.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
@@ -1949,6 +1950,15 @@ describe('s09-local roster sources (B4)', () => {
               failed: [],
               unreadLines: [],
             },
+            ...CO_SPECIAL_DISTRICT_IDS.map((directory) => ({
+              kind: 'ok' as const,
+              directory,
+              rows: [],
+              counts: emptyCounts,
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            })),
           ]);
         },
       },
