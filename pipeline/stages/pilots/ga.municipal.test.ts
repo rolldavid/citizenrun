@@ -224,6 +224,8 @@ type PowerRow = [power: string, relevance: number];
 
 const CONSTITUTION =
   'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0';
+const TITLE_36 =
+  'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html';
 const ATHENS_CHARTER =
   'https://library.municode.com/ga/athens-clarke_county/codes/code_of_ordinances?nodeId=PTICH';
 const COLUMBUS_CHARTER =
@@ -261,9 +263,10 @@ const MACON_COMMISSION: readonly PowerRow[] = [
   ['utility-rates', 2],
 ];
 
-/** Every entry of the fragment with a powers list; the Atlanta and Augusta mayors have none. */
+/** Every entry of the fragment with a powers list. */
 function expectedPowers(): Record<string, readonly PowerRow[]> {
   const out: Record<string, readonly PowerRow[]> = {
+    'atlanta-mayor': [['police-jail-budget', 2]],
     'atlanta-council-president': GOVERNING_BODY,
     'atlanta-council-post-1': GOVERNING_BODY,
     'atlanta-council-post-2': GOVERNING_BODY,
@@ -271,6 +274,7 @@ function expectedPowers(): Record<string, readonly PowerRow[]> {
     'atlanta-council-district': GOVERNING_BODY,
     'athens-clarke-mayor': [['zoning-land-use', 2]],
     'athens-clarke-commission-district': GOVERNING_BODY,
+    'augusta-richmond-mayor': [['police-jail-budget', 2]],
     'columbus-mayor': [
       ['zoning-land-use', 2],
       ['police-jail-budget', 2],
@@ -352,7 +356,9 @@ describe('Georgia statute pass, municipal', () => {
         expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
         expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
         expect(
-          [CONSTITUTION, ATHENS_CHARTER, COLUMBUS_CHARTER, MACON_CHARTER].includes(p.source_url),
+          [CONSTITUTION, TITLE_36, ATHENS_CHARTER, COLUMBUS_CHARTER, MACON_CHARTER].includes(
+            p.source_url,
+          ),
           `${o.key} ${p.source_url}`,
         ).toBe(true);
       }
@@ -385,13 +391,12 @@ describe('Georgia statute pass, municipal', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // Atlanta's charter was not read, so its mayor keeps the type's defaults, unquoted.
-    expect(entry('atlanta-mayor').powers).toEqual([]);
-    expect(powerRows(ATLANTA, 'Atlanta city Mayor')).toEqual([
-      ['public-employee-bargaining', 2, null, null],
-      ['rent-tenant-rules', 3, null, null],
-      ['zoning-land-use', 3, null, null],
+    // Atlanta's mayor carries O.C.G.A. § 36-81-4's executive-budget authority, replacing the
+    // unquoted national defaults.
+    expect(entry('atlanta-mayor').powers.map((p) => [p.power, p.relevance, p.source_url])).toEqual([
+      ['police-jail-budget', 2, TITLE_36],
     ]);
+    expect(powerRows(ATLANTA, 'Atlanta city Mayor')).toEqual(entryRows('atlanta-mayor'));
   });
 
   it('terms start as the law says', () => {

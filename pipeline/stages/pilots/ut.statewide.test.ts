@@ -228,7 +228,7 @@ describe('UT statewide family', () => {
     // September, so the write-in deadline is Friday 1 September (20A-9-601(1)(a)).
     expect(tracksOf('Utah State Auditor', 'general', null)).toEqual([
       ['independent', '2028-01-03', '2028-06-15', '17:00', null, 1_000],
-      ['write_in', null, '2028-09-01', '17:00', null, null],
+      ['write_in', null, '2028-09-01', '17:00', null, 0],
     ]);
   });
 });

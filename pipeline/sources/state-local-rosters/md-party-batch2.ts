@@ -53,7 +53,8 @@ export const MD_PARTY_BATCH2_SOURCES: readonly DirectorySource[] = [
 const NON_INCUMBENT =
   /\b(?:vacan\w*|open|unfilled|unknown|pending|resigned|deceased|interim|acting|former|removed|tbd|none|non-member)\b/iu;
 
-const ALLOWED_ROLE = /^(?:Chair|Chairman|Chairwoman|Vice Chairman|Vice Chair|Secretary|Treasurer|Member)$/iu;
+const ALLOWED_ROLE =
+  /^(?:Chair|Chairman|Chairwoman|Vice Chairman|Vice Chair|Secretary|Treasurer|Member)$/iu;
 
 export function mdBatch2Period(day: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/u.test(day) && day >= '2026-11-17' && day < '2030-11-19';
@@ -147,9 +148,11 @@ export function parseCalvertParty(html: string, today: string): DirectoryRead {
       role,
       party: 'Republican',
       sourceUrl: URL,
-      quote: ['Calvert County Republican Central Committee Members', item.holder.full, item.role].join(
-        SEP,
-      ),
+      quote: [
+        'Calvert County Republican Central Committee Members',
+        item.holder.full,
+        item.role,
+      ].join(SEP),
       readOn: today,
     });
     if (!rowCarriesContact(row)) candidates.push(row);
@@ -188,7 +191,8 @@ export async function readCalvertParty(ctx: RunContext): Promise<DirectoryRead> 
     },
     async (body) => {
       for await (const chunk of body) {
-        if (!(chunk instanceof Uint8Array) || (total += chunk.byteLength) > maxBytes) return 'abort';
+        if (!(chunk instanceof Uint8Array) || (total += chunk.byteLength) > maxBytes)
+          return 'abort';
         parts.push(chunk);
       }
       return 'done';

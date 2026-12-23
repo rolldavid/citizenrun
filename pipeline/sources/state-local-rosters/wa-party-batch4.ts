@@ -305,11 +305,7 @@ function personId(holder: HolderName): string {
   );
 }
 
-export function waBatch4Title(
-  unitName: string,
-  title: string,
-  seat: string | null,
-): string | null {
+export function waBatch4Title(unitName: string, title: string, seat: string | null): string | null {
   return unitName === UNIT_NAME && seat && title === ROLE_PREFIX + seat
     ? unitName + ' ' + title
     : null;

@@ -33,7 +33,12 @@ export type EbrCouncilDatasetSpec = {
   readonly hasAtLarge: boolean;
 };
 
-export const LA_EBR_COUNCIL_DATASETS: readonly EbrCouncilDatasetSpec[] = [
+export const LA_EBR_COUNCIL_DATASETS: readonly [
+  EbrCouncilDatasetSpec,
+  EbrCouncilDatasetSpec,
+  EbrCouncilDatasetSpec,
+  EbrCouncilDatasetSpec,
+] = [
   {
     id: 'xqij-9yqb',
     unitName: 'Baton Rouge',
@@ -81,7 +86,7 @@ export const LA_EBR_COUNCILS: DirectorySource = {
   state: 'LA',
   name: 'East Baton Rouge Parish Municipal and Metropolitan Councils Directory',
   publisher: 'City of Baton Rouge / Parish of East Baton Rouge',
-  url: ebrCouncilUrl(LA_EBR_COUNCIL_DATASETS[0]!),
+  url: ebrCouncilUrl(LA_EBR_COUNCIL_DATASETS[0]),
   hosts: ['data.brla.gov'],
   form: 'json',
   cadence: 'weekly',

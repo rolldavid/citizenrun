@@ -628,8 +628,14 @@ describe('Maryland statute pass, municipal', () => {
         'The Comptroller shall: (a) serve as a member of the Board of Estimates; (b) serve as a member of the Board of Finance;',
       ],
     ]);
-    // An unread municipality's placeholder body has no power rows (PIPE-expand step 2).
-    expect(entry('municipal-legislative-body').powers).toEqual([]);
+    // An unread municipality's placeholder entry carries its statutory powers in the template,
+    // while the expanded placeholder office gets no power rows.
+    expect(entry('municipal-legislative-body').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['zoning-land-use', 3],
+      ['property-tax-levy', 3],
+      ['police-jail-budget', 2],
+      ['public-fund-investment', 2],
+    ]);
     expect(rowsOf(merged, WALKERSVILLE, 'Walkersville town Legislative Body')).toEqual([]);
   });
 

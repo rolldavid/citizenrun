@@ -75,7 +75,7 @@ describe('data/owner-saves.yaml', () => {
           folder,
           seed: { kind: 'none' },
           consumer: null,
-          closed: false,
+          closed: true,
         });
         expect(matchSave(folder === 'md' ? 'la' : 'md', name, items), name).toBeNull();
       }

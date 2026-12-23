@@ -52,7 +52,9 @@ describe('tx-party-batch5', () => {
     for (let i = 60; i < 110; i++) {
       const code = String(1000 + i);
       if (i === 60) {
-        lines.push(`${code},Foster,Bob,FosterName,456 Synthetic St,Dallas,75202,,214-555-0199,bob@example.test`);
+        lines.push(
+          `${code},Foster,Bob,FosterName,456 Synthetic St,Dallas,75202,,214-555-0199,bob@example.test`,
+        );
       } else {
         lines.push(`${code},,,,,,,,,`);
       }

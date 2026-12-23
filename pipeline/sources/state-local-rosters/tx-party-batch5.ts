@@ -240,11 +240,7 @@ function buildBatch5Read(
   };
 }
 
-export function txBatch5Title(
-  unitName: string,
-  title: string,
-  seat: string | null,
-): string | null {
+export function txBatch5Title(unitName: string, title: string, seat: string | null): string | null {
   return seat && /^\d{4}$/u.test(seat) && title === ROLE_PREFIX + seat
     ? unitName + ' ' + title
     : null;
@@ -302,7 +298,10 @@ export function txBatch5Unit(
 
 export function dallasSheetCsvUrl(
   html: string,
-): { readonly kind: 'ok'; readonly csvUrl: string; readonly sheetUrl: string } | { readonly kind: 'refused' } | null {
+):
+  | { readonly kind: 'ok'; readonly csvUrl: string; readonly sheetUrl: string }
+  | { readonly kind: 'refused' }
+  | null {
   const $ = load(html);
   if (hasUnexpectedTermsLink($)) return { kind: 'refused' };
   if (words($('title').text()) !== TX_DALLAS_DEM_CFG.quotePrefix) return null;

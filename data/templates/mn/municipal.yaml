@@ -64,7 +64,7 @@ government_types:
           - power: 'zoning-land-use'
             relevance: 3
             source_url: 'https://www.revisor.mn.gov/statutes/cite/462.357'
-            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a municipality may by ordinance regulate on the earth''s surface, in the air space above the surface, and in subsurface areas, the location, height, width, bulk, type of foundation, number of stories, size of buildings and other structures, the percentage of lot which may be occupied, the size of yards and other open spaces, the density and distribution of population, the uses of buildings and structures for trade, industry, residence, recreation, public activities, or other purposes'
+            quote: "For the purpose of promoting the public health, safety, morals, and general welfare, a municipality may by ordinance regulate on the earth's surface, in the air space above the surface, and in subsurface areas, the location, height, width, bulk, type of foundation, number of stories, size of buildings and other structures, the percentage of lot which may be occupied, the size of yards and other open spaces, the density and distribution of population, the uses of buildings and structures for trade, industry, residence, recreation, public activities, or other purposes"
             citation: 'Minn. Stat. 462.357, subd. 1; municipality, 462.352, subd. 2'
           - power: 'building-energy-codes'
             relevance: 2
@@ -152,7 +152,7 @@ government_types:
           - power: 'zoning-land-use'
             relevance: 3
             source_url: 'https://www.revisor.mn.gov/statutes/cite/462.357'
-            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a municipality may by ordinance regulate on the earth''s surface, in the air space above the surface, and in subsurface areas, the location, height, width, bulk, type of foundation, number of stories, size of buildings and other structures, the percentage of lot which may be occupied, the size of yards and other open spaces, the density and distribution of population, the uses of buildings and structures for trade, industry, residence, recreation, public activities, or other purposes'
+            quote: "For the purpose of promoting the public health, safety, morals, and general welfare, a municipality may by ordinance regulate on the earth's surface, in the air space above the surface, and in subsurface areas, the location, height, width, bulk, type of foundation, number of stories, size of buildings and other structures, the percentage of lot which may be occupied, the size of yards and other open spaces, the density and distribution of population, the uses of buildings and structures for trade, industry, residence, recreation, public activities, or other purposes"
             citation: 'Minn. Stat. 462.357, subd. 1; municipality, 462.352, subd. 2'
           - power: 'building-energy-codes'
             relevance: 2
@@ -422,7 +422,7 @@ government_types:
           - power: 'zoning-land-use'
             relevance: 3
             source_url: 'https://www.revisor.mn.gov/statutes/cite/462.357'
-            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a municipality may by ordinance regulate on the earth''s surface, in the air space above the surface, and in subsurface areas, the location, height, width, bulk, type of foundation, number of stories, size of buildings and other structures, the percentage of lot which may be occupied, the size of yards and other open spaces, the density and distribution of population, the uses of buildings and structures for trade, industry, residence, recreation, public activities, or other purposes'
+            quote: "For the purpose of promoting the public health, safety, morals, and general welfare, a municipality may by ordinance regulate on the earth's surface, in the air space above the surface, and in subsurface areas, the location, height, width, bulk, type of foundation, number of stories, size of buildings and other structures, the percentage of lot which may be occupied, the size of yards and other open spaces, the density and distribution of population, the uses of buildings and structures for trade, industry, residence, recreation, public activities, or other purposes"
             citation: 'Minn. Stat. 462.357, subd. 1; municipality, 462.352, subd. 2'
           - power: 'building-energy-codes'
             relevance: 2
@@ -508,7 +508,7 @@ government_types:
           - power: 'zoning-land-use'
             relevance: 3
             source_url: 'https://www.revisor.mn.gov/statutes/cite/462.357'
-            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a municipality may by ordinance regulate on the earth''s surface, in the air space above the surface, and in subsurface areas, the location, height, width, bulk, type of foundation, number of stories, size of buildings and other structures, the percentage of lot which may be occupied, the size of yards and other open spaces, the density and distribution of population, the uses of buildings and structures for trade, industry, residence, recreation, public activities, or other purposes'
+            quote: "For the purpose of promoting the public health, safety, morals, and general welfare, a municipality may by ordinance regulate on the earth's surface, in the air space above the surface, and in subsurface areas, the location, height, width, bulk, type of foundation, number of stories, size of buildings and other structures, the percentage of lot which may be occupied, the size of yards and other open spaces, the density and distribution of population, the uses of buildings and structures for trade, industry, residence, recreation, public activities, or other purposes"
             citation: 'Minn. Stat. 462.357, subd. 1; municipality, 462.352, subd. 2'
           - power: 'building-energy-codes'
             relevance: 2
@@ -528,7 +528,7 @@ government_types:
           - power: 'property-tax-levy'
             relevance: 3
             source_url: 'https://www.newhopemn.gov/city_hall/city_council'
-            quote: 'Adopting the City''s annual budget and setting the property tax levy.'
+            quote: "Adopting the City's annual budget and setting the property tax levy."
             citation: 'City of New Hope, City Council'
           - power: 'local-transport-funding'
             relevance: 2

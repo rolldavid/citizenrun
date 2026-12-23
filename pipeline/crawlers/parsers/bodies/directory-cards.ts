@@ -65,7 +65,7 @@ const DRUPAL_SEAT_CLASS =
 const DRUPAL_TERM_CLASS = /views-field-field-(?:term|expir)|field--name-field-(?:term|expir)/i;
 
 const CMS_CARD_SELECTOR = [
-  'article',
+  'article[class]',
   '.card',
   '.member-card',
   '.official-card',

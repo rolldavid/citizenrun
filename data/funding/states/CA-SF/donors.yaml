@@ -57,14 +57,15 @@ donors:
       - International Brotherhood Electrical Workers Local 6
     decided_on: 2026-12-22
   - key: state:CA-SF:international-union-of-elevator-constructors-local-8-pac
-    name: "INTERNATIONAL UNION OF ELEVATOR CONSTRUCTORS LOCAL #8 PAC"
+    name: 'INTERNATIONAL UNION OF ELEVATOR CONSTRUCTORS LOCAL #8 PAC'
     spellings:
-      - "INTERNATIONAL UNION OF ELEVATOR CONSTRUCTORS LOCAL #8 PAC"
+      - 'INTERNATIONAL UNION OF ELEVATOR CONSTRUCTORS LOCAL #8 PAC'
       - International Union Elevator Constructors Local 8
-      - "International Union of Elevator Constructors Local #8 PAC"
+      - 'International Union of Elevator Constructors Local #8 PAC'
     decided_on: 2026-12-22
   - key: state:CA-SF:international-union-of-elevator-constructors-local-8-pac-sponsored-by-international-union-of-elevator-constructors-local-8
-    name: INTERNATIONAL UNION OF ELEVATOR CONSTRUCTORS LOCAL 8 PAC SPONSORED BY INTERNATIONAL UNION OF
+    name:
+      INTERNATIONAL UNION OF ELEVATOR CONSTRUCTORS LOCAL 8 PAC SPONSORED BY INTERNATIONAL UNION OF
       ELEVATOR CONSTRUCTORS LOCAL 8
     spellings:
       - INTERNATIONAL UNION OF ELEVATOR CONSTRUCTORS LOCAL 8 PAC SPONSORED BY INTERNATIONAL UNION OF
@@ -96,7 +97,8 @@ donors:
       - National Union Healthcare Workers Candidate Committee
     decided_on: 2026-12-22
   - key: state:CA-SF:national-union-of-healthcare-workers-candidate-committee-for-quality-patient-care-and-union-democracy
-    name: NATIONAL UNION OF HEALTHCARE WORKERS CANDIDATE COMMITTEE FOR QUALITY PATIENT CARE AND UNION
+    name:
+      NATIONAL UNION OF HEALTHCARE WORKERS CANDIDATE COMMITTEE FOR QUALITY PATIENT CARE AND UNION
       DEMOCRACY
     spellings:
       - NATIONAL UNION OF HEALTHCARE WORKERS CANDIDATE COMMITTEE FOR QUALITY PATIENT CARE AND UNION
@@ -240,7 +242,7 @@ donors:
     name: TEAMSTERS LOCAL UNION 350 PAC
     spellings:
       - TEAMSTERS LOCAL UNION 350 PAC
-      - "Teamsters Local Union #350 PAC"
+      - 'Teamsters Local Union #350 PAC'
       - Teamsters Local Union 350 PAC
     decided_on: 2026-12-22
   - key: state:CA-SF:teamsters-local-union-no-665
@@ -250,9 +252,9 @@ donors:
       - Teamsters Local Union No. 665 Political Action Committee
     decided_on: 2026-12-22
   - key: state:CA-SF:teamsters-union-local-665
-    name: "Teamsters Union Local #665"
+    name: 'Teamsters Union Local #665'
     spellings:
-      - "Teamsters Union Local #665"
+      - 'Teamsters Union Local #665'
       - Teamsters Union Local 665
     decided_on: 2026-12-22
   - key: state:CA-SF:teamsters-union-local-no-665-pac

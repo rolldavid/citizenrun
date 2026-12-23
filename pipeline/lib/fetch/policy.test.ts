@@ -286,7 +286,7 @@ describe('host-shadowing policy resolution', () => {
     }
   });
 
-  it('resolves the real data/sources.yaml register cleanly for lacity.gov and apps.elections.virginia.gov', async () => {
+  it('resolves the real data/sources.yaml register cleanly for lacity.gov, maps.lacity.org, and apps.elections.virginia.gov', async () => {
     const sources = await loadSources();
     const { modeRules } = sourceHostRules(sources);
     expect(modeRules).toBeDefined();
@@ -295,8 +295,13 @@ describe('host-shadowing policy resolution', () => {
       sources.filter((s) => s.mode === 'browser' && s.terms_read_on === null).map((s) => s.id),
     );
 
-    const laDir = resolveModePolicy('https://lacity.gov/directory', modeRules, unread);
-    expect(laDir.sourceId).toBe('ca-la-officials');
+    const laDir = resolveModePolicy(
+      'https://maps.lacity.org/lahub/rest/services/Boundaries/MapServer/13/query?where=1%3D1&outFields=NAME,District,District_Name&returnGeometry=false&f=json',
+      modeRules,
+      unread,
+    );
+    expect(sources.find((s) => s.id === 'ca-la-officials')?.hosts).toContain('maps.lacity.org');
+    expect(laDir.sourceId).toBeNull();
     expect(laDir.mode).toBe('http');
     expect(laDir.termsUnread).toBe(false);
 
@@ -307,7 +312,7 @@ describe('host-shadowing policy resolution', () => {
     );
     expect(laCharter.sourceId).toBe('ca-lacity-gov');
     expect(laCharter.mode).toBe('browser');
-    expect(laCharter.termsUnread).toBe(true);
+    expect(laCharter.termsUnread).toBe(false);
 
     const vaCf = resolveModePolicy(
       'https://apps.elections.virginia.gov/SBE_CSV/CF/2026_11/ScheduleA.csv',

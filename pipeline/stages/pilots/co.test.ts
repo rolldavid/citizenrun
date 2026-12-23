@@ -448,7 +448,7 @@ describe('Colorado statute pass, merged', () => {
       ['school-governance', 3, CRS('22.pdf')],
       ['school-tax-abatements', 2, CRS('22.pdf')],
     ]);
-    // C.R.S. 23-20-112(1).
+    // C.R.S. 23-20-112(1) and 23-20-117.5.
     expect(
       powerRows(
         'statewide',
@@ -461,6 +461,12 @@ describe('Colorado statute pass, merged', () => {
         2,
         CRS('23.pdf'),
         'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers',
+      ],
+      [
+        'public-fund-investment',
+        3,
+        CRS('23.pdf'),
+        'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.',
       ],
     ]);
   });

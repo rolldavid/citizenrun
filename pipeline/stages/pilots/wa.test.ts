@@ -560,10 +560,17 @@ const STATUTE_POWERS: Readonly<Record<string, readonly string[]>> = {
   'county-prosecuting-attorney': ['charging-decisions'], // RCW 36.27.020
   'county-sheriff': ['jail-and-patrol'], // RCW 36.28.010
   'county-treasurer': ['public-fund-investment'], // RCW 36.29.020
+  'district-court-judge': ['bail-and-sentencing'],
   'town-mayor': ['police-jail-budget', 'public-employee-bargaining'], // RCW 35.27.240, 35.27.070
   'town-council': ['property-tax-levy', 'zoning-land-use'], // RCW 35.27.370, 35.63.080
   'town-treasurer': ['public-fund-investment'], // RCW 35.27.170
   'spokane-council-president': ['property-tax-levy', 'local-transport-funding', 'zoning-land-use'], // RCW 35.22.280, 35.63.080
+  'spokane-mayor': [
+    'zoning-land-use',
+    'property-tax-levy',
+    'local-transport-funding',
+    'police-jail-budget',
+  ],
   'spokane-council-position-1': ['property-tax-levy', 'local-transport-funding', 'zoning-land-use'],
   'spokane-council-position-2': ['property-tax-levy', 'local-transport-funding', 'zoning-land-use'],
   'tacoma-mayor': ['property-tax-levy', 'local-transport-funding', 'zoning-land-use'],

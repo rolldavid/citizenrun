@@ -30,7 +30,7 @@ const CENTRAL_JSON = JSON.stringify([
 describe('la-ebr-councils', () => {
   it('parses Baton Rouge Metro Council districts, preserves generational suffixes, and skips vacancies', () => {
     const parsed = parseEbrCouncilDataset(
-      LA_EBR_COUNCIL_DATASETS[0]!,
+      LA_EBR_COUNCIL_DATASETS[0],
       BATON_ROUGE_JSON,
       '2026-12-22',
     );
@@ -51,7 +51,7 @@ describe('la-ebr-councils', () => {
   });
 
   it('deduplicates repeated At-Large members across district rows in Central', () => {
-    const parsed = parseEbrCouncilDataset(LA_EBR_COUNCIL_DATASETS[1]!, CENTRAL_JSON, '2026-12-22');
+    const parsed = parseEbrCouncilDataset(LA_EBR_COUNCIL_DATASETS[1], CENTRAL_JSON, '2026-12-22');
     expect(parsed).not.toBeNull();
     if (parsed === null) return;
 
@@ -69,6 +69,6 @@ describe('la-ebr-councils', () => {
       { district_num: '1', council_person: 'Alex Mercer' },
       { district_num: '1', council_person: 'Jordan Vance' },
     ]);
-    expect(parseEbrCouncilDataset(LA_EBR_COUNCIL_DATASETS[0]!, dup, '2026-12-22')).toBeNull();
+    expect(parseEbrCouncilDataset(LA_EBR_COUNCIL_DATASETS[0], dup, '2026-12-22')).toBeNull();
   });
 });

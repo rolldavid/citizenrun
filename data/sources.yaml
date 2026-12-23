@@ -37403,7 +37403,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
   files:
     - name: contrib_2026.txt
       columns:
@@ -47272,23 +47271,108 @@
   state: OH
   hosts: [lookup.boe.ohio.gov]
   robots_decisions:
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/auglaize/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/carroll/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/clinton/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/erie/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/fayette/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/fulton/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/guernsey/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/hocking/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/holmes/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/monroe/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/noble/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/paulding/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/pike/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/seneca/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/union/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/vanwert/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://lookup.boe.ohio.gov/vtrapp/washington/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/auglaize/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/carroll/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/clinton/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/erie/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/fayette/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/fulton/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/guernsey/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/hocking/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/holmes/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/monroe/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/noble/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/paulding/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/pike/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/seneca/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/union/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/vanwert/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/washington/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
   fetch_class: adapter
   notes: 'Verified 2026-12-22: lookup.boe.ohio.gov/robots.txt answered 404 (no crawl restriction). Reads only single-seat county central committee reports mapped to reviewed actual 2020 voting districts; drops all address and phone divs at parse time.'
   cadence: weekly
@@ -47309,8 +47393,18 @@
   state: TX
   hosts: [www.dallasdemocrats.org, docs.google.com]
   robots_decisions:
-    - { url: 'https://www.dallasdemocrats.org/party/precinct-chairs/', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://docs.google.com/spreadsheets/d/1KoyJWAzTuES_I9KYMKAvmBqugcH1K2XSG1CU4IpJlO4/export?format=csv', decision: allowed, rule: 'Allow: /spreadsheet', checked_on: 2026-12-22 }
+    - {
+        url: 'https://www.dallasdemocrats.org/party/precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://docs.google.com/spreadsheets/d/1KoyJWAzTuES_I9KYMKAvmBqugcH1K2XSG1CU4IpJlO4/export?format=csv',
+        decision: allowed,
+        rule: 'Allow: /spreadsheet',
+        checked_on: 2026-12-22,
+      }
   fetch_class: adapter
   notes: 'Verified 2026-12-22: www.dallasdemocrats.org/robots.txt answered 404 and docs.google.com/robots.txt explicitly grants Allow: /spreadsheet. Streams the linked CSV transiently and drops all personal contact columns before row construction.'
   cadence: weekly
@@ -47331,7 +47425,12 @@
   state: TX
   hosts: [fbcgop.org]
   robots_decisions:
-    - { url: 'https://fbcgop.org/precinct-chairs-fbcgop/', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - {
+        url: 'https://fbcgop.org/precinct-chairs-fbcgop/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
   fetch_class: adapter
   notes: 'Verified 2026-12-22: fbcgop.org/robots.txt answered 200 with empty body (no restrictions). Reads only precinct numbers and sitting chair names from the four-column table; skips vacant placeholder rows and discards all anchor href attributes.'
   cadence: weekly
@@ -47352,8 +47451,18 @@
   state: WA
   hosts: [kitsapdemocrats.org]
   robots_decisions:
-    - { url: 'https://kitsapdemocrats.org/pcos/', decision: allowed, rule: null, checked_on: 2026-12-22 }
-    - { url: 'https://kitsapdemocrats.org/meeptees/2026/04/2026-Kitsap-County-Democrats-PCO-List-Sheet1.pdf', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - {
+        url: 'https://kitsapdemocrats.org/pcos/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://kitsapdemocrats.org/meeptees/2026/04/2026-Kitsap-County-Democrats-PCO-List-Sheet1.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
   fetch_class: adapter
   notes: 'Verified 2026-12-22: kitsapdemocrats.org/robots.txt disallows only /calendar-2/ paths and allows /pcos/ and /meeptees/. Maps filled sitting PCO rows to actual 2020 Kitsap County voting districts and skips vacant precincts.'
   cadence: weekly
@@ -47374,7 +47483,12 @@
   state: MD
   hosts: [www.calvertgop.org]
   robots_decisions:
-    - { url: 'https://www.calvertgop.org/central-committee', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - {
+        url: 'https://www.calvertgop.org/central-committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
   fetch_class: adapter
   notes: 'Verified 2026-12-22: www.calvertgop.org/robots.txt allows /central-committee under User-agent *. Reads only member names and committee titles from h3/strong pairs and strips all mailto links and email addresses at parse time.'
   cadence: weekly

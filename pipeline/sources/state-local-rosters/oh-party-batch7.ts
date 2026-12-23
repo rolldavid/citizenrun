@@ -116,9 +116,10 @@ export const ohioBatch7Sources: readonly OhioBatch7Config[] = [
     county: 'Auglaize',
     precincts: AUGLAIZE_PRECINCTS,
     extractHeading(title) {
-      const m = /^(Democratic|Republican)\s*-\s*Member of County Central Committee\s*-\s*(.+)$/iu.exec(
-        title,
-      );
+      const m =
+        /^(Democratic|Republican)\s*-\s*Member of County Central Committee\s*-\s*(.+)$/iu.exec(
+          title,
+        );
       if (!m?.[1] || !m[2]) return null;
       const party = partyOf(m[1]);
       return party ? { key: words(m[2]).toUpperCase(), party } : null;
@@ -153,8 +154,9 @@ export const ohioBatch7Sources: readonly OhioBatch7Config[] = [
     county: 'Erie',
     precincts: ERIE_PRECINCTS,
     extractHeading(title) {
-      const m =
-        /^\d{4}\s+(.+?)\/\s*(DEMOCRATIC|REPUBLICAN)\s+COUNTY CENTRAL COMMITTEE0?$/iu.exec(title);
+      const m = /^\d{4}\s+(.+?)\/\s*(DEMOCRATIC|REPUBLICAN)\s+COUNTY CENTRAL COMMITTEE0?$/iu.exec(
+        title,
+      );
       if (!m?.[1] || !m[2]) return null;
       const party = partyOf(m[2]);
       return party ? { key: words(m[1]).toUpperCase(), party } : null;
@@ -300,9 +302,8 @@ export const ohioBatch7Sources: readonly OhioBatch7Config[] = [
     county: 'Washington',
     precincts: WASHINGTON_PRECINCTS,
     extractHeading(title) {
-      const m = /^MEMBER OF COUNTY CENTRAL COMMITTEE\s*-\s*(DEMOCRAT|REPUBLICAN)\s*-\s*(.+)$/iu.exec(
-        title,
-      );
+      const m =
+        /^MEMBER OF COUNTY CENTRAL COMMITTEE\s*-\s*(DEMOCRAT|REPUBLICAN)\s*-\s*(.+)$/iu.exec(title);
       if (!m?.[1] || !m[2]) return null;
       const party = partyOf(m[1]);
       return party ? { key: words(m[2]).toUpperCase(), party } : null;
