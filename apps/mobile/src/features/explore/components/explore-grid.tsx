@@ -260,6 +260,7 @@ export function ExploreGrid({
       gap={edge ? 'pip' : 'x2'}
       cells={cells}
       onCellHover={data.onHoverCell}
+      marked={data.markedCells}
       // The list draws its empty state only while it is ready: a list that ended with nothing is that.
       status={none ? 'ready' : status}
       header={header}

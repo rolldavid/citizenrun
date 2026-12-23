@@ -151,6 +151,7 @@ type State = {
   clearedSeq: number;
   selection: MapSelection | null;
   highlight: OfficeMapProps['highlight'];
+  markedCells: readonly string[]; // the tiles of the district under the pointer on the map
   cameraRequest: MapCameraRequest | null;
   sessionViewport: MapViewport | null;
   mapStatus: MapState;
@@ -164,6 +165,8 @@ type Update = Partial<State> | ((state: State) => Partial<State>);
 function applyUpdate(state: State, update: Update): State {
   return { ...state, ...(typeof update === 'function' ? update(state) : update) };
 }
+
+const NO_CELLS: readonly string[] = [];
 
 function initialState(view: 'map' | null): State {
   return {
@@ -182,6 +185,7 @@ function initialState(view: 'map' | null): State {
     clearedSeq: 0,
     selection: null,
     highlight: null,
+    markedCells: NO_CELLS,
     cameraRequest: null,
     sessionViewport: null,
     mapStatus: 'loading',
@@ -208,6 +212,7 @@ type Live = {
   placeTimer: Timer | null;
   countTimer: Timer | null;
   placeSeq: number;
+  marked: string; // the ids of the marked tiles, to tell a change
   placePoints: Map<string, LngLat>;
   cameraSeq: number;
   officeLink: 'pending' | 'applied' | 'cleared';
@@ -222,6 +227,7 @@ function newLive(): Live {
     placeTimer: null,
     countTimer: null,
     placeSeq: 0,
+    marked: '',
     placePoints: new Map(),
     cameraSeq: 0,
     officeLink: 'pending',
@@ -814,6 +820,46 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     () => mapFilterOf(filters, selectedIssueId, filters.level),
     [filters, selectedIssueId],
   );
+  // The tile under the pointer, or with the focus, marks its district on the map beside it.
+  const gridOffices = useMemo(() => {
+    const offices = new Map<string, OfficeSummary>();
+    for (const cell of gridCells) {
+      if (cell.kind === 'office') offices.set(cell.office.office.id, cell.office.office);
+      else if (cell.kind === 'candidate')
+        offices.set(`candidate-${cell.candidacy.id}`, cell.office);
+    }
+    return offices;
+  }, [gridCells]);
+  const onHoverCell = useCallback(
+    (cellId: string | null): void => {
+      update({
+        highlight: highlightOf(cellId === null ? null : (gridOffices.get(cellId) ?? null)),
+      });
+    },
+    [gridOffices],
+  );
+
+  // The district under the pointer on the map marks its tiles in the list. Most districts have none
+  // there, and then nothing is drawn again.
+  const onHoverDistrict = useCallback(
+    (district: OfficeMapProps['highlight']): void => {
+      const cells =
+        district === null
+          ? NO_CELLS
+          : [...gridOffices].flatMap(([cellId, office]) => {
+              const own = highlightOf(office);
+              return own?.tileId === district.tileId && own.level === district.level
+                ? [cellId]
+                : [];
+            });
+      const key = cells.join(' ');
+      if (key === liveRef.current.marked) return;
+      liveRef.current.marked = key;
+      update({ markedCells: cells });
+    },
+    [gridOffices],
+  );
+
   const props: ExploreMap['props'] = mapReady
     ? {
         meta,
@@ -842,6 +888,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           update({ chosenLevel: next, highlight: null, hoveredIndex: null });
         },
         onSelectionChange: changeSelection,
+        onHoverDistrict,
         onNearMe,
         // Kept in memory and sent nowhere.
         onViewportChange: (viewport) => {
@@ -976,25 +1023,6 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         signUpHref: signInHref(explorePathOf(office)),
       };
 
-  // The tile under the pointer, or with the focus, marks its district on the map beside it.
-  const gridOffices = useMemo(() => {
-    const offices = new Map<string, OfficeSummary>();
-    for (const cell of gridCells) {
-      if (cell.kind === 'office') offices.set(cell.office.office.id, cell.office.office);
-      else if (cell.kind === 'candidate')
-        offices.set(`candidate-${cell.candidacy.id}`, cell.office);
-    }
-    return offices;
-  }, [gridCells]);
-  const onHoverCell = useCallback(
-    (cellId: string | null): void => {
-      update({
-        highlight: highlightOf(cellId === null ? null : (gridOffices.get(cellId) ?? null)),
-      });
-    },
-    [gridOffices],
-  );
-
   const pagedStatus = pagedStatusOf(grid);
   // Still looking for a chosen kind: with no tile yet the grid is loading, and with some it reads on.
   const looking = source === 'mix' && kinds.needsMore && !grid.isFetchNextPageError;
@@ -1082,6 +1110,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
             void grid.refetch();
           },
           onHoverCell,
+          markedCells: state.markedCells,
         };
 
   const gridState = querySource(grid);

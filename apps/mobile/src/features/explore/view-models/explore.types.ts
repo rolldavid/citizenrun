@@ -183,6 +183,8 @@ export type ExploreReadyData = {
   onRefresh: () => void;
   /** The pointer or the focus is on an office's or a candidate's tile, by the tile's id: the map marks its district. */
   onHoverCell: (cellId: string | null) => void;
+  /** The cells whose district is under the pointer on the map beside the grid. */
+  markedCells: readonly string[];
 };
 
 export type ExploreViewModel = ViewState<ExploreReadyData>;

@@ -429,6 +429,7 @@ const GRID_DATA: ExploreReadyData = {
   onClearFilters: noop,
   onRefresh: noop,
   onHoverCell: noop,
+  markedCells: [],
 };
 
 function ready(data: ExploreReadyData): Ready {

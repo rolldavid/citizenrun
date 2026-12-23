@@ -559,6 +559,26 @@ describe('useExploreViewModel', () => {
     expect(propsOf(hook).highlight).toBeNull();
   });
 
+  it('a district under the pointer on the map marks its tiles in the list', async () => {
+    const hook = await withMap();
+    const { tileId, level } = TREASURER.district;
+    act(() => {
+      propsOf(hook).onHoverDistrict?.({ tileId, level });
+    });
+    expect(dataOf(hook).markedCells).toContain(TREASURER.id);
+    // A district with no tile in the list marks nothing, and so does leaving the map.
+    const other = level === 'federal' ? 'state' : 'federal';
+    act(() => {
+      propsOf(hook).onHoverDistrict?.({ tileId, level: other });
+    });
+    expect(dataOf(hook).markedCells).toEqual([]);
+    act(() => {
+      propsOf(hook).onHoverDistrict?.({ tileId, level });
+      propsOf(hook).onHoverDistrict?.(null);
+    });
+    expect(dataOf(hook).markedCells).toEqual([]);
+  });
+
   it('counts pending filters after 300 ms and drops the earlier count', async () => {
     const signals: { maxHours: string | null; signal: AbortSignal | null }[] = [];
     useRoutes({

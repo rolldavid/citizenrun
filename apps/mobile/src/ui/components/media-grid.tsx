@@ -57,6 +57,8 @@ export type MediaGridProps = {
   cells: readonly (CanvasCell | SlideCell | PhotoCell)[];
   /** Called with a canvas cell's id while the pointer or the focus is on it, and with null after. */
   onCellHover?: (id: string | null) => void;
+  /** The canvas cells drawn as they are under a pointer: what is marked beside the grid. */
+  marked?: readonly string[];
 } & Pick<
   ListProps<unknown>,
   | 'status'
@@ -73,7 +75,7 @@ export type MediaGridProps = {
 
 /** One item of the grid's list: a canvas cell, drawn as its canvas or as its row card, or a photo cell. */
 type GridItem =
-  | { type: 'canvas'; cell: CanvasCell | SlideCell }
+  | { type: 'canvas'; cell: CanvasCell | SlideCell; marked: boolean }
   | { type: 'row'; cell: CanvasCell }
   | { type: 'photo'; cell: PhotoCell };
 
@@ -153,12 +155,14 @@ function CanvasCellView({
   width,
   shape,
   onHover,
+  marked,
   testID,
 }: {
   cell: CanvasCell | SlideCell;
   width: number;
   shape: CellShape;
   onHover: ((id: string | null) => void) | undefined;
+  marked: boolean;
   testID: string;
 }): JSX.Element {
   const theme = useTheme();
@@ -193,8 +197,8 @@ function CanvasCellView({
               {(hovered || focused) && onHover !== undefined ? (
                 <HoverReport id={cell.id} onHover={onHover} />
               ) : null}
-              {hovered || focused ? (
-                <View style={[OUTLINE, shape.corners, { borderColor: theme.color.rule }]} />
+              {hovered || focused || marked ? (
+                <View style={[OUTLINE, shape.corners, { borderColor: theme.color.text }]} />
               ) : null}
             </View>
           )}
@@ -352,6 +356,7 @@ export function MediaGrid({
   gap: gapName = 'x2',
   cells,
   onCellHover,
+  marked,
   status,
   empty,
   header,
@@ -416,7 +421,7 @@ export function MediaGrid({
       ? { type: 'photo', cell }
       : narrow && cell.kind === 'canvas'
         ? { type: 'row', cell }
-        : { type: 'canvas', cell },
+        : { type: 'canvas', cell, marked: marked?.includes(cell.id) ?? false },
   );
   const shapeAt = (index: number): CellShape =>
     square
@@ -459,6 +464,7 @@ export function MediaGrid({
                     width={cellWidth}
                     shape={shapeAt(index)}
                     onHover={onCellHover}
+                    marked={item.marked}
                     testID={`${testID}-${item.cell.id}`}
                   />
                 )}

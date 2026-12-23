@@ -259,6 +259,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     wide,
     selection,
     highlight,
+    onHoverDistrict,
     cameraRequest,
     insets,
     isOffline,
@@ -546,7 +547,9 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     if (!map.hoverSupported || !levelDrawn) return;
     const fillLayer = fillLayerOf(level);
     const district = hit?.features.find((feature) => feature.layerId === fillLayer) ?? null;
-    hovered.current = district?.id ?? null;
+    const tileId = district?.id ?? null;
+    if (tileId !== hovered.current) onHoverDistrict?.(tileId === null ? null : { tileId, level });
+    hovered.current = tileId;
     syncFeatureStates(level, false);
     const target = hit === null ? null : hoverTargetOf(hit, level, pinContext);
     core.hover(target, hit !== null && target !== null ? hit.point : null);

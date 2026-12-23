@@ -411,10 +411,10 @@ describe('MediaGrid', () => {
       const cells = cellsOf(grid, STATES.hover);
       expect(cells).toHaveLength(6);
       for (const cell of cells) {
-        // Each cell draws the one outline of a cell under a pointer, in the theme's rule.
+        // Each cell draws the one outline of a cell under a pointer, in the text's color.
         const outlines = outlinesIn(cell);
         expect(outlines).toHaveLength(1);
-        expect(outlines[0]?.style.borderTopColor).toBe(written(color[theme].rule));
+        expect(outlines[0]?.style.borderTopColor).toBe(written(color[theme].text));
         // Nothing is pressed: the content is where it rests.
         expect(AT_REST).toContain(frameOf(cell).style.transform);
       }
@@ -657,7 +657,7 @@ describe('MediaGrid', () => {
           expect(outlines, JSON.stringify(preview)).toHaveLength(1);
           const [outline] = outlines as [HTMLElement];
           // A 2-point rule inside the cell's own box, over nothing but the cell.
-          expect(outline.style.borderTopColor).toBe(written(color[theme].rule));
+          expect(outline.style.borderTopColor).toBe(written(color[theme].text));
           expect(outline.style.top).toBe('0px');
           expect(outline.style.left).toBe('0px');
           expect(outline.style.right).toBe('0px');
@@ -698,6 +698,14 @@ describe('MediaGrid', () => {
     onCellHover.mockClear();
     cleanup();
     expect(onCellHover).toHaveBeenLastCalledWith(null);
+  });
+
+  it('outlines the marked canvas cells as a pointer does, and no other', () => {
+    const [first] = STATES.explore.cells;
+    if (first === undefined) throw new Error('no cell');
+    const grid = draw({ ...STATES.explore, marked: [first.id] }, 488);
+    const outlined = cellsOf(grid, STATES.explore).map((cell) => outlinesIn(cell).length);
+    expect(outlined).toEqual(STATES.explore.cells.map((cell) => (cell.id === first.id ? 1 : 0)));
   });
 
   it('the link over the canvas', () => {
