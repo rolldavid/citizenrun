@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import type { SignUpMethod, SignUpSubject } from '@/lib/view-models/sign-up.types';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
@@ -10,15 +11,12 @@ import { Button } from './button';
 import { IconButton } from './icon-button';
 import { Sheet } from './sheet';
 import { SubjectCard } from './sign-up-subject';
-import type { SignUpSubject } from './sign-up-subject';
 import { signUpWords } from './sign-up-words';
 import type { AccountActionKind } from './sign-up-words';
 import { Text } from './text';
 
-export type { SignUpSubject } from './sign-up-subject';
+export type { SignUpMethod, SignUpSubject } from '@/lib/view-models/sign-up.types';
 export type { AccountActionKind } from './sign-up-words';
-
-export type SignUpMethod = 'apple' | 'google' | 'email';
 
 export type SignUpPromptProps = {
   open: boolean;
