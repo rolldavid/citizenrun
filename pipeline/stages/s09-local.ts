@@ -656,6 +656,7 @@ import {
   waElectedPeriod,
   readWaElected,
 } from '../sources/state-local-rosters/wa-elected.ts';
+import { washingtonPrecinct } from '../sources/wa-precincts.ts';
 import {
   waElectedSeats,
   waElectionFallback,
@@ -1196,6 +1197,7 @@ import {
   readTarrantDemocraticChairs,
   txBatch6Config,
   txBatch6District,
+  txBatch6Offices,
   txBatch6Period,
   txBatch6Title,
   txBatch6Unit,
@@ -1531,6 +1533,7 @@ import {
 } from '../sources/state-local-rosters/ne-dor-assessors.ts';
 import {
   OK_DAC_ATTORNEYS,
+  okDacDistrictTitle,
   readOkDacAttorneys,
 } from '../sources/state-local-rosters/ok-dac-attorneys.ts';
 import {
@@ -1894,6 +1897,7 @@ import {
 } from '../sources/state-local-rosters/tx-harris-officials.ts';
 import {
   KY_KACO_OFFICIALS,
+  kyCommonwealthAttorneyTitle,
   kyKacoOfficialTitle,
   readKyKacoOfficials,
 } from '../sources/state-local-rosters/ky-kaco-officials.ts';
@@ -1966,6 +1970,8 @@ import {
 } from '../sources/state-local-rosters/pa-philadelphia-council.ts';
 import {
   ME_MPA_DISTRICT_ATTORNEYS,
+  meMpaAnchorCounty,
+  meMpaDistrictAttorneyTitle,
   readMeMpaDistrictAttorneys,
 } from '../sources/state-local-rosters/me-mpa-district-attorneys.ts';
 import {
@@ -3894,7 +3900,6 @@ const exactTitles = new Map<
   [NY_DAASNY_DISTRICT_ATTORNEYS.key, nyDaasnyDistrictAttorneyTitle],
   [IA_ISACA_AUDITORS.key, iaIsacaAuditorTitle],
   [CO_CCTPTA_TREASURERS.key, coCctptaTreasurerTitle],
-  [KY_KACO_OFFICIALS.key, kyKacoOfficialTitle],
   [VA_CASC_ATTORNEYS.key, vaCascAttorneyTitle],
   [MS_MSA_SHERIFFS.key, msMsaSheriffTitle],
   [CO_CCCA_CLERKS.key, coCccaClerkTitle],
@@ -3941,7 +3946,6 @@ const exactTitles = new Map<
   [WA_WACO_OFFICERS.key, waWacoOfficerTitle],
   [TX_CTAT_TREASURERS.key, txCtatTreasurerTitle],
   [PA_PACOURTS_CLERKS.key, paPacourtsClerkTitle],
-  [MO_MCTA_TREASURERS.key, moMctaTreasurerTitle],
   [TN_CTAS_CIRCUIT_CLERKS.key, tnCtasCircuitClerkTitle],
   [IN_ACCCIND_CLERKS.key, inAcccindClerkTitle],
   [NE_JUDICIAL_DISTRICT_CLERKS.key, neJudicialDistrictClerkTitle],
@@ -3975,6 +3979,12 @@ const exactTitles = new Map<
       return null;
     },
   ],
+  [
+    OK_DAC_ATTORNEYS.key,
+    (_unit, role, seat) =>
+      role === 'District Attorney' && seat !== null ? okDacDistrictTitle(seat) : null,
+  ],
+  [ME_MPA_DISTRICT_ATTORNEYS.key, meMpaDistrictAttorneyTitle],
 ]);
 
 // Numbered rosters have an independent VTD key as well as a printed name.
@@ -4038,7 +4048,7 @@ const numberedPrecincts = new Map([
   ),
 ]);
 // Multi-office directories whose governing-body rows use `directoryRole`, while non-body row
-// officers resolve via an exact single-seat county office title.
+// officers resolve via an exact single-seat county office title (and canonical row matching).
 const fallbackExactTitles = new Map<
   string,
   (unitName: string, role: string, seat: string | null) => string | null
@@ -4049,6 +4059,17 @@ const fallbackExactTitles = new Map<
   [CA_SACRAMENTO_COUNCIL.key, (unitName, role) => caSacramentoOfficeTitle(unitName, role)],
   [NV_NACO_OFFICIALS.key, (unitName, role) => nvNacoOfficialTitle(unitName, role)],
   [ME_MCCA_COUNTY_OFFICIALS.key, meMccaOfficerTitle],
+  [KY_KACO_OFFICIALS.key, (unitName, role) => kyKacoOfficialTitle(unitName, role)],
+  [MO_MCTA_TREASURERS.key, (unitName, role) => moMctaTreasurerTitle(unitName, role)],
+]);
+
+/** Statewide judicial-circuit / prosecutorial-district directories whose offices live on `state:XX`. */
+const STATEWIDE_PROSECUTOR_DIRECTORIES: ReadonlySet<string> = new Set([
+  GA_PACGA_PROSECUTORS.key,
+  SC_CPC_SOLICITORS.key,
+  TN_TNDAGC_ATTORNEYS.key,
+  OK_DAC_ATTORNEYS.key,
+  AL_OPS_ATTORNEYS.key,
 ]);
 
 function exactDirectorySeat(
@@ -4088,6 +4109,13 @@ const PLACEHOLDER_BODY_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'city-council',
   'school-board',
   'township-board',
+  'soil-water-conservation-board',
+  'water-district-board',
+  'fire-district-board',
+  'hospital-district-board',
+  'transit-board',
+  'public-power-board',
+  'special-district-other',
 ]);
 
 /** Upper bound on sitting members accepted onto an unsized placeholder governing body. */
@@ -4317,6 +4345,11 @@ export function placeDirectoryRows(input: {
   const texasBatch4 = input.rows.some((r) => txBatch4Config(r.directory)?.usesTx26Map)
     ? txBatch4Offices(input.refs)
     : null;
+  const texasBatch6 = input.rows.some((r) => txBatch6Config(r.directory)?.usesTx26Map)
+    ? txBatch6Offices(input.refs)
+    : null;
+  const stateUnits = input.units.filter((u) => u.kind === 'state');
+  const uniqueStateUnitKey = stateUnits.length === 1 ? (stateUnits[0]?.source_key ?? null) : null;
   const affiliationRows = new Map<string, number>();
   const districtCounts = new Map<string, number>();
   for (const row of input.rows) {
@@ -4491,7 +4524,8 @@ export function placeDirectoryRows(input: {
       txChairSource(row.directory) ??
       txCountyPartyConfig(row.directory) ??
       txPartyBatch3Config(row.directory) ??
-      (txBatch4?.usesTx26Map ? txBatch4 : undefined);
+      (txBatch4?.usesTx26Map ? txBatch4 : undefined) ??
+      (txBatch6?.usesTx26Map ? txBatch6 : undefined);
     const precinctCounty =
       numbered?.fips ??
       (sangamon
@@ -4533,12 +4567,24 @@ export function placeDirectoryRows(input: {
       row.directory === DC_COUNCIL_MEMBERS.key
         ? (input.units.find((u) => u.state === 'DC' && u.kind === 'state')?.source_key ?? null)
         : undefined;
+    const kyCommonwealthTarget =
+      row.directory === KY_KACO_OFFICIALS.key && row.office_title === "Commonwealth's Attorney"
+        ? kyCommonwealthAttorneyTitle(row.unit_name)
+        : null;
+    const meMpaAnchor =
+      row.directory === ME_MPA_DISTRICT_ATTORNEYS.key
+        ? meMpaAnchorCounty(row.seat ?? row.office_title)
+        : null;
     const unitKey = countySeat
       ? countySeat.unit
       : dcSboeUnit !== undefined
         ? dcSboeUnit
         : dcCouncilUnit !== undefined
           ? dcCouncilUnit
+          : STATEWIDE_PROSECUTOR_DIRECTORIES.has(row.directory) || kyCommonwealthTarget !== null
+            ? uniqueStateUnitKey
+            : meMpaAnchor !== null
+              ? directoryUnit({ unit_name: meMpaAnchor, unit_kind: 'county' }, input.units)
           : numbered
             ? numbered.unit(row, input.units, input.today)
             : txBatch5
@@ -4789,9 +4835,10 @@ export function placeDirectoryRows(input: {
     const fallbackTitleFor =
       !exact && role === null ? fallbackExactTitles.get(row.directory) : undefined;
     const fallbackExactTarget =
-      fallbackTitleFor !== undefined && row.office_title !== null
+      kyCommonwealthTarget ??
+      (fallbackTitleFor !== undefined && row.office_title !== null
         ? fallbackTitleFor(unit?.name ?? row.unit_name, row.office_title, row.seat)
-        : null;
+        : null);
     const fallbackExactPlacement =
       fallbackExactTarget !== null
         ? exactDirectorySeat(fallbackExactTarget, unitOffices, input.records)
@@ -4883,11 +4930,24 @@ export function placeDirectoryRows(input: {
                 (texasOffices?.get(unitKey + '|' + districtKey) === o.slug ||
                   texasCountyParty?.get(unitKey + '|' + districtKey) === o.slug ||
                   texasPartyBatch3?.get(unitKey + '|' + districtKey) === o.slug ||
-                  texasBatch4?.get(unitKey + '|' + districtKey) === o.slug)) ||
+                  texasBatch4?.get(unitKey + '|' + districtKey) === o.slug ||
+                  texasBatch6?.get(unitKey + '|' + districtKey) === o.slug)) ||
                 ((!numbered || input.records?.get(o.slug)?.district_key === districtKey) &&
                   input.records
                     ?.get(o.slug)
                     ?.district_key?.startsWith('tiger:vtd:' + precinctCounty)) ||
+                (waIsland &&
+                  row.seat !== null &&
+                  /^\d{3}$/u.test(row.seat) &&
+                  input.records?.get(o.slug)?.partisan === true &&
+                  (() => {
+                    const dk = input.records.get(o.slug)?.district_key;
+                    const mapped = dk ? washingtonPrecinct(dk) : null;
+                    return (
+                      mapped?.county === '53029' &&
+                      mapped.code.slice(2) === row.seat.padStart(8, '0')
+                    );
+                  })()) ||
                 (numbered &&
                   waRosterDistrict(precinctCounty, districtKey, input.records?.get(o.slug)))),
           )
@@ -4926,7 +4986,26 @@ export function placeDirectoryRows(input: {
         exactCandidates,
         input.records,
       );
-      if (!('listed' in primary) || unit === undefined || unit.name === row.unit_name) {
+      if (!('listed' in primary)) {
+        return primary;
+      }
+      // Kitsap County WA 2026 precinct titles prefix the 3-digit code before the precinct name
+      // (`Precinct 422 APPLE TREE`); `exactCandidates` is already locked to that verified code.
+      if (
+        row.directory === WA_KITSAP_DEMOCRATIC_PCOS.key &&
+        districtKey !== null &&
+        districtKey !== undefined &&
+        row.seat !== null &&
+        exactCandidates.length === 1
+      ) {
+        const code = districtKey.slice(-3);
+        if (/^\d{3}$/u.test(code)) {
+          const numberedTitle = `${row.unit_name} Precinct Committee Officer, Precinct ${code} ${row.seat}`;
+          const byNumbered = exactDirectorySeat(numberedTitle, exactCandidates, input.records);
+          if (!('listed' in byNumbered)) return byNumbered;
+        }
+      }
+      if (unit === undefined || unit.name === row.unit_name) {
         return primary;
       }
       const byUnitName = titleFor(unit.name, row.office_title, row.seat);
@@ -4983,14 +5062,17 @@ export function placeDirectoryRows(input: {
         placement = { slug: execMayors[0].slug, seat: null };
       }
     }
-    // School boards elected district-wide from numbered director districts (`District 1`..`N`,
-    // `Zone 1`..`N`, `Area 1`..`N`, `Subdistrict 1`..`N`) share one multi-seat school-board office;
-    // accept only when the district number lies within the office's seat count.
+    // School boards and conservation/special-district boards elected district-wide from numbered
+    // zones/subdistricts (`District 1`..`N`, `Zone 1`..`N`, `Area 1`..`N`, `Subdistrict 1`..`N`)
+    // share one multi-seat board office; accept only when the seat number lies within capacity.
     if (
       'listed' in placement &&
       placement.listed === 'seat_unknown' &&
       role === 'member' &&
-      kind === 'school_district' &&
+      (kind === 'school_district' ||
+        (kind === 'special_district' &&
+          (bodyOffices[0]?.officeTypeId === 'soil-water-conservation-board' ||
+            bodyOffices[0]?.officeTypeId === 'special-district-other'))) &&
       row.seat !== null &&
       bodyOffices.length === 1 &&
       bodyOffices[0] !== undefined &&
@@ -5000,9 +5082,10 @@ export function placeDirectoryRows(input: {
         seatKey(bodyOffices[0].label) === 'at-large') &&
       input.records?.get(bodyOffices[0].slug)?.placeholder === false
     ) {
-      const seatOrdMatch = /^(?:District|Zone|Area|Sub-?district)\s+([1-9]\d{0,2}|[A-Z])$/iu.exec(
-        row.seat.trim(),
-      );
+      const seatOrdMatch =
+        kind === 'school_district'
+          ? /^(?:District|Zone|Area|Sub-?district)\s+([1-9]\d{0,2}|[A-Z])$/iu.exec(row.seat.trim())
+          : /^Zone\s+([1-9]\d{0,2})$/iu.exec(row.seat.trim());
       const token = seatOrdMatch?.[1];
       const seatOrd =
         token === undefined

@@ -4010,4 +4010,581 @@ describe('live cloud drop and matching leak fixes', () => {
     expect(txPlaced.holdings[0]?.officeKey).toBe('tx-denton-dem-pct-1001');
     expect(txPlaced.holdings[0]?.rosterParty).toBe('democratic');
   });
+
+  it('routes statewide prosecutors, Maine anchor-county DAs, Kentucky KACo, Missouri MCTA, Oregon SWCDs, and TX/WA precinct rosters', () => {
+    const holder = (full: string, first: string, last: string) => ({
+      full,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      nickname: null,
+    });
+
+    // 1. Statewide prosecutor directories (GA, SC, TN, OK, AL) route onto state units even with
+    // legacy cached circuit/district unit names.
+    const gaState = rowJurisdiction('state:GA', { state: 'GA', kind: 'state', name: 'Georgia' });
+    const gaDa = rowOffice('ga-da-western', {
+      jurisdiction_key: gaState.source_key,
+      office_type_id: 'district-attorney',
+      title: 'District Attorney, Western Judicial Circuit',
+      placeholder: false,
+      seats: 1,
+    });
+    const scState = rowJurisdiction('state:SC', {
+      state: 'SC',
+      kind: 'state',
+      name: 'South Carolina',
+    });
+    const scSol = rowOffice('sc-solicitor-1', {
+      jurisdiction_key: scState.source_key,
+      office_type_id: 'district-attorney',
+      title: 'Solicitor, 1st Judicial Circuit',
+      placeholder: false,
+      seats: 1,
+    });
+    const okState = rowJurisdiction('state:OK', { state: 'OK', kind: 'state', name: 'Oklahoma' });
+    const okDa = rowOffice('ok-da-1', {
+      jurisdiction_key: okState.source_key,
+      office_type_id: 'district-attorney',
+      title: 'District Attorney, District 1',
+      placeholder: false,
+      seats: 1,
+    });
+
+    const gaRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'ga-pacga-prosecutors',
+        unit: { state: 'GA', kind: null, name: 'Western Judicial Circuit', county: null },
+        officeTitle: 'District Attorney, Western Judicial Circuit',
+        seat: 'Western Judicial Circuit',
+        holder: holder('Avery Mercer', 'Avery', 'Mercer'),
+        sourceUrl: 'https://pacga.org/find-your-prosecutor/',
+        quote: 'Western Judicial Circuit | District Attorney | Avery Mercer',
+        readOn: '2026-12-23',
+      }),
+    );
+    const scRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'sc-cpc-solicitors',
+        unit: { state: 'SC', kind: null, name: '1st Judicial Circuit', county: null },
+        officeTitle: 'Solicitor, 1st Judicial Circuit',
+        seat: '1st Judicial Circuit',
+        holder: holder('Jordan Ellis', 'Jordan', 'Ellis'),
+        sourceUrl: 'https://www.scsolicitors.org/circuits',
+        quote: '1st Judicial Circuit | Solicitor | Jordan Ellis',
+        readOn: '2026-12-23',
+      }),
+    );
+    const okRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'ok-dac-district-attorneys',
+        unit: {
+          state: 'OK',
+          kind: 'special_district',
+          name: 'District Attorney District 1',
+          county: null,
+        },
+        officeTitle: 'District Attorney',
+        seat: 'District 1',
+        holder: holder('Casey Quinn', 'Casey', 'Quinn'),
+        sourceUrl: 'https://oklahoma.gov/dac/district-attorneys.html',
+        quote: 'District 1 | Casey Quinn | Beaver, Cimarron, Harper, Texas',
+        readOn: '2026-12-23',
+      }),
+    );
+
+    const gaPlaced = placeDirectoryRows({
+      rows: gaRow ? [gaRow] : [],
+      units: [gaState],
+      offices: [bodyOfficeOf(gaDa)],
+      records: new Map([[gaDa.slug, gaDa]]),
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(gaPlaced.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['ga-da-western', 'Avery Mercer'],
+    ]);
+
+    const scPlaced = placeDirectoryRows({
+      rows: scRow ? [scRow] : [],
+      units: [scState],
+      offices: [bodyOfficeOf(scSol)],
+      records: new Map([[scSol.slug, scSol]]),
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(scPlaced.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['sc-solicitor-1', 'Jordan Ellis'],
+    ]);
+
+    const okPlaced = placeDirectoryRows({
+      rows: okRow ? [okRow] : [],
+      units: [okState],
+      offices: [bodyOfficeOf(okDa)],
+      records: new Map([[okDa.slug, okDa]]),
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(okPlaced.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['ok-da-1', 'Casey Quinn'],
+    ]);
+
+    // 2. Maine MPA & MCCA both resolve Prosecutorial District 1 onto York County.
+    const york = rowJurisdiction('census:230016', {
+      state: 'ME',
+      kind: 'county',
+      name: 'York County',
+    });
+    const yorkDa = rowOffice('me-york-da-1', {
+      jurisdiction_key: york.source_key,
+      office_type_id: 'district-attorney',
+      title: 'District Attorney, Prosecutorial District 1',
+      placeholder: false,
+      seats: 1,
+    });
+    const mpaRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'me-mpa-district-attorneys',
+        unit: { state: 'ME', kind: null, name: 'Maine', county: null },
+        officeTitle: 'District Attorney, Prosecutorial District 1',
+        seat: 'Prosecutorial District 1',
+        holder: holder('Morgan Vance', 'Morgan', 'Vance'),
+        sourceUrl: 'https://www.maineprosecutors.org/districts',
+        quote: 'District 1 | Morgan Vance - District Attorney',
+        readOn: '2026-12-23',
+      }),
+    );
+    const mccaRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'me-mcca-county-officials',
+        unit: { state: 'ME', kind: 'county', name: 'York County', county: 'York County' },
+        officeTitle: 'District Attorney',
+        holder: holder('Morgan Vance', 'Morgan', 'Vance'),
+        sourceUrl: 'https://mainecounties.org/york-county',
+        quote: 'York County | District Attorney | Morgan Vance',
+        readOn: '2026-12-23',
+      }),
+    );
+    const mePlaced = placeDirectoryRows({
+      rows: [mpaRow, mccaRow].filter((r): r is NonNullable<typeof r> => r !== null),
+      units: [york],
+      offices: [bodyOfficeOf(yorkDa)],
+      records: new Map([[yorkDa.slug, yorkDa]]),
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(mePlaced.holdings.map((h) => [h.officeKey, h.directory, h.name])).toEqual([
+      ['me-york-da-1', 'me-mpa-district-attorneys', 'Morgan Vance'],
+      ['me-york-da-1', 'me-mcca-county-officials', 'Morgan Vance'],
+    ]);
+
+    // 3. Kentucky KACo places Magistrates onto placeholder Fiscal Court, Commonwealth's Attorney
+    // onto state:KY judicial circuit, and Sheriff onto county Sheriff.
+    const kyState = rowJurisdiction('state:KY', { state: 'KY', kind: 'state', name: 'Kentucky' });
+    const kyCounty = rowJurisdiction('census:210001', {
+      state: 'KY',
+      kind: 'county',
+      name: 'McCracken County',
+    });
+    const kySheriff = rowOffice('ky-mccracken-sheriff', {
+      jurisdiction_key: kyCounty.source_key,
+      office_type_id: 'sheriff',
+      title: 'McCracken County Sheriff',
+      placeholder: false,
+      seats: 1,
+    });
+    const kyMag = rowOffice('ky-mccracken-magistrate', {
+      jurisdiction_key: kyCounty.source_key,
+      office_type_id: 'county-commission',
+      title: 'McCracken County Magistrate',
+      placeholder: true,
+      seats: 1,
+    });
+    const kyCw = rowOffice('ky-cw-2', {
+      jurisdiction_key: kyState.source_key,
+      office_type_id: 'district-attorney',
+      title: "Commonwealth's Attorney, Second Judicial Circuit",
+      placeholder: false,
+      seats: 1,
+    });
+    const kyRows = [
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ky-kaco-officials',
+          unit: {
+            state: 'KY',
+            kind: 'county',
+            name: 'McCracken County',
+            county: 'McCracken County',
+          },
+          officeTitle: 'Sheriff',
+          holder: holder('Taylor Brooks', 'Taylor', 'Brooks'),
+          sourceUrl: 'https://www.kaco.org/county-officials/',
+          quote: 'McCracken County | Sheriff | Taylor Brooks',
+          readOn: '2026-12-23',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ky-kaco-officials',
+          unit: {
+            state: 'KY',
+            kind: 'county',
+            name: 'McCracken County',
+            county: 'McCracken County',
+          },
+          officeTitle: 'Magistrate',
+          bodyName: 'Fiscal Court',
+          holder: holder('Devon Lane', 'Devon', 'Lane'),
+          sourceUrl: 'https://www.kaco.org/county-officials/',
+          quote: 'McCracken County | Magistrate | Devon Lane',
+          readOn: '2026-12-23',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ky-kaco-officials',
+          unit: {
+            state: 'KY',
+            kind: 'county',
+            name: 'McCracken County',
+            county: 'McCracken County',
+          },
+          officeTitle: "Commonwealth's Attorney",
+          holder: holder('Jamie Carter', 'Jamie', 'Carter'),
+          sourceUrl: 'https://www.kaco.org/county-officials/',
+          quote: "McCracken County | Commonwealth's Attorney | Jamie Carter",
+          readOn: '2026-12-23',
+        }),
+      ),
+    ].filter((r): r is NonNullable<typeof r> => r !== null);
+    const kyPlaced = placeDirectoryRows({
+      rows: kyRows,
+      units: [kyState, kyCounty],
+      offices: [bodyOfficeOf(kySheriff), bodyOfficeOf(kyMag), bodyOfficeOf(kyCw)],
+      records: new Map([
+        [kySheriff.slug, kySheriff],
+        [kyMag.slug, kyMag],
+        [kyCw.slug, kyCw],
+      ]),
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(kyPlaced.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['ky-mccracken-sheriff', 'Taylor Brooks'],
+      ['ky-mccracken-magistrate', 'Devon Lane'],
+      ['ky-cw-2', 'Jamie Carter'],
+    ]);
+
+    // 4. Missouri MCTA places Collector-Treasurer in township-organization counties via canonical
+    // fallback while keeping standard County Treasurer exact placement.
+    const moTwpCounty = rowJurisdiction('census:290001', {
+      state: 'MO',
+      kind: 'county',
+      name: 'Barton County',
+    });
+    const moCollectorTreasurer = rowOffice('mo-barton-collector-treasurer', {
+      jurisdiction_key: moTwpCounty.source_key,
+      office_type_id: 'county-treasurer',
+      title: 'Barton County Collector-Treasurer',
+      placeholder: false,
+      seats: 1,
+    });
+    const moRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'mo-mcta-treasurers',
+        unit: { state: 'MO', kind: 'county', name: 'Barton County', county: 'Barton County' },
+        officeTitle: 'County Treasurer',
+        holder: holder('Riley Parker', 'Riley', 'Parker'),
+        sourceUrl: 'https://www.mocountytreasurers.org/treasurers/',
+        quote: 'Barton County | County Treasurer | Riley Parker',
+        readOn: '2026-12-23',
+      }),
+    );
+    const moPlaced = placeDirectoryRows({
+      rows: moRow ? [moRow] : [],
+      units: [moTwpCounty],
+      offices: [bodyOfficeOf(moCollectorTreasurer)],
+      records: new Map([[moCollectorTreasurer.slug, moCollectorTreasurer]]),
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(moPlaced.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['mo-barton-collector-treasurer', 'Riley Parker'],
+    ]);
+
+    // 5. Oregon SWCD Zone 1..5 and At-Large 1..2 place onto both placeholder and modeled SWCD
+    // boards (rejecting out-of-bounds zones and keeping SC SPD blocked).
+    const orPlaceholderUnit = rowJurisdiction('census:410101', {
+      state: 'OR',
+      kind: 'special_district',
+      name: 'Benton Soil and Water Conservation District',
+    });
+    const orPlaceholderOffice = rowOffice('or-benton-swcd-board', {
+      jurisdiction_key: orPlaceholderUnit.source_key,
+      office_type_id: 'special-district-other',
+      title: 'Benton Soil and Water Conservation District Board',
+      placeholder: true,
+      seats: 1,
+    });
+    const orModeledUnit = rowJurisdiction('census:410102', {
+      state: 'OR',
+      kind: 'special_district',
+      name: 'Clatsop Soil and Water Conservation District',
+    });
+    const orModeledOffice = rowOffice('or-clatsop-swcd-board', {
+      jurisdiction_key: orModeledUnit.source_key,
+      office_type_id: 'soil-water-conservation-board',
+      title: 'Clatsop Soil and Water Conservation District Director',
+      placeholder: false,
+      seats: 5,
+    });
+    const orRows = [
+      [
+        'or-oda-swcd-directors',
+        'Benton Soil and Water Conservation District',
+        'Zone 1',
+        'Skyler Cho',
+        'Skyler',
+        'Cho',
+      ],
+      [
+        'or-oda-swcd-directors',
+        'Benton Soil and Water Conservation District',
+        'At-Large 1',
+        'Jamie Alvarez',
+        'Jamie',
+        'Alvarez',
+      ],
+      [
+        'or-oda-swcd',
+        'Benton Soil and Water Conservation District',
+        'Zone 1',
+        'Skyler Cho',
+        'Skyler',
+        'Cho',
+      ],
+      [
+        'or-oda-swcd',
+        'Benton Soil and Water Conservation District',
+        'At-Large 1',
+        'Jamie Alvarez',
+        'Jamie',
+        'Alvarez',
+      ],
+      [
+        'or-oda-swcd-directors',
+        'Clatsop Soil and Water Conservation District',
+        'Zone 3',
+        'Quinn Harrow',
+        'Quinn',
+        'Harrow',
+      ],
+      [
+        'or-oda-swcd-directors',
+        'Clatsop Soil and Water Conservation District',
+        'Zone 9',
+        'Blocked Outbounds',
+        'Blocked',
+        'Outbounds',
+      ],
+    ]
+      .map(([dir, unitName, seat, full, first, last]) =>
+        directoryHolderOf(
+          makeDirectoryRow({
+            directory: dir ?? '',
+            unit: { state: 'OR', kind: 'special_district', name: unitName ?? '', county: null },
+            officeTitle: 'Director',
+            bodyName: 'Board of Directors',
+            seat: seat ?? null,
+            holder: holder(full ?? '', first ?? '', last ?? ''),
+            sourceUrl:
+              dir === 'or-oda-swcd'
+                ? 'https://www.oregon.gov/oda/Documents/Publications/NaturalResources/SWCDDirectory.pdf'
+                : 'https://maps.oda.oregon.gov/arcgis/rest/services/swcd',
+            quote: `${unitName ?? ''} | ${seat ?? ''} | ${full ?? ''}`,
+            readOn: '2026-12-23',
+          }),
+        ),
+      )
+      .filter((r): r is NonNullable<typeof r> => r !== null);
+
+    const orPlaced = placeDirectoryRows({
+      rows: orRows,
+      units: [orPlaceholderUnit, orModeledUnit],
+      offices: [bodyOfficeOf(orPlaceholderOffice), bodyOfficeOf(orModeledOffice)],
+      records: new Map([
+        [orPlaceholderOffice.slug, orPlaceholderOffice],
+        [orModeledOffice.slug, orModeledOffice],
+      ]),
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(orPlaced.counts['seat_unknown']).toBe(1);
+    const orMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: orPlaced.holdings,
+      seats: new Map([
+        [orPlaceholderOffice.slug, 1],
+        [orModeledOffice.slug, 5],
+      ]),
+      placeholderBodies: new Set([orPlaceholderOffice.slug]),
+      derived: [],
+    });
+    expect(orMerged.counts['roster_over_seats']).toBe(0);
+    const bentonHolders = orMerged.officeholders.filter(
+      (o) => o.office_key === orPlaceholderOffice.slug,
+    );
+    expect(bentonHolders).toHaveLength(2);
+    expect(bentonHolders.every((o) => o.field_meta['person']?.confidence === 'high')).toBe(true);
+    expect(
+      orMerged.officeholders
+        .filter((o) => o.office_key === orModeledOffice.slug)
+        .map((o) => o.seat_label),
+    ).toEqual(['Zone 3']);
+
+    // 6. TX batch 6 Grayson GOP, WA Island GOP (2026 precinct key), and WA Kitsap Dem PCOs.
+    const graysonUnit = rowJurisdiction('party:TX:48181:republican', {
+      state: 'TX',
+      kind: 'party',
+      name: 'Grayson County Republican Party',
+    });
+    const graysonDk = 'precinct:TX:48181:1810101';
+    const graysonOffice = rowOffice('tx-grayson-rep-0101', {
+      jurisdiction_key: graysonUnit.source_key,
+      office_type_id: 'party-precinct-committee',
+      title: 'Grayson County Republican Party Precinct Chair, Precinct 0101',
+      district_key: graysonDk,
+      partisan: true,
+      placeholder: false,
+      seats: 1,
+    });
+    const graysonRef = officeRef(graysonOffice.slug, {
+      jurisdiction_key: graysonUnit.source_key,
+      jurisdiction_kind: 'party',
+      office_type_id: 'party-precinct-committee',
+      district_key: graysonDk,
+      county_geoid: '48181',
+      origin: 's04-expand',
+      ramp: 'precinct',
+      party: 'republican',
+      party_selection: 'primary_ballot',
+      partisan: true,
+      schedule: 'tx_party_primary',
+      track_set: 'tx_party_office',
+      template_key: 'precinct-chair',
+      seats: 1,
+      template_seats: 1,
+      identity: `${graysonUnit.source_key}|precinct-chair|${graysonDk}`,
+    });
+    const graysonRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'tx-grayson-republican-precinct-chairs',
+        unit: { state: 'TX', kind: null, name: 'Grayson County Republican Party', county: null },
+        officeTitle: 'Precinct Chair, Precinct 0101',
+        seat: '0101',
+        holder: holder('Jordan Test', 'Jordan', 'Test'),
+        party: 'republican',
+        sourceUrl: 'https://graysongop.org/grayson-county-precinct-chairs/',
+        quote:
+          'Grayson County Precinct Chairs - Grayson County Republican Party … Precinct 0101 … Jordan Test',
+        readOn: '2026-12-23',
+      }),
+    );
+    const graysonPlaced = placeDirectoryRows({
+      rows: graysonRow ? [graysonRow] : [],
+      units: [graysonUnit],
+      offices: [bodyOfficeOf(graysonOffice)],
+      refs: [graysonRef],
+      records: new Map([[graysonOffice.slug, graysonOffice]]),
+      outcomes: { 'tx-grayson-republican-precinct-chairs': 'ok' },
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(graysonPlaced.holdings.map((h) => [h.officeKey, h.rosterParty])).toEqual([
+      ['tx-grayson-rep-0101', 'republican'],
+    ]);
+
+    const islandUnit = rowJurisdiction('party:WA:53029:republican', {
+      state: 'WA',
+      kind: 'party',
+      name: 'Island County Republican Party',
+    });
+    const islandOffice = rowOffice('wa-island-rep-151', {
+      jurisdiction_key: islandUnit.source_key,
+      office_type_id: 'party-precinct-committee',
+      title: 'Island County Republican Party Precinct Committee Officer, Precinct 151',
+      district_key: 'precinct:WA:53029:IS00000151',
+      partisan: true,
+      placeholder: false,
+      seats: 1,
+    });
+    const islandRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'wa-island-republican-pcos',
+        unit: {
+          state: 'WA',
+          kind: null,
+          name: 'Island County Republican Party',
+          county: 'Island County',
+        },
+        officeTitle: 'Precinct Committee Officer, Precinct 151',
+        seat: '151',
+        holder: holder('Casey Island', 'Casey', 'Island'),
+        party: 'republican',
+        sourceUrl: 'https://www.islandcountygop.net/pco-s',
+        quote: 'Island County Republican Party | Precinct 151 | Casey Island',
+        readOn: '2026-12-23',
+      }),
+    );
+    const kitsapUnit = rowJurisdiction('party:WA:53035:democratic', {
+      state: 'WA',
+      kind: 'party',
+      name: 'Kitsap County Democratic Party',
+    });
+    const kitsapOffice = rowOffice('wa-kitsap-dem-422', {
+      jurisdiction_key: kitsapUnit.source_key,
+      office_type_id: 'party-precinct-committee',
+      title: 'Kitsap County Democratic Party Precinct Committee Officer, Precinct 422 APPLE TREE',
+      district_key: 'precinct:WA:53035:KP00000422',
+      partisan: true,
+      placeholder: false,
+      seats: 1,
+    });
+    const kitsapRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'wa-kitsap-democratic-pcos',
+        unit: {
+          state: 'WA',
+          kind: null,
+          name: 'Kitsap County Democratic Party',
+          county: 'Kitsap County',
+        },
+        officeTitle: 'Precinct Committee Officer, Precinct APPLE TREE',
+        seat: 'APPLE TREE',
+        holder: holder('Morgan Kitsap', 'Morgan', 'Kitsap'),
+        party: 'democratic',
+        sourceUrl: 'https://kitsapdemocrats.com/pcos',
+        quote: 'Kitsap County Democratic Party | 422 APPLE TREE | Morgan Kitsap',
+        readOn: '2026-12-23',
+      }),
+    );
+    const waPlaced2 = placeDirectoryRows({
+      rows: [islandRow, kitsapRow].filter((r): r is NonNullable<typeof r> => r !== null),
+      units: [islandUnit, kitsapUnit],
+      offices: [bodyOfficeOf(islandOffice), bodyOfficeOf(kitsapOffice)],
+      records: new Map([
+        [islandOffice.slug, islandOffice],
+        [kitsapOffice.slug, kitsapOffice],
+      ]),
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(waPlaced2.holdings.map((h) => [h.officeKey, h.rosterParty, h.name])).toEqual([
+      ['wa-island-rep-151', 'republican', 'Casey Island'],
+      ['wa-kitsap-dem-422', 'democratic', 'Morgan Kitsap'],
+    ]);
+  });
 });

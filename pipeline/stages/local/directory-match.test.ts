@@ -256,6 +256,11 @@ describe('unit-name and jurisdiction normalization', () => {
         kind: 'special_district' as const,
         name: 'Snohomish County Public Utility District No. 1',
       },
+      {
+        source_key: 'census:410501',
+        kind: 'special_district' as const,
+        name: 'Fort Rock Silver Lake Soil and Water Conservation District',
+      },
     ];
     expect(
       matchDirectoryUnit(
@@ -269,6 +274,43 @@ describe('unit-name and jurisdiction normalization', () => {
         specialUnits,
       ),
     ).toBe('census:530501');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Ft. Rock/Silver Lake Soil and Water Conservation District',
+          unit_kind: 'special_district',
+        },
+        specialUnits,
+      ),
+    ).toBe('census:410501');
+
+    // Statewide prosecutor/judicial directories using unit_kind: null resolve to state units
+    // when no local county/city/township unit matches.
+    const stateUnits = [
+      { source_key: 'state:GA', kind: 'state' as const, name: 'Georgia' },
+      { source_key: 'state:WY', kind: 'state' as const, name: 'Wyoming' },
+      { source_key: 'census:560001', kind: 'city' as const, name: 'Wyoming city' },
+    ];
+    expect(matchDirectoryUnit({ unit_name: 'Georgia', unit_kind: null }, stateUnits)).toBe(
+      'state:GA',
+    );
+    expect(matchDirectoryUnit({ unit_name: 'Wyoming', unit_kind: null }, stateUnits)).toBe(
+      'census:560001',
+    );
+    expect(matchDirectoryUnit({ unit_name: 'Georgia County', unit_kind: null }, stateUnits)).toBe(
+      null,
+    );
+
+    // Dotless municipal/township abbreviations normalize identically to full words.
+    expect(normalizeExactTitle('Lake County Party Central Committee, CONCORD TWP A')).toBe(
+      normalizeExactTitle('Lake County Party Central Committee, Concord Township A'),
+    );
+    expect(normalizeExactTitle('Lake County Party Central Committee, WAITE HILL VLG AA')).toBe(
+      normalizeExactTitle('Lake County Party Central Committee, Waite Hill Village AA'),
+    );
+    expect(normalizeExactTitle('Lake County Party Central Committee, FAIRPORT HBR AA')).toBe(
+      normalizeExactTitle('Lake County Party Central Committee, Fairport Harbor AA'),
+    );
   });
 });
 
