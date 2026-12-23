@@ -129,6 +129,121 @@ const GOOGLE_SIGN_IN_PODS = [
   { name: 'RecaptchaInterop', modular_headers: true },
 ];
 
+// The store privacy label's collected data types, with each one's linkage and sorted purposes (D-355).
+const COLLECTED_DATA_TYPES = [
+  {
+    type: 'NSPrivacyCollectedDataTypeEmailAddress',
+    linked: true,
+    purposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+  },
+  {
+    type: 'NSPrivacyCollectedDataTypePhotosorVideos',
+    linked: true,
+    purposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+  },
+  {
+    type: 'NSPrivacyCollectedDataTypeEmailsOrTextMessages',
+    linked: true,
+    purposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+  },
+  {
+    type: 'NSPrivacyCollectedDataTypeOtherUserContent',
+    linked: true,
+    purposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+  },
+  {
+    type: 'NSPrivacyCollectedDataTypeUserID',
+    linked: true,
+    purposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+  },
+  {
+    type: 'NSPrivacyCollectedDataTypeDeviceID',
+    linked: true,
+    purposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+  },
+  {
+    type: 'NSPrivacyCollectedDataTypeCoarseLocation',
+    linked: true,
+    purposes: [
+      'NSPrivacyCollectedDataTypePurposeAppFunctionality',
+      'NSPrivacyCollectedDataTypePurposeProductPersonalization',
+    ],
+  },
+  {
+    type: 'NSPrivacyCollectedDataTypeSensitiveInfo',
+    linked: true,
+    purposes: [
+      'NSPrivacyCollectedDataTypePurposeAppFunctionality',
+      'NSPrivacyCollectedDataTypePurposeProductPersonalization',
+    ],
+  },
+  {
+    type: 'NSPrivacyCollectedDataTypeSearchHistory',
+    linked: false,
+    purposes: ['NSPrivacyCollectedDataTypePurposeAnalytics'],
+  },
+  {
+    type: 'NSPrivacyCollectedDataTypeProductInteraction',
+    linked: true,
+    purposes: [
+      'NSPrivacyCollectedDataTypePurposeAnalytics',
+      'NSPrivacyCollectedDataTypePurposeProductPersonalization',
+    ],
+  },
+  {
+    type: 'NSPrivacyCollectedDataTypeOtherDiagnosticData',
+    linked: false,
+    purposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+  },
+];
+
+// The required-reason entries of the native dependencies, sorted by category.
+const ACCESSED_API_TYPES = [
+  {
+    NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryDiskSpace',
+    NSPrivacyAccessedAPITypeReasons: ['85F4.1', 'E174.1'],
+  },
+  {
+    NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryFileTimestamp',
+    NSPrivacyAccessedAPITypeReasons: ['0A2A.1', '3B52.1', 'C617.1'],
+  },
+  {
+    NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategorySystemBootTime',
+    NSPrivacyAccessedAPITypeReasons: ['35F9.1'],
+  },
+  {
+    NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults',
+    NSPrivacyAccessedAPITypeReasons: ['C56D.1', 'CA92.1'],
+  },
+];
+
+const REQUIRED_REASON_CATEGORIES = [
+  'NSPrivacyAccessedAPICategoryFileTimestamp',
+  'NSPrivacyAccessedAPICategorySystemBootTime',
+  'NSPrivacyAccessedAPICategoryDiskSpace',
+  'NSPrivacyAccessedAPICategoryActiveKeyboards',
+  'NSPrivacyAccessedAPICategoryUserDefaults',
+];
+
+const BuildPropertiesSchema = z.tuple([
+  z.literal('expo-build-properties'),
+  z.object({
+    android: z.object({
+      usesCleartextTraffic: z.boolean(),
+      targetSdkVersion: z.number().optional(),
+      compileSdkVersion: z.number().optional(),
+    }),
+  }),
+]);
+
+const EasSchema = z.object({
+  build: z.record(
+    z.string(),
+    z.looseObject({ ios: z.looseObject({ image: z.string().optional() }).optional() }),
+  ),
+  submit: z.unknown(),
+});
+
 function build(
   variant: BuildInput['variant'],
   options: { brand?: BrandJson; env?: BuildInput['env'] } = {},
@@ -175,7 +290,10 @@ describe('buildConfig', () => {
     });
     expect(plugin(config, 'expo-build-properties')).toEqual([
       'expo-build-properties',
-      { android: { usesCleartextTraffic: true }, ios: { extraPods: GOOGLE_SIGN_IN_PODS } },
+      {
+        android: { usesCleartextTraffic: true, targetSdkVersion: 36 },
+        ios: { extraPods: GOOGLE_SIGN_IN_PODS },
+      },
     ]);
   });
 
@@ -199,7 +317,10 @@ describe('buildConfig', () => {
       expect(config.ios?.infoPlist).not.toHaveProperty('NSAppTransportSecurity');
       expect(plugin(config, 'expo-build-properties')).toEqual([
         'expo-build-properties',
-        { android: { usesCleartextTraffic: false }, ios: { extraPods: GOOGLE_SIGN_IN_PODS } },
+        {
+          android: { usesCleartextTraffic: false, targetSdkVersion: 36 },
+          ios: { extraPods: GOOGLE_SIGN_IN_PODS },
+        },
       ]);
     }
   });
@@ -219,7 +340,7 @@ describe('buildConfig', () => {
         reactCompiler: true,
         chunking: { mode: 'granular' },
       });
-      expect(config.version).toBe('0.1.0');
+      expect(config.version).toBe('1.0.0');
       expect(config.locales).toEqual({ en: './native-strings.en.json' });
     }
   });
@@ -594,7 +715,7 @@ describe('the Google sign-in plugin', () => {
     // The plugin entry writes the module maps itself, so the build properties do not repeat them.
     expect(plugin(config, 'expo-build-properties')).toEqual([
       'expo-build-properties',
-      { android: { usesCleartextTraffic: true } },
+      { android: { usesCleartextTraffic: true, targetSdkVersion: 36 } },
     ]);
   });
 
@@ -640,5 +761,127 @@ describe('the app.config.ts default export', () => {
   it('refuses an unknown APP_VARIANT, naming the variable', () => {
     vi.stubEnv('APP_VARIANT', 'fixture-variant');
     expect(() => getConfig(MOBILE_DIR, { skipSDKVersionRequirement: true })).toThrow('APP_VARIANT');
+  });
+});
+
+describe('the store build', () => {
+  const eas = EasSchema.parse(
+    JSON.parse(readFileSync(new URL('./eas.json', import.meta.url), 'utf8')),
+  );
+
+  function manifestOf(variant: BuildInput['variant']) {
+    const manifest = build(variant).ios?.privacyManifests;
+    if (manifest === undefined) {
+      throw new Error(`${variant} has no privacy manifest`);
+    }
+    return manifest;
+  }
+
+  function androidProperties(variant: BuildInput['variant']) {
+    return BuildPropertiesSchema.parse(plugin(build(variant), 'expo-build-properties'))[1].android;
+  }
+
+  it('the version is 1.0.0 in every variant', () => {
+    for (const variant of VARIANTS) {
+      expect(build(variant).version, variant).toBe('1.0.0');
+    }
+  });
+
+  it('the privacy manifest declares no tracking in every variant', () => {
+    for (const variant of VARIANTS) {
+      expect(manifestOf(variant).NSPrivacyTracking, variant).toBe(false);
+      expect(manifestOf(variant).NSPrivacyTrackingDomains, variant).toEqual([]);
+    }
+  });
+
+  it('the privacy manifest lists the collected data types of the privacy label', () => {
+    const declared = (manifestOf('production').NSPrivacyCollectedDataTypes ?? []).map((entry) => ({
+      type: entry.NSPrivacyCollectedDataType,
+      linked: entry.NSPrivacyCollectedDataTypeLinked,
+      purposes: [...entry.NSPrivacyCollectedDataTypePurposes].sort(),
+    }));
+    const byType = (a: { type: string }, b: { type: string }): number =>
+      a.type.localeCompare(b.type);
+    expect(declared.sort(byType)).toEqual([...COLLECTED_DATA_TYPES].sort(byType));
+  });
+
+  it('no collected data type is used for tracking or advertising', () => {
+    const entries = manifestOf('production').NSPrivacyCollectedDataTypes ?? [];
+    expect(entries).toHaveLength(11);
+    for (const entry of entries) {
+      expect(entry.NSPrivacyCollectedDataTypeTracking, entry.NSPrivacyCollectedDataType).toBe(
+        false,
+      );
+      expect(entry.NSPrivacyCollectedDataTypePurposes).not.toContain(
+        'NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising',
+      );
+      expect(entry.NSPrivacyCollectedDataTypePurposes).not.toContain(
+        'NSPrivacyCollectedDataTypePurposeDeveloperAdvertising',
+      );
+    }
+  });
+
+  it('the privacy manifest lists every required-reason entry of the native dependencies', () => {
+    const declared = (manifestOf('production').NSPrivacyAccessedAPITypes ?? [])
+      .map((entry) => ({
+        NSPrivacyAccessedAPIType: entry.NSPrivacyAccessedAPIType,
+        NSPrivacyAccessedAPITypeReasons: [...entry.NSPrivacyAccessedAPITypeReasons].sort(),
+      }))
+      .sort((a, b) => a.NSPrivacyAccessedAPIType.localeCompare(b.NSPrivacyAccessedAPIType));
+    expect(declared).toEqual(ACCESSED_API_TYPES);
+  });
+
+  it('every required-reason entry names a known category and a reason code', () => {
+    const entries = manifestOf('production').NSPrivacyAccessedAPITypes ?? [];
+    const categories = entries.map((entry) => entry.NSPrivacyAccessedAPIType);
+    expect(categories.length).toBeGreaterThan(0);
+    expect(new Set(categories).size).toBe(categories.length);
+    for (const entry of entries) {
+      expect(REQUIRED_REASON_CATEGORIES).toContain(entry.NSPrivacyAccessedAPIType);
+      expect(entry.NSPrivacyAccessedAPITypeReasons.length).toBeGreaterThan(0);
+      for (const reason of entry.NSPrivacyAccessedAPITypeReasons) {
+        expect(reason).toMatch(/^[0-9A-F]{4}\.[0-9]$/);
+      }
+    }
+  });
+
+  it('every variant carries the same privacy manifest', () => {
+    expect(manifestOf('development')).toEqual(manifestOf('production'));
+    expect(manifestOf('staging')).toEqual(manifestOf('production'));
+  });
+
+  it('export compliance declares standard encryption only in every variant', () => {
+    for (const variant of VARIANTS) {
+      expect(build(variant).ios?.config?.usesNonExemptEncryption, variant).toBe(false);
+    }
+  });
+
+  it('the Android target API level is 36 in every variant', () => {
+    for (const variant of VARIANTS) {
+      expect(androidProperties(variant).targetSdkVersion, variant).toBe(36);
+      expect(androidProperties(variant).compileSdkVersion, variant).toBeUndefined();
+    }
+  });
+
+  it('clear text is allowed in development only', () => {
+    expect(androidProperties('development').usesCleartextTraffic).toBe(true);
+    expect(androidProperties('staging').usesCleartextTraffic).toBe(false);
+    expect(androidProperties('production').usesCleartextTraffic).toBe(false);
+  });
+
+  it('the production profile pins the Xcode image', () => {
+    expect(eas.build.production?.ios?.image).toBe('macos-tahoe-26.6-xcode-27.1');
+  });
+
+  it('no other build profile sets an iOS image', () => {
+    const others = Object.entries(eas.build).filter(([name]) => name !== 'production');
+    expect(others.length).toBeGreaterThan(0);
+    for (const [name, profile] of others) {
+      expect(profile.ios?.image, name).toBeUndefined();
+    }
+  });
+
+  it('the submit block stays empty until the store keys exist', () => {
+    expect(eas.submit).toEqual({ production: {} });
   });
 });
