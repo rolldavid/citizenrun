@@ -53,6 +53,19 @@ describe('askForAccount', () => {
     });
   });
 
+  it('with a subject it asks in place, and keeps and opens nothing', () => {
+    for (const subject of [
+      { kind: 'person', title: 'Test Bell', detail: null, image: null } as const,
+      null,
+    ]) {
+      askForAccount(RUN, { from: 'explore', subject });
+      expect(signUpRequest()).toEqual({ action: RUN, back: { from: 'explore' }, subject });
+    }
+    expect(routerCalls).toEqual([]);
+    expect(takePendingAction()).toBeNull();
+    resetSignUpRequest();
+  });
+
   it('from a district of Explore it returns to that district, and the device keeps no path', () => {
     const district = '/sign-in?next=%2Fexplore%3Fview%3Dmap%26office%3Dwren-county-board';
     askForAccount(RUN, { from: 'explore', office: 'wren-county-board' });
@@ -70,19 +83,6 @@ describe('askForAccount', () => {
     expect(routerCalls.at(-1)).toEqual({ op: 'push', path: `/sign-in?next=%2Fp%2F${ID}` });
     askForAccount(RUN, { from: 'explore' });
     expect(routerCalls.at(-1)).toEqual({ op: 'push', path: '/sign-in?next=%2Fexplore' });
-  });
-
-  it('with a subject it asks in place, and keeps and opens nothing', () => {
-    for (const subject of [
-      { kind: 'person', title: 'Test Bell', detail: null, image: null } as const,
-      null,
-    ]) {
-      askForAccount(RUN, { from: 'explore', subject });
-      expect(signUpRequest()).toEqual({ action: RUN, back: { from: 'explore' }, subject });
-    }
-    expect(routerCalls).toEqual([]);
-    expect(takePendingAction()).toBeNull();
-    resetSignUpRequest();
   });
 
   it('is taken once', () => {
