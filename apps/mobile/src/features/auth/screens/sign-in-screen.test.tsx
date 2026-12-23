@@ -137,7 +137,7 @@ describe('SignInScreenView', () => {
       [820, 1180],
       [1440, 900],
     ] as const)('at %i by %i', (width, height) => {
-      expect(Object.keys(FIXTURES)).toHaveLength(23);
+      expect(Object.keys(FIXTURES)).toHaveLength(24);
       setViewport(width, height);
       for (const [name, vm] of Object.entries(FIXTURES)) {
         for (const theme of ['light', 'dark'] as const) {
@@ -156,7 +156,7 @@ describe('SignInScreenView', () => {
 
   it('methods order and names', () => {
     const root = draw(fixtures.signInMethods);
-    expect(title()).toBe('Sign in or create an account');
+    expect(title()).toBe('Sign up or log in');
     const offered = ['auth.apple-button', 'auth.google-button', 'auth.email-option'];
     const options = [...root.querySelectorAll('[data-testid]')]
       .map((element) => element.getAttribute('data-testid') ?? '')

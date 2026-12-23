@@ -1,4 +1,5 @@
 import { noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 
 import { FIXTURE_APPLE_BUTTON } from './__fixtures__/provider-buttons';
 import type { ReauthViewModel } from './reauth.types';
@@ -30,6 +31,12 @@ export const reauthMethods = {
 export const reauthCode = {
   ...reauthMethods,
   code: CODE,
+} satisfies ReauthViewModel;
+
+/** The code stage: the one stage that draws an address, here a long one. */
+export const reauthLongText = {
+  ...reauthMethods,
+  code: { ...CODE, sentTo: LONG_TEXT.email },
 } satisfies ReauthViewModel;
 
 export const reauthCodeWrong = {

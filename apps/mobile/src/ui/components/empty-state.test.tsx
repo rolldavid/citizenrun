@@ -32,6 +32,7 @@ const STATE_NAMES = [
   'error',
   'artNone',
   'headingOne',
+  'fill',
   'longText',
 ] as const;
 
@@ -195,6 +196,7 @@ describe('EmptyState', () => {
       error: 1,
       artNone: 1,
       headingOne: 1,
+      fill: 0,
       longText: 1,
     };
     for (const state of STATE_NAMES) {
@@ -302,6 +304,7 @@ describe('EmptyState', () => {
       error: ['gallery.empty-state-retry'],
       artNone: ['gallery.empty-state-steps'],
       headingOne: ['gallery.empty-state-home'],
+      fill: [],
       longText: ['gallery.empty-state-long'],
     };
     for (const state of STATE_NAMES) {

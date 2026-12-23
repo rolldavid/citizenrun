@@ -136,7 +136,9 @@ describe('OnboardingPhotoScreenView', () => {
           titles.map((title) => title.textContent),
           name,
         ).toEqual(['Add a photo']);
-        expect(within(root).getByText('So people know it is you. You can skip this.')).toBeTruthy();
+        expect(
+          within(root).getByText('People follow faces. You can change it later.'),
+        ).toBeTruthy();
       }
     }
     setViewport(390, 844);

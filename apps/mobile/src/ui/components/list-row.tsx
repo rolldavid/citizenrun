@@ -10,7 +10,7 @@ import { usePressMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
-import { Avatar, avatarInitials } from './avatar';
+import { Avatar, avatarInitials, avatarSide } from './avatar';
 import { Button } from './button';
 import { useActionUnder, useCrowdedBeside, useLargerText } from './crowded-beside';
 import type { AvatarProps } from './avatar';
@@ -61,6 +61,18 @@ export type ListRowProps = {
  * it; the row's own parts see none.
  */
 export const RowNameContext = createContext<string | null>(null);
+
+/** The words of a node that is a string, or one element around a string; null for anything else. */
+function wordsOfNode(node: ReactNode): string | null {
+  if (typeof node === 'string') {
+    return node;
+  }
+  if (!isValidElement<{ children?: ReactNode }>(node)) {
+    return null;
+  }
+  const inside = node.props.children;
+  return typeof inside === 'string' ? inside : null;
+}
 
 const LEADING: ViewStyle = { marginRight: space.x3 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
@@ -244,7 +256,10 @@ function ListRowParts({
         }
       : null;
 
-  const worded = given ?? (typeof subtitle === 'string' ? `${title}. ${subtitle}` : title);
+  // What stands after the title on its line is part of what the row says, where it is plain words.
+  const suffix = wordsOfNode(titleSuffix);
+  const titled = suffix === null ? title : `${title} ${suffix}`;
+  const worded = given ?? (typeof subtitle === 'string' ? `${titled}. ${subtitle}` : titled);
   // A setting or a count printed at the row's end is part of what the row says.
   const printed =
     trailing?.kind === 'value'
@@ -265,7 +280,7 @@ function ListRowParts({
   const titleWraps = crowded || larger;
   // An avatar that prints initials stands over the row's target; the target keeps its room.
   const initialed = printsInitials(leading) ? leading : null;
-  const side = initialed === null ? 0 : size.avatar[initialed.props.size];
+  const side = initialed === null ? 0 : avatarSide(initialed.props.size);
   const room = initialed === null ? leading : <View style={{ width: side, height: side }} />;
 
   // An action takes its width off the words, so beside one the title is never cut: it wraps and
@@ -286,6 +301,7 @@ function ListRowParts({
       ) : (
         <View style={titleWraps ? TITLE_LINE_WRAPS : TITLE_LINE}>
           <View style={TITLE}>{titleText}</View>
+          <WordSpace />
           {titleSuffix}
         </View>
       )}

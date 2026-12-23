@@ -107,7 +107,7 @@ afterEach(() => {
 
 describe('ReauthSheet', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(5);
+    expect(Object.keys(FIXTURES)).toHaveLength(6);
     for (const [width, height] of [
       [360, 740],
       [430, 932],

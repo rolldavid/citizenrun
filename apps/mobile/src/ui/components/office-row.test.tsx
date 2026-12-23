@@ -485,7 +485,13 @@ describe('OfficeRow', () => {
     fireEvent.click(follow);
     expect(opened).not.toHaveBeenCalled();
 
-    // A tag: an outline tag "Running" at the right, and no chevron.
+    // A tag: an outline tag "Running" at the right, and no chevron. The tag is on the row, so it
+    // is in the row's name, last, where it is drawn (WCAG 2.5.3).
+    expect(draw(STATES.withTag).getAttribute('aria-label')).toBe(
+      'County Treasurer. Fixture Wren County, ZZ · pays $52,900 a year. closes Fri, Nov 27. Running',
+    );
+    // An action in the tag's place is a control of its own, and the row's name leaves it out.
+    expect(draw(STATES.withAction).getAttribute('aria-label')).not.toContain('Follow');
     const tagged = frameOf(draw(STATES.withTag));
     const running = within(tagged).getByText('Running');
     expect(precedes(within(tagged).getByText('closes Fri, Nov 27'), running)).toBe(true);

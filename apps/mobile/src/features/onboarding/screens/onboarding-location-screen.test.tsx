@@ -61,6 +61,7 @@ const NAMES = [
   'locationFailed',
   'locationSuggestionsLoading',
   'locationSuggestions',
+  'locationLongText',
   'locationSuggestionsNone',
   'locationSending',
   'locationNeedStreet',
@@ -298,7 +299,7 @@ describe('OnboardingLocationScreenView', () => {
     const onSkip = vi.fn<() => void>();
     draw({ ...fixtures.locationIdle, onSkip });
     const skip = screen.getByTestId('onboarding.location-skip');
-    expect(screen.getByRole('button', { name: 'Skip' })).toBe(skip);
+    expect(screen.getByRole('button', { name: 'Skip for now' })).toBe(skip);
     expect(isDisabled(skip)).toBe(false);
     expect(isBusy(skip)).toBe(false);
     // The quiet way past: it is not drawn as the step's main action is.
@@ -336,7 +337,7 @@ describe('OnboardingLocationScreenView', () => {
       const onSkip = vi.fn<() => void>();
       draw({ ...vm, onSkip });
       const skip = screen.getByTestId('onboarding.location-skip');
-      expect(skip.textContent).toBe('Skip');
+      expect(skip.textContent).toBe('Skip for now');
       expect(isDisabled(skip)).toBe(true);
       expect(isBusy(skip)).toBe(false);
       fireEvent.click(skip);

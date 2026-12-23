@@ -5,7 +5,7 @@ import type { ReactElement } from 'react';
 import type * as ReactNative from 'react-native';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import type * as Motion from '@/ui/motion';
 
@@ -94,6 +94,8 @@ const STATE_NAMES = [
   'md',
   'lg',
   'xl',
+  'profile',
+  'candidate',
   'oneWord',
   'handleOnly',
   'empty',
@@ -237,7 +239,7 @@ describe('Avatar', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the seventeen states', () => {
+  it('the fixtures hold the nineteen states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const size of ['xs', 'sm', 'md', 'lg', 'xl'] as const) {
       expect(STATES[size]).toEqual({ size, image: null, name: 'Carol Wynn', handle: 'carol_wynn' });
@@ -354,6 +356,18 @@ describe('Avatar', () => {
       expect(disc.style.width, size).toBe(side);
       expect(disc.style.height, size).toBe(side);
       expect(disc.style.borderRadius, size).toBe('9999px');
+    }
+  });
+
+  it('the two page avatars are larger from medium up', () => {
+    for (const [width, height, profile, candidate] of [
+      [390, 844, 86, 72],
+      [820, 1180, 150, 112],
+      [1440, 900, 150, 112],
+    ] as const) {
+      setViewport(width, height);
+      expect(draw(STATES.profile).style.width).toBe(`${String(profile)}px`);
+      expect(draw(STATES.candidate).style.width).toBe(`${String(candidate)}px`);
     }
   });
 

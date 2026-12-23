@@ -16,6 +16,7 @@ import { video } from '@/platform/video';
 import { ActionRow } from '@/ui/components/action-row';
 import { AddressField } from '@/ui/components/address-field';
 import { AttachmentPreview } from '@/ui/components/attachment-preview';
+import { AccountMenu } from '@/ui/components/account-menu';
 import { Avatar } from '@/ui/components/avatar';
 import { AvatarStack } from '@/ui/components/avatar-stack';
 import { Banner } from '@/ui/components/banner';
@@ -110,6 +111,7 @@ import { OfficeRow } from '@/ui/components/office-row';
 import { OfficeTile } from '@/ui/components/office-tile';
 import { OwnWords } from '@/ui/components/own-words';
 import { PartyTallies } from '@/ui/components/party-tallies';
+import { PendingActionRow } from '@/ui/components/pending-action-row';
 import { PersonRow } from '@/ui/components/person-row';
 import { PetitionTracker } from '@/ui/components/petition-tracker';
 import { PhotoCredit } from '@/ui/components/photo-credit';
@@ -152,6 +154,8 @@ import { SegmentedControl } from '@/ui/components/segmented-control';
 import { Select } from '@/ui/components/select';
 import { SharedItemCard } from '@/ui/components/shared-item-card';
 import { Sheet } from '@/ui/components/sheet';
+import { SignUpPrompt } from '@/ui/components/sign-up-prompt';
+import type { SignUpPromptProps } from '@/ui/components/sign-up-prompt';
 import { Skeleton } from '@/ui/components/skeleton';
 import { SourceLink } from '@/ui/components/source-link';
 import { SpotlightCarousel } from '@/ui/components/spotlight-carousel';
@@ -256,6 +260,7 @@ import * as actionRowFixtures from '@/ui/components/action-row.fixtures';
 import * as addressFieldFixtures from '@/ui/components/address-field.fixtures';
 import * as attachmentPreviewFixtures from '@/ui/components/attachment-preview.fixtures';
 import * as avatarStackFixtures from '@/ui/components/avatar-stack.fixtures';
+import * as accountMenuFixtures from '@/ui/components/account-menu.fixtures';
 import * as avatarFixtures from '@/ui/components/avatar.fixtures';
 import * as bannerFixtures from '@/ui/components/banner.fixtures';
 import * as basisSheetFixtures from '@/ui/components/basis-sheet.fixtures';
@@ -349,6 +354,7 @@ import * as officeRowFixtures from '@/ui/components/office-row.fixtures';
 import * as officeTileFixtures from '@/ui/components/office-tile.fixtures';
 import * as ownWordsFixtures from '@/ui/components/own-words.fixtures';
 import * as partyTalliesFixtures from '@/ui/components/party-tallies.fixtures';
+import * as pendingActionRowFixtures from '@/ui/components/pending-action-row.fixtures';
 import * as personRowFixtures from '@/ui/components/person-row.fixtures';
 import * as petitionTrackerFixtures from '@/ui/components/petition-tracker.fixtures';
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
@@ -390,6 +396,7 @@ import * as segmentedControlFixtures from '@/ui/components/segmented-control.fix
 import * as selectFixtures from '@/ui/components/select.fixtures';
 import * as sharedItemCardFixtures from '@/ui/components/shared-item-card.fixtures';
 import * as sheetFixtures from '@/ui/components/sheet.fixtures';
+import * as signUpPromptFixtures from '@/ui/components/sign-up-prompt.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
 import * as sourceLinkFixtures from '@/ui/components/source-link.fixtures';
 import * as spotlightCarouselFixtures from '@/ui/components/spotlight-carousel.fixtures';
@@ -1009,6 +1016,36 @@ function MenuSpecimen({ state, fixture }: { state: string; fixture: MenuProps })
       <Menu
         {...fixture}
         anchor={anchor}
+        open={open}
+        onClose={() => {
+          setOpen(false);
+        }}
+      />
+    </>
+  );
+}
+
+/** One state of C-SignUpPrompt: the button that opens it, and the prompt, closed until then. */
+function SignUpPromptSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: SignUpPromptProps;
+}): JSX.Element {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        variant="secondary"
+        label={`Open ${state}`}
+        testID={`gallery.sign-up-prompt-open-${kebab(state)}`}
+        onPress={() => {
+          setOpen(true);
+        }}
+      />
+      <SignUpPrompt
+        {...fixture}
         open={open}
         onClose={() => {
           setOpen(false);
@@ -1655,7 +1692,7 @@ const GRID_NOTE: ViewStyle = { marginTop: space.x2 };
 const MAP_SHEET_STATES: Readonly<Record<string, MapSheetProps>> = mapSheetFixtures.STATES;
 // The results column the panel stands in beside the map, with room for its shadow.
 const MAP_SHEET_PANEL: ViewStyle = {
-  width: size.exploreResults,
+  width: size.exploreResults.two,
   maxWidth: '100%',
   margin: space.x3,
 };
@@ -1695,8 +1732,11 @@ const IN_RESULTS_COLUMN: ReadonlySet<string> = new Set([
   'mixedNarrow',
   'photoNoBlurhash',
   'photosLoading',
+  'squares',
+  'squaresShortRow',
+  'squaresLoading',
 ]);
-const RESULTS_COLUMN: ViewStyle = { width: size.exploreResults, maxWidth: '100%' };
+const RESULTS_COLUMN: ViewStyle = { width: size.exploreResults.two, maxWidth: '100%' };
 const GRID_SPECIMEN: ViewStyle = { alignSelf: 'stretch' };
 /** The 4:5 shape of a grid cell, as its height over its width. */
 const CELL_HEIGHT_SHARE = 5 / 4;
@@ -1710,14 +1750,16 @@ const FOOTER_ROOM = size.listRowMin * 2;
  * wide. The grid itself is never told it: it measures its own width, as on a screen.
  */
 function gridSpecimenHeight(fixture: MediaGridProps, width: number, textScale: number): number {
-  const gap = fixture.gap === 'pip' ? space.pip : space.x2;
-  const cellWidth = (width - gap * (fixture.columns - 1)) / fixture.columns;
-  const narrow = cellWidth < size.canvasMinCell;
+  const square = fixture.form === 'squares';
+  const columns = fixture.columns ?? (square ? 3 : 2);
+  const gap = square ? size.gridGap : fixture.gap === 'pip' ? space.pip : space.x2;
+  const cellWidth = (width - gap * (columns - 1)) / columns;
+  const narrow = !square && cellWidth < size.canvasMinCell;
   // Where cells are narrow a canvas cell is its row card; a grid of photos alone keeps its cells.
   const rows =
     narrow && (fixture.cells.length === 0 || fixture.cells.some((cell) => cell.kind === 'canvas'));
   const rowCard = ROW_CARD_ROOM * textScale + gap;
-  const canvasRow = cellWidth * CELL_HEIGHT_SHARE + gap;
+  const canvasRow = cellWidth * (square ? 1 : CELL_HEIGHT_SHARE) + gap;
   if (fixture.status === 'loading') {
     return rows ? (size.listRowMin + gap) * 3 : canvasRow * 3;
   }
@@ -1733,7 +1775,7 @@ function gridSpecimenHeight(fixture: MediaGridProps, width: number, textScale: n
       inLine = 0;
     } else {
       inLine += 1;
-      if (inLine === fixture.columns) {
+      if (inLine === columns) {
         cells += canvasRow;
         inLine = 0;
       }
@@ -1767,7 +1809,7 @@ function MediaGridSpecimen({
   const theme = useTheme();
   const [room, setRoom] = useState<number | null>(null);
   const inColumn = IN_RESULTS_COLUMN.has(state);
-  const width = room === null ? null : inColumn ? Math.min(room, size.exploreResults) : room;
+  const width = room === null ? null : inColumn ? Math.min(room, size.exploreResults.two) : room;
   return (
     <View
       style={GRID_SPECIMEN}
@@ -2227,7 +2269,7 @@ function ReportSheetSpecimen({
 function WindowFrame({ width, children }: { width: number; children: ReactNode }): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
-  const column = Math.min(layout.width, size.contentMax) - layout.gutter * 2;
+  const column = Math.min(layout.width, size.landingMax.wide) - layout.gutter * 2;
   const fits = column >= width + rule.hairline * 2;
   return (
     <View
@@ -2464,6 +2506,21 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   fixtureSection<MenuProps>('C-Menu', 'menu', 'wide', menuFixtures, (fixture, state) => (
     <MenuSpecimen state={state} fixture={fixture} />
   )),
+  section('C-AccountMenu', 'account-menu', 'narrow', AccountMenu, accountMenuFixtures),
+  fixtureSection<SignUpPromptProps>(
+    'C-SignUpPrompt',
+    'sign-up-prompt',
+    'wide',
+    signUpPromptFixtures,
+    (fixture, state) => <SignUpPromptSpecimen state={state} fixture={fixture} />,
+  ),
+  section(
+    'C-PendingActionRow',
+    'pending-action-row',
+    'wide',
+    PendingActionRow,
+    pendingActionRowFixtures,
+  ),
   section('C-Tooltip', 'tooltip', 'wide', Tooltip, tooltipFixtures),
   // A toast is drawn apart from what asks for it, so its specimen is the button that asks.
   specimenSection('C-Toast', 'toast', Object.keys(TOAST_STATES), (state) => {
@@ -3206,7 +3263,7 @@ function GalleryPage({
         contentContainerStyle={{
           alignSelf: 'center',
           width: '100%',
-          maxWidth: size.contentMax,
+          maxWidth: size.landingMax.wide,
           paddingHorizontal: layout.gutter,
           paddingTop: space.x6,
           paddingBottom: space.x12,

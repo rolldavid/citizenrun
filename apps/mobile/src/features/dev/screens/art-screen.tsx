@@ -477,7 +477,7 @@ function ArtPage({ theme, textScale, onTheme, onTextScale }: ArtPageProps): JSX.
         contentContainerStyle={{
           alignSelf: 'center',
           width: '100%',
-          maxWidth: size.contentMax,
+          maxWidth: size.landingMax.wide,
           paddingHorizontal: layout.gutter,
           paddingTop: space.x6,
           paddingBottom: space.x12,

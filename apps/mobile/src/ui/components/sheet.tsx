@@ -26,6 +26,10 @@ export type SheetProps = {
   open: boolean;
   onClose: () => void;
   title?: string;
+  /** The accessible name of a sheet with no title: its caller draws the heading. */
+  label?: string;
+  /** The widest its dialog form is drawn. Default size.dialogMax. */
+  dialogWidth?: number;
   detents?: readonly ('content' | 'half' | 'full')[];
   dismissible?: boolean;
   footer?: ReactNode;
@@ -102,7 +106,7 @@ function heightOf(detent: Detent): ViewStyle {
   }
 }
 
-type CompactSheetProps = Omit<SheetProps, 'detents' | 'dismissible'> & {
+type CompactSheetProps = Omit<SheetProps, 'detents' | 'dismissible' | 'dialogWidth'> & {
   detents: readonly Detent[];
   dismissible: boolean;
 };
@@ -117,6 +121,7 @@ function CompactSheet({
   open,
   onClose,
   title,
+  label,
   detents,
   dismissible,
   footer,
@@ -163,6 +168,7 @@ function CompactSheet({
             role="dialog"
             aria-modal={true}
             aria-labelledby={title === undefined ? undefined : titleId}
+            aria-label={title === undefined ? label : undefined}
             accessibilityViewIsModal={true}
             testID={testID}
             onLayout={(event: LayoutChangeEvent) => {
@@ -256,6 +262,8 @@ export function Sheet({
   open,
   onClose,
   title,
+  label,
+  dialogWidth,
   detents = CONTENT_ONLY,
   dismissible = true,
   footer,
@@ -274,6 +282,7 @@ export function Sheet({
         dismissible={dismissible}
         testID={testID}
         {...(title === undefined ? {} : { title })}
+        {...(label === undefined ? {} : { label })}
         {...(footer === undefined ? {} : { footer })}
       >
         {children}
@@ -286,6 +295,8 @@ export function Sheet({
       onClose={onClose}
       size="sm"
       title={title ?? null}
+      {...(label === undefined ? {} : { label })}
+      {...(dialogWidth === undefined ? {} : { width: dialogWidth })}
       dismissible={dismissible}
       testID={testID}
     >

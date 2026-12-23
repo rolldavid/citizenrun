@@ -18,6 +18,7 @@ export {
   gutter,
   size,
   breakpoints,
+  windowFrom,
   z,
   textScale,
   gesture,

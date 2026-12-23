@@ -298,6 +298,7 @@ describe('OwnProfileScreenView', () => {
       'ownProfileBookmarksEmpty',
       'ownProfileNoPhotoNoName',
       'ownProfileAvatarPending',
+      'ownProfileAllUnknown',
       'ownProfileLongText',
       'ownProfilePosts',
       'ownProfilePostsEmpty',

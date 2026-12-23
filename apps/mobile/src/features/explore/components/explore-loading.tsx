@@ -91,7 +91,7 @@ export function ExploreLoading(): JSX.Element {
             <Rule variant="strong" />
           </View>
           <View style={PANES}>
-            <View style={{ width: size.exploreResults }}>
+            <View style={{ width: size.exploreResults.two }}>
               <View style={BAR}>
                 <View style={SENTENCE}>
                   <Skeleton shape="line" />

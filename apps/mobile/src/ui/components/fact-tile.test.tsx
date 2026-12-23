@@ -201,17 +201,26 @@ describe('FactTile', () => {
         0,
       );
     }
-    // With a press it is one button, named the label and the value as drawn.
+    // With a press it is one button, named the label and the value as drawn, then its caption.
     const onPress = vi.fn();
     draw({ ...STATES.pressable, onPress });
-    const button = screen.getByRole('button', { name: 'Term: 4 years' });
+    const button = screen.getByRole('button', {
+      name: 'Term: 4 years. Next election Tue, Nov 3, 2026',
+    });
     expect(screen.getAllByRole('button')).toHaveLength(1);
     fireEvent.click(button);
     expect(onPress).toHaveBeenCalledTimes(1);
     draw({ ...STATES.pressable, value: { text: '$48,000', about: true } });
-    expect(screen.getByRole('button', { name: 'Term: about $48,000' })).toBeDefined();
+    expect(
+      screen.getByRole('button', { name: 'Term: about $48,000. Next election Tue, Nov 3, 2026' }),
+    ).toBeDefined();
+    // With no caption under the value, the label and the value are the whole name.
+    draw({ ...STATES.pressable, line: null });
+    expect(screen.getByRole('button', { name: 'Term: 4 years' })).toBeDefined();
     draw({ ...STATES.pressable, value: { text: null, about: false } });
-    expect(screen.getByRole('button', { name: 'Term: not known yet' })).toBeDefined();
+    expect(
+      screen.getByRole('button', { name: 'Term: not known yet. Next election Tue, Nov 3, 2026' }),
+    ).toBeDefined();
   });
 
   it('a pressable tile with no line reads its label and value as separate words, in the order of its name', () => {
@@ -323,7 +332,9 @@ describe('FactTile', () => {
     );
     // A pressable tile is named with the words before the figure.
     draw({ ...STATES.upTo, onPress: () => undefined, testID: 'probe.up-to' });
-    expect(screen.getByRole('button', { name: 'Pays: up to $12,000' })).toBeDefined();
+    expect(
+      screen.getByRole('button', { name: 'Pays: up to $12,000. A year, the most the law allows' }),
+    ).toBeDefined();
     // Nobody knows the value: the unknown tag, and no qualifier beside it.
     const unknown = draw({ ...STATES.upTo, value: { text: null, about: false } });
     expect(within(unknown.box).getByText('not known yet')).toBeDefined();
@@ -437,6 +448,24 @@ describe('FactTile', () => {
     const { testID: _dropped, ...unnamed } = STATES.withProof;
     expect(() => draw(unnamed)).toThrow(/needs a testID/);
     errors.mockRestore();
+  });
+
+  it('the pressable state has the name of all it prints and the role button', () => {
+    // The caption under the value is on the tile, so it is in the name (WCAG 2.5.3).
+    draw(STATES.pressable);
+    const tile = screen.getByTestId(STATES.pressable.testID);
+    expect(tile.getAttribute('role')).toBe('button');
+    expect(tile.getAttribute('aria-label')).toBe('Term: 4 years. Next election Tue, Nov 3, 2026');
+    // Every word the tile prints is a word of its name, in the order it is printed.
+    const printed = tile.textContent
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean);
+    const named = (tile.getAttribute('aria-label') ?? '')
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean);
+    expect(named).toEqual(printed);
   });
 
   it('a wash tile with a proof is the same target on the wash', () => {

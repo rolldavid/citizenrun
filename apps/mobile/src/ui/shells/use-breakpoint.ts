@@ -3,7 +3,7 @@ import { createContext, createElement, useContext, useMemo } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { useWindowDimensions } from 'react-native';
 
-import { breakpoints, gutter, size, space, textScale } from '@/ui/tokens';
+import { breakpoints, gutter, size, space, textScale, windowFrom } from '@/ui/tokens';
 
 export type Breakpoint = 'compact' | 'medium' | 'expanded';
 
@@ -24,10 +24,10 @@ export type Layout = {
   /** gutter.narrow when isNarrow, else gutter.regular. */
   gutter: number;
   /** The width right of the rail: the window less its side insets at compact, the window less the
-   *  icon rail at medium, and the capped content less the labeled rail at expanded. */
+   *  icon rail at medium, and the window less the labeled rail at expanded. */
   mainWidth: number;
-  /** The feed column: as wide as `mainWidth` at compact, size.feedColumn at most at medium, and at
-   *  expanded size.feedColumnWide at most: what the right column leaves while it stands beside. */
+  /** The feed column: as wide as `mainWidth` at compact, and size.feedColumnWide at most from medium
+   *  up: at expanded, what the right column leaves while it stands beside. */
   feedColumnWidth: number;
   /** The width of a 4:5 canvas in the feed column, which is the width a feed card has: at compact
    *  inset space.feedGap from each safe edge, the feed column's width from medium up. */
@@ -37,6 +37,10 @@ export type Layout = {
   /** Whether the feed has the right column beside it: at expanded, while what that leaves the feed
    *  column is size.feedCardMin or more. */
   showsFeedAside: boolean;
+  /** How many tiles stand in a row of a wide grid: 2, 3 from windowFrom.three, 4 from windowFrom.four. */
+  gridColumns: 2 | 3 | 4;
+  /** The width of Explore's results column beside the map, for `gridColumns` tiles. */
+  resultsWidth: number;
 };
 
 /** The left and right safe-area insets: what the system keeps at the sides of the window. */
@@ -77,17 +81,17 @@ function columnsFor(
     }
     case 'medium': {
       const mainWidth = width - size.railIcon;
-      const feedColumnWidth = Math.min(size.feedColumn, mainWidth);
+      const feedColumnWidth = Math.min(size.feedColumnWide, mainWidth);
       return { mainWidth, feedColumnWidth, canvasWidth: feedColumnWidth, showsFeedAside: false };
     }
     case 'expanded': {
-      const mainWidth = Math.min(width, size.contentMax) - size.rail;
-      // Beside the right column the feed column stands the column gap from the rail and from the
-      // right column, which stands the feed gap inside the content's edge, as a card on a phone does.
-      const besideAside = mainWidth - (size.columnGap * 2 + size.rightColumn + space.feedGap);
-      // The right column leaves before a card is narrower than a card may be; the feed column then
-      // stands alone, in the middle of what is right of the rail.
-      const showsFeedAside = besideAside >= size.feedCardMin;
+      const mainWidth = width - size.rail;
+      // The feed column, the column gap and the right column are one block, in the middle of what is
+      // right of the rail, with a gutter or more at each side.
+      const besideAside = mainWidth - (gutter.regular * 2 + size.columnGap + size.rightColumn);
+      // The right column leaves before a card is narrower than a card may be with a feed gap to
+      // spare; the feed column then stands alone in the middle.
+      const showsFeedAside = besideAside >= size.feedCardMin + space.feedGap;
       const feedColumnWidth = Math.min(
         size.feedColumnWide,
         showsFeedAside ? besideAside : mainWidth,
@@ -99,6 +103,18 @@ function columnsFor(
       return assertNever(breakpoint);
   }
 }
+
+/** Pure. How many tiles stand in a row of a wide grid, by the window's width. */
+export function gridColumnsFor(width: number): 2 | 3 | 4 {
+  if (width >= windowFrom.four) return 4;
+  return width >= windowFrom.three ? 3 : 2;
+}
+
+const RESULTS_WIDTH = {
+  2: size.exploreResults.two,
+  3: size.exploreResults.three,
+  4: size.exploreResults.four,
+} as const;
 
 /** Pure; the whole of the hook's arithmetic, so it can be tested without rendering. */
 export function layoutFor(input: {
@@ -112,6 +128,7 @@ export function layoutFor(input: {
   const { width, height, fontScale, topBarHeight, sideInsets = NO_SIDE_INSETS } = input;
   const breakpoint = breakpointFor(width);
   const isNarrow = width < gutter.narrowBelow;
+  const gridColumns = gridColumnsFor(width);
   return {
     breakpoint,
     width,
@@ -123,6 +140,8 @@ export function layoutFor(input: {
     gutter: isNarrow ? gutter.narrow : gutter.regular,
     ...columnsFor(breakpoint, width, sideInsets),
     showsRightColumn: breakpoint === 'expanded',
+    gridColumns,
+    resultsWidth: RESULTS_WIDTH[gridColumns],
   };
 }
 

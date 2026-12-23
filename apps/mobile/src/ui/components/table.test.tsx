@@ -168,7 +168,7 @@ describe('Table', () => {
     for (const state of STATE_NAMES) {
       const table = draw(ALL[state]);
       expect(screen.getByRole('table', { name: CAPTION }), state).toBe(table);
-      // A row that opens something is named by its first cell.
+      // A row that opens something is named by all it prints, from its first cell on.
       for (const row of ALL[state].rows) {
         if (row.onPress === undefined && row.href === undefined) {
           continue;
@@ -177,10 +177,12 @@ describe('Table', () => {
         expect(target.getAttribute('role'), state).toBe(row.href === undefined ? 'button' : 'link');
         expect(target.getAttribute('aria-label'), state).toBe(
           row.id === '2023-general'
-            ? '2023 general'
+            ? state === 'about'
+              ? '2023 general, Carol Wynn, 61, about 2,100'
+              : '2023 general, Carol Wynn, 61, 2,100'
             : row.id === '2019-general'
-              ? '2019 general'
-              : '2015 general',
+              ? '2019 general, Carol Wynn, 412, 1,874'
+              : '2015 general, Luis Marrero, 38, 1,650',
         );
       }
     }
@@ -257,9 +259,12 @@ describe('Table', () => {
     const cells = within(rows[1] as HTMLElement).getAllByRole('cell');
     expect(cells).toHaveLength(1);
     expect(cells[0]?.getAttribute('aria-colspan')).toBe('4');
-    const link = within(cells[0] as HTMLElement).getByRole('link', { name: '2023 general' });
+    const link = within(cells[0] as HTMLElement).getByRole('link', {
+      name: '2023 general, Carol Wynn, 61, 2,100',
+    });
     expect(link.getAttribute('href')).toBe('/dev/gallery');
-    expect(link.textContent).toBe('2023 generalCarol Wynn612,100');
+    // A space stands between two cells, so the row's text reads as its name does.
+    expect(link.textContent).toBe('2023 general Carol Wynn 61 2,100');
     expect(within(link).queryAllByRole('cell')).toHaveLength(0);
     // The caption is a name, not drawn words.
     expect(table.textContent).not.toContain(CAPTION);

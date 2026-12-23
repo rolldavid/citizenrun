@@ -149,6 +149,24 @@ function wordsOf(value: DisplayValue, about: (value: string) => string): string 
   return value.text === null ? null : value.about ? about(value.text) : value.text;
 }
 
+// Out of the row's layout, so a word space takes no room in it.
+const WORD_SPACE: ViewStyle = { position: 'absolute' };
+
+/**
+ * A space between two cells of a row that is one target. Each cell stands in a box of its own with
+ * nothing between them in the page's text, where the last word of one would run into the first
+ * word of the next. It draws nothing and no screen reader meets it.
+ */
+function WordSpace(): JSX.Element {
+  return (
+    <View style={WORD_SPACE}>
+      <Text role="caption" hidden={true}>
+        {' '}
+      </Text>
+    </View>
+  );
+}
+
 /**
  * C-Table: results history and every admin table. One card with eyebrow column heads and no lines,
  * every other row on the ground of the page, numbers right-aligned in fixed-width digits, and the unknown tag where a value is not
@@ -302,6 +320,8 @@ export function Table({
             role={role ?? undefined}
             style={boxOf(column, larger && column.singleLine !== true)}
           >
+            {/* In a row that is one target, a space keeps its text reading as its name does. */}
+            {role === null ? <WordSpace /> : null}
             {content}
           </View>
         );
@@ -351,14 +371,26 @@ export function Table({
     );
   };
 
-  /** The words of a row's first cell, which name the row; empty where that cell is an element. */
+  /**
+   * What a row that opens something says: the words of its cells in the order they are drawn, so
+   * its name holds all the row prints. Empty where its first cell is an element; a later cell that
+   * is an element says what it holds itself.
+   */
   const nameOf = (row: Row): string => {
     const first = columns[0];
-    const cell = first === undefined ? undefined : row.cells[first.id];
-    if (isValidElement(cell)) {
+    if (first === undefined || isValidElement(row.cells[first.id])) {
       return '';
     }
-    return (cell === undefined ? null : wordsOf(cell, about)) ?? t('notKnownYet');
+    return columns
+      .map((column) => {
+        const cell = row.cells[column.id];
+        if (isValidElement(cell)) {
+          return null;
+        }
+        return (cell === undefined ? null : wordsOf(cell, about)) ?? t('notKnownYet');
+      })
+      .filter((words): words is string => words !== null && words !== '')
+      .join(', ');
   };
 
   if (stacked) {

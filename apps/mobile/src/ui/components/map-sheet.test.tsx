@@ -487,6 +487,37 @@ describe('MapSheet', () => {
     ]);
   });
 
+  it('the scroll area shows the focus ring while the keyboard is on it', async () => {
+    // Loading rows hold no control, so a browser makes the area that scrolls them a Tab stop.
+    await open(STATES.loading);
+    const area = part(STATES.loading.testID, 'list').firstElementChild;
+    if (!(area instanceof HTMLElement)) throw new Error('the list has no scroll area');
+    expect(area.style.outlineStyle).toBe('');
+    act(() => {
+      area.dispatchEvent(new FocusEvent('focus'));
+    });
+    expect(area.style.outlineStyle).toBe('solid');
+    expect(area.style.outlineWidth).toBe(`${String(rule.focus)}px`);
+    expect(area.style.outlineColor).toBe(written(color.light.focusRing));
+    // Inside the edge of the box that clips it.
+    expect(area.style.outlineOffset).toBe(`${String(-(rule.focus + rule.focusGap))}px`);
+    act(() => {
+      area.dispatchEvent(new FocusEvent('blur'));
+    });
+    expect(area.style.outlineStyle).toBe('');
+
+    // The panel's list, under its header and rule, is the same area.
+    draw(STATES.loading, EXPANDED);
+    const scroller = screen.getByTestId(STATES.loading.testID).lastElementChild;
+    if (!(scroller instanceof HTMLElement)) throw new Error('the panel has no scroll area');
+    expect(within(scroller).getAllByRole('progressbar')).toHaveLength(3);
+    expect(scroller.style.outlineStyle).toBe('');
+    act(() => {
+      scroller.dispatchEvent(new FocusEvent('focus'));
+    });
+    expect(scroller.style.outlineStyle).toBe('solid');
+  });
+
   it('has a testID', async () => {
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toMatch(TEST_ID);

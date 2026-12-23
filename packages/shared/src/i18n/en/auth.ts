@@ -7,8 +7,10 @@ export const auth = {
     documentTitle: 'Welcome',
   },
   methods: {
-    title: 'Sign in or create an account',
-    documentTitle: 'Sign in',
+    title: 'Sign up or log in',
+    body: 'One account for the app and the web. New here? The same button makes your account.',
+    documentTitle: 'Sign up or log in',
+    or: 'or',
     email: 'Continue with email',
     apple: 'Continue with Apple',
     google: 'Continue with Google',

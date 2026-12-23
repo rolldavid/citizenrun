@@ -169,6 +169,15 @@ export const office = {
     a11y: 'How the district votes: {{lean}}.',
     a11yApproximate: 'How the district votes: {{lean}}, approximate.',
     a11yUnknown: 'How the district votes is not known yet.',
+    moreDemocratic: 'More Democratic',
+    moreRepublican: 'More Republican',
+  },
+  missing: {
+    tag: 'Not known yet',
+    fields: '{{fields}}.',
+    tell: 'Tell us a source',
+    title: 'Still collecting',
+    body: 'We have nothing yet for <n>{{sections}}</n>. Sections appear here when a source does.',
   },
   notice: {
     retired: 'This office is no longer listed.',
@@ -399,6 +408,11 @@ export const office = {
   actionCard: {
     daysLeft_one: '{{count}} day left to file',
     daysLeft_other: '{{count}} days left to file',
+    left_one: 'day left',
+    left_other: 'days left',
+    lastDay: 'Last day',
+    closes: 'Filing closes {{date}}',
+    noSignatures: 'No signatures needed',
   },
   ease: {
     note: {

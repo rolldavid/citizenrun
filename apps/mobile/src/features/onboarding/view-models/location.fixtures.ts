@@ -1,5 +1,6 @@
 import type { StateUnavailableViewModel } from '@/features/system';
 import { noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 
 import { FIXTURE_SUGGESTIONS } from './__fixtures__/location';
 import type { OnboardingLocationViewModel } from './location.types';
@@ -76,6 +77,20 @@ export const locationSuggestionsLoading = {
 export const locationSuggestions = {
   ...locationIdle,
   suggestions: { status: 'ready', items: FIXTURE_SUGGESTIONS, attribution: 'geoapify' },
+} satisfies OnboardingLocationViewModel;
+
+/** Suggestions whose addresses are in a place with a long name. */
+export const locationLongText = {
+  ...locationIdle,
+  suggestions: {
+    status: 'ready',
+    items: FIXTURE_SUGGESTIONS.map((item) =>
+      item.kind === 'address'
+        ? { ...item, label: `100 Fixture Street, ${LONG_TEXT.placeName}, ZZ 00001` }
+        : item,
+    ),
+    attribution: 'geoapify',
+  },
 } satisfies OnboardingLocationViewModel;
 
 export const locationSuggestionsNone = {

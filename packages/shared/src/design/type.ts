@@ -32,6 +32,7 @@ export const FONT_VERSION = '3';
 export const FONT_URL_BASE = `/fonts/${FONT_VERSION}`;
 
 export type TypeRole =
+  | 'displayHero'
   | 'display'
   | 'title'
   | 'heading'
@@ -60,6 +61,15 @@ export type TypeRoleSpec = {
 };
 
 export const typeRoles: Readonly<Record<TypeRole, TypeRoleSpec>> = {
+  // The one headline of the landing and of the sign-in half, at expanded.
+  displayHero: {
+    face: 'bold',
+    size: 56,
+    lineHeight: 60,
+    tracking: -0.03,
+    uppercase: false,
+    capped: true,
+  },
   display: {
     face: 'bold',
     size: 36,

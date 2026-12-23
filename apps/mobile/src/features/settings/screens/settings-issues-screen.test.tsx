@@ -72,7 +72,7 @@ describe('SettingsIssuesScreenView', () => {
     const root = draw(withData(fixtures.settingsIssuesFive, { onContinue }));
     // The step's grid, under its own ids; the helper line; and Save in place of Continue.
     expect(root.querySelectorAll('[data-testid^="onboarding.issue-"]').length).toBeGreaterThan(0);
-    expect(root.textContent).toContain('Pick 3 to 10. Star up to three.');
+    expect(root.textContent).toContain('Pick 3 to 10. Star up to three to rank them first.');
     const save = screen.getByTestId('settings.issues-save');
     expect(save.textContent).toBe('Save');
     // Sign-up's step bar is not part of this screen.

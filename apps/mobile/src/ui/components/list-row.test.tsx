@@ -297,10 +297,10 @@ describe('ListRow', () => {
     for (const state of STATE_NAMES) {
       const row = drawState(state);
       const fixture = ALL[state];
+      // A handle after the title on its line is read with the title.
+      const titled = state === 'avatarLeading' ? `${fixture.title} @carol_wynn` : fixture.title;
       const worded =
-        typeof fixture.subtitle === 'string'
-          ? `${fixture.title}. ${fixture.subtitle}`
-          : fixture.title;
+        typeof fixture.subtitle === 'string' ? `${titled}. ${fixture.subtitle}` : titled;
       // A setting or a count at the row's end is read with it.
       const said =
         fixture.trailing?.kind === 'value'
@@ -461,7 +461,22 @@ describe('ListRow', () => {
     const handle = screen.getByText('@carol_wynn');
     expect(handle.parentElement?.style.flexDirection).toBe('row');
     expect(handle.parentElement?.style.alignItems).toBe('baseline');
-    expect(handle.parentElement?.textContent).toBe('Carol Wynn@carol_wynn');
+    // A space stands between the two, so the line's text reads as the row's name does.
+    expect(handle.parentElement?.textContent).toBe('Carol Wynn @carol_wynn');
+  });
+
+  it('the avatarLeading state has the name of all it prints and the role button', () => {
+    const row = drawState('avatarLeading');
+    expect(row.getAttribute('role')).toBe('button');
+    // The handle after the name is on the row, so it is in the name (WCAG 2.5.3).
+    expect(row.getAttribute('aria-label')).toBe('Carol Wynn @carol_wynn. Wren County Treasurer');
+    // What stands after the title and is not plain words is left to say itself.
+    const mixed = draw({
+      ...STATES.avatarLeading,
+      testID: PROBE,
+      titleSuffix: <Tag label="Filed" variant="solid" />,
+    });
+    expect(mixed.getAttribute('aria-label')).toBe('Carol Wynn. Wren County Treasurer');
   });
 
   it('a long title takes two lines and a subtitle one', () => {

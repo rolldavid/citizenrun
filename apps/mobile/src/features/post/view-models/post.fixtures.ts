@@ -1,6 +1,7 @@
 import type { CommentView, PostView } from '@citizenrun/shared';
 
 import { noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 import {
   FIXTURE_AMES_ID,
   FIXTURE_BELL_ID,
@@ -422,3 +423,41 @@ const LONG_CAPTION = (() => {
 })();
 
 export const postLongCaption = ready(bellPost({ caption: LONG_CAPTION })) satisfies PostViewModel;
+
+const LONG_BELL = { ...BELL, name: LONG_TEXT.personName, handle: LONG_TEXT.handle };
+
+// postPhoto with every name, handle, caption, comment and count of the post at its longest.
+export const postLongText = ready(
+  bellPost({
+    author: LONG_BELL,
+    caption: LONG_TEXT.caption,
+    counts: {
+      likes: LONG_NUMBERS.count,
+      comments: LONG_NUMBERS.count,
+      reposts: LONG_NUMBERS.count,
+    },
+    tags: [
+      { ...fixtureTag('office'), label: LONG_TEXT.officeTitle },
+      { ...fixtureTag('user'), label: LONG_TEXT.handle, handle: LONG_TEXT.handle },
+    ],
+  }),
+  {
+    comments: {
+      items: FOUR_COMMENTS.map((entry) => {
+        const author = {
+          ...entry.comment.author,
+          name: LONG_TEXT.personName,
+          handle: LONG_TEXT.handle,
+        };
+        return {
+          ...entry,
+          comment: { ...entry.comment, author, body: LONG_TEXT.comment },
+          authorHref: userHref(author),
+        };
+      }),
+      status: 'end',
+      onEndReached: noop,
+      onRetryMore: noop,
+    },
+  },
+) satisfies PostViewModel;

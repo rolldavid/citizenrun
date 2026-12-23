@@ -7,6 +7,7 @@ import Animated from 'react-native-reanimated';
 
 import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
+import { focusRingStyle } from '@/ui/focus';
 import { motion, useDialogEnter, useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
@@ -41,7 +42,13 @@ export type DialogProps = {
 };
 
 /** C-Dialog's props with a title that may be absent: a sheet in its dialog form has none of its own. */
-export type DialogFrameProps = Omit<DialogProps, 'title'> & { title: string | null };
+export type DialogFrameProps = Omit<DialogProps, 'title'> & {
+  title: string | null;
+  /** The accessible name of a frame with no title: its caller draws the heading. */
+  label?: string;
+  /** The widest the small frame is drawn. Default size.dialogMax. */
+  width?: number;
+};
 
 type DialogAction = NonNullable<DialogProps['actions']>[number];
 
@@ -159,6 +166,8 @@ export function DialogFrame({
   body,
   actions = NO_ACTIONS,
   dismissible = true,
+  label,
+  width,
   testID,
   children,
 }: DialogFrameProps): JSX.Element {
@@ -172,6 +181,8 @@ export function DialogFrame({
   const enter = useDialogEnter(shown);
   const layer = useShortcutLayer(open);
   const [holdWindow, onScrimFocus] = useDialogFocus();
+  // A frame that holds no control holds the focus itself, and shows it as any stop does (DS-focus).
+  const [holdsFocus, setHoldsFocus] = useState(false);
 
   if (__DEV__ && actions.length > 3) {
     throw new Error('A dialog has at most three actions');
@@ -210,13 +221,21 @@ export function DialogFrame({
             role={destructive ? 'alertdialog' : 'dialog'}
             aria-modal={true}
             aria-labelledby={heading === null ? undefined : titleId}
-            aria-label={large && title !== null ? title : undefined}
+            aria-label={large && title !== null ? title : heading === null ? label : undefined}
             accessibilityViewIsModal={true}
             testID={testID}
+            onFocus={(event) => {
+              if (event.target === event.currentTarget) setHoldsFocus(true);
+            }}
+            onBlur={(event) => {
+              if (event.target === event.currentTarget) setHoldsFocus(false);
+            }}
             style={[
               large ? FRAME_LG : FRAME_SM,
+              large || width === undefined ? null : { maxWidth: width },
               elevationStyle(theme.name, 'overlay'),
               { backgroundColor: theme.color.surface },
+              holdsFocus ? focusRingStyle(theme, radius.card) : null,
               enter,
             ]}
           >

@@ -58,6 +58,13 @@ import { StarFilledIcon } from './star-filled';
 import { TagIcon } from './tag';
 import { TrashIcon } from './trash';
 import { WarningIcon } from './warning';
+import { ChevronUpIcon } from './chevron-up';
+import { SortIcon } from './sort';
+import { LogOutIcon } from './log-out';
+import { MoonIcon } from './moon';
+import { ExternalIcon } from './external';
+import { HelpIcon } from './help';
+import { VolunteerIcon } from './volunteer';
 
 /** The interface icons of C-Icon, in the order of its set: every icon is project-owned SVG (D-160). */
 export const ICONS = {
@@ -89,6 +96,7 @@ export const ICONS = {
   back: BackIcon,
   chevronRight: ChevronRightIcon,
   chevronDown: ChevronDownIcon,
+  chevronUp: ChevronUpIcon,
   more: MoreIcon,
   close: CloseIcon,
   check: CheckIcon,
@@ -98,6 +106,10 @@ export const ICONS = {
   search: SearchIcon,
   filter: FilterIcon,
   settings: SettingsIcon,
+  sort: SortIcon,
+  moon: MoonIcon,
+  logOut: LogOutIcon,
+  external: ExternalIcon,
   edit: EditIcon,
   trash: TrashIcon,
   lock: LockIcon,
@@ -119,6 +131,8 @@ export const ICONS = {
   people: PeopleIcon,
   // Status and safety
   info: InfoIcon,
+  help: HelpIcon,
+  volunteer: VolunteerIcon,
   warning: WarningIcon,
   error: ErrorIcon,
   report: ReportIcon,

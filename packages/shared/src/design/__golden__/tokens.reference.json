@@ -1292,6 +1292,15 @@
       "sans": "\"Plus Jakarta Sans\", \"Plus Jakarta Sans Fallback\", \"Helvetica Neue\", Arial, sans-serif"
     },
     "roles": {
+      "displayHero": [
+        56,
+        60,
+        700,
+        -0.03,
+        "sentence",
+        "sans",
+        true
+      ],
       "display": [
         36,
         40,
@@ -1567,8 +1576,11 @@
     "railIcon": 72,
     "feedColumn": 600,
     "rightColumn": 320,
-    "contentMax": 1280,
-    "exploreResults": 488,
+    "exploreResults": {
+      "two": 488,
+      "three": 664,
+      "four": 880
+    },
     "drawingEmpty": 200,
     "deadlineRingMin": 96,
     "ring": {

@@ -43,11 +43,14 @@ import {
   logEvents,
   maestroDeviceCommands,
   maestroTestArgs,
+  maestroVariableArgs,
   migrationCompatArgs,
   parseQueueRows,
   productQueues,
   pushConfigured,
+  runLocalCommands,
   seedFactArgs,
+  textScaleSteps,
   workerQueuesFailure,
   workerRunArgs,
   workerStartState,
@@ -60,6 +63,13 @@ import type { FakeCli } from './testing/fake-cli.ts';
 import type { RunResult } from './lib/exec.ts';
 
 const ROOT = repoRoot();
+
+const WorkflowStepSchema = z.object({
+  if: z.string().optional(),
+  uses: z.string().optional(),
+  run: z.string().optional(),
+  with: z.record(z.string(), z.unknown()).optional(),
+});
 
 function workflowJobs(file: string): string[] {
   const workflow = z
@@ -318,7 +328,12 @@ describe('the nightly local forms', () => {
       .parse(JSON.parse(readFileSync(join(ROOT, 'brand.json'), 'utf8')));
     const development = brand.variants.development;
     const args = maestroTestArgs({ env: {}, projectId: null, facts: {} });
-    expect(args.slice(0, 2)).toEqual(['test', 'apps/mobile/.maestro']);
+    expect(args.slice(0, 4)).toEqual([
+      'test',
+      '--exclude-tags',
+      'text-scale',
+      'apps/mobile/.maestro',
+    ]);
     expect(args).toContain(`APP_ID=${development.androidPackage}`);
     expect(args).toContain(`APP_SCHEME=${development.scheme}`);
     expect(BRAND.variants.development.androidPackage).toBe(development.androidPackage);
@@ -360,7 +375,7 @@ describe('the nightly local forms', () => {
     // The nightly job's flow script maps the same two ports before its flows run.
     const nightly = readFileSync(join(ROOT, '.github/workflows/nightly.yml'), 'utf8');
     const script = nightly.slice(nightly.indexOf('maestro-run.sh" <<EOF'));
-    const flowLine = script.indexOf('maestro test apps/mobile/.maestro');
+    const flowLine = script.indexOf('maestro test --exclude-tags text-scale');
     expect(flowLine).toBeGreaterThan(0);
     for (const line of ['adb reverse tcp:8080 tcp:8080', 'adb reverse tcp:8090 tcp:8090']) {
       const at = script.indexOf(line);
@@ -404,7 +419,7 @@ describe('the nightly local forms', () => {
   it('the nightly flow script passes the Durham point as the local run does', () => {
     const nightly = readFileSync(join(ROOT, '.github/workflows/nightly.yml'), 'utf8');
     const script = nightly.slice(nightly.indexOf('maestro-run.sh" <<EOF'));
-    const flowLine = script.indexOf('maestro test apps/mobile/.maestro');
+    const flowLine = script.indexOf('maestro test --exclude-tags text-scale');
     expect(flowLine).toBeGreaterThan(0);
     // Each coordinate is read from the seed facts' durhamPoint, a number or nothing.
     for (const axis of ['lat', 'lng']) {
@@ -461,17 +476,144 @@ describe('the nightly local forms', () => {
     expect(candidateTagArgs({})).toEqual([]);
     // The local form puts the filter before the flows folder, and runs every flow otherwise.
     const without = maestroTestArgs({ env: {}, projectId: null, facts: { claimedPerson: null } });
-    expect(without.slice(0, 4)).toEqual([
+    expect(without.slice(0, 6)).toEqual([
       'test',
+      '--exclude-tags',
+      'text-scale',
       '--exclude-tags',
       'candidate',
       'apps/mobile/.maestro',
     ]);
     const all = maestroTestArgs({ env: {}, projectId: null, facts: { claimedPerson: 'a-slug' } });
-    expect(all).not.toContain('--exclude-tags');
+    expect(all).not.toContain('candidate');
     expect(CANDIDATE_FLOWS_LEFT_OUT).toBe(
       'candidate.yaml not run: the sample holds no candidacy (OI-local-fetches): seed step 080-candidates wrote no claim',
     );
+  });
+
+  /** The nightly maestro-android job's steps, and the lines of the script its emulator step runs. */
+  function maestroAndroidWorkflow(): {
+    steps: z.infer<typeof WorkflowStepSchema>[];
+    emulatorAt: number;
+    lines: string[];
+  } {
+    const workflow = z
+      .object({ jobs: z.record(z.string(), z.unknown()) })
+      .parse(parse(readFileSync(join(ROOT, '.github/workflows/nightly.yml'), 'utf8')));
+    const { steps } = z
+      .object({ steps: z.array(WorkflowStepSchema) })
+      .parse(workflow.jobs['maestro-android']);
+    const emulatorAt = steps.findIndex(
+      (step) => step.with?.script === 'bash "$RUNNER_TEMP/maestro-run.sh"',
+    );
+    const writer = steps.find((step) => (step.run ?? '').includes('maestro-run.sh" <<EOF'));
+    return {
+      steps,
+      emulatorAt,
+      lines: (writer?.run ?? '').split('\n').map((line) => line.trim()),
+    };
+  }
+
+  function lineAt(lines: readonly string[], ...parts: readonly string[]): number {
+    return lines.findIndex((line) => parts.every((part) => line.includes(part)));
+  }
+
+  it('nightly maestro-android runs the other flows without the text-scale tag', () => {
+    const { lines, emulatorAt } = maestroAndroidWorkflow();
+    expect(emulatorAt).toBeGreaterThan(0);
+    const others = lines.filter(
+      (line) =>
+        line.startsWith('maestro test ') &&
+        line.includes('apps/mobile/.maestro') &&
+        !line.includes('--include-tags'),
+    );
+    expect(others).toHaveLength(1);
+    expect(others[0]).toContain('--exclude-tags text-scale');
+  });
+
+  it('nightly maestro-android raises the font scale before the text-scale flow', () => {
+    const { lines } = maestroAndroidWorkflow();
+    const others = lineAt(lines, 'maestro test', '--exclude-tags text-scale');
+    const raised = lineAt(lines, 'adb shell settings put system font_scale 1.3');
+    const folder = lineAt(lines, 'cd "$RUNNER_TEMP/maestro-text-scale"');
+    const flow = lineAt(lines, 'maestro test', '--include-tags text-scale');
+    expect(others).toBeGreaterThan(0);
+    expect(raised).toBeGreaterThan(others);
+    expect(folder).toBeGreaterThan(others);
+    expect(flow).toBeGreaterThan(raised);
+    expect(flow).toBeGreaterThan(folder);
+    // It runs from its screenshots' folder, so its flows are named from the checkout's root, and it
+    // reads the same values as the other flows.
+    expect(lines[flow]).toContain('"$GITHUB_WORKSPACE/apps/mobile/.maestro"');
+    expect(lines[flow]).toContain('"\\${args[@]}"');
+    expect(lines[others]).toContain('"\\${args[@]}"');
+  });
+
+  it('nightly maestro-android uploads the text-scale screenshots', () => {
+    const { steps, emulatorAt } = maestroAndroidWorkflow();
+    const uploads = steps
+      .slice(emulatorAt + 1)
+      .filter((step) => step.with?.name === 'maestro-text-scale');
+    expect(uploads).toHaveLength(1);
+    expect(uploads[0]?.uses).toMatch(/^actions\/upload-artifact@[0-9a-f]{40}$/);
+    expect(uploads[0]?.if).toBe('always()');
+    expect(uploads[0]?.with?.path).toBe('${{ runner.temp }}/maestro-text-scale/*.png');
+    expect(uploads[0]?.with?.['retention-days']).toBe(7);
+  });
+
+  it('textScaleSteps raises, runs and resets the font scale', () => {
+    expect(
+      textScaleSteps({ maestroArgs: ['-e', 'APP_ID=x'], flowsDir: '/f', outDir: '/o' }),
+    ).toEqual([
+      {
+        argv: ['adb', 'shell', 'settings', 'put', 'system', 'font_scale', '1.3'],
+        cwd: null,
+        always: false,
+      },
+      {
+        argv: ['maestro', 'test', '--include-tags', 'text-scale', '-e', 'APP_ID=x', '/f'],
+        cwd: '/o',
+        always: false,
+      },
+      {
+        argv: ['adb', 'shell', 'settings', 'put', 'system', 'font_scale', '1.0'],
+        cwd: null,
+        always: true,
+      },
+    ]);
+  });
+
+  it('the text-scale flow reads the values the other flows read', () => {
+    const inputs = { env: {}, projectId: null, facts: { officeWithDeadline: 'office-one' } };
+    const variables = maestroVariableArgs(inputs);
+    expect(variables[0]).toBe('-e');
+    expect(variables).toContain('officeWithDeadline=office-one');
+    expect(maestroTestArgs(inputs).slice(-variables.length)).toEqual(variables);
+  });
+
+  it('the font scale is put back after a flow that fails', async () => {
+    const steps = textScaleSteps({ maestroArgs: [], flowsDir: '/f', outDir: '/o' });
+    const ran = async (failing: readonly string[]): Promise<{ ran: string[]; error: unknown }> => {
+      const done: string[] = [];
+      let error: unknown = null;
+      try {
+        await runLocalCommands(steps, ({ argv }) => {
+          const name = argv[0] === 'maestro' ? 'maestro' : (argv.at(-1) ?? '');
+          done.push(name);
+          return failing.includes(name) ? Promise.reject(new Error(name)) : Promise.resolve();
+        });
+      } catch (thrown) {
+        error = thrown;
+      }
+      return { ran: done, error };
+    };
+    expect(await ran([])).toEqual({ ran: ['1.3', 'maestro', '1.0'], error: null });
+    expect(await ran(['maestro'])).toEqual({
+      ran: ['1.3', 'maestro', '1.0'],
+      error: new Error('maestro'),
+    });
+    // The first failure is the job's, whatever the reset says after it.
+    expect(await ran(['1.3', '1.0'])).toEqual({ ran: ['1.3', '1.0'], error: new Error('1.3') });
   });
 
   it('push is off without a Firebase file', () => {

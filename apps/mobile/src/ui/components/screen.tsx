@@ -48,13 +48,19 @@ import { useTheme } from '@/ui/theme';
 import { gutter, radius, rule, size, space, z } from '@/ui/tokens';
 
 import { BannerSlotContext } from './banner-slot';
+import { isElement } from './focus-rest';
 import { Notice } from './notice';
 
 export type ScreenProps = {
   /** Null where the screen has no app bar. */
   appBar?: AppBarProps | null;
-  /** Default 'column'. */
-  width?: 'feed' | 'column' | 'profile' | 'page' | 'split' | 'longForm' | 'full';
+  /**
+   * Default 'column'. Every width but 'full' and 'split' is one block in the middle of the slot.
+   * 'settings' holds the settings list and its pane side by side. 'center' stands its content in
+   * the middle of the slot both ways, for an empty state that is the whole screen.
+   */
+  width?:
+    'feed' | 'column' | 'profile' | 'page' | 'settings' | 'split' | 'longForm' | 'center' | 'full';
   /**
    * Default true; false when the child is a C-List or a map. Under the bar of Home a screen that
    * does not scroll hands its top to the C-List inside it, which draws it above its first item.
@@ -83,6 +89,8 @@ type Frame = {
   box: ViewStyle;
   /** The offline line's box inside the main column. */
   line: ViewStyle;
+  /** The block of a screen whose right column stands beside its content: what its bar is as wide as. */
+  block?: ViewStyle;
 };
 
 const FILL: ViewStyle = { flex: 1 };
@@ -101,6 +109,15 @@ const FEED_TOP: ViewStyle = { height: space.x6 };
  * ring's gap between the two.
  */
 const RING_INSET = -(rule.focus + rule.focusGap);
+// A state alone on a screen stands a little over the middle, where the eye takes the middle to be.
+const CENTER: ViewStyle = {
+  width: '100%',
+  alignItems: 'center',
+  justifyContent: 'center',
+  paddingVertical: space.x12,
+};
+/** The settings list, the column gap and the settings pane, side by side. */
+const SETTINGS_BLOCK = size.settingsList + size.columnGap + size.settingsPane;
 
 /** What the web's scroll element has, and a phone's scroll view has not. */
 type FocusHost = {
@@ -123,12 +140,21 @@ function isFocusHost(host: unknown): host is FocusHost {
  * True while the screen's scroll area itself has the focus, which on the web a keyboard gives it as
  * it gives any Tab stop (DS-focus). A phone's scroll view hears no such event and stays as it is.
  */
-function useScrollAreaFocus(scrollRef: RefObject<ScrollViewInstance | null>, on: boolean): boolean {
+function useScrollAreaFocus(
+  scrollRef: RefObject<ScrollViewInstance | null>,
+  on: boolean,
+  label: string,
+): boolean {
   const [focused, setFocused] = useState(false);
   useLayoutEffect(() => {
     if (!on) return undefined;
     const host: unknown = scrollRef.current?.getScrollableNode();
     if (!isFocusHost(host)) return undefined;
+    // A Tab stop says what it is: the area is a named group, as the scroll element of a list is.
+    if (isElement(host)) {
+      host.setAttribute('role', 'group');
+      host.setAttribute('aria-label', label);
+    }
     const focus = (): void => {
       setFocused(true);
     };
@@ -142,7 +168,7 @@ function useScrollAreaFocus(scrollRef: RefObject<ScrollViewInstance | null>, on:
       host.removeEventListener('blur', blur);
       setFocused(false);
     };
-  }, [scrollRef, on]);
+  }, [scrollRef, on, label]);
   return focused;
 }
 
@@ -327,7 +353,11 @@ function frameFor(
     case 'longForm':
       return single(centered(size.longForm, sides));
     case 'profile':
-      return single(centered(size.profileColumn, sides));
+      return single(centered(size.profileColumn + left + layout.gutter + insets.right, sides));
+    case 'settings':
+      return single(centered(SETTINGS_BLOCK + left + layout.gutter + insets.right, sides));
+    case 'center':
+      return single({ ...CENTER, ...sides }, sides);
     case 'full':
       return single(sides);
     case 'split':
@@ -345,7 +375,7 @@ function frameFor(
       const inside: ViewStyle = { paddingHorizontal: gutter.feedColumnWide };
       if (besideAside) {
         return {
-          row: { ...ROW, paddingLeft: size.columnGap },
+          row: { ...ROW, justifyContent: 'center' },
           column: { flexGrow: 0, flexShrink: 1, width: layout.feedColumnWidth },
           box: inside,
           line: inside,
@@ -366,20 +396,16 @@ function frameFor(
         // or draws a focus ring past the content's edge, is not cut at the column's end.
         const end = layout.gutter;
         const inside: ViewStyle = { paddingLeft: left, paddingRight: end };
+        const block = centered(size.pageBlock + left + end + insets.right, {});
         return {
-          row: ROW,
+          row: { ...ROW, ...block, paddingRight: end + insets.right },
           column: { flex: 1, maxWidth: size.officeContent + left + end, marginRight: -end },
           box: inside,
           line: inside,
+          block,
         };
       }
-      // At the left where the action card stands at the right of it; one centered column below.
-      return single({
-        width: '100%',
-        maxWidth: size.officeContent + left + layout.gutter + insets.right,
-        alignSelf: layout.breakpoint === 'expanded' ? 'flex-start' : 'center',
-        ...sides,
-      });
+      return single(centered(size.officeContent + left + layout.gutter + insets.right, sides));
     }
     default:
       return assertNever(width);
@@ -392,7 +418,7 @@ function frameFor(
  * content does too.
  */
 function barBoxFor(frame: Frame, layout: Layout): ViewStyle | null {
-  const { width, maxWidth, alignSelf } = frame.box;
+  const { width, maxWidth, alignSelf } = frame.block ?? frame.box;
   if (layout.breakpoint === 'compact' || alignSelf === undefined) {
     return null;
   }
@@ -436,7 +462,7 @@ export function Screen({
   const visit = useVisit();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const contentRef = useRef<HostInstance>(null);
-  const scrollFocused = useScrollAreaFocus(scrollRef, scroll);
+  const scrollFocused = useScrollAreaFocus(scrollRef, scroll, t('ui.screen.scroll'));
   // MO-tab-restore: the tab this screen belongs to is the one that was active when it first drew.
   const [tab] = useState(shell.active);
   const [footerHeight, setFooterHeight] = useState(0);

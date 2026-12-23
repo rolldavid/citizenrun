@@ -258,6 +258,27 @@ describe('Text', () => {
     expect(numeral.style.fontSize).toBe('56px');
   });
 
+  it('does not cut the descenders of its last line', () => {
+    // A line of the display role is shorter than its face draws, so the box ends above the tails
+    // of the last line. Room below it, taken back from the space after it, keeps them drawn.
+    const display = draw(STATES.display);
+    expect(display.style.paddingBottom).toBe('4px');
+    expect(display.style.marginBottom).toBe('-4px');
+    const title = draw(STATES.title);
+    expect(title.style.paddingBottom).toBe('3px');
+    expect(title.style.marginBottom).toBe('-3px');
+    const numeral = draw(STATES.numeralHero);
+    expect(numeral.style.paddingBottom).toBe('10px');
+    expect(numeral.style.marginBottom).toBe('-10px');
+
+    // A role whose line holds its face is left as it is.
+    for (const role of ['heading', 'body', 'label', 'caption', 'eyebrow', 'meta'] as const) {
+      const element = draw(STATES[role]);
+      expect(element.style.paddingBottom, role).toBe('');
+      expect(element.style.marginBottom, role).toBe('');
+    }
+  });
+
   it('no role but the fallback sets a weight', () => {
     for (const role of ROLES) {
       const element = draw(STATES[role]);

@@ -346,14 +346,15 @@ function publicHeroRules(): string[] {
   // At medium: the icon rail, then the feed column centred in what is left.
   const railIcon = px(size.railIcon);
   const mediumSide = `(100vw - ${railIcon} - ${px(size.feedColumn)})/2`;
-  // At expanded: the content's own margin, then the rail and the gap before the column.
-  const expandedSide = `max(0px,(100vw - ${px(size.contentMax)})/2)`;
+  // At expanded: the labeled rail at the window's edge, then the page's block centered in what is left.
+  const rail = px(size.rail);
+  const expandedSide = `max(${regular},(100vw - ${rail} - ${px(size.pageBlock)})/2)`;
   return [
     `#os-hero{box-sizing:border-box;margin:0;padding:${px(size.getAppBar + size.appBar + space.x4)} ${narrow} ${px(space.x6)};background:var(--bg);color:var(--text);font:${cssFont('body')};display:flex;flex-direction:column;gap:${px(space.x2)};min-height:100vh}`,
     '#os-hero *{box-sizing:border-box;margin:0}',
     `${fromRegular}{#os-hero{padding-left:${regular};padding-right:${regular}}}`,
     `${fromMedium}{#os-hero{padding-left:calc(${railIcon} + ${mediumSide});padding-right:calc(${mediumSide})}}`,
-    `${fromExpanded}{#os-hero{padding-left:calc(${expandedSide} + ${px(size.rail + size.columnGap)});padding-right:calc(${expandedSide} + ${px(size.columnGap)});max-width:none}#os-hero>*{max-width:${px(size.officeContent)}}}`,
+    `${fromExpanded}{#os-hero{padding-left:calc(${rail} + ${expandedSide});padding-right:${expandedSide};max-width:none}#os-hero>*{max-width:${px(size.officeContent)}}}`,
     `.os-hero__media{order:-1;margin:0 ${px(-gutter.narrow)} ${px(space.x2)};background:var(--surface)}`,
     `${fromRegular}{.os-hero__media{margin-left:${px(-gutter.regular)};margin-right:${px(-gutter.regular)}}}`,
     `${fromMedium}{.os-hero__media{margin-left:0;margin-right:0;border-radius:var(--radius-card);overflow:hidden;box-shadow:var(--shadow-card)}}`,

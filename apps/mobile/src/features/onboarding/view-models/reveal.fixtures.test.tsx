@@ -31,6 +31,7 @@ describe('the reveal fixtures', () => {
     expect(Object.keys(revealFixtures).sort()).toEqual(
       [
         'revealFourteen',
+        'revealLongText',
         'revealOne',
         'revealMapLoading',
         'revealMapError',

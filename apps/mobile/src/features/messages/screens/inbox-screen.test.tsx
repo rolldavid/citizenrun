@@ -603,7 +603,7 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(within(pane).getByTestId('messages.new')).toBeTruthy();
     // The right pane says what to do, and is the page's one screen and one main landmark.
     const empty = screen.getByTestId('messages.pane-empty');
-    expect(empty.textContent).toBe('Pick a conversation.');
+    expect(empty.textContent).toBe('Pick a conversation');
     expect(pane.contains(empty)).toBe(false);
     expect(screen.queryByTestId('messages.inbox-screen')).toBeNull();
     expect(screen.getAllByRole('main')).toHaveLength(1);

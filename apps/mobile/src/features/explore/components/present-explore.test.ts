@@ -128,19 +128,19 @@ describe('presentScopeSentence', () => {
 describe('presentSortChips', () => {
   it('three plain chips, the impact chip worded for a viewer with no issues', () => {
     expect(presentSortChips(true, t)).toEqual([
-      { kind: 'plain', id: 'ease', label: 'Easiest' },
+      { kind: 'plain', id: 'ease', label: 'Easiest to win' },
       { kind: 'plain', id: 'impact', label: 'Most impact on my issues' },
       { kind: 'plain', id: 'pay', label: 'Most pay' },
     ]);
     expect(presentSortChips(false, t).map((chip) => chip.label)).toEqual([
-      'Easiest',
+      'Easiest to win',
       'Most impact',
       'Most pay',
     ]);
     // The chips are the three sorts and no other.
     expect(presentSortChips(true, t).map((chip) => chip.id)).toEqual([...EXPLORE_SORT_CHIPS]);
     // The sheet names the three sorts as the chips do.
-    expect(presentSortOption('ease', t)).toBe('Easiest');
+    expect(presentSortOption('ease', t)).toBe('Easiest to win');
     expect(presentSortOption('impact', t)).toBe('Most impact on my issues');
     expect(presentSortOption('pay', t)).toBe('Most pay');
   });

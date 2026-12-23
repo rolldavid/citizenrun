@@ -150,9 +150,11 @@ describe('OnboardingIssuesScreenView', () => {
       expect(
         screen.getAllByRole('heading', { level: 1 }).map((title) => title.textContent),
         name,
-      ).toEqual(['What do you want to change?']);
+      ).toEqual(['What do you care about?']);
       expect(screen.getByRole('progressbar', { name: 'Step 4 of 5' })).toBeTruthy();
-      expect(within(root).getByText('Pick 3 to 10. Star up to three.')).toBeTruthy();
+      expect(
+        within(root).getByText('Pick 3 to 10. Star up to three to rank them first.'),
+      ).toBeTruthy();
     }
   });
 
@@ -184,7 +186,7 @@ describe('OnboardingIssuesScreenView', () => {
     );
     expect(printedNames()).toEqual(SHORT_NAMES);
     expect(all.filter(isChecked)).toEqual([]);
-    expect(screen.getByRole('group', { name: 'What do you want to change?' })).toBe(
+    expect(screen.getByRole('group', { name: 'What do you care about?' })).toBe(
       screen.getByTestId('onboarding.issue'),
     );
     // Two to a row, the odd one out alone.
