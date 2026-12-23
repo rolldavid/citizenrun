@@ -2,8 +2,8 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { FactTiles } from '@/ui/components/fact-tile';
-import { Hero } from '@/ui/components/hero';
+import { FactTiles } from '@/ui/components/fact-tiles';
+import { HeroFrame } from '@/ui/components/hero-frame';
 import { Screen } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
 import { elevationStyle } from '@/ui/elevation';
@@ -84,7 +84,7 @@ export function OfficeLoading({ heroKey, onBack }: OfficeLoadingProps): JSX.Elem
             ready={false}
             testID={OFFICE_TEST_IDS.hero}
           >
-            <Hero
+            <HeroFrame
               appBar={{ variant: 'screen', title: null, onBack }}
               form={layout.breakpoint === 'compact' ? 'bleed' : 'block'}
               title={null}

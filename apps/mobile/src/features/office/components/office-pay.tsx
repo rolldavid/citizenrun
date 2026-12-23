@@ -2,7 +2,8 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 
 import { BigNumber } from '@/ui/components/big-number';
-import { FactTile, FactTiles } from '@/ui/components/fact-tile';
+import { FactTile } from '@/ui/components/fact-tile';
+import { FactTiles } from '@/ui/components/fact-tiles';
 import { SectionHeader } from '@/ui/components/section-header';
 import { SourceLink } from '@/ui/components/source-link';
 import { Text } from '@/ui/components/text';

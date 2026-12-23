@@ -58,11 +58,9 @@ export type FactTileProps = {
   testID?: string;
 };
 
-/** The padding of a tile and the room between two tiles: between two steps of the space scale. */
+/** The padding of a tile: between two steps of the space scale. */
 const TILE_PADDING = space.x3 + space.pip;
-const TILE_GAP = space.x2 + space.pip;
 
-const TILES: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: TILE_GAP };
 const TILE: ViewStyle = { borderRadius: radius.row, padding: TILE_PADDING, minWidth: 0 };
 // Half a row less the room between: two stand side by side and a third starts the next row.
 const HALF: ViewStyle = { flexGrow: 1, flexShrink: 1, flexBasis: '40%' };
@@ -91,11 +89,6 @@ const DAYS: ViewStyle = {
   paddingHorizontal: space.x3,
   alignItems: 'center',
 };
-
-/** A row of fact tiles: two side by side with the tile gap between them, and the rows the same apart. */
-export function FactTiles({ children }: { children: React.ReactNode }): JSX.Element {
-  return <View style={TILES}>{children}</View>;
-}
 
 /**
  * The days-left block: the count over its words on the coral tint, beside a deadline's date and

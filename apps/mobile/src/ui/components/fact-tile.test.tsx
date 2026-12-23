@@ -11,7 +11,8 @@ import { color, gradient, radius, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
-import { FactTile, FactTiles } from './fact-tile';
+import { FactTile } from './fact-tile';
+import { FactTiles } from './fact-tiles';
 import type { FactTileProps } from './fact-tile';
 import { GROUND, PREVIEW, STATES } from './fact-tile.fixtures';
 import { InteractionPreview } from './pressable';

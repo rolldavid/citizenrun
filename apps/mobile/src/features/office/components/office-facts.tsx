@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { WordSpace } from '@/ui/components/fact-row';
-import { FactTile, FactTiles } from '@/ui/components/fact-tile';
+import { FactTile } from '@/ui/components/fact-tile';
+import { FactTiles } from '@/ui/components/fact-tiles';
 import { GradientFill } from '@/ui/components/gradient-fill';
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
