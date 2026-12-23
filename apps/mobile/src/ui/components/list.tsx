@@ -1,5 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
-import { FlashList } from '@shopify/flash-list';
+import { FlashList, useFlashListContext } from '@shopify/flash-list';
 import type { FlashListProps, FlashListRef, ViewToken } from '@shopify/flash-list';
 import {
   createContext,
@@ -25,7 +25,7 @@ import type {
 import { video } from '@/platform/video';
 import { focusRingStyle } from '@/ui/focus';
 import { isPullToRefreshSupported } from '@/ui/haptic';
-import { useReducedMotion } from '@/ui/motion';
+import { useReducedMotion, useScreenFocused } from '@/ui/motion';
 import { useShell } from '@/ui/shells/app-shell';
 import { useOnReselect } from '@/ui/shells/reselect';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -577,6 +577,18 @@ function separatorOf(
   }
 }
 
+/**
+ * Drawn inside the list, where the library's own layout call can be reached: hands it to the list.
+ * It draws nothing.
+ */
+function LayoutHandle({ layoutRef }: { layoutRef: RefObject<(() => void) | null> }): null {
+  const library = useFlashListContext();
+  useLayoutEffect(() => {
+    layoutRef.current = library?.layout ?? null;
+  });
+  return null;
+}
+
 /** Skeletons in the place of items: in the list's columns, and at the gutter where rows are. */
 function Skeletons({
   shape,
@@ -675,6 +687,23 @@ export function List<T>({
   // A list hidden under a pushed screen on the web measures its items as nothing and loses its
   // offset; shown again, it takes the offset back once its items are measured again.
   const shown = useRef({ hidden: false, offset: 0 });
+  // The same, in the commit that puts the list's screen back in front: the page says the list was
+  // resized a frame later, and no frame at all while a transition of the page holds it. The list
+  // is laid out and back at its offset before anything reads where its items stand.
+  const screenFocused = useScreenFocused();
+  const layOut = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
+    // Hidden, and its screen is in front since this commit: it is on its way back.
+    const { hidden, offset } = shown.current;
+    if (!screenFocused || !hidden) return;
+    // The resize that follows finds the list shown, and moves nothing again.
+    shown.current.hidden = false;
+    if (offset <= 0) return;
+    // Now, and again once its items are measured, which the layout asked for here ends with.
+    restore.current = offset;
+    layOut.current?.();
+    listRef.current?.scrollToOffset({ offset, animated: false });
+  }, [screenFocused]);
   const activation = useVideoActivation(items, videoOf);
   const drawn = status !== 'loading' && !(status === 'ready' && items.length === 0);
   const focused = useKeyboardScroll(listRef, drawn, t('ui.list.label'));
@@ -820,20 +849,12 @@ export function List<T>({
           })}
       {...(pull === null ? {} : { renderScrollComponent: pull.PullScrollView })}
       ListHeaderComponent={
-        bottom ? (
-          <>
-            {top}
-            {pagingEdge()}
-            {header}
-          </>
-        ) : top === null || top === undefined ? (
-          header
-        ) : (
-          <>
-            {top}
-            {header}
-          </>
-        )
+        <>
+          <LayoutHandle layoutRef={layOut} />
+          {top}
+          {bottom ? pagingEdge() : null}
+          {header}
+        </>
       }
       ListFooterComponent={bottom ? null : pagingEdge()}
       ItemSeparatorComponent={separatorOf(separator)}

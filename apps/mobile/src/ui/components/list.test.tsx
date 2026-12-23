@@ -11,6 +11,7 @@ import { linksFake } from '@/test/platform/links';
 import { videoFake } from '@/test/platform/video';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { ScreenFocusScope } from '@/ui/motion';
 import { ShellLayout } from '@/ui/shells/app-shell';
 import { STATES as SHELL_STATES } from '@/ui/shells/app-shell.fixtures';
 import { emitReselect } from '@/ui/shells/reselect';
@@ -49,6 +50,8 @@ const flash = vi.hoisted(() => ({
   scrollToOffset: vi.fn(),
   scrollToEnd: vi.fn(),
   scrollToIndex: vi.fn(),
+  /** The library's own layout call, as it hands it to what is drawn inside its list. */
+  layout: vi.fn(),
 }));
 
 // jsdom lays nothing out, so the library draws a header and a footer and no item there. The cases
@@ -107,6 +110,13 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
     ...actual,
     FlashList: (props: Handed): ReactElement =>
       flash.standIn ? createElement(StandIn, props) : createElement(actual.FlashList, props),
+    // Read once per render, as the library's own is: the stand-in provides no context of its own.
+    useFlashListContext: (): ReturnType<typeof actual.useFlashListContext> => {
+      const own = actual.useFlashListContext();
+      return flash.standIn
+        ? ({ layout: flash.layout } as unknown as typeof own) // the one member the list calls
+        : own;
+    },
   };
 });
 
@@ -200,6 +210,7 @@ function draw(element: ReactElement, options: RenderWithProvidersOptions = {}): 
   flash.scrollToOffset.mockClear();
   flash.scrollToEnd.mockClear();
   flash.scrollToIndex.mockClear();
+  flash.layout.mockClear();
   return renderWithProviders(element, options).container;
 }
 
@@ -1015,6 +1026,74 @@ describe('List', () => {
     layOut(STATES.ready.testID, 0);
     layOut(STATES.ready.testID, COMPACT[1]);
     expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 200, animated: false });
+  });
+
+  it('is back at its offset in the commit that puts its screen in front again', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const key = '/offices#in-front';
+    const under = (focused: boolean): JSX.Element => (
+      <ScreenFocusScope focused={focused}>
+        <List<Row> {...STATES.ready} restoreKey={key} />
+      </ScreenFocusScope>
+    );
+    cleanup();
+    flash.props = [];
+    views.props = [];
+    flash.scrollToOffset.mockClear();
+    flash.layout.mockClear();
+    const view = renderWithProviders(under(true));
+    layOut(STATES.ready.testID, COMPACT[1]);
+    scrollTo(480);
+
+    // Another screen covers it: it is not displayed, and its scroll element is back at the top.
+    view.rerender(under(false));
+    layOut(STATES.ready.testID, 0);
+    scrollTo(0, 0);
+    expect(flash.scrollToOffset).not.toHaveBeenCalled();
+    expect(flash.layout).not.toHaveBeenCalled();
+
+    // In front again: within that commit, before the page reports any resize, the library is
+    // asked to lay its items out and the list goes back where it was.
+    view.rerender(under(true));
+    expect(flash.layout).toHaveBeenCalledTimes(1);
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(1);
+    expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 480, animated: false });
+    // The layout it asked for ends with its items measured: it goes back once more, there.
+    act(() => {
+      handed().onCommitLayoutEffect?.();
+    });
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(2);
+    expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 480, animated: false });
+
+    // The resize the page reports a frame later moves nothing again, and nothing stays pending:
+    // the next scroll is kept.
+    layOut(STATES.ready.testID, COMPACT[1]);
+    act(() => {
+      handed().onCommitLayoutEffect?.();
+    });
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(2);
+    expect(flash.layout).toHaveBeenCalledTimes(1);
+    scrollTo(480);
+    scrollTo(520);
+    expect(recallOffset(key)).toBe(520);
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(2);
+
+    // A screen that was covered and never hidden, as on a phone, is left as it is.
+    view.rerender(under(false));
+    view.rerender(under(true));
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(2);
+    expect(flash.layout).toHaveBeenCalledTimes(1);
+
+    // Hidden at its top, it has nothing to take back.
+    scrollTo(0);
+    view.rerender(under(false));
+    layOut(STATES.ready.testID, 0);
+    view.rerender(under(true));
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(2);
+    expect(flash.layout).toHaveBeenCalledTimes(1);
+    layOut(STATES.ready.testID, COMPACT[1]);
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(2);
   });
 
   it('scrolls to the top on a reselect of its tab', () => {
