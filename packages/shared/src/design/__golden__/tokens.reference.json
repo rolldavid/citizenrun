@@ -1472,10 +1472,28 @@
         "sans",
         false
       ],
+      "leadStrong": [
+        20,
+        28,
+        700,
+        -0.01,
+        "sentence",
+        "sans",
+        false
+      ],
       "leadCompact": [
         17,
         24,
         400,
+        0,
+        "sentence",
+        "sans",
+        false
+      ],
+      "leadCompactStrong": [
+        17,
+        24,
+        700,
         0,
         "sentence",
         "sans",

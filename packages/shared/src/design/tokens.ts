@@ -632,6 +632,7 @@ export const size = {
     field: 440, // the ZIP field at most
     fieldHeight: 60,
     card: { min: 300, max: 440, besideCanvas: 232 }, // the window's height less this holds the canvas
+    fiveFrom: 1200, // the window from which the row holds five tiles; four under it
     people: 400, // the words and the people beside the pictures
     tile: { compact: 180, medium: 200 }, // a tile of the row that scrolls sideways
   },
