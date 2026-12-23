@@ -78,7 +78,7 @@ async function postOfSeed02(request: APIRequestContext): Promise<string> {
 async function publicPages(request: APIRequestContext, testInfo: TestInfo): Promise<PublicPage[]> {
   const facts = readSeedFacts();
   const pages: PublicPage[] = [
-    { name: 'landing page', path: '/', ready: landing.signUp },
+    { name: 'landing page', path: '/', ready: landing.logIn },
     {
       name: 'office page',
       path: `/office/${facts.officeWithDeadline}`,

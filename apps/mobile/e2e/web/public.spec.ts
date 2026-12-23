@@ -229,11 +229,9 @@ test.beforeEach(async ({ page }) => {
 
 test('landing', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByTestId(landing.signUp)).toBeVisible();
-  await expect(page.getByTestId(landing.sampleCard).first()).toBeVisible();
-  // The stack has no store link and no badge artwork, so no badge is drawn (landingNoStores).
-  await expect(page.locator('[data-testid$="store-apple"]')).toHaveCount(0);
-  await expect(page.locator('[data-testid$="store-google"]')).toHaveCount(0);
+  await expect(page.getByTestId(landing.logIn)).toBeVisible();
+  await expect(page.getByTestId(landing.card)).toBeVisible();
+  await expect(page.getByTestId(landing.zip)).toBeVisible();
   await expect(page.getByTestId(appbar.close)).toBeVisible();
   await page.waitForLoadState('networkidle');
   await expectNoA11yViolations(page);
@@ -353,7 +351,7 @@ test('nudges', async ({ page, browser }, testInfo) => {
 
 test('content security policy', async ({ page }, testInfo) => {
   await page.goto('/');
-  await expect(page.getByTestId(landing.signUp)).toBeVisible();
+  await expect(page.getByTestId(landing.logIn)).toBeVisible();
   await page.waitForLoadState('networkidle');
   await expectNoCspViolations(page, 'the landing page');
   for (const target of await publicPages(page.request, testInfo)) {

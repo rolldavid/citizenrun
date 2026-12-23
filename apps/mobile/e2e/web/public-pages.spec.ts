@@ -634,7 +634,7 @@ test.describe('the public pages are taken over from the server', () => {
       await expect(page).toHaveURL(
         (url) => url.pathname === '/' && url.search === '?next=%2Fexplore',
       );
-      await expect(page.getByTestId(landing.signUp)).toBeVisible();
+      await expect(page.getByTestId(landing.logIn)).toBeVisible();
       await expectNoA11yViolations(page);
     } finally {
       await context.close();
