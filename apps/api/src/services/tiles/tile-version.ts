@@ -1,4 +1,5 @@
 import { ApiError } from '@citizenrun/shared';
+import type { TileFilterKeys } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 
@@ -11,29 +12,37 @@ export const TILE_VERSION_CACHE_MS = 60_000;
 /** The current version when no row is current (D-445); it fails the version pattern. */
 const NO_CURRENT_VERSION = 'none';
 
-type Cached = { value: string; expiresAt: number };
+/** The current version and the filter keys of its tiles; null keys with a version made before they existed. */
+export type CurrentTiles = { version: string; filterKeys: TileFilterKeys | null };
+
+type Cached = { value: CurrentTiles; expiresAt: number };
 
 // One cache per app instance, so each replica and each test app holds its own.
 const caches = new WeakMap<Deps, Cached>();
 
-function remember(deps: Deps, value: string): void {
+function remember(deps: Deps, value: CurrentTiles): void {
   caches.set(deps, { value, expiresAt: deps.clock.now().getTime() + TILE_VERSION_CACHE_MS });
 }
 
-/** The current tile_versions.version, or 'none' when no row is current; cached per Deps for 60 seconds by deps.clock. */
-export async function currentTileVersion(deps: Deps): Promise<string> {
+/** The current tile_versions row, its version 'none' when no row is current; cached per Deps for 60 seconds by deps.clock. */
+export async function currentTiles(deps: Deps): Promise<CurrentTiles> {
   const cached = caches.get(deps);
   if (cached !== undefined && deps.clock.now().getTime() < cached.expiresAt) {
     return cached.value;
   }
-  const rows = await deps.db.execute<{ version: string }>(
+  const rows = await deps.db.execute<CurrentTiles>(
     // index: tile_versions_one_current
-    sql`select version from tile_versions where status = 'current'`,
+    sql`select version, filter_keys as "filterKeys" from tile_versions where status = 'current'`,
     'objects',
   );
-  const value = rows[0]?.version ?? NO_CURRENT_VERSION;
+  const value = rows[0] ?? { version: NO_CURRENT_VERSION, filterKeys: null };
   remember(deps, value);
   return value;
+}
+
+/** The current tile_versions.version, or 'none' when no row is current. */
+export async function currentTileVersion(deps: Deps): Promise<string> {
+  return (await currentTiles(deps)).version;
 }
 
 export type ResolvedTileVersion = { status: 'current' | 'retired'; current: string };
@@ -51,15 +60,15 @@ export async function resolveTileVersion(
   if (current !== NO_CURRENT_VERSION && requested === current) {
     return { status: 'current', current };
   }
-  const rows = await deps.db.execute<{ status: string }>(
+  const rows = await deps.db.execute<{ status: string; filterKeys: TileFilterKeys | null }>(
     // index: tile_versions_version_key
-    sql`select status from tile_versions where version = ${requested}::text`,
+    sql`select status, filter_keys as "filterKeys" from tile_versions where version = ${requested}::text`,
     'objects',
   );
   const status = rows[0]?.status;
   if (status === 'current') {
     // The cached value is stale: the requested version became current since it was read.
-    remember(deps, requested);
+    remember(deps, { version: requested, filterKeys: rows[0]?.filterKeys ?? null });
     return { status: 'current', current: requested };
   }
   if (status === 'retired' && current !== NO_CURRENT_VERSION) {

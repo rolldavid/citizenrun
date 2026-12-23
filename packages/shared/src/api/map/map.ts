@@ -14,7 +14,7 @@ import type {
   UseQueryResult,
 } from '@tanstack/react-query';
 
-import type { Coverage, ErrorEnvelope, MapMeta } from '../model';
+import type { Coverage, ErrorEnvelope, GetMapPlaceParams, MapMeta, MapPlace } from '../model';
 
 import { apiFetch } from '../../http/mutator.ts';
 import type { ErrorType } from '../../http/mutator.ts';
@@ -240,6 +240,141 @@ export function useGetMapMeta<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetMapMetaQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetMapPlaceUrl = (districtId: string, params?: GetMapPlaceParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/map/places/${districtId}?${stringifiedParams}`
+    : `/v1/map/places/${districtId}`;
+};
+
+export const getMapPlace = async (
+  districtId: string,
+  params?: GetMapPlaceParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<MapPlace> => {
+  return apiFetch<MapPlace>(getGetMapPlaceUrl(districtId, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetMapPlaceQueryKey = (districtId: string, params?: GetMapPlaceParams) => {
+  return [`/v1/map/places/${districtId}`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetMapPlaceQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMapPlace>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  districtId: string,
+  params?: GetMapPlaceParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMapPlace>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMapPlaceQueryKey(districtId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMapPlace>>> = ({ signal }) =>
+    getMapPlace(districtId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: districtId !== null && districtId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getMapPlace>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetMapPlaceQueryResult = NonNullable<Awaited<ReturnType<typeof getMapPlace>>>;
+export type GetMapPlaceQueryError = ErrorType<ErrorEnvelope>;
+
+export function useGetMapPlace<
+  TData = Awaited<ReturnType<typeof getMapPlace>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  districtId: string,
+  params: undefined | GetMapPlaceParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMapPlace>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMapPlace>>,
+          TError,
+          Awaited<ReturnType<typeof getMapPlace>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetMapPlace<
+  TData = Awaited<ReturnType<typeof getMapPlace>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  districtId: string,
+  params?: GetMapPlaceParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMapPlace>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMapPlace>>,
+          TError,
+          Awaited<ReturnType<typeof getMapPlace>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetMapPlace<
+  TData = Awaited<ReturnType<typeof getMapPlace>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  districtId: string,
+  params?: GetMapPlaceParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMapPlace>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetMapPlace<
+  TData = Awaited<ReturnType<typeof getMapPlace>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  districtId: string,
+  params?: GetMapPlaceParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMapPlace>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetMapPlaceQueryOptions(districtId, params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

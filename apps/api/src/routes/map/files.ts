@@ -5,6 +5,7 @@ import type { Deps } from '../../deps.ts';
 import { JSON_CONTENT_TYPE } from '../../respond.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import {
+  BASE_STYLE_FILE,
   SPRITE_FILE,
   STYLE_FILE,
   ifNoneMatchHits,
@@ -51,12 +52,17 @@ export function registerMapFileRoutes(
   const styles = new Map<string, BuiltStyle>();
   let cachedVersion: string | null = null;
 
-  const builtStyle = (theme: 'light' | 'dark', origin: string, version: string): BuiltStyle => {
+  const builtStyle = (
+    theme: 'light' | 'dark',
+    origin: string,
+    version: string,
+    placeNames: boolean,
+  ): BuiltStyle => {
     if (version !== cachedVersion || styles.size >= MAX_CACHED_STYLES) {
       styles.clear();
       cachedVersion = version;
     }
-    const key = `${theme} ${origin}`;
+    const key = `${theme} ${placeNames ? 'named' : 'bare'} ${origin}`;
     const cached = styles.get(key);
     if (cached !== undefined) {
       return cached;
@@ -67,6 +73,7 @@ export function registerMapFileRoutes(
       origin,
       { tilesUrl: deps.env.MAP_TILES_URL, glyphsUrl: deps.env.MAP_GLYPHS_URL },
       version,
+      placeNames,
     );
     styles.set(key, built);
     return built;
@@ -74,11 +81,12 @@ export function registerMapFileRoutes(
 
   const handler = async (c: Context<RouterEnv>): Promise<Response> => {
     const file = c.req.param('file') ?? '';
-    const style = STYLE_FILE.exec(file);
+    const named = STYLE_FILE.exec(file);
+    const style = named ?? BASE_STYLE_FILE.exec(file);
     if (style !== null) {
       const theme = style[1] === 'dark' ? 'dark' : 'light';
       const version = await currentTileVersion(deps);
-      const built = builtStyle(theme, mapOrigin(deps.env, c.req.url), version);
+      const built = builtStyle(theme, mapOrigin(deps.env, c.req.url), version, named !== null);
       c.header('ETag', built.etag);
       c.header('Cache-Control', STYLE_CACHE_CONTROL);
       if (ifNoneMatchHits(c.req.header('if-none-match'), built.etag)) {

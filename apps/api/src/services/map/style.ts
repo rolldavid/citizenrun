@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TILE_LAYER_ZOOMS } from '@citizenrun/db';
 import type { TileLayer } from '@citizenrun/db';
-import { MAP_STYLE_PLACEHOLDERS } from '@citizenrun/shared';
+import { BASE_PLACE_LABEL_IDS, MAP_STYLE_PLACEHOLDERS } from '@citizenrun/shared';
 import type { MapMeta } from '@citizenrun/shared';
 import { z } from 'zod';
 import { stableJson } from './stable-json.ts';
@@ -14,6 +14,8 @@ import { stableJson } from './stable-json.ts';
 
 /** E-TILE-03: the two style file names. */
 export const STYLE_FILE = /^style-(light|dark)\.json$/;
+/** The base map without its own place names, which the label tiles write instead (D-1087). */
+export const BASE_STYLE_FILE = /^base-(light|dark)\.json$/;
 /** E-TILE-04: a content-hashed sprite file name. */
 export const SPRITE_FILE = /^sprite-([0-9a-f]{12})(@2x)?\.(json|png)$/;
 
@@ -51,6 +53,7 @@ const StyleFileSchema = z.looseObject({
   glyphs: z.string(),
   sprite: z.string(),
   sources: z.looseObject({ openmaptiles: z.looseObject({ url: z.string() }) }),
+  layers: z.array(z.looseObject({ id: z.string() })),
 });
 type StyleFile = z.infer<typeof StyleFileSchema>;
 
@@ -175,7 +178,7 @@ type SourceRow = {
   path: string;
 };
 
-// The six sources of L-map-style, in its order.
+// The six sources of L-map-style, in its order, then the three of D-1087.
 const SOURCE_ROWS: readonly SourceRow[] = [
   { id: 'cr-offices', layer: 'offices', level: null, tileLayer: 'offices', path: 'offices' },
   {
@@ -207,11 +210,29 @@ const SOURCE_ROWS: readonly SourceRow[] = [
     path: 'districts/local',
   },
   { id: 'cr-mask', layer: 'mask', level: null, tileLayer: 'mask', path: 'mask' },
+  {
+    id: 'cr-districts-special',
+    layer: 'districts',
+    level: 'special',
+    tileLayer: 'districts-special',
+    path: 'districts/special',
+  },
+  {
+    id: 'cr-precincts',
+    layer: 'precincts',
+    level: 'special',
+    tileLayer: 'precincts',
+    path: 'precincts',
+  },
+  { id: 'cr-labels', layer: 'labels', level: null, tileLayer: 'labels', path: 'labels' },
 ];
 
-/** The six tile sources of L-map-style at `version`, their zooms from TILE_LAYER_ZOOMS. */
-export function mapSources(origin: string, version: string): MapMeta['sources'] {
-  return SOURCE_ROWS.map((row) => ({
+// The sources every tile version has; the later ones only a version with filter keys (D-1087).
+const FIRST_SOURCES = 6;
+
+/** The tile sources of the map at `version`, their zooms from TILE_LAYER_ZOOMS; the first six unless `all`. */
+export function mapSources(origin: string, version: string, all = false): MapMeta['sources'] {
+  return SOURCE_ROWS.slice(0, all ? SOURCE_ROWS.length : FIRST_SOURCES).map((row) => ({
     id: row.id,
     layer: row.layer,
     level: row.level,
@@ -238,20 +259,24 @@ export function ifNoneMatchHits(header: string | undefined, etag: string): boole
     .some((part) => part === etag || part === '*');
 }
 
-/** The served style of `theme`: placeholders filled, the six sources set, serialised with sorted keys. */
+/** The served style of `theme`: placeholders filled, the tile sources set, serialised with sorted keys; without the base map's place names when `placeNames` is false. */
 export function servedStyle(
   assets: MapAssets,
   theme: 'light' | 'dark',
   origin: string,
   hosts: { tilesUrl: string; glyphsUrl: string },
   version: string,
+  placeNames = true,
 ): { body: string; etag: string } {
   const style = parseStyle(STYLE_FILES[theme], assets.styleText[theme]);
+  const layers = placeNames
+    ? style.layers
+    : style.layers.filter((layer) => !BASE_PLACE_LABEL_IDS.includes(layer.id));
   const sources: Record<string, unknown> = {
     ...style.sources,
     openmaptiles: { ...style.sources.openmaptiles, url: hosts.tilesUrl },
   };
-  for (const source of mapSources(origin, version)) {
+  for (const source of mapSources(origin, version, !placeNames)) {
     // No promoteId (D-201); PB-29 replaces a source of the same id.
     sources[source.id] = {
       type: 'vector',
@@ -263,6 +288,7 @@ export function servedStyle(
   }
   const body = stableJson({
     ...style,
+    layers,
     glyphs: hosts.glyphsUrl,
     sprite: `${origin}/map/sprite-${assets.spriteHash}`,
     sources,
