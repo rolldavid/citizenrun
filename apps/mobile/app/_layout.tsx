@@ -19,6 +19,7 @@ import {
   AgreementsScreen,
   RootLayoutScreenView,
   SystemErrorScreenView,
+  SignUpHost,
   SuspendedBanner,
   SuspendedScreenView,
   SystemUpdateScreen,
@@ -105,6 +106,10 @@ export default function RootLayout() {
     },
     [router],
   );
+  const { onNavigate } = vm;
+  const openPost = useCallback(() => {
+    onNavigate('post');
+  }, [onNavigate]);
   // One system screen at a time: three take the navigator's place, and the fourth is a sheet over it.
   const systemScreen =
     vm.system === 'update' ? (
@@ -158,6 +163,7 @@ export default function RootLayout() {
                           <CreateDialog onClose={vm.onCloseCreateDialog} />
                         </Suspense>
                       ) : null}
+                      <SignUpHost onPost={openPost} />
                     </RootLayoutScreenView>
                   </ToastHost>
                 </HeroTransitionProvider>
