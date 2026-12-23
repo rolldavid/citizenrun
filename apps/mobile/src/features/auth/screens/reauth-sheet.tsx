@@ -7,14 +7,13 @@ import type { ViewStyle } from 'react-native';
 import { AUTH_NAMESPACES } from '@/features/auth/components/auth-translation';
 import { CodeControl } from '@/features/auth/components/code-control';
 import { signInNoticeText } from '@/features/auth/components/notice-text';
+import { ProviderButtons } from '@/features/auth/components/provider-buttons';
 import { ProviderOptions } from '@/features/auth/components/provider-options';
-import { useProviderAppearance } from '@/features/auth/components/use-provider-appearance';
 import type { ReauthViewModel } from '@/features/auth/view-models/reauth.types';
 import { Button } from '@/ui/components/button';
 import { Notice } from '@/ui/components/notice';
 import { Sheet } from '@/ui/components/sheet';
 import { Text } from '@/ui/components/text';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
 type Code = NonNullable<ReauthViewModel['code']>;
@@ -24,13 +23,6 @@ const WHOLE_CODE = /^[0-9]{6}$/;
 
 const CONTROL: ViewStyle = { marginTop: space.x4 };
 const NOTICE: ViewStyle = { marginBottom: space.x4 };
-// The column the sign-in options stand in: flush left, at most as wide as a provider button is drawn.
-const PROVIDERS: ViewStyle = {
-  width: '100%',
-  maxWidth: size.authButtonMax,
-  alignSelf: 'flex-start',
-  gap: space.x3,
-};
 
 /**
  * The digits typed so far. A code that turned out wrong is typed again from the first box, and
@@ -46,47 +38,6 @@ function useDigits(status: Code['status'] | null): [string, (value: string) => v
     }
   }
   return [value, setValue];
-}
-
-type ProviderButtonsProps = Pick<ReauthViewModel, 'appleButton' | 'googleButton'>;
-
-/**
- * The providers' own buttons with no email option under them, for an account that has no address a
- * code could go to. Nothing here styles or wraps them.
- */
-function ProviderButtons({
-  appleButton: AppleButton,
-  googleButton: GoogleButton,
-}: ProviderButtonsProps): JSX.Element {
-  const { t } = useTranslation(AUTH_NAMESPACES);
-  const layout = useBreakpoint();
-  // The width the column will take, until it is measured.
-  const expected = Math.max(0, Math.min(layout.width, size.dialogMax) - 2 * layout.gutter);
-  const [measured, setMeasured] = useState<number | null>(null);
-  const appearance = useProviderAppearance(measured ?? expected);
-  return (
-    <View
-      style={PROVIDERS}
-      onLayout={(event) => {
-        setMeasured(event.nativeEvent.layout.width);
-      }}
-    >
-      {AppleButton === null ? null : (
-        <AppleButton
-          appearance={appearance}
-          testID="auth.apple-button"
-          accessibilityLabel={t('auth:methods.apple')}
-        />
-      )}
-      {GoogleButton === null ? null : (
-        <GoogleButton
-          appearance={appearance}
-          testID="auth.google-button"
-          accessibilityLabel={t('auth:methods.google')}
-        />
-      )}
-    </View>
-  );
 }
 
 /**
@@ -156,7 +107,11 @@ export function ReauthSheet({ vm }: { vm: ReauthViewModel }): JSX.Element {
             busy={vm.providersBusy}
           />
         ) : (
-          <ProviderButtons appleButton={appleButton} googleButton={googleButton} />
+          <ProviderButtons
+            appleButton={appleButton}
+            googleButton={googleButton}
+            within={size.dialogMax}
+          />
         )}
       </View>
     </Sheet>

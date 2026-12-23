@@ -17,6 +17,10 @@ export type EmailFieldProps = {
   errorCode: ErrorCode | null;
   /** The wait a limit asks for. The sentence of a limit names no number, so it is not worded. */
   retryAfterSeconds: number | null;
+  /** Default true: the address is all its screen asks for. */
+  autoFocus?: boolean;
+  /** Default false. True: what was typed and sent on is no address, which the field says. */
+  notAnAddress?: boolean;
   testID: string;
 };
 
@@ -31,21 +35,26 @@ export function EmailField({
   onChangeText,
   onSubmit,
   errorCode,
+  autoFocus = true,
+  notAnAddress = false,
   testID,
 }: EmailFieldProps): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
+  const refusal = notAnAddress
+    ? t('auth:email.invalid')
+    : errorCode === null
+      ? null
+      : errorSentence(errorCode, t);
   return (
     <TextField
       kind="email"
       label={t('auth:email.label')}
       value={value}
       onChangeText={onChangeText}
-      autoFocus={true}
+      autoFocus={autoFocus}
       submitLabel="next"
       onSubmit={onSubmit}
-      {...(errorCode === null
-        ? {}
-        : { status: 'error' as const, statusText: errorSentence(errorCode, t) })}
+      {...(refusal === null ? {} : { status: 'error' as const, statusText: refusal })}
       testID={testID}
     />
   );

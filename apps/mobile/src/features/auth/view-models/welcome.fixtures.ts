@@ -1,6 +1,4 @@
-import type { WelcomeViewModel } from './welcome.types';
+import { signInMethods } from './sign-in.fixtures';
 
-export const welcomeDefault = {
-  startHref: '/sign-in',
-  links: { terms: 'https://example.test/terms', privacyPolicy: 'https://example.test/privacy' },
-} satisfies WelcomeViewModel;
+/** Welcome and sign-in are one screen. */
+export const welcomeDefault = signInMethods;

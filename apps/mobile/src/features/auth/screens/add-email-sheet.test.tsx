@@ -144,7 +144,7 @@ describe('AddEmailSheet', () => {
     expect(verify.textContent).toBe('Enter the 6 digits');
     type('auth.code-field', '123456');
     expect(onSubmitCode).toHaveBeenLastCalledWith('123456');
-    expect(verify.textContent).toBe('Verify');
+    expect(verify.textContent).toBe('Continue');
     fireEvent.click(verify);
     expect(onSubmitCode).toHaveBeenCalledTimes(2);
 
@@ -153,7 +153,7 @@ describe('AddEmailSheet', () => {
     expect(isBusy(within(sheet()).getByTestId('auth.code-verify'))).toBe(true);
     redraw({ ...AT_CODE, code: { ...CODE, onSubmit: onSubmitCode, status: 'wrong' } });
     expect(input('auth.code-field').value).toBe('');
-    expect(sheet().textContent).toContain('That code is not right. Try again.');
+    expect(sheet().textContent).toContain('That code did not match. Try again or send a new one.');
   });
 
   it('an address that belongs to another account is said on the field', () => {

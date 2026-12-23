@@ -6,12 +6,13 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { AUTH_NAMESPACES } from '@/features/auth/components/auth-translation';
-import { CodeControl } from '@/features/auth/components/code-control';
+import { AuthScreen, WholeWindow } from '@/features/auth/components/auth-screen';
+import type { AuthAction, AuthScreenProps } from '@/features/auth/components/auth-screen';
+import { CodeBoxes, RESEND_TEST_ID, useResend } from '@/features/auth/components/code-control';
 import { EmailField, isEmailAddress } from '@/features/auth/components/email-field';
 import { LegalLine, LinkedSentence } from '@/features/auth/components/legal-line';
 import { signInNoticeText } from '@/features/auth/components/notice-text';
-import { ProviderOptions } from '@/features/auth/components/provider-options';
-import { StageFrame } from '@/features/auth/components/stage-frame';
+import { ProviderButtons } from '@/features/auth/components/provider-buttons';
 import { stateNameKey } from '@/features/auth/components/state-name';
 import type { SignInViewModel } from '@/features/auth/view-models/sign-in.types';
 import { useSignInViewModel } from '@/features/auth/view-models/use-sign-in-view-model';
@@ -21,10 +22,12 @@ import {
   stateUnavailableViewModel,
 } from '@/features/system';
 import { head } from '@/platform/head';
+import { Button } from '@/ui/components/button';
 import { Checkbox } from '@/ui/components/checkbox';
-import { Notice } from '@/ui/components/notice';
 import { Select } from '@/ui/components/select';
 import { Skeleton } from '@/ui/components/skeleton';
+import { Text } from '@/ui/components/text';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
 type StageProps = { vm: SignInViewModel };
@@ -33,93 +36,154 @@ const TEST_ID = 'auth.sign-in';
 /** A whole sign-in code. */
 const WHOLE_CODE = /^[0-9]{6}$/;
 
-const NOTICE: ViewStyle = { marginBottom: space.x4 };
-const LEGAL: ViewStyle = { marginTop: space.x4 };
+const OR: ViewStyle = { marginVertical: space.x3 };
+const LEGAL: ViewStyle = { marginTop: space.x6 };
+const EMAIL_ACTION: ViewStyle = { marginTop: space.x4 };
 
-/**
- * `methods`: the providers' own buttons where they are offered, and email always. Under them one
- * small line names the terms and the privacy policy.
- */
-function MethodsStage({ vm }: StageProps): JSX.Element {
+/** What every stage gives the frame: the step bar comes with the account a new person makes. */
+function frameOf(vm: SignInViewModel): Pick<AuthScreenProps, 'step' | 'offline' | 'testID'> {
+  return { step: vm.signingUp ? 1 : null, offline: vm.offline, testID: TEST_ID };
+}
+
+/** The word between two ways to sign in. */
+function Or(): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
-  const notice = vm.notice === null ? null : signInNoticeText(vm.notice, t);
   return (
-    <StageFrame
-      onBack={vm.onBack}
-      signingUp={vm.signingUp}
-      offline={vm.offline}
-      title={t('auth:methods.title')}
-      testID={TEST_ID}
-    >
-      {notice === null ? null : (
-        <View style={NOTICE}>
-          <Notice kind={notice.kind} text={notice.text} />
-        </View>
-      )}
-      <ProviderOptions
-        appleButton={vm.appleButton}
-        googleButton={vm.googleButton}
-        email={{
-          // Without a connection the option says so and takes no press.
-          label: vm.offline ? t('common:states.offlineAction') : t('auth:methods.email'),
-          onPress: vm.onChooseEmail,
-          testID: 'auth.email-option',
-        }}
-        busy={vm.providersBusy || vm.offline}
-      />
-      <View style={LEGAL}>
-        <LegalLine
-          i18nKey="auth:methods.legal"
-          links={vm.legalLinks}
-          testIDs={{ terms: 'auth.methods-terms', privacy: 'auth.methods-privacy' }}
-        />
-      </View>
-    </StageFrame>
+    <View style={OR}>
+      <Text role="caption" tone="secondary" align="center">
+        {t('auth:methods.or')}
+      </Text>
+    </View>
   );
 }
 
-/** `email`: the address a code goes to. What is typed lives here and goes when the stage does. */
-function EmailStage({ vm }: StageProps): JSX.Element {
+/**
+ * `methods`: the first screen of sign-in and of sign-up. The email field and its button, which
+ * always work, then the providers' own buttons where they are offered, and one small line that names
+ * the terms and the privacy policy. A provider chosen in the sign-up prompt comes first and has the
+ * focus: its own button is what its rules let start it. The address typed lives here and goes when
+ * the stage does.
+ */
+function MethodsStage({ vm }: StageProps): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
+  const { breakpoint } = useBreakpoint();
   const [value, setValue] = useState('');
-  const { email } = vm;
-  const valid = isEmailAddress(value);
-  const sending = email.status === 'sending';
+  // Sent on as something that is no address, and not changed since.
+  const [refused, setRefused] = useState(false);
+  const { email, chosenMethod, appleButton, googleButton } = vm;
+  const offered = appleButton !== null || googleButton !== null;
+  const lead =
+    (chosenMethod === 'apple' && appleButton !== null) ||
+    (chosenMethod === 'google' && googleButton !== null)
+      ? chosenMethod
+      : null;
+  const notice = vm.notice === null ? null : signInNoticeText(vm.notice, t);
 
   const submit = (): void => {
-    if (valid && !sending && !vm.offline) {
-      email.onSubmit(value.trim());
+    if (vm.offline || vm.providersBusy || email.status === 'sending') return;
+    if (!isEmailAddress(value)) {
+      setRefused(true);
+      return;
     }
+    email.onSubmit(value.trim());
   };
 
-  return (
-    <StageFrame
-      onBack={vm.onBack}
-      signingUp={vm.signingUp}
-      offline={vm.offline}
-      title={t('auth:email.title')}
-      body={t('auth:email.body')}
-      footer={{
-        primary: {
-          label: valid ? t('auth:email.continue') : t('auth:email.needAddress'),
-          onPress: submit,
-          disabled: !valid,
-          busy: sending,
-          testID: 'auth.email-continue',
-        },
+  const field = (
+    <EmailField
+      value={value}
+      onChangeText={(typed) => {
+        setValue(typed);
+        setRefused(false);
       }}
-      fieldTakesFocus={true}
-      testID={TEST_ID}
-    >
-      <EmailField
-        value={value}
-        onChangeText={setValue}
-        onSubmit={submit}
-        errorCode={email.errorCode}
-        retryAfterSeconds={email.retryAfterSeconds}
-        testID="auth.email-field"
+      onSubmit={submit}
+      errorCode={email.errorCode}
+      retryAfterSeconds={email.retryAfterSeconds}
+      notAnAddress={refused}
+      // On a phone a keyboard would cover the other ways in, so it waits to be asked for there.
+      autoFocus={lead === null && (chosenMethod !== null || breakpoint !== 'compact')}
+      testID="auth.email-field"
+    />
+  );
+  const emailAction: AuthAction = {
+    label: t('auth:methods.email'),
+    onPress: submit,
+    busy: email.status === 'sending',
+    disabled: vm.providersBusy,
+    testID: 'auth.email-continue',
+  };
+  const legal = (
+    <View style={LEGAL}>
+      <LegalLine
+        i18nKey="auth:methods.legal"
+        links={vm.legalLinks}
+        testIDs={{ terms: 'auth.methods-terms', privacy: 'auth.methods-privacy' }}
       />
-    </StageFrame>
+    </View>
+  );
+  const frame = {
+    ...frameOf(vm),
+    first: true,
+    width: 'signIn',
+    onBack: vm.canLeave ? vm.onBack : null,
+    title: t('auth:methods.title'),
+    body: t('auth:methods.body'),
+    notice,
+    // Where a provider was chosen its button takes the focus; the field takes it by itself.
+    controlTakesFocus: lead !== null || chosenMethod !== null || breakpoint !== 'compact',
+  } as const;
+
+  if (lead !== null) {
+    return (
+      <AuthScreen
+        {...frame}
+        action={null}
+        otherWay={
+          <>
+            <Or />
+            {field}
+            <View style={EMAIL_ACTION}>
+              <Button
+                variant="secondary"
+                size="lg"
+                fullWidth={true}
+                {...emailAction}
+                {...(vm.offline ? { label: t('common:states.offlineAction'), disabled: true } : {})}
+              />
+            </View>
+            <View style={EMAIL_ACTION}>
+              <ProviderButtons
+                appleButton={lead === 'apple' ? null : appleButton}
+                googleButton={lead === 'google' ? null : googleButton}
+              />
+            </View>
+          </>
+        }
+        after={legal}
+      >
+        <ProviderButtons
+          appleButton={lead === 'apple' ? appleButton : null}
+          googleButton={lead === 'google' ? googleButton : null}
+          takesFocus={true}
+        />
+      </AuthScreen>
+    );
+  }
+  return (
+    <AuthScreen
+      {...frame}
+      action={emailAction}
+      otherWay={
+        offered ? (
+          <>
+            <Or />
+            <ProviderButtons appleButton={appleButton} googleButton={googleButton} />
+          </>
+        ) : null
+      }
+      after={legal}
+    >
+      {field}
+    </AuthScreen>
   );
 }
 
@@ -137,36 +201,36 @@ function CodeStage({ vm, code }: CodeStageProps): JSX.Element {
       setValue('');
     }
   }
-
+  const resend = useResend(code);
   const whole = WHOLE_CODE.test(value);
   const spent = code.status === 'locked' || code.status === 'expired';
 
   return (
-    <StageFrame
+    <AuthScreen
+      {...frameOf(vm)}
       onBack={vm.onBack}
-      signingUp={vm.signingUp}
-      offline={vm.offline}
       title={t('auth:code.title')}
-      footer={{
-        primary: {
-          label: whole || spent ? t('auth:code.verify') : t('auth:code.needCode'),
-          onPress: () => {
-            code.onSubmit(value);
-          },
-          disabled: !whole || spent,
-          busy: code.status === 'checking',
-          testID: 'auth.code-verify',
+      body={t('auth:code.sentToStep', { email: code.sentTo })}
+      controlTakesFocus={!spent}
+      action={{
+        label: whole || spent ? t('auth:code.verify') : t('auth:code.needCode'),
+        onPress: () => {
+          code.onSubmit(value);
         },
+        disabled: !whole || spent,
+        busy: code.status === 'checking',
+        testID: 'auth.code-verify',
       }}
-      testID={TEST_ID}
+      quiet={[{ ...resend, testID: RESEND_TEST_ID }]}
     >
-      <CodeControl
+      <CodeBoxes
         code={code}
         value={value}
         onChangeText={setValue}
+        autoFocus={true}
         testIDs={{ field: 'auth.code-field' }}
       />
-    </StageFrame>
+    </AuthScreen>
   );
 }
 
@@ -174,15 +238,9 @@ function CodeStage({ vm, code }: CodeStageProps): JSX.Element {
 function WaitingStage({ vm }: StageProps): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
   return (
-    <StageFrame
-      onBack={vm.onBack}
-      signingUp={vm.signingUp}
-      offline={vm.offline}
-      title={t('auth:wait.title')}
-      testID={TEST_ID}
-    >
+    <AuthScreen {...frameOf(vm)} onBack={null} title={t('auth:wait.title')} action={null}>
       <Skeleton shape="line" lines={2} />
-    </StageFrame>
+    </AuthScreen>
   );
 }
 
@@ -201,25 +259,21 @@ function StateStage({ vm, statePicker }: StateStageProps): JSX.Element {
     .sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
 
   return (
-    <StageFrame
+    <AuthScreen
+      {...frameOf(vm)}
       onBack={vm.onBack}
-      signingUp={vm.signingUp}
-      offline={vm.offline}
       title={t('auth:state.title')}
       body={t('auth:state.body')}
-      footer={{
-        primary: {
-          label: chosen === null ? t('auth:state.needState') : t('auth:state.continue'),
-          onPress: () => {
-            if (chosen !== null) {
-              statePicker.onSubmit(chosen);
-            }
-          },
-          disabled: chosen === null,
-          testID: 'auth.state-continue',
+      action={{
+        label: chosen === null ? t('auth:state.needState') : t('auth:state.continue'),
+        onPress: () => {
+          if (chosen !== null) {
+            statePicker.onSubmit(chosen);
+          }
         },
+        disabled: chosen === null,
+        testID: 'auth.state-continue',
       }}
-      testID={TEST_ID}
     >
       <Select
         label={t('auth:state.label')}
@@ -229,7 +283,7 @@ function StateStage({ vm, statePicker }: StateStageProps): JSX.Element {
         onChange={setChosen}
         testID="auth.state-select"
       />
-    </StageFrame>
+    </AuthScreen>
   );
 }
 
@@ -246,24 +300,20 @@ function AgreementsStage({ vm, agreements }: AgreementsStageProps): JSX.Element 
   const [agreed, setAgreed] = useState(false);
   const { links } = agreements;
   return (
-    <StageFrame
+    <AuthScreen
+      {...frameOf(vm)}
       onBack={vm.onBack}
-      signingUp={vm.signingUp}
-      offline={vm.offline}
       title={t('auth:agree.title')}
-      footer={{
-        primary: {
-          label: agreed ? t('auth:agree.continue') : t('auth:agree.needTick'),
-          onPress: () => {
-            if (agreed) {
-              agreements.onAgree();
-            }
-          },
-          disabled: !agreed,
-          testID: 'onboarding.terms-continue',
+      action={{
+        label: agreed ? t('auth:agree.continue') : t('auth:agree.needTick'),
+        onPress: () => {
+          if (agreed) {
+            agreements.onAgree();
+          }
         },
+        disabled: !agreed,
+        testID: 'onboarding.terms-continue',
       }}
-      testID={TEST_ID}
     >
       <Checkbox
         checked={agreed}
@@ -282,7 +332,7 @@ function AgreementsStage({ vm, agreements }: AgreementsStageProps): JSX.Element 
         labelText={t('auth:agree.labelText')}
         testID="onboarding.terms-agree"
       />
-    </StageFrame>
+    </AuthScreen>
   );
 }
 
@@ -291,8 +341,6 @@ function Stage({ vm }: StageProps): JSX.Element {
   switch (vm.stage) {
     case 'methods':
       return <MethodsStage vm={vm} />;
-    case 'email':
-      return <EmailStage vm={vm} />;
     case 'code':
       return vm.code === null ? <WaitingStage vm={vm} /> : <CodeStage vm={vm} code={vm.code} />;
     case 'checkingAge':
@@ -316,23 +364,29 @@ function Stage({ vm }: StageProps): JSX.Element {
 }
 
 /**
- * SCR-sign-in: every sign-in and the first step of sign-up, on one screen that moves stage by
- * stage. A stage is one heading, one control and one button, and the next stage replaces it with a
- * cut. While the person may not go on, the screen that says why stands in place of the stages.
+ * SCR-sign-in and SCR-welcome: every sign-in and the first step of sign-up, on one screen that moves
+ * stage by stage. A stage is one heading, one control and one button, and the next stage replaces it
+ * with a cut. While the person may not go on, the screen that says why stands in place of the stages.
  */
 export function SignInScreenView({ vm }: { vm: SignInViewModel }): JSX.Element {
   if (vm.blocked === 'adultsOnly') {
-    return <AdultsOnlyScreenView vm={{ onClose: vm.onBack }} />;
+    return (
+      <WholeWindow>
+        <AdultsOnlyScreenView vm={{ onClose: vm.onBack }} />
+      </WholeWindow>
+    );
   }
   if (vm.blocked !== null) {
     return (
-      <UnavailableInStateScreenView
-        vm={stateUnavailableViewModel({
-          stateCode: vm.blocked.stateUnavailable,
-          signedIn: false,
-          onBack: vm.onBack,
-        })}
-      />
+      <WholeWindow>
+        <UnavailableInStateScreenView
+          vm={stateUnavailableViewModel({
+            stateCode: vm.blocked.stateUnavailable,
+            signedIn: false,
+            onBack: vm.onBack,
+          })}
+        />
+      </WholeWindow>
     );
   }
   return <Stage vm={vm} />;
