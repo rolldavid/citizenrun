@@ -1141,6 +1141,20 @@ describe('ThreadScreenView', () => {
     expect(announce).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the composer last in the thread at expanded', async () => {
+    await draw('threadActive', EXPANDED);
+    const composer = await field();
+    const drawn = bubbles();
+    expect(drawn.length).toBeGreaterThan(0);
+    for (const bubble of drawn) {
+      expect(follows(bubble, composer)).toBe(true);
+    }
+    // The composer stands in the thread's own screen, after its list.
+    const thread = screen.getByTestId('messages.thread');
+    expect(follows(thread, composer)).toBe(true);
+    expect(screen.getByTestId('messages.thread-screen').contains(composer)).toBe(true);
+  });
+
   it('expanded', async () => {
     await draw('threadActive', EXPANDED);
     expect(screen.queryByTestId('shell.app-bar-back')).toBeNull();
