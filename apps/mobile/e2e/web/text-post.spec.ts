@@ -70,7 +70,7 @@ test('words on a color go live and are heard', async ({ page }, testInfo) => {
         : shell.createOpenPhone.id('post'),
     )
     .click();
-  await page.getByTestId(post.starter.id(1)).click();
+  await page.getByTestId(post.starter.id('1')).click();
 
   // The starter opens a slide with a text that is typed in at once.
   const field = page.getByTestId(post.canvasTyping.id('typing'));
@@ -82,7 +82,7 @@ test('words on a color go live and are heard', async ({ page }, testInfo) => {
   // A press beside the words ends the typing.
   await page.mouse.click(stage.x + stage.width / 2, stage.y + stage.height * 0.9);
   await expect(field).toHaveCount(0);
-  const box = page.getByTestId(post.canvasBox.id(0));
+  const box = page.getByTestId(post.canvasBox.id('0'));
   await expect(box).toHaveAccessibleName(new RegExp(WORDS, 'u'));
   await expectNoA11yViolations(page);
 
