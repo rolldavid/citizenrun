@@ -265,6 +265,73 @@ describe('heroReducer', () => {
     expect(waiting.state.hiddenTargets).toEqual([OFFICE]);
   });
 
+  it("a post's box that moves while its photo flies takes the landing with it", () => {
+    // The dialog that holds the box grows as it comes in: the box first reports a frame a little
+    // small, about the dialog's centre, and the frame it keeps once the dialog has come in.
+    const growing: Frame = { x: 8, y: 62.4, width: 374.4, height: 374.4 };
+    const { state: flying, effects: started } = play(EMPTY, [
+      { type: 'sourceRegistered', sourceId: 'cell-1', heroKey: POST },
+      open({ sourceId: 'cell-1', kind: 'gridToPost', href: POST, heroKey: POST }),
+      { type: 'sourceMeasured', recordId: 1, frame: CELL, window: WINDOW },
+      { type: 'pushed', recordId: 1 },
+      { type: 'pathname', pathname: POST },
+      target(POST, growing, false),
+    ]);
+    expect(started.at(-1)).toEqual([
+      { kind: 'fly', recordId: 1, direction: 'forward' },
+      { kind: 'pageFade', heroKey: POST, to: 1, duration: 'gridToPost' },
+    ]);
+    expect(flying.overlay).toMatchObject({ to: growing, phase: 'flying' });
+
+    // The frame it keeps, reported in flight: the same flight ends there. Nothing starts again.
+    const moved = heroReducer(flying, target(POST, MEDIA, false));
+    expect(moved.effects).toEqual([]);
+    expect(moved.state.overlay).toEqual({ ...flying.overlay, to: MEDIA });
+    expect(moved.state.records).toEqual(flying.records);
+    expect(moved.state.hiddenTargets).toEqual([POST]);
+    // The same frame again changes nothing but what is known of the target.
+    const again = heroReducer(moved.state, target(POST, MEDIA, false));
+    expect(again.state.overlay).toBe(moved.state.overlay);
+
+    // Reported once the photo has arrived and holds for the post: the photo stands on the box.
+    const held = heroReducer(flying, { type: 'landed', recordId: 1, finished: true }).state;
+    expect(held.records[0]?.phase).toBe('holding');
+    const stood = heroReducer(held, target(POST, MEDIA, false));
+    expect(stood.effects).toEqual([]);
+    expect(stood.state.overlay).toEqual({ ...flying.overlay, to: MEDIA });
+    expect(stood.state.records[0]?.phase).toBe('holding');
+    // And the box that is ready lands the photo where the box is.
+    const landed = heroReducer(held, target(POST, MEDIA, true));
+    expect(landed.effects).toEqual([{ kind: 'fadeOverlay' }]);
+    expect(landed.state.overlay).toMatchObject({ to: MEDIA, phase: 'leaving' });
+    expect(landed.state.records[0]).toMatchObject({ phase: 'landed', reversible: true });
+
+    // A frame outside the window, or none, moves nothing.
+    const away = heroReducer(flying, target(POST, { ...MEDIA, y: WINDOW.height + 10 }, false));
+    expect(away.state.overlay).toBe(flying.overlay);
+    expect(heroReducer(flying, target(POST, null, false)).state.overlay).toBe(flying.overlay);
+
+    // An office page's hero keeps the frame the flight began for: the part of the card that flies
+    // was cut to that frame's shape.
+    const { state: toHero } = play(EMPTY, TO_FLYING);
+    const taller: Frame = { ...HERO, height: 420 };
+    const later = heroReducer(toHero, target(OFFICE, taller, true));
+    expect(later.state.overlay).toBe(toHero.overlay);
+    expect(later.state.targets[OFFICE]?.frame).toEqual(taller);
+
+    // The way back flies from the frame it measured: a report after it has begun moves nothing.
+    const { state: back } = play(moved.state, [
+      { type: 'landed', recordId: 1, finished: true },
+      target(POST, MEDIA, true),
+      { type: 'overlayGone', recordId: 1 },
+      { type: 'back', recordId: 1, reducedMotion: false, window: WINDOW },
+      target(POST, MEDIA, true),
+    ]);
+    expect(back.overlay).toMatchObject({ direction: 'reverse', to: MEDIA });
+    const nudged = heroReducer(back, target(POST, growing, true));
+    expect(nudged.state.overlay).toBe(back.overlay);
+  });
+
   it('a redirect aborts', () => {
     const waiting = play(EMPTY, TO_WAITING).state;
     const redirected = heroReducer(waiting, { type: 'pathname', pathname: '/welcome' });

@@ -2,8 +2,9 @@ import { postPageMeta } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { RenderResult } from '@testing-library/react';
-import { createElement, useEffect, useImperativeHandle } from 'react';
+import { createElement, useContext, useEffect, useImperativeHandle } from 'react';
 import type { ComponentType, JSX, ReactElement, ReactNode, Ref } from 'react';
+import { BackHandler, View } from 'react-native';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PostDocumentTitle } from '@/features/post/components/post-document-title';
@@ -18,10 +19,14 @@ import { linksFake } from '@/test/platform/links';
 import { videoFake } from '@/test/platform/video';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { resetRouterMock, routerCalls, setScreenFocused } from '@/test/router-mock';
+import { resetRouterMock, routerCalls, setCanGoBack, setScreenFocused } from '@/test/router-mock';
 import { ToastHost } from '@/ui/components/toast';
+import { motion } from '@/ui/motion';
 import { useActiveShortcuts } from '@/ui/shortcuts';
 import { radius, size, space } from '@/ui/tokens';
+import { HeroSourceView, HeroTransitionProvider, useHeroSource } from '@/ui/transition';
+import { HeroContext } from '@/ui/transition/provider';
+import type { HeroRuntime } from '@/ui/transition/provider';
 
 import { PostScreen, PostScreenView } from './post-screen';
 
@@ -1054,7 +1059,17 @@ describe('PostScreenView', () => {
         .at(-1);
       return last !== undefined && (last.op === 'mount' || last.op === 'update') && last.playing;
     };
+    vi.useFakeTimers();
     const view = draw(fixtures.postVideo);
+    // The poster stands alone for as long as a photo may be flying to the box (MO-grid-to-post).
+    expect(playing()).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.gridToPost - 1);
+    });
+    expect(playing()).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
     expect(playing()).toBe(true);
     const share = readyOf(fixtures.postShareMenu).data.shareMenu;
     view.rerender(<Page vm={withData(fixtures.postVideo, { shareMenu: share })} />);
@@ -1396,5 +1411,620 @@ describe('PostScreen', () => {
     renderWithProviders(<PostScreen id={post.id} />);
     expect(headFake.title()).toBe(appT()('common:documentTitle', { title: 'Post' }));
     expect(headFake.title()).toMatch(/^Post · .+$/u);
+  });
+});
+
+// MO-grid-to-post: the post as the page, or the dialog, a grid cell's photo grows into. These
+// cases run on the test's clock, which the page answers a measurement on.
+describe('the post as the place a grid photo lands', () => {
+  const POST = readyOf(fixtures.postPhoto).data.entry.post.id;
+  const KEY = `/p/${POST}`;
+  /** Where a grid drew the cell's photo, and where the post draws its media box. */
+  const CELL = { x: 0, y: 300, width: 142, height: 177.5 };
+  const BOX = { x: 12, y: 108, width: 406, height: 507.5 };
+  /** Longer than the dialog takes to come in, which is its fade. */
+  const CAME_IN_MS = motion.duration.fade + 100;
+
+  const heroPush = vi.fn<(href: string) => void>();
+  const heroRelease = vi.fn<(href: string) => void>();
+  const handles: { runtime: HeroRuntime | null; open: (() => boolean) | null } = {
+    runtime: null,
+    open: null,
+  };
+
+  function Probe(): null {
+    const runtime = useContext(HeroContext);
+    useEffect(() => {
+      handles.runtime = runtime;
+    });
+    return null;
+  }
+
+  /** A cell of a grid that opens the post: a fixture, as plain as a source can be. */
+  function GridCell({ href }: { href: string }): JSX.Element {
+    const binding = useHeroSource({
+      kind: 'gridToPost',
+      href,
+      content: <View testID="fixture.photo" />,
+      testID: 'fixture.cell-hero',
+    });
+    useEffect(() => {
+      handles.open = () => binding.open();
+    });
+    return (
+      <HeroSourceView binding={binding}>
+        <View />
+      </HeroSourceView>
+    );
+  }
+
+  /** The app round the post: the transition's provider over the grid's cell and, once pushed, the post. */
+  function App({
+    vm,
+    pathname,
+    id,
+  }: {
+    vm: PostViewModel | null;
+    pathname: string;
+    /** The post of the route; left out where the post is drawn on no route of its own. */
+    id?: string;
+  }): JSX.Element {
+    return (
+      <ToastHost>
+        <NowOverrideContext.Provider value={NOW}>
+          <HeroTransitionProvider
+            push={heroPush}
+            release={heroRelease}
+            pathname={pathname}
+            viewTransitionsSupported={false}
+            runViewTransition={() => Promise.resolve('skipped')}
+          >
+            <Probe />
+            <GridCell href={id === undefined ? KEY : `/p/${id}`} />
+            {vm === null ? null : <PostScreenView vm={vm} {...(id === undefined ? {} : { id })} />}
+          </HeroTransitionProvider>
+        </NowOverrideContext.Provider>
+      </ToastHost>
+    );
+  }
+
+  function runtime(): HeroRuntime {
+    if (handles.runtime === null) throw new Error('no provider is mounted');
+    return handles.runtime;
+  }
+
+  /** Says where the page drew an element, for the measurement the transition asks for. */
+  function placeAt(
+    testID: string,
+    frame: { x: number; y: number; width: number; height: number },
+  ): void {
+    screen.getByTestId(testID).getBoundingClientRect = () =>
+      new DOMRect(frame.x, frame.y, frame.width, frame.height);
+  }
+
+  /** Lets a measurement come back: the page answers it on the next turn. */
+  function settle(): void {
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+  }
+
+  /**
+   * Lets a dialog come in, then lets the measurement it asks for come back: of the box at
+   * `frame`, where one is given.
+   */
+  function comeIn(frame?: { x: number; y: number; width: number; height: number }): void {
+    act(() => {
+      vi.advanceTimersByTime(CAME_IN_MS);
+    });
+    if (frame !== undefined) placeAt('post.media-hero', frame);
+    settle();
+  }
+
+  /** Lets the post's media fade in over its flat color, then lets the measurement come back. */
+  function fadeIn(): void {
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.photoFade);
+    });
+    settle();
+  }
+
+  /** The block that stands for the media while the post loads: a 4:5 box as wide as its parent. */
+  function loadingBlockOf(target: HTMLElement): HTMLElement {
+    const blocks = [...target.querySelectorAll<HTMLElement>('*')].filter(
+      (part) => part.style.aspectRatio !== '',
+    );
+    expect(blocks).toHaveLength(1);
+    return blocks[0] as HTMLElement;
+  }
+
+  beforeEach(() => {
+    cleanup();
+    setViewport(...COMPACT);
+    vi.useFakeTimers();
+    heroPush.mockReset();
+    heroRelease.mockReset();
+    handles.runtime = null;
+    handles.open = null;
+    resetRouterMock();
+    markNavigationReady();
+    // The web's BackHandler only reports that it does nothing there.
+    vi.spyOn(BackHandler, 'addEventListener').mockImplementation(() => ({
+      remove: () => undefined,
+    }));
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('the media is a target in every live ready fixture', () => {
+    for (const [name, fixture, viewport] of [
+      ['postPhoto', fixtures.postPhoto, COMPACT],
+      ['postCarousel', fixtures.postCarousel, MEDIUM],
+      ['postVideo', fixtures.postVideo, COMPACT],
+      ['postSquare', fixtures.postSquare, EXPANDED],
+      ['postDialog', fixtures.postDialog, EXPANDED],
+    ] as const) {
+      const vm = readyOf(fixture);
+      const { id } = vm.data.entry.post;
+      const key = `/p/${id}`;
+      cleanup();
+      setViewport(viewport[0], viewport[1]);
+      renderWithProviders(<App vm={vm} pathname={key} id={id} />);
+      // The target is the media's box: it holds the photos or the video, and nothing else.
+      const target = screen.getByTestId('post.media-hero');
+      expect(screen.getAllByTestId('post.media-hero'), name).toHaveLength(1);
+      expect(target.childElementCount, name).toBe(1);
+      expect(target.firstElementChild, name).toBe(screen.getByTestId('post.media'));
+      for (const property of ['width', 'height', 'margin', 'padding', 'backgroundColor'] as const) {
+        expect(target.style[property], `${name} ${property}`).toBe('');
+      }
+      const dialog = screen.queryByTestId('post.dialog');
+      expect(dialog !== null, name).toBe(name === 'postDialog');
+      expect(dialog?.contains(target) ?? true, name).toBe(true);
+      placeAt('post.media-hero', BOX);
+      // A post that is there when its screen is first drawn is ready at once on a page; in the
+      // dialog the box is where it will stay once the dialog has come in.
+      settle();
+      expect(runtime().getState().targets, name).toEqual({
+        [key]: { kind: 'gridToPost', frame: BOX, ready: name !== 'postDialog' },
+      });
+      comeIn();
+      expect(runtime().getState().targets, name).toEqual({
+        [key]: { kind: 'gridToPost', frame: BOX, ready: true },
+      });
+      expect(target.style.opacity, name).toBe('');
+    }
+    // With no route of a post, as a fixture is drawn, the key is the post shown.
+    cleanup();
+    setViewport(...COMPACT);
+    renderWithProviders(<App vm={fixtures.postPhoto} pathname="/dev/screens" />);
+    placeAt('post.media-hero', BOX);
+    settle();
+    expect(Object.keys(runtime().getState().targets)).toEqual([KEY]);
+  });
+
+  it('the dialog holds its box back until it has come in', () => {
+    setViewport(...EXPANDED);
+    renderWithProviders(<App vm={fixtures.postDialog} pathname={KEY} id={POST} />);
+    placeAt('post.media-hero', BOX);
+    settle();
+    // The dialog is still growing: the box is known, and not yet where it will stay.
+    expect(runtime().getState().targets[KEY]).toEqual({
+      kind: 'gridToPost',
+      frame: BOX,
+      ready: false,
+    });
+    comeIn();
+    expect(runtime().getState().targets[KEY]?.ready).toBe(true);
+  });
+
+  it('the dialog has come in after its fade, with no frame drawn', () => {
+    // A browser that holds the page for a View Transition draws no frame while it does.
+    vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(() => 0);
+    setViewport(...EXPANDED);
+    renderWithProviders(<App vm={fixtures.postDialog} pathname={KEY} id={POST} />);
+    placeAt('post.media-hero', BOX);
+    settle();
+    expect(runtime().getState().targets[KEY]?.ready).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.fade);
+    });
+    settle();
+    expect(runtime().getState().targets[KEY]).toEqual({
+      kind: 'gridToPost',
+      frame: BOX,
+      ready: true,
+    });
+  });
+
+  it('no target in postProcessing, postHeld, postRemoved, postFailed and postNotFound', () => {
+    const without: readonly (readonly [string, PostViewModel])[] = [
+      ['postProcessing', fixtures.postProcessing],
+      ['postHeld', fixtures.postHeld],
+      ['postRemoved', fixtures.postRemoved],
+      ['postFailed', fixtures.postFailed],
+      ['postNotFound', fixtures.postNotFound],
+    ];
+    for (const [name, vm] of without) {
+      for (const viewport of [COMPACT, EXPANDED]) {
+        cleanup();
+        setViewport(viewport[0], viewport[1]);
+        renderWithProviders(<App vm={vm} pathname={KEY} id={POST} />);
+        comeIn();
+        const where = `${name} at ${String(viewport[0])}`;
+        expect(screen.getByTestId('post.screen'), where).toBeTruthy();
+        expect(screen.queryByTestId('post.media-hero'), where).toBeNull();
+        expect(runtime().getState().targets, where).toEqual({});
+      }
+      if (vm.status !== 'ready') continue;
+      // Neither in the dialog: the box holds the post's state there too.
+      cleanup();
+      setViewport(...EXPANDED);
+      renderWithProviders(
+        <App vm={withData(vm, { presentation: 'dialog' })} pathname={KEY} id={POST} />,
+      );
+      comeIn();
+      expect(screen.getByTestId('post.dialog'), name).toBeTruthy();
+      expect(screen.queryByTestId('post.media-hero'), name).toBeNull();
+      expect(runtime().getState().targets, name).toEqual({});
+    }
+  });
+
+  it("the loading box is a target that is not ready, 4:5 at the box's width", () => {
+    for (const viewport of [COMPACT, MEDIUM]) {
+      cleanup();
+      setViewport(viewport[0], viewport[1]);
+      renderWithProviders(<App vm={fixtures.postLoading} pathname={KEY} id={POST} />);
+      const where = String(viewport[0]);
+      const target = screen.getByTestId('post.media-hero');
+      expect(screen.getByTestId('post.screen').contains(target), where).toBe(true);
+      // The target is as wide as the card it stands in, and as high as the 4:5 block in it.
+      for (const property of ['width', 'height', 'margin', 'padding'] as const) {
+        expect(target.style[property], `${where} ${property}`).toBe('');
+      }
+      const block = loadingBlockOf(target);
+      expect(block.style.width, where).toBe('100%');
+      expect(['0.8', '0.8 / 1'], where).toContain(block.style.aspectRatio);
+      const card = target.parentElement;
+      expect(['', '0px'], where).toContain(card?.style.paddingLeft);
+      expect(['', '0px'], where).toContain(card?.style.paddingRight);
+      // Over the box the card's header is as high as the header of the post's card, so the box
+      // stands where the media will; under it the lines keep the card's padding.
+      const header = target.previousElementSibling;
+      const under = target.nextElementSibling;
+      if (!(header instanceof HTMLElement) || !(under instanceof HTMLElement)) {
+        throw new Error('the loading card has a header over its box and lines under it');
+      }
+      expect(header.style.paddingTop, where).toBe(`${String(space.x2)}px`);
+      expect(header.style.paddingBottom, where).toBe(`${String(space.x2)}px`);
+      const headerRow = header.firstElementChild;
+      if (!(headerRow instanceof HTMLElement)) throw new Error('the header holds no row');
+      expect(headerRow.style.minHeight, where).toBe(`${String(size.target)}px`);
+      // The box stands still from the first frame: the screen does not scroll, so nothing round
+      // the box rises or fades in as the screen enters.
+      expect(screen.queryByTestId('post.screen-scroll'), where).toBeNull();
+      for (
+        let round = target.parentElement;
+        round !== null && round !== screen.getByTestId('post.screen');
+        round = round.parentElement
+      ) {
+        expect(round.style.transform, where).toBe('');
+        expect(round.style.opacity, where).toBe('');
+        expect(round.style.transitionProperty, where).toBe('');
+      }
+      expect(under.style.paddingLeft, where).toBe(`${String(space.cardPadding)}px`);
+      // The box is one loading block, and it is not the one said to a screen reader: the card
+      // says it is loading once, before the box.
+      expect(within(target).getAllByRole('progressbar', { hidden: true }), where).toHaveLength(1);
+      expect(within(target).queryAllByRole('progressbar'), where).toHaveLength(0);
+      expect(within(header).getAllByRole('progressbar'), where).toHaveLength(1);
+      expect(
+        within(screen.getByTestId('post.screen')).getAllByRole('progressbar'),
+        where,
+      ).toHaveLength(1);
+      placeAt('post.media-hero', BOX);
+      settle();
+      expect(runtime().getState().targets, where).toEqual({
+        [KEY]: { kind: 'gridToPost', frame: BOX, ready: false },
+      });
+    }
+
+    // At expanded, pushed from another screen, the post waits in its dialog: the two panes, with
+    // the box on the well at the left. No page is drawn under it.
+    cleanup();
+    setViewport(...EXPANDED);
+    setCanGoBack(true);
+    renderWithProviders(<App vm={fixtures.postLoading} pathname={KEY} id={POST} />);
+    const dialog = screen.getByRole('dialog', { name: 'Post' });
+    expect(dialog.getAttribute('data-testid')).toBe('post.dialog');
+    expect(screen.queryByTestId('post.screen')).toBeNull();
+    const pane = screen.getByTestId('post.media-hero');
+    expect(dialog.contains(pane)).toBe(true);
+    const block = loadingBlockOf(pane);
+    expect(block.style.width).toBe('100%');
+    expect(['0.8', '0.8 / 1']).toContain(block.style.aspectRatio);
+    // The box says the post is loading, once; the rows that stand for the author and the
+    // comments say nothing more.
+    expect(within(dialog).getAllByRole('progressbar')).toHaveLength(1);
+    expect(within(pane).getAllByRole('progressbar')).toHaveLength(1);
+    expect(within(dialog).getAllByRole('progressbar', { hidden: true })).toHaveLength(5);
+    comeIn(BOX);
+    expect(runtime().getState().targets).toEqual({
+      [KEY]: { kind: 'gridToPost', frame: BOX, ready: false },
+    });
+
+    // Loaded by its address there is nothing to stand over: the post waits as a page.
+    cleanup();
+    resetRouterMock();
+    markNavigationReady();
+    renderWithProviders(<App vm={fixtures.postLoading} pathname={KEY} id={POST} />);
+    expect(screen.queryByTestId('post.dialog')).toBeNull();
+    expect(screen.getByTestId('post.screen').contains(screen.getByTestId('post.media-hero'))).toBe(
+      true,
+    );
+  });
+
+  it('a video in the dialog mounts its player once the dialog has come in and a photo has landed', () => {
+    const mounted = (): number => videoFake.calls.filter((call) => call.op === 'mount').length;
+    setViewport(...EXPANDED);
+    videoFake.reset();
+    renderWithProviders(
+      <App
+        vm={withData(fixtures.postVideo, { presentation: 'dialog' })}
+        pathname={KEY}
+        id={POST}
+      />,
+    );
+    comeIn();
+    expect(screen.getByTestId('post.dialog').contains(screen.getByTestId('post.media'))).toBe(true);
+    expect(mounted()).toBe(0);
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.gridToPost);
+    });
+    expect(mounted()).toBe(1);
+  });
+
+  it('the loading box of the dialog says where it stands again once the dialog has come in', () => {
+    setViewport(...EXPANDED);
+    setCanGoBack(true);
+    renderWithProviders(<App vm={fixtures.postLoading} pathname={KEY} id={POST} />);
+    // While the dialog grows the box is a little small, about the dialog's centre.
+    const growing = { x: 20, y: 114, width: 390, height: 487.5 };
+    placeAt('post.media-hero', growing);
+    settle();
+    expect(runtime().getState().targets).toEqual({
+      [KEY]: { kind: 'gridToPost', frame: growing, ready: false },
+    });
+    // No layout event tells the box that the dialog stopped growing: it is another box by then,
+    // which says the frame it keeps. The key never loses its target.
+    const gone = vi.fn<() => void>();
+    const stop = runtime().subscribe(() => {
+      if (runtime().getState().targets[KEY] === undefined) gone();
+    });
+    comeIn(BOX);
+    stop();
+    expect(gone).not.toHaveBeenCalled();
+    expect(screen.getAllByTestId('post.media-hero')).toHaveLength(1);
+    expect(runtime().getState().targets).toEqual({
+      [KEY]: { kind: 'gridToPost', frame: BOX, ready: false },
+    });
+  });
+
+  it('the loading dialog and the post are one dialog', () => {
+    setViewport(...EXPANDED);
+    setCanGoBack(true);
+    const view = renderWithProviders(<App vm={fixtures.postLoading} pathname={KEY} id={POST} />);
+    const waiting = screen.getByTestId('post.dialog');
+    comeIn();
+    expect(waiting.style.opacity).toBe('1');
+    view.rerender(<App vm={fixtures.postDialog} pathname={KEY} id={POST} />);
+    // The post arrives in the dialog that waited for it: nothing closes and nothing fades in again.
+    const loaded = screen.getByTestId('post.dialog');
+    expect(loaded).toBe(waiting);
+    expect(loaded.style.opacity).toBe('1');
+    expect(loaded.contains(screen.getByTestId('post.media'))).toBe(true);
+    expect(loaded.contains(screen.getByTestId('post.author'))).toBe(true);
+    placeAt('post.media-hero', BOX);
+    settle();
+    // The dialog came in while the post was on its way: its box is ready as soon as the media
+    // has faded in, with no second wait for the dialog.
+    expect(runtime().getState().targets).toEqual({
+      [KEY]: { kind: 'gridToPost', frame: BOX, ready: false },
+    });
+    fadeIn();
+    expect(runtime().getState().targets).toEqual({
+      [KEY]: { kind: 'gridToPost', frame: BOX, ready: true },
+    });
+  });
+
+  it('a photo lands on the loading box, and the post takes its place', () => {
+    const view = renderWithProviders(<App vm={null} pathname="/explore" id={POST} />);
+    placeAt('fixture.cell-hero', CELL);
+    act(() => {
+      handles.open?.();
+    });
+    settle();
+    expect(screen.getByTestId('transition.overlay')).toBeTruthy();
+    expect(heroPush.mock.calls).toEqual([[KEY]]);
+
+    // The route arrives with the post still on its way: the photo flies to the loading box.
+    view.rerender(<App vm={fixtures.postLoading} pathname={KEY} id={POST} />);
+    placeAt('post.media-hero', BOX);
+    settle();
+    const flying = runtime().getState();
+    expect(flying.overlay?.to).toEqual(BOX);
+    expect(flying.hiddenTargets).toEqual([KEY]);
+    expect(screen.getByTestId('post.media-hero').style.opacity).toBe('0');
+
+    // The post arrives: its media takes the box in one change, and the transition goes on.
+    view.rerender(<App vm={fixtures.postPhoto} pathname={KEY} id={POST} />);
+    placeAt('post.media-hero', BOX);
+    settle();
+    // The photo that flew stays over the box while the post's own media fades in under it.
+    const held = runtime().getState();
+    expect(held.records.map((record) => record.heroKey)).toEqual([KEY]);
+    expect(held.targets).toEqual({ [KEY]: { kind: 'gridToPost', frame: BOX, ready: false } });
+    expect(held.hiddenTargets).toEqual([KEY]);
+    expect(screen.getByTestId('transition.overlay')).toBeTruthy();
+    fadeIn();
+    const landed = runtime().getState();
+    expect(landed.records.map((record) => record.heroKey)).toEqual([KEY]);
+    expect(landed.targets).toEqual({ [KEY]: { kind: 'gridToPost', frame: BOX, ready: true } });
+    expect(heroRelease).not.toHaveBeenCalled();
+    expect(screen.getByTestId('post.media-hero').contains(screen.getByTestId('post.media'))).toBe(
+      true,
+    );
+  });
+
+  it('a photo that flies into the dialog lands where the box stands once the dialog has come in', () => {
+    setViewport(...EXPANDED);
+    /** The pane's box while the dialog grows, and the box it keeps. */
+    const growing = { x: 236, y: 122, width: 504, height: 630 };
+    const kept = { x: 214, y: 96, width: 525, height: 656.25 };
+    for (const waits of [false, true]) {
+      cleanup();
+      heroPush.mockReset();
+      resetRouterMock();
+      markNavigationReady();
+      const view = renderWithProviders(<App vm={null} pathname="/explore" id={POST} />);
+      placeAt('fixture.cell-hero', CELL);
+      act(() => {
+        handles.open?.();
+      });
+      settle();
+      expect(heroPush.mock.calls).toEqual([[KEY]]);
+      setCanGoBack(true);
+      // The route arrives, with the post or with the wait for it: the photo sets off for the box
+      // as the dialog starts to come in.
+      view.rerender(
+        <App vm={waits ? fixtures.postLoading : fixtures.postDialog} pathname={KEY} id={POST} />,
+      );
+      placeAt('post.media-hero', growing);
+      settle();
+      const where = waits ? 'the loading box' : "the post's box";
+      expect(runtime().getState().overlay, where).toMatchObject({ to: growing, phase: 'flying' });
+      // The photo is drawn in the dialog's window.
+      expect(
+        screen
+          .getByTestId('post.dialog')
+          .parentElement?.contains(screen.getByTestId('transition.overlay')),
+        where,
+      ).toBe(true);
+      // The dialog has come in: the same flight ends on the box where it stands.
+      comeIn(kept);
+      const state = runtime().getState();
+      expect(state.overlay?.to, where).toEqual(kept);
+      expect(state.targets[KEY], where).toEqual({ kind: 'gridToPost', frame: kept, ready: !waits });
+      expect(
+        state.records.map((record) => record.heroKey),
+        where,
+      ).toEqual([KEY]);
+    }
+  });
+
+  it('back and close with no transition call the original once', () => {
+    // Opened by a link, a notification or a reload: no photo flew here. In every state the bar's
+    // back is the page's own, once.
+    for (const [vm, viewport] of [
+      [fixtures.postPhoto, COMPACT],
+      [fixtures.postLoading, COMPACT],
+      [fixtures.postNotFound, COMPACT],
+      [fixtures.postError, MEDIUM],
+      [fixtures.postOffline, COMPACT],
+      [fixtures.postSquare, EXPANDED],
+    ] as const) {
+      cleanup();
+      resetRouterMock();
+      markNavigationReady();
+      setViewport(viewport[0], viewport[1]);
+      renderWithProviders(<App vm={vm} pathname={KEY} id={POST} />);
+      settle();
+      const before = runtime().getState();
+      fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+      const where = `${vm.status} at ${String(viewport[0])}`;
+      expect(routerCalls, where).toHaveLength(1);
+      // Nothing of a transition was asked for.
+      expect(runtime().getState().records, where).toEqual(before.records);
+      expect(runtime().getState().overlay, where).toBeNull();
+    }
+
+    // The dialog's close is the view-model's own, once for the scrim and once for Escape.
+    cleanup();
+    resetRouterMock();
+    markNavigationReady();
+    setViewport(...EXPANDED);
+    const onClose = vi.fn<() => void>();
+    renderWithProviders(
+      <App vm={withData(fixtures.postDialog, { onClose })} pathname={KEY} id={POST} />,
+    );
+    comeIn();
+    fireEvent.click(screen.getByTestId('post.dialog-scrim'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.keyUp(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(routerCalls).toHaveLength(0);
+    expect(runtime().getState().records).toEqual([]);
+
+    // While the post is on its way the dialog's close goes back, once.
+    cleanup();
+    resetRouterMock();
+    markNavigationReady();
+    setCanGoBack(true);
+    renderWithProviders(<App vm={fixtures.postLoading} pathname={KEY} id={POST} />);
+    comeIn();
+    fireEvent.click(screen.getByTestId('post.dialog-scrim'));
+    expect(routerCalls).toEqual([{ op: 'back', path: null }]);
+  });
+
+  it('the dialog presentation has no page wrapper', () => {
+    // Under reduced motion a transition is the fade of the page it opens: it lands when a page of
+    // its path mounts. The page form of the post is such a page.
+    const page = renderWithProviders(<App vm={null} pathname="/explore" id={POST} />, {
+      reducedMotion: true,
+    });
+    act(() => {
+      handles.open?.();
+    });
+    expect(heroPush.mock.calls).toEqual([[KEY]]);
+    expect(
+      runtime()
+        .getState()
+        .records.map((record) => record.phase),
+    ).toEqual(['waiting']);
+    page.rerender(<App vm={fixtures.postPhoto} pathname={KEY} id={POST} />);
+    settle();
+    expect(screen.getByTestId('post.screen')).toBeTruthy();
+    expect(
+      runtime()
+        .getState()
+        .records.map((record) => record.phase),
+    ).toEqual(['landed']);
+
+    // The dialog is no page: nothing of the app under it fades, and the dialog's own fade is the
+    // post arriving.
+    cleanup();
+    heroPush.mockReset();
+    setViewport(...EXPANDED);
+    const over = renderWithProviders(<App vm={null} pathname="/explore" id={POST} />, {
+      reducedMotion: true,
+    });
+    act(() => {
+      handles.open?.();
+    });
+    expect(heroPush.mock.calls).toEqual([[KEY]]);
+    over.rerender(<App vm={fixtures.postDialog} pathname={KEY} id={POST} />);
+    settle();
+    expect(screen.getByTestId('post.dialog')).toBeTruthy();
+    expect(screen.queryByTestId('post.screen')).toBeNull();
+    expect(
+      runtime()
+        .getState()
+        .records.map((record) => record.phase),
+    ).toEqual(['waiting']);
   });
 });

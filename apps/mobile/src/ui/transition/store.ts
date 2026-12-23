@@ -402,18 +402,64 @@ function reducePushed(state: HeroState, event: HeroEvent & { type: 'pushed' }): 
   };
 }
 
+function sameFrame(a: Frame, b: Frame): boolean {
+  return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+}
+
+/**
+ * MO-grid-to-post: the post's box may still be moving when it first says where it stands, as the
+ * dialog that holds it grows while it comes in. A frame it says while its photo flies to it, or
+ * holds on it, is where the photo lands: the same flight ends there. A cell's photo flies whole,
+ * so only the landing changes; a card's flying part was cut to the frame its flight began for, and
+ * keeps it.
+ */
+function followTarget(
+  state: HeroState,
+  heroKey: string,
+  frame: Frame | null,
+  window: WindowSize,
+): HeroState {
+  const { overlay } = state;
+  if (
+    overlay === null ||
+    overlay.direction !== 'forward' ||
+    overlay.phase !== 'flying' ||
+    overlay.to === null ||
+    frame === null ||
+    sameFrame(overlay.to, frame) ||
+    !intersectsWindow(frame, window)
+  ) {
+    return state;
+  }
+  const record = recordOf(state, overlay.recordId);
+  if (
+    record === undefined ||
+    record.heroKey !== heroKey ||
+    record.kind !== 'gridToPost' ||
+    (record.phase !== 'flying' && record.phase !== 'holding')
+  ) {
+    return state;
+  }
+  return { ...state, overlay: { ...overlay, to: frame } };
+}
+
 function reduceTargetRegistered(
   before: HeroState,
   event: HeroEvent & { type: 'targetRegistered' },
 ): Reduced {
   const { heroKey, frame } = event;
-  const state: HeroState = {
-    ...before,
-    targets: {
-      ...before.targets,
-      [heroKey]: { kind: event.kind, frame, ready: event.ready },
+  const state: HeroState = followTarget(
+    {
+      ...before,
+      targets: {
+        ...before.targets,
+        [heroKey]: { kind: event.kind, frame, ready: event.ready },
+      },
     },
-  };
+    heroKey,
+    frame,
+    event.window,
+  );
   const effects: HeroEffect[] = [];
 
   // The page's target has reported its frame: the waiting overlay flies to it.

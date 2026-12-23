@@ -227,6 +227,17 @@ function settle(): void {
   });
 }
 
+/**
+ * The next frame. A way back asks its source where it stands again there, and flies once the
+ * source has said the same frame twice running.
+ */
+function nextFrame(): void {
+  act(() => {
+    vi.advanceTimersByTime(17);
+  });
+  settle();
+}
+
 function runtime(): HeroRuntime {
   if (handles.runtime === null) throw new Error('no provider is mounted');
   return handles.runtime;
@@ -567,6 +578,7 @@ describe('HeroTransitionProvider', () => {
     settle();
     view.rerender(<Harness />);
     settle();
+    nextFrame();
     act(() => {
       last(callsOf('flight')).onLanded(true);
     });
@@ -625,10 +637,13 @@ describe('HeroTransitionProvider', () => {
       { kind: 'cut', value: timeline.rest, to: 0 },
     ]);
 
-    // The router is back on the feed.
+    // The router is back on the feed. The card says where it stands, and a frame later says the
+    // same: the overlay flies back to it.
     view.rerender(<Harness />);
     placeAt('fixture.card-hero', CARD);
     settle();
+    expect(callsOf('flight')).toHaveLength(1);
+    nextFrame();
     const flight = last(callsOf('flight'));
     expect(flight).toMatchObject({ move: 'cardToPage', direction: 'reverse' });
     expect(flight.timeline).toBe(timeline);
@@ -667,8 +682,54 @@ describe('HeroTransitionProvider', () => {
     expect(runtime().getState().records).toMatchObject([{ phase: 'returning' }]);
     expect(runtime().getState().overlay).toMatchObject({ direction: 'reverse', phase: 'waiting' });
 
-    // A frame later the list is where it was: the overlay flies back to the card there.
+    // A frame later the list is where it was, and the frame after that it still is: the overlay
+    // flies back to the card there.
     placeAt('fixture.card-hero', CARD);
+    act(() => {
+      vi.advanceTimersByTime(17);
+    });
+    settle();
+    expect(callsOf('flight')).toHaveLength(1);
+    nextFrame();
+    const flight = last(callsOf('flight'));
+    expect(flight).toMatchObject({ move: 'cardToPage', direction: 'reverse' });
+    expect(runtime().getState().overlay).toMatchObject({ box: CARD, phase: 'flying' });
+    expect(byTestId('fixture.card-hero').style.opacity).toBe('0');
+    act(() => {
+      flight.onLanded(true);
+    });
+    expect(byTestId('fixture.card-hero').style.opacity).toBe('');
+    expect(runtime().getState().records).toEqual([]);
+  });
+
+  it('back waits for a source in the window to stand still', () => {
+    const view = render(<Harness />);
+    toLanded(view);
+    pressBack();
+    settle();
+    expect(onBack).toHaveBeenCalledTimes(1);
+
+    // The router is back on the feed. The list is shown again at its top and has not scrolled back
+    // to where it was: the card is in the window, lower than it will stand. Nothing flies there.
+    view.rerender(<Harness />);
+    placeAt('fixture.card-hero', { ...CARD, y: CARD.y + 240 });
+    settle();
+    expect(callsOf('flight')).toHaveLength(1);
+    expect(runtime().getState().records).toMatchObject([{ phase: 'returning' }]);
+    expect(runtime().getState().overlay).toMatchObject({ direction: 'reverse', phase: 'waiting' });
+
+    // A frame later the list is on its way back, and the card with it.
+    placeAt('fixture.card-hero', { ...CARD, y: CARD.y + 37 });
+    act(() => {
+      vi.advanceTimersByTime(17);
+    });
+    expect(callsOf('flight')).toHaveLength(1);
+    // Then the list is where it was. The card says so twice running: the overlay flies to it there.
+    placeAt('fixture.card-hero', CARD);
+    act(() => {
+      vi.advanceTimersByTime(17);
+    });
+    expect(callsOf('flight')).toHaveLength(1);
     act(() => {
       vi.advanceTimersByTime(17);
     });
@@ -682,6 +743,39 @@ describe('HeroTransitionProvider', () => {
     });
     expect(byTestId('fixture.card-hero').style.opacity).toBe('');
     expect(runtime().getState().records).toEqual([]);
+  });
+
+  it('back gives up on a source that never stands still, when the wait ends', () => {
+    const view = render(<Harness />);
+    toLanded(view);
+    pressBack();
+    settle();
+    view.rerender(<Harness />);
+    // Asked frame after frame, the card is in the window and never twice in one place.
+    let y = CARD.y;
+    byTestId('fixture.card-hero').getBoundingClientRect = () => {
+      y += 1;
+      return new DOMRect(CARD.x, y, CARD.width, CARD.height);
+    };
+    settle();
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.cardToPage - 20);
+    });
+    expect(runtime().getState().records).toMatchObject([{ phase: 'returning' }]);
+    expect(callsOf('flight')).toHaveLength(1);
+    act(() => {
+      vi.advanceTimersByTime(40);
+    });
+    // The wait ended: the overlay fades where it is, nothing flies, and nothing is asked again.
+    expect(runtime().getState().records).toEqual([]);
+    expect(overlayFades()).toHaveLength(2);
+    expect(callsOf('flight')).toHaveLength(1);
+    const asked = y;
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(y).toBe(asked);
+    expect(byTestId('fixture.card-hero').style.opacity).toBe('');
   });
 
   it('back gives up on a source that stays out of the window, when the wait ends', () => {
@@ -836,6 +930,7 @@ describe('HeroTransitionProvider', () => {
     view.rerender(<Harness />);
     placeAt('fixture.card-hero', CARD);
     settle();
+    nextFrame();
     act(() => {
       last(callsOf('flight')).onLanded(true);
     });

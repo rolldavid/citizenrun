@@ -360,6 +360,11 @@ describe('useHeroSource', () => {
 
     renders.clear();
     settle();
+    // The card says where it stands once more on the next frame, and it is the same place.
+    act(() => {
+      vi.advanceTimersByTime(17);
+    });
+    settle();
     // The card under the returning overlay is hidden, and no other card was drawn again.
     expect(wrapperOf(pressed).style.opacity).toBe('0');
     expect([...renders.entries()]).toEqual([[pressed, 1]]);

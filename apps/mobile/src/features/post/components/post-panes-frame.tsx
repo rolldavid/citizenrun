@@ -1,0 +1,50 @@
+import type { JSX, ReactNode, RefObject } from 'react';
+import { View } from 'react-native';
+import type { HostInstance, ViewStyle } from 'react-native';
+
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useTheme } from '@/ui/theme';
+import { rule, size } from '@/ui/tokens';
+
+const ROW: ViewStyle = { flexDirection: 'row' };
+const MEDIA_PANE: ViewStyle = {
+  flex: 1,
+  minWidth: 0,
+  alignItems: 'center',
+  justifyContent: 'center',
+};
+const MEDIA_BOX: ViewStyle = { width: '100%' };
+const SIDE: ViewStyle = { width: size.messagesList };
+// The pane is as tall as the media beside it: what it holds never makes the row taller.
+const SIDE_FILL: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
+
+export type PanesFrameProps = {
+  /** What stands in the 4:5 box of the left pane. */
+  media: ReactNode;
+  /** What fills the right pane, from its top to its foot. */
+  side: ReactNode;
+  /** Reaches the row of the two panes, for a caller that reads where it stands. */
+  row?: RefObject<HostInstance | null>;
+};
+
+/**
+ * The two panes of a post at expanded: at the left the media's box on the well, never wider than a
+ * canvas of the feed so its height stays inside the window, then a hairline, then the pane of the
+ * words, as tall as the media. The loaded post and the blocks that stand for it while it loads are
+ * laid out by this one frame, so the box is in the same place in both.
+ */
+export function PanesFrame({ media, side, row }: PanesFrameProps): JSX.Element {
+  const theme = useTheme();
+  const layout = useBreakpoint();
+  return (
+    <View ref={row} style={ROW}>
+      <View style={[MEDIA_PANE, { backgroundColor: theme.color.well }]}>
+        <View style={[MEDIA_BOX, { maxWidth: layout.canvasWidth }]}>{media}</View>
+      </View>
+      <View style={{ width: rule.hairline, backgroundColor: theme.color.rule }} />
+      <View style={SIDE}>
+        <View style={SIDE_FILL}>{side}</View>
+      </View>
+    </View>
+  );
+}

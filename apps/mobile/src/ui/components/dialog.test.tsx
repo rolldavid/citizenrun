@@ -1,7 +1,9 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { RenderResult } from '@testing-library/react';
+import { useEffect } from 'react';
 import type { JSX } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { View } from 'react-native';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { linksFake } from '@/test/platform/links';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -10,6 +12,7 @@ import { motion } from '@/ui/motion';
 import { useShortcut } from '@/ui/shortcuts';
 import type { KeyEventLike } from '@/ui/shortcuts';
 import { color, gutter, radius, size, space, z } from '@/ui/tokens';
+import { HeroSourceView, HeroTransitionProvider, useHeroSource } from '@/ui/transition';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { Dialog } from './dialog';
@@ -462,5 +465,164 @@ describe('Dialog', () => {
     expect(frame.style.animationName).toBe('');
     expect(scrimOf(frame).style.opacity).toBe('1');
     expect(scrimOf(frame).style.transform).toBe('');
+  });
+});
+
+// The dialog as the place a shared transition's overlay is drawn while it is up (MO-grid-to-post).
+// These cases run on the test's clock, which the page answers a measurement on.
+describe('Dialog as the host of a shared transition', () => {
+  /** Where the page draws the photo of a grid cell behind the dialog. */
+  const CELL = { x: 24, y: 200, width: 240, height: 300 };
+  const POST = '/p/fixture-post';
+
+  const push = vi.fn<(href: string) => void>();
+  const handles: { open: (() => boolean) | null } = { open: null };
+
+  /** A grid cell that opens a post: a fixture, as plain as a source can be. */
+  function Cell(): JSX.Element {
+    const binding = useHeroSource({
+      kind: 'gridToPost',
+      href: POST,
+      content: <View testID="fixture.photo" />,
+      testID: 'fixture.cell-hero',
+    });
+    useEffect(() => {
+      handles.open = () => binding.open();
+    });
+    return (
+      <HeroSourceView binding={binding}>
+        <View />
+      </HeroSourceView>
+    );
+  }
+
+  /** The app round the dialog: the transition's provider over a cell and the dialog. */
+  function App({ dialog }: { dialog: DialogProps }): JSX.Element {
+    return (
+      <HeroTransitionProvider
+        push={push}
+        release={() => undefined}
+        pathname="/explore"
+        viewTransitionsSupported={false}
+        runViewTransition={() => Promise.resolve('skipped')}
+      >
+        <Cell />
+        <Dialog {...dialog} />
+      </HeroTransitionProvider>
+    );
+  }
+
+  /** Presses the cell where the page drew it, and lets the measurement come back. */
+  function openFromCell(): void {
+    screen.getByTestId('fixture.cell-hero').getBoundingClientRect = () =>
+      new DOMRect(CELL.x, CELL.y, CELL.width, CELL.height);
+    act(() => {
+      handles.open?.();
+    });
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+  }
+
+  /** The window of a dialog: the view that holds its frame and its scrim. */
+  function windowOf(frame: HTMLElement): HTMLElement {
+    const root = frame.parentElement;
+    if (root === null) throw new Error('the dialog stands in no window');
+    return root;
+  }
+
+  beforeEach(() => {
+    cleanup();
+    setViewport(...EXPANDED);
+    vi.useFakeTimers();
+    push.mockReset();
+    handles.open = null;
+  });
+
+  it('an open dialog hosts the overlay', () => {
+    renderWithProviders(<App dialog={probe({ size: 'lg' })} />);
+    const frame = screen.getByTestId(PROBE);
+    const root = windowOf(frame);
+    // The place is the last view of the dialog's window, over the whole of it, above the frame
+    // and the scrim. It takes no press and reaches no screen reader.
+    const host = root.lastElementChild;
+    if (!(host instanceof HTMLElement)) throw new Error('the dialog holds no place for an overlay');
+    expect(host).not.toBe(frame);
+    expect(host).not.toBe(scrimOf(frame));
+    expect(host.style.zIndex).toBe(String(z.transition));
+    expect(z.transition).toBeGreaterThan(z.overlay);
+    expect(window.getComputedStyle(host).position).toBe('absolute');
+    expect(window.getComputedStyle(host).pointerEvents).toBe('none');
+    expect(host.getAttribute('aria-hidden')).toBe('true');
+    expect(host.childElementCount).toBe(0);
+
+    openFromCell();
+    // The photo is drawn in the dialog's window, not under it, and outside the frame that fades.
+    const overlay = screen.getByTestId('transition.overlay');
+    expect(host.contains(overlay)).toBe(true);
+    expect(frame.contains(overlay)).toBe(false);
+    expect(within(overlay).getByTestId('fixture.photo')).toBeTruthy();
+    expect(screen.getAllByTestId('transition.overlay')).toHaveLength(1);
+  });
+
+  it('a closed dialog hosts nothing', () => {
+    const view = renderWithProviders(<App dialog={probe({ open: false })} />);
+    expect(screen.queryByTestId(PROBE)).toBeNull();
+    openFromCell();
+    // No dialog is up: the overlay is drawn where the app draws it, over the navigator.
+    const overlay = screen.getByTestId('transition.overlay');
+    const appHost = overlay.parentElement;
+    expect(appHost?.style.zIndex).toBe(String(z.transition));
+
+    // A dialog that opens takes the overlay into its window, and gives it back when it has gone.
+    view.rerender(<App dialog={probe()} />);
+    const frame = screen.getByTestId(PROBE);
+    const moved = screen.getByTestId('transition.overlay');
+    expect(windowOf(frame).contains(moved)).toBe(true);
+    expect(appHost?.childElementCount).toBe(0);
+    view.rerender(<App dialog={probe({ open: false })} />);
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.fade);
+    });
+    expect(screen.queryByTestId(PROBE)).toBeNull();
+    expect(appHost?.contains(screen.getByTestId('transition.overlay'))).toBe(true);
+    expect(screen.getAllByTestId('transition.overlay')).toHaveLength(1);
+  });
+
+  it('focus, Esc and onRequestClose are unchanged', () => {
+    const onClose = vi.fn<() => void>();
+    const onPress = vi.fn<() => void>();
+    renderWithProviders(
+      <App
+        dialog={probe({
+          onClose,
+          actions: [{ label: 'Leave', variant: 'primary', onPress, testID: 'probe.leave' }],
+        })}
+      />,
+    );
+    openFromCell();
+    const frame = screen.getByTestId(PROBE);
+    expect(windowOf(frame).contains(screen.getByTestId('transition.overlay'))).toBe(true);
+    // The frame is still the first view of the window, so focus starts inside it, and the place
+    // of the overlay holds nothing that takes focus.
+    expect(windowOf(frame).firstElementChild).toBe(frame);
+    const host = windowOf(frame).lastElementChild;
+    expect(host?.querySelector('[tabindex], a, button, input')).toBeNull();
+    // With an overlay over it the dialog closes as it always has: Escape, then the scrim.
+    pressEscape();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    const scrim = screen.getByTestId(`${PROBE}-scrim`);
+    expect(scrim.getAttribute('tabindex')).toBe('-1');
+    fireEvent.click(scrim);
+    expect(onClose).toHaveBeenCalledTimes(2);
+    // And a press goes through the overlay's place to the control under it.
+    fireEvent.click(screen.getByTestId('probe.leave'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+    // A dialog that may not be dismissed still is not.
+    cleanup();
+    onClose.mockReset();
+    renderWithProviders(<App dialog={probe({ onClose, dismissible: false })} />);
+    pressEscape();
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

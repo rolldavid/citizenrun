@@ -108,6 +108,8 @@ function createHeroRuntime(
   const updateTimers = new Set<ReturnType<typeof setTimeout>>();
   /** The frame each way back waits for before it asks its source where it stands again, by record id. */
   const sourceFrames = new Map<number, ReturnType<typeof requestAnimationFrame>>();
+  /** Where the source of each way back said it stood when it was last asked, by record id. */
+  const sourceAnswers = new Map<number, Frame>();
   const pathnameWatchers = new Set<(pathname: string) => void>();
   const hosts: object[] = [];
   const hostListeners = new Set<() => void>();
@@ -140,6 +142,7 @@ function createHeroRuntime(
   }
 
   function clearWait(recordId: number): void {
+    sourceAnswers.delete(recordId);
     const timer = waits.get(recordId);
     if (timer === undefined) return;
     clearTimeout(timer);
@@ -191,6 +194,19 @@ function createHeroRuntime(
     sourceFrames.delete(recordId);
   }
 
+  /** True when the source of a way back says the frame it said the last time it was asked. */
+  function standsStill(recordId: number, frame: Frame | null): boolean {
+    const before = sourceAnswers.get(recordId);
+    return (
+      frame !== null &&
+      before !== undefined &&
+      before.x === frame.x &&
+      before.y === frame.y &&
+      before.width === frame.width &&
+      before.height === frame.height
+    );
+  }
+
   /** Runs on the next frame, in place of whatever the record had waiting for one. */
   function onNextSourceFrame(recordId: number, run: () => void): void {
     clearSourceFrame(recordId);
@@ -211,15 +227,20 @@ function createHeroRuntime(
       if (phase === 'measuring') {
         dispatch({ type: 'sourceMeasured', recordId, frame, window: env.window });
       } else if (phase === 'returning') {
-        // A list that comes back into view may put itself where it was scrolled to a frame after
-        // it is shown (MO-tab-restore). While the wait lasts, a source that is not in the window
-        // yet is asked again on the next frame; when the wait ends, the overlay gives up.
-        if (!isInWindow(frame) && waits.has(recordId)) {
+        // A list that comes back into view may put itself where it was scrolled to over the
+        // frames after it is shown (MO-tab-restore), and its cells may be in the window all the
+        // while. While the wait lasts, a source is asked again on the next frame until it is in
+        // the window and says the same frame twice running; when the wait ends, the overlay gives
+        // up.
+        if ((!isInWindow(frame) || !standsStill(recordId, frame)) && waits.has(recordId)) {
+          if (frame === null) sourceAnswers.delete(recordId);
+          else sourceAnswers.set(recordId, frame);
           onNextSourceFrame(recordId, () => {
             measureSource(recordId);
           });
           return;
         }
+        sourceAnswers.delete(recordId);
         dispatch({ type: 'sourceRemeasured', recordId, frame, window: env.window });
       }
     });
@@ -255,6 +276,7 @@ function createHeroRuntime(
       recordId,
       setTimeout(() => {
         waits.delete(recordId);
+        sourceAnswers.delete(recordId);
         dispatch({ type: 'waitExpired', recordId });
       }, motion.duration[record.kind]),
     );
