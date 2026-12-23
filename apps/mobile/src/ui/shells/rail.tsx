@@ -152,8 +152,10 @@ const MESSAGES_BADGE = 'messages.unread-badge';
 const SEARCH_KEY = '/';
 const KEY_CAP: ViewStyle = {
   minWidth: size.icon.medium,
+  minHeight: size.icon.medium,
   alignItems: 'center',
-  paddingHorizontal: space.x1,
+  justifyContent: 'center',
+  paddingHorizontal: space.x2,
   borderRadius: radius.small,
 };
 
@@ -386,7 +388,7 @@ export function Rail({
 }: RailProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
-  const { t } = useTranslation(['common', 'settings', 'method']);
+  const { t } = useTranslation(['common', 'settings']);
   const labeled = variant === 'labeled';
   const entries =
     viewer.kind === 'unknown'
@@ -414,7 +416,8 @@ export function Rail({
       case 'search':
         return t('common:ui.nav.search');
       case 'method':
-        return t('method:title');
+        // The method page's own catalog loads with that page; the rail stands on every page.
+        return t('common:ui.nav.method');
       default:
         return assertNever(item);
     }

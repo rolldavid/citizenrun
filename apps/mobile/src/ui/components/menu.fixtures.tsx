@@ -77,7 +77,13 @@ export const STATES = {
     form: 'panel',
     items: [
       { id: 'profile', label: 'Profile', icon: 'profile', onSelect: select },
-      { id: 'appearance', label: 'Appearance', icon: 'moon', value: 'System', onSelect: select },
+      {
+        id: 'appearance',
+        label: 'Appearance',
+        icon: 'moon',
+        value: 'Match my device',
+        onSelect: select,
+      },
       { id: 'log-out', label: 'Log out', icon: 'logOut', onSelect: select },
     ],
     testID: 'gallery.menu-panel',
