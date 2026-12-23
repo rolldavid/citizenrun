@@ -187,6 +187,25 @@ function inOrder(ids: readonly string[], items: ReadonlyMap<string, SearchItem>)
   });
 }
 
+/** The power branch: every power's score, the kept ones and the offices that hold them. */
+async function powerBranch(
+  db: Db,
+  groups: readonly string[],
+  normalized: string,
+  viewerId: string | null,
+) {
+  const scores = await scorePowers(db, groups, normalized);
+  const kept = keptPowers(scores);
+  const keptIds = kept.map((row) => row.powerId);
+  return {
+    // The best of every power, so a best under the keep threshold still decides powerFirst.
+    bestPowerScore: scores[0]?.score ?? null,
+    kept,
+    keptIds,
+    powerIds: await powerOffices(db, { keptPowerIds: keptIds, viewerId }),
+  };
+}
+
 /** The answer to a query with nothing left. */
 function emptyResult(): SearchResult {
   return { searchId: null, intent: 'name', powers: [], items: [] };
@@ -231,7 +250,6 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
       items: inOrder(ids, await personItems(deps, input, ids)),
     };
   }
-  const userIds = searchUsers && viewerId !== null ? await searchUserIds(db, viewerId, prefix) : [];
   if (input.type === 'user') {
     // Only the user branch: no power or office statement, and nothing logged.
     const { hits } = mergeSearch({
@@ -241,7 +259,7 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
       powerOffices: [],
       nameOffices: [],
       people: [],
-      users: userIds,
+      users: searchUsers && viewerId !== null ? await searchUserIds(db, viewerId, prefix) : [],
     });
     const ids = hits.map((hit) => hit.id).slice(0, input.limit);
     return {
@@ -252,14 +270,15 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
     };
   }
   const groups = synonymGroups(normalized, await deps.synonyms(input.now));
-  const scores = await scorePowers(db, groups, normalized);
-  const kept = keptPowers(scores);
-  // The best of every power, so a best under the keep threshold still decides powerFirst.
-  const bestPowerScore = scores[0]?.score ?? null;
-  const keptIds = kept.map((row) => row.powerId);
-  const powerIds = await powerOffices(db, { keptPowerIds: keptIds, viewerId });
-  const nameIds = (await nameOffices(db, normalized)).map((row) => row.officeId);
-  const personIds = input.type === 'all' ? await searchPersonIds(db, normalized) : [];
+  // No branch reads what another found, so they run side by side: a search waits for the slowest
+  // one, not for their sum.
+  const [{ bestPowerScore, kept, keptIds, powerIds }, nameIds, personIds, userIds] =
+    await Promise.all([
+      powerBranch(db, groups, normalized, viewerId),
+      nameOffices(db, normalized).then((rows) => rows.map((row) => row.officeId)),
+      input.type === 'all' ? searchPersonIds(db, normalized) : [],
+      searchUsers && viewerId !== null ? searchUserIds(db, viewerId, prefix) : [],
+    ]);
   // L-search step 4: the order inside each office branch, and whether this search is logged.
   const ranked = await rerankBranchLists(
     { db, rerank: deps.rerank },
