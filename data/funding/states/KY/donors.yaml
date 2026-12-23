@@ -1,0 +1,582 @@
+# DATA-funding-state-donors
+state: KY
+reviewed_on: '2026-12-22'
+donors:
+  - key: state:KY:alliance-coal-pac
+    name: Alliance Coal PAC
+    spellings:
+      - Alliance Coal PAC
+      - ALLIANCE COAL, LLC PAC
+      - ALLIANCE COAL PAC
+      - Alliance Coal
+      - Alliance Coal, PAC
+      - Alliance Coal, LLC PAC
+    decided_on: '2026-12-22'
+  - key: state:KY:atmos-energy-corporation-pac
+    name: Atmos Energy Corporation PAC
+    spellings:
+      - Atmos Energy Corporation PAC
+      - ATMOS ENERGY CORPORATION PAC
+      - Atmos Energy Corp PAC
+      - Atmos Energy PAC
+      - Atmos Energy
+      - Atmos Energy Corporation
+      - ATMOS ENERGY CORP PAC
+      - ATMOS Energy Corporation PAC
+      - Atmos Energy Corp
+      - ATMOS Energy Corp PAC
+      - Atmos Energy Corp.
+      - Atmos Energy Pac
+      - Atmos Energy corporation PAC
+    decided_on: '2026-12-22'
+  - key: state:KY:better-schools-kentucky
+    name: Better Schools Kentucky
+    spellings:
+      - Better Schools Kentucky
+      - Better Schools KY
+      - BETTER SCHOOLS KENTUCKY, PAC
+      - Better Schools Ky
+      - BETTER SCHOOLS KENTUCKY
+    decided_on: '2026-12-22'
+  - key: state:KY:bluegrass-committee
+    name: Bluegrass Committee
+    spellings:
+      - Bluegrass Committee
+      - BLUEGRASS COMMITTEE
+      - Bluegrass Committee PAC
+      - The Bluegrass Committee
+      - THE BLUEGRASS COMMITTEE
+      - Bluegrass committee
+      - BlueGrass Committee PAC
+    decided_on: '2026-12-22'
+  - key: state:KY:charter-spectrum-employee-pac
+    name: Charter Spectrum Employee PAC
+    spellings:
+      - Charter Spectrum Employee PAC
+      - CHARTER SPECTRUM EMPLOYEE, PAC
+      - CHARTER SPECTRUM EMPLOYEE PAC
+      - Charter Spectrum Employee
+      - Charter-Spectrum Employee PAC
+      - charter Spectrum Employee PAC
+      - Charter Spectrum Employee Pac
+      - Charter Spectrum employee PAC
+      - Charter spectrum Employee PAC
+    decided_on: '2026-12-22'
+  - key: state:KY:elevance-health-pac
+    name: Elevance Health PAC
+    spellings:
+      - Elevance Health PAC
+      - ELEVANCE HEALTH PAC
+      - Elevance Health
+    decided_on: '2026-12-22'
+  - key: state:KY:enterprise-holdings-inc-political-action-committee
+    name: ENTERPRISE HOLDINGS, INC. POLITICAL ACTION COMMITTEE
+    spellings:
+      - ENTERPRISE HOLDINGS, INC. POLITICAL ACTION COMMITTEE
+      - Enterprise Holdings PAC
+      - Enterprise Holdings, Inc PAC
+      - Enterprise Holdings, Inc. PAC
+      - Enterprise Holdings, Inc. Political Action Committee
+      - Enterprise Holdings, INC PAC
+      - Enterprise Holdings Inc PAC
+      - Enterprise Holdings INC PAC
+      - Enterprise Holdings, Inc./Political Action Committee
+      - Enterprise Holdings Inc. PAC
+      - Enterprise Holdings
+      - Enterprise Holdings Inc Political Action Committee
+      - Enterprise Holdings, INC. Political Action Committee
+      - ENTERPRISE HOLDINGS PAC
+      - Enterprise Holdings, INC
+      - Enterprise Holdings, Inc Political Action Committee
+      - Enterprise Holdings. Inc.
+      - Enterprise Holdings, Inc.
+      - Enterprise Holdings, Political Action Committee
+      - ENTERPRISE HOLDINGS INC PAC
+      - ENTERPRISE HOLDINGS POLITICAL ACTION COMMITTEE
+      - Enterprise Holdings Inc
+      - Enterprise Holdings Inc.
+      - Enterprise Holdings Pac
+      - Enterprise Holdings, INC, PAC
+      - ENTERPRISE HOLDINGS, INC PAC
+      - Enterprise Holdings INC Political Action Committee
+      - Enterprise Holdings Political Action Committee
+      - Enterprise Holdings inc PAC
+      - Enterprise Holdings, INC Political Action Committee
+      - Enterprise Holdings, INC. PAC
+    decided_on: '2026-12-22'
+  - key: state:KY:ford-motor-company-civic-action-fund
+    name: Ford Motor Company Civic Action Fund
+    spellings:
+      - Ford Motor Company Civic Action Fund
+      - FORD MOTOR COMPANY CIVIC ACTION FUND
+      - Ford Motor Co Civic Action Fund
+      - Ford Motor Company Civic
+      - FORD MOTOR CO CIVIC ACTION FUND
+      - Ford Motor Civic Action Fund
+      - Ford Motor Co. Civic Action Fund
+      - Ford Motor Company - Civic Action Fund
+      - Ford Motor Company Civic Action Fund PAC
+    decided_on: '2026-12-22'
+  - key: state:KY:frost-brown-todd-ky-pac
+    name: Frost Brown Todd KY PAC
+    spellings:
+      - Frost Brown Todd KY PAC
+      - FROST BROWN TODD KENTUCKY, PAC
+      - Frost Brown Todd PAC
+      - FROST BROWN TODD KY PAC
+      - Frost, Brown, Todd KY PAC
+      - Frost Brown Todd KY Pac
+      - Frost, Brown, Todd PAC
+      - Frost Brown Todd Ky PAC
+      - FROST BROWN TODD PAC
+      - Frost Brown Todd
+      - Frost Brown Todd Ky Pac
+      - FROST BROWN TODD
+      - Frost Brown Todd Kentucky PAC
+      - Frost, Brown Todd KY PAC
+      - Frost Brown Todd LLC PAC
+      - Frost, Brown, Todd
+      - Frost Brown and Todd
+    decided_on: '2026-12-22'
+  - key: state:KY:gopac-election-fund
+    name: GOPAC Election Fund
+    spellings:
+      - GOPAC Election Fund
+      - GOPAC ELECTION FUND
+      - GoPAC Election Fund
+      - GOPAC Election fund
+    decided_on: '2026-12-22'
+  - key: state:KY:houchens-pac
+    name: Houchens PAC
+    spellings:
+      - Houchens PAC
+      - Houchens
+      - Houchens Pac
+      - HOUCHENS PAC
+      - Houchens Political Action Committee
+    decided_on: '2026-12-22'
+  - key: state:KY:housing-industry-pac
+    name: Housing Industry PAC
+    spellings:
+      - Housing Industry PAC
+      - Housing Industry Political Action Committee
+      - HOUSING INDUSTRY PAC
+      - HOUSING INDUSTRY PAC OF KENTUCKY
+      - Housing Industry PAC of Kentucky
+      - Housing Industry Political Action Committee of KY
+      - Housing Industry PAC of KY
+      - HOUSING INDUSTRY POLITICAL ACTION COMMITTEE
+      - Housing Industry Pac
+      - Housing Industry
+      - Housing Industry Political Action Committee of Kentucky
+      - Housing Industry PAC of Ky
+      - Housing Industry of Political Action Committee of KY
+      - HOUSING INDUSTRY POLITICAL ACTION COMMITTEE OF KENTUCKY
+      - HOUSING INDUSTRY POLITICAL ACTION COMMITTEE OF KY
+      - Housing Industry PAC of Ky.
+      - Housing Industry Political Action Cmte of KY
+      - housing Industry PAC
+      - Housing Industry Political Action
+    decided_on: '2026-12-22'
+  - key: state:KY:humana-pac
+    name: Humana PAC
+    spellings:
+      - Humana PAC
+      - Humana Inc. PAC
+      - HUMANA INC. POLITICAL ACTION COMMITTEE
+      - Humana Inc PAC
+      - Humana Inc. Political Action Committee
+      - Humana Inc Political Action Committee
+      - Humana INC Political Action Committee
+      - Humana, Inc. Political Action Committee
+      - HUMANA INC. PAC
+      - HUMANA, INC. PAC
+      - Humana INC. Political Action Committee
+      - Humana Inc, PAC
+      - Humana INC PAC
+      - Humana INC. PAC
+      - Humana, Inc. PAC
+    decided_on: '2026-12-22'
+  - key: state:KY:ibew-pac-voluntary-fund
+    name: IBEW PAC Voluntary Fund
+    spellings:
+      - IBEW PAC Voluntary Fund
+      - IBEW PAC VOLUNTARY FUND
+    decided_on: '2026-12-22'
+  - key: state:KY:k-a-d-e-t
+    name: K.A.D.E.T.
+    spellings:
+      - K.A.D.E.T.
+      - K.A.D.E.T
+      - K. A. D. E. T.
+      - K.A.D.E.T. PAC
+      - K.A.D.E.T PAC
+      - K A D E T
+      - K. A . D. E. T.
+      - K.A.D.e.T.
+    decided_on: '2026-12-22'
+  - key: state:KY:kda-bourbon-trail-pac
+    name: KDA Bourbon Trail PAC
+    spellings:
+      - KDA Bourbon Trail PAC
+      - KDA Bourbon Trail
+      - KDA BOURBON TRAIL PAC
+      - KDA BOURBON TRAIL, PAC
+      - KDA Bourbon Trail Pac
+      - KDA BOURBON TRAIL
+      - KDA Bourbon TRail PAC
+      - KDA Bourbon trail PAC
+    decided_on: '2026-12-22'
+  - key: state:KY:kentucky-agents-pac
+    name: Kentucky Agents PAC
+    spellings:
+      - Kentucky Agents PAC
+      - Kentucky Agents Political Action Committee
+      - KY Agents PAC
+      - KENTUCKY AGENTS, PAC
+      - KENTUCKY AGENTS PAC
+      - KENTUCKY AGENTS POLITICAL ACTION COMMITTEE
+    decided_on: '2026-12-22'
+  - key: state:KY:kentucky-bankers-committee
+    name: Kentucky Bankers Committee
+    spellings:
+      - Kentucky Bankers Committee
+      - Kentucky Bankers PAC
+      - KENTUCKY BANKERS COMMITTEE
+      - KY Bankers Committee
+      - Kentucky Bankers Political Action Committee
+      - Ky Bankers Committee
+      - Kentucky Bankers Committee PAC
+      - KY Bankers PAC
+      - Ky. Bankers Committee
+      - KENTUCKY BANKERS PAC
+      - KENTUCKY BANKERS POLITICAL ACTION COMMITTEE
+      - KY Bankers Committee PAC
+      - Kentucky Bankers Committee, PAC
+      - Kentucky Bankers PAC Committee
+      - Ky. Bankers Committee PAC
+      - kentucky bankers
+      - Kentucky Bankers
+    decided_on: '2026-12-22'
+  - key: state:KY:kentucky-bankers-committee-for-state-government
+    name: Kentucky Bankers Committee for State Government
+    spellings:
+      - Kentucky Bankers Committee for State Government
+      - KENTUCKY BANKERS COMMITTEE FOR STATE GOVERNMENT
+      - KY Bankers Committee for State Government
+      - Kentucky Bankers Committee For State Government
+      - Kentucky BAnkers Committee for State Government
+      - Kentucky Bankers Committee for state Government
+      - KY Bankers Committee For State Government
+      - Kentucky Bankers Committee for State Government PAC
+      - KY Bankers Committee for State government
+      - Ky Bankers Committee For State Government
+      - Ky Bankers Committee for State Government
+      - Kentucky Bankers Committee of State Government PAC
+      - Kentucky Bankers for State Government
+      - Kentucky bankers Committee for State Government
+      - Ky. Bankers Committee for State Government
+      - Ky. Bankers Committee for State Government PAC
+    decided_on: '2026-12-22'
+  - key: state:KY:kentucky-chamber-pac
+    name: Kentucky Chamber PAC
+    spellings:
+      - Kentucky Chamber PAC
+      - KENTUCKY CHAMBER, PAC
+      - KENTUCKY CHAMBER PAC
+      - KY Chamber PAC
+      - KY CHAMBER PAC
+      - Ky Chamber PAC
+      - Kentucky Chamber
+      - Kentucky Chamber Pac
+      - kentucky chamber pac
+      - KENTUCKY Chamber PAC
+      - PAC KY Chamber
+      - Kentucky Chamber PAc
+      - Kentucky Chamber of PAC
+    decided_on: '2026-12-22'
+  - key: state:KY:kentucky-hospital-association-pac
+    name: Kentucky Hospital Association PAC
+    spellings:
+      - Kentucky Hospital Association PAC
+      - Kentucky Hospital Association
+      - Kentucky Hospital Association Political Action Committee
+      - KENTUCKY HOSPITAL ASSOCIATION PAC
+      - KY Hospital Assn PAC
+      - KY Hospital Association PAC
+      - Ky. Hospital Association PAC
+      - KY Hospital Assn. PAC
+      - KY Hospital Association
+      - Kentucky Hospital Assoc
+      - KENTUCKY HOSPITAL ASSOCIATION
+      - KENTUCKY HOSPITAL ASSOCIATION POLITICAL ACTION COMMITTEE
+      - Kentucky Hospital Assn PAC
+      - KY Hospital Association Political Action Committee
+    decided_on: '2026-12-22'
+  - key: state:KY:kentucky-hospitals-circle-of-friends
+    name: KENTUCKY HOSPITALS' CIRCLE OF FRIENDS
+    spellings:
+      - KENTUCKY HOSPITALS' CIRCLE OF FRIENDS
+      - Kentucky Hospitals Circle of Friends
+      - Kentucky Hospitals Circle Friends
+      - KY Hospitals Circle of Friends
+      - Kentucky Hospitals Circle Friends PAC
+      - Kentucky Hospitals Circle of Friends PAC
+      - Kentucky Hospitals Circle of Friends, PAC
+      - PAC KY Hospitals Circle of Friends
+      - KENTUCKY HOSPITALS CIRCLE FRIENDS
+      - KENTUCKY HOSPITALS CIRCLE OF FRIENDS
+      - KY Hospitals Circle Friends
+      - Kentucky Hospitals Circle Of Friends
+    decided_on: '2026-12-22'
+  - key: state:KY:kentucky-physicians-pac-state
+    name: KENTUCKY PHYSICIANS, PAC-STATE
+    spellings:
+      - KENTUCKY PHYSICIANS, PAC-STATE
+      - Kentucky Physicians PAC
+      - Kentucky Physicians Political Action Committee
+      - KY Physicians PAC
+      - Kentucky Physicians, PAC
+      - Kentucky Physicians
+      - KENTUCKY PHYSICIANS POLITICAL ACTION COMMITTEE
+      - KENTUCKY PHYSICIANS, PAC
+      - KY Physicians Political Action Committee
+      - KENTUCKY PHYSICIANS PAC
+    decided_on: '2026-12-22'
+  - key: state:KY:kentucky-realtors-pac
+    name: Kentucky Realtors PAC
+    spellings:
+      - Kentucky Realtors PAC
+      - Kentucky Realtors Political Action Committee
+      - KY Realtors PAC
+      - KENTUCKY REALTORS PAC
+      - Kentucky REALTORS Political Action Committee
+      - KENTUCKY REALTORS POLITICAL ACTION COMMITTEE
+      - Kentucky Realtors
+      - Ky Realtors PAC
+      - Kentucky REALTORS PAC
+      - Kentucky Realtors Pac
+      - KY Realtors
+      - Ky. Realtors Political Action Committee
+      - Ky Realtors Political Action Committee
+      - KY Realtors Political Action Committee
+      - Kentucky Realtors, PAC
+      - Realtors Political Action Committee
+      - Ky. Realtors PAC
+      - Ky Realtors
+      - KY REALTORS PAC
+      - Kentucky realtors political action committee
+      - Kentucky Realtors Political Action Committee (PAC)
+      - Kentucky Realtors political action committee
+      - Realtors PAC
+      - Realtors PAC of KY
+    decided_on: '2026-12-22'
+  - key: state:KY:khipac
+    name: KHIPAC
+    spellings:
+      - KHIPAC
+      - KHIpAC
+    decided_on: '2026-12-22'
+  - key: state:KY:ky-assoc-of-health-care-facilities-pac
+    name: KY Assoc of Health Care Facilities PAC
+    spellings:
+      - KY Assoc of Health Care Facilities PAC
+      - KENTUCKY ASSOCIATION OF HEALTH CARE FACILITIES, PAC
+      - Kentucky Association of Health Care Facilities PAC
+      - KY Association of Health Care Facilities PAC
+      - KY Assoc of Health Care Facilities - Political Action Committee
+      - KY ASSOC of Health Care Facilities PAC
+      - KY Assoc of Health Care Facilities
+      - Kentucky Association of Health Care Facilities Political Action Committee
+      - KY Assoc of Health Care Facilities Political Action Committee
+      - KY Association of Health Care Facilities
+      - Kentucky Association of Health Care Facilities
+      - Ky Association of Health Care Facilities
+      - KY Assn of Health Care Facilities
+      - KY Assoc Of Health Care Facilities Political Action Committee
+      - KY Assoc of Health Care Facilities, PAC
+      - Kentucky Assn of Health Care Facilities PAC
+      - Kentucky Assoc of Health Care Facilities Political Action Committee
+      - KY ASSOC OF HEALTH CARE FACILITIES PAC
+      - KY ASSOCIATION OF HEALTH CARE FACILITIES PAC
+      - Ky Assoc of Health Care Facilities
+      - Kentucky Assoc of Health Care Facilities PAC
+      - Ky Assoc. of Health Care Facilities (PAC)
+      - Ky Association of Health Care Facilities PAC
+      - Ky. Association of Health Care Facilities PAC
+    decided_on: '2026-12-22'
+  - key: state:KY:ky-attorneys-political-action-trust
+    name: KY Attorneys Political Action Trust
+    spellings:
+      - KY Attorneys Political Action Trust
+      - KENTUCKY ATTORNEYS POLITICAL ACTION TRUST
+      - Kentucky Attorneys Political Action Trust
+      - KY ATTORNEYS POLITICAL ACTION TRUST
+      - Ky Attorneys Political Action Trust
+      - Kentucky Attorneys PAC Trust
+      - KY Attorneys PAC Trust
+      - KY Attorneys' Political Action Trust
+      - Kentucky Attorneys' Political Action Trust
+      - Ky. Attorneys PAC Trust
+      - Attorneys Political Action Trust
+      - KY Attorneys Political Action Trust PAC
+      - KY Attorneys political action trust
+      - Kentucky Attorneys Trust
+      - Kentucky Attorneys’ Political Action Trust
+      - KENTUCKY ATTORNEYS' POLITICAL ACTION TRUST
+      - ky Attorneys Political Action Trust
+      - ky attorneys political action trust
+    decided_on: '2026-12-22'
+  - key: state:KY:ky-capitalism-and-freedom-committee
+    name: KY Capitalism & Freedom Committee
+    spellings:
+      - KY Capitalism & Freedom Committee
+      - Kentucky Capitalism & Freedom Committee
+      - KY Capitalism and Freedom Committee
+      - Kentucky Capitalism and Freedom Committee
+      - KY CAPITALISM & FREEDOM COMMITTEE
+      - KY Capitalism & Freedom Committee PAC
+      - KY Capitalism & Freedom PAC
+      - Ky Capitalism & Freedom Committee
+      - Kentucky Capitalism and Freedom Committee, Inc.
+      - KY Capitalism and Freedom committee
+      - Kentucky Capitalism & Freedom Fund
+      - Ky Capitalism & Freedom committee
+      - Ky. Capitalism and Freedom Committee
+      - ky Capitalism & Freedom Pac
+    decided_on: '2026-12-22'
+  - key: state:KY:marathon-petroleum-corporation-employees-pac
+    name: Marathon Petroleum Corporation Employees PAC
+    spellings:
+      - Marathon Petroleum Corporation Employees PAC
+      - Marathon Petroleum Corp Employees PAC
+      - Marathon Petroleum Employees PAC
+      - MARATHON PETROLEUM CORPORATION EMPLOYEES PAC
+      - Marathon Petroleum Corporation Employees Political Action Committee
+      - Marathon Petroleum Corp. Employees PAC
+      - MARATHON PETROLEUM CORPORATION EMPLOYEES POLITICAL ACTION COMMITTEE
+      - MARATHON PETROLEUM CORP. EMPLOYEES PAC
+      - Marathon Petroleum Corporation Employees
+      - Marathon Petroleum Corporation, Employees Political Action Committee
+      - Marathon Petroleum corporation Employees PAC
+    decided_on: '2026-12-22'
+  - key: state:KY:molina-healthcare-inc-pac
+    name: Molina Healthcare, Inc. PAC
+    spellings:
+      - Molina Healthcare, Inc. PAC
+      - Molina Healthcare PAC
+      - Molina Healthcare, Inc PAC
+      - Molina Healthcare, Inc.
+      - Molina Healthcare Inc PAC
+      - Molina Healthcare, Inc. Political Action Committee
+      - Molina Healthcare Inc, PAC
+      - Molina Healthcare INC. PAC
+      - Molina Healthcare, PAC
+      - MOLINA HEALTHCARE, INC PAC
+      - MOLINA HEALTHCARE, INC.
+      - Molina Healthcare INC, PAC
+      - Molina Healthcare Inc
+      - Molina Healthcare, INC PAC
+      - Molina Healthcare, INC. PAC
+      - MOLINA HEALTHCARE INC PAC
+      - Molina Healthcare INC PAC
+      - Molina Healthcare
+      - Molina Healthcare Political Action Committee
+    decided_on: '2026-12-22'
+  - key: state:KY:optometric-pac
+    name: Optometric PAC
+    spellings:
+      - Optometric PAC
+      - Optometric Political Action Committee
+      - OPTOMETRIC PAC
+      - OPTOMETRIC POLITICAL ACTION COMMITTEE
+      - Optometric Political action Committee
+      - optometric political action committee
+      - Optometric Political Action
+      - Kentucky Optometric PAC
+      - Optometric, PAC
+      - Optometric PAC`
+      - Optometric Pac
+      - optometric PAC
+      - optometric pac
+      - KY Optometric PAC
+      - Optometric PAC Committee
+      - Optometric Political Action committee
+      - Ky Optometric PAC
+      - Optometric Political PAC
+    decided_on: '2026-12-22'
+  - key: state:KY:republican-party-of-kentucky
+    name: REPUBLICAN PARTY OF KENTUCKY
+    spellings:
+      - REPUBLICAN PARTY OF KENTUCKY
+      - Republican Party of Kentucky
+      - THE REPUBLICAN PARTY OF KENTUCKY
+    decided_on: '2026-12-22'
+  - key: state:KY:speak-up-for-rural-electrification
+    name: SPEAK UP FOR RURAL ELECTRIFICATION
+    spellings:
+      - SPEAK UP FOR RURAL ELECTRIFICATION
+      - Speak Up for Rural Electrification
+      - Speak Up For Rural Electrification
+      - Speak up for Rural Electrification
+      - Speak Up for Rural Electrification PAC
+      - Speak Up for Rural Electrification Political Action Committee
+      - Speak up For Rural Electrification
+      - Speak UP for Rural Electrification
+      - Speak Up For Rural Electrification PAC
+      - Speak Up For rural Electrification
+      - speak up for rural electrification
+      - Speak Up Rural Electrification
+    decided_on: '2026-12-22'
+  - key: state:KY:united-health-group-pac
+    name: United Health Group PAC
+    spellings:
+      - United Health Group PAC
+      - United Health Group
+      - United Health Group Political Action Committee
+      - UNITED HEALTH GROUP
+      - United Health Group, PAC
+      - United Health Group[
+      - UNITED HEALTH GROUP PAC
+    decided_on: '2026-12-22'
+  - key: state:KY:upspac
+    name: UPSPAC
+    spellings:
+      - UPSPAC
+    decided_on: '2026-12-22'
+  - key: state:KY:wine-and-spirits-wholesalers-of-kentucky-pac
+    name: Wine and Spirits Wholesalers of Kentucky PAC
+    spellings:
+      - Wine and Spirits Wholesalers of Kentucky PAC
+      - Wine and Spirits Wholesalers of Kentucky
+      - Wine and Spirits Wholesalers of Kentucky, PAC
+      - Wine and Spirits WHolesalers of KY PAC
+      - Wine and Spirits Wholesalers of KY PAC
+      - Wine & Spirits Wholesalers of KY
+      - Wine and Spirits Wholesalers
+      - WINE AND SPIRITS WHOLESALERS OF KENTUCKY, PAC
+      - Wine and Spirits Wholesalers Of KY
+      - Wine & Spirits Wholesalers of KY PAC
+      - Wine and Spirits Wholesalers of KY
+      - Wine & Spirits Wholesalers of Kentucky PAC
+      - WINE AND SPIRITS WHOLESALERS OF KY
+      - Wine and Spirits Wholesalers of Kentucky,PAC
+      - Wine and Spirits wholesalers of KY
+      - WINE AND SPIRITS WHOLESALERS OF KY PAC
+      - Wine and Spirits Wholesalers PAC
+      - Wine & Spirits Wholesalers of Kentucky
+      - Wine & Spirits Wholesalers
+      - Wine & Spirits Wholesalers PAC
+      - Wine and Spirits Wholesalers of Ky
+      - WINE AND SPIRITS WHOLESALERS
+      - Wine & Spirits Wholesalers of Kentucky, PAC
+      - Wine and Spirits Wholesalers Of KY PAC
+      - Wine and Spirits Wholesalers of (PAC)
+      - Wine and Spirits Wholesalers of Ky Pac
+      - Wine and Spirits and Wholesalers
+      - WINE AND SPIRITS WHOLESALERS OF KENTUCKY , PAC
+      - WINE AND SPIRITS WHOLESALERS OF KENTUCKY PAC
+      - Wine & Spirits Wholesalers of KY, PAC
+      - Wine and Spirits Wholesalers of KY, PAC
+      - Wine and Spirits Wholesalers of Kentucky, PAC of Ky
+    decided_on: '2026-12-22'

@@ -183,7 +183,7 @@ describe('Texas courts part', () => {
     const eighth = only(office(EIGHTH_COURT_JUSTICE), PRIMARY_2026);
     expect(eighth.fee?.value).toEqual({ kind: 'fixed', cents: 187_500 });
     expect(eighth.fee?.citation.citation).toBe('Tex. Elec. Code § 172.024(a)(7)');
-    expect(eighth.signatures).toBeNull();
+    expect(eighth.signatures?.value).toEqual({ kind: 'none' });
     expect(eighth.alternatives[0]?.signatures.value).toEqual({ kind: 'fixed', count: 500 });
     // The guide's list of districts the larger fee and the judicial petition reach.
     expect([...TX_COURT_LARGE_APPEALS_DISTRICTS].sort((a, b) => a - b)).toEqual([

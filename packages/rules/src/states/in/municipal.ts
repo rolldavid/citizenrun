@@ -12,6 +12,7 @@
 // The Indiana Code's own pages (iga.in.gov) answered every request with an empty script shell, so
 // every rule is cited to the Election Division's own publication that states it and names the
 // section.
+import { IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -381,7 +382,7 @@ function track(kind: TrackKind, closesOn: Computed<IsoDate>, closesTime: Citatio
     closesTime: computed(NOON, closesTime),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, IN_NO_FEE),
     signatures: null,
     alternatives: [],
     whereToFile: null,

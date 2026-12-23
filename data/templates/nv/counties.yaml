@@ -695,7 +695,8 @@ government_types:
             source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
             quote: 'The county clerk of each county where a registrar of voters has not been appointed pursuant to NRS 244.164: (a) Is ex officio county registrar and registrar for all precincts within the county.'
             citation: 'NRS 293.503(1)(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -771,7 +772,8 @@ government_types:
             source_url: 'https://www.leg.state.nv.us/NRS/NRS-355.html'
             quote: 'the county treasurer of any county may pool, for purposes of investment, any money held by him or her for local governments, as defined in NRS 354.474, which the county treasurer is otherwise authorized by statute to invest.'
             citation: 'NRS 355.168(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -837,7 +839,8 @@ government_types:
             source_url: 'https://www.leg.state.nv.us/NRS/NRS-355.html'
             quote: 'the county treasurer of any county may pool, for purposes of investment, any money held by him or her for local governments, as defined in NRS 354.474, which the county treasurer is otherwise authorized by statute to invest.'
             citation: 'NRS 355.168(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -900,7 +903,8 @@ government_types:
             source_url: 'https://www.leg.state.nv.us/NRS/NRS-361.html'
             quote: 'The county assessor shall then determine the taxable value of all such property, and shall then list and assess it to the person, firm, corporation, association or company owning it on July 1 of that fiscal year.'
             citation: 'NRS 361.260(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -958,7 +962,8 @@ government_types:
           quote: '5. County and township partisan offices.'
           citation: 'NRS 293.268(5)'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1021,7 +1026,8 @@ government_types:
             source_url: 'https://www.leg.state.nv.us/NRS/NRS-248.html'
             quote: 'The sheriff of each county shall have the custody of the jail of his or her county and the prisoners in the same'
             citation: 'NRS 248.050'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1099,7 +1105,8 @@ government_types:
             source_url: 'https://www.leg.state.nv.us/NRS/NRS-252.html'
             quote: 'The district attorney in each county shall be public prosecutor therein.'
             citation: 'NRS 252.080'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1170,7 +1177,8 @@ government_types:
           quote: '5. County and township partisan offices.'
           citation: 'NRS 293.268(5)'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1248,7 +1256,8 @@ government_types:
             source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
             quote: 'The county clerk of each county shall appoint and notify registered voters to act as election board officers for the various polling places in the county'
             citation: 'NRS 293.217(1); Carson City Charter, Sec. 3.080'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1314,7 +1323,8 @@ government_types:
             source_url: 'https://www.leg.state.nv.us/CityCharters/CtyCCCC.html'
             quote: 'The Treasurer shall: (a) Invest all surplus money of Carson City.'
             citation: 'Carson City Charter, Sec. 3.045(2)(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1380,7 +1390,8 @@ government_types:
             source_url: 'https://www.leg.state.nv.us/NRS/NRS-361.html'
             quote: 'The county assessor shall then determine the taxable value of all such property, and shall then list and assess it to the person, firm, corporation, association or company owning it on July 1 of that fiscal year.'
             citation: 'NRS 361.260(1); Carson City Charter, Sec. 3.080'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1446,7 +1457,8 @@ government_types:
             source_url: 'https://www.leg.state.nv.us/CityCharters/CtyCCCC.html'
             quote: 'The Sheriff shall: (a) Diligently enforce all ordinances of Carson City.'
             citation: 'Carson City Charter, Sec. 3.060(2)(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1527,7 +1539,8 @@ government_types:
             source_url: 'https://www.leg.state.nv.us/NRS/NRS-252.html'
             quote: 'The district attorney in each county shall be public prosecutor therein.'
             citation: 'NRS 252.080; Carson City Charter, Sec. 3.080'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

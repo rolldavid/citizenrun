@@ -1,0 +1,335 @@
+# DATA-funding-state-donors
+state: HI
+reviewed_on: '2026-12-23'
+donors:
+  - key: state:HI:alexander-baldwin-inc-hipac
+    name: Alexander & Baldwin, Inc. HIPAC
+    spellings:
+      - Alexander & Baldwin, Inc. HIPAC
+      - Alexander & Baldwin, Inc HIPAC
+      - Alexander and Baldwin, Inc. HIPAC
+      - Alexander & Baldwin, Inc HIPAC,
+      - ALEXANDER & BALDWIN INC HIPAC
+      - ALEXANDER & BALDWIN, INC, HIPAC
+      - Alexander and Baldwin Inc HIPAC
+      - Alexander & Baldwin, HIPAC
+      - Alexander & Baldwin Inc. HIPAC
+    decided_on: '2026-12-23'
+  - key: state:HI:altria-client-services-llc
+    name: Altria Client Services LLC
+    spellings:
+      - Altria Client Services LLC
+      - Altria Client Services
+      - ALTRIA CLIENT SERVICES INC.
+      - Altria Client Services Inc
+      - Altria Client Services, LLC
+    decided_on: '2026-12-23'
+  - key: state:HI:american-beverage-association
+    name: American Beverage Association
+    spellings:
+      - American Beverage Association
+      - American Beverage Assoc.
+    decided_on: '2026-12-23'
+  - key: state:HI:anheuser-busch
+    name: Anheuser Busch
+    spellings:
+      - Anheuser Busch
+      - Anheuser-Busch
+      - Anheuser Busch Co
+      - Anheuser- Busch
+      - Anheuser-Busch Hawaii
+    decided_on: '2026-12-23'
+  - key: state:HI:arda-roc-pac
+    name: ARDA ROC-PAC
+    spellings:
+      - ARDA ROC-PAC
+      - ARDA ROC PAC
+    decided_on: '2026-12-23'
+  - key: state:HI:charter-communications-inc
+    name: Charter Communications, Inc.
+    spellings:
+      - Charter Communications, Inc.
+      - Charter Communications
+      - Charter Communications Inc.
+      - Charter Communications Inc
+      - Charter Communications, Inc
+      - Charter Communications, Inc., Hawaii PAC
+    decided_on: '2026-12-23'
+  - key: state:HI:enterprise-holdings-inc-pac
+    name: Enterprise Holdings, Inc. PAC
+    spellings:
+      - Enterprise Holdings, Inc. PAC
+      - Enterprise Holdings, Inc.
+      - Enterprise Holdings Inc.
+      - ENTERPRISE HOLDINGS INC PAC
+      - Enterprise Holdings Inc. PAC
+      - Enterprise Holdings PAC
+      - Enterprise Holdings Inc
+      - Enterprise Holdings, Inc PAC
+      - Enterprise Holdings, Inc, PAC
+      - Enterprise Holdings Inc Political Action Committee
+      - Enterprise Holdings
+    decided_on: '2026-12-23'
+  - key: state:HI:friends-of-gil-keith-agaran
+    name: Friends of Gil Keith-Agaran
+    spellings:
+      - Friends of Gil Keith-Agaran
+      - Friends of Gil Keith Agaran
+    decided_on: '2026-12-23'
+  - key: state:HI:friends-of-scott-saiki
+    name: Friends of Scott Saiki
+    spellings:
+      - Friends of Scott Saiki
+    decided_on: '2026-12-23'
+  - key: state:HI:general-contractors-association-of-hawaii-pac
+    name: General Contractors Association of Hawaii PAC
+    spellings:
+      - General Contractors Association of Hawaii PAC
+      - General Contractors Association of Hawaii
+      - GENERAL CONTRACTORS ASSOC OF HI PAC
+      - General Contractors Assoc. of Hawaii PAC
+      - General Contractors Assn. of Hawaii PAC
+      - General Contractors Association of HI PAC
+      - GENERAL CONTRACTORS ASSN OF HI PAC
+      - General Contractors Assn of Hawaii PAC
+      - General Contractors Assoc. of HI PAC
+      - General Contractors Association
+      - General Contractors Association of Hawaii, PAC
+      - General Contractors Assn of Hawaii
+      - GENERAL CONTRACTORS ASSOC. OF HAWAII
+    decided_on: '2026-12-23'
+  - key: state:HI:hah-political-action-committee
+    name: HAH Political Action Committee
+    spellings:
+      - HAH Political Action Committee
+      - HAH PAC
+    decided_on: '2026-12-23'
+  - key: state:HI:hawaii-laborers-political-action-committee
+    name: Hawaii Laborers Political Action Committee
+    spellings:
+      - Hawaii Laborers Political Action Committee
+      - Hawaii Laborers PAC
+      - Hawaii Laborers' PAC
+      - Hawaii Laborers' PAC,
+      - Hawaii Laborers
+    decided_on: '2026-12-23'
+  - key: state:HI:hawaii-lecet-pac-fund
+    name: Hawaii LECET PAC Fund
+    spellings:
+      - Hawaii LECET PAC Fund
+      - Hawaii LECET
+    decided_on: '2026-12-23'
+  - key: state:HI:hawaii-operating-engineers-industry-stabilization
+    name: Hawaii Operating Engineers Industry Stabilization
+    spellings:
+      - Hawaii Operating Engineers Industry Stabilization
+      - HAWAII OPERATING ENGINEERS INDUSTRY, STABILIZATION
+      - HI Operating Engineers Industry Stabilization PAC
+      - HI Operating Engineers Industry Stabilization Fund
+      - Hawaii Operating Engineers Industry Stabilization.
+      - Hawaii Operating Engineers Industry
+      - HAWAII OPERATING ENGINEERS INDUSTRY PAC FUND
+      - Hawaii Operating Engineers Industry, PAC Fund
+      - Hawaii Operating Engineers Industry PAC
+    decided_on: '2026-12-23'
+  - key: state:HI:hawaii-realtors-pac
+    name: Hawaii Realtors PAC
+    spellings:
+      - Hawaii Realtors PAC
+      - Hawaii Realtors Political Action Committee
+      - Realtors Political Action Committee of Hawaii
+      - Hawaii Realtors' Political Action Committee
+      - Hawaii Realtors
+      - Realtors Political Action Committee
+      - Realtors PAC of Hawaii
+      - Hawaii Association of Realtors PAC
+      - Hawaii Association of Realtors
+      - HI Assoc. of Realtors, Political Action Committee
+      - Hawaii Association of Realtors, PAC
+      - Hawaii Association of Realtors PAC of Hawaii
+    decided_on: '2026-12-23'
+  - key: state:HI:hawaii-regional-council-of-carpenters
+    name: Hawaii Regional Council of Carpenters
+    spellings:
+      - Hawaii Regional Council of Carpenters
+      - Hawaii Regional Council of Carpenters PAC
+      - hi regional council of carpenters POLITICAL ACTION
+      - Hawaii Regional Council Of Carpenters (PAC)
+      - Hawaii Regional Council of Carpenters PAC Fund
+      - Hawaii Regional Council for Carpenters
+      - Hawaii Regional Council of Carpenters Hawaii PAC
+      - Hi Regional Council of Carpenters
+      - Hawaii Carpenters Political Action Fund
+      - Hawaii Carpenters PAC,
+      - Hawaii Carpenters PAC
+    decided_on: '2026-12-23'
+  - key: state:HI:hgea-political-contribution-account
+    name: HGEA Political Contribution Account
+    spellings:
+      - HGEA Political Contribution Account
+      - HGEA Contribution Account
+    decided_on: '2026-12-23'
+  - key: state:HI:hsta-political-action-fund
+    name: HSTA Political Action Fund
+    spellings:
+      - HSTA Political Action Fund
+      - HSTA
+      - HSTA PAC
+      - HSTA PAC Fund
+      - HSTA Political Fund
+      - Hawaii State Teachers Association
+      - Hawaii State Teachers Assoc.,
+      - Hawaii State Teachers Assn.
+      - Hawaii State Teachers Assoc
+      - Hawaii Teachers Association
+    decided_on: '2026-12-23'
+  - key: state:HI:ibew-local-1260-pac
+    name: IBEW Local 1260 PAC
+    spellings:
+      - IBEW Local 1260 PAC
+      - IBEW Local 1260 Political Action Committee
+      - IBEW Local 1260
+    decided_on: '2026-12-23'
+  - key: state:HI:ilwu-local-142
+    name: ILWU Local 142
+    spellings:
+      - ILWU Local 142
+      - ILWU Local 142 PAC
+      - ILWU Local 142 Hawaii PAC
+      - ILWU Local 142 Hawaii Political Action Committee
+      - ILWU Local 142 Hawaii Political Action
+      - ILWU Local 142 Political Action Committee
+      - ILWU Local 142, Hawaii PAC
+    decided_on: '2026-12-23'
+  - key: state:HI:ironworkers-for-better-government
+    name: Ironworkers for Better Government
+    spellings:
+      - Ironworkers for Better Government
+    decided_on: '2026-12-23'
+  - key: state:HI:island-insurance-pac
+    name: Island Insurance PAC
+    spellings:
+      - Island Insurance PAC
+      - Island Insurance PAC,
+    decided_on: '2026-12-23'
+  - key: state:HI:local-union-1186-ibew-pac-fund
+    name: Local Union 1186 IBEW PAC Fund
+    spellings:
+      - Local Union 1186 IBEW PAC Fund
+      - Local Union 1186 IBEW PAC
+      - LOCAL UNION 1186 IBEW
+    decided_on: '2026-12-23'
+  - key: state:HI:local-union-293-state-legislature-fund
+    name: Local Union 293 State Legislature Fund
+    spellings:
+      - Local Union 293 State Legislature Fund
+      - Local Union 293 State Legislature
+    decided_on: '2026-12-23'
+  - key: state:HI:masons-local-630-pac
+    name: Masons Local 630 PAC
+    spellings:
+      - Masons Local 630 PAC
+      - Masons Local 630
+      - Masons Local 630 Political Action Committee
+      - Masons Local 630 - PAC
+    decided_on: '2026-12-23'
+  - key: state:HI:matson-navigation-company-inc
+    name: Matson Navigation Company, Inc.
+    spellings:
+      - Matson Navigation Company, Inc.
+      - Matson Navigation Company Inc
+      - Matson Navigation Company, Inc
+      - Matson Navigation Company
+      - Matson Navigation Co, Inc,
+      - Matson Navigation Company Inc.
+      - Matson Navigation Co. Inc.
+      - Matson Navigation
+      - MATSON NAVIGATION CO
+      - Matson Navigation Co., Inc.
+      - Matson Navigation Co Inc
+      - Matson Navigation Co,, Inc.
+    decided_on: '2026-12-23'
+  - key: state:HI:mk-advocacy-group-llc
+    name: MK Advocacy Group LLC
+    spellings:
+      - MK Advocacy Group LLC
+      - MK Advocacy Group
+      - MK Advocacy Group, LLC
+    decided_on: '2026-12-23'
+  - key: state:HI:nareit-hawaii
+    name: Nareit Hawaii
+    spellings:
+      - Nareit Hawaii
+    decided_on: '2026-12-23'
+  - key: state:HI:operating-engineers-local-no-3-statewide-pac
+    name: Operating Engineers Local No. 3 Statewide PAC
+    spellings:
+      - Operating Engineers Local No. 3 Statewide PAC
+      - Operating Engineers Local No.3 Statewide PAC
+      - Operating Engineers Local No 3 Statewide PAC
+    decided_on: '2026-12-23'
+  - key: state:HI:park-hotels-and-resorts
+    name: Park Hotels and Resorts
+    spellings:
+      - Park Hotels and Resorts
+      - Park Hotels & Resorts
+    decided_on: '2026-12-23'
+  - key: state:HI:patsy-t-mink-pac
+    name: Patsy T. Mink PAC
+    spellings:
+      - Patsy T. Mink PAC
+      - Patsy T Mink PAC
+    decided_on: '2026-12-23'
+  - key: state:HI:plumbers-pipefitters-political-action-committee
+    name: Plumbers & Pipefitters Political Action Committee
+    spellings:
+      - Plumbers & Pipefitters Political Action Committee
+      - Plumbers & Pipefitters PAC Fund
+      - Plumbers & Pipefitters PAC
+      - Plumbers & Pipefitters, Political Action Committee
+      - Plumbers & Pipefitters PAC Committee Fund
+      - Plumbers and Pipefitters PAC Fund
+      - Plumbers and Pipefitters PAC
+      - Plumbers & Pipefitters (PAC) Fund
+    decided_on: '2026-12-23'
+  - key: state:HI:sanhi-government-strategies
+    name: SanHi Government Strategies
+    spellings:
+      - SanHi Government Strategies
+      - SanHi Government Strategies LLP
+      - SanHI Government Strategies, LLP
+      - SanHi Government Strategies LLC
+    decided_on: '2026-12-23'
+  - key: state:HI:turo-inc
+    name: Turo Inc
+    spellings:
+      - Turo Inc
+      - Turo Inc.
+      - Turo, Inc.
+      - Turo
+    decided_on: '2026-12-23'
+  - key: state:HI:unite-here-local-5
+    name: UNITE HERE Local 5
+    spellings:
+      - UNITE HERE Local 5
+      - Unite Here! Local 5
+      - Unite Here Local 5 PAC
+      - Unite Here Local 5 PAC Fund
+    decided_on: '2026-12-23'
+  - key: state:HI:united-public-workers-pac
+    name: United Public Workers PAC
+    spellings:
+      - United Public Workers PAC
+      - United Public Workers Political Action Committee
+      - United Public Workers
+      - United Public Workers, PAC
+      - UNITED PUBLIC WORKERS - PAC
+      - United Public Workers- PAC
+    decided_on: '2026-12-23'
+  - key: state:HI:university-of-hawaii-professional-assembly
+    name: University of Hawaii Professional Assembly
+    spellings:
+      - University of Hawaii Professional Assembly
+      - University of Hawaii Professional Assembly - PAC
+      - University of Hawaii Professional Assembly PAC
+    decided_on: '2026-12-23'

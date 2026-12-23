@@ -1587,7 +1587,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
             quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
             citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

@@ -233,7 +233,7 @@ describe('Arkansas municipal family', () => {
     expect(t?.closesOn.citation.citation).toBe('Ark. Code 14-42-206(b)(1)');
     expect(t?.closesTime?.citation.quote).toContain('by noon');
     expect(t?.whereToFile?.value).toBe('the county clerk');
-    expect(t?.fee).toBeNull();
+    expect(t?.fee?.value).toEqual({ kind: 'none' });
     expect(filingDeadline(2028)).toBe('2028-08-09');
     // The 2022 handbook states no circulation period.
     const t2022 = trackOf(COUNCIL, { ...GENERAL_2026, date: '2022-11-08' }, 'independent');

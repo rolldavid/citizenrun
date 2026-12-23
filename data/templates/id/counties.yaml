@@ -438,7 +438,17 @@ government_types:
           source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
           quote: '(3) Each political party candidate for county office, single countywide highway district office pursuant to section 40-1404A, Idaho Code, or precinct committeeman office shall file a declaration of candidacy with the county clerk’s office between 8:00 a.m. on the twelfth Monday before the primary election and 5:00 p.m. on the tenth Friday before the primary election.'
           citation: 'Idaho Code § 34-704(3)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 1
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH28/SECT31-2806/'
+            quote: 'The coroner shall be authorized to act as the substitute for the county sheriff when the sheriff declares he is disqualified from acting due to a conflict of interest in a proceeding or matter;'
+            citation: 'Idaho Code § 31-2806'
+          - power: 'public-health-programs'
+            relevance: 1
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title19/T19CH43/SECT19-4301/'
+            quote: 'When a county coroner is informed that a person has died, the county coroner shall investigate that death if: (a) The death is a suspected homicide, suicide, or occurring under suspicious or unknown circumstances; (b) The death appears to be accidental or following an injury; (c) The death was a result of suspected unlawful use of controlled substances or the use or abuse of chemicals or toxic agents; (d) The death occurred while the person was incarcerated in any jail or correctional facility or the person was a ward of the state;'
+            citation: 'Idaho Code § 19-4301(1)(a)-(d)'
         pay:
           local: true
         pay_range: null

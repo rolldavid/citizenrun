@@ -14,7 +14,7 @@
 // `state_site_url` (D-583). Only the columns named below are ever read from a row (INV-75, INV-86).
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
-import { IsoDateSchema } from '@citizenrun/shared';
+import { IsoDateSchema, looksLikePersonName, looksPersonal } from '@citizenrun/shared';
 import { parse as parseCsv } from 'csv-parse/sync';
 import {
   CO_TRACER_CANDIDATES_SOURCE_ID,
@@ -718,7 +718,13 @@ export function parseCoContribution(
   }
   let organisationName: string | null = null;
   if (category === 'organisation' || category === 'party_caucus') {
-    organisationName = optional(record, cols.at('LastName'))?.replace(/\s+/gu, ' ') ?? null;
+    const filed = optional(record, cols.at('LastName'))?.replace(/\s+/gu, ' ') ?? null;
+    const hasFirstName =
+      cols.at(CO_COUNT_COLUMNS.first) >= 0 &&
+      optional(record, cols.at(CO_COUNT_COLUMNS.first)) !== null;
+    if (filed !== null && !looksPersonal(filed) && !looksLikePersonName(filed) && !hasFirstName) {
+      organisationName = filed;
+    }
   }
   return {
     kind: 'named',

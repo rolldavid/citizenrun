@@ -112,7 +112,7 @@ describe('the courts part', () => {
     rules,
     fixtures: IN_COURTS_FIXTURES,
     declaredRules,
-    officialHosts: ['in.gov'],
+    officialHosts: ['in.gov', 'www.scstatehouse.gov'],
     // Circuit, superior, probate and small claims judges are nominated at the party primary; the
     // seats elected without party designation and the retention questions are not partisan.
     partisanOfficeTypes: ['trial-judge'],

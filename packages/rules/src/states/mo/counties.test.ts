@@ -77,7 +77,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures,
   declaredRules,
-  officialHosts: ['www.sos.mo.gov', 'revisor.mo.gov'],
+  officialHosts: ['www.sos.mo.gov', 'revisor.mo.gov', 'www.stlouis-mo.gov'],
   partisanOfficeTypes: [
     ...new Set([...MIDTERM_OFFICES, ...PRESIDENTIAL_OFFICES].map((o) => o.officeTypeId)),
   ],

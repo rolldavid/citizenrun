@@ -184,7 +184,12 @@ statewide:
       source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
       quote: "The nomination of a major political party for lieutenant governor shall be made by the party's candidate for governor."
       citation: 'C.R.S. 1-4-502(3)(a)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'In the case of the death, impeachment, conviction of a felony, or resignation of the governor, the office of governor shall be vacant and the lieutenant governor shall take the oath of office and shall become governor.'
+        citation: 'Colo. Const. art. IV, § 13(1)'
     pay:
       kind: 'salary'
       amount_cents: 10202700

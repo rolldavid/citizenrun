@@ -5198,7 +5198,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

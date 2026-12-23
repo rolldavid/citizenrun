@@ -212,7 +212,7 @@ function writeInTrack(primary: IsoDate): TrackOut {
     closesTime: computed(EIGHT_PM, WRITE_IN_DEADLINE),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, NO_FEE),
     signatures: computed({ kind: 'none' }, WRITE_IN_DEADLINE),
     alternatives: [],
     whereToFile: computed(COUNTY_ELECTIONS_OFFICIAL, WRITE_IN_DEADLINE),

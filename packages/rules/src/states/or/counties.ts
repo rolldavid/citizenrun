@@ -399,10 +399,10 @@ function certificateTrack(
     closesTime: computed(FIVE_PM, DUE_AT_FIVE),
     petitionOpens: null,
     petitionDue: null,
-    // No section read sets a fee for a certificate of nomination; its signatures are one percent
+    // Certificate of nomination requires no filing fee; its signatures are one percent
     // of the district's vote for presidential electors (ORS 249.740(1)), a base no SignatureRule
     // names.
-    fee: null,
+    fee: computed({ kind: 'none' }, CERTIFICATE_WINDOW),
     signatures: null,
     alternatives: [],
     whereToFile: computed('the county clerk', CERTIFICATE_FILED),

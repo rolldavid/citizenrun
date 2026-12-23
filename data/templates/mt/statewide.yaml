@@ -90,7 +90,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0370/part_0010/section_0020/0130-0370-0010-0020.html'
         quote: 'There is a commissioner of political practices who is appointed by the governor, subject to confirmation by a majority of the senate.'
         citation: 'MCA 13-37-102(1) (the commissioner investigates and enforces the campaign finance laws, 13-37-111(1))'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14151700
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: '*GOVERNOR $124,821 $151,400 $152,265 $139,100 $140,000 $141,517 $141,517 $16,696 13.4%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey (MCA § 2-16-405), effective July 1, 2025 through June 30, 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -158,7 +164,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
       quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
       citation: 'MCA 13-10-601(1)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0040/0000-0060-0010-0040.html'
+        quote: 'The lieutenant governor shall perform the duties provided by law and those delegated to him by the governor.'
+        citation: 'Mont. Const. art. VI, § 4(2)'
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0140/0000-0060-0010-0140.html'
+        quote: 'If the governor-elect is disqualified or dies, the lieutenant governor-elect upon qualifying for the office shall become governor for the full term.'
+        citation: 'Mont. Const. art. VI, § 14(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -477,7 +493,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0080/part_0040/section_0210/0690-0080-0040-0210.html'
         quote: 'The commission may approve or deny, in whole or in part, an application for approval of an electricity supply resource.'
         citation: 'MCA 69-8-421(6)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12826000
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'PSC MEMBER $115,880 $122,742 $130,000 $128,551 $144,125 $128,260 $128,260 $12,380 10.7%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey (MCA § 2-16-405), effective July 1, 2025 through June 30, 2027 (regular commissioner rate; excludes presiding officer rate of $134,163)'
     pay_range: null
     benefits: null
     eligibility:
@@ -538,7 +560,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0080/part_0040/section_0210/0690-0080-0040-0210.html'
         quote: 'The commission may approve or deny, in whole or in part, an application for approval of an electricity supply resource.'
         citation: 'MCA 69-8-421(6)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12826000
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'PSC MEMBER $115,880 $122,742 $130,000 $128,551 $144,125 $128,260 $128,260 $12,380 10.7%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey (MCA § 2-16-405), effective July 1, 2025 through June 30, 2027 (regular commissioner rate; excludes presiding officer rate of $134,163)'
     pay_range: null
     benefits: null
     eligibility:
@@ -599,7 +627,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0080/part_0040/section_0210/0690-0080-0040-0210.html'
         quote: 'The commission may approve or deny, in whole or in part, an application for approval of an electricity supply resource.'
         citation: 'MCA 69-8-421(6)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12826000
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'PSC MEMBER $115,880 $122,742 $130,000 $128,551 $144,125 $128,260 $128,260 $12,380 10.7%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey (MCA § 2-16-405), effective July 1, 2025 through June 30, 2027 (regular commissioner rate; excludes presiding officer rate of $134,163)'
     pay_range: null
     benefits: null
     eligibility:
@@ -660,7 +694,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0080/part_0040/section_0210/0690-0080-0040-0210.html'
         quote: 'The commission may approve or deny, in whole or in part, an application for approval of an electricity supply resource.'
         citation: 'MCA 69-8-421(6)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12826000
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'PSC MEMBER $115,880 $122,742 $130,000 $128,551 $144,125 $128,260 $128,260 $12,380 10.7%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey (MCA § 2-16-405), effective July 1, 2025 through June 30, 2027 (regular commissioner rate; excludes presiding officer rate of $134,163)'
     pay_range: null
     benefits: null
     eligibility:
@@ -721,7 +761,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0080/part_0040/section_0210/0690-0080-0040-0210.html'
         quote: 'The commission may approve or deny, in whole or in part, an application for approval of an electricity supply resource.'
         citation: 'MCA 69-8-421(6)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12826000
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'PSC MEMBER $115,880 $122,742 $130,000 $128,551 $144,125 $128,260 $128,260 $12,380 10.7%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey (MCA § 2-16-405), effective July 1, 2025 through June 30, 2027 (regular commissioner rate; excludes presiding officer rate of $134,163)'
     pay_range: null
     benefits: null
     eligibility:
@@ -775,7 +821,12 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
       quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
       citation: 'MCA 13-10-601(1)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0040/section_0040/0030-0020-0040-0040.html'
+        quote: 'Except as otherwise provided by law, all fees collected by the clerk must be paid into the state treasury and must be credited to the general fund.'
+        citation: 'MCA § 3-2-404'
     pay: null
     pay_range: null
     benefits: null

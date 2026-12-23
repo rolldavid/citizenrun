@@ -6,13 +6,21 @@ import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { repoRoot as defaultRepoRoot } from '../lib/paths.ts';
 import { OWNER_SAVES_FILE } from '../lib/data-files-owner-saves.ts';
+import { PIPELINE_STATES } from '../lib/states.ts';
 import { STATE_ADAPTERS, adapterScope } from '../money/state/adapters.ts';
 import { scanTemplateDir } from '../templates/load.ts';
 
 export const DEFAULT_TARGET_FLOOR = 0.95;
+export const DEFAULT_MIN_ADAPTERS_PER_STATE = 4;
 
 export type PlannerLane =
-  'filing-basics' | 'templates-powers' | 'templates-pay' | 'funding-donors' | 'owner-saves';
+  | 'filing-basics'
+  | 'templates-powers'
+  | 'templates-pay'
+  | 'funding-donors'
+  | 'owner-saves'
+  | 'state-results'
+  | 'state-adapters';
 
 export type FilingBasicsFileGap = {
   readonly file: string;
@@ -112,6 +120,26 @@ export type OwnerSaveStateSummary = {
   readonly p2Open: number;
 };
 
+export type StateResultsParserStatus = 'full' | 'stub' | 'missing';
+
+export type StateResultsSourceStatus = 'export' | 'robots' | 'terms' | 'delegated' | 'missing';
+
+export type StateResultsStateAudit = {
+  readonly state: string;
+  readonly status: StateResultsParserStatus;
+  readonly sourceStatus: StateResultsSourceStatus;
+  readonly file: string | null;
+};
+
+export type StateAdapterCoverageAudit = {
+  readonly state: string;
+  readonly adapterCount: number;
+  readonly crawlHostAdapterCount: number;
+  readonly activeAdapterCount: number;
+  readonly meetsMinimum: boolean;
+  readonly adaptersNeeded: number;
+};
+
 export type LaneSummary = {
   readonly lane: PlannerLane;
   readonly totalUnits: number;
@@ -177,6 +205,25 @@ export type DailyGapPlan = {
     readonly byCategory: readonly OwnerSaveCategorySummary[];
     readonly byState: readonly OwnerSaveStateSummary[];
   };
+  readonly stateResults: {
+    readonly totalStates: number;
+    readonly fullParsers: number;
+    readonly stubParsers: number;
+    readonly missingStates: number;
+    readonly coverageRatio: number;
+    readonly stubStateCodes: readonly string[];
+    readonly missingStateCodes: readonly string[];
+    readonly byState: readonly StateResultsStateAudit[];
+  };
+  readonly stateAdapters: {
+    readonly totalStates: number;
+    readonly totalAdapterEntries: number;
+    readonly statesMeetingMinimum: number;
+    readonly minAdaptersPerState: number;
+    readonly coverageRatio: number;
+    readonly lowestCoveredStates: readonly StateAdapterCoverageAudit[];
+    readonly byState: readonly StateAdapterCoverageAudit[];
+  };
   readonly workQueue: readonly DailyPlanWorkItem[];
 };
 
@@ -189,6 +236,7 @@ export type RegisteredAdapterRef = {
 export type DailyPlanOptions = {
   readonly repoRoot?: string;
   readonly targetFloor?: number;
+  readonly minAdaptersPerState?: number;
   readonly registeredAdapters?: readonly RegisteredAdapterRef[];
   readonly maxWorkItems?: number;
 };
@@ -852,22 +900,185 @@ export async function auditOwnerSaves(root: string): Promise<DailyGapPlan['owner
   };
 }
 
+const STUB_PARSE_RE =
+  /\bparse\s*\([^)]*\)[^{]*\{\s*return\s+Promise\.reject\s*\(\s*new\s+ResultsFormatError\b/su;
+const SOURCE_STATUS_RE = /\bstatus\s*:\s*'(export|robots|terms)'/u;
+
+/**
+ * Audits `pipeline/sources/state-results/` across all 50 states and DC, classifying each state's
+ * statewide certified results module as a full parser, a stub, or missing.
+ */
+export async function auditStateResults(root: string): Promise<DailyGapPlan['stateResults']> {
+  const resultsDir = join(root, 'pipeline', 'sources', 'state-results');
+  const stateCodes = PIPELINE_STATES.map((entry) => entry.code).sort(byteOrder);
+
+  const byState: StateResultsStateAudit[] = [];
+  let fullParsers = 0;
+  let stubParsers = 0;
+  let missingStates = 0;
+
+  for (const state of stateCodes) {
+    const rel = `pipeline/sources/state-results/${state.toLowerCase()}.ts`;
+    const abs = join(resultsDir, `${state.toLowerCase()}.ts`);
+    if (!existsSync(abs)) {
+      missingStates += 1;
+      byState.push({ state, status: 'missing', sourceStatus: 'missing', file: null });
+      continue;
+    }
+
+    const raw = await readFile(abs, 'utf8');
+    const cleaned = stripCommentsAndStrings(raw);
+    const isStub = STUB_PARSE_RE.test(cleaned);
+    const statusMatch = SOURCE_STATUS_RE.exec(raw);
+    const sourceStatus: StateResultsSourceStatus =
+      statusMatch?.[1] === 'export' || statusMatch?.[1] === 'robots' || statusMatch?.[1] === 'terms'
+        ? statusMatch[1]
+        : 'delegated';
+
+    if (isStub) {
+      stubParsers += 1;
+      byState.push({ state, status: 'stub', sourceStatus, file: rel });
+    } else {
+      fullParsers += 1;
+      byState.push({ state, status: 'full', sourceStatus, file: rel });
+    }
+  }
+
+  const statusOrder: Readonly<Record<StateResultsParserStatus, number>> = {
+    stub: 0,
+    missing: 1,
+    full: 2,
+  };
+  byState.sort(
+    (a, b) => statusOrder[a.status] - statusOrder[b.status] || byteOrder(a.state, b.state),
+  );
+
+  return {
+    totalStates: stateCodes.length,
+    fullParsers,
+    stubParsers,
+    missingStates,
+    coverageRatio: coverageOf(fullParsers, stateCodes.length),
+    stubStateCodes: byState
+      .filter((entry) => entry.status === 'stub')
+      .map((entry) => entry.state)
+      .sort(byteOrder),
+    missingStateCodes: byState
+      .filter((entry) => entry.status === 'missing')
+      .map((entry) => entry.state)
+      .sort(byteOrder),
+    byState,
+  };
+}
+
+/**
+ * Audits `data/sources.yaml` for per-state open-data roster and party adapter coverage
+ * (`fetch_class: adapter`) across all 50 states and DC, surfacing the lowest-covered states.
+ */
+export async function auditStateAdapters(
+  root: string,
+  minAdaptersPerState = DEFAULT_MIN_ADAPTERS_PER_STATE,
+): Promise<DailyGapPlan['stateAdapters']> {
+  const threshold = Math.max(1, Math.floor(minAdaptersPerState));
+  const sourcesPath = join(root, 'data', 'sources.yaml');
+  const stateCodes = PIPELINE_STATES.map((entry) => entry.code).sort(byteOrder);
+  const stateSet = new Set<string>(stateCodes);
+
+  const counts = new Map<
+    string,
+    { adapterCount: number; crawlHostAdapterCount: number; activeAdapterCount: number }
+  >();
+  for (const state of stateCodes) {
+    counts.set(state, { adapterCount: 0, crawlHostAdapterCount: 0, activeAdapterCount: 0 });
+  }
+
+  let totalAdapterEntries = 0;
+  if (existsSync(sourcesPath)) {
+    const raw = await readFile(sourcesPath, 'utf8');
+    const parsed: unknown = parseYaml(raw);
+    const entries = Array.isArray(parsed) ? parsed.filter(isRecord) : [];
+    for (const entry of entries) {
+      if (entry['fetch_class'] !== 'adapter') continue;
+      totalAdapterEntries += 1;
+      const stateRaw = entry['state'];
+      if (typeof stateRaw !== 'string') continue;
+      const state = stateRaw.toUpperCase();
+      if (!stateSet.has(state)) continue;
+      const bucket = counts.get(state);
+      if (!bucket) continue;
+      bucket.adapterCount += 1;
+      if (entry['kind'] === 'crawl_host') {
+        bucket.crawlHostAdapterCount += 1;
+      }
+      const isInactive =
+        entry['forbidden'] === true || entry['link_only'] === true || entry['adapter'] === 'none';
+      if (!isInactive) {
+        bucket.activeAdapterCount += 1;
+      }
+    }
+  }
+
+  const byState: StateAdapterCoverageAudit[] = stateCodes.map((state) => {
+    const c = counts.get(state) ?? {
+      adapterCount: 0,
+      crawlHostAdapterCount: 0,
+      activeAdapterCount: 0,
+    };
+    const meetsMinimum = c.adapterCount >= threshold;
+    return {
+      state,
+      adapterCount: c.adapterCount,
+      crawlHostAdapterCount: c.crawlHostAdapterCount,
+      activeAdapterCount: c.activeAdapterCount,
+      meetsMinimum,
+      adaptersNeeded: Math.max(0, threshold - c.adapterCount),
+    };
+  });
+
+  byState.sort(
+    (a, b) =>
+      a.adapterCount - b.adapterCount ||
+      a.activeAdapterCount - b.activeAdapterCount ||
+      byteOrder(a.state, b.state),
+  );
+
+  const statesMeetingMinimum = byState.filter((entry) => entry.meetsMinimum).length;
+  const belowMinimum = byState.filter((entry) => !entry.meetsMinimum);
+
+  return {
+    totalStates: stateCodes.length,
+    totalAdapterEntries,
+    statesMeetingMinimum,
+    minAdaptersPerState: threshold,
+    coverageRatio: coverageOf(statesMeetingMinimum, stateCodes.length),
+    lowestCoveredStates: belowMinimum.length > 0 ? belowMinimum : byState.slice(0, 10),
+    byState,
+  };
+}
+
 /**
  * Inspects the local repository across filing basics, templates (powers and pay), funding donor
- * activation, and owner saves, emitting a ranked daily work queue ordered by exact lift toward
- * the 95% floor.
+ * activation, owner saves, certified state results parsers, and per-state open-data adapter
+ * coverage, emitting a ranked daily work queue ordered by exact lift toward the target floor.
  */
 export async function buildDailyPlan(options: DailyPlanOptions = {}): Promise<DailyGapPlan> {
   const root = options.repoRoot ?? defaultRepoRoot();
   const targetFloor = Math.min(1, Math.max(0.5, options.targetFloor ?? DEFAULT_TARGET_FLOOR));
+  const minAdaptersPerState = Math.max(
+    1,
+    Math.floor(options.minAdaptersPerState ?? DEFAULT_MIN_ADAPTERS_PER_STATE),
+  );
   const maxWorkItems = Math.max(1, Math.floor(options.maxWorkItems ?? 100));
 
-  const [filingBasics, templates, fundingDonors, ownerSaves] = await Promise.all([
-    auditFilingBasics(root, targetFloor),
-    auditTemplates(root, targetFloor),
-    auditFundingDonors(root, options.registeredAdapters),
-    auditOwnerSaves(root),
-  ]);
+  const [filingBasics, templates, fundingDonors, ownerSaves, stateResults, stateAdapters] =
+    await Promise.all([
+      auditFilingBasics(root, targetFloor),
+      auditTemplates(root, targetFloor),
+      auditFundingDonors(root, options.registeredAdapters),
+      auditOwnerSaves(root),
+      auditStateResults(root),
+      auditStateAdapters(root, minAdaptersPerState),
+    ]);
 
   const laneSummaries: LaneSummary[] = [
     {
@@ -935,6 +1146,34 @@ export async function buildDailyPlan(options: DailyPlanOptions = {}): Promise<Da
       targetFloor,
       gapToFloor: itemsNeededForFloor(ownerSaves.closed, ownerSaves.total, targetFloor),
       meetsFloor: ownerSaves.closureRatio >= targetFloor,
+    },
+    {
+      lane: 'state-results',
+      totalUnits: stateResults.totalStates,
+      coveredUnits: stateResults.fullParsers,
+      openGaps: stateResults.stubParsers + stateResults.missingStates,
+      coverageRatio: stateResults.coverageRatio,
+      targetFloor,
+      gapToFloor: itemsNeededForFloor(
+        stateResults.fullParsers,
+        stateResults.totalStates,
+        targetFloor,
+      ),
+      meetsFloor: stateResults.coverageRatio >= targetFloor,
+    },
+    {
+      lane: 'state-adapters',
+      totalUnits: stateAdapters.totalStates,
+      coveredUnits: stateAdapters.statesMeetingMinimum,
+      openGaps: stateAdapters.totalStates - stateAdapters.statesMeetingMinimum,
+      coverageRatio: stateAdapters.coverageRatio,
+      targetFloor,
+      gapToFloor: itemsNeededForFloor(
+        stateAdapters.statesMeetingMinimum,
+        stateAdapters.totalStates,
+        targetFloor,
+      ),
+      meetsFloor: stateAdapters.coverageRatio >= targetFloor,
     },
   ];
 
@@ -1079,6 +1318,63 @@ export async function buildDailyPlan(options: DailyPlanOptions = {}): Promise<Da
     });
   }
 
+  // 5. Certified state results parser gaps (stubs first due to readiness bonus, then missing).
+  const resultsTotal = laneTotalByLane.get('state-results') ?? 1;
+  for (const st of stateResults.byState) {
+    if (st.status === 'full') continue;
+    const shortfall = targetFloor;
+    const lift = roundMetric(1 / resultsTotal);
+    const readinessBonus = st.status === 'stub' ? 1.15 : 1;
+    const targetFile = st.file ?? `pipeline/sources/state-results/${st.state.toLowerCase()}.ts`;
+    candidates.push({
+      lane: 'state-results',
+      scope: st.state,
+      state: st.state,
+      currentCoverage: 0,
+      targetFloor,
+      shortfallRatio: shortfall,
+      openGaps: 1,
+      itemsToFloor: 1,
+      projectedLaneLift: lift,
+      priorityScore: computeScore('state-results', shortfall, lift, 1, readinessBonus),
+      action:
+        st.status === 'stub'
+          ? `Replace ${st.sourceStatus} stub with certified results parser for ${st.state}`
+          : `Build statewide certified results parser for ${st.state}`,
+      targets: [targetFile],
+    });
+  }
+
+  // 6. Lowest-covered states for open-data roster & party adapters.
+  const adapterStatesTotal = laneTotalByLane.get('state-adapters') ?? 1;
+  for (const st of stateAdapters.byState) {
+    if (st.meetsMinimum) continue;
+    const cov = coverageOf(st.adapterCount, stateAdapters.minAdaptersPerState);
+    const shortfall = Math.max(0, roundMetric(targetFloor - cov));
+    const lift = roundMetric(1 / adapterStatesTotal);
+    const scarcityBonus = st.adapterCount === 0 ? 1.25 : st.adapterCount === 1 ? 1.1 : 1;
+    candidates.push({
+      lane: 'state-adapters',
+      scope: st.state,
+      state: st.state,
+      currentCoverage: cov,
+      targetFloor,
+      shortfallRatio: shortfall,
+      openGaps: st.adaptersNeeded,
+      itemsToFloor: st.adaptersNeeded,
+      projectedLaneLift: lift,
+      priorityScore: computeScore(
+        'state-adapters',
+        shortfall,
+        lift,
+        st.adaptersNeeded,
+        scarcityBonus,
+      ),
+      action: `Add ${String(st.adaptersNeeded)} open-data/party adapters for ${st.state} (currently ${String(st.adapterCount)}/${String(stateAdapters.minAdaptersPerState)})`,
+      targets: ['data/sources.yaml'],
+    });
+  }
+
   candidates.sort(
     (a, b) =>
       b.priorityScore - a.priorityScore ||
@@ -1100,6 +1396,8 @@ export async function buildDailyPlan(options: DailyPlanOptions = {}): Promise<Da
     templates,
     fundingDonors,
     ownerSaves,
+    stateResults,
+    stateAdapters,
     workQueue,
   };
 }
@@ -1152,6 +1450,27 @@ export function renderDailyPlanMarkdown(
   for (const cat of plan.ownerSaves.byCategory) {
     lines.push(
       `| ${cat.priority} | ${cat.category} | ${String(cat.open)} | ${String(cat.closed)} | ${String(cat.total)} | ${(cat.closureRatio * 100).toFixed(1)}% |`,
+    );
+  }
+
+  lines.push(
+    '',
+    '### Certified State Results Parser Coverage',
+    '',
+    `- Full parsers: ${String(plan.stateResults.fullParsers)} / ${String(plan.stateResults.totalStates)} (${(plan.stateResults.coverageRatio * 100).toFixed(1)}%)`,
+    `- Stubs (${String(plan.stateResults.stubParsers)}): ${plan.stateResults.stubStateCodes.join(', ') || 'none'}`,
+    `- Missing (${String(plan.stateResults.missingStates)}): ${plan.stateResults.missingStateCodes.join(', ') || 'none'}`,
+    '',
+    `### Statewide Open-Data & Party Adapter Coverage (Target >= ${String(plan.stateAdapters.minAdaptersPerState)} per state)`,
+    '',
+    `Total adapter entries: ${String(plan.stateAdapters.totalAdapterEntries)} | States meeting minimum: ${String(plan.stateAdapters.statesMeetingMinimum)} / ${String(plan.stateAdapters.totalStates)} (${(plan.stateAdapters.coverageRatio * 100).toFixed(1)}%)`,
+    '',
+    '| State | Adapters | Crawl-host adapters | Active adapters | Needed |',
+    '|---|---:|---:|---:|---:|',
+  );
+  for (const st of plan.stateAdapters.lowestCoveredStates.slice(0, 15)) {
+    lines.push(
+      `| ${st.state} | ${String(st.adapterCount)} | ${String(st.crawlHostAdapterCount)} | ${String(st.activeAdapterCount)} | ${String(st.adaptersNeeded)} |`,
     );
   }
 

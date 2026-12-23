@@ -312,7 +312,7 @@ describe('Florida party family', () => {
               '2028-06-12',
               '2028-06-16',
               '12:00',
-              null,
+              0,
               0,
               'the supervisor of elections or the Department of State',
             ],

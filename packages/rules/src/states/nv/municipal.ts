@@ -161,6 +161,12 @@ const RE = charter('RCC');
 const SP = charter('SCC');
 const BC = charter('BCC');
 const CA = charter('CCCC');
+const CARSON_CITY_WHERE = cite(
+  'Carson City Charter § 5.030(2)',
+  CA,
+  'The conduct of all municipal elections is under the control of the Clerk.',
+  CHARTERS_FROM,
+);
 const EL = charter('ECC');
 const ME = charter('MCC');
 const CL = charter('CalCC');
@@ -611,7 +617,7 @@ function declarationTrack(
     alternatives: [],
     whereToFile: cityClerk
       ? computed('the city clerk', three ? WHERE_CATEGORY_THREE : WHERE)
-      : null,
+      : computed('the Carson City Clerk', CARSON_CITY_WHERE),
     withdrawalDeadline: computed(businessDaysAfter(closes, 2, holidays), WITHDRAWAL),
   };
 }

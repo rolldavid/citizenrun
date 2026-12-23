@@ -72,7 +72,7 @@ describe('Vermont petition evidence without a municipal legal-voter count', () =
       expect(track?.field_meta.petition_due?.rule_citation).toContain(
         'one percent of the legal voters of the municipality, whichever is less',
       );
-      expect(facts.map((f) => f.field)).toEqual(['where_to_file']);
+      expect(facts.map((f) => f.field)).toEqual(['filing_fee_cents', 'where_to_file']);
     },
   );
 

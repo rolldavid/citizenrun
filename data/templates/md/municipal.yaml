@@ -380,7 +380,8 @@ government_types:
             source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
             quote: 'Every ordinance passed by the Board of Aldermen will be delivered promptly by the Legislative Clerk to the Mayor. The Mayor shall either approve and sign an ordinance or veto it.'
             citation: 'Charter of the City of Frederick, Art. II, § 15(b)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -450,7 +451,8 @@ government_types:
             source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
             quote: 'The Board of Aldermen, by ordinance, may provide for collective bargaining for City employees, in appropriate units, of wages, hours and other terms and conditions of employment.'
             citation: 'Charter of the City of Frederick, Art. VIII, § 11'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -505,7 +507,8 @@ government_types:
             source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
             quote: 'Each ordinance adopted by the council shall within three days after adoption, be delivered by the city manager to the mayor for his approval or veto.'
             citation: 'Gaithersburg City Charter, § 11(b)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -577,7 +580,8 @@ government_types:
             source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
             quote: 'The following actions may be taken by the council only by ordinance, as that word is used in sections 9, 11, 12 and 13 of this Charter: (1) Adoption of the budget and fixing of the ad valorem tax rate.'
             citation: 'Gaithersburg City Charter, § 11(e)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -929,7 +933,8 @@ government_types:
             source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
             quote: 'c. Veto – The Mayor shall have the power to veto ordinances passed by the Council as provided in Section 208.'
             citation: 'Charter of the City of Hagerstown, § 304(c)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -989,7 +994,8 @@ government_types:
             source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
             quote: 'The council may insert new items or may increase or decrease the items of the budget.'
             citation: 'Charter of the City of Hagerstown, § 704'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

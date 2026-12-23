@@ -453,6 +453,13 @@ function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
  * holiday the list names, so neither moves. The two voters who sign the declaration with the
  * candidate (KRS 118.125(2)) sign no petition, so `signatures` is null.
  */
+const PARTY_SIGNERS = cite(
+  'KRS 118.125(2)',
+  statute(57000),
+  'It shall be signed by the candidate and by not less than two (2) registered voters who, at the time of signing, are of the same party as the candidate and from the district or jurisdiction from which the candidate seeks nomination.',
+  '2021-01-01',
+);
+
 function partyPrimary(office: OfficeRef, contest: ContestRef): TrackOut {
   const year = yearOf(contest.date);
   const texts = textsOf(year);
@@ -461,6 +468,7 @@ function partyPrimary(office: OfficeRef, contest: ContestRef): TrackOut {
     opensOn: computed(earliestFiling(year), texts.opens),
     closesTime: computed(FOUR_PM, texts.party),
     fee: fee(office.officeTypeId),
+    signatures: computed({ kind: 'fixed', count: 2 }, PARTY_SIGNERS),
     whereToFile: computed(SECRETARY, FEES),
   };
 }

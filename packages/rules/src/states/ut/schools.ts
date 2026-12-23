@@ -720,7 +720,7 @@ export const utSchoolsPart: StateRulesPart = {
   runPlanOfficeTypes: OFFICE_TYPES,
   contests,
   filingTracks: (input, holidays) =>
-    withUtahFilingOfficer(input.office, filingTracks(input, holidays)),
+    withUtahFilingOfficer(input.office, input.contest.date, filingTracks(input, holidays)),
   // A local board is canvassed by its county and a State Board of Education district by its county
   // or, when it spans counties, by the state board of canvassers (Utah Code 20A-4-301, 20A-4-306):
   // which one is not in the office reference, so no day is given.

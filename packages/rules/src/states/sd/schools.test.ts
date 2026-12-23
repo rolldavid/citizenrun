@@ -46,7 +46,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures: SD_SCHOOLS_FIXTURES,
   declaredRules,
-  officialHosts: ['sdsos.gov', 'sdlegislature.gov'],
+  officialHosts: ['sdsos.gov', 'sdlegislature.gov', 'www.scstatehouse.gov'],
   // School elections carry no party affiliation on the ballot (13-7-13).
   partisanOfficeTypes: [],
   partyPrimaryExempt: false,
@@ -147,7 +147,7 @@ describe('SD school and education rules', () => {
     expect(track?.whereToFile?.value).toBe('the business manager of the school district');
     expect(track?.whereToFile?.citation.citation).toBe('SDCL 13-7-6');
     // 13-7-6 names no filing fee and no alternative to the petition.
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.alternatives).toEqual([]);
   });
 

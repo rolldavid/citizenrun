@@ -830,7 +830,12 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/12/00286.htm'
+            quote: 'The clerk of the superior court may invest monies received in trust in interest bearing savings accounts or certificates of deposit in banks or savings and loan associations doing business in this state whose accounts are insured by the federal deposit insurance corporation or the federal savings and loan insurance corporation.'
+            citation: 'A.R.S. § 12-286(A)'
         pay:
           rule: 'county_pay'
         pay_range: null

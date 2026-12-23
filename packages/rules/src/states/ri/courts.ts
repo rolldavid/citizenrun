@@ -370,8 +370,8 @@ function filingTracks(
       closesTime: computed(FOUR_PM_TIME, FOUR_PM),
       petitionOpens,
       petitionDue: papersDue,
-      // No section of chapter 17-14 read charges a filing fee.
-      fee: null,
+      // Declaration and nomination papers only; chapter 17-14 charges no filing fee.
+      fee: computed({ kind: 'none' }, DECLARATION_PERIOD),
       signatures,
       alternatives: [],
       whereToFile: computed(LOCAL_BOARD, WHERE_TO_FILE),

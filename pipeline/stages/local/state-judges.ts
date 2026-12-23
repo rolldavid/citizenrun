@@ -5,6 +5,7 @@
 // failing closed if observed sitting judges exceed an office's statutory seat count.
 import { nameKey } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
+import { z } from 'zod';
 import { AK_JUDGES } from '../../sources/state-local-rosters/ak-judges.ts';
 import { AL_APPELLATE_JUDGES } from '../../sources/state-local-rosters/al-appellate-judges.ts';
 import { AR_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ar-appellate-judges.ts';
@@ -51,6 +52,13 @@ const JUDICIAL_OFFICE_TYPES: ReadonlySet<string> = new Set([
 ]);
 
 const MAX_AGE_MS = 7 * 86_400_000;
+const IsoDateSchema = z.iso.date();
+
+function fullIsoDate(value: string | null | undefined): string | null {
+  return value !== null && value !== undefined && IsoDateSchema.safeParse(value).success
+    ? value
+    : null;
+}
 
 export type StateJudgeSeatsInput = {
   readonly state: string;
@@ -123,6 +131,7 @@ export function stateJudgeSeats(input: StateJudgeSeatsInput): RosterHolding[] {
 
     for (const row of dirRows) {
       if (row.read_on > today) continue;
+      if (row.term_end !== null && row.term_end < today.slice(0, row.term_end.length)) continue;
       if (
         row.office_title === null ||
         row.name === null ||
@@ -165,6 +174,8 @@ export function stateJudgeSeats(input: StateJudgeSeatsInput): RosterHolding[] {
           confidence: 'medium' as const,
           checked_at: at,
         };
+        const since = fullIsoDate(row.term_start);
+        const termEnd = fullIsoDate(row.term_end);
         out.push({
           kind: 'directory',
           officeKey,
@@ -174,10 +185,10 @@ export function stateJudgeSeats(input: StateJudgeSeatsInput): RosterHolding[] {
           last: row.last,
           suffix: row.suffix,
           seatLabel: row.seat,
-          since: null,
-          termEnd: row.term_end,
-          sinceProof: null,
-          termEndProof: row.term_end !== null ? proof : null,
+          since,
+          termEnd,
+          sinceProof: since !== null ? proof : null,
+          termEndProof: termEnd !== null ? proof : null,
           website: null,
           proof,
         });

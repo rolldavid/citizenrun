@@ -134,10 +134,14 @@ describe('AR statewide part', () => {
     });
   });
 
-  it('the party sets its own fee', () => {
+  it('the party sets its own fee, while independent petitions have no fee', () => {
     for (const contest of rules.contests({ office: HOUSE, year: 2026 })) {
       for (const track of rules.filingTracks({ office: HOUSE, contest })) {
-        expect(track.fee, `${contest.date} ${track.track}`).toBeNull();
+        if (track.track === 'party_primary') {
+          expect(track.fee, `${contest.date} ${track.track}`).toBeNull();
+        } else {
+          expect(track.fee?.value, `${contest.date} ${track.track}`).toEqual({ kind: 'none' });
+        }
       }
     }
   });

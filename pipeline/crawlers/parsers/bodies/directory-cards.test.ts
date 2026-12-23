@@ -335,4 +335,123 @@ describe('tabular multi-column official directories and inline seat/role extract
     expect(roleOfTitle('Acting Councilmember', 'District 1')).toBeNull();
     expect(roleOfTitle('Former Commissioner', 'District 2')).toBeNull();
   });
+
+  it('reads CivicPlus Staff Directory titles, WordPress Elementor/Divi/MediaText, Revize, and OpenCities cards while rejecting pure staff or advisory pages', () => {
+    // 1. CivicPlus non-h-card widgetItem cards on a "Staff Directory • City Council | City of Estes Park" page.
+    const cpWidgetHtml = `<html><head><title>Staff Directory &bull; City Council | City of Estes Park</title></head><body>
+      <main>
+        <h1>City Council</h1>
+        <div class="widgetStaffDirectory">
+          <div class="widgetItem">
+            <h4 class="widgetTitle"><a href="/council/quill">Avery Quill</a></h4>
+            <div class="field">Mayor</div>
+            <div class="field">Term Expires: 2028</div>
+            <a href="mailto:mayor@fixturepark.example.gov">Email</a>
+          </div>
+          <div class="widgetItem">
+            <h4 class="widgetTitle"><a href="/council/marrow">Blake Marrow</a></h4>
+            <div class="field">Council Member, Ward 1</div>
+            <div class="field">Term Expires: 2026</div>
+          </div>
+          <div class="widgetItem">
+            <h4 class="widgetTitle">Rowan Pell</h4>
+            <div class="field">City Manager</div>
+          </div>
+        </div>
+      </main>
+    </body></html>`;
+    const cpWidget = read(cpWidgetHtml);
+    expect(cpWidget.members.map((m) => [m.name.full, m.role, m.seat, m.termEnd])).toEqual([
+      ['Avery Quill', 'mayor', null, '2028'],
+      ['Blake Marrow', 'member', 'Ward 1', '2026'],
+    ]);
+    expectCleanAndGrounded(cpWidget, cpWidgetHtml);
+
+    // 2. WordPress Elementor Flexbox .e-con + image-box cards and Divi .et_pb_toggle accordions.
+    const elementorFlexHtml = `<main>
+      <h1>Elected Officials</h1>
+      <div class="e-con">
+        <div class="e-con">
+          <div class="elementor-widget-image-box">
+            <h3 class="elementor-image-box-title">Dana Okafor-Reyes</h3>
+            <p class="elementor-image-box-description">President Pro Tem, District 1</p>
+          </div>
+        </div>
+        <div class="e-con">
+          <div class="elementor-widget-image-box">
+            <h3 class="elementor-image-box-title">Emery Vance</h3>
+            <p class="elementor-image-box-description">Councilmember, District 2</p>
+          </div>
+        </div>
+      </div>
+    </main>`;
+    const elFlex = read(elementorFlexHtml);
+    expect(elFlex.members.map((m) => [m.name.full, m.seat])).toEqual([
+      ['Dana Okafor-Reyes', 'District 1'],
+      ['Emery Vance', 'District 2'],
+    ]);
+    expectCleanAndGrounded(elFlex, elementorFlexHtml);
+
+    const diviToggleHtml = `<main>
+      <h1>Board of Commissioners</h1>
+      <div class="et_pb_toggle">
+        <h5 class="et_pb_toggle_title">Harper Lune</h5>
+        <div class="et_pb_toggle_content"><p>Chair, Precinct 1</p><p>Term: 2024 - 2028</p></div>
+      </div>
+      <div class="et_pb_toggle">
+        <h5 class="et_pb_toggle_title">Kendall Ashby</h5>
+        <div class="et_pb_toggle_content"><p>Commissioner, Precinct 2</p><p>Term: 2024 - 2028</p></div>
+      </div>
+    </main>`;
+    const diviToggle = read(diviToggleHtml);
+    expect(diviToggle.members.map((m) => [m.name.full, m.seat, m.termEnd])).toEqual([
+      ['Harper Lune', 'Precinct 1', '2028'],
+      ['Kendall Ashby', 'Precinct 2', '2028'],
+    ]);
+    expectCleanAndGrounded(diviToggle, diviToggleHtml);
+
+    // 3. Revize .rz-card and Granicus OpenCities .oc-list-item cards.
+    const revizeHtml = `<html><body><main>
+      <h1>Village Board of Trustees</h1>
+      <div class="rz-card"><h4>Logan Reese</h4><p>Village President</p></div>
+      <div class="rz-card"><h4>Morgan Ellery</h4><p>Trustee, Place 1</p></div>
+      <div class="rz-card"><h4>Pat Staffson</h4><p>Village Administrator</p></div>
+    </main><footer>Website by Revize</footer></body></html>`;
+    const revizePage = read(revizeHtml);
+    expect(revizePage.cmsFamily).toBe('Revize');
+    expect(revizePage.members.map((m) => [m.name.full, m.seat])).toEqual([
+      ['Logan Reese', null],
+      ['Morgan Ellery', 'Place 1'],
+    ]);
+    expectCleanAndGrounded(revizePage, revizeHtml);
+
+    const openCitiesHtml = `<main>
+      <h1>City Council</h1>
+      <div class="oc-list">
+        <div class="oc-list-item"><h3>Quinn Harrow</h3><p>Mayor</p></div>
+        <div class="oc-list-item"><h3>Riley Mercer</h3><p>Councilperson, Zone 3</p></div>
+      </div>
+    </main>`;
+    const ocPage = read(openCitiesHtml);
+    expect(ocPage.cmsFamily).toBe('Granicus');
+    expect(ocPage.members.map((m) => [m.name.full, m.seat])).toEqual([
+      ['Quinn Harrow', null],
+      ['Riley Mercer', 'Zone 3'],
+    ]);
+    expectCleanAndGrounded(ocPage, openCitiesHtml);
+
+    // 4. Pure staff directory or parks advisory board remains strictly rejected.
+    const pureStaffHtml = `<html><head><title>Staff Directory | City of Estes Park</title></head><body>
+      <main><h1>Staff Directory</h1>
+        <div class="widgetItem"><h4 class="widgetTitle">Avery Quill</h4><div class="field">Director of Finance</div></div>
+        <div class="widgetItem"><h4 class="widgetTitle">Blake Marrow</h4><div class="field">City Manager</div></div>
+      </main></body></html>`;
+    expect(read(pureStaffHtml).members).toEqual([]);
+
+    const parksAdvisoryHtml = `<main><h1>Parks and Recreation Advisory Board</h1>
+      <div class="rz-card"><h4>Avery Quill</h4><p>Board Chair</p></div>
+      <div class="rz-card"><h4>Blake Marrow</h4><p>Board Member</p></div>
+    </main>`;
+    expect(read(parksAdvisoryHtml).members).toEqual([]);
+  });
 });

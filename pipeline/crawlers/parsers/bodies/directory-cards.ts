@@ -44,10 +44,15 @@ const EXCLUDED_ANCESTORS =
   'nav,header,footer,aside,[role=navigation],[hidden],[aria-hidden="true"],del,s';
 
 const NON_SITTING_OR_STAFF =
-  /\b(?:clerk|staff|manager|administrator|attorney|counsel|solicitor|superintendent|(?:administrative|executive|office|staff|legal|board|council|committee|mayor'?s?)\s+assistant|assistant\s+to|assistant(?!\s+(?:secretary|treasurer|sec\.?|treas\.?)\b)|aide|coordinator|specialist|analyst|engineer|liaison|student|ex[- ]?officio|non-?voting|recording|executive\s+(?:director|secretary|assistant)|director\s+of|deputy\s+(?:clerk|director)|chief\s+(?:of\s+staff|executive|financial|operating|administrative)|accountant|auditor|bookkeeper|consultant|receptionist|inspector|planner|assessor|collector|emerit(?:us|a)|former|past|previous|retired|candidate|nominee|elect|interim|acting|vacan(?:t|cy)|open\s+seat|unfilled|resigned|deceased|alumni)\b/iu;
+  /\b(?:clerk|staff|manager|administrator|attorney|counsel|solicitor|superintendent|(?:administrative|executive|office|staff|legal|board|council|committee|mayor'?s?)\s+assistant|assistant\s+to|assistant(?!\s+(?:secretary|treasurer|sec\.?|treas\.?)\b)|aide|coordinator|specialist|analyst|engineer|liaison|student|ex[- ]?officio|non-?voting|recording|executive\s+(?:director|secretary|assistant)|director\s+of(?!\s+(?:(?:the\s+)?board\b|(?:district|dist\.?|division|div\.?|ward|precinct|pct\.?|zone|area|seat|sub-?district|region)\b))|deputy\s+(?:clerk|director)|chief\s+(?:of\s+staff|executive|financial|operating|administrative)|accountant|auditor|bookkeeper|consultant|receptionist|inspector|planner|assessor|collector|emerit(?:us|a)|former|past|previous|retired|candidate|nominee|elect|interim|acting|vacan(?:t|cy)|open\s+seat|unfilled|resigned|deceased|alumni)\b/iu;
 
 const REJECT_PAGE_OR_SECTION =
-  /\b(?:youth|student|advisory|junior|shadow|planning|zoning|parks?|library|arts?|historic(?:al)?|ethics|appeals?|adjustment|housing|transit|airport|cemetery|redevelopment|authority|chamber|foundation|nonprofit|association|friends|alumni|booster|pta|pto|museum|staff|employees?|departments?|past|former|previous|retired|archives?|history|candidates?|elections?|nominees?|news|events?|calendar|meetings?|agendas?|minutes|contact)\b/iu;
+  /\b(?:youth|student|advisory|junior|shadow|planning|zoning|historic(?:al)?|ethics|appeals?|adjustment|redevelopment|chamber|foundation|nonprofit|association|friends|alumni|booster|pta|pto|museum|employees?|past|former|previous|retired|archives?|history|candidates?|elections?|nominees?|news|events?|calendar|agendas?|minutes)\b|\b(?:parks?(?:\s+(?:and|&)\s+recreation)?|library|arts?|housing|transit|airport|cemetery)\s+(?:advisory\s+)?(?:board|commission|committee|council|department|authority)\b/iu;
+
+const REJECT_NON_GOVERNING_PAGE = /\b(?:staff|departments?|meetings?|contact)\b/iu;
+
+const GOVERNING_TITLE_SIGNAL =
+  /\b(?:(?:city|town|village|borough|township|county|common|municipal|metro(?:politan)?|parish)\s+(?:council|commission|board|legislature)|board\s+of\s+(?:commissioners|supervisors|trustees|directors|education|alder(?:m[ae]n|persons?)|select(?:m[ae]n|persons?)|legislators|freeholders)|county\s+(?:commissioners|supervisors)|school\s+(?:board|committee)|select\s?board|township\s+committee|commissioners'?\s+court|fiscal\s+court|police\s+jury|borough\s+assembly|elected\s+officials|mayor\s*(?:&|and|\/)\s*council|council\s*members?|alder(?:m[ae]n|persons?)|directors|trustees)\b/iu;
 
 const CONTACT_CLASS =
   /\b(?:email|e-mail|mail|phone|telephone|tel|fax|address|location|contact|social|twitter|facebook|linkedin|instagram|website)\b/i;
@@ -73,6 +78,13 @@ const CMS_CARD_SELECTOR = [
   '.profile-card',
   '.directory-card',
   '.staff-card',
+  '.person-card',
+  '.board-card',
+  '.council-card',
+  '.commissioner-card',
+  '.trustee-card',
+  '.director-card',
+  '.elected-official',
   '.member',
   '.official',
   '.commissioner',
@@ -82,18 +94,52 @@ const CMS_CARD_SELECTOR = [
   '.supervisor',
   '.trustee',
   '.alderman',
+  '.team-member',
   '.bio',
   '.bio-item',
+  '.bioItem',
   '.official-item',
+  '.official-entry',
   '.member-item',
+  '.profile-item',
+  '.people-item',
+  '.directory-item',
+  '.directoryItem',
+  '.directory-entry',
+  '.staff-item',
+  '.staffItem',
+  '.widgetItem',
+  '.member-box',
+  '.staff-box',
+  '.bio-box',
+  '.board-box',
   '.et_pb_team_member',
+  '.et_pb_blurb',
+  '.et_pb_toggle',
+  '.elementor-column',
+  '.e-con',
+  '.elementor-widget-image-box',
+  '.elementor-widget-icon-box',
+  '.elementor-team-member',
+  '.elementor-accordion-item',
   '.fl-module-callout',
   '.fl-col-content',
+  '.fusion-person',
+  '.tmm_member',
   '.oc-card',
+  '.oc-list-item',
   '.list-item-container',
+  '.list-item',
+  '.bio-listing-item',
   '.wp-block-column',
   '.wp-block-group',
+  '.wp-block-media-text',
   '.civicengage-card',
+  '.cp-card',
+  '.cp-staff-item',
+  '.cp-directory-item',
+  '.rz-card',
+  '.rz_card',
   '.govaccess-card',
   '.granicus-card',
 ].join(', ');
@@ -108,7 +154,17 @@ const CARD_NAME_SELECTOR = [
   '.member-name',
   '.official-name',
   '.bio-name',
+  '.person-name',
+  '.staff-name',
+  '.directory-name',
+  '.widgetTitle',
   '.et_pb_member_header',
+  '.et_pb_module_header',
+  '.et_pb_toggle_title',
+  '.elementor-image-box-title',
+  '.elementor-icon-box-title',
+  '.elementor-tab-title',
+  '.tmm_names',
   '.oc-card-title',
   '.views-field-title',
   '.field--name-title',
@@ -122,6 +178,9 @@ const CARD_META_SELECTOR = [
   '.member-role',
   '.official-title',
   '.official-role',
+  '.person-title',
+  '.staff-title',
+  '.job-title',
   '.position',
   '.role',
   '.title',
@@ -131,7 +190,15 @@ const CARD_META_SELECTOR = [
   '.division',
   '.precinct',
   '.term',
+  '.field',
+  '.widgetDesc',
   '.et_pb_member_position',
+  '.et_pb_blurb_description',
+  '.et_pb_toggle_content',
+  '.elementor-image-box-description',
+  '.elementor-icon-box-description',
+  '.elementor-tab-content',
+  '.tmm_job',
   '.oc-card-subtitle',
   '.subtitle',
   '.meta',
@@ -175,12 +242,17 @@ function cleanSpan(lines: readonly string[], from: number, to: number): string |
   return part.join(' ');
 }
 
+function headingIsRejected(text: string): boolean {
+  if (text === '') return false;
+  if (REJECT_PAGE_OR_SECTION.test(text) || /\b(?:19|20)\d{2}\b/u.test(text)) {
+    return true;
+  }
+  return REJECT_NON_GOVERNING_PAGE.test(text) && !GOVERNING_TITLE_SIGNAL.test(text);
+}
+
 function pageIsRejected($: CheerioAPI, root: Selection): boolean {
   const titleText = words($('title').text());
-  if (
-    titleText !== '' &&
-    (REJECT_PAGE_OR_SECTION.test(titleText) || /\b(?:19|20)\d{2}\b/u.test(titleText))
-  ) {
+  if (headingIsRejected(titleText)) {
     return true;
   }
   const h1 = root
@@ -189,7 +261,7 @@ function pageIsRejected($: CheerioAPI, root: Selection): boolean {
     .first();
   if (h1.length > 0) {
     const h1Text = words(h1.text());
-    if (REJECT_PAGE_OR_SECTION.test(h1Text) || /\b(?:19|20)\d{2}\b/u.test(h1Text)) {
+    if (headingIsRejected(h1Text)) {
       return true;
     }
   }
@@ -662,7 +734,7 @@ function collectValidatedCards(
         rejectedSection = false;
         rejectedLevel = 0;
       }
-      if (REJECT_PAGE_OR_SECTION.test(hText) || /\b(?:19|20)\d{2}\b/u.test(hText)) {
+      if (headingIsRejected(hText)) {
         rejectedSection = true;
         rejectedLevel = level;
       }

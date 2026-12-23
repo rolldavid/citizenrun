@@ -69,7 +69,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures,
   declaredRules,
-  officialHosts: ['sdsos.gov', 'sdlegislature.gov'],
+  officialHosts: ['sdsos.gov', 'sdlegislature.gov', 'www.scstatehouse.gov'],
   partisanOfficeTypes: [...SD_COUNTY_RUN_PLAN_TYPES],
   partyPrimaryExempt: false,
 };

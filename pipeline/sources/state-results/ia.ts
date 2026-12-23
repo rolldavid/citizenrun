@@ -17,7 +17,9 @@ export const SOURCE_IDS = ['ia-sos-results', 'ia-clarity-results'] as const;
 const SOURCE_ID = 'ia-sos-results';
 const IA_CLARITY_PORTAL = 'https://results.enr.clarityelections.com/IA/';
 
-/** Verified statewide Iowa Clarity ENR sites with live `current_ver.txt` and `reports/detailxml.zip`. */
+const IA_CLARITY_LIST = 'https://results.enr.clarityelections.com/IA/elections.json';
+
+/** Verified statewide Iowa Clarity ENR sites (`detailxml.zip` or `json/en/summary.json`). */
 export const IA_CLARITY_ELECTIONS: readonly ClarityElection[] = ClarityElectionsSchema.parse([
   {
     state: 'IA',
@@ -27,6 +29,24 @@ export const IA_CLARITY_ELECTIONS: readonly ClarityElection[] = ClarityElections
     site_url: 'https://results.enr.clarityelections.com/IA/122322/',
     found_on: IA_CLARITY_PORTAL,
     found_on_read: '2026-12-21',
+  },
+  {
+    state: 'IA',
+    county_fips: null,
+    election_date: '2026-11-03',
+    kind: '2026 General Election',
+    site_url: 'https://results.enr.clarityelections.com/IA/127077/',
+    found_on: IA_CLARITY_LIST,
+    found_on_read: '2026-12-23',
+  },
+  {
+    state: 'IA',
+    county_fips: null,
+    election_date: '2026-12-15',
+    kind: '2026 Special - SD 11',
+    site_url: 'https://results.enr.clarityelections.com/IA/127774/',
+    found_on: IA_CLARITY_LIST,
+    found_on_read: '2026-12-23',
   },
 ]);
 

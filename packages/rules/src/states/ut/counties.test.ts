@@ -396,7 +396,10 @@ it('binds the current county clerk definition only to the next full regular fili
       citation: { citation: 'Utah Code 20A-9-101(6)(c)', validFrom: '2026-05-06' },
     });
   }
-  expect(trackOf(PRIMARY_2026, 'party_primary').whereToFile).toBeNull();
+  expect(trackOf(PRIMARY_2026, 'party_primary').whereToFile).toMatchObject({
+    value: 'the county clerk',
+    citation: { citation: 'Utah Code 20A-9-101(6)(c)', validFrom: '2026-05-06' },
+  });
   const candidate = office(PIUTE_COUNTY_CLERK, 'tracks');
   for (const other of [
     { ...candidate, officeTypeId: 'district-attorney' },

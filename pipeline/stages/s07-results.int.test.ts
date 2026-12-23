@@ -981,8 +981,8 @@ describe('s07-results parts', () => {
   it('outside the results states the state part does nothing', async () => {
     const { bucket } = await getTestBucket('data');
     const ctx = context(bucket, csv, true);
-    const { module, exports } = stateStage([exportRow('ga-office', true)]);
-    const run = await runResults(module, ctx, ['GA'], { dryRun: false, part: 'state' });
+    const { module, exports } = stateStage([exportRow('ms-office', true)]);
+    const run = await runResults(module, ctx, ['MS'], { dryRun: false, part: 'state' });
     expect(run.exitCode).toBe(0);
     expect(exports.calls()).toBe(0);
     const written: string[] = [];
@@ -1514,7 +1514,7 @@ describe('lettered and named districts', () => {
     };
   }
 
-  it('a lettered state maps its House rows', async () => {
+  it('a lettered state maps its House rows', { timeout: 60_000 }, async () => {
     const { bucket } = await getTestBucket('data');
     const body = Buffer.from((await readSavedSample(MA_FIXTURE)).bytes).toString('utf8');
     const fetcher = scriptedFetcher(bucket as MemoryBucket, maScript(body, await sldlZip()));

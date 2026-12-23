@@ -93,7 +93,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures,
   declaredRules,
-  officialHosts: ['elections.erie.gov', 'elections.ny.gov', 'tompkinscountyny.gov'],
+  officialHosts: ['elections.erie.gov', 'elections.ny.gov', 'tompkinscountyny.gov', 'nysenate.gov'],
   partisanOfficeTypes: [...new Set(NY_COUNTY_OFFICES.map((office) => office.officeTypeId))],
   partyPrimaryExempt: false,
 };
@@ -367,7 +367,8 @@ describe('New York counties family rules', () => {
     expect(in2027.withdrawalDeadline?.value).toBe('2027-04-05');
     expect(in2027.fee).toBeNull();
     expect(in2027.signatures).toBeNull();
-    expect(in2027.closesTime).toBeNull();
+    expect(in2027.closesTime?.value).toBe('17:00');
+    expect(in2027.closesTime?.citation.citation).toBe('N.Y. Election Law § 1-106(1)');
   });
 
   it('the opportunity-to-ballot and independent petitions have their own windows', () => {

@@ -726,7 +726,7 @@ export const utCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: UT_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) =>
-    withUtahFilingOfficer(office, filingTracks(office, contest, holidays)),
+    withUtahFilingOfficer(office, contest.date, filingTracks(office, contest, holidays)),
   certificationDate: ({ contest }, holidays) => certificationDate(contest, holidays),
   runPlan,
 };

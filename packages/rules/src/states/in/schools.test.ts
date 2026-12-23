@@ -59,7 +59,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures: IN_SCHOOLS_FIXTURES,
   declaredRules,
-  officialHosts: ['in.gov'],
+  officialHosts: ['in.gov', 'www.scstatehouse.gov'],
   // School board candidates show a party on the ballot (IC 3-8-2.5-2.5) but no party nominates
   // them at a primary: each files a petition of nomination (IC 3-8-2.5-2), so the type has no
   // party-primary filer and is left out here, as an office nominated outside a primary is.
@@ -136,7 +136,7 @@ describe('IN school and education rules', () => {
     // The signature count is the corporation's organization law's, which the office does not carry;
     // no fee is read.
     expect(track?.signatures).toBeNull();
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.petitionOpens?.value).toBe('2026-05-19');
     expect(track?.petitionDue?.value).toBe('2026-06-18');
     expect(track?.alternatives).toEqual([]);

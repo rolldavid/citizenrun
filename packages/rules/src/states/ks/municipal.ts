@@ -352,6 +352,7 @@ function townshipTracks(contest: ContestRef, holidays: StateHolidays): readonly 
       {
         ...baseTrack('independent', due),
         petitionDue: due,
+        fee: computed({ kind: 'none' }, due.citation),
         signatures: computed(
           { kind: 'percent_of_registered', percent: 5 },
           before ? INDEPENDENT_SIGNERS_BEFORE : INDEPENDENT_SIGNERS_NOW,

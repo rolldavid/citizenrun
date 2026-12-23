@@ -137,7 +137,7 @@ describe('AK school and education rules', () => {
     expect(weekdayOf('2027-08-06')).toBe(FRIDAY);
     expect(weekdayOf('2027-08-18')).toBe(WEDNESDAY);
     expect(declaration.closesTime).toBeNull();
-    expect(declaration.fee).toBeNull();
+    expect(declaration.fee?.value).toEqual({ kind: 'none' });
     expect(declaration.whereToFile?.value).toMatch(/director of elections/);
     // A contest that is not the October election takes no filing.
     expect(tracks(regional(), { date: '2027-11-02', kind: 'general', party: null })).toEqual([]);
@@ -151,6 +151,7 @@ describe('AK school and education rules', () => {
       '2027-09-30',
     ]);
     expect(weekdayOf('2027-09-30')).toBe(THURSDAY);
+    expect(writeIn.fee?.value).toEqual({ kind: 'none' });
     expect(writeIn.whereToFile?.value).toBe('the director of elections');
   });
 

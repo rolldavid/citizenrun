@@ -462,13 +462,9 @@ function filingTracks(
   assertServed(Number(contest.date.slice(0, 4)));
   if (office.trackSet === CO_COUNTY_DENVER) {
     const tracks = denverTracks(contest);
-    // Denver's charter governs both routes for its Clerk and Recorder.
-    if (
-      contest.date < '2027-01-01' ||
-      office.officeTypeId !== 'county-clerk' ||
-      office.templateKey !== 'denver-clerk-and-recorder'
-    )
+    if (contest.date < DENVER_PACKET_FROM) {
       return tracks;
+    }
     return tracks.map((t) => ({
       ...t,
       whereToFile: computed(

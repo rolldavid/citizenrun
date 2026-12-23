@@ -4203,7 +4203,17 @@ party_committee:
       schedule: va_no_public_election
       track_set: va_partisan
       partisan: null
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter5/section24.2-509/'
+          quote: 'The duly constituted authorities of the political party for the district, county, city, or town in which any other office is to be filled shall have the right to determine the method by which a party nomination for that office shall be made.'
+          citation: 'Va. Code § 24.2-509(A)'
+        - power: 'poll-worker-appointments'
+          relevance: 2
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter1/section24.2-115/'
+          quote: 'If practicable, officers shall be appointed from lists of nominations filed by the political parties entitled to appointments. The party shall file its nominations with the secretary of the electoral board at least 10 days before February 1 each year.'
+          citation: 'Va. Code § 24.2-115'
       pay: null
       pay_range: null
       benefits: null

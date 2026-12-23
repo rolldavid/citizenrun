@@ -347,11 +347,30 @@ describe('Utah statute pass, statewide', () => {
 
   it('defaults are replaced only where the statute speaks', async () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
-    // The State Auditor's type has no national default and no section read grants the office a
-    // power an id names (67-3-1: audits), so it has no rows at all.
+    // The State Auditor's type has no national default, and the office carries its cited
+    // constitutional and statutory public-account auditing powers.
     expect(defaults.get('statewide-executive-other') ?? []).toEqual([]);
-    expect(entry('state-auditor').powers).toEqual([]);
-    expect(powerRows('Utah State Auditor')).toEqual([]);
+    expect(entry('state-auditor').powers).toEqual([
+      {
+        power: 'public-fund-investment',
+        relevance: 2,
+        citation: 'Utah Const. art. VII, § 15(1)',
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S15_1800010118000101.html',
+        quote:
+          'The State Auditor shall perform financial post audits of public accounts except as otherwise provided by this Constitution.',
+      },
+      {
+        power: 'public-fund-investment',
+        relevance: 2,
+        citation: 'Utah Code § 67-3-1(1)(a)',
+        source_url: 'https://le.utah.gov/xcode/Title67/Chapter3/C67-3-S1_2025050720250507.html',
+        quote:
+          'The state auditor is the auditor of public accounts and is independent of any executive or administrative officers of the state.',
+      },
+    ]);
+    expect(powerRows('Utah State Auditor').map((p) => [p.power_id, p.relevance])).toEqual([
+      ['public-fund-investment', 2],
+    ]);
     // Both chambers carry their constitutional lawmaking powers with quotes.
     for (const chamber of merged.template.template.legislature) {
       expect(

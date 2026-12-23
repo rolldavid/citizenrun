@@ -58,6 +58,8 @@ const SB2311_2024 =
   'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2300-2399/SB2311SG.htm';
 const HB293_2025 =
   'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm';
+const GUIDE_2026 =
+  'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf';
 
 /** The first year the county officers' rules serve: the earliest published guide they reproduce. */
 const FIRST_SERVED_YEAR = 2019;
@@ -324,6 +326,12 @@ function petition(
 
 /** The first year the part gives the petition: the 2023 cycle, whose guide states the same counts. */
 const PETITION_FROM: IsoDate = '2023-01-01';
+const CONSTABLE_PETITION = cite(
+  'Mississippi Secretary of State, 2026 Candidate Qualifying Guide, p. 25 (Miss. Code Ann. § 23-15-359)',
+  GUIDE_2026,
+  'As an Independent Candidate: 1) Petition signed by not less than the statutory required number of qualified electors (registered voters) of the County (and district if applicable)... b. County district office: not less than fifteen (15) qualified electors of the district.',
+  PETITION_FROM,
+);
 const PETITIONS: readonly Versioned<Petition>[] = [
   {
     validFrom: PETITION_FROM,
@@ -719,13 +727,18 @@ function countyTracks(
       ),
     ];
   }
-  const petition =
-    deadline >= PETITION_FROM && office.templateKey !== CONSTABLES_KEY
-      ? selectVersion(PETITIONS, deadline)
-      : null;
+  const isConstable = office.templateKey === CONSTABLES_KEY;
+  const petition = deadline >= PETITION_FROM ? selectVersion(PETITIONS, deadline) : null;
   const district = bySupervisorsDistrict(office);
-  const signers = petition === null ? null : district ? petition.district : petition.county;
-  const count = district ? 15 : 50;
+  const signers =
+    petition === null
+      ? null
+      : isConstable
+        ? CONSTABLE_PETITION
+        : district
+          ? petition.district
+          : petition.county;
+  const count = district || isConstable ? 15 : 50;
   return [
     track(
       {
@@ -765,8 +778,8 @@ function commissionTracks(contest: ContestRef): readonly TrackOut[] {
         whereToFile: computed('the clerk of the board of supervisors', rule.signers),
       },
       rule.deadline,
-      // 23-15-213(3) asks the commissioners for a petition and no fee; 23-15-297 does not name them.
-      null,
+      // 23-15-213(3) requires only a petition of 50 qualified electors and no qualifying fee.
+      computed({ kind: 'none' }, rule.signers),
     ),
   ];
 }

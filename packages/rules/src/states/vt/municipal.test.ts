@@ -243,7 +243,7 @@ describe('Vermont municipal family', () => {
     expect(track?.signatures?.value).toEqual({ kind: 'fixed', count: 30 });
     expect(track?.signatures?.citation.quote).toContain('whichever is less');
     expect(track?.whereToFile?.value).toBe('the municipal clerk');
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
   });
 
   it("Burlington's offices follow their charter years", () => {

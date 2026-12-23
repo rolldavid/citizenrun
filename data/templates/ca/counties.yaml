@@ -736,8 +736,14 @@ government_types:
         schedule: ca_pension_board
         track_set: ca_no_filing
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'pension-investment'
+            relevance: 3
+            source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=31595'
+            quote: 'The board has exclusive control of the investment of the employees retirement fund.'
+            citation: 'Cal. Gov. Code § 31595'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

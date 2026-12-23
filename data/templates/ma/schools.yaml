@@ -50,7 +50,8 @@ government_types:
             source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter74/Section24'
             quote: 'three other superintendents to be elected at its city election by ballot, as provided in the will of Oliver Smith, and that said superintendents shall have the powers of local trustees elected under section three.'
             citation: 'M.G.L. c. 74, § 24'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

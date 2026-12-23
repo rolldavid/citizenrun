@@ -238,8 +238,8 @@ describe('Oregon counties family rules', () => {
     ]);
     expect(independent.whereToFile?.value).toBe('the county clerk');
     expect(independent.withdrawalDeadline?.value).toBe('2026-08-28');
-    // The certificate's fee and signature base are not known yet.
-    expect([independent.fee, independent.signatures]).toEqual([null, null]);
+    // No fee is charged for a certificate of nomination; the signature base is not supported yet.
+    expect([independent.fee?.value, independent.signatures]).toEqual([{ kind: 'none' }, null]);
   });
 
   it('incumbents file a week earlier from 2026', () => {

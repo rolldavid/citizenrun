@@ -231,13 +231,13 @@ describe('Kentucky municipal family', () => {
         t.signatures,
       ]);
     expect(shape(at('2028-05-16', 'primary', 'democratic'))).toEqual([
-      ['party_primary', '2027-11-03', '2028-01-07', '16:00', 5000, null],
+      ['party_primary', '2027-11-03', '2028-01-07', '16:00', 5000, 2],
     ]);
     expect(shape(at('2028-05-16', 'primary', 'republican'))).toEqual([
-      ['party_primary', '2027-11-03', '2028-01-07', '16:00', 5000, null],
+      ['party_primary', '2027-11-03', '2028-01-07', '16:00', 5000, 2],
     ]);
     expect(shape(at('2028-11-07', 'general', null))).toEqual([
-      ['independent', '2027-11-03', '2028-06-06', '16:00', 5000, null],
+      ['independent', '2027-11-03', '2028-06-06', '16:00', 5000, 2],
     ]);
   });
 

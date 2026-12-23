@@ -131,7 +131,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
         quote: "The state board has general control and supervision of the state's public education system."
         citation: 'Utah Code 53E-3-401(2)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 30100
+      period: 'meeting'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Code §§ 53E-3-202(1), 36-2-3(4) (State Board of Education members receive the same daily meeting salary as legislators); Utah Legislative Compensation Commission, 2026 report, pp. 7, 62'
     pay_range: null
     benefits: null
     eligibility:
@@ -192,7 +198,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
         quote: "The state board has general control and supervision of the state's public education system."
         citation: 'Utah Code 53E-3-401(2)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 30100
+      period: 'meeting'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Code §§ 53E-3-202(1), 36-2-3(4) (State Board of Education members receive the same daily meeting salary as legislators); Utah Legislative Compensation Commission, 2026 report, pp. 7, 62'
     pay_range: null
     benefits: null
     eligibility:
@@ -253,7 +265,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
         quote: "The state board has general control and supervision of the state's public education system."
         citation: 'Utah Code 53E-3-401(2)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 30100
+      period: 'meeting'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Code §§ 53E-3-202(1), 36-2-3(4) (State Board of Education members receive the same daily meeting salary as legislators); Utah Legislative Compensation Commission, 2026 report, pp. 7, 62'
     pay_range: null
     benefits: null
     eligibility:
@@ -314,7 +332,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
         quote: "The state board has general control and supervision of the state's public education system."
         citation: 'Utah Code 53E-3-401(2)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 30100
+      period: 'meeting'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Code §§ 53E-3-202(1), 36-2-3(4) (State Board of Education members receive the same daily meeting salary as legislators); Utah Legislative Compensation Commission, 2026 report, pp. 7, 62'
     pay_range: null
     benefits: null
     eligibility:
@@ -375,7 +399,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
         quote: "The state board has general control and supervision of the state's public education system."
         citation: 'Utah Code 53E-3-401(2)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 30100
+      period: 'meeting'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Code §§ 53E-3-202(1), 36-2-3(4) (State Board of Education members receive the same daily meeting salary as legislators); Utah Legislative Compensation Commission, 2026 report, pp. 7, 62'
     pay_range: null
     benefits: null
     eligibility:
@@ -436,7 +466,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
         quote: "The state board has general control and supervision of the state's public education system."
         citation: 'Utah Code 53E-3-401(2)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 30100
+      period: 'meeting'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Code §§ 53E-3-202(1), 36-2-3(4) (State Board of Education members receive the same daily meeting salary as legislators); Utah Legislative Compensation Commission, 2026 report, pp. 7, 62'
     pay_range: null
     benefits: null
     eligibility:
@@ -497,7 +533,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
         quote: "The state board has general control and supervision of the state's public education system."
         citation: 'Utah Code 53E-3-401(2)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 30100
+      period: 'meeting'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Code §§ 53E-3-202(1), 36-2-3(4) (State Board of Education members receive the same daily meeting salary as legislators); Utah Legislative Compensation Commission, 2026 report, pp. 7, 62'
     pay_range: null
     benefits: null
     eligibility:
@@ -558,7 +600,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
         quote: "The state board has general control and supervision of the state's public education system."
         citation: 'Utah Code 53E-3-401(2)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 30100
+      period: 'meeting'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Code §§ 53E-3-202(1), 36-2-3(4) (State Board of Education members receive the same daily meeting salary as legislators); Utah Legislative Compensation Commission, 2026 report, pp. 7, 62'
     pay_range: null
     benefits: null
     eligibility:
@@ -619,7 +667,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
         quote: "The state board has general control and supervision of the state's public education system."
         citation: 'Utah Code 53E-3-401(2)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 30100
+      period: 'meeting'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Code §§ 53E-3-202(1), 36-2-3(4) (State Board of Education members receive the same daily meeting salary as legislators); Utah Legislative Compensation Commission, 2026 report, pp. 7, 62'
     pay_range: null
     benefits: null
     eligibility:
@@ -680,7 +734,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
         quote: "The state board has general control and supervision of the state's public education system."
         citation: 'Utah Code 53E-3-401(2)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 30100
+      period: 'meeting'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Code §§ 53E-3-202(1), 36-2-3(4) (State Board of Education members receive the same daily meeting salary as legislators); Utah Legislative Compensation Commission, 2026 report, pp. 7, 62'
     pay_range: null
     benefits: null
     eligibility:
@@ -741,7 +801,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
         quote: "The state board has general control and supervision of the state's public education system."
         citation: 'Utah Code 53E-3-401(2)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 30100
+      period: 'meeting'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Code §§ 53E-3-202(1), 36-2-3(4) (State Board of Education members receive the same daily meeting salary as legislators); Utah Legislative Compensation Commission, 2026 report, pp. 7, 62'
     pay_range: null
     benefits: null
     eligibility:
@@ -802,7 +868,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
         quote: "The state board has general control and supervision of the state's public education system."
         citation: 'Utah Code 53E-3-401(2)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 30100
+      period: 'meeting'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Code §§ 53E-3-202(1), 36-2-3(4) (State Board of Education members receive the same daily meeting salary as legislators); Utah Legislative Compensation Commission, 2026 report, pp. 7, 62'
     pay_range: null
     benefits: null
     eligibility:
@@ -863,7 +935,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
         quote: "The state board has general control and supervision of the state's public education system."
         citation: 'Utah Code 53E-3-401(2)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 30100
+      period: 'meeting'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Code §§ 53E-3-202(1), 36-2-3(4) (State Board of Education members receive the same daily meeting salary as legislators); Utah Legislative Compensation Commission, 2026 report, pp. 7, 62'
     pay_range: null
     benefits: null
     eligibility:
@@ -924,7 +1002,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
         quote: "The state board has general control and supervision of the state's public education system."
         citation: 'Utah Code 53E-3-401(2)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 30100
+      period: 'meeting'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Code §§ 53E-3-202(1), 36-2-3(4) (State Board of Education members receive the same daily meeting salary as legislators); Utah Legislative Compensation Commission, 2026 report, pp. 7, 62'
     pay_range: null
     benefits: null
     eligibility:
@@ -985,7 +1069,13 @@ statewide:
         source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
         quote: "The state board has general control and supervision of the state's public education system."
         citation: 'Utah Code 53E-3-401(2)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 30100
+      period: 'meeting'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Code §§ 53E-3-202(1), 36-2-3(4) (State Board of Education members receive the same daily meeting salary as legislators); Utah Legislative Compensation Commission, 2026 report, pp. 7, 62'
     pay_range: null
     benefits: null
     eligibility:

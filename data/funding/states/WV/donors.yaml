@@ -1,0 +1,420 @@
+# DATA-funding-state-donors
+state: WV
+reviewed_on: '2026-12-23'
+donors:
+  - key: state:WV:aft-west-virginia
+    name: 'AFT - West Virginia'
+    spellings:
+      - 'AFT - West Virginia'
+      - 'AFT PAC'
+      - 'AFT - WV'
+      - 'AFT WEST VIRGINIA'
+      - 'AFT-WV'
+    decided_on: '2026-12-23'
+  - key: state:WV:american-electric-power
+    name: 'American Electric Power'
+    spellings:
+      - 'American Electric Power'
+      - 'American Electric Power PAC'
+      - 'AMERICAN ELECTRIC POWER PAC'
+      - 'AMERICAN ELECTRIC POWER'
+      - 'American Electric Power Political Action Committee'
+      - 'American electric power'
+      - 'american electric power'
+      - 'American Electric Power-PAC'
+      - 'AMERICAN ELECTRIC POWER - PAC'
+    decided_on: '2026-12-23'
+  - key: state:WV:american-electric-power-committee-for-responsible-government
+    name: 'American Electric Power Committee for Responsible Government'
+    spellings:
+      - 'American Electric Power Committee for Responsible Government'
+      - 'American Electric Power - Committee for Responsible Government'
+      - 'THE AMERICAN ELECTRIC POWER COMMITTEE FOR RESPONSIBLE GOVERNMENT'
+      - 'American Electric Power - Committee For Responsible Government'
+      - 'American Electric Power - Committee for Responsible Government PAC'
+      - 'American Electric Power--Committee For Responsible Government'
+      - 'American Electric Power committee for Responsible Government'
+      - 'American Electric Power Committee For Responsible Government'
+      - 'American Electric Power-Committee for Responsible Government'
+      - 'American Electric Power � Committee for Responsible Government'
+    decided_on: '2026-12-23'
+  - key: state:WV:arch-pac
+    name: 'Arch PAC'
+    spellings:
+      - 'Arch PAC'
+      - 'ARCH PAC'
+      - 'Arch Pac'
+      - 'ARCH Pac'
+      - 'arch pac'
+    decided_on: '2026-12-23'
+  - key: state:WV:blue-and-gold-pac
+    name: 'Blue and Gold PAC'
+    spellings:
+      - 'Blue and Gold PAC'
+      - 'Blue and Gold Fund'
+      - 'Blue & Gold Fund'
+      - 'Blue & Gold PAC'
+      - 'BLUE AND GOLD FUND'
+    decided_on: '2026-12-23'
+  - key: state:WV:community-bankers-political-action-committee
+    name: 'Community Bankers Political Action Committee'
+    spellings:
+      - 'Community Bankers Political Action Committee'
+      - 'Community Bankers PAC'
+      - 'Community Bankers'
+      - 'Community Bankers of West Virginia Political Action Committee'
+      - 'COMMUNITY BANKERS'
+      - 'COMMUNITY BANKERS POLITICAL ACTION COMMITTEE'
+      - 'WV Community Bankers PAC'
+      - 'COMMUNITY BANKERS PAC'
+      - 'WV COMMUNITY BANKERS PAC'
+    decided_on: '2026-12-23'
+  - key: state:WV:crna-pac-of-wv
+    name: 'CRNA PAC of WV'
+    spellings:
+      - 'CRNA PAC of WV'
+      - 'CRNA PAC of West Virginia'
+      - 'CRNA PAC OF WEST VIRGINIA'
+      - 'CRNA PAC'
+      - 'CRNA PAC OF WV'
+      - 'CRNA Political Action Committee of West Virginia'
+      - 'CRNA Pac of WV'
+      - 'CRNA of WV'
+    decided_on: '2026-12-23'
+  - key: state:WV:dominion-energy-pac
+    name: 'Dominion Energy PAC'
+    spellings:
+      - 'Dominion Energy PAC'
+      - 'Dominion Energy Inc. Political Action Committee'
+      - 'Dominion Energy Inc. PAC'
+      - 'Dominion Energy Inc'
+      - 'Dominion Energy Inc Political Action'
+      - 'Dominion Energy Inc.PAC'
+      - 'Dominion Energy Political Action Committee'
+      - 'Dominion Energy'
+      - 'Dominion Energy Inc PAC'
+      - 'DOMINION ENERGY PAC'
+      - 'Dominion Energy Inc.'
+      - 'Dominion Energy PAc'
+      - 'Dominion Energy Inc Political Action Committee'
+      - 'Dominion Energy Inc - Political Action Committee'
+      - 'DOMINION ENERGY'
+      - 'Dominion Energy INC. PAC'
+      - 'Dominion Energy Inc. Political Action'
+    decided_on: '2026-12-23'
+  - key: state:WV:first-energy-pac
+    name: 'First Energy PAC'
+    spellings:
+      - 'First Energy PAC'
+      - 'First Energy Political Action Committee'
+      - 'First Energy'
+      - 'First Energy Pac'
+      - 'FIRST ENERGY PAC'
+      - 'first energy'
+      - 'FIRST ENERGY'
+      - 'first energy PAC'
+      - 'first energy pac'
+    decided_on: '2026-12-23'
+  - key: state:WV:firstenergy-political-action-committee
+    name: 'FirstEnergy Political Action Committee'
+    spellings:
+      - 'FirstEnergy Political Action Committee'
+      - 'FirstEnergy PAC'
+      - 'FirstEnergy'
+      - 'FIRSTENERGY CORP. POLITICAL ACTION COMMITTEE'
+    decided_on: '2026-12-23'
+  - key: state:WV:gopac-the-gas-and-oil-political-action-committee
+    name: 'GOpac The Gas and Oil Political Action Committee'
+    spellings:
+      - 'GOpac The Gas and Oil Political Action Committee'
+    decided_on: '2026-12-23'
+  - key: state:WV:greater-wv-carpenters-pec
+    name: 'Greater WV Carpenters PEC'
+    spellings:
+      - 'Greater WV Carpenters PEC'
+      - 'GREATER WV CARPENTERS PEC'
+      - 'Greater Wv Carpenters PEC'
+    decided_on: '2026-12-23'
+  - key: state:WV:hospac
+    name: 'HOSPAC'
+    spellings:
+      - 'HOSPAC'
+      - 'Hospac'
+      - 'WV HOSPAC'
+      - 'hospac'
+    decided_on: '2026-12-23'
+  - key: state:WV:hub-pac
+    name: 'HUB-PAC'
+    spellings:
+      - 'HUB-PAC'
+      - 'HUB PAC'
+      - 'HUB Political Action Committee'
+      - 'Hub-PAC'
+      - 'HUB - PAC'
+      - 'The HUB PAC'
+      - 'HUB Pac'
+      - 'HUB-Pac'
+      - 'HUB- PAC'
+      - 'HUB=PAC'
+    decided_on: '2026-12-23'
+  - key: state:WV:marathon-petroleum-corporation-employees-political-action-committee
+    name: 'Marathon Petroleum Corporation Employees Political Action Committee'
+    spellings:
+      - 'Marathon Petroleum Corporation Employees Political Action Committee'
+      - 'Marathon Petroleum Corporation Employees PAC'
+      - 'Marathon Petroleum Corp Employees Political Action Committee'
+      - 'MARATHON PETROLEUM EMPLOYEES PAC'
+      - 'Marathon Petroleum Corporation - Employees Political Action Committee'
+      - 'Marathon Petroleum Corp Employees PAC'
+      - 'MARATHON PETROLEUM CORP EMPLOYEES PAC'
+      - 'Marathon Petroleum Corp. Employees PAC'
+      - 'Marathon Petroleum Corporation - Employees PAC'
+      - 'Marathon Petroleum Employees PAC'
+      - 'MARATHON PETROLEUM CORPORATION EMPLOYEES PAC'
+    decided_on: '2026-12-23'
+  - key: state:WV:operators-political-education-and-education-committee-o-p-e-c
+    name: 'Operators Political Education & Education Committee (O.P.E.C)'
+    spellings:
+      - 'Operators Political Education & Education Committee (O.P.E.C)'
+    decided_on: '2026-12-23'
+  - key: state:WV:rpac
+    name: 'RPAC'
+    spellings:
+      - 'RPAC'
+      - 'rpac'
+      - 'RPAC Political Action Committee'
+    decided_on: '2026-12-23'
+  - key: state:WV:seiu-district-1199-pac
+    name: 'SEIU District 1199 PAC'
+    spellings:
+      - 'SEIU District 1199 PAC'
+      - 'SEIU District 1199 WV PAC'
+    decided_on: '2026-12-23'
+  - key: state:WV:the-chamber-pac
+    name: 'The Chamber PAC'
+    spellings:
+      - 'The Chamber PAC'
+      - 'THE CHAMBER PAC'
+      - 'WV Chamber PAC'
+      - 'Chamber PAC'
+      - 'West Virginia Chamber PAC'
+      - 'West Virginia Chamber Political Action Committee'
+      - 'West Virginia Chamber'
+      - 'CHAMBER PAC'
+      - 'The Chamber'
+      - 'the chamber pac'
+    decided_on: '2026-12-23'
+  - key: state:WV:united-mine-workers-of-america-coal-miners-pac-umwa-pac
+    name: 'United Mine Workers of America Coal Miners PAC (UMWA PAC)'
+    spellings:
+      - 'United Mine Workers of America Coal Miners PAC (UMWA PAC)'
+    decided_on: '2026-12-23'
+  - key: state:WV:west-virginia-auto-and-truck-dealers-wv-car-pac
+    name: 'West Virginia Auto and Truck Dealers (WV Car PAC)'
+    spellings:
+      - 'West Virginia Auto and Truck Dealers (WV Car PAC)'
+    decided_on: '2026-12-23'
+  - key: state:WV:west-virginia-beer-wholesalers-pac-wv-bw-pac
+    name: 'West Virginia Beer Wholesalers PAC (WV BW PAC)'
+    spellings:
+      - 'West Virginia Beer Wholesalers PAC (WV BW PAC)'
+    decided_on: '2026-12-23'
+  - key: state:WV:west-virginia-building-and-construction-trades-pac
+    name: 'West Virginia Building & Construction Trades PAC'
+    spellings:
+      - 'West Virginia Building & Construction Trades PAC'
+      - 'Building and Construction Trades'
+      - 'Building and Construction Trades PAC'
+      - 'Building and Construction Trades Political Action Committee'
+      - 'Building & Construction Trades PAC'
+      - 'Building And Construction Trades Political Action Committee'
+      - 'BUILDING AND CONSTRUCTION TRADES'
+      - 'Building And Construction Trades'
+      - 'BUILDING AND CONSTRUCTION TRADES POLITICAL ACTION COMMITTEE'
+      - 'Building And Construction Trades PAC'
+      - 'Building & Construction Trades'
+      - 'Building and Construction Trades - Political Action Committee'
+      - 'WV Building and Construction Trades'
+      - 'WV Building and Construction Trades PAC'
+      - 'WV Building and Construction Trades Political Action Committee'
+      - 'Building and construction trades'
+      - 'BUILDING & CONSTRUCTION TRADES'
+    decided_on: '2026-12-23'
+  - key: state:WV:west-virginia-car
+    name: 'West Virginia Car'
+    spellings:
+      - 'West Virginia Car'
+      - 'West Virginia CAR'
+      - 'WEST VIRGINIA CAR'
+      - 'WV CAR PAC'
+      - 'WV CAR'
+      - 'WV CAR Pac'
+      - 'wv car'
+      - 'WV Car'
+      - 'West Virginia Car PAC'
+    decided_on: '2026-12-23'
+  - key: state:WV:west-virginia-chamber-of-commerce-the-chamber-pac
+    name: 'West Virginia Chamber of Commerce (The Chamber PAC)'
+    spellings:
+      - 'West Virginia Chamber of Commerce (The Chamber PAC)'
+    decided_on: '2026-12-23'
+  - key: state:WV:west-virginia-dental-association-political-action-committee
+    name: 'West Virginia Dental Association Political Action Committee'
+    spellings:
+      - 'West Virginia Dental Association Political Action Committee'
+      - 'West Virginia Dental Association'
+      - 'WV Dental Association'
+      - 'West Virginia Dental Association PAC'
+      - 'WEST VIRGINIA DENTAL ASSOCIATION PAC'
+      - 'WV Dental Assoc. PAC'
+      - 'WV Dental Association PAC'
+      - 'WV DENTAL ASSOCIATION PAC'
+    decided_on: '2026-12-23'
+  - key: state:WV:west-virginia-health-care-pac
+    name: 'West Virginia Health Care PAC'
+    spellings:
+      - 'West Virginia Health Care PAC'
+      - 'WEST VIRGINIA HEALTH CARE PAC'
+      - 'WV Health Care PAC'
+      - 'West Virginia Health Care Pac'
+      - 'WV Health Care Pac'
+      - 'West Virginia Health Care Political Action Committee'
+      - 'West Virginia Health Care'
+      - 'West Virginia Health care Pac'
+    decided_on: '2026-12-23'
+  - key: state:WV:west-virginia-hospital-association-hospac
+    name: 'West Virginia Hospital Association (HOSPAC)'
+    spellings:
+      - 'West Virginia Hospital Association (HOSPAC)'
+      - 'WV Hospital Association (HOSPAC)'
+    decided_on: '2026-12-23'
+  - key: state:WV:west-virginia-laborers-district-council-pac
+    name: "West Virginia Laborers' District Council PAC"
+    spellings:
+      - "West Virginia Laborers' District Council PAC"
+      - 'Laborers District Council PAC'
+    decided_on: '2026-12-23'
+  - key: state:WV:west-virginia-optometric-association-pac
+    name: 'West Virginia Optometric Association PAC'
+    spellings:
+      - 'West Virginia Optometric Association PAC'
+    decided_on: '2026-12-23'
+  - key: state:WV:west-virginia-realtors-pac-rpac
+    name: 'West Virginia Realtors PAC (RPAC)'
+    spellings:
+      - 'West Virginia Realtors PAC (RPAC)'
+      - 'Realtors Political Action Committee (RPAC)'
+    decided_on: '2026-12-23'
+  - key: state:WV:west-virginia-republican-state-executive-committee
+    name: 'West Virginia Republican State Executive Committee'
+    spellings:
+      - 'West Virginia Republican State Executive Committee'
+      - 'Republican Executive Committee'
+    decided_on: '2026-12-23'
+  - key: state:WV:west-virginia-trial-lawyers-association-lawpac
+    name: 'West Virginia Trial Lawyers Association (LAWPAC)'
+    spellings:
+      - 'West Virginia Trial Lawyers Association (LAWPAC)'
+    decided_on: '2026-12-23'
+  - key: state:WV:wild-and-wonderful-pac
+    name: 'Wild & Wonderful PAC'
+    spellings:
+      - 'Wild & Wonderful PAC'
+      - 'Wild and Wonderful PAC'
+      - 'Wild & Wonderful'
+      - 'Wild and Wonderful Pac'
+      - 'WILD AND WONDERFUL PAC'
+      - 'Wild & Wonderful Pac'
+      - 'WILD & WONDERFUL PAC'
+      - 'Wild & Wonderful Political Action Committee'
+      - 'WILD & WONDERFUL'
+      - 'Wild and Wonderful'
+      - 'wild & wonderful pac'
+    decided_on: '2026-12-23'
+  - key: state:WV:wv-appalachian-laborers-district-council-pac
+    name: "WV Appalachian Laborers' District Council PAC"
+    spellings:
+      - "WV Appalachian Laborers' District Council PAC"
+      - 'WV Appalachian Laborers District Council'
+      - 'WV Appalachian Laborers District Council PAC'
+      - "WV Appalachian Laborers' District Council"
+      - "WV Appalachian Laborers' District Council Political Action Committee"
+      - 'WV APPALACHIAN LABORERS DISTRICT COUNCIL PAC'
+      - 'WV APPALACHIAN LABORERS DISTRICT COUNCIL'
+      - 'WV Appalachian Laborers District Council Political Action Committee'
+      - "West Virginia Appalachian Laborers' District Council PAC"
+      - 'West Virginia Appalachian Laborers District Council Political Action Committee'
+      - "WV APPALACHIAN LABORERS' DISTRICT COUNCIL PAC"
+      - "WV Appalachian laborers' district council PAC"
+      - "WV Appalachian Laborers' District Council - PAC"
+      - 'wv appalachian laborers district council'
+    decided_on: '2026-12-23'
+  - key: state:WV:wv-automobile-dealers-association
+    name: 'WV Automobile Dealers Association'
+    spellings:
+      - 'WV Automobile Dealers Association'
+      - 'West Virginia Automobile Dealers Association'
+      - 'WV AUTOMOBILE DEALERS ASSOCIATION'
+      - "WV Automobile Dealers' Association"
+      - 'WV Automobile Dealers Assoc'
+      - 'WV Automobile and Dealers Assoc.'
+      - 'wv automobile dealers association'
+    decided_on: '2026-12-23'
+  - key: state:WV:wv-bank-pac
+    name: 'WV Bank PAC'
+    spellings:
+      - 'WV Bank PAC'
+      - 'West Virginia Bank PAC'
+      - 'WV BANK PAC'
+      - 'WV Bank Pac'
+      - 'WV Bank PAc'
+    decided_on: '2026-12-23'
+  - key: state:WV:wv-bankers-association
+    name: 'WV Bankers Association'
+    spellings:
+      - 'WV Bankers Association'
+      - 'WV Bankers Association PAC'
+      - 'West Virginia Bankers Association PAC'
+      - 'West Virginia Bankers Association Political Action Committee'
+      - 'West Virginia Bankers Association'
+      - 'WV Bankers Assoc PAC'
+    decided_on: '2026-12-23'
+  - key: state:WV:wv-lawpac
+    name: 'WV LAWPAC'
+    spellings:
+      - 'WV LAWPAC'
+      - 'LAWPAC'
+      - 'WV Lawpac'
+      - 'WV LawPac'
+      - 'WV LawPAC'
+      - 'lawpac'
+      - 'Lawpac'
+      - 'Wv Lawpac'
+      - 'wv lawpac'
+    decided_on: '2026-12-23'
+  - key: state:WV:wv-optometric-physicians-pac
+    name: 'WV Optometric Physicians PAC'
+    spellings:
+      - 'WV Optometric Physicians PAC'
+      - 'WV OPTOMETRIC PHYSICIANS PAC'
+      - 'WV Optometric Physicians'
+      - 'West Virginia Optometric Physicians Political Action Committee'
+      - 'WV Optometric Physicians Pac'
+      - 'West Virginia Optometric Physicians PAC'
+    decided_on: '2026-12-23'
+  - key: state:WV:wvbankpac
+    name: 'WVBankPAC'
+    spellings:
+      - 'WVBankPAC'
+      - 'WVBANKPAC'
+      - 'WVBankPac'
+    decided_on: '2026-12-23'
+  - key: state:WV:wvbw-pac
+    name: 'WVBW PAC'
+    spellings:
+      - 'WVBW PAC'
+      - 'WVBW Pac'
+      - 'WVBW'
+      - 'WVBW Political Action Committee'
+      - 'WVBW Political Action'
+    decided_on: '2026-12-23'
