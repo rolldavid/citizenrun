@@ -223,6 +223,21 @@ describe('parsePerfApiArgs', () => {
     );
   });
 
+  it('the visitor run', () => {
+    const run = ['--base-url', 'http://localhost:8080', '--out-dir', '/p', '--visitor'];
+    expect(parsePerfApiArgs(run)).toMatchObject({
+      visitor: true,
+      budgets: ['BUD-api-office', 'BUD-api-explore'],
+    });
+    expect(parsePerfApiArgs([...run, '--budgets', 'BUD-api-office']).budgets).toEqual([
+      'BUD-api-office',
+    ]);
+    expect(() => parsePerfApiArgs([...run, '--budgets', 'BUD-api-feed'])).toThrow(/--budgets/);
+    expect(() => parsePerfApiArgs([...run, '--email', 'load_01@example.test'])).toThrow(/--email/);
+    expect(() => parsePerfApiArgs([...run, '--address'])).toThrow(/--address/);
+    expect(() => parsePerfApiArgs([...run, '--visitor'])).toThrow(/twice/);
+  });
+
   it('the email option', () => {
     expect(parsePerfApiArgs([...RUN, '--email', 'load_01@example.test']).email).toBe(
       'load_01@example.test',
@@ -540,6 +555,8 @@ type Overrides = {
   /** How many districts GET /v1/me/districts lists. */
   districts?: number;
   me?: { id: string; personalize: boolean };
+  /** Answers with no account, in pages of 24 (D-1088). */
+  visitors?: boolean;
 };
 
 /** An account id outside the permanent holdout, and one inside it (L-feed-arm). */
@@ -624,7 +641,7 @@ function harness(
         }
         return json(200, { token: TOKEN, created: true, expiresAt: '2026-04-01T00:00:00.000Z' });
       }
-      if (headers.get('Authorization') !== `Bearer ${TOKEN}`) {
+      if (overrides.visitors !== true && headers.get('Authorization') !== `Bearer ${TOKEN}`) {
         return error(401, 'unauthenticated');
       }
       if (method === 'GET' && path === '/v1/me') {
@@ -706,9 +723,10 @@ function harness(
           });
         }
         if (q.get('scope') === 'nation' && q.get('limit') === '50') {
-          const page = q.get('cursor') === null ? 0 : 1;
-          const items = Array.from({ length: 50 }, (_, i) => ({
-            slug: slugOf(page * 50 + i),
+          const size = overrides.visitors === true ? 24 : 50;
+          const page = Number(/[0-9]+$/.exec(q.get('cursor') ?? '')?.[0] ?? -1) + 1;
+          const items = Array.from({ length: size }, (_, i) => ({
+            slug: slugOf(page * size + i),
             state: 'ZZ',
           }));
           return json(200, { items, nextCursor: `fixtureCursor${String(page)}`, total: null });
@@ -1022,6 +1040,32 @@ describe('main', () => {
     expect(records).not.toContain(TOKEN);
     expect(records).not.toContain('@');
     expect(records).not.toContain('fixture-office');
+  });
+
+  it('a visitor run signs in no account and measures the office page and Explore', async () => {
+    const h = harness({ visitors: true }, {});
+    const args = ['--base-url', 'http://localhost:8080', '--visitor', '--out-dir', '/p'];
+    expect(await main(args, h.deps)).toBe(0);
+    expect([...h.written.keys()].sort()).toEqual([
+      '/p/BUD-api-explore-visitor.json',
+      '/p/BUD-api-office-visitor.json',
+    ]);
+    expect(Object.fromEntries(h.counts)).toEqual({ list: 5 + 200, office: 200, search: 200 });
+    const times = h.starts.get('office') ?? [];
+    for (let i = 1; i < times.length; i += 1) {
+      expect((times[i] ?? 0) - (times[i - 1] ?? 0)).toBeGreaterThanOrEqual(250);
+    }
+    for (const headers of h.headersSeen) {
+      expect(headers.get('Authorization')).toBeNull();
+      expect(headers.get('Cookie')).toBeNull();
+      expect(headers.get('x-real-ip')).toBe('192.0.2.201');
+    }
+    for (const text of h.written.values()) {
+      const record = JSON.parse(text) as { viewer?: string; method: string };
+      expect(record.viewer).toBe('visitor');
+      expect(record.method).toContain('with no account');
+      expect(record.method).not.toContain('five issues');
+    }
   });
 
   it('sign-in goes through the shared helper', async () => {
