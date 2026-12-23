@@ -16,13 +16,14 @@ import {
   VISITOR_PAGE_MAX,
 } from '@citizenrun/shared';
 import type { OfficeListPage } from '@citizenrun/shared';
+import { randomToken } from '@citizenrun/shared/crypto';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { RATE_LIMIT_POLICIES } from '../config/rate-limits.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { signIn } from '../testing/auth.ts';
-import type { TestAuth, TestResponse } from '../testing/request.ts';
+import type { TestAuth, TestRequestOptions, TestResponse } from '../testing/request.ts';
 
 // What a visitor with no account reads of Explore (D-1088): public items alone, no account in a
 // search, no answer kept by a cache, and no more than a bounded list at a bounded pace.
@@ -134,6 +135,34 @@ describe('what a visitor reads', () => {
     expect((await get('/v1/search', { q: 'fixture', type: 'user' })).status).toBe(401);
     // Nobody's status changes for the search.
     expect(await db.select().from(users).where(eq(users.id, user.id))).toHaveLength(1);
+  });
+
+  it('a session that ended or never was is refused once, and its cookie cleared', async () => {
+    const zip = { zip: '00034' };
+    const reads: [string, (options: TestRequestOptions) => Promise<TestResponse>][] = [
+      ['the grid', (o) => testApp.request.get('/v1/explore', o)],
+      ['the offices', (o) => testApp.request.get('/v1/offices', o)],
+      ['search', (o) => testApp.request.get('/v1/search', { ...o, query: { q: 'clerk' } })],
+      ['the landing', (o) => testApp.request.get('/v1/landing', o)],
+      ['the grid of a ZIP code', (o) => testApp.request.post('/v1/explore/query', o)],
+      ['the offices of a ZIP code', (o) => testApp.request.post('/v1/offices/query', o)],
+      ['a ZIP code', (o) => testApp.request.post('/v1/geo/zip', o)],
+    ];
+    for (const [name, read] of reads) {
+      const body = name.includes('ZIP') ? { body: zip } : {};
+      for (const kind of ['cookie', 'bearer'] as const) {
+        for (const token of [randomToken(), 'not a token']) {
+          const res = await read({ ...body, auth: { kind, token } });
+          expect(res.status, `${name}, ${kind}`).toBe(401);
+          expect(await res.json()).toMatchObject({ error: { code: 'unauthenticated' } });
+          if (kind === 'cookie') {
+            expect(res.headers.get('Set-Cookie'), name).toContain('Max-Age=0');
+          }
+        }
+      }
+      // Without the cookie the same person is a visitor.
+      expect((await read({ ...body, client: 'web' })).status, name).not.toBe(401);
+    }
   });
 
   it('no answer is kept by a cache', async () => {
