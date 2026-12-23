@@ -1,13 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import {
-  APPLE_APP_LINK_COMPONENTS,
-  color,
-  FONT_FILES,
-  fixed,
-  goHost,
-  SLIDE_FONT_FILES,
-} from '@citizenrun/shared';
+import { APPLE_APP_LINK_COMPONENTS, color, FONT_FILES, fixed, goHost } from '@citizenrun/shared';
+import { SLIDE_FONT_FILES } from '@citizenrun/shared/slide';
 import { getConfig } from 'expo/config';
 import type { ExpoConfig } from 'expo/config';
 import { describe, expect, it, vi } from 'vitest';

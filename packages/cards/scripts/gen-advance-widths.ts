@@ -2,7 +2,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { create } from 'fontkit';
-import { FONT_FILES, SLIDE_FONT_FILES } from '@citizenrun/shared';
+import { FONT_FILES } from '@citizenrun/shared';
+import { SLIDE_FONT_FILES } from '@citizenrun/shared/slide';
 import type { FaceMetrics, FontMetrics } from '../src/layout-text.ts';
 
 // CARD-font-metrics (D-272): reads the four committed TTF files and writes the advance-width table
