@@ -49,6 +49,17 @@ const MEASURING: ViewStyle = {
   flexDirection: 'row',
   opacity: 0,
 };
+// The measured chips are as wide as all of them together. This box is the row's own size and cuts
+// them there, so they never widen what the row stands in and nothing scrolls sideways to reach them.
+const MEASURING_CLIP: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  right: 0,
+  bottom: 0,
+  left: 0,
+  overflow: 'hidden',
+  pointerEvents: 'none',
+};
 const UNSEEN = {
   pointerEvents: 'none',
   'aria-hidden': true,
@@ -337,29 +348,33 @@ function FittedRow({
         setRoom(event.nativeEvent.layout.width);
       }}
     >
-      <View style={MEASURING} {...UNSEEN}>
-        {chips.map((chip) => (
+      <View style={MEASURING_CLIP}>
+        <View style={MEASURING} {...UNSEEN}>
+          {chips.map((chip) => (
+            <View
+              key={chip.id}
+              onLayout={(event: LayoutChangeEvent) => {
+                const width = Math.ceil(event.nativeEvent.layout.width);
+                const key = measureKey(chip);
+                setWidths((before) =>
+                  before[key] === width ? before : { ...before, [key]: width },
+                );
+              }}
+            >
+              <Measured
+                chip={chip}
+                selected={chip.id === selectedId}
+                testID={`${testID}-measure-${chip.id}`}
+              />
+            </View>
+          ))}
           <View
-            key={chip.id}
-            onLayout={(event: LayoutChangeEvent) => {
-              const width = Math.ceil(event.nativeEvent.layout.width);
-              const key = measureKey(chip);
-              setWidths((before) => (before[key] === width ? before : { ...before, [key]: width }));
+            onLayout={(event) => {
+              setMoreWidth(Math.ceil(event.nativeEvent.layout.width));
             }}
           >
-            <Measured
-              chip={chip}
-              selected={chip.id === selectedId}
-              testID={`${testID}-measure-${chip.id}`}
-            />
+            <Chip label={moreLabel} testID={`${testID}-measure-more`} />
           </View>
-        ))}
-        <View
-          onLayout={(event) => {
-            setMoreWidth(Math.ceil(event.nativeEvent.layout.width));
-          }}
-        >
-          <Chip label={moreLabel} testID={`${testID}-measure-more`} />
         </View>
       </View>
       {ready ? (
