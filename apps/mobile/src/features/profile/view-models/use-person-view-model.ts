@@ -13,6 +13,7 @@ import {
   takeClaimDialogRequest,
   useFeedOriginReporter,
 } from '@/lib/navigation';
+import { askForAccount } from '@/lib/pending-action';
 import { rememberRecipient } from '@/lib/share-handoff';
 import { useShareMenu } from '@/lib/share-menu';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
@@ -275,7 +276,17 @@ export function usePersonViewModel(slug: string): PersonViewModel {
             if (event !== null) feed.report(event);
             toggleFollow();
           }
-        : signInHere;
+        : () => {
+            askForAccount({ kind: 'follow_person', personId: detail.id, slug: detail.slug });
+          };
+
+  // A visitor is not told whether the owner takes messages; that is answered once they have an account.
+  const askToMessage =
+    signedIn || claimedBy === null
+      ? null
+      : () => {
+          askForAccount({ kind: 'message', userId: claimedBy.id, handle: claimedBy.handle });
+        };
 
   const view = viewStateOf<PersonReadyData | null>(
     [querySource(person)],
@@ -323,6 +334,7 @@ export function usePersonViewModel(slug: string): PersonViewModel {
             report,
             block,
             messageHref,
+            onAskToMessage: askToMessage,
             publicPage,
           },
     online,

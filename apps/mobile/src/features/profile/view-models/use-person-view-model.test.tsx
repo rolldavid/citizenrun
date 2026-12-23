@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { takePendingAction } from '@/lib/pending-action';
 import type * as PublicPageDataModule from '@/lib/public-page-data';
 import { resetSessionPresence } from '@/lib/session-state';
 import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
@@ -506,6 +507,11 @@ describe('usePersonViewModel on a public page', () => {
     expect(claim).not.toBeNull();
     act(() => {
       onToggleFollow?.();
+    });
+    expect(takePendingAction()?.action).toEqual({
+      kind: 'follow_person',
+      personId: carol.id,
+      slug: carol.slug,
     });
     act(() => {
       claim?.onOpen();

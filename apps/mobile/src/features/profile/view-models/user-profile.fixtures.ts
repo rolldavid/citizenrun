@@ -70,6 +70,7 @@ function readyData(overrides: Partial<ReadyData> = {}): ReadyData {
     profile: BELL,
     onToggleFollow: noop,
     messageHref: null,
+    onAskToMessage: null,
     help: null,
     running: [],
     posts: pagedOf(GRID, 'ready'),

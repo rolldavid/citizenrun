@@ -36,6 +36,7 @@ export type UserProfileViewModel = ViewState<{
   profile: UserProfile;
   onToggleFollow: (() => void) | null; // null when isSelf; with no session it leads to sign-in
   messageHref: Href | null; // when profile.canMessage: the existing conversation, else '/messages/to-<id>'
+  onAskToMessage: (() => void) | null; // with no session: sign-in, then the thread; null when signed in
   help: {
     offered: boolean;
     sending: boolean;

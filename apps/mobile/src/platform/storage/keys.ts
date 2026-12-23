@@ -1,6 +1,12 @@
 import { LIMITS, MESSAGE_BODY_MAX_CODE_POINTS, NUDGE_IDS } from '@citizenrun/shared';
 
-import type { DraftText, StorageKey, ThemeChoice } from './types';
+import type {
+  DraftText,
+  PendingAction,
+  PendingActionRecord,
+  StorageKey,
+  ThemeChoice,
+} from './types';
 
 export type StorageScope = 'persistent' | 'visit';
 
@@ -111,6 +117,78 @@ function cutMessage(value: unknown): unknown {
   };
 }
 
+/** How long a press waits for the account it asked for. */
+export const PENDING_ACTION_MAX_AGE_MS = 3_600_000; // D-1088
+
+/** A lower-case UUID, as the API writes ids. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const SLUG = /^[a-z0-9-]{1,200}$/;
+const HANDLE = /^[a-z0-9_.]{3,20}$/; // L-handle-rules
+
+function isMatch(value: unknown, pattern: RegExp): value is string {
+  return typeof value === 'string' && pattern.test(value);
+}
+
+/** The action a stored value holds, rebuilt from the fields it may have and no other; null when it holds none. */
+function pendingActionOf(value: unknown): PendingAction | null {
+  if (typeof value !== 'object' || value === null || !('kind' in value)) {
+    return null;
+  }
+  const kind = value.kind;
+  const text = (name: string): unknown => Object.entries(value).find(([key]) => key === name)?.[1];
+  const slug = text('slug');
+  switch (kind) {
+    case 'run':
+    case 'follow_office':
+    case 'bookmark_office': {
+      const officeId = text('officeId');
+      return isMatch(officeId, UUID) && isMatch(slug, SLUG) ? { kind, officeId, slug } : null;
+    }
+    case 'follow_person': {
+      const personId = text('personId');
+      return isMatch(personId, UUID) && isMatch(slug, SLUG) ? { kind, personId, slug } : null;
+    }
+    case 'follow_user':
+    case 'message': {
+      const userId = text('userId');
+      const handle = text('handle');
+      return isMatch(userId, UUID) && isMatch(handle, HANDLE) ? { kind, userId, handle } : null;
+    }
+    case 'like_post':
+    case 'comment': {
+      const postId = text('postId');
+      return isMatch(postId, UUID) ? { kind, postId } : null;
+    }
+    default:
+      return null;
+  }
+}
+
+function pendingRecordOf(value: unknown): PendingActionRecord | null {
+  if (typeof value !== 'object' || value === null) {
+    return null;
+  }
+  if (!('action' in value) || !('from' in value) || !('savedAt' in value)) {
+    return null;
+  }
+  const action = pendingActionOf(value.action);
+  const { from, savedAt } = value;
+  if (action === null || (from !== 'page' && from !== 'explore') || !isIsoInstant(savedAt)) {
+    return null;
+  }
+  return { action, from, savedAt };
+}
+
+/** Past its hour, or saved after `now`: a clock that moved back gives no longer life. */
+function pendingExpired(value: unknown, now: Date): boolean {
+  const record = pendingRecordOf(value);
+  if (record === null) {
+    return true;
+  }
+  const age = now.getTime() - Date.parse(record.savedAt);
+  return age < 0 || age > PENDING_ACTION_MAX_AGE_MS;
+}
+
 /** The key of a message draft; the suffix is a conversation id. */
 type MessageDraftKey = `draft:message:${string}`;
 
@@ -150,6 +228,13 @@ export const STORAGE_KEY_RULES = {
     isExpired: draftExpired,
     normalize: cutCaption,
   },
+  'action.pending': {
+    scope: 'visit',
+    userData: true,
+    isValid: (value) => pendingRecordOf(value) !== null,
+    isExpired: pendingExpired,
+    normalize: (value) => pendingRecordOf(value) ?? value,
+  },
   'appBar.closedAt': {
     scope: 'persistent',
     userData: false,
@@ -158,9 +243,6 @@ export const STORAGE_KEY_RULES = {
     normalize: asIs,
   },
 } as const satisfies Record<FixedStorageKey, StorageKeyRule>;
-
-/** A lower-case UUID, as the API writes ids. */
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export type StorageKeyFamily = Readonly<{
   /** The family's name as PM-storage's table writes it. */
