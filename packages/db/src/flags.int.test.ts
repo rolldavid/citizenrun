@@ -51,6 +51,31 @@ describe('createFlagReader', () => {
     expect(await flags.stateRulesAtLaunchDefault()).toBe(true);
   });
 
+  it('reads ahead: the answers come from memory and stay as they were read', async () => {
+    const db = getTestDb();
+    const counting = countingDb(db);
+    const clock = new FakeClock();
+    const flags = createFlagReader(counting.db, clock);
+    const ahead = await flags.readAhead();
+    expect(counting.executes()).toBe(2);
+    await db.execute(sql`update state_rules set candidate_tools = false where state = 'TX'`);
+    clock.advance(60_000);
+    expect((await ahead.stateRule('TX'))?.candidateTools).toBe(true);
+    expect(await ahead.stateRule('XX')).toBeNull();
+    expect(await ahead.isOn('dms_open')).toBe(true);
+    expect(counting.executes()).toBe(2);
+    // A new read ahead sees the change.
+    expect((await (await flags.readAhead()).stateRule('TX'))?.candidateTools).toBe(false);
+  });
+
+  it('a switch with no row is an error only when it is asked for', async () => {
+    const db = getTestDb();
+    await db.execute(sql`delete from app_flags where key = 'dms_open'`);
+    const ahead = await createFlagReader(db, new FakeClock()).readAhead();
+    expect(await ahead.isOn('posting_open')).toBe(true);
+    await expect(ahead.isOn('dms_open')).rejects.toBeInstanceOf(AppFlagMissingError);
+  });
+
   it('all rows at the launch default', async () => {
     const db = getTestDb();
     const clock = new FakeClock();

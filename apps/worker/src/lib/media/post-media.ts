@@ -150,13 +150,19 @@ export async function loadPostMediaTarget(
   };
 }
 
-/** The context decidePost takes, from a job's. */
-export function decideContextOf(ctx: JobContext, platform?: Platform): DecideContext {
+/**
+ * The context decidePost takes, from a job's. It reads the switches on the pool, so it is called before
+ * the transaction that decides opens.
+ */
+export async function decideContextOf(
+  ctx: JobContext,
+  platform?: Platform,
+): Promise<DecideContext> {
   return {
     now: ctx.now(),
     log: ctx.log,
     enqueue: ctx.enqueue,
-    flags: ctx.flags,
+    flags: await ctx.flags.readAhead(),
     ...(platform === undefined ? {} : { platform }),
   };
 }
@@ -378,6 +384,7 @@ export async function recordMediaOutcome(
 ): Promise<DecideOutcome> {
   const postId = target.post.id;
   const mediaId = target.media.id;
+  const decide = await decideContextOf(ctx, platform);
   return ctx.db.transaction(async (tx) => {
     const [post] = await tx
       .select({ id: posts.id })
@@ -428,7 +435,7 @@ export async function recordMediaOutcome(
         await ctx.enqueue('moderate.photo', { target: 'post_media', mediaId }, { tx });
       }
     }
-    return decidePost(tx, postId, decideContextOf(ctx, platform));
+    return decidePost(tx, postId, decide);
   });
 }
 

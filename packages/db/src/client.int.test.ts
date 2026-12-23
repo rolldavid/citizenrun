@@ -70,6 +70,26 @@ describe('client', () => {
     }
   });
 
+  it('jit false turns just-in-time compilation off beside the statement timeout', async () => {
+    const settingsOf = async (options: Parameters<typeof createPool>[1]): Promise<unknown> => {
+      const pool = createPool(getTestDatabaseUrl(), { max: 1, ...options });
+      try {
+        const result = await pool.query(
+          "select current_setting('jit') as jit, current_setting('statement_timeout') as timeout",
+        );
+        return result.rows[0];
+      } finally {
+        await pool.end();
+      }
+    };
+    expect(await settingsOf({ jit: false, statementTimeoutMs: 12_000 })).toEqual({
+      jit: 'off',
+      timeout: '12s',
+    });
+    expect(await settingsOf({ jit: false })).toMatchObject({ jit: 'off' });
+    expect(await settingsOf({})).toMatchObject({ jit: 'on' });
+  });
+
   it("an idle client's error does not crash the pool", async () => {
     let reportError: (error: Error) => void = () => undefined;
     const reported = new Promise<Error>((resolve) => {

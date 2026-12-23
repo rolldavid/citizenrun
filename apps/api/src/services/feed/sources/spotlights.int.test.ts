@@ -1,6 +1,7 @@
 import { issues } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
+  captureStatements,
   insertDistrict,
   insertJurisdiction,
   insertOffice,
@@ -149,6 +150,40 @@ describe('issueSpotlights', () => {
     // d2 is the member changed last, one day before now.
     expect(a?.daysSinceChange).toBeCloseTo(1, 9);
     expect(b?.officeIds).toEqual([n3, n1, n4, n2]);
+  });
+
+  it('a tier is read only for the issues the tiers before it left short', async () => {
+    const now = new Date();
+    const [full = '', short = ''] = await firstIssues(2);
+    const { viewerId, home } = await viewerOf([{ issueId: full }, { issueId: short }]);
+    const stateElsewhere = await placeIn('ZZ');
+    const nation = await placeIn('ZX');
+    const homeMembers: string[] = [];
+    for (let i = 0; i < FEED_CONSTANTS.carouselMaxOffices; i += 1) {
+      homeMembers.push(await officeIn(home, { issueId: full, relevance: 1 }));
+    }
+    // Better offices of the full issue in later tiers change nothing.
+    await officeIn(stateElsewhere, { issueId: full, relevance: 3, rankBase: '0.9' });
+    await officeIn(nation, { issueId: full, relevance: 3, rankBase: '0.9' });
+    const inState = await officeIn(stateElsewhere, { issueId: short, relevance: 1 });
+    const inNation = [
+      await officeIn(nation, { issueId: short, relevance: 3, rankBase: '0.9' }),
+      await officeIn(nation, { issueId: short, relevance: 3, rankBase: '0.8' }),
+    ];
+    const tiersRead = (statements: readonly string[]): number =>
+      statements.filter((statement) => statement.includes('row_number() over')).length;
+
+    const both = await captureStatements(() => spotlightsFor(viewerId, now));
+    expect(both.result.map((card) => [card.itemIssue, card.officeIds])).toEqual([
+      [full, homeMembers.sort()],
+      [short, [inState, ...inNation]],
+    ]);
+    expect(tiersRead(both.statements)).toBe(3);
+
+    const { viewerId: filled } = await viewerOf([{ issueId: full }], [home]);
+    const one = await captureStatements(() => spotlightsFor(filled, now));
+    expect(one.result[0]?.officeIds).toEqual(homeMembers.sort());
+    expect(tiersRead(one.statements)).toBe(1);
   });
 
   it('three or more members only', async () => {

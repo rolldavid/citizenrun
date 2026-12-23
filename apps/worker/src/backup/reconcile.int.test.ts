@@ -7,6 +7,7 @@ import {
   insertComment,
   insertPost,
   insertPostMedia,
+  insertReport,
   insertRepost,
   insertSessionRow,
   insertUser,
@@ -16,13 +17,15 @@ import {
 } from '@citizenrun/db/testing';
 import { createLogger, newId } from '@citizenrun/shared';
 import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
+import { FakeClock } from '@citizenrun/shared/testing';
 import { asc, eq, inArray, sql } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { headObject } from '../lib/bucket-ops.ts';
 import { writeReplayEntry } from '../lib/replay.ts';
 import type { ModerationReplayEntry } from '../lib/replay.ts';
-import { peekQueue } from '../testing/job.ts';
+import { accountDelete } from '../jobs/account/delete.ts';
+import { peekQueue, runJob } from '../testing/job.ts';
 import { NIL_ADMIN_ID, runReconcile } from './reconcile-run.ts';
 import type { ReconcileOptions, ReconcileReport } from './reconcile-run.ts';
 import { createReconcileObjects, createReconcileStore } from './reconcile-store.ts';
@@ -328,6 +331,34 @@ describe('restore reconciliation', () => {
     expect(await auditRows()).toEqual([
       { adminId: NIL_ADMIN_ID, target: { type: 'user', id: fixture.a } },
     ]);
+  });
+
+  it('a replayed deletion holds reported content until 30 days from the first request', async () => {
+    const fixture = await buildFixture();
+    const at = atAfter(fixture, 1);
+    // The backup holds the account whole, with a post and an open report on it.
+    const post = await insertPost(getTestDb(), { authorId: fixture.a });
+    await insertReport(getTestDb(), { targetType: 'post', targetId: post.id });
+    await writeDeletion(fixture.a, at);
+    await reconcile(fixture);
+    const payload = { userId: fixture.a, skipDeferral: false };
+
+    const clock = new FakeClock(new Date(Date.parse(at) + MINUTE_MS));
+    expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
+    const [held] = await getTestDb().select().from(users).where(eq(users.id, fixture.a));
+    expect(held).toMatchObject({ status: 'deleting', email: null, handle: null });
+    expect(held?.deletionRequestedAt?.toISOString()).toBe(at);
+    expect((await postRow(post.id))?.status).toBe('held');
+
+    // A backup made while it was held: the account is already being deleted.
+    const again = await reconcile(fixture);
+    expect(again.deletions).toMatchObject({ applied: 0, alreadyDeleting: 1 });
+    expect((await postRow(post.id))?.status).toBe('held');
+
+    clock.set(new Date(Date.parse(at) + 30 * 24 * 60 * MINUTE_MS));
+    expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
+    expect(await userRow(fixture.a)).toBeUndefined();
+    expect(await postRow(post.id)).toBeUndefined();
   });
 
   it('skips a deletion for a user who no longer exists', async () => {

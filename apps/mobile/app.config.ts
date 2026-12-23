@@ -74,6 +74,110 @@ const LINK_PATH_PREFIXES = [
   '/corrections',
 ] as const;
 
+type PrivacyManifests = NonNullable<NonNullable<ExpoConfig['ios']>['privacyManifests']>;
+
+// Privacy manifest: nothing is used for tracking; the collected types are the store privacy
+// label's (D-355); the required-reason entries cover every native dependency (CTL-80).
+const PRIVACY_MANIFESTS: PrivacyManifests = {
+  NSPrivacyTracking: false,
+  NSPrivacyTrackingDomains: [],
+  NSPrivacyCollectedDataTypes: [
+    {
+      NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeEmailAddress',
+      NSPrivacyCollectedDataTypeLinked: true,
+      NSPrivacyCollectedDataTypeTracking: false,
+      NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+    },
+    {
+      NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypePhotosorVideos',
+      NSPrivacyCollectedDataTypeLinked: true,
+      NSPrivacyCollectedDataTypeTracking: false,
+      NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+    },
+    {
+      NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeEmailsOrTextMessages',
+      NSPrivacyCollectedDataTypeLinked: true,
+      NSPrivacyCollectedDataTypeTracking: false,
+      NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+    },
+    {
+      NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeOtherUserContent',
+      NSPrivacyCollectedDataTypeLinked: true,
+      NSPrivacyCollectedDataTypeTracking: false,
+      NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+    },
+    {
+      NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeUserID',
+      NSPrivacyCollectedDataTypeLinked: true,
+      NSPrivacyCollectedDataTypeTracking: false,
+      NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+    },
+    {
+      NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeDeviceID',
+      NSPrivacyCollectedDataTypeLinked: true,
+      NSPrivacyCollectedDataTypeTracking: false,
+      NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+    },
+    {
+      NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeCoarseLocation',
+      NSPrivacyCollectedDataTypeLinked: true,
+      NSPrivacyCollectedDataTypeTracking: false,
+      NSPrivacyCollectedDataTypePurposes: [
+        'NSPrivacyCollectedDataTypePurposeAppFunctionality',
+        'NSPrivacyCollectedDataTypePurposeProductPersonalization',
+      ],
+    },
+    {
+      NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeSensitiveInfo',
+      NSPrivacyCollectedDataTypeLinked: true,
+      NSPrivacyCollectedDataTypeTracking: false,
+      NSPrivacyCollectedDataTypePurposes: [
+        'NSPrivacyCollectedDataTypePurposeAppFunctionality',
+        'NSPrivacyCollectedDataTypePurposeProductPersonalization',
+      ],
+    },
+    {
+      NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeSearchHistory',
+      NSPrivacyCollectedDataTypeLinked: false,
+      NSPrivacyCollectedDataTypeTracking: false,
+      NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAnalytics'],
+    },
+    {
+      NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeProductInteraction',
+      NSPrivacyCollectedDataTypeLinked: true,
+      NSPrivacyCollectedDataTypeTracking: false,
+      NSPrivacyCollectedDataTypePurposes: [
+        'NSPrivacyCollectedDataTypePurposeProductPersonalization',
+        'NSPrivacyCollectedDataTypePurposeAnalytics',
+      ],
+    },
+    {
+      NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeOtherDiagnosticData',
+      NSPrivacyCollectedDataTypeLinked: false,
+      NSPrivacyCollectedDataTypeTracking: false,
+      NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+    },
+  ],
+  NSPrivacyAccessedAPITypes: [
+    {
+      NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryDiskSpace',
+      NSPrivacyAccessedAPITypeReasons: ['85F4.1', 'E174.1'],
+    },
+    {
+      NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryFileTimestamp',
+      NSPrivacyAccessedAPITypeReasons: ['0A2A.1', '3B52.1', 'C617.1'],
+    },
+    {
+      NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategorySystemBootTime',
+      NSPrivacyAccessedAPITypeReasons: ['35F9.1'],
+    },
+    {
+      NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults',
+      NSPrivacyAccessedAPITypeReasons: ['C56D.1', 'CA92.1'],
+    },
+  ],
+};
+
 function isVariantName(value: string): value is VariantName {
   return (VARIANTS as readonly string[]).includes(value);
 }
@@ -145,7 +249,7 @@ export function buildConfig(input: BuildInput): ExpoConfig {
     slug: brand.slug,
     ...(owner === null ? {} : { owner }),
     scheme: v.scheme,
-    version: '0.1.0',
+    version: '1.0.0',
     orientation: 'portrait',
     userInterfaceStyle: 'automatic',
     icon: './assets/images/icon.png',
@@ -156,6 +260,7 @@ export function buildConfig(input: BuildInput): ExpoConfig {
       supportsTablet: false,
       usesAppleSignIn: true,
       config: { usesNonExemptEncryption: false },
+      privacyManifests: PRIVACY_MANIFESTS,
       ...(linkHost === null
         ? {}
         : { associatedDomains: [`applinks:${linkHost}`, `applinks:go.${linkHost}`] }),
@@ -216,7 +321,7 @@ export function buildConfig(input: BuildInput): ExpoConfig {
       [
         'expo-build-properties',
         {
-          android: { usesCleartextTraffic: isDevelopment },
+          android: { usesCleartextTraffic: isDevelopment, targetSdkVersion: 36 },
           // While the Google plugin entry is omitted, the Google sign-in library is still linked and its
           // pods need the module maps that entry would add, or `pod install` fails (D-169).
           ...(googlePlugin === null ? { ios: { extraPods: GOOGLE_SIGN_IN_PODS } } : {}),

@@ -6,7 +6,7 @@ from typing import Any
 
 from conftest import FeedExport, FullExport, write_export
 
-from citizenrun_ml import train_ease, train_matcher, train_votes
+from citizenrun_ml import train_ease, train_matcher, train_search, train_votes
 from citizenrun_ml.specs import feed_spec, load_ease_weights
 from citizenrun_ml.train_feed import main
 
@@ -141,6 +141,28 @@ def test_train_matcher_prints_no_rows(
         assert word not in text
     values = {repr(line["features"]["name_sim"]) for line in rows}
     values = {value for value in values if len(value.partition(".")[2]) == 4}
+    assert values
+    for value in values:
+        assert value not in text
+    lines = [line for line in text.splitlines() if line]
+    assert len(lines) == 1
+    assert all(line.startswith("ml.") for line in lines)
+
+
+def test_train_search_prints_no_queries(full_export: FullExport, tmp_path: Path, capfd: Any) -> None:
+    argv = ["--export", str(full_export.dir), "--out", str(tmp_path / "out"), "--version", VERSION]
+    assert train_search.main(argv + ["--git-sha", GIT_SHA]) == 0
+    out, err = capfd.readouterr()
+    text = out + err
+    assert "group" not in text
+    for line in full_export.search_lines:
+        assert line["query"] not in text
+        assert " ".join(line["query"].split(" ")[-2:]) not in text
+        for office_id in line["result_office_ids"]:
+            assert office_id not in text
+    used = train_search.used_lines(full_export.search_lines)
+    values = {repr(line["best_power_score"]) for line in used}
+    values |= {repr(e["log10_population"]) for line in used for e in line["results"] if "log10_population" in e}
     assert values
     for value in values:
         assert value not in text

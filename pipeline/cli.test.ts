@@ -332,6 +332,7 @@ describe('the command line', () => {
         'local-cycles',
         'second-pass',
         'field-reports',
+        'field-reports pull',
         'legistar-discover',
         'owner-saves load',
         'owner-saves list',
@@ -370,7 +371,7 @@ describe('the command line', () => {
     }
     expect(help).toContain('templates --check');
     expect(help).toContain(
-      'bundle [--kind full|geometry] [--state <ST,ST|all>] [--plan-out <path> | --stages-ran <run id>] [--dry-run]',
+      'bundle [--kind full|geometry] [--state <ST,ST|all>] [--plan-out <path> | --stages-ran <run id>] [--artifact-dir <dir> [--artifact-all]] [--dry-run]',
     );
     expect(help).toContain('--plan-out <path>');
   });
@@ -1021,6 +1022,27 @@ describe('bundle', () => {
     expect(events(run.lines, 'bundle.result')[0]?.failed).toEqual(['template_valid:ZZ']);
   });
 
+  it('passes the artifact folder on, with --artifact-all for a complete one', async () => {
+    const run = bundleDeps({ status: 'unchanged' });
+    const dir = join(tmpdir(), 'bundle-artifact');
+    expect(await main(['bundle', '--artifact-dir', dir], run.deps)).toBe(0);
+    expect(await main(['bundle', '--artifact-dir', dir, '--artifact-all'], run.deps)).toBe(0);
+    expect(run.calls).toEqual([
+      { kind: 'full', dryRun: false, states: 'all', artifactDir: dir, artifactAll: false },
+      { kind: 'full', dryRun: false, states: 'all', artifactDir: dir, artifactAll: true },
+    ]);
+  });
+
+  it('refuses --artifact-all without --artifact-dir, and an artifact of a plan', async () => {
+    const run = bundleDeps({ status: 'unchanged' });
+    expect(await main(['bundle', '--artifact-all'], run.deps)).toBe(2);
+    expect(await main(['bundle', '--artifact-dir'], run.deps)).toBe(2);
+    expect(
+      await main(['bundle', '--plan-out', '/tmp/plan.json', '--artifact-dir', '/tmp/a'], run.deps),
+    ).toBe(2);
+    expect(run.calls).toEqual([]);
+  });
+
   it('refuses a kind other than full or geometry', async () => {
     const run = bundleDeps({ status: 'unchanged' });
     expect(await main(['bundle', '--kind', 'filings'], run.deps)).toBe(2);
@@ -1062,6 +1084,56 @@ describe('bundle', () => {
     // only their order is looked at here.
     await main(['bundle', '--state', 'NC'], deps).catch(() => 1);
     expect(ran).toEqual(['s03-templates:NC', 's04-expand:NC', 's05-deadlines:NC', 's10-derive:NC']);
+  });
+});
+
+describe('promote', () => {
+  const VERSION = '20270614T090700Z-full';
+
+  it('needs --version and exactly one of --from and --pack', async () => {
+    const { deps } = fixtureDeps();
+    for (const args of [
+      ['--from', '/tmp/a'],
+      ['--version', VERSION],
+      ['--version', VERSION, '--from', '/tmp/a', '--pack', '/tmp/b'],
+      ['--version', VERSION, '--from', '/tmp/a', '--all'],
+      ['--version', VERSION, '--all'],
+      ['--version', '20270614T090700Z-geometry', '--from', '/tmp/a'],
+    ]) {
+      expect(await main(['promote', ...args], deps), args.join(' ')).toBe(2);
+    }
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('a refused promotion exits 1 and leaves no object in the target, its run record included', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps();
+    const empty = await mkdtemp(join(tmpdir(), 'promote-empty-'));
+    try {
+      expect(await main(['promote', '--version', VERSION, '--from', empty], deps)).toBe(1);
+      expect(bucketCalls.made[0]?.keys()).toEqual([]);
+      expect(bucketCalls.records).toEqual([]);
+      // A pack reads the pipeline's own home, which keeps its run records.
+      expect(await main(['promote', '--version', VERSION, '--pack', empty], deps)).toBe(1);
+      expect(bucketCalls.records).toHaveLength(1);
+    } finally {
+      await rm(empty, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('the artifact folder of filings', () => {
+  it('needs a value, and a run that publishes', async () => {
+    const { deps } = fixtureDeps();
+    for (const args of [
+      ['filings', '--artifact-dir'],
+      ['filings', '--artifact-dir', '/tmp/a', '--no-publish'],
+      ['filings', '--artifact-dir', '/tmp/a', '--plan-out', '/tmp/plan.json'],
+      ['filings', 'publish', '--run', 'run-one', '--artifact-dir'],
+      ['filings', 'publish', '--artifact-dir', '/tmp/a'],
+    ]) {
+      expect(await main(args, deps), args.join(' ')).toBe(2);
+    }
   });
 });
 
@@ -1632,14 +1704,16 @@ describe('coverage and second-pass', () => {
 });
 
 describe('field-reports', () => {
-  it('a flag or --state is a usage error that exits 2 before the environment', async () => {
+  it('another flag, --state or --from without a value is a usage error that exits 2 before the environment', async () => {
     const { deps } = fixtureDeps({
       loadEnv: () => {
         throw new Error('a usage error reads no environment');
       },
     });
-    expect(await main(['field-reports', '--state', 'ZZ'], deps)).toBe(2);
-    expect(await main(['field-reports', '--from', 'exports'], deps)).toBe(2);
+    expect(await main(['field-reports', '--state', 'NC'], deps)).toBe(2);
+    expect(await main(['field-reports', '--out', 'exports'], deps)).toBe(2);
+    expect(await main(['field-reports', '--from'], deps)).toBe(2);
+    expect(await main(['field-reports', '--from='], deps)).toBe(2);
     expect(bucketCalls.calls).toEqual([]);
   });
 
@@ -1662,6 +1736,16 @@ describe('field-reports', () => {
     ]);
   });
 
+  it('--from reads a pulled folder, and a folder no pull wrote exits 2', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps();
+    expect(await main(['field-reports', '--from', dir], deps)).toBe(2);
+    expect(printed).toEqual([]);
+    await writeFile(join(dir, 'pull.json'), '{"format":"citizenrun-field-reports-pull"}');
+    expect(await main(['field-reports', '--from', dir], deps)).toBe(0);
+    expect(printed[0]).toBe('no_link 0');
+  });
+
   it('an invalid state file exits 1 with its key and is never overwritten', async () => {
     const bucket = newMemoryBucket();
     const key = 'pipeline-state/field-reports/processed.json';
@@ -1678,6 +1762,68 @@ describe('field-reports', () => {
     expect(printed).toEqual([]);
     const kept = await bucket.getBytes(key);
     expect(new TextDecoder().decode(kept ?? new Uint8Array())).toBe('{"version":2}');
+  });
+});
+
+describe('field-reports pull', () => {
+  it('needs --since-days from 1 to 7 and --out, before the environment', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errors.push(parts.map(String).join(' '));
+    });
+    const { deps } = fixtureDeps({
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+    });
+    for (const days of ['0', '8', '9', '2.5', '02', 'two']) {
+      errors.length = 0;
+      const args = ['field-reports', 'pull', '--since-days', days, '--out', dir];
+      expect(await main(args, deps), days).toBe(2);
+      expect(errors[0], days).toContain('--since-days');
+    }
+    errors.length = 0;
+    expect(await main(['field-reports', 'pull', '--out', dir], deps)).toBe(2);
+    expect(errors[0]).toContain('--since-days');
+    errors.length = 0;
+    expect(await main(['field-reports', 'pull', '--since-days', '2'], deps)).toBe(2);
+    expect(errors[0]).toContain('--out');
+    const valid = ['field-reports', 'pull', '--since-days', '2', '--out', dir];
+    expect(await main([...valid, '--from', dir], deps)).toBe(2);
+    expect(await main([...valid, '--state', 'NC'], deps)).toBe(2);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('writes the folder, prints one line and leaves nothing in the bucket, its run record included', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps();
+    const args = ['field-reports', 'pull', '--since-days', '2', '--out', dir];
+    expect(await main(args, deps)).toBe(0);
+    expect(printed).toEqual(['field-reports pull: 0 exports, 0 rows, 0 invalid']);
+    expect(existsSync(join(dir, 'pull.json'))).toBe(true);
+    expect(bucketCalls.made[0]?.keys()).toEqual([]);
+    expect(bucketCalls.records).toEqual([]);
+  });
+
+  it('--dry-run writes no file', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps();
+    const args = ['field-reports', 'pull', '--since-days', '7', '--out', dir, '--dry-run'];
+    expect(await main(args, deps)).toBe(0);
+    expect(printed).toContain('field-reports pull: 0 exports, 0 rows, 0 invalid');
+    expect(existsSync(join(dir, 'pull.json'))).toBe(false);
+  });
+
+  it("exits 2 on the pipeline's home", async () => {
+    const bucket = newMemoryBucket();
+    await bucket.putBytes('pipeline-state/hosts.json', new Uint8Array([1]), 'application/json');
+    bucketCalls.memory = true;
+    bucketCalls.preset = bucket;
+    const { deps } = fixtureDeps();
+    const args = ['field-reports', 'pull', '--since-days', '2', '--out', dir];
+    expect(await main(args, deps)).toBe(2);
+    expect(printed).toEqual([]);
+    expect(existsSync(join(dir, 'pull.json'))).toBe(false);
   });
 });
 

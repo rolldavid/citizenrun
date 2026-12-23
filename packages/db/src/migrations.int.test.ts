@@ -5210,3 +5210,40 @@ describe('the record target types migration', () => {
     }
   });
 });
+
+describe('the covering index migration', () => {
+  const INDEXES: Readonly<Record<string, string>> = {
+    office_issues_pkey:
+      'CREATE UNIQUE INDEX office_issues_pkey ON public.office_issues USING btree (office_id, issue_id) INCLUDE (relevance)',
+    office_powers_power:
+      'CREATE INDEX office_powers_power ON public.office_powers USING btree (power_id, relevance DESC) INCLUDE (office_id)',
+    offices_district:
+      'CREATE INDEX offices_district ON public.offices USING btree (district_id) INCLUDE (id, retired_at, state, office_type_id, rank_base, placeholder, ease, next_filing_deadline, scale, pivot, term_factor, pay_annual_cents, pay_kind)',
+    offices_state_overall:
+      'CREATE INDEX offices_state_overall ON public.offices USING btree (state, overall_base DESC NULLS LAST, id) INCLUDE (ease, scale, pivot, term_factor, pay_factor, confidence_factor) WHERE ((retired_at IS NULL) AND (NOT placeholder))',
+    offices_state_rank:
+      'CREATE INDEX offices_state_rank ON public.offices USING btree (state, rank_base DESC NULLS LAST, id) INCLUDE (ease, scale, pivot, term_factor, placeholder, district_id, office_type_id) WHERE (retired_at IS NULL)',
+    offices_state_spt:
+      'CREATE INDEX offices_state_spt ON public.offices USING btree (state, (((scale * pivot) * term_factor)) DESC NULLS LAST, id) INCLUDE (scale, pivot, term_factor, placeholder) WHERE (retired_at IS NULL)',
+  };
+
+  it('keeps each index under its name with the added columns, and leaves no other behind', async () => {
+    const found = await getTestDb().execute<{ name: string; def: string }>(
+      sql`select indexname as name, indexdef as def from pg_indexes
+          where indexname = any(${sql.param(Object.keys(INDEXES))}::text[])
+             or indexname like '%\\_cover'
+          order by indexname`,
+      'objects',
+    );
+    expect(Object.fromEntries(found.map((row) => [row.name, row.def]))).toEqual(INDEXES);
+  });
+
+  it('office_issues keeps its primary key', async () => {
+    const [key] = await getTestDb().execute<{ def: string }>(
+      sql`select pg_get_constraintdef(oid) as def from pg_constraint
+          where conrelid = 'office_issues'::regclass and contype = 'p'`,
+      'objects',
+    );
+    expect(key?.def).toBe('PRIMARY KEY (office_id, issue_id) INCLUDE (relevance)');
+  });
+});

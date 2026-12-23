@@ -3,6 +3,7 @@ import type { Tx } from '@citizenrun/db';
 import { FEED_CONSTANTS, spotlightItemKey } from '@citizenrun/shared';
 import type { CarouselScope, FeedCandidate } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { daysBetween, emptyCandidate } from './candidate-base.ts';
 import { loadOfficeFacts } from './office-rows.ts';
@@ -66,7 +67,37 @@ export function daysSinceNewestChange(members: readonly OfficeFacts[], now: Date
   return daysBetween(new Date(newest), now);
 }
 
-type MemberRow = { issue_id: string; tier: number | string; id: string };
+type MemberRow = { issue_id: string; id: string };
+
+/**
+ * One tier's best offices of each issue, at most `limit` an issue, by relevance, then `then`, then id.
+ * `scope` names the offices of the tier over the office aliased `o`.
+ */
+async function tierRows(
+  tx: Tx,
+  issueIds: readonly string[],
+  scope: SQL,
+  then: SQL,
+  limit: number,
+): Promise<MemberRow[]> {
+  // index: office_issues_issue; offices_district (districts), offices_state_rank (state, nation)
+  return tx.execute<MemberRow>(
+    sql`select x.issue_id, x.id
+        from (
+          select oi.issue_id, ${so.id} as id,
+                 row_number() over (partition by oi.issue_id
+                                    order by oi.relevance desc, ${then} desc nulls last, ${so.id}) as pos
+          from office_issues oi
+          join ${offices} ${so} on ${so.id} = oi.office_id
+          where oi.issue_id = any(${sql.param([...issueIds])}::text[])
+            and ${scope}
+            and ${activeOffices(so)} and not ${so.placeholder}
+        ) x
+        where x.pos <= ${limit}
+        order by x.issue_id, x.pos`,
+    'objects',
+  );
+}
 
 /** S7: issue spotlights in issue order, each with 3 to 5 members, at most the source's cap. */
 export async function issueSpotlights(
@@ -78,62 +109,36 @@ export async function issueSpotlights(
   if (ordered.length === 0) {
     return [];
   }
-  const districtIds = sql.param(ctx.districts.map((district) => district.id));
   const max = FEED_CONSTANTS.carouselMaxOffices;
-  const opportunity = opportunitySql(personalImpactSql(ctx.userId, 'o'), 'o');
-  // index: office_issues_issue, offices_district
-  const rows = await tx.execute<MemberRow>(
-    sql`select i.issue_id, x.tier, x.id
-        from unnest(${sql.param(ordered)}::text[]) with ordinality as i(issue_id, ord)
-        cross join lateral (
-          (select ${TIER.districts}::int as tier, ${so.id} as id,
-                  row_number() over (order by oi.relevance desc, ${opportunity} desc nulls last, ${so.id}) as pos
-           from office_issues oi
-           join ${offices} ${so} on ${so.id} = oi.office_id
-           where oi.issue_id = i.issue_id
-             and ${so.districtId} = any(${districtIds}::uuid[])
-             and ${activeOffices(so)} and not ${so.placeholder}
-           order by oi.relevance desc, ${opportunity} desc nulls last, ${so.id}
-           limit ${max})
-          union all
-          (select ${TIER.state}::int as tier, ${so.id} as id,
-                  row_number() over (order by oi.relevance desc, ${so.rankBase} desc nulls last, ${so.id}) as pos
-           from office_issues oi
-           join ${offices} ${so} on ${so.id} = oi.office_id
-           where oi.issue_id = i.issue_id
-             and ${so.state}::text = ${ctx.state}::text
-             and ${so.districtId} <> all(${districtIds}::uuid[])
-             and ${activeOffices(so)} and not ${so.placeholder}
-           order by oi.relevance desc, ${so.rankBase} desc nulls last, ${so.id}
-           limit ${max})
-          union all
-          (select ${TIER.nation}::int as tier, ${so.id} as id,
-                  row_number() over (order by oi.relevance desc, ${so.rankBase} desc nulls last, ${so.id}) as pos
-           from office_issues oi
-           join ${offices} ${so} on ${so.id} = oi.office_id
-           where oi.issue_id = i.issue_id
-             and (${ctx.state}::text is null or ${so.state}::text <> ${ctx.state}::text)
-             and ${so.districtId} <> all(${districtIds}::uuid[])
-             and ${activeOffices(so)} and not ${so.placeholder}
-           order by oi.relevance desc, ${so.rankBase} desc nulls last, ${so.id}
-           limit ${max})
-        ) x
-        order by i.ord, x.tier, x.pos`,
-    'objects',
-  );
+  const { state } = ctx;
+  const inDistricts = sql`${so.districtId} = any(${sql.param(ctx.districts.map((district) => district.id))}::uuid[])`;
 
-  // Members per issue in fill order, cut to the carousel's size.
-  const membersOf = new Map<string, { id: string; tier: number }[]>();
-  for (const row of rows) {
-    let list = membersOf.get(row.issue_id);
-    if (list === undefined) {
-      list = [];
-      membersOf.set(row.issue_id, list);
+  // Members per issue in fill order, cut to the carousel's size. A tier is read only for the issues
+  // the tiers before it left short.
+  const membersOf = new Map(ordered.map((id) => [id, [] as { id: string; tier: number }[]]));
+  const fill = async (tier: number, scope: SQL, then: SQL): Promise<void> => {
+    const short = ordered.filter((id) => (membersOf.get(id)?.length ?? 0) < max);
+    if (short.length === 0) {
+      return;
     }
-    if (list.length < max) {
-      list.push({ id: row.id, tier: Number(row.tier) });
+    for (const row of await tierRows(tx, short, scope, then, max)) {
+      const list = membersOf.get(row.issue_id);
+      if (list !== undefined && list.length < max) {
+        list.push({ id: row.id, tier });
+      }
     }
+  };
+  if (ctx.districts.length > 0) {
+    const opportunity = opportunitySql(personalImpactSql(ctx.userId, 'o'), 'o');
+    await fill(TIER.districts, inDistricts, opportunity);
   }
+  if (state !== null) {
+    const inState = sql`${so.state} = ${state}::char(2) and not ${inDistricts}`;
+    await fill(TIER.state, inState, sql`${so.rankBase}`);
+  }
+  const elsewhere = state === null ? sql`true` : sql`${so.state} <> ${state}::char(2)`;
+  await fill(TIER.nation, sql`${elsewhere} and not ${inDistricts}`, sql`${so.rankBase}`);
+
   const picked = ordered
     .map((issueId) => ({ issueId, members: membersOf.get(issueId) ?? [] }))
     .filter((spotlight) => spotlight.members.length >= FEED_CONSTANTS.carouselMinOffices)

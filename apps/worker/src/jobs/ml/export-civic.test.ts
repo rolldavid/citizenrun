@@ -158,7 +158,7 @@ describe('the civic export files', () => {
     expect(fake.queries()).toBe(1);
   });
 
-  it('search lines carry the query, scores, results, click and day and not the row id', async () => {
+  it('search lines carry the query, scores, results, click, day and re-rank inputs and not the row id', async () => {
     const fake = fakeContext([
       [{ q: 'fixture mayor' }],
       [
@@ -171,6 +171,14 @@ describe('the civic export files', () => {
           day: '2026-12-01',
         },
       ],
+      [
+        {
+          office_id: OFFICE,
+          level: 'local',
+          district_population: 1_000,
+          jurisdiction_population: 9_000,
+        },
+      ],
     ]);
     const { writer, lines } = recordingWriter();
     expect(await writeSearchFile(fake.ctx, writer)).toBe(1);
@@ -181,6 +189,19 @@ describe('the civic export files', () => {
         result_office_ids: [OFFICE],
         clicked_office_id: OFFICE,
         day: '2026-12-01',
+        best_power_score: 0,
+        result_count: 1,
+        question: 0,
+        results: [
+          {
+            rules_rank: 0,
+            office_level: 0,
+            power_match: 0,
+            power_relevance: 0,
+            log10_population: 3,
+            clicked: 1,
+          },
+        ],
       },
     ]);
   });

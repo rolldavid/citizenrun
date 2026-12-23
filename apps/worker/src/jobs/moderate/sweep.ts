@@ -62,6 +62,7 @@ async function settleComment(ctx: JobContext, commentId: string): Promise<boolea
 // Rule 2: a processing post whose media are done gets status `error` while its text gate is still
 // closed, then the post decision.
 async function settlePost(ctx: JobContext, postId: string): Promise<boolean> {
+  const decide = await decideContextOf(ctx);
   return ctx.db.transaction(async (tx: Tx) => {
     const [post] = await tx
       .select({
@@ -77,10 +78,10 @@ async function settlePost(ctx: JobContext, postId: string): Promise<boolean> {
     if (post === undefined || postStatusOf(post.status) !== 'processing') {
       return false;
     }
-    if (post.aiScreenStatus === null && (await captionWaits(tx, post, ctx.flags))) {
+    if (post.aiScreenStatus === null && (await captionWaits(tx, post, decide.flags))) {
       await tx.update(posts).set({ aiScreenStatus: 'error' }).where(eq(posts.id, postId));
     }
-    const outcome = await decidePost(tx, postId, decideContextOf(ctx));
+    const outcome = await decidePost(tx, postId, decide);
     return outcome === 'live' || outcome === 'held';
   });
 }
@@ -183,7 +184,7 @@ export const moderateSweep: JobDefinition<'moderate.sweep'> = {
     const heldBios = await ids(
       ctx,
       sql`select u.id from users u
-          where u.bio_held and u.bio_ai_screen_status is null
+          where u.bio_held and u.bio_ai_screen_status is null and u.status <> 'deleting'
             and not exists (
               select 1 from moderation_flags f
               where f.target_type = 'user' and f.target_id = u.id and f.field = 'bio'

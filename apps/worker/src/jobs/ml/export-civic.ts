@@ -1,3 +1,7 @@
+import { searchRerankFacts, toSearchRerankOffice } from '@citizenrun/db';
+import type { SearchRerankFact } from '@citizenrun/db';
+import { SEARCH_RERANK_EXPORT_OFFICES, searchRerankFeatures } from '@citizenrun/shared';
+import type { SearchRerankQuery } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { EXPORT_BATCH, afterExportBatch } from './export-writer.ts';
@@ -8,6 +12,8 @@ import type { NdjsonGzWriter } from './export-writer.ts';
 
 /** A query seen this many times or more is exported (J-ml.export). */
 export const SEARCH_EXPORT_MIN_COUNT = 5; // J-ml.export
+/** The searches read per batch: each needs the facts of up to 20 offices, bound in one statement. */
+const SEARCH_EXPORT_BATCH = 1_000; // J-ml.export
 
 type VotesRow = {
   id: string;
@@ -237,15 +243,78 @@ export async function writeMatcherFile(ctx: JobContext, writer: NdjsonGzWriter):
 type SearchRow = {
   id: string; // bigint arrives as text
   query: string;
-  powerScores: unknown;
+  resultCount: number | null;
+  powerScores: { power_id: string; score: number }[] | null; // as searchLogRow wrote them
   resultOfficeIds: string[] | null;
   clickedOfficeId: string | null;
   day: string;
 };
 
+function firstOfficeIds(row: SearchRow): string[] {
+  return (row.resultOfficeIds ?? []).slice(0, SEARCH_RERANK_EXPORT_OFFICES);
+}
+
+// The current facts of the offices of a whole batch, for the powers its searches logged.
+async function batchFacts(
+  ctx: JobContext,
+  rows: readonly SearchRow[],
+): Promise<Map<string, SearchRerankFact>> {
+  const officeIds = new Set(rows.flatMap(firstOfficeIds));
+  const powerIds = new Set(
+    rows.flatMap((row) => (row.powerScores ?? []).map((power) => power.power_id)),
+  );
+  return searchRerankFacts(ctx.db, [...officeIds], [...powerIds]);
+}
+
+// The re-rank inputs of one search (L-search-rerank): the three values of the search and one entry
+// per office among the first 20 shown that has an offices row. An office without one gets no entry
+// and the others keep their rank; with no entry at all the three values are null.
+function rerankColumns(
+  row: SearchRow,
+  facts: ReadonlyMap<string, SearchRerankFact>,
+): Record<string, unknown> {
+  const loggedPowers = (row.powerScores ?? []).map((power) => ({
+    powerId: power.power_id,
+    score: power.score,
+  }));
+  const loggedPowerIds = loggedPowers.map((power) => power.powerId);
+  const query: SearchRerankQuery = {
+    normalized: row.query,
+    loggedPowers,
+    officeCount: row.resultCount ?? (row.resultOfficeIds ?? []).length,
+  };
+  const results: Record<string, unknown>[] = [];
+  let first: Record<string, number> | null = null;
+  let clicked = false;
+  for (const [rank, officeId] of firstOfficeIds(row).entries()) {
+    const fact = facts.get(officeId);
+    if (fact === undefined) {
+      continue;
+    }
+    const f = searchRerankFeatures(toSearchRerankOffice(fact, loggedPowerIds), rank, query);
+    const clickedHere: boolean = !clicked && officeId === row.clickedOfficeId;
+    clicked ||= clickedHere;
+    first ??= f;
+    results.push({
+      rules_rank: f.rules_rank,
+      office_level: f.office_level,
+      power_match: f.power_match,
+      power_relevance: f.power_relevance,
+      ...(f.log10_population === undefined ? {} : { log10_population: f.log10_population }),
+      clicked: clickedHere ? 1 : 0,
+    });
+  }
+  return {
+    best_power_score: first?.best_power_score ?? null,
+    result_count: first?.result_count ?? null,
+    question: first?.question ?? null,
+    results,
+  };
+}
+
 /**
  * Writes `search.ndjson.gz`: the logged searches whose lower-cased query was seen at least five
- * times (J-ml.export), in id order.
+ * times (J-ml.export), in id order, each with the re-rank inputs of its first offices.
  */
 export async function writeSearchFile(ctx: JobContext, writer: NdjsonGzWriter): Promise<number> {
   const frequent = await ctx.db.execute<{ q: string }>(
@@ -260,19 +329,21 @@ export async function writeSearchFile(ctx: JobContext, writer: NdjsonGzWriter): 
   let lines = 0;
   let after: string | null = null;
   for (;;) {
-    // index: search_log_pkey
+    // index: search_log_pkey. The order is by the column, not by the text alias of the select list:
+    // the cursor compares numbers.
     const rows: SearchRow[] = await ctx.db.execute<SearchRow>(
-      sql`select id::text as id, query, power_scores as "powerScores",
+      sql`select id::text as id, query, result_count as "resultCount", power_scores as "powerScores",
                  result_office_ids::text[] as "resultOfficeIds",
                  clicked_office_id as "clickedOfficeId",
                  to_char(created_at at time zone 'UTC', 'YYYY-MM-DD') as day
           from search_log
           where lower(query) = any(${sql.param(queries)}::text[])
             and (${after}::bigint is null or id > ${after}::bigint)
-          order by id
-          limit ${EXPORT_BATCH}::int`,
+          order by search_log.id
+          limit ${SEARCH_EXPORT_BATCH}::int`,
       'objects',
     );
+    const facts = await batchFacts(ctx, rows);
     for (const row of rows) {
       await writer.write({
         query: row.query,
@@ -280,12 +351,13 @@ export async function writeSearchFile(ctx: JobContext, writer: NdjsonGzWriter): 
         result_office_ids: row.resultOfficeIds,
         clicked_office_id: row.clickedOfficeId,
         day: row.day,
+        ...rerankColumns(row, facts),
       });
       lines += 1;
     }
     after = rows[rows.length - 1]?.id ?? null;
     await afterExportBatch(ctx);
-    if (rows.length < EXPORT_BATCH) {
+    if (rows.length < SEARCH_EXPORT_BATCH) {
       return lines;
     }
   }

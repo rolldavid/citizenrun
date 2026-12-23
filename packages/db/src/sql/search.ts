@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { SEARCH_MAX_OFFICES } from '@citizenrun/shared';
-import type { Level } from '@citizenrun/shared';
+import type { Level, OfficeLevel, SearchRerankOffice } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
 import { users } from '../schema/accounts.ts';
 import { personalImpactSql } from './impact.ts';
@@ -283,4 +283,83 @@ export async function powerNames(db: Db | Tx, powerIds: readonly string[]): Prom
 select id, name from powers where id = any(${sql.param(powerIds)}::text[]) order by id`,
     'objects',
   );
+}
+
+export type SearchRerankFact = {
+  officeId: string;
+  level: OfficeLevel;
+  districtPopulation: number | null;
+  jurisdictionPopulation: number | null;
+  /** `office_powers.relevance` of the requested powers only. */
+  relevanceByPower: ReadonlyMap<string, number>;
+};
+
+/**
+ * Current facts of the given offices for L-search-rerank, retired offices included; an id with no
+ * offices row is absent from the map. No statement runs for an empty list.
+ */
+export async function searchRerankFacts(
+  db: Db | Tx,
+  officeIds: readonly string[],
+  powerIds: readonly string[],
+): Promise<Map<string, SearchRerankFact>> {
+  if (officeIds.length === 0) {
+    return new Map();
+  }
+  const rows = await db.execute<{
+    office_id: string;
+    level: OfficeLevel;
+    district_population: number | null;
+    jurisdiction_population: number | null;
+  }>(
+    sql`-- index: offices_pkey; office_types_pkey; districts_pkey; jurisdictions_pkey
+select o.id as office_id, t.level, d.population as district_population, j.population as jurisdiction_population
+from offices o
+join office_types t on t.id = o.office_type_id
+join districts d on d.id = o.district_id
+join jurisdictions j on j.id = o.jurisdiction_id
+where o.id = any(${sql.param(officeIds)}::uuid[])`,
+    'objects',
+  );
+  const relevances = new Map<string, Map<string, number>>();
+  for (const hit of await powerHitsForOffices(db, officeIds, powerIds)) {
+    const held = relevances.get(hit.officeId) ?? new Map<string, number>();
+    held.set(hit.powerId, hit.relevance);
+    relevances.set(hit.officeId, held);
+  }
+  return new Map(
+    rows.map((row) => [
+      row.office_id,
+      {
+        officeId: row.office_id,
+        level: row.level,
+        districtPopulation: row.district_population,
+        jurisdictionPopulation: row.jurisdiction_population,
+        relevanceByPower: relevances.get(row.office_id) ?? new Map<string, number>(),
+      },
+    ]),
+  );
+}
+
+/**
+ * L-search-rerank's SearchRerankOffice for one search: `powerRelevance` is the largest over that
+ * search's logged powers only, null when the office holds none of them.
+ */
+export function toSearchRerankOffice(
+  fact: SearchRerankFact,
+  loggedPowerIds: readonly string[],
+): SearchRerankOffice {
+  let powerRelevance: number | null = null;
+  for (const powerId of loggedPowerIds) {
+    const relevance = fact.relevanceByPower.get(powerId);
+    if (relevance !== undefined && (powerRelevance === null || relevance > powerRelevance)) {
+      powerRelevance = relevance;
+    }
+  }
+  return {
+    level: fact.level,
+    powerRelevance,
+    districtPopulation: fact.districtPopulation,
+    jurisdictionPopulation: fact.jurisdictionPopulation,
+  };
 }

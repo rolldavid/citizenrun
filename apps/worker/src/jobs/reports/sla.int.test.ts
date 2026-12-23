@@ -303,21 +303,55 @@ describe('J-reports.sla, the report, CyberTipline and deletion clocks', () => {
     ]);
   });
 
-  it('one with an open report does not', async () => {
+  it('one whose reported content is held does not, until 30 days have passed', async () => {
     const db = getTestDb();
-    const onUser = await insertUser(db, {
-      status: 'deleting',
-      deletionRequestedAt: at(-30 * HOUR_MS),
-    });
+    // What J-account.delete leaves while a report is open: no email and no age record.
+    const held = async (hoursAgo: number, overrides: object): Promise<{ id: string }> =>
+      insertUser(db, {
+        status: 'deleting',
+        deletionRequestedAt: at(-hoursAgo * HOUR_MS),
+        ...overrides,
+      });
+    const bare = {
+      email: null,
+      ageMethod: null,
+      ageResult: null,
+      ageSourceTier: null,
+      ageCheckedAt: null,
+    };
+    const onUser = await held(30, bare);
     await insertReport(db, { targetType: 'user', targetId: onUser.id });
-    const onPost = await insertUser(db, {
-      status: 'deleting',
-      deletionRequestedAt: at(-30 * HOUR_MS),
-    });
+    const onPost = await held(30, bare);
     const post = await insertPost(db, { authorId: onPost.id });
     await insertReport(db, { targetType: 'post', targetId: post.id });
+    // Decided half an hour ago: J-account.delete has not looked again yet.
+    const justDecided = await held(30, bare);
+    await insertReport(db, {
+      targetType: 'user',
+      targetId: justDecided.id,
+      status: 'actioned',
+      decidedAt: at(-30 * MINUTE_MS),
+    });
     await run('hourly');
     expect(await peekQueue('ops.alert')).toEqual([]);
+
+    // An open report does not excuse an account that was never emptied, nor content
+    // past its 30 days; nor does a decision made hours ago.
+    const notEmptied = await held(30, {});
+    await insertReport(db, { targetType: 'user', targetId: notEmptied.id });
+    const late = await held(32 * 24, bare);
+    await insertReport(db, { targetType: 'user', targetId: late.id });
+    const missed = await held(30, bare);
+    await insertReport(db, {
+      targetType: 'user',
+      targetId: missed.id,
+      status: 'actioned',
+      decidedAt: at(-3 * HOUR_MS),
+    });
+    await run('hourly');
+    expect((await peekQueue('ops.alert')).map((job) => job.data)).toEqual([
+      { kind: 'stuck_items', values: { what: 'deletion', count: 3 } },
+    ]);
   });
 });
 

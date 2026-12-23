@@ -129,7 +129,7 @@ export function makeCert(subject: string, options: { ca: boolean; issuer?: TestC
   const signature = sign('sha256', tbs, options.issuer?.privateKey ?? privateKey);
   return {
     cert: toPem(seq(tbs, ECDSA_SHA256, bits(signature))),
-    key: privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
+    key: privateKey.export({ type: 'pkcs8', format: 'pem' }),
     privateKey,
     subject,
     keyId,
