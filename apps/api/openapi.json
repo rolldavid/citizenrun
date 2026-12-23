@@ -25404,7 +25404,9 @@
           "map"
         ],
         "x-route": {
-          "auth": "user",
+          "auth": "optional",
+          "staleSession": "refuse",
+          "public": true,
           "rateLimit": "explore_list"
         },
         "x-errors": [
@@ -25413,7 +25415,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -25421,7 +25424,8 @@
           },
           {
             "cookie": []
-          }
+          },
+          {}
         ],
         "parameters": [
           {
@@ -25563,7 +25567,7 @@
             }
           },
           "401": {
-            "description": "No valid session.",
+            "description": "The session is not valid.",
             "content": {
               "application/json": {
                 "schema": {
