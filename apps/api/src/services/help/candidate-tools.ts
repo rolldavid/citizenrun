@@ -5,7 +5,10 @@ import type { FlagReader } from '@citizenrun/db';
 // 30-second cache applies.
 
 /** True when state_rules.candidate_tools is on for the state; false for a null state (L-person-resolve: no tools state, every tool off). */
-export async function candidateToolsOn(flags: FlagReader, state: string | null): Promise<boolean> {
+export async function candidateToolsOn(
+  flags: Pick<FlagReader, 'stateRule'>,
+  state: string | null,
+): Promise<boolean> {
   if (state === null) {
     return false;
   }

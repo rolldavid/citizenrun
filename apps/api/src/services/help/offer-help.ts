@@ -79,6 +79,7 @@ export async function offerHelp(
     }
   }
   // 4. The offer, the thread and the notice, in one transaction.
+  const flags = await flagsOf(deps).readAhead();
   return deps.db.transaction(async (tx): Promise<OfferHelpResponse> => {
     // index: help_offers_pkey
     const recorded = await tx.execute<{ notifiedAt: string | null }>(
@@ -99,7 +100,7 @@ export async function offerHelp(
     const { conversationId } = await openHelpThread(
       tx,
       { offererId: viewerId, candidateId, now },
-      { flags: flagsOf(deps) },
+      { flags },
     );
     const notifiedAt = offer.notifiedAt === null ? null : new Date(offer.notifiedAt);
     if (

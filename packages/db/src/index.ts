@@ -25,6 +25,7 @@ export type {
   AppFlagState,
   ClientFlagKey,
   FlagReader,
+  FlagsAhead,
   KillSwitchKey,
   StateAgeMethod,
   StateRule,
