@@ -9,6 +9,7 @@ import type {
   RestoreKeyCreateOutcome,
   RestoreKeyErrorCode,
   RestoreKeyGetOutcome,
+  RestoreKeyRequest,
 } from './types';
 
 /** The local Expo module of modules/restore-credentials. Its answers are checked, not trusted. */
@@ -30,12 +31,21 @@ const usable = native?.supported === true ? native : null;
 
 const UNSUPPORTED: Unavailable = { kind: 'unsupported' };
 const PROVIDER_ERROR: Unavailable = { kind: 'failed', code: 'restore_key.provider_error' };
+/** In the native module's own form, so one reader maps both. */
+const INVALID = { kind: 'failed', reason: 'invalid_request' };
+
+const CHALLENGE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
 const CODES: Readonly<Record<string, RestoreKeyErrorCode>> = {
   invalid_request: 'restore_key.invalid_request',
   clear_pending: 'restore_key.clear_pending',
   timeout: 'restore_key.timeout',
 };
+
+/** Play services makes a key for an empty challenge or relying party id too, and no server accepts it. */
+function isValid({ challenge, rpId }: RestoreKeyRequest): boolean {
+  return CHALLENGE_PATTERN.test(challenge) && rpId !== '';
+}
 
 function randomBase64Url(): string {
   return toBase64Url(getRandomValues(new Uint8Array(32)));
@@ -67,10 +77,13 @@ async function ask<T>(
   }
 }
 
-/** `challenge` is read inside the guarded call, because making a random one can throw. */
-function getWith(rpId: string, challenge: () => string): Promise<RestoreKeyGetOutcome> {
+/** `makeRequest` runs inside the guarded call, because making a random challenge can throw. */
+function getWith(makeRequest: () => RestoreKeyRequest): Promise<RestoreKeyGetOutcome> {
   return ask<RestoreKeyGetOutcome>(
-    (module) => module.get(assertionRequestJson({ challenge: challenge(), rpId })),
+    async (module) => {
+      const request = makeRequest();
+      return isValid(request) ? module.get(assertionRequestJson(request)) : INVALID;
+    },
     ({ kind, responseJson }) => {
       if (kind === 'none') {
         return { kind: 'none' };
@@ -85,25 +98,27 @@ function getWith(rpId: string, challenge: () => string): Promise<RestoreKeyGetOu
 export const restoreKey: RestoreKey = {
   supported: usable !== null,
   probe: async (rpId) => {
-    const outcome = await getWith(rpId, randomBase64Url);
+    const outcome = await getWith(() => ({ challenge: randomBase64Url(), rpId }));
     return outcome.kind === 'found' ? { kind: 'found' } : outcome;
   },
   create: (request) =>
     ask<RestoreKeyCreateOutcome>(
-      (module) =>
-        module.create(
-          creationRequestJson({
-            ...request,
-            rpName: BRAND.displayName,
-            userId: randomBase64Url(),
-          }),
-        ),
+      async (module) =>
+        isValid(request)
+          ? module.create(
+              creationRequestJson({
+                ...request,
+                rpName: BRAND.displayName,
+                userId: randomBase64Url(),
+              }),
+            )
+          : INVALID,
       ({ kind, responseJson, cloudBackup }) =>
         kind === 'created' && typeof responseJson === 'string'
           ? { kind: 'created', responseJson, cloudBackup: cloudBackup === true }
           : null,
     ),
-  get: ({ challenge, rpId }) => getWith(rpId, () => challenge),
+  get: (request) => getWith(() => request),
   clear: () =>
     ask<RestoreKeyClearOutcome>(
       (module) => module.clear(),

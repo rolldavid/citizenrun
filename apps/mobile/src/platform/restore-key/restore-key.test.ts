@@ -157,6 +157,23 @@ describe('restore key on Android', () => {
     await expect(restoreKey.probe(RP_ID)).resolves.toEqual(PROVIDER_ERROR);
   });
 
+  it.each([
+    { challenge: '', rpId: RP_ID },
+    { challenge: 'A'.repeat(42), rpId: RP_ID },
+    { challenge: `${'A'.repeat(42)}=`, rpId: RP_ID },
+    { challenge: CHALLENGE, rpId: '' },
+  ])('the request $challenge for "$rpId" never reaches Play services', async (request) => {
+    const restoreKey = await load();
+    const refused = { kind: 'failed', code: 'restore_key.invalid_request' };
+    await expect(restoreKey.create(request)).resolves.toEqual(refused);
+    await expect(restoreKey.get(request)).resolves.toEqual(refused);
+    if (request.rpId === '') {
+      await expect(restoreKey.probe(request.rpId)).resolves.toEqual(refused);
+    }
+    expect(lib.module.create).not.toHaveBeenCalled();
+    expect(lib.module.get).not.toHaveBeenCalled();
+  });
+
   it('clear and the marks reach the native module', async () => {
     const restoreKey = await load();
     lib.module.clear.mockResolvedValue({ kind: 'cleared' });
