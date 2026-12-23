@@ -1,11 +1,12 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
+import type * as ReactNative from 'react-native';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, size } from '@/ui/tokens';
+import { color, size, space } from '@/ui/tokens';
 
 import { HeldMedia } from './held-media';
 import type { HeldMediaProps } from './held-media';
@@ -32,6 +33,23 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
     throw new Error('an interface icon loads no asset');
   },
 }));
+
+// The props each View receives: the layout callback the page never runs here.
+const views = vi.hoisted(() => {
+  const state: { props: Record<string, unknown>[] } = { props: [] };
+  return state;
+});
+
+vi.mock('react-native', async (importOriginal) => {
+  const actual = await importOriginal<typeof ReactNative>();
+  return {
+    ...actual,
+    View: (props: ReactNative.ViewProps): ReactElement => {
+      views.props.push({ ...props });
+      return createElement(actual.View, props);
+    },
+  };
+});
 
 type StateName = keyof typeof STATES;
 
@@ -65,6 +83,7 @@ type Drawn = { root: HTMLElement; again: (props: HeldMediaProps) => void };
 function draw(props: HeldMediaProps, options: RenderWithProvidersOptions = {}): Drawn {
   cleanup();
   images.props = [];
+  views.props = [];
   const view = renderWithProviders(<HeldMedia {...props} />, options);
   return {
     root: screen.getByTestId(props.testID),
@@ -90,6 +109,19 @@ function boxOf(root: HTMLElement): HTMLElement {
     throw new Error('the held picture has no box');
   }
   return box;
+}
+
+/** Lays the notice out as the page would: tells the box how tall the notice over it is drawn. */
+function layOutNotice(height: number): void {
+  const onLayout = views.props.findLast((props) => typeof props['onLayout'] === 'function')?.[
+    'onLayout'
+  ];
+  if (typeof onLayout !== 'function') {
+    throw new Error('no notice is drawn');
+  }
+  act(() => {
+    onLayout({ nativeEvent: { layout: { x: 0, y: 0, width: 272, height } } });
+  });
 }
 
 function press(testID: string): void {
@@ -223,6 +255,24 @@ describe('HeldMedia', () => {
     // A long cover text is said whole.
     const long = draw(STATES.longCoverText);
     expect(within(long.root).getByText(STATES.longCoverText.coverText)).toBeDefined();
+  });
+
+  it('the box grows to hold a notice taller than the picture', () => {
+    const { root } = draw(STATES.longCoverText);
+    const box = boxOf(root);
+    // Before the page has measured the notice the box has the picture's shape and nothing more.
+    expect(box.style.minHeight).toBe('');
+    // A long sentence at a large text size in a narrow box: taller than the box's own 370.
+    layOutNotice(559.2);
+    expect(box.style.minHeight).toBe(`${String(560 + 2 * space.x3)}px`);
+    expect(['0.8', '0.8 / 1']).toContain(box.style.aspectRatio);
+    // The notice and its one control are still inside the box, over a picture that is still blurred.
+    expect(box.contains(screen.getByRole('button', { name: 'Show' }))).toBe(true);
+    expect(picture()['blurRadius']).toBe(size.heldBlur);
+
+    // Once shown there is no notice to hold: the box is the picture's shape again.
+    press('gallery.held-media-long-cover-text-show');
+    expect(boxOf(root).style.minHeight).toBe('');
   });
 
   it('one reveal', () => {
