@@ -9,11 +9,13 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import type * as ListModule from '@/ui/components/list';
 import { useScreenTop } from '@/ui/components/screen';
 import { motion } from '@/ui/motion';
+import { heroKeyFor, HeroTransitionProvider } from '@/ui/transition';
 
 import type { Row } from '../components/feed-items';
 import {
   homeExpandedAside,
   homeExpandedAsideOffice,
+  homeFeed,
   homeFeedOfficeSuggestion,
   homeItemSuggestions,
   homeNewFilingMenu,
@@ -35,11 +37,12 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 }));
 
 // The list of a case that asks for it draws its items a turn after the screen, as the app's list
-// does once it has measured itself. `draw` is that turn.
-const late = vi.hoisted(() => ({ wanted: false, draw: (): void => undefined }));
+// does once it has measured itself. `draw` is that turn. A case that reads the whole feed asks for
+// every item.
+const late = vi.hoisted(() => ({ wanted: false, every: false, draw: (): void => undefined }));
 
 // jsdom lays nothing out, so the list draws no cell there: a stand-in draws the first item and the
-// Suggested follows module, which are the ones these cases read.
+// Suggested follows module, which are the ones most of these cases read, or every item when asked.
 vi.mock('@/ui/components/list', async (original) => {
   const actual = await original<typeof ListModule>();
   return {
@@ -56,7 +59,7 @@ vi.mock('@/ui/components/list', async (original) => {
         <>
           {screenTop}
           {props.items.map((row, index) =>
-            drawn && (index === 0 || row.kind === 'suggestions') ? (
+            drawn && (late.every || index === 0 || row.kind === 'suggestions') ? (
               <div key={props.keyOf(row)}>{props.renderItem(row, index)}</div>
             ) : null,
           )}
@@ -398,5 +401,78 @@ describe('HomeScreenView, suggested candidates and a reported filing', () => {
     // One sheet, the shared one, and no menu beside it.
     expect(screen.getAllByRole('heading', { name: 'Report this filing match' })).toHaveLength(1);
     expect(screen.queryByRole('menu')).toBeNull();
+  });
+});
+
+describe('HomeScreenView, the feed as the start of a card transition', () => {
+  it('feed office cards are hero sources', () => {
+    late.every = true;
+    try {
+      cleanup();
+      setViewport(PHONE[0], PHONE[1]);
+      renderWithProviders(
+        <HeroTransitionProvider
+          push={() => undefined}
+          release={() => undefined}
+          pathname="/"
+          viewTransitionsSupported={false}
+          runViewTransition={() => Promise.resolve('skipped')}
+        >
+          <HomeScreenView vm={homeFeed} />
+        </HeroTransitionProvider>,
+      );
+      const { items } = homeFeed.data;
+      // The feed holds every kind of item, so the count below is of some and not of all.
+      const kinds = new Set(items.map((item) => item.kind));
+      for (const kind of ['office', 'carousel', 'post'] as const) {
+        expect(kinds.has(kind), kind).toBe(true);
+      }
+      const types = items.flatMap((item) => (item.kind === 'office' ? [item.item.type] : []));
+      expect(types).toContain('deadline');
+      expect(types).toContain('new_filing');
+
+      // A card whose box opens an office's page, and each office page of a carousel, is a source.
+      // A post, a prompt, a Deadline card (which opens the page at its filing section) and a New
+      // filing card (which opens the candidate) are none.
+      const opensOffice = (href: string | null): boolean => heroKeyFor(href, 'cardToPage') !== null;
+      const cards = items.filter((item) => item.kind === 'office' && opensOffice(item.boxHref));
+      const pages = items.flatMap((item) =>
+        item.kind === 'carousel' ? item.offices.filter((office) => opensOffice(office.href)) : [],
+      );
+      expect(cards.length).toBeGreaterThan(0);
+      expect(pages.length).toBeGreaterThan(0);
+      expect(cards.length).toBeLessThan(items.filter((item) => item.kind === 'office').length);
+      const sources = screen.getAllByTestId('feed.item-hero');
+      expect(sources).toHaveLength(cards.length + pages.length);
+
+      // Each wraps one canvas, inside the list and inside a card of the feed.
+      const list = screen.getByTestId('feed.home');
+      for (const source of sources) {
+        expect(list.contains(source)).toBe(true);
+        expect(source.closest('[data-testid="feed.item"]')).not.toBeNull();
+        expect(source.childElementCount).toBe(1);
+      }
+      // A card's box is still the link it was, to the same address.
+      const first = cards[0];
+      const boxes = screen
+        .getAllByTestId('feed.item-box')
+        .filter((box) => box.getAttribute('role') === 'link');
+      expect(boxes.map((box) => box.getAttribute('href'))).toContain(
+        first?.kind === 'office' ? first.boxHref : null,
+      );
+    } finally {
+      late.every = false;
+    }
+  });
+
+  it('with no provider above it the feed draws no source', () => {
+    late.every = true;
+    try {
+      draw(homeFeed);
+      expect(screen.queryByTestId('feed.item-hero')).toBeNull();
+      expect(screen.getAllByTestId('feed.item').length).toBeGreaterThan(1);
+    } finally {
+      late.every = false;
+    }
   });
 });

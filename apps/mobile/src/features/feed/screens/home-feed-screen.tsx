@@ -23,6 +23,7 @@ import type { AppBarProps } from '@/ui/shells/app-bar';
 import { useOnReselect } from '@/ui/shells/reselect';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size } from '@/ui/tokens';
+import { HeroSourceScope } from '@/ui/transition';
 import { FeedCell } from '../components/feed-cell';
 import { FEED_TEST_IDS } from '../components/feed-test-ids';
 import { rowKey, rowVideo, useFeedCanvases } from '../components/feed-items';
@@ -259,60 +260,64 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
           collapsable={false}
           style={{ position: 'absolute', right: 0, top: 0 }}
         />
-        <List
-          items={rows}
-          keyOf={rowKey}
-          typeOf={(row) => (row.kind === 'own' ? 'post' : row.kind)}
-          videoOf={rowVideo}
-          renderItem={(row) => {
-            const key = rowKey(row);
-            const repost =
-              (row.kind === 'post' && row.item.type === 'repost') ||
-              (row.kind === 'office' && row.item.type === 'office_share');
-            return (
-              <View {...(row.kind === 'own' ? { testID: 'feed.own-post' } : {})}>
-                <FeedCell
-                  row={row}
-                  offline={vm.stale}
-                  data={data}
-                  screenFocused={focused}
-                  canPlay={focused && !overlay}
-                  ctx={ctx}
-                  t={t}
-                  canvases={canvases}
-                  onSources={(office) => {
-                    setSources({ office, open: true });
-                  }}
-                />
-                <MenuAnchor
-                  anchor={anchors.get(key)}
-                  itemKey={key}
-                  top={size.cardHeaderMin + (repost ? size.repostBlock : 0)}
-                  open={key === openItem}
-                  onDrawn={setDrawnOpen}
-                />
-              </View>
-            );
-          }}
-          separator="dotted"
-          loadingShape="card"
-          // J and K move between the items while Home is the screen in front.
-          keyboardItems={true}
-          keyboardActive={focused}
-          status={listStatus}
-          header={upload}
-          empty={upload}
-          onEndReached={onEndReached}
-          onRetryMore={data.onRetryMore}
-          onRefresh={data.onRefresh}
-          refreshing={vm.refreshing}
-          restoreKey="/#feed"
-          onVisibleChange={data.onVisibleChange}
-          onAtTopChange={setAtTop}
-          scrollToTopRequest={scrollRequest}
-          end={<FeedEnd text={t('feed:end')} />}
-          testID="feed.list"
-        />
+        {/* The feed's office cards open their pages by MO-card-to-page. The scope holds the list and
+            nothing else: a sheet or a menu opened from an item is drawn outside it. */}
+        <HeroSourceScope testID="feed.item-hero">
+          <List
+            items={rows}
+            keyOf={rowKey}
+            typeOf={(row) => (row.kind === 'own' ? 'post' : row.kind)}
+            videoOf={rowVideo}
+            renderItem={(row) => {
+              const key = rowKey(row);
+              const repost =
+                (row.kind === 'post' && row.item.type === 'repost') ||
+                (row.kind === 'office' && row.item.type === 'office_share');
+              return (
+                <View {...(row.kind === 'own' ? { testID: 'feed.own-post' } : {})}>
+                  <FeedCell
+                    row={row}
+                    offline={vm.stale}
+                    data={data}
+                    screenFocused={focused}
+                    canPlay={focused && !overlay}
+                    ctx={ctx}
+                    t={t}
+                    canvases={canvases}
+                    onSources={(office) => {
+                      setSources({ office, open: true });
+                    }}
+                  />
+                  <MenuAnchor
+                    anchor={anchors.get(key)}
+                    itemKey={key}
+                    top={size.cardHeaderMin + (repost ? size.repostBlock : 0)}
+                    open={key === openItem}
+                    onDrawn={setDrawnOpen}
+                  />
+                </View>
+              );
+            }}
+            separator="dotted"
+            loadingShape="card"
+            // J and K move between the items while Home is the screen in front.
+            keyboardItems={true}
+            keyboardActive={focused}
+            status={listStatus}
+            header={upload}
+            empty={upload}
+            onEndReached={onEndReached}
+            onRetryMore={data.onRetryMore}
+            onRefresh={data.onRefresh}
+            refreshing={vm.refreshing}
+            restoreKey="/#feed"
+            onVisibleChange={data.onVisibleChange}
+            onAtTopChange={setAtTop}
+            scrollToTopRequest={scrollRequest}
+            end={<FeedEnd text={t('feed:end')} />}
+            testID="feed.list"
+          />
+        </HeroSourceScope>
         <NewPostsPill
           label={t('feed:newPosts')}
           visible={data.staleSnapshot && !atTop}
