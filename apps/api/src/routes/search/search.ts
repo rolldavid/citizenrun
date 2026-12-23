@@ -38,7 +38,7 @@ export const searchRoute = defineRoute({
     426: { description: 'The build is too old.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
-  meta: { auth: 'optional', public: true, rateLimit: 'search' },
+  meta: { auth: 'optional', staleSession: 'refuse', public: true, rateLimit: 'search' },
   errors: [
     'invalid_request',
     'unauthenticated',

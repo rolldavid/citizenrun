@@ -25,7 +25,12 @@ export const getLandingRoute = defineRoute({
     426: { description: 'The build is too old.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
-  meta: { auth: 'optional', public: true, rateLimit: 'explore_list' },
+  meta: {
+    auth: 'optional',
+    staleSession: 'refuse',
+    public: true,
+    rateLimit: 'explore_list',
+  },
   errors: [
     'client_header_required',
     'unauthenticated',
