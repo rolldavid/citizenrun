@@ -93,7 +93,11 @@ describe('model gates', () => {
   });
 
   it('the matcher gate', () => {
-    expect(matcherGatePasses(499)).toBe(false);
-    expect(matcherGatePasses(500)).toBe(true);
+    expect(matcherGatePasses(499, null)).toBe(false);
+    expect(matcherGatePasses(500, null)).toBe(true);
+    // With a matcher registered, it has to match on its own what the launch rules match.
+    expect(matcherGatePasses(500, { matched: 6, needed: 6 })).toBe(true);
+    expect(matcherGatePasses(500, { matched: 5, needed: 6 })).toBe(false);
+    expect(matcherGatePasses(499, { matched: 6, needed: 6 })).toBe(false);
   });
 });

@@ -14,3 +14,4 @@ export {
 } from './match.ts';
 export type { MatchCandidate, MatchDecision, MatchFeatures, QueueReason } from './match.ts';
 export * from './matcher-model.ts';
+export * from './matcher-floor.ts';
