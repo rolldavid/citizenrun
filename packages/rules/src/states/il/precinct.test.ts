@@ -29,7 +29,7 @@ describe('Illinois precinct committeeperson petitions', () => {
           },
         },
         petitionDue: { value: due, citation: { citation: '10 ILCS 5/7-12' } },
-        fee: null,
+        fee: { value: { kind: 'none' } },
         alternatives: [],
       });
       expect(writeIn).toMatchObject({

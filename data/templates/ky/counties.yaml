@@ -1312,7 +1312,12 @@ government_types:
           citation: 'KRS 118.165(1)'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 9728904
+          max_cents: 13880928
+          source_url: 'https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf'
+          quote: '1 0-9,999 8,107.42 97,289.04'
+          citation: 'Kentucky Court of Justice, Circuit Clerks Salaries, FY2027, county groups 1–7 ($97,289.04 to $138,809.28)'
         benefits: null
         eligibility:
           - kind: 'min_age'
@@ -1845,7 +1850,13 @@ government_types:
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
         powers: []
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 14573520
+          period: 'year'
+          source_url: 'https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf'
+          quote: '8 500,000+ 12,144.60 145,735.20'
+          citation: 'Kentucky Court of Justice, Circuit Clerks Salaries, FY2027, pp. 1–3, county group 8, Annual column'
         pay_range: null
         benefits: null
         eligibility:
@@ -2377,7 +2388,13 @@ government_types:
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
         powers: []
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13880928
+          period: 'year'
+          source_url: 'https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf'
+          quote: '7 90,000-499,999 11,567.44 138,809.28'
+          citation: 'Kentucky Court of Justice, Circuit Clerks Salaries, FY2027, pp. 1–3, county group 7, Annual column'
         pay_range: null
         benefits: null
         eligibility:

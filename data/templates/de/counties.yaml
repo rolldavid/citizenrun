@@ -1371,7 +1371,12 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title10/c021/index.html'
+            quote: 'The sheriff of each county, in person or by a deputy, shall attend the several courts of law and equity during every term thereof in the sheriff’s county.'
+            citation: '10 Del. C. § 2104(a)'
         pay:
           local: true
         pay_range: null
@@ -2164,7 +2169,12 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title10/c021/index.html'
+            quote: 'The sheriff of each county, in person or by a deputy, shall attend the several courts of law and equity during every term thereof in the sheriff’s county.'
+            citation: '10 Del. C. § 2104(a)'
         pay:
           local: true
         pay_range: null
@@ -2841,7 +2851,12 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title10/c021/index.html'
+            quote: 'The sheriff of each county, in person or by a deputy, shall attend the several courts of law and equity during every term thereof in the sheriff’s county.'
+            citation: '10 Del. C. § 2104(a)'
         pay:
           local: true
         pay_range: null

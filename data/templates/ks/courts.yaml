@@ -73,7 +73,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -165,7 +171,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -257,7 +269,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -349,7 +367,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -441,7 +465,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -533,7 +563,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -625,7 +661,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -717,7 +759,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -803,7 +851,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -889,7 +943,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -975,7 +1035,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -1061,7 +1127,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -1147,7 +1219,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -1233,7 +1311,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -1325,7 +1409,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -1411,7 +1501,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -1497,7 +1593,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -1583,7 +1685,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -1675,7 +1783,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -1761,7 +1875,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -1853,7 +1973,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -1945,7 +2071,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -2037,7 +2169,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -2131,7 +2269,13 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
             quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
             citation: 'K.S.A. 20-302b(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 10308400
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+          quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+          citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
         pay_range: null
         benefits: null
         eligibility:
@@ -2216,7 +2360,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch21/021_068_0020.html'
         quote: 'The appellate court may reverse or affirm the sentence.'
         citation: 'K.S.A. 21-6820(f)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22491000
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'Supreme Court Justice salaries are equal to 120.0 percent of the annual salary of a District Judge ($224,910);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(6)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2310,7 +2460,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: "Any aggrieved party may file a petition for review of the board's order in the court of appeals."
         citation: 'K.S.A. 74-2426(c)(4)(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20616800
+      period: 'year'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html'
+      quote: "(4) a judge of the court of appeals who is not chief judge of the court of appeals shall receive for services an annual salary equal to 110% of a district judge's salary as determined pursuant to subsection (a)(1);"
+      citation: 'K.S.A. 75-3120n(a)(4), 110% of the Kansas district rate of $187,425. Whole-dollar 2026 salary excluding chief pay reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
     pay_range: null
     benefits: null
     eligibility:
@@ -2404,7 +2560,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2509,7 +2671,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2614,7 +2782,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2719,7 +2893,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2824,7 +3004,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2929,7 +3115,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3034,7 +3226,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3139,7 +3337,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3244,7 +3448,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3349,7 +3559,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3454,7 +3670,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3653,7 +3875,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3752,7 +3980,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3851,7 +4085,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3950,7 +4190,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4143,7 +4389,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4242,7 +4494,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4341,7 +4599,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4446,7 +4710,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4545,7 +4815,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4644,7 +4920,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4843,7 +5125,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4942,7 +5230,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5041,7 +5335,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5146,7 +5446,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5245,7 +5551,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5350,7 +5662,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5455,7 +5773,13 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
         quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
         citation: 'K.S.A. 74-2426(c)(4)(B)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18742500
+      period: 'year'
+      source_url: 'https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
     pay_range: null
     benefits: null
     eligibility:

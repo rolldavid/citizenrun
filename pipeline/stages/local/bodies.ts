@@ -288,7 +288,7 @@ export type Placement =
 // district key the same label can be "district-2" or "district-a". These additional
 // forms must match both the kind and the identifier. Keep the written label on the holding.
 const SEAT_QUALIFIER =
-  /^(?:councilmanic|commissioner|supervisorial|election|aldermanic|magisterial|director)\s+/i;
+  /^(?:(?:councilmanic|commissioner|supervisorial|supervisory|election|aldermanic|magisterial|director|trustee|single[- ]member|residency|judicial|school|commission|council|board)\s+)+/i;
 
 const AT_LARGE_POSITION_KINDS: ReadonlySet<string> = new Set([
   'position',
@@ -298,25 +298,107 @@ const AT_LARGE_POSITION_KINDS: ReadonlySet<string> = new Set([
   'group',
 ]);
 
+const SINGLE_LETTER_ROMAN: Readonly<Record<string, string>> = {
+  i: '1',
+  v: '5',
+  x: '10',
+};
+
+const ALT_KIND_PREFIX: Readonly<Record<string, string>> = {
+  dist: 'district',
+  div: 'division',
+  pct: 'precinct',
+  pl: 'place',
+  pos: 'position',
+  subdist: 'subdistrict',
+  'sub-dist': 'subdistrict',
+  'sub-district': 'subdistrict',
+  wd: 'ward',
+};
+
+const PLACEMENT_ORDINAL: Readonly<Record<string, string>> = {
+  '1st': '1',
+  '2nd': '2',
+  '3rd': '3',
+  '4th': '4',
+  '5th': '5',
+  '6th': '6',
+  '7th': '7',
+  '8th': '8',
+  '9th': '9',
+  '10th': '10',
+  '11th': '11',
+  '12th': '12',
+  '13th': '13',
+  '14th': '14',
+  '15th': '15',
+  '16th': '16',
+  '17th': '17',
+  '18th': '18',
+  '19th': '19',
+  '20th': '20',
+  first: '1',
+  second: '2',
+  third: '3',
+  fourth: '4',
+  fifth: '5',
+  sixth: '6',
+  seventh: '7',
+  eighth: '8',
+  ninth: '9',
+  tenth: '10',
+  eleventh: '11',
+  twelfth: '12',
+  thirteenth: '13',
+  fourteenth: '14',
+  fifteenth: '15',
+  sixteenth: '16',
+  seventeenth: '17',
+  eighteenth: '18',
+  nineteenth: '19',
+  twentieth: '20',
+};
+
 function placementKey(label: string): { id: string; kind: string; alternate: boolean } | null {
   const trimmed = label.trim().replace(SEAT_QUALIFIER, '');
+  const ordinal =
+    /^(1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|11th|12th|13th|14th|15th|16th|17th|18th|19th|20th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth)\s+(district|dist\.?|ward|wd\.?|position|pos\.?|seat|precinct|pct\.?|zone|area|sub-?dist(?:rict)?\.?|division|div\.?|post|place|pl\.?|region|group)$/i.exec(
+      trimmed,
+    );
+  if (ordinal?.[1] !== undefined && ordinal[2] !== undefined) {
+    const num = PLACEMENT_ORDINAL[ordinal[1].toLowerCase()];
+    const rawKind = ordinal[2].toLowerCase().replace(/\.$/, '');
+    const kind = ALT_KIND_PREFIX[rawKind] ?? rawKind;
+    if (num !== undefined) {
+      const id = seatKey(`${kind} ${num}`);
+      return id === null ? null : { id, kind, alternate: false };
+    }
+  }
   const original = seatKey(trimmed);
-  if (original !== null)
+  if (original !== null) {
+    // Extract canonical seat kind even when prefixed with `At-Large` (`At-Large Position 1`).
+    const withoutAtLarge = trimmed
+      .replace(/\bat[- ]large\b/gi, ' ')
+      .replace(/^[\s,:-]+|[\s,:-]+$/g, '')
+      .replace(/\s+/g, ' ');
+    const rawKind = /^([a-z-]+)/i.exec(withoutAtLarge)?.[1]?.toLowerCase().replace(/\.$/, '') ?? '';
+    const kind = ALT_KIND_PREFIX[rawKind] ?? rawKind;
     return {
       id: original,
-      kind: /^[a-z]+/i.exec(trimmed)?.[0]?.toLowerCase() ?? '',
+      kind,
       alternate: false,
     };
-  const match = /^((?:dist|pos|pct)\.?\s+|[a-z]+-)([1-9]\d{0,2}[a-z]?|[a-z])$/i.exec(trimmed);
+  }
+  const match =
+    /^((?:dist|pos|pct|div|pl|wd|sub-?dist)\.?[ \t]+|[a-z]+-)([1-9]\d{0,2}[a-z]?|[a-z]|ii|iii|iv|vi|vii|viii|ix|xi|xii|xiii|xiv|xv|xvi|xvii|xviii|xix|xx)$/i.exec(
+      trimmed,
+    );
   if (!match) return null;
-  const prefix = match[1]?.toLowerCase() ?? '';
-  const kind = prefix.startsWith('dist')
-    ? 'district'
-    : prefix.startsWith('pos')
-      ? 'position'
-      : prefix.startsWith('pct')
-        ? 'precinct'
-        : prefix.slice(0, -1);
+  const rawPrefix = (match[1] ?? '').toLowerCase();
+  const prefixStem = rawPrefix.endsWith('-')
+    ? rawPrefix.slice(0, -1)
+    : rawPrefix.replace(/\.?\s+$/, '');
+  const kind = ALT_KIND_PREFIX[prefixStem] ?? prefixStem;
   if (!kind || !match[2]) return null;
   const id = seatKey(kind + ' ' + match[2]);
   return id === null ? null : { id, kind, alternate: true };
@@ -351,7 +433,7 @@ export function placeMember(
   }
   const wanted = placementKey(member.seat);
   if (wanted === null) return { listed: 'seat_unknown' };
-  const found =
+  let found =
     wanted.id === 'at-large'
       ? bodyOffices.filter((o) => {
           const lbl = effectiveOfficeLabel(o);
@@ -361,6 +443,38 @@ export function placeMember(
           const lbl = effectiveOfficeLabel(o);
           return lbl !== null && placementKey(lbl)?.id === wanted.id;
         });
+
+  // Single-letter Roman numerals (`I`, `V`, `X`) match numeric seats (`1`, `5`, `10`) ONLY when
+  // the body has zero lettered offices (so lettered seats `District A..I` can never collide with
+  // numeric `District 1..10`).
+  if (found.length === 0 && wanted.id !== 'at-large') {
+    const romanAsNum = SINGLE_LETTER_ROMAN[wanted.id];
+    const hasLetteredOffice = bodyOffices.some((o) => {
+      const lbl = effectiveOfficeLabel(o);
+      const key = lbl === null ? null : placementKey(lbl)?.id;
+      return key !== null && key !== undefined && /^[a-z]$/.test(key);
+    });
+    if (romanAsNum !== undefined && !hasLetteredOffice) {
+      found = bodyOffices.filter((o) => {
+        const lbl = effectiveOfficeLabel(o);
+        return lbl !== null && placementKey(lbl)?.id === romanAsNum;
+      });
+    } else if (/^(?:1|5|10)$/.test(wanted.id)) {
+      const hasNumericOffice = bodyOffices.some((o) => {
+        const lbl = effectiveOfficeLabel(o);
+        const key = lbl === null ? null : placementKey(lbl)?.id;
+        return key !== null && key !== undefined && /^\d+$/.test(key);
+      });
+      if (!hasNumericOffice) {
+        const targetRoman = wanted.id === '1' ? 'i' : wanted.id === '5' ? 'v' : 'x';
+        found = bodyOffices.filter((o) => {
+          const lbl = effectiveOfficeLabel(o);
+          return lbl !== null && placementKey(lbl)?.id === targetRoman;
+        });
+      }
+    }
+  }
+
   const [match] = found;
   if (found.length === 1 && match) {
     const matchLabel = effectiveOfficeLabel(match);

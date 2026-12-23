@@ -51,7 +51,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20044
         quote: 'Whenever the death penalty is imposed for a capital offense, and upon the judgment becoming final in the Circuit Court, the sentence shall be reviewed on the record by the Supreme Court.'
         citation: 'KRS 532.075(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17865400
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Fiscal Year 2026 | Fiscal Year 2027 Justice | $175,151 | $178,654'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Justice'
     pay_range: null
     benefits: null
     eligibility:
@@ -130,7 +136,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20044
         quote: 'Whenever the death penalty is imposed for a capital offense, and upon the judgment becoming final in the Circuit Court, the sentence shall be reviewed on the record by the Supreme Court.'
         citation: 'KRS 532.075(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17865400
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Fiscal Year 2026 | Fiscal Year 2027 Justice | $175,151 | $178,654'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Justice'
     pay_range: null
     benefits: null
     eligibility:
@@ -209,7 +221,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20044
         quote: 'Whenever the death penalty is imposed for a capital offense, and upon the judgment becoming final in the Circuit Court, the sentence shall be reviewed on the record by the Supreme Court.'
         citation: 'KRS 532.075(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17865400
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Fiscal Year 2026 | Fiscal Year 2027 Justice | $175,151 | $178,654'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Justice'
     pay_range: null
     benefits: null
     eligibility:
@@ -288,7 +306,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20044
         quote: 'Whenever the death penalty is imposed for a capital offense, and upon the judgment becoming final in the Circuit Court, the sentence shall be reviewed on the record by the Supreme Court.'
         citation: 'KRS 532.075(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17865400
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Fiscal Year 2026 | Fiscal Year 2027 Justice | $175,151 | $178,654'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Justice'
     pay_range: null
     benefits: null
     eligibility:
@@ -367,7 +391,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20044
         quote: 'Whenever the death penalty is imposed for a capital offense, and upon the judgment becoming final in the Circuit Court, the sentence shall be reviewed on the record by the Supreme Court.'
         citation: 'KRS 532.075(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17865400
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Fiscal Year 2026 | Fiscal Year 2027 Justice | $175,151 | $178,654'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Justice'
     pay_range: null
     benefits: null
     eligibility:
@@ -446,7 +476,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20044
         quote: 'Whenever the death penalty is imposed for a capital offense, and upon the judgment becoming final in the Circuit Court, the sentence shall be reviewed on the record by the Supreme Court.'
         citation: 'KRS 532.075(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17865400
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Fiscal Year 2026 | Fiscal Year 2027 Justice | $175,151 | $178,654'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Justice'
     pay_range: null
     benefits: null
     eligibility:
@@ -525,7 +561,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20044
         quote: 'Whenever the death penalty is imposed for a capital offense, and upon the judgment becoming final in the Circuit Court, the sentence shall be reviewed on the record by the Supreme Court.'
         citation: 'KRS 532.075(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17865400
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Fiscal Year 2026 | Fiscal Year 2027 Justice | $175,151 | $178,654'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Justice'
     pay_range: null
     benefits: null
     eligibility:
@@ -598,8 +640,19 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=123'
+        quote: 'The Court of Appeals shall have appellate jurisdiction only, except that it may be authorized by rules of the Supreme Court to review directly decisions of administrative agencies of the Commonwealth, and it may issue all writs necessary in aid of its appellate jurisdiction, or the complete determination of any cause within its appellate jurisdiction. In all other cases, it shall exercise appellate jurisdiction as provided by law.'
+        citation: 'Ky. Const. § 111(2)'
+    pay:
+      kind: 'salary'
+      amount_cents: 17155400
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Appellate Judge | $168,191 | $171,554'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Appellate Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -672,8 +725,19 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=123'
+        quote: 'The Court of Appeals shall have appellate jurisdiction only, except that it may be authorized by rules of the Supreme Court to review directly decisions of administrative agencies of the Commonwealth, and it may issue all writs necessary in aid of its appellate jurisdiction, or the complete determination of any cause within its appellate jurisdiction. In all other cases, it shall exercise appellate jurisdiction as provided by law.'
+        citation: 'Ky. Const. § 111(2)'
+    pay:
+      kind: 'salary'
+      amount_cents: 17155400
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Appellate Judge | $168,191 | $171,554'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Appellate Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -746,8 +810,19 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=123'
+        quote: 'The Court of Appeals shall have appellate jurisdiction only, except that it may be authorized by rules of the Supreme Court to review directly decisions of administrative agencies of the Commonwealth, and it may issue all writs necessary in aid of its appellate jurisdiction, or the complete determination of any cause within its appellate jurisdiction. In all other cases, it shall exercise appellate jurisdiction as provided by law.'
+        citation: 'Ky. Const. § 111(2)'
+    pay:
+      kind: 'salary'
+      amount_cents: 17155400
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Appellate Judge | $168,191 | $171,554'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Appellate Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -820,8 +895,19 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=123'
+        quote: 'The Court of Appeals shall have appellate jurisdiction only, except that it may be authorized by rules of the Supreme Court to review directly decisions of administrative agencies of the Commonwealth, and it may issue all writs necessary in aid of its appellate jurisdiction, or the complete determination of any cause within its appellate jurisdiction. In all other cases, it shall exercise appellate jurisdiction as provided by law.'
+        citation: 'Ky. Const. § 111(2)'
+    pay:
+      kind: 'salary'
+      amount_cents: 17155400
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Appellate Judge | $168,191 | $171,554'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Appellate Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -894,8 +980,19 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=123'
+        quote: 'The Court of Appeals shall have appellate jurisdiction only, except that it may be authorized by rules of the Supreme Court to review directly decisions of administrative agencies of the Commonwealth, and it may issue all writs necessary in aid of its appellate jurisdiction, or the complete determination of any cause within its appellate jurisdiction. In all other cases, it shall exercise appellate jurisdiction as provided by law.'
+        citation: 'Ky. Const. § 111(2)'
+    pay:
+      kind: 'salary'
+      amount_cents: 17155400
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Appellate Judge | $168,191 | $171,554'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Appellate Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -968,8 +1065,19 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=123'
+        quote: 'The Court of Appeals shall have appellate jurisdiction only, except that it may be authorized by rules of the Supreme Court to review directly decisions of administrative agencies of the Commonwealth, and it may issue all writs necessary in aid of its appellate jurisdiction, or the complete determination of any cause within its appellate jurisdiction. In all other cases, it shall exercise appellate jurisdiction as provided by law.'
+        citation: 'Ky. Const. § 111(2)'
+    pay:
+      kind: 'salary'
+      amount_cents: 17155400
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Appellate Judge | $168,191 | $171,554'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Appellate Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -1042,8 +1150,19 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=123'
+        quote: 'The Court of Appeals shall have appellate jurisdiction only, except that it may be authorized by rules of the Supreme Court to review directly decisions of administrative agencies of the Commonwealth, and it may issue all writs necessary in aid of its appellate jurisdiction, or the complete determination of any cause within its appellate jurisdiction. In all other cases, it shall exercise appellate jurisdiction as provided by law.'
+        citation: 'Ky. Const. § 111(2)'
+    pay:
+      kind: 'salary'
+      amount_cents: 17155400
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Appellate Judge | $168,191 | $171,554'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Appellate Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -1127,7 +1246,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -1211,7 +1336,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -1295,7 +1426,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -1379,7 +1516,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -1463,7 +1606,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -1547,7 +1696,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -1631,7 +1786,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -1715,7 +1876,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -1799,7 +1966,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -1883,7 +2056,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -1967,7 +2146,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -2051,7 +2236,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -2135,7 +2326,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -2219,7 +2416,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -2303,7 +2506,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -2387,7 +2596,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -2471,7 +2686,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -2555,7 +2776,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -2639,7 +2866,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -2723,7 +2956,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -2807,7 +3046,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -2891,7 +3136,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -2975,7 +3226,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -3059,7 +3316,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -3143,7 +3406,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -3227,7 +3496,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -3311,7 +3586,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -3395,7 +3676,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -3479,7 +3766,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -3563,7 +3856,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -3647,7 +3946,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -3731,7 +4036,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -3815,7 +4126,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -3899,7 +4216,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -3983,7 +4306,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -4067,7 +4396,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -4151,7 +4486,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -4235,7 +4576,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -4319,7 +4666,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -4403,7 +4756,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -4487,7 +4846,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -4571,7 +4936,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -4655,7 +5026,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -4739,7 +5116,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -4823,7 +5206,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -4907,7 +5296,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -4991,7 +5386,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -5075,7 +5476,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -5159,7 +5566,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -5243,7 +5656,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -5327,7 +5746,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -5411,7 +5836,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -5495,7 +5926,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -5579,7 +6016,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -5663,7 +6106,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -5747,7 +6196,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -5831,7 +6286,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
         quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
         citation: 'KRS 383.270'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16448700
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -5915,7 +6376,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -5999,7 +6466,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -6083,7 +6556,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -6167,7 +6646,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -6251,7 +6736,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -6335,7 +6826,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -6419,7 +6916,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -6503,7 +7006,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -6587,7 +7096,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -6671,7 +7186,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -6755,7 +7276,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -6839,7 +7366,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -6923,7 +7456,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -7007,7 +7546,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -7091,7 +7636,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -7175,7 +7726,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -7259,7 +7816,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -7343,7 +7906,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -7427,7 +7996,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -7511,7 +8086,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -7595,7 +8176,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -7679,7 +8266,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -7763,7 +8356,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -7847,7 +8446,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -7931,7 +8536,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -8015,7 +8626,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -8099,7 +8716,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -8183,7 +8806,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -8267,7 +8896,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -8351,7 +8986,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -8435,7 +9076,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -8519,7 +9166,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -8603,7 +9256,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -8687,7 +9346,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -8771,7 +9436,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -8855,7 +9526,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -8939,7 +9616,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -9023,7 +9706,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -9107,7 +9796,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -9191,7 +9886,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -9275,7 +9976,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -9359,7 +10066,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -9443,7 +10156,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -9527,7 +10246,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -9611,7 +10336,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -9695,7 +10426,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -9779,7 +10516,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -9863,7 +10606,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -9947,7 +10696,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -10031,7 +10786,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -10115,7 +10876,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -10199,7 +10966,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -10283,7 +11056,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -10367,7 +11146,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -10451,7 +11236,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -10535,7 +11326,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -10619,7 +11416,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -10703,7 +11506,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:
@@ -10787,7 +11596,13 @@ statewide:
         source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
         quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
         citation: 'KRS 383.210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14893500
+      period: 'year'
+      source_url: 'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx'
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
     pay_range: null
     benefits: null
     eligibility:

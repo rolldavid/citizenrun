@@ -49,7 +49,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'Unless otherwise provided by law, the Supreme Court shall have appellate jurisdiction of the following classes of cases: (1) Cases involving title to land; (2) All equity cases; (3) All cases involving wills; (4) All habeas corpus cases; (5) All cases involving extraordinary remedies; (6) All divorce and alimony cases; (7) All cases certified to it by the Court of Appeals; and (8) All cases in which a sentence of death was imposed or could be imposed.'
         citation: 'Ga. Const. Art. VI, Sec. VI, Para. III'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23000000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the salary for each justice of the Supreme Court shall be $230,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(3), justice of the Supreme Court state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -120,7 +126,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The Court of Appeals shall be a court of review and shall exercise appellate and certiorari jurisdiction in all cases not reserved to the Supreme Court or conferred on other courts by law.'
         citation: 'Ga. Const. art. VI, § V, ¶ III'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22770000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the salary for each judge of the Court of Appeals shall be $227,700.'
+      citation: 'Georgia HB 974, FY 2027, § 53(4), judge of the Court of Appeals state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -191,7 +203,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -273,7 +291,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -355,7 +379,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -437,7 +467,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -519,7 +555,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -601,7 +643,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -683,7 +731,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -765,7 +819,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -847,7 +907,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -929,7 +995,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1011,7 +1083,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1093,7 +1171,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1175,7 +1259,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1257,7 +1347,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1339,7 +1435,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1421,7 +1523,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1503,7 +1611,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1585,7 +1699,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1667,7 +1787,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1749,7 +1875,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1831,7 +1963,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1913,7 +2051,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1995,7 +2139,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2077,7 +2227,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2159,7 +2315,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2241,7 +2403,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2323,7 +2491,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2405,7 +2579,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2487,7 +2667,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2569,7 +2755,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2651,7 +2843,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2733,7 +2931,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2815,7 +3019,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2897,7 +3107,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2979,7 +3195,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3061,7 +3283,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3143,7 +3371,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3225,7 +3459,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3307,7 +3547,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3389,7 +3635,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3471,7 +3723,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3553,7 +3811,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3635,7 +3899,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3717,7 +3987,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3799,7 +4075,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3881,7 +4163,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3963,7 +4251,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4045,7 +4339,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4127,7 +4427,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4209,7 +4515,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4291,7 +4603,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.'
         citation: 'Ga. Const. Art. VI, Sec. IV, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20106000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4357,7 +4675,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4403,7 +4727,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4449,7 +4779,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4495,7 +4831,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4541,7 +4883,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4587,7 +4935,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4633,7 +4987,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4679,7 +5039,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4725,7 +5091,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4771,7 +5143,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4817,7 +5195,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4863,7 +5247,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4909,7 +5299,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4955,7 +5351,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5001,7 +5403,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5047,7 +5455,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5093,7 +5507,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5139,7 +5559,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5185,7 +5611,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5231,7 +5663,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5277,7 +5715,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5323,7 +5767,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5369,7 +5819,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5415,7 +5871,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5461,7 +5923,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5507,7 +5975,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5553,7 +6027,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5599,7 +6079,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5645,7 +6131,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5691,7 +6183,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5737,7 +6235,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5783,7 +6287,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5829,7 +6339,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5875,7 +6391,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5921,7 +6443,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5967,7 +6495,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6013,7 +6547,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6059,7 +6599,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6105,7 +6651,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6151,7 +6703,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6197,7 +6755,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6243,7 +6807,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6289,7 +6859,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6335,7 +6911,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6381,7 +6963,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6427,7 +7015,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6473,7 +7067,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6519,7 +7119,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6565,7 +7171,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6611,7 +7223,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6657,7 +7275,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.'
         citation: 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download'
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8597,7 +9221,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: 'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;'
             citation: 'O.C.G.A. § 15-9-30(b)(7) to (9)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -8660,7 +9285,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(6) The issuance of summons, trial of issues, and issuance of writs and judgments in dispossessory proceedings and distress warrant proceedings as provided in Articles 3 and 4 of Chapter 7 of Title 44;'
             citation: 'O.C.G.A. § 15-10-2(a)(6)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -8955,7 +9581,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: 'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;'
             citation: 'O.C.G.A. § 15-9-30(b)(7) to (9)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -9008,7 +9635,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: 'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;'
             citation: 'O.C.G.A. § 15-9-30(b)(7) to (9)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -9061,7 +9689,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: 'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;'
             citation: 'O.C.G.A. § 15-9-30(b)(7) to (9)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -9114,7 +9743,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: 'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;'
             citation: 'O.C.G.A. § 15-9-30(b)(7) to (9)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -9167,7 +9797,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: 'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;'
             citation: 'O.C.G.A. § 15-9-30(b)(7) to (9)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -9220,7 +9851,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: 'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;'
             citation: 'O.C.G.A. § 15-9-30(b)(7) to (9)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -9273,7 +9905,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: 'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;'
             citation: 'O.C.G.A. § 15-9-30(b)(7) to (9)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -9339,7 +9972,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(6) The issuance of summons, trial of issues, and issuance of writs and judgments in dispossessory proceedings and distress warrant proceedings as provided in Articles 3 and 4 of Chapter 7 of Title 44;'
             citation: 'O.C.G.A. § 15-10-2(a)(6)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -9420,7 +10054,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(6) The issuance of summons, trial of issues, and issuance of writs and judgments in dispossessory proceedings and distress warrant proceedings as provided in Articles 3 and 4 of Chapter 7 of Title 44;'
             citation: 'O.C.G.A. § 15-10-2(a)(6)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -9501,7 +10136,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(6) The issuance of summons, trial of issues, and issuance of writs and judgments in dispossessory proceedings and distress warrant proceedings as provided in Articles 3 and 4 of Chapter 7 of Title 44;'
             citation: 'O.C.G.A. § 15-10-2(a)(6)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -9582,7 +10218,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(6) The issuance of summons, trial of issues, and issuance of writs and judgments in dispossessory proceedings and distress warrant proceedings as provided in Articles 3 and 4 of Chapter 7 of Title 44;'
             citation: 'O.C.G.A. § 15-10-2(a)(6)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -9663,7 +10300,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(6) The issuance of summons, trial of issues, and issuance of writs and judgments in dispossessory proceedings and distress warrant proceedings as provided in Articles 3 and 4 of Chapter 7 of Title 44;'
             citation: 'O.C.G.A. § 15-10-2(a)(6)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -9744,7 +10382,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(6) The issuance of summons, trial of issues, and issuance of writs and judgments in dispossessory proceedings and distress warrant proceedings as provided in Articles 3 and 4 of Chapter 7 of Title 44;'
             citation: 'O.C.G.A. § 15-10-2(a)(6)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -9825,7 +10464,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(6) The issuance of summons, trial of issues, and issuance of writs and judgments in dispossessory proceedings and distress warrant proceedings as provided in Articles 3 and 4 of Chapter 7 of Title 44;'
             citation: 'O.C.G.A. § 15-10-2(a)(6)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

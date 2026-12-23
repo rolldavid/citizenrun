@@ -193,11 +193,10 @@ describe('South Dakota counties family rules', () => {
     expect(track.closesOn.citation.validFrom).toBe('2026-07-01');
   });
 
-  it('signatures: a share of the governor vote for independents; not known yet for party filers', () => {
-    // 12-6-7 asks the lesser of one percent of the party's vote for Governor and fifty voters, which
-    // no SignatureRule expresses, so the party track's count is not known yet.
+  it('signatures: a share of the governor vote for independents; 50-voter statutory cap for party filers', () => {
+    // 12-6-7 asks the lesser of one percent of the party's vote for Governor and fifty voters.
     const party = trackOf(SHERIFF, PRIMARY_2026, 'party_primary');
-    expect(party.signatures).toBeNull();
+    expect(party.signatures?.value).toEqual({ kind: 'fixed', count: 50 });
     const independent = trackOf(SHERIFF, GENERAL_2026, 'independent');
     expect(independent.signatures?.value).toEqual({
       kind: 'percent_of_votes',

@@ -37,6 +37,74 @@ export const SHARED_CRAWL_ADAPTER_URLS: Readonly<Record<string, readonly string[
     'mi-washtenaw-democratic-delegates',
     'mi-washtenaw-republican-delegates',
   ],
+  'https://elections.oaklandcountymi.gov/government/clerk-register-of-deeds/elections-voting': [
+    'mi-oakland-democratic-delegates',
+    'mi-oakland-republican-delegates',
+  ],
+  'https://milivcounty.gov/elections/election-results/': [
+    'mi-livingston-democratic-delegates',
+    'mi-livingston-republican-delegates',
+  ],
+  'https://www.saginawcountymi.gov/departments/county-clerk/elections/political-party-chairpersons-official-2026-precinct-delegates/':
+    ['mi-saginaw-democratic-delegates', 'mi-saginaw-republican-delegates'],
+  'https://lookup.boe.ohio.gov/vtrapp/hardin/cnm.aspx': [
+    'oh-hardin-democratic-central-committee',
+    'oh-hardin-republican-central-committee',
+  ],
+  'https://www.waynecountymi.gov/Government/Elected-Officials/Clerk/Elections/Election-Results-Candidates/August-4th-2026-Primary-Election':
+    ['mi-wayne-democratic-delegates', 'mi-wayne-republican-delegates'],
+  'https://stclaircountyclerk.org/Page/Elections_2026_Election_Information': [
+    'mi-st-clair-democratic-delegates',
+    'mi-st-clair-republican-delegates',
+  ],
+  'https://www.montcalm.us/955/August-4-2026-Election-Results': [
+    'mi-montcalm-democratic-delegates',
+    'mi-montcalm-republican-delegates',
+  ],
+  'https://www.mijackson.org/1798/Election-Results-Archive': [
+    'mi-jackson-democratic-delegates',
+    'mi-jackson-republican-delegates',
+  ],
+  'https://co.muskegon.mi.us/523/Election-Results-Archive': [
+    'mi-muskegon-democratic-delegates',
+    'mi-muskegon-republican-delegates',
+  ],
+  'https://www.electionlenawee.com/past-election-results/2026/': [
+    'mi-lenawee-democratic-delegates',
+    'mi-lenawee-republican-delegates',
+  ],
+  'https://www.co.hunterdon.nj.us/2953/County-CommitteeBy-Laws': [
+    'nj-hunterdon-democratic-committee',
+    'nj-hunterdon-republican-committee',
+  ],
+  'https://results.enr.clarityelections.com/MI/Macomb/126774/': [
+    'mi-macomb-democratic-delegates',
+    'mi-macomb-republican-delegates',
+  ],
+  'https://results.enr.clarityelections.com/MI/Ottawa/126772/': [
+    'mi-ottawa-democratic-delegates',
+    'mi-ottawa-republican-delegates',
+  ],
+  'https://results.enr.clarityelections.com/IL/DuPage/125941/': [
+    'il-dupage-democratic-committeepersons',
+    'il-dupage-republican-committeepersons',
+  ],
+  'https://results.enr.clarityelections.com/IL/Madison/126058/': [
+    'il-madison-democratic-committeepersons',
+    'il-madison-republican-committeepersons',
+  ],
+  'https://results.enr.clarityelections.com/IL/Kankakee/126066/': [
+    'il-kankakee-democratic-committeepersons',
+    'il-kankakee-republican-committeepersons',
+  ],
+  'https://results.enr.clarityelections.com/IL/Bloomington/126005/': [
+    'il-bloomington-democratic-committeepersons',
+    'il-bloomington-republican-committeepersons',
+  ],
+  'https://results.enr.clarityelections.com/PA/Erie/126273/': [
+    'pa-erie-democratic-committee',
+    'pa-erie-republican-committee',
+  ],
 };
 
 export type DuplicateAdapterUrl = {

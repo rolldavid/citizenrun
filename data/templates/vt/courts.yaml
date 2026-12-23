@@ -370,7 +370,12 @@ government_types:
           source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
           quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
           citation: '17 V.S.A. § 2413(a)(1)'
-        powers: []
+        powers:
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.vermont.gov/statutes/section/32/131/04404'
+            quote: 'Within 14 days after the date of notice thereof, a person aggrieved by the final decision of the listers under the provisions of section 4221 of this title may appeal in writing therefrom to the board of civil authority by lodging his or her appeal with the town clerk, who shall record the same in the book containing the abstract of individual lists.'
+            citation: '32 V.S.A. § 4404(a)'
         pay: null
         pay_range: null
         benefits: null

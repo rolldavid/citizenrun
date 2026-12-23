@@ -1990,7 +1990,8 @@ government_types:
             source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.130
             quote: 'The township clerks shall transmit to the county clerk, to be filed in his office, a list of the names of the township officers so elected, within five days after such election shall have been held.'
             citation: 'RSMo 65.130, reporting elected township officers to the county clerk'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2045,7 +2046,8 @@ government_types:
             source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.677
             quote: the township board of any township to which the provisions of sections 65.650 to 65.700 are applicable shall have power after approval by vote of the people to regulate and restrict, by order of record, in the unincorporated portions of the township, the height, number of stories, and size of buildings, the percentage of lots that may be occupied, the size of yards, courts and other open spaces, the density of population, the location and use of buildings, structures and land for trade, industry, residence or other purposes, including areas for agriculture, forestry, and recreation.
             citation: RSMo 65.677
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

@@ -777,7 +777,8 @@ government_types:
             source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
             quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
             citation: 'M.G.L. c. 150E, § 1'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -846,7 +847,8 @@ government_types:
             source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
             quote: 'if there is no town manager or town administrator in a town, the chairman of the board of selectmen or his designee shall so participate and vote.'
             citation: 'M.G.L. c. 150E, § 1'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -955,7 +957,12 @@ government_types:
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
         partisan: null
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter87/Section2'
+            quote: 'He shall have the care and control of all public shade trees, shrubs and growths in the town, except those within a state highway, and those in public parks or open places under the jurisdiction of the park commissioners, and shall have care and control of the latter, if so requested in writing by the park commissioners, and shall enforce all the provisions of law for the preservation of such trees, shrubs and growths.'
+            citation: 'M.G.L. c. 87, § 2'
         pay:
           local: true
         pay_range: null

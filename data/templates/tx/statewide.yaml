@@ -219,7 +219,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
       citation: Tex. Elec. Code § 172.001
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm'
+        quote: 'The Attorney General shall represent the State in all suits and pleas in the Supreme Court of the State in which the State may be a party, and shall especially inquire into the charter rights of all private corporations, and from time to time, in the name of the State, take such action in the courts as may be proper and necessary to prevent any private corporation from exercising any power or demanding or collecting any species of taxes, tolls, freight or wharfage not authorized by law.'
+        citation: 'Tex. Const. art. 4, § 22'
     pay: null
     pay_range:
       min_cents: 0
@@ -484,7 +489,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
       citation: Tex. Elec. Code § 172.001
-    powers: []
+    powers:
+      - power: 'soil-water-conservation'
+        relevance: 1
+        source_url: 'https://tcss.legis.texas.gov/resources/AG/htm/AG.12.htm'
+        quote: 'The department shall encourage the proper development and promotion of agriculture, horticulture, and other industries that grow, process, or produce products in this state.'
+        citation: 'Tex. Agric. Code § 12.002'
     pay: null
     pay_range:
       min_cents: 0

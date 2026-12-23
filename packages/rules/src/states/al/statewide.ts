@@ -400,7 +400,10 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   }
 }
 
-function track(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function track(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -408,10 +411,7 @@ function track(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -429,6 +429,8 @@ function partyPrimary(primary: IsoDate): TrackOut {
       citation: DECLARATION,
     }),
     closesTime: { value: FIVE_PM, citation: DECLARATION },
+    // Party sets its own qualifying fee; no statewide statutory fee.
+    fee: null,
     signatures: { value: { kind: 'none' }, citation: DECLARATION },
     whereToFile: { value: 'The party’s state chair', citation: DECLARATION },
     withdrawalDeadline:

@@ -900,7 +900,10 @@ function isKnownPartisanType(officeTypeId: string): boolean {
   );
 }
 
-function emptyTrack(track: TrackOut['track'], closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  track: TrackOut['track'],
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track,
     opensOn: null,
@@ -908,10 +911,7 @@ function emptyTrack(track: TrackOut['track'], closesOn: Computed<IsoDate>): Trac
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -1045,6 +1045,8 @@ function schoolTrack(contestYear: number): TrackOut {
     ...emptyTrack('nonpartisan', { value: closes, citation: FILING_COUNTY_BOARD }),
     opensOn: { value: opens, citation: FILING_COUNTY_BOARD },
     closesTime: noon(FILING_COUNTY_BOARD),
+    // Fixed by the board of county commissioners (G.S. 115C-37(a)).
+    fee: null,
     signatures: { value: { kind: 'none' }, citation: SCHOOL_BOARD_FILING },
     whereToFile: { value: 'the county board of elections', citation: SCHOOL_BOARD_FILING },
     withdrawalDeadline: { value: thirdBusinessDayBefore(closes), citation: WITHDRAWAL_PRIMARY },
@@ -1069,6 +1071,8 @@ function municipalTrack(track: 'nonpartisan' | 'party_primary', electionYear: nu
     }),
     opensOn: { value: opens, citation: opens === firstFriday ? citation : NEXT_OPEN_DAY },
     closesTime: closes === unrolledClose ? noon(citation) : null,
+    // Fixed by the municipal governing board (G.S. 163-294.2(e)).
+    fee: null,
     signatures: { value: { kind: 'none' }, citation },
     whereToFile: { value: 'the board of elections', citation },
     withdrawalDeadline:

@@ -62,7 +62,8 @@ party_committee:
         quote: 'As many delegates in each precinct as a political party is entitled to according to the certificate authorized by the chairperson of the county committee or the board of election commissioners shall be elected at the August primary in even numbered years by direct vote of the registered electors of each political party in the county.'
         citation: 'MCL 168.623a(5)'
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

@@ -245,8 +245,8 @@ describe('District of Columbia party family', () => {
         '2026-02-23',
         '2026-03-18',
         '17:00',
-        null,
-        null,
+        0,
+        100,
         'the District of Columbia Board of Elections',
       ],
     ]);

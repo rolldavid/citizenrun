@@ -201,7 +201,10 @@ function wilmingtonContests(year: number): readonly ContestOut[] {
 const NOON = '12:00';
 const HALF_FOUR = '16:30';
 
-function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -209,10 +212,7 @@ function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -232,6 +232,8 @@ function partyFiling(year: number, holidays: StateHolidays): TrackOut {
   return {
     ...emptyTrack('party_primary', computed(closes, FILING_DAY)),
     closesTime: computed(NOON, FILING_DAY),
+    // Party city executive committee sets the fee (§ 3103(a)(3), (b)).
+    fee: null,
     signatures: computed({ kind: 'none' }, WHERE_TO_FILE_PRIMARY),
     alternatives: [
       {

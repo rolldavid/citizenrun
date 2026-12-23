@@ -163,7 +163,7 @@ describe('Nebraska courts part', () => {
     const [track] = rules.filingTracks({ office: district, contest: RETENTION_2026 });
     expect(track?.track).toBe('incumbent');
     expect(track?.opensOn).toBeNull();
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.whereToFile?.value).toBe('the Secretary of State');
     expect(track?.whereToFile?.citation.citation).toBe('Neb. Rev. Stat. 24-814(1)');

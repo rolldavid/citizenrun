@@ -542,7 +542,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0010/section_0060/0200-0030-0010-0060.html'
         quote: 'The superintendent of public instruction has the general supervision of the public schools and districts of the state'
         citation: 'MCA 20-3-106'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12610800
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'SUPERINTENDENT OF PUBLIC INSTRUCTION $117,796 $128,690 $138,142 $120,910 $125,000 $126,108 $126,108 $8,312 7.1%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-405.'
     pay_range: null
     benefits: null
     eligibility:

@@ -296,7 +296,7 @@ describe('Illinois party family', () => {
             petition_opens: '2027-08-10',
             petition_due: '2027-11-08',
             signatures: 10,
-            fee_cents: null,
+            fee_cents: 0,
             field_meta: {
               signatures: {
                 rule_citation: '10 ILCS 5/7-10(i)',
@@ -311,7 +311,7 @@ describe('Illinois party family', () => {
             signatures: t.track === 'write_in' ? 0 : null,
             petition_opens: null,
             petition_due: null,
-            fee_cents: null,
+            fee_cents: 0,
           });
       }
     }

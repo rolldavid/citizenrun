@@ -282,7 +282,7 @@ function writeInTrack(general: IsoDate): TrackOut {
     closesTime: computed('17:00', rule.citation),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, rule.citation),
     signatures: computed<SignatureRule>({ kind: 'none' }, rule.citation),
     alternatives: [],
     whereToFile: computed('the filing office for the office sought', rule.citation),
