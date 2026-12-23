@@ -19,6 +19,8 @@ export type HoverTooltipProps = {
   point: ScreenPoint;
   /** The map's width, so the bubble opens toward the middle of it. */
   mapWidth: number;
+  /** The map's height, so the bubble stands over a pointer near the map's foot. */
+  mapHeight: number;
 };
 
 const BUBBLE: ViewStyle = {
@@ -30,7 +32,12 @@ const BUBBLE: ViewStyle = {
   zIndex: z.popover,
 };
 
-export function HoverTooltip({ target, point, mapWidth }: HoverTooltipProps): JSX.Element | null {
+export function HoverTooltip({
+  target,
+  point,
+  mapWidth,
+  mapHeight,
+}: HoverTooltipProps): JSX.Element | null {
   const theme = useTheme();
   const { t } = useTranslation(['explore']);
 
@@ -45,7 +52,9 @@ export function HoverTooltip({ target, point, mapWidth }: HoverTooltipProps): JS
         const words =
           target.count === null
             ? null
-            : t('explore:map.tooltipDistrict', { name: target.name, count: target.count });
+            : target.own
+              ? t('explore:map.tooltipOwn', { name: target.name, count: target.count })
+              : t('explore:map.tooltipDistrict', { name: target.name, count: target.count });
         if (target.level === null) return words;
         const level = wordOf(target.level);
         return words === null
@@ -70,6 +79,10 @@ export function HoverTooltip({ target, point, mapWidth }: HoverTooltipProps): JS
     point.x > mapWidth / 2
       ? { right: mapWidth - point.x + space.x2 }
       : { left: point.x + space.x2 };
+  const rise: ViewStyle =
+    point.y > mapHeight / 2
+      ? { bottom: mapHeight - point.y + space.x2 }
+      : { top: point.y + space.x2 };
 
   return (
     <View
@@ -78,7 +91,7 @@ export function HoverTooltip({ target, point, mapWidth }: HoverTooltipProps): JS
       aria-hidden={true}
       accessibilityElementsHidden={true}
       importantForAccessibility="no-hide-descendants"
-      style={[BUBBLE, side, { top: point.y + space.x2, backgroundColor: theme.color.inverseBg }]}
+      style={[BUBBLE, side, rise, { backgroundColor: theme.color.inverseBg }]}
     >
       <Text role="caption" tone="inverse">
         {text}

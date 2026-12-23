@@ -500,6 +500,14 @@ function labelLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
           : { 'text-font': [MAP_FONTS.regular] }),
         'text-size': style.capitals ? D.labelStateSize : D.labelSize,
         'text-max-width': D.labelMaxWidthEms,
+        'text-padding': D.labelPadding,
+        // A county's point is often its seat's: its name stands over or under the city's instead of leaving.
+        ...(name === 'county'
+          ? {
+              'text-variable-anchor': ['center', 'top', 'bottom'],
+              'text-radial-offset': D.labelSlideEms,
+            }
+          : {}),
         'symbol-sort-key': ['get', 'rank'],
         ...(style.capitals
           ? { 'text-transform': 'uppercase', 'text-letter-spacing': D.labelStateTracking }

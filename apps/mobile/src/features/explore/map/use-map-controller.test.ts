@@ -441,6 +441,7 @@ describe('MAP-controller', () => {
       name: 'Fixture district 5',
       count: 3,
       level: 'local' as const,
+      own: false,
     };
     core.hover(target, { x: 10, y: 20 });
     vi.advanceTimersByTime(499);

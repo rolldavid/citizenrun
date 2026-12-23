@@ -36,6 +36,7 @@ import type {
 } from '@/platform/map';
 import { Button } from '@/ui/components/button';
 import { Text } from '@/ui/components/text';
+import { elevationStyle } from '@/ui/elevation';
 import { playHaptic } from '@/ui/haptic';
 import { motion } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -75,6 +76,7 @@ import { ATTRIBUTION_FULL_FROM, MAX_ZOOM, MIN_ZOOM } from './map-constants';
 import type { MapSelection, MapViewport, OfficeMapProps } from './office-map.types';
 import { matchCountOf } from './match-count';
 import {
+  PLACE_KINDS,
   buildNeighbourRing,
   districtSelectionFrom,
   featureCentre,
@@ -145,7 +147,11 @@ const LEGEND_CORNER: ViewStyle = {
 };
 // The wide-map button is the first stop inside the map, so it stands before the canvas in the
 // page and is raised over it.
-const WIDE_CORNER: ViewStyle = { position: 'absolute', zIndex: z.sticky };
+const WIDE_CORNER: ViewStyle = {
+  position: 'absolute',
+  right: mapStyle.controlInset,
+  zIndex: z.sticky,
+};
 // On a desktop the locate and zoom buttons stand at the bottom right, over the credit.
 const BOTTOM_RIGHT: ViewStyle = {
   position: 'absolute',
@@ -155,7 +161,14 @@ const BOTTOM_RIGHT: ViewStyle = {
 };
 // MAP-attribution: the credit keeps the corner the library's own control has on the web.
 const CREDIT_CORNER: ViewStyle = { position: 'absolute', right: mapStyle.controlInset };
-const NOTE: ViewStyle = { maxWidth: mapStyle.noticeMaxWidth };
+// What the map says about itself in its corner: how to use it, and what it leaves out.
+const NOTES: ViewStyle = {
+  maxWidth: mapStyle.noticeMaxWidth,
+  gap: space.x1,
+  paddingVertical: space.x2,
+  paddingHorizontal: space.x3,
+  borderRadius: radius.control,
+};
 const STATUS_LINE: ViewStyle = {
   paddingVertical: space.pip,
   paddingHorizontal: space.x2,
@@ -212,6 +225,7 @@ function hoverTargetOf(hit: MapHit, level: MapLevel, context: PinContext): Hover
       name: stringOf(named, 'name'),
       count: null,
       level: LEVEL_ORDER.find((each) => each === named.properties.level) ?? null,
+      own: false,
     };
   }
   const fillLayer = fillLayerOf(level);
@@ -223,6 +237,7 @@ function hoverTargetOf(hit: MapHit, level: MapLevel, context: PinContext): Hover
         name: stringOf(district, 'name'),
         count: context.matchOf(district.properties) ?? numberOf(district, 'n'),
         level,
+        own: PLACE_KINDS.includes(stringOf(district, 'kind') ?? ''),
       };
 }
 
@@ -297,6 +312,9 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const [retries, setRetries] = useState(0);
   // MAP-selection: the centre the camera move used, which is where a district's name is set.
   const [labelPoint, setLabelPoint] = useState<{ districtId: string; point: LngLat } | null>(null);
+  // Whether a place has been chosen on this map: what a press does need not be said again.
+  const [taught, setTaught] = useState(selection !== null);
+  if (!taught && selection !== null) setTaught(true);
 
   const selectionLabel = useMemo(() => {
     if (selection?.kind !== 'district' || selection.name === null) return null;
@@ -795,7 +813,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     return zoomNow !== null && first !== null && zoomNow < first;
   });
   const words = size === null || size.width >= mapStyle.levelWordsFrom;
-  const wideWords = size === null || size.width >= mapStyle.wideButtonWordsFrom;
+  const wideBeside = size === null || size.width >= mapStyle.wideButtonBesideFrom;
   // On a desktop, where the map can be made wide, the locate and zoom buttons stand at the bottom right.
   const controlsBelow = wide !== null;
   const notice = noticeKindFor({
@@ -805,6 +823,23 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     zoom: levelDrawn ? (camera?.zoom ?? null) : null,
     firstZoom,
   });
+  // Until a place is chosen the map says what choosing one gives. It waits for the districts it speaks of.
+  const prompted =
+    !taught && !loading && notice === null && levelDrawn && snapshot.layerState.pinsShown;
+  // One literal call per level, so the catalog check reads every key.
+  const promptFor = (chosen: MapLevel): string => {
+    switch (chosen) {
+      case 'state':
+        return t('explore:map.promptState');
+      case 'county':
+        return t('explore:map.promptCounty');
+      case 'local':
+        return t('explore:map.promptLocal');
+      case 'federal':
+      case 'special':
+        return t('explore:map.promptDistrict');
+    }
+  };
   const keyboardShown = focus.focused && focus.keyboard;
   const hint = map.keyboardSupported ? t('explore:map.keyboardHint') : t('explore:map.touchHint');
   const covered = coverage.areas;
@@ -841,15 +876,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         <View
           style={[
             WIDE_CORNER,
-            wideWords
-              ? { top: mapStyle.controlInset, right: mapStyle.controlInset }
-              : {
-                  top: mapStyle.controlInset + topRowHeight + space.x2,
-                  left: mapStyle.controlInset,
-                },
+            // At the right edge either way, which the wider map does not move: the way back is where the way in was.
+            { top: mapStyle.controlInset + (wideBeside ? 0 : topRowHeight + space.x2) },
           ]}
         >
-          <WideButton on={wide.on} words={wideWords} onToggle={wide.onToggle} />
+          <WideButton on={wide.on} words={words} onToggle={wide.onToggle} />
         </View>
       )}
       <View style={COVER} accessibilityHint={hint}>
@@ -946,14 +977,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             />
           </View>
           {appVariant() === 'development' ? (
-            <View
-              style={[
-                STATUS_LINE,
-                { backgroundColor: theme.color.surface },
-                // Clear of the wide-map button, which stands here on a narrow map.
-                wide !== null && !wideWords ? { marginTop: sizes.target + space.x2 } : null,
-              ]}
-            >
+            <View style={[STATUS_LINE, { backgroundColor: theme.color.surface }]}>
               <Text role="caption" testID="explore.map-status">
                 {statusLine}
               </Text>
@@ -1006,18 +1030,28 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             );
           }}
         >
-          {impactFilterSet || myIssuesSet ? (
+          {prompted || impactFilterSet || myIssuesSet ? (
             <View
-              style={[STATUS_LINE, NOTE, { backgroundColor: theme.color.surface }]}
-              testID="explore.map-filter-note"
+              style={[
+                NOTES,
+                { backgroundColor: theme.color.surface },
+                elevationStyle(theme.name, 'card'),
+              ]}
             >
-              <Text role="caption" tone="secondary">
-                {impactFilterSet && myIssuesSet
-                  ? t('explore:map.myIssuesImpactNotOnMap')
-                  : impactFilterSet
-                    ? t('explore:map.impactNotOnMap')
-                    : t('explore:map.myIssuesNotOnMap')}
-              </Text>
+              {prompted ? (
+                <Text role="captionStrong" testID="explore.map-prompt">
+                  {promptFor(level)}
+                </Text>
+              ) : null}
+              {impactFilterSet || myIssuesSet ? (
+                <Text role="caption" tone="secondary" testID="explore.map-filter-note">
+                  {impactFilterSet && myIssuesSet
+                    ? t('explore:map.myIssuesImpactNotOnMap')
+                    : impactFilterSet
+                      ? t('explore:map.impactNotOnMap')
+                      : t('explore:map.myIssuesNotOnMap')}
+                </Text>
+              ) : null}
             </View>
           ) : null}
           {notice === 'zoomIn' && firstZoom !== null && selection === null ? (
@@ -1076,6 +1110,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
           target={snapshot.tooltip.target}
           point={snapshot.tooltip.point}
           mapWidth={size.width}
+          mapHeight={size.height}
         />
       )}
     </View>

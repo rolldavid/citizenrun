@@ -33,18 +33,20 @@ export const COHORT_LIST: readonly number[] = Array.from(
 export const RING_SIZES = ['medium', 'large'] as const;
 /**
  * The name layers of `cr-labels`, bottom to top; the map library places the topmost first, so a
- * state's name wins a place over a city's, and a city's over a county's. `place` is a place with
- * no government of its own: its name gives way to every district of its size.
+ * state's name wins a place over a city's, and a city's over a county's. The names of congressional
+ * districts and chambers are drawn only with their level chosen, so they stand over the names of
+ * smaller places. `place` is a place with no government of its own: its name gives way to a
+ * township's.
  */
 export const LABEL_LAYERS = [
   'precinct',
   'special',
   'local',
-  'chamber',
-  'congress',
   'place',
   'township',
+  'chamber',
   'county',
+  'congress',
   'city',
   'state',
 ] as const;

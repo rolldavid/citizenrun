@@ -528,6 +528,44 @@ describe('OfficeMap', () => {
     }
   });
 
+  it('a place whose panel lists more counts its own offices as its own, clear of the foot of the map', () => {
+    vi.useFakeTimers();
+    try {
+      draw({ level: 'county' });
+      ready();
+      const county: MapFeature = {
+        ...district(9, 'Fixture County'),
+        layerId: 'cr-county-fill',
+        sourceId: 'cr-districts-county',
+        properties: {
+          district_id: 'd_fixture_district_9',
+          name: 'Fixture County',
+          kind: 'county',
+          n: 4,
+        },
+      };
+      act(() => {
+        mapFake.emitHover(hitOn([county], [-80, 35.5]));
+        vi.advanceTimersByTime(500);
+      });
+      const tooltip = (): HTMLElement => screen.getByTestId('explore.map-tooltip');
+      expect(tooltip().textContent).toBe('County · Fixture County, 4 offices of its own');
+      expect(tooltip().style.top).not.toBe('');
+      expect(tooltip().style.bottom).toBe('');
+      act(() => {
+        mapFake.emitHover(null);
+      });
+      act(() => {
+        mapFake.emitHover({ ...hitOn([county], [-80, 35.5]), point: { x: 120, y: 800 } });
+        vi.advanceTimersByTime(500);
+      });
+      expect(tooltip().style.bottom).not.toBe('');
+      expect(tooltip().style.top).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('a pin under the pointer is named by its office, and several by their count', () => {
     vi.useFakeTimers();
     try {
@@ -1052,7 +1090,7 @@ describe('OfficeMap', () => {
     ]);
   });
 
-  it('the wide map button: words and the key with room, the icon alone on a narrow map', () => {
+  it('the wide map button says what it does in words, and names the key that brings the list back', () => {
     const onToggle = vi.fn();
     const drawn = draw({ wide: { on: false, onToggle } }, { size: DESKTOP });
     ready();
@@ -1076,6 +1114,39 @@ describe('OfficeMap', () => {
     const key = screen.getByTestId('explore.map-wide-key');
     expect(key.textContent).toBe('Esc');
     expect(key.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('beside the list the map is narrow: the button keeps its words, under the level control', () => {
+    const onToggle = vi.fn();
+    // The width the map has beside the list on a 1440 screen.
+    draw({ wide: { on: false, onToggle } }, { size: [500, 780] });
+    ready();
+    expect(screen.getByTestId('explore.map-wide').textContent).toBe('Wider map');
+  });
+
+  it('a map too narrow for the words shows the icon alone, still named', () => {
+    draw({ wide: { on: false, onToggle: vi.fn() } }, { size: [280, 700] });
+    ready();
+    const button = screen.getByTestId('explore.map-wide');
+    expect(button.textContent).toBe('');
+    expect(button.getAttribute('aria-label')).toBe('Wider map');
+  });
+
+  it('says what choosing a place gives until one is chosen', () => {
+    const drawn = draw({ level: 'county' });
+    ready();
+    const prompt = (): string | null | undefined =>
+      screen.queryByTestId('explore.map-prompt')?.textContent;
+    expect(prompt()).toBe('Choose a county to see every office in it.');
+    drawn.redraw({ level: 'state' });
+    expect(prompt()).toBe('Choose a state to see every office in it.');
+    drawn.redraw({ level: 'special' });
+    expect(prompt()).toBe('Choose a district to see its offices.');
+    // Once a place has been chosen it is not said again, chosen or cleared.
+    drawn.redraw({ level: 'federal', selection: DISTRICT });
+    expect(prompt()).toBeUndefined();
+    drawn.redraw({ level: 'federal', selection: null });
+    expect(prompt()).toBeUndefined();
   });
 
   it('no wide map button where there is no list beside the map', () => {

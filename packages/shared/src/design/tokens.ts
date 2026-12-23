@@ -679,6 +679,8 @@ export const mapStyle = {
   labelSize: 12,
   labelHalo: 2,
   labelMaxWidthEms: 8,
+  labelPadding: 4, // the clear space a name keeps from the next one
+  labelSlideEms: 1, // how far above or below its point a county's name may stand to clear another name
   collisionPadding: 8,
   controlInset: 12,
   legendMinWidth: 184,
@@ -696,8 +698,8 @@ export const mapStyle = {
   labelSelectedSize: 14,
   // Under this map width the level control shows the chosen level's word alone, and the key stands apart.
   levelWordsFrom: 480,
-  // Under this map width the wide-map button is its icon alone.
-  wideButtonWordsFrom: 700,
+  // From this map width the wide-map button stands beside the level control; under it, below the control.
+  wideButtonBesideFrom: 700,
   keySwatch: { width: 28, height: 10 },
   keySampleHeight: 3,
   panelTop: 64,

@@ -661,6 +661,10 @@ describe('layers', () => {
         expect(spec.layout['symbol-sort-key']).toEqual(['get', 'rank']);
         // Names give way to each other and to pins: none is forced over another.
         expect(spec.layout['text-allow-overlap']).toBeUndefined();
+        // A county's name alone may stand above or below its point, to clear a city's.
+        expect(spec.layout['text-variable-anchor']).toEqual(
+          name === 'county' ? ['center', 'top', 'bottom'] : undefined,
+        );
         expect(spec.paint['text-color']).toBe(
           style.level === null ? color.light.textSecondary : levelColor[style.level].light,
         );
@@ -880,10 +884,10 @@ describe('layers', () => {
       'cr-bubbles-hit',
       'cr-label-state',
       'cr-label-city',
-      'cr-label-county',
-      'cr-label-township',
       'cr-label-congress',
+      'cr-label-county',
       'cr-label-chamber',
+      'cr-label-township',
       'cr-label-local',
       'cr-label-special',
       'cr-label-precinct',

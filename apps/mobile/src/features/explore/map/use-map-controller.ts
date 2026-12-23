@@ -61,9 +61,18 @@ export type FirstOpenControls = {
   jumped(): void;
 };
 
-/** What is under the pointer. `count` is the offices that pass the filters; `level` the level whose word starts the tooltip. */
+/**
+ * What is under the pointer. `count` is the offices that pass the filters; `level` the level whose
+ * word starts the tooltip. `own`: a press lists more than `count`, which is the district's own offices.
+ */
 export type HoverTarget =
-  | { kind: 'district'; name: string | null; count: number | null; level: MapLevel | null }
+  | {
+      kind: 'district';
+      name: string | null;
+      count: number | null;
+      level: MapLevel | null;
+      own: boolean;
+    }
   | { kind: 'place'; title: string | null; count: number; level: MapLevel }
   | { kind: 'bubble'; count: number };
 
