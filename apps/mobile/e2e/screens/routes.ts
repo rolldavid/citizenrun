@@ -168,7 +168,7 @@ const FIXTURE_CODE = '123456';
 /**
  * The code stage while its code is checked, with the six digits that are being checked. The field
  * takes no typing while it waits, so the digits are put into it as they stood when the check
- * began: the boxes show them and the button under them is the busy Verify.
+ * began: the boxes show them and the button under them is the busy Continue.
  */
 async function codeBeingChecked(page: Page): Promise<void> {
   await atFixtureTime(page);
@@ -180,7 +180,7 @@ async function codeBeingChecked(page: Page): Promise<void> {
   }, FIXTURE_CODE);
   await expect(field).toHaveValue(FIXTURE_CODE);
   const verify = page.getByTestId('auth.code-verify');
-  await expect(verify).toHaveText('Verify');
+  await expect(verify).toHaveText('Continue');
   await expect(verify).toHaveAttribute('aria-busy', 'true');
 }
 

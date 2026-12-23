@@ -108,7 +108,6 @@ test('sign in returns a visitor to the district', async ({ page, context }, test
   await expect
     .poll(() => new URL(page.url()).searchParams.get('next'))
     .toBe(`/explore?view=map&office=${officeSlug}`);
-  await page.getByTestId(auth.emailOption).click();
   await page.getByTestId(auth.emailField).fill(email);
   await page.getByTestId(auth.emailContinue).click();
   await expect(page.getByTestId(auth.codeField)).toBeVisible();

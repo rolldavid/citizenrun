@@ -331,7 +331,7 @@ test.describe('a member who acts', () => {
     // Never on the way in.
     const visitor = await visitorPage(browser);
     await visitor.goto('/sign-in');
-    await expect(visitor.getByTestId(auth.emailOption)).toBeVisible();
+    await expect(visitor.getByTestId(auth.emailField)).toBeVisible();
     await expect(visitor.getByTestId(appbar.close)).toBeVisible();
     await closeAppBar(visitor);
     await visitor.waitForLoadState('networkidle');

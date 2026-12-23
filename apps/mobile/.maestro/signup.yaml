@@ -20,12 +20,8 @@ tags:
     optional: true
 - extendedWaitUntil:
     visible:
-      id: 'auth.welcome-start'
+      id: 'auth.email-field'
     timeout: 30000
-- tapOn:
-    id: 'auth.welcome-start'
-- tapOn:
-    id: 'auth.email-option'
 - runScript: scripts/new-account.js
 - tapOn:
     id: 'auth.email-field'
@@ -65,7 +61,7 @@ tags:
 - assertVisible: 'Taken. Try another.'
 - eraseText
 - inputText: ${output.handle}
-- assertVisible: 'That one is free.'
+- assertVisible: '${output.handle} is free.'
 - hideKeyboard
 - tapOn:
     id: 'onboarding.handle-continue'

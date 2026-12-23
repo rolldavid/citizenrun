@@ -9,16 +9,11 @@ export function derived<A extends string>(base: string, id: (arg: A) => string):
 /** Every `testID` the journeys and the phone flows find an element by, grouped by feature. */
 export const SELECTORS = {
   auth: {
-    welcome: 'auth.welcome',
-    welcomeStart: 'auth.welcome-start',
-    welcomeTerms: 'auth.welcome-terms',
-    welcomePrivacy: 'auth.welcome-privacy',
     signIn: 'auth.sign-in',
     methodsTerms: 'auth.methods-terms',
     methodsPrivacy: 'auth.methods-privacy',
     appleButton: 'auth.apple-button',
     googleButton: 'auth.google-button',
-    emailOption: 'auth.email-option',
     emailField: 'auth.email-field',
     emailContinue: 'auth.email-continue',
     codeField: 'auth.code-field',
@@ -59,6 +54,7 @@ export const SELECTORS = {
     issue: derived('onboarding.issue', (issueId: string) => `onboarding.issue-${issueId}`),
     issueStar: derived('onboarding.issue', (issueId: string) => `onboarding.issue-${issueId}-star`),
     issuesContinue: 'onboarding.issues-continue',
+    issuesShowAll: 'onboarding.issues-show-all',
     issuesPart: derived('onboarding.issues', (part: 'retry') => `onboarding.issues-${part}`),
     location: 'onboarding.location',
     locationSkip: 'onboarding.location-skip',
