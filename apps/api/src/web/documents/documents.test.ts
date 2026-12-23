@@ -154,7 +154,14 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['Original federal campaign finance filings, which name donors:', '7 days'],
   ['Files that public agencies publish in bulk, some of which name donors', 'permanently'],
   ['The transactions behind a federal campaign finance figure we show:', '400 days'],
+  ['Samples we keep to check how donations were sorted by industry:', '400 days'],
+  ['Public pay registers, which say what offices pay:', 'permanently'],
   ['On your device:', '30 days'],
+  ['Calendar events you add from the app on Android:', 'until you withdraw from that run'],
+  [
+    'The random identifiers that our update and notification services use',
+    'until you remove the app',
+  ],
 ];
 
 function values(overrides: Partial<PlaceholderValues> = {}): PlaceholderValues {
@@ -599,7 +606,7 @@ describe('required content', () => {
       'push token',
       'notification text',
       "the app's id",
-      'a random identifier made for each install of the app',
+      'a random identifier kept on your phone',
       'network address',
     ]) {
       expect(push, text).toContain(text);
