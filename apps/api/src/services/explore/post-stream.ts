@@ -4,6 +4,8 @@ import { uuidFloor } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
+import { homeDistrictIds } from './home-districts.ts';
+import type { HomeDistricts } from './home-districts.ts';
 
 // L-explore-mix's post stream for E-EXP-03: posts of the last 14 days that tag an office of the
 // phase's scope (and of the issue set), under the block rule, "author active, content live" and
@@ -35,43 +37,44 @@ export function engagementSql(p: SQL): SQL {
   return sql`least(log(1 + ${p}.ranked_like_count + 2 * ${p}.ranked_comment_count + 3 * ${p}.ranked_repost_count)::float8 / 3, 1)`;
 }
 
-/** The offices of the viewer's districts. */
-function inMine(o: SQL, viewerId: string): SQL {
-  return sql`${o}.district_id in (select district_id from user_districts where user_id = ${viewerId}::uuid)`;
+/** The offices of the home districts. */
+function inMine(o: SQL, home: HomeDistricts): SQL {
+  return sql`${o}.district_id in (${homeDistrictIds(home)})`;
 }
 
 /** The phase's scope on the office alias `o`, as L-office-list's scopes read them. */
-function scopeOn(o: SQL, viewerId: string, phase: PostStreamPhase): SQL {
+function scopeOn(o: SQL, home: HomeDistricts, phase: PostStreamPhase): SQL {
   switch (phase.scope) {
     case 'mine':
-      return inMine(o, viewerId);
+      return inMine(o, home);
     case 'state':
       return phase.state === null
         ? sql`false`
-        : sql`(${o}.state = ${phase.state} and ${o}.district_id not in (select district_id from user_districts where user_id = ${viewerId}::uuid))`;
+        : sql`(${o}.state = ${phase.state} and ${o}.district_id not in (${homeDistrictIds(home)}))`;
     case 'nation':
       return phase.state === null ? sql`true` : sql`${o}.state <> ${phase.state}`;
   }
 }
 
 /** The scopes of the phases before this one: a post with an office tag there was offered already. */
-function earlierScopes(o: SQL, viewerId: string, phase: PostStreamPhase): SQL | null {
+function earlierScopes(o: SQL, home: HomeDistricts, phase: PostStreamPhase): SQL | null {
   switch (phase.scope) {
     case 'mine':
       return null;
     case 'state':
-      return inMine(o, viewerId);
+      return inMine(o, home);
     case 'nation':
       return phase.state === null
         ? null
-        : sql`(${inMine(o, viewerId)} or ${scopeOn(o, viewerId, { ...phase, scope: 'state' })})`;
+        : sql`(${inMine(o, home)} or ${scopeOn(o, home, { ...phase, scope: 'state' })})`;
   }
 }
 
 /** The next posts of one phase's stream, best first, at most take. */
 export async function postStreamPage(
   db: Db | Tx,
-  viewerId: string,
+  viewerId: string | null,
+  home: HomeDistricts,
   phase: PostStreamPhase,
   cursor: PostStreamCursor | null,
   take: number,
@@ -86,7 +89,7 @@ export async function postStreamPage(
     phase.issueIds.length === 0
       ? sql``
       : sql` and exists (select 1 from office_issues oi where oi.office_id = ${o}.id and oi.issue_id = any(${sql.param([...phase.issueIds])}::text[]))`;
-  const earlier = earlierScopes(prior, viewerId, phase);
+  const earlier = earlierScopes(prior, home, phase);
   const notEarlier =
     earlier === null
       ? sql``
@@ -105,7 +108,7 @@ export async function postStreamPage(
           and ${visiblePost(viewerId, streamPost, streamAuthor)} and ${establishedAuthor(streamAuthor)}
           and exists (select 1 from post_tags pt join offices ${o} on ${o}.id = pt.target_id
                       where pt.post_id = ${streamPost.id} and pt.target_type = 'office' and ${o}.retired_at is null
-                        and ${scopeOn(o, viewerId, phase)}${issueFilter})${notEarlier}
+                        and ${scopeOn(o, home, phase)}${issueFilter})${notEarlier}
           and (${k}::float8 is null or ${e} < ${k}::float8
                or (${e} = ${k}::float8 and ${streamPost.id} < ${after}::uuid))
         order by e desc, ${streamPost.id} desc

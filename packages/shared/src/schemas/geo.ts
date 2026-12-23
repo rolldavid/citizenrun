@@ -5,6 +5,7 @@ import {
   GEO_QUERY_MIN,
   GEO_SUGGESTIONS_MAX,
 } from '../constants/geo.ts';
+import { LocationStateSchema, ViewerDistrictSchema } from './me.ts';
 
 /** One address or place suggestion (GeoSuggestion). */
 export const GeoSuggestionSchema = z
@@ -44,3 +45,30 @@ export const SuggestPlacesBodySchema = z
   .meta({ id: 'SuggestPlacesBody' });
 
 export type SuggestPlacesBody = z.infer<typeof SuggestPlacesBodySchema>;
+
+/** A five-digit ZIP code; it travels only in a request body (E-GEO-02, E-EXP-02, E-EXP-06). */
+export const ZipCodeSchema = z.string().regex(/^[0-9]{5}$/);
+
+/** The body of `POST /v1/geo/zip` (E-GEO-02). */
+export const LookupZipBodySchema = z.object({ zip: ZipCodeSchema }).meta({ id: 'LookupZipBody' });
+
+export type LookupZipBody = z.infer<typeof LookupZipBodySchema>;
+
+/**
+ * The districts at the centre of a ZIP code (E-GEO-02). A ZIP code can cross a district line, so
+ * `precision` is always `approx` and the app says so. The code itself is not sent back.
+ */
+export const ZipPlaceSchema = z
+  .object({
+    state: z.string().regex(/^[A-Z]{2}$/),
+    /** The city, township or county at the centre; null when none is known. */
+    placeName: z.string().nullable(),
+    districts: z.array(ViewerDistrictSchema),
+    /** The extent of the districts, for the map's camera; null when none has a boundary. */
+    bbox: LocationStateSchema.shape.bbox,
+    officeCount: z.number().int().min(0),
+    precision: z.literal('approx'),
+  })
+  .meta({ id: 'ZipPlace' });
+
+export type ZipPlace = z.infer<typeof ZipPlaceSchema>;

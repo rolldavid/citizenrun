@@ -50,7 +50,8 @@ export type SearchDeps = {
 };
 
 export type SearchInput = {
-  viewerId: string;
+  /** Null for a visitor with no account: offices and people alone, and nothing logged (D-1088). */
+  viewerId: string | null;
   q: string;
   type: SearchType;
   limit: number;
@@ -194,6 +195,11 @@ function emptyResult(): SearchResult {
 /** E-EXP-04: L-search-normalize to L-search-merge in order, the office items, the log row and the searchId. */
 export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<SearchResult> {
   const { db } = deps;
+  const { viewerId } = input;
+  if (input.type === 'user' && viewerId === null) {
+    // A visitor is never shown a personal account.
+    throw new ApiError('unauthenticated');
+  }
   // The user branch runs for `user` and `all` on a prefix of at least two characters (CTL-42):
   // shorter is refused for `user` and skips the branch for `all`.
   const prefix = input.type === 'user' || input.type === 'all' ? userPrefix(input.q) : null;
@@ -225,7 +231,7 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
       items: inOrder(ids, await personItems(deps, input, ids)),
     };
   }
-  const userIds = searchUsers ? await searchUserIds(db, input.viewerId, prefix) : [];
+  const userIds = searchUsers && viewerId !== null ? await searchUserIds(db, viewerId, prefix) : [];
   if (input.type === 'user') {
     // Only the user branch: no power or office statement, and nothing logged.
     const { hits } = mergeSearch({
@@ -251,7 +257,7 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
   // The best of every power, so a best under the keep threshold still decides powerFirst.
   const bestPowerScore = scores[0]?.score ?? null;
   const keptIds = kept.map((row) => row.powerId);
-  const powerIds = await powerOffices(db, { keptPowerIds: keptIds, viewerId: input.viewerId });
+  const powerIds = await powerOffices(db, { keptPowerIds: keptIds, viewerId });
   const nameIds = (await nameOffices(db, normalized)).map((row) => row.officeId);
   const personIds = input.type === 'all' ? await searchPersonIds(db, normalized) : [];
   // L-search step 4: the order inside each office branch, and whether this search is logged.
@@ -338,8 +344,9 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
   });
 
   // L-search step 3: the row holds the offices shown, in order, after the limit and the loader. A
-  // re-ranked search writes none, so every row is in rules order.
-  const row = ranked.log ? searchLogRow(input.q, normalized, kept, shownIds) : null;
+  // re-ranked search writes none, so every row is in rules order. A visitor's search writes none.
+  const row =
+    ranked.log && viewerId !== null ? searchLogRow(input.q, normalized, kept, shownIds) : null;
   const searchId =
     row === null ? null : issueSearchId(deps.keyRing, await insertSearchLog(db, row), input.now);
 

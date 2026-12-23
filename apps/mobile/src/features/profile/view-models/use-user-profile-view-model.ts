@@ -4,13 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePublicPageChrome } from '@/features/nudges';
 import { useBlockFlow, useReportFlow, useUnblockUser } from '@/features/safety';
 import { useMe } from '@/features/system';
-import {
-  navigateTo,
-  publicPageUrl,
-  replaceWith,
-  signInHref,
-  useFeedOriginReporter,
-} from '@/lib/navigation';
+import { publicPageUrl, replaceWith, useFeedOriginReporter } from '@/lib/navigation';
+import { askForAccount } from '@/lib/pending-action';
 import { useShareMenu } from '@/lib/share-menu';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
@@ -168,8 +163,11 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
           if (event !== null) reportFeed(event);
           toggle(user);
         },
-        signIn: () => {
-          navigateTo(signInHref(`/u/${handle}`));
+        askToFollow: () => {
+          askForAccount({ kind: 'follow_user', userId: from.id, handle: from.handle });
+        },
+        askToMessage: () => {
+          askForAccount({ kind: 'message', userId: from.id, handle: from.handle });
         },
         onUnblock,
         share,

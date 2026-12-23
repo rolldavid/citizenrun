@@ -63,6 +63,16 @@ describe('handleUnauthorized', () => {
     expect(routerCalls).toEqual([]);
   });
 
+  it('a 401 on an unknown address or on explore opens no sign-in', async () => {
+    for (const path of ['/nowhere', '/explore']) {
+      resetSessionPresence();
+      trackCurrentPath(path);
+      await handleUnauthorized();
+      expect(getSessionPresence(), path).toBe('absent');
+      expect(routerCalls, path).toEqual([]);
+    }
+  });
+
   it('a 401 on a development route ends the session and stays', async () => {
     trackCurrentPath('/dev/spikes/card');
     await handleUnauthorized();

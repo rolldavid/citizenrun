@@ -3508,7 +3508,7 @@
               "string",
               "null"
             ],
-            "maxLength": 512
+            "maxLength": 1024
           }
         },
         "required": [
@@ -6040,6 +6040,46 @@
           "title_only"
         ]
       },
+      "LandingHighlights": {
+        "type": "object",
+        "properties": {
+          "offices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfficeSummary"
+            },
+            "maxItems": 4
+          },
+          "strip": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandingStripItem"
+            },
+            "maxItems": 8
+          }
+        },
+        "required": [
+          "offices",
+          "strip"
+        ]
+      },
+      "LandingStripItem": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PostExploreItem"
+          },
+          {
+            "$ref": "#/components/schemas/CandidateExploreItem"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "post": "#/components/schemas/PostExploreItem",
+            "candidate": "#/components/schemas/CandidateExploreItem"
+          }
+        }
+      },
       "LeanBasis": {
         "type": [
           "string",
@@ -6236,6 +6276,18 @@
             "maxLength": 256
           }
         }
+      },
+      "LookupZipBody": {
+        "type": "object",
+        "properties": {
+          "zip": {
+            "type": "string",
+            "pattern": "^[0-9]{5}$"
+          }
+        },
+        "required": [
+          "zip"
+        ]
       },
       "MapMeta": {
         "type": "object",
@@ -14855,6 +14907,32 @@
           "text"
         ]
       },
+      "QueryExploreBody": {
+        "type": "object",
+        "properties": {
+          "zip": {
+            "type": "string",
+            "pattern": "^[0-9]{5}$"
+          },
+          "issue": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 48,
+            "default": 24
+          }
+        },
+        "required": [
+          "zip"
+        ]
+      },
       "QueryOfficesBody": {
         "type": "object",
         "properties": {
@@ -14974,6 +15052,10 @@
           },
           "bbox": {
             "$ref": "#/components/schemas/BboxFilter"
+          },
+          "zip": {
+            "type": "string",
+            "pattern": "^[0-9]{5}$"
           }
         }
       },
@@ -20419,6 +20501,65 @@
           "stopped_measure",
           "none"
         ]
+      },
+      "ZipPlace": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "placeName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "districts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ViewerDistrict"
+            }
+          },
+          "bbox": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "officeCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "precision": {
+            "type": "string",
+            "enum": [
+              "approx"
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "placeName",
+          "districts",
+          "bbox",
+          "officeCount",
+          "precision"
+        ]
       }
     },
     "parameters": {}
@@ -21949,7 +22090,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -22062,7 +22204,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -23542,7 +23685,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -24215,7 +24359,8 @@
           "explore"
         ],
         "x-route": {
-          "auth": "user",
+          "auth": "optional",
+          "public": true,
           "rateLimit": "explore_list"
         },
         "x-errors": [
@@ -24224,7 +24369,8 @@
           "unauthenticated",
           "client_header_required",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -24232,7 +24378,8 @@
           },
           {
             "cookie": []
-          }
+          },
+          {}
         ],
         "parameters": [
           {
@@ -24309,7 +24456,112 @@
             }
           },
           "401": {
-            "description": "No valid session.",
+            "description": "The session is not valid, or a visitor asked for their own districts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/explore/query": {
+      "post": {
+        "operationId": "queryExplore",
+        "tags": [
+          "explore"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "public": true,
+          "rateLimit": "explore_list"
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "unauthenticated",
+          "client_header_required",
+          "origin_rejected",
+          "account_suspended",
+          "upgrade_required",
+          "rate_limited",
+          "daily_limit_reached"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryExploreBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One page of the Explore grid: the ZIP code's districts, then its state, then the nation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploreItemPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid, or the ZIP code is not known.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The session is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24738,6 +24990,110 @@
         }
       }
     },
+    "/v1/geo/zip": {
+      "post": {
+        "operationId": "lookupZip",
+        "tags": [
+          "geo"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "public": true,
+          "rateLimit": "geo.zip"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "client_header_required",
+          "origin_rejected",
+          "account_suspended",
+          "upgrade_required",
+          "rate_limited",
+          "daily_limit_reached"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupZipBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The state, the place and the districts at the centre of the ZIP code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZipPlace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the ZIP code is not known.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The session is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/handles/check": {
       "get": {
         "operationId": "checkHandle",
@@ -24855,6 +25211,87 @@
           },
           "400": {
             "description": "The client header is missing or malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/landing": {
+      "get": {
+        "operationId": "getLanding",
+        "tags": [
+          "explore"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "public": true,
+          "rateLimit": "explore_list"
+        },
+        "x-errors": [
+          "client_header_required",
+          "unauthenticated",
+          "upgrade_required",
+          "rate_limited",
+          "daily_limit_reached"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "responses": {
+          "200": {
+            "description": "At most four offices whose filing closes soon and at most eight public posts or candidates; either list may be empty.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingHighlights"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The client header is missing or malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The session is not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25610,7 +26047,8 @@
           "client_header_required",
           "unauthenticated",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -27364,7 +27802,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -27662,7 +28101,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -27734,7 +28174,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -28108,7 +28549,8 @@
           "explore"
         ],
         "x-route": {
-          "auth": "user",
+          "auth": "optional",
+          "public": true,
           "rateLimit": "explore_list"
         },
         "x-errors": [
@@ -28118,7 +28560,8 @@
           "client_header_required",
           "area_too_large",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -28126,7 +28569,8 @@
           },
           {
             "cookie": []
-          }
+          },
+          {}
         ],
         "parameters": [
           {
@@ -28358,7 +28802,7 @@
             }
           },
           "401": {
-            "description": "No valid session.",
+            "description": "The session is not valid, or a visitor asked for their own districts.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28407,7 +28851,8 @@
           "explore"
         ],
         "x-route": {
-          "auth": "user",
+          "auth": "optional",
+          "public": true,
           "rateLimit": "explore_list",
           "bodyLimitBytes": 4096
         },
@@ -28421,7 +28866,8 @@
           "payload_too_large",
           "area_too_large",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -28429,7 +28875,8 @@
           },
           {
             "cookie": []
-          }
+          },
+          {}
         ],
         "requestBody": {
           "required": true,
@@ -28463,7 +28910,7 @@
             }
           },
           "401": {
-            "description": "No valid session.",
+            "description": "The session is not valid, or a visitor asked for their own districts, a point or a box.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28541,7 +28988,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -28865,7 +29313,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -28987,7 +29436,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -29101,7 +29551,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -29562,7 +30013,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -29986,7 +30438,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -30243,7 +30696,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -30336,7 +30790,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -30706,7 +31161,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -30943,7 +31399,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -31055,7 +31512,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -31350,7 +31808,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -31478,7 +31937,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -31619,7 +32079,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -31712,7 +32173,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -32153,7 +32615,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -32372,7 +32835,8 @@
         "x-errors": [
           "invalid_request",
           "not_found",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -32548,7 +33012,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -33442,7 +33907,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -33656,7 +34122,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -33718,7 +34185,8 @@
           "explore"
         ],
         "x-route": {
-          "auth": "user",
+          "auth": "optional",
+          "public": true,
           "rateLimit": "search"
         },
         "x-errors": [
@@ -33726,7 +34194,8 @@
           "unauthenticated",
           "client_header_required",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -33734,7 +34203,8 @@
           },
           {
             "cookie": []
-          }
+          },
+          {}
         ],
         "parameters": [
           {
@@ -33796,7 +34266,7 @@
             }
           },
           "401": {
-            "description": "No valid session.",
+            "description": "The session is not valid, or a visitor searched for accounts.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34274,7 +34744,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -34613,7 +35084,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {

@@ -114,6 +114,7 @@ export type PersonReadyData = {
   block: BlockFlow; // a person is not a user until a claim: nothing offers it yet
   publicPage: PublicPageChrome | null; // not null for a web visitor with no session
   messageHref: Href | null; // '/messages/to-<claimedBy.id>' when the owner's canMessage is true; null otherwise and for the owner
+  onAskToMessage: (() => void) | null; // with no session and a claimed person: sign-in, then the thread; null otherwise
   onRefresh: () => void;
 };
 
@@ -126,6 +127,7 @@ export type PersonSocialKey =
   | 'report'
   | 'block'
   | 'messageHref'
+  | 'onAskToMessage'
   | 'claimedProfile'
   | 'claim'
   | 'help'

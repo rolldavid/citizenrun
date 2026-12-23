@@ -78,4 +78,6 @@ export interface QueryOfficesBody {
   limit?: number;
   near?: NearFilter;
   bbox?: BboxFilter;
+  /** @pattern ^[0-9]{5}$ */
+  zip?: string;
 }

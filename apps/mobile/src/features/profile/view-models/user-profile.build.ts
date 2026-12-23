@@ -17,7 +17,8 @@ type ReadyData = Extract<UserProfileViewModel, { status: 'ready' }>['data'];
 
 export type UserProfileHandlers = {
   toggleFollow: (user: UserSummary) => void; // E-USR-05 / E-USR-06, optimistic
-  signIn: () => void; // Follow with no session: sign-in with `next` back to this page
+  askToFollow: () => void; // Follow with no session: sign-in, then the follow
+  askToMessage: () => void; // Message with no session: sign-in, then the thread
   onUnblock: () => void;
   share: () => void;
   shareMenu: ShareMenuViewModel;
@@ -83,11 +84,12 @@ export function buildUserProfile(input: {
     onToggleFollow: profile.isSelf
       ? null
       : viewerId === null
-        ? handlers.signIn
+        ? handlers.askToFollow
         : () => {
             handlers.toggleFollow(profile);
           },
     messageHref: input.messageHref,
+    onAskToMessage: viewerId === null ? handlers.askToMessage : null,
     help: input.help,
     running: profile.running.map((entry) => ({
       entry,

@@ -158,6 +158,7 @@ export const OpsAlertKindSchema = z.enum([
   'push_credentials',
   'cost_projection',
   'legal_hold_expiring',
+  'visitor_reading_high',
   'moderation_digest',
   'stuck_items',
   'data_digest',
