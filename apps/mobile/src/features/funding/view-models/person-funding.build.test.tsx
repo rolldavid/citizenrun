@@ -72,6 +72,7 @@ const CAROL: PersonDetail = {
   claimed: false,
   rosterOnly: false,
   retiredAt: null,
+  nameAsFiled: null,
   photoLicense: null,
   photoSourceUrl: null,
   photoSource: null,

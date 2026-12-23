@@ -146,6 +146,21 @@ describe('GET /v1/people/:idOrSlug', () => {
     ]);
   });
 
+  it('a name its source printed in capitals is shown as people write it, with the source form beside it', async () => {
+    const { person } = await holder({ name: 'MARLOWE D FIXTURE-MCCRANE JR' });
+    const detail = await detailOf(person.slug);
+    expect(detail.name).toBe('Marlowe D Fixture-McCrane Jr');
+    expect(detail.nameAsFiled).toBe('MARLOWE D FIXTURE-MCCRANE JR');
+  });
+
+  it('a name the source wrote with its own capitals has no second form', async () => {
+    const { person } = await holder({ name: 'Marlowe de Fixture' });
+    expect(await detailOf(person.slug)).toMatchObject({
+      name: 'Marlowe de Fixture',
+      nameAsFiled: null,
+    });
+  });
+
   it('rejects invalid input', async () => {
     await expectEnvelope(await get('a'.repeat(201)), 'invalid_request');
   });

@@ -329,6 +329,7 @@ export function candidateFixture(
 export const personDetailFixture: PersonDetail = {
   ...personSummaryFixture,
   claimed: true,
+  nameAsFiled: null,
   photoLicense: null,
   photoSourceUrl: null,
   photoSource: null,
