@@ -1700,6 +1700,45 @@ import {
   LA_NEW_ORLEANS_COUNCIL,
   readLaNewOrleansCouncil,
 } from '../sources/state-local-rosters/la-new-orleans-council.ts';
+import {
+  TN_CTAS_COUNTY_MAYORS,
+  readTnCtasCountyMayors,
+  tnCtasCountyMayorTitle,
+} from '../sources/state-local-rosters/tn-ctas-county-mayors.ts';
+import {
+  TN_CTAS_COUNTY_COMMISSIONERS,
+  readTnCtasCountyCommissioners,
+} from '../sources/state-local-rosters/tn-ctas-county-commissioners.ts';
+import {
+  TN_CTAS_COUNTY_WEBSITES,
+  readTnCtasCountyWebsites,
+} from '../sources/state-local-rosters/tn-ctas-county-websites.ts';
+import { TN_MTAS_MAYORS, readTnMtasMayors } from '../sources/state-local-rosters/tn-mtas-mayors.ts';
+import {
+  TN_MTAS_GOVERNING_BODIES,
+  readTnMtasGoverningBodies,
+} from '../sources/state-local-rosters/tn-mtas-governing-bodies.ts';
+import {
+  CO_CCI_COMMISSIONERS,
+  readCoCciCommissioners,
+} from '../sources/state-local-rosters/co-cci-commissioners.ts';
+import {
+  NM_COUNTIES_COMMISSIONERS,
+  readNmCountiesCommissioners,
+} from '../sources/state-local-rosters/nm-counties-commissioners.ts';
+import {
+  NV_LEAGUE_MUNICIPAL,
+  nvLeagueMayorTitle,
+  readNvLeagueMunicipal,
+} from '../sources/state-local-rosters/nv-league-municipal.ts';
+import {
+  MT_MACO_COUNTY_WEBSITES,
+  readMtMacoCountyWebsites,
+} from '../sources/state-local-rosters/mt-maco-county-websites.ts';
+import {
+  IN_IASWCD_SWCD_WEBSITES,
+  readInIaswcdSwcdWebsites,
+} from '../sources/state-local-rosters/in-iaswcd-swcd-websites.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
@@ -2799,6 +2838,8 @@ const exactTitles = new Map<
   [NC_NCCDA_ATTORNEYS.key, ncNccdaAttorneyTitle],
   [LA_LDAA_ATTORNEYS.key, laLdaaAttorneyTitle],
   [MD_MSA_SHERIFFS.key, mdMsaSheriffTitle],
+  [TN_CTAS_COUNTY_MAYORS.key, tnCtasCountyMayorTitle],
+  [NV_LEAGUE_MUNICIPAL.key, nvLeagueMayorTitle],
 ]);
 
 // Numbered rosters have an independent VTD key as well as a printed name.
@@ -6411,6 +6452,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CO_DENVER_COUNCIL.key, readDenverCouncil],
     [CO_AURORA_COUNCIL.key, readAuroraCouncil],
     [CO_CCCA_CLERKS.key, (ctx) => readCoCccaClerks(ctx)],
+    [CO_CCI_COMMISSIONERS.key, (ctx) => readCoCciCommissioners(ctx)],
   ],
   CT: [
     ...ctBooks.map((s): DirectoryReader => [s.key, (ctx) => readCtTown(ctx, s)]),
@@ -6469,7 +6511,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ...idRegisters.map((s): DirectoryReader => [s.key, (ctx) => readIdParty(ctx, s)]),
     [ID_APPELLATE_JUDGES.key, readIdAppellateJudges],
   ],
-  IN: [[IN_AIM.key, readInAim]],
+  IN: [
+    [IN_AIM.key, readInAim],
+    [IN_IASWCD_SWCD_WEBSITES.key, readInIaswcdSwcdWebsites],
+  ],
   IA: [
     ...iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
     [IA_LOCAL_WEBSITES.key, (ctx) => readIowaLocalWebsites(ctx)],
@@ -6529,6 +6574,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MT_DISTRICT_CLERKS.key, (ctx) => readMontanaDistrictClerks(ctx)],
     [MT_SUPREME_COURT.key, readMtSupremeCourt],
     [MT_CONSERVATION_SUPERVISORS.key, readMtConservationSupervisors],
+    [MT_MACO_COUNTY_WEBSITES.key, readMtMacoCountyWebsites],
   ],
   KS: [
     ...ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
@@ -6559,12 +6605,14 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NM_COUNTY_CLERKS.key, (ctx) => readNewMexicoCountyClerks(ctx)],
     [NM_APPELLATE_JUDGES.key, readNmAppellateJudges],
     [NM_MUNICIPAL_WEBSITES.key, readNmMunicipalWebsites],
+    [NM_COUNTIES_COMMISSIONERS.key, readNmCountiesCommissioners],
   ],
   NV: [
     [NV_CLARK_COMMISSION.key, readClarkCommission],
     [NV_LAS_VEGAS_COUNCIL.key, readLasVegasCouncil],
     [NV_SCHOOL_WEBSITES.key, (ctx) => readNvSchoolWebsites(ctx)],
     [NV_NACO_OFFICIALS.key, (ctx) => readNvNacoOfficials(ctx)],
+    [NV_LEAGUE_MUNICIPAL.key, readNvLeagueMunicipal],
   ],
   NY: [
     [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
@@ -6712,6 +6760,11 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TN_COMPTROLLER.key, readTennesseeComptroller],
     [TN_SHERIFFS.key, readTennesseeSheriffs],
     [TN_MEMPHIS_COUNCIL.key, readMemphisCouncil],
+    [TN_CTAS_COUNTY_MAYORS.key, readTnCtasCountyMayors],
+    [TN_CTAS_COUNTY_COMMISSIONERS.key, readTnCtasCountyCommissioners],
+    [TN_CTAS_COUNTY_WEBSITES.key, readTnCtasCountyWebsites],
+    [TN_MTAS_MAYORS.key, readTnMtasMayors],
+    [TN_MTAS_GOVERNING_BODIES.key, readTnMtasGoverningBodies],
   ],
   TX: [
     [TX_DEMOCRATIC_CHAIRS.key, readTexasDemocraticChairs],

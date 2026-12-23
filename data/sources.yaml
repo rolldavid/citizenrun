@@ -48500,3 +48500,275 @@
   notes: 'Verified 2026-12-22: robots.txt answered 200 with Disallow empty. Reads only member h3 names inside the #state section and drops obfuscated email links at parse time.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-ctas-county-mayors
+  kind: crawl_host
+  name: 'Tennessee CTAS County Executives and Mayors Directory'
+  publisher: 'University of Tennessee County Technical Assistance Service'
+  url: https://www.ctas.tennessee.edu/county-executives-and-mayors
+  terms_url: https://www.ctas.tennessee.edu/privacy-statement
+  terms_read_on: 2026-12-23
+  basis: 'Official public directory of sitting Tennessee County Mayors and County Executives published by the University of Tennessee County Technical Assistance Service. The privacy statement restricts only graphics/image reproduction and places no limit on automated reading or reuse of public official listings.'
+  licence_spdx: null
+  attribution: 'University of Tennessee County Technical Assistance Service'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TN
+  hosts: [www.ctas.tennessee.edu]
+  robots_decisions:
+    - {
+        url: 'https://www.ctas.tennessee.edu/county-executives-and-mayors',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.ctas.tennessee.edu answered 200 and allows /county-executives-and-mayors. Reads only county and official name columns across all 95 counties; street addresses, phones, and emails are discarded at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-ctas-county-commissioners
+  kind: crawl_host
+  name: 'Tennessee CTAS County Commissioners Directory'
+  publisher: 'University of Tennessee County Technical Assistance Service'
+  url: https://www.ctas.tennessee.edu/county-commissioners
+  terms_url: https://www.ctas.tennessee.edu/privacy-statement
+  terms_read_on: 2026-12-23
+  basis: 'Official public directory of sitting Tennessee County Commissioners published by the University of Tennessee County Technical Assistance Service. The privacy statement restricts only graphics/image reproduction and places no limit on automated reading or reuse of public official listings.'
+  licence_spdx: null
+  attribution: 'University of Tennessee County Technical Assistance Service'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TN
+  hosts: [www.ctas.tennessee.edu]
+  robots_decisions:
+    - {
+        url: 'https://www.ctas.tennessee.edu/county-commissioners',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.ctas.tennessee.edu answered 200 and allows /county-commissioners. Reads only county and commissioner name columns across paginated tables; street addresses and email columns are discarded at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-ctas-county-websites
+  kind: crawl_host
+  name: 'Tennessee CTAS County Websites and Commission Meeting Times'
+  publisher: 'University of Tennessee County Technical Assistance Service'
+  url: https://www.ctas.tennessee.edu/counties_websites
+  terms_url: https://www.ctas.tennessee.edu/privacy-statement
+  terms_read_on: 2026-12-23
+  basis: 'Official public directory of Tennessee county websites and county commission meeting schedules published by the University of Tennessee County Technical Assistance Service. The privacy statement restricts only graphics/image reproduction and places no limit on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'University of Tennessee County Technical Assistance Service'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TN
+  hosts: [www.ctas.tennessee.edu]
+  robots_decisions:
+    - {
+        url: 'https://www.ctas.tennessee.edu/counties_websites',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://www.ctas.tennessee.edu/counties_meetingtimes',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.ctas.tennessee.edu answered 200 and allows /counties_websites and /counties_meetingtimes. Reads validated official county websites and county commission meeting schedules for all 95 Tennessee counties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-mtas-mayors
+  kind: crawl_host
+  name: 'Tennessee MTAS Municipal Mayors Directory'
+  publisher: 'University of Tennessee Municipal Technical Advisory Service'
+  url: https://www.mtas.tennessee.edu/mayors
+  terms_url: https://www.mtas.tennessee.edu/disclaimer
+  terms_read_on: 2026-12-23
+  basis: 'Official public directory of sitting Tennessee municipal mayors published by the University of Tennessee Municipal Technical Advisory Service. The disclaimer and privacy statement place no limit on automated reading or reuse of public municipal official listings.'
+  licence_spdx: null
+  attribution: 'University of Tennessee Municipal Technical Advisory Service'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TN
+  hosts: [www.mtas.tennessee.edu]
+  robots_decisions:
+    - {
+        url: 'https://www.mtas.tennessee.edu/mayors',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.mtas.tennessee.edu answered 200 and allows /mayors. Reads only municipality headings and card-front mayor names and titles across paginated views; modal phone, email, and address dialogs are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-mtas-governing-bodies
+  kind: crawl_host
+  name: 'Tennessee MTAS Municipal Governing Bodies Directory'
+  publisher: 'University of Tennessee Municipal Technical Advisory Service'
+  url: https://www.mtas.tennessee.edu/governing_body
+  terms_url: https://www.mtas.tennessee.edu/disclaimer
+  terms_read_on: 2026-12-23
+  basis: 'Official public directory of sitting Tennessee municipal governing body members published by the University of Tennessee Municipal Technical Advisory Service. The disclaimer and privacy statement place no limit on automated reading or reuse of public municipal official listings.'
+  licence_spdx: null
+  attribution: 'University of Tennessee Municipal Technical Advisory Service'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TN
+  hosts: [www.mtas.tennessee.edu]
+  robots_decisions:
+    - {
+        url: 'https://www.mtas.tennessee.edu/governing_body',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.mtas.tennessee.edu answered 200 and allows /governing_body. Reads only card-front names and council/alderman/commissioner titles across paginated views; plain mayors are handled by tn-mtas-mayors and modal contact blocks are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-cci-commissioners
+  kind: crawl_host
+  name: 'Colorado Counties, Inc. (CCI) County Commissioners Roster'
+  publisher: 'Colorado Counties, Inc.'
+  url: https://ccionline.org/wp-content/uploads/2026/09/County-Commissioner-Map-Sep-26-update.pdf
+  terms_url: https://ccionline.org/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Public roster of sitting Colorado county commissioners published by Colorado Counties, Inc. The privacy policy covers website visitor analytics and states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Colorado Counties, Inc.'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [ccionline.org]
+  robots_decisions:
+    - {
+        url: 'https://ccionline.org/wp-content/uploads/2026/09/County-Commissioner-Map-Sep-26-update.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on ccionline.org answered 200 (Crawl-delay: 10; Disallow: /wp-admin/) and allows the PDF path. Extracts all 196 sitting 2026 county commissioners across all 62 non-consolidated Colorado counties; excludes Denver and Broomfield sidebars and contains no personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nm-counties-commissioners
+  kind: crawl_host
+  name: 'New Mexico Counties Member Directory (County Commissioners)'
+  publisher: 'New Mexico Counties'
+  url: https://www.nmcounties.org/member-directory/?_sft_directory_position=commissioner
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public directory of sitting New Mexico county commissioners published by New Mexico Counties. No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'New Mexico Counties'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NM
+  hosts: [www.nmcounties.org]
+  robots_decisions:
+    - {
+        url: 'https://www.nmcounties.org/member-directory/?_sft_directory_position=commissioner',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.nmcounties.org answered 200 and allows /member-directory/. Reads sitting elected county commissioners and district numbers across all 33 New Mexico counties; phone and email links are discarded at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-league-municipal
+  kind: crawl_host
+  name: 'Nevada League of Cities & Municipalities Directory (Mayors and Websites)'
+  publisher: 'Nevada League of Cities & Municipalities'
+  url: https://nvleague.com/mayors-chairs/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public directory of sitting Nevada municipal mayors and official municipal websites published by the Nevada League of Cities & Municipalities. No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Nevada League of Cities & Municipalities'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NV
+  hosts: [nvleague.com]
+  robots_decisions:
+    - {
+        url: 'https://nvleague.com/mayors-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://nvleague.com/member-municipalities/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on nvleague.com answered 200 (Crawl-delay: 10; Disallow: /wp-admin/) and allows /mayors-chairs/ and /member-municipalities/. Retains only sitting elected incorporated-city mayors and validated official municipal websites; emails, phones, and street addresses are discarded at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-maco-county-websites
+  kind: crawl_host
+  name: 'Montana Association of Counties County Websites Directory'
+  publisher: 'Montana Association of Counties'
+  url: https://www.mtcounties.org/counties/county-websites/
+  terms_url: https://www.mtcounties.org/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Public directory of official Montana county government websites published by the Montana Association of Counties. The privacy policy states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Montana Association of Counties'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MT
+  hosts: [www.mtcounties.org]
+  robots_decisions:
+    - {
+        url: 'https://www.mtcounties.org/counties/county-websites/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.mtcounties.org answered 200 and allows /counties/county-websites/. Reads validated official root websites for Montana counties in one HTML request; contains no personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: in-iaswcd-swcd-websites
+  kind: crawl_host
+  name: 'Indiana Association of Soil and Water Conservation Districts Directory'
+  publisher: 'Indiana Association of Soil and Water Conservation Districts'
+  url: https://iaswcd.org/districts/find-local-district/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public directory of Indiana Soil and Water Conservation District websites published by the Indiana Association of Soil and Water Conservation Districts. No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Indiana Association of Soil and Water Conservation Districts'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IN
+  hosts: [iaswcd.org]
+  robots_decisions:
+    - {
+        url: 'https://iaswcd.org/districts/find-local-district/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on iaswcd.org answered 200 (crawl-delay: 5; Disallow: /wp-admin/) and allows /districts/find-local-district/. Reads only district names and validated official websites; street addresses, PO boxes, phone numbers, and social links are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
