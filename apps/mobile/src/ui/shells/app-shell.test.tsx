@@ -106,12 +106,12 @@ function ShellProbe({ onRead }: { onRead: (value: ShellContextValue) => void }):
   return null;
 }
 
-/** Draws the width of the canvas, the one value of the layout the top bar's height changes. */
+/** Draws the height a screen has, the one value of the layout the top bar's height changes. */
 function CanvasProbe(): JSX.Element {
-  const { canvasWidth } = useBreakpoint();
+  const { freeHeight } = useBreakpoint();
   return (
     <Text role="body" testID="probe.canvas">
-      {String(canvasWidth)}
+      {String(freeHeight)}
     </Text>
   );
 }
@@ -448,10 +448,10 @@ describe('AppShell', () => {
   });
 
   it('supplies the top bar height', () => {
-    // The layout carries the height in the canvas it leaves at expanded: the taller the bar, the narrower the canvas.
+    // The layout carries the height in the room it leaves a screen: the taller the bar, the less of it.
     const [width, height] = EXPANDED;
     const under = (topBarHeight: number): string =>
-      String(layoutFor({ width, height, fontScale: 1, topBarHeight }).canvasWidth);
+      String(layoutFor({ width, height, fontScale: 1, topBarHeight }).freeHeight);
     expect(under(size.getAppBar)).not.toBe(under(0));
     const canvas = (): string | null => screen.getByTestId('probe.canvas').textContent;
 

@@ -710,9 +710,11 @@ describe('List', () => {
       [744, 1133, 600, 36],
       // The column fills the room beside the rail: none.
       [640, 900, 568, 0],
-      [1440, 900, 600, size.columnGap],
       // Beside the right column the feed column keeps one column gap on each side.
-      [1024, 768, 388, size.columnGap],
+      [1440, 900, 630, size.columnGap],
+      [1236, 800, 588, size.columnGap],
+      // Alone at expanded it has more than that beside it, and takes no more than was asked.
+      [1024, 768, 630, size.columnGap],
     ] as const) {
       const at = String(width);
       setViewport(width, height);
@@ -778,11 +780,13 @@ describe('List', () => {
       within(screen.getByTestId(STATES.loading.testID))
         .getAllByRole('progressbar')
         .map((skeleton) => skeleton.parentElement?.style.width ?? '');
-    // [window, whether a short window makes the canvas narrower than the feed column]
-    for (const [viewport, narrower] of [
-      [[820, 1180], false],
-      [[1440, 900], true],
-      [[1024, 768], true],
+    // [window, the feed column there: a card is as wide, however short the window]
+    for (const [viewport, column] of [
+      [[820, 1180], 600],
+      [[1440, 900], 630],
+      [[1440, 720], 630],
+      [[1236, 800], 588],
+      [[1024, 768], 630],
     ] as const) {
       setViewport(viewport[0], viewport[1]);
       draw(
@@ -791,7 +795,7 @@ describe('List', () => {
           <List<Row> {...STATES.loading} />
         </>,
       );
-      expect(canvasWidth() < size.feedColumn, String(viewport[0])).toBe(narrower);
+      expect(canvasWidth(), String(viewport[0])).toBe(column);
       // As wide as the card that takes its place, and never wider than the column.
       expect(widths(), String(viewport[0])).toHaveLength(3);
       for (const width of widths()) {

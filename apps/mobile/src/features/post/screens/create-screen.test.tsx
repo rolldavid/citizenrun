@@ -712,12 +712,13 @@ describe('CreateScreenView', () => {
     expect(fitted / BOX + RATIO_ROW + space.x4).toBeLessThanOrEqual(0.9 * short[1]);
     expect(fitted).toBeGreaterThanOrEqual(size.canvasMinCell);
 
-    // In a window with the room for it, the box is a canvas of the feed, as before.
+    // In a window with the room for it, the box is the one a post's dialog has: four fifths of
+    // the window's height, and never wider than a canvas of the feed.
     const dialog = draw({ ...fixture('createCropMany'), presentation: 'dialog' });
     expect(dialog.contains(cropBox())).toBe(true);
-    expect(Number.parseFloat(cropBox().style.maxWidth)).toBeCloseTo(
-      BOX * (EXPANDED[1] - size.desktopCanvasReserve),
-    );
+    const widest = Math.floor(BOX * 0.8 * EXPANDED[1]);
+    expect(widest).toBeLessThan(size.feedColumnWide);
+    expect(Number.parseFloat(cropBox().style.maxWidth)).toBe(widest);
   });
 
   it('on a phone the photo under the cropper keeps the full width of the screen', () => {

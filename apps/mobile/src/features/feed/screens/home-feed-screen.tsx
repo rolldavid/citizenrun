@@ -161,10 +161,7 @@ function useHomeNow(data: HomeData): Date {
 function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX.Element {
   const { data } = vm;
   const { t, locale } = useHomeT();
-  const { breakpoint, feedColumnWidth, canvasWidth } = useBreakpoint();
-  // From medium up a card starts at the column's left edge and is as wide as its canvas, which on
-  // a short desktop window is narrower than the column: a menu stands at the card's own right edge.
-  const cardInset = breakpoint === 'compact' ? 0 : Math.max(0, feedColumnWidth - canvasWidth);
+  const { breakpoint } = useBreakpoint();
   const now = useHomeNow(data);
   const focused = useScreenFocused();
   const ctx = useMemo(() => ({ locale, now }), [locale, now]);
@@ -271,7 +268,7 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
         <View
           ref={fallback}
           collapsable={false}
-          style={{ position: 'absolute', right: cardInset, top: 0 }}
+          style={{ position: 'absolute', right: 0, top: 0 }}
         />
         {/* The feed's office cards open their pages by MO-card-to-page. The scope holds the list and
             nothing else: a sheet or a menu opened from an item is drawn outside it. */}
@@ -305,7 +302,7 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
                     anchor={anchors.get(key)}
                     itemKey={key}
                     top={size.cardHeaderMin + (repost ? size.repostBlock : 0)}
-                    right={cardInset}
+                    right={0}
                     open={key === openItem}
                     onDrawn={setDrawnOpen}
                   />
@@ -365,7 +362,7 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
 }
 function HomeStates({ vm }: { vm: HomeViewModel }): JSX.Element {
   const { t } = useHomeT();
-  const { breakpoint, showsRightColumn } = useBreakpoint();
+  const { breakpoint, showsFeedAside } = useBreakpoint();
   if (vm.status === 'ready') return <Ready vm={vm} />;
   return (
     <Screen
@@ -373,7 +370,7 @@ function HomeStates({ vm }: { vm: HomeViewModel }): JSX.Element {
       scroll={false}
       appBar={breakpoint === 'compact' ? homeBar(0, MESSAGES_HREF) : null}
       // The skeletons stand where the feed will: beside the right column wherever it is drawn.
-      aside={vm.status === 'loading' && showsRightColumn ? <HomeAsideLoading t={t} /> : null}
+      aside={vm.status === 'loading' && showsFeedAside ? <HomeAsideLoading t={t} /> : null}
       testID="feed.screen"
     >
       {vm.status === 'loading' ? (

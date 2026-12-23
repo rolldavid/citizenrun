@@ -65,7 +65,7 @@ vi.mock('@/ui/shells/use-breakpoint', async (importOriginal) => {
     ...real,
     useBreakpoint: () => {
       const actual = real.useBreakpoint();
-      return layout.wide ? { ...actual, showsRightColumn: true } : actual;
+      return layout.wide ? { ...actual, showsRightColumn: true, showsFeedAside: true } : actual;
     },
   };
 });
