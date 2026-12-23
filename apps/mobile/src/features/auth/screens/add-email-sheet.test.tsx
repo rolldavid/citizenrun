@@ -188,6 +188,14 @@ describe('AddEmailSheet', () => {
     leave();
     redraw({ ...AT_CODE, onClose });
     expect(input('auth.code-field').value).toBe('');
+
+    // A caller that closes the sheet for a moment and keeps the code finds them again.
+    type('auth.code-field', '123');
+    redraw({ ...AT_CODE, stage: 'closed', onClose });
+    leave();
+    expect(screen.queryByTestId(SHEET)).toBeNull();
+    redraw({ ...AT_CODE, onClose });
+    expect(input('auth.code-field').value).toBe('123');
   });
 
   it('is a dialog in a window', () => {

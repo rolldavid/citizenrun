@@ -12,6 +12,7 @@ import * as realMap from '@/platform/map';
 import * as realPdf from '@/platform/pdf';
 import * as realPush from '@/platform/push';
 import * as realQueryClient from '@/platform/query-client';
+import * as realRestoreKey from '@/platform/restore-key';
 import * as realSession from '@/platform/session';
 import * as realShare from '@/platform/share';
 import * as realStorage from '@/platform/storage';
@@ -31,6 +32,7 @@ import { map, mapFake } from '@/test/platform/map';
 import { pdf, pdfFake } from '@/test/platform/pdf';
 import { push, pushFake } from '@/test/platform/push';
 import { queryClient, queryClientFake } from '@/test/platform/query-client';
+import { restoreKey, restoreKeyFake } from '@/test/platform/restore-key';
 import { session, sessionFake } from '@/test/platform/session';
 import { share, shareFake } from '@/test/platform/share';
 import { storage, storageFake } from '@/test/platform/storage';
@@ -73,6 +75,7 @@ describe('the platform fakes', () => {
     expect(realAgeAssurance.ageAssurance).toBe(ageAssurance);
     expect(realQueryClient.queryClient).toBe(queryClient);
     expect(realHead.head).toBe(head);
+    expect(realRestoreKey.restoreKey).toBe(restoreKey);
   });
 
   it('resetPlatformFakes restores every default', async () => {
@@ -147,6 +150,14 @@ describe('the platform fakes', () => {
     pdfFake.scriptOutput('failed');
     pdf.discard({ id: 'fixture', fileName: 'fixture.pdf', byteLength: 1 });
 
+    restoreKeyFake.setSupported(false);
+    restoreKeyFake.scriptProbe({ kind: 'found' });
+    restoreKeyFake.scriptClear({ kind: 'failed', code: 'restore_key.timeout' });
+    restoreKey.setRegistered(true);
+    await restoreKey.clear();
+    expect(restoreKey.isRegistered()).toBe(false);
+    expect(restoreKey.isClearPending()).toBe(true);
+
     const controls = [
       sessionFake,
       hapticsFake,
@@ -163,6 +174,7 @@ describe('the platform fakes', () => {
       shareFake,
       calendarFake,
       pdfFake,
+      restoreKeyFake,
     ];
     // The map records only through a rendered surface's handle (fakes.test.tsx).
     for (const control of controls.filter((c) => c !== mapFake)) {
@@ -250,6 +262,11 @@ describe('the platform fakes', () => {
     await expect(
       pdf.output({ id: 'fixture', fileName: 'fixture.pdf', byteLength: 1 }, 'preview'),
     ).resolves.toBe('done');
+
+    expect(restoreKey.supported).toBe(true);
+    expect(restoreKey.isClearPending()).toBe(false);
+    await expect(restoreKey.probe('example.test')).resolves.toEqual({ kind: 'none' });
+    await expect(restoreKey.clear()).resolves.toEqual({ kind: 'cleared' });
   });
 
   it('fakes record no secret', async () => {
@@ -280,6 +297,9 @@ describe('the platform fakes', () => {
 
     await upload.preparePhoto(PHOTO, { crop: null });
     expect(JSON.stringify(uploadFake.calls)).not.toContain('fixture/photo');
+
+    await restoreKey.create({ challenge: 'fixture-challenge', rpId: 'example.test' });
+    expect(restoreKeyFake.calls).toEqual([{ op: 'create' }]);
   });
 
   it('the storage fake applies the key rules', async () => {

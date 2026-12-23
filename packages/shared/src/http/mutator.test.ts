@@ -4,6 +4,7 @@ import {
   ApiResponseBodyError,
   apiFetch,
   apiResponseStatus,
+  asSession,
   configureApiClient,
 } from './mutator.ts';
 import type { ApiClientConfig } from './mutator.ts';
@@ -189,6 +190,16 @@ describe('apiFetch', () => {
     expect((await rejection(apiFetch('/v1/me', { method: 'GET' }))).code).toBe('upgrade_required');
     expect(onUpgradeRequired).toHaveBeenCalledTimes(1);
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a request's own bearer value and never reports its 401", async () => {
+    const onUnauthorized = vi.fn();
+    configureApiClient(config({ getAuthorization: () => 'Bearer current', onUnauthorized }));
+
+    const calls = fakeFetch({ status: 401, body: envelope('unauthenticated') });
+    await rejection(apiFetch('/v1/auth/logout', { ...asSession('other'), method: 'POST' }));
+    expect(headersOf(calls[0]).get('Authorization')).toBe('Bearer other');
+    expect(onUnauthorized).not.toHaveBeenCalled();
   });
 
   it('maps an unreadable error body to internal', async () => {

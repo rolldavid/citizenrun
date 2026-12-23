@@ -30,6 +30,8 @@ import {
   rateLimits,
   reports,
   reservedHandles,
+  restoreCredentials,
+  sessions,
   suggestions,
   unmatchedFilings,
   uploads,
@@ -100,6 +102,7 @@ const COVERED: readonly string[] = [
   'email_codes',
   'auth_challenges',
   'sessions',
+  'restore_credentials',
   'user_consents',
   'user_issues',
   'uploads',
@@ -608,6 +611,13 @@ describe('J-account.delete', () => {
     expect(user?.status).toBe('deleting');
     expect(await rowsHolding('sessions', 'user_id', kind.user.id)).toBe(0);
     expect(await rowsHolding('sessions', 'user_id', kind.other.id)).toBe(1);
+    // A restore key ends with its session; the other user's stays.
+    const keys = await db
+      .select({ userId: sessions.userId })
+      .from(restoreCredentials)
+      .innerJoin(sessions, eq(sessions.id, restoreCredentials.sessionId));
+    expect(keys).toEqual([{ userId: kind.other.id }]);
+    expect(await db.$count(restoreCredentials)).toBe(1);
     // A push token ends with its session, and its tickets with it.
     expect(await rowsHolding('push_tokens', 'user_id', kind.user.id)).toBe(0);
     expect(await ticketsOf(kind.run.userPushToken)).toBe(0);

@@ -1,5 +1,5 @@
-import { emitEvent, sessions } from '@citizenrun/db';
-import type { Tx } from '@citizenrun/db';
+import { emitEvent, sessions, users } from '@citizenrun/db';
+import type { Db, Tx } from '@citizenrun/db';
 import {
   SESSIONS_PER_USER_MAX,
   SESSION_ABSOLUTE_MAX_MS,
@@ -27,21 +27,23 @@ function addMs(at: Date, ms: number): Date {
 /**
  * Create (L-session): inserts the row and keeps the user's newest `SESSIONS_PER_USER_MAX` sessions
  * by `last_seen_at`, deleting the rest in the same transaction and sending `session_ended` for each
- * (D-461, E-15).
+ * (D-461, E-15). `authenticatedAt` is when the user last proved who they are: now, unless the session
+ * is a restored one (E-AUTH-13).
  */
 export async function createSession(
   tx: Tx,
-  input: { userId: string; platform: Platform; now: Date },
+  input: { userId: string; platform: Platform; now: Date; authenticatedAt?: Date },
 ): Promise<NewSession> {
   const token = randomToken();
   const sessionId = newId();
   const expiresAt = addMs(input.now, SESSION_TTL_MS);
+  const authenticatedAt = input.authenticatedAt ?? input.now;
   await tx.insert(sessions).values({
     id: sessionId,
     userId: input.userId,
     tokenHash: sha256Hex(token),
     platform: input.platform,
-    authenticatedAt: input.now,
+    authenticatedAt,
     lastSeenAt: input.now,
     expiresAt,
     createdAt: input.now,
@@ -60,7 +62,20 @@ export async function createSession(
   for (const row of evicted) {
     await emitEvent(tx, { u: input.userId, t: 'session_ended', s: row.id });
   }
-  return { sessionId, token, expiresAt, authenticatedAt: input.now };
+  return { sessionId, token, expiresAt, authenticatedAt };
+}
+
+/**
+ * Whether the session was made from a restore key (E-AUTH-13): only then is its proof of identity
+ * older than the session itself. False when the session has ended.
+ */
+export async function isRestoredSession(db: Db | Tx, sessionId: string): Promise<boolean> {
+  // index: sessions_pkey
+  const [row] = await db
+    .select({ authenticatedAt: sessions.authenticatedAt, createdAt: sessions.createdAt })
+    .from(sessions)
+    .where(eq(sessions.id, sessionId));
+  return row !== undefined && row.authenticatedAt.getTime() < row.createdAt.getTime();
 }
 
 /**
@@ -81,9 +96,11 @@ export async function deleteSession(tx: Tx, sessionId: string): Promise<boolean>
 
 /**
  * End all (L-session): deletes every session of the user and sends one `session_ended` with no
- * session id (E-16); returns how many sessions ended.
+ * session id (E-16); returns how many sessions ended. The user's row is locked first, as the restore
+ * of a session does, so a session restored at the same moment is either seen here or refused there.
  */
 export async function deleteAllSessions(tx: Tx, userId: string): Promise<number> {
+  await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('no key update');
   // index: sessions_user
   const deleted = await tx
     .delete(sessions)

@@ -11,9 +11,10 @@ import { resetPushRegistration } from '@/lib/push-registration';
 import { resetPushWiring } from '@/lib/push-wiring';
 import { getSessionPresence, resetSessionPresence } from '@/lib/session-state';
 import { getViewerPresence, resetViewerPresenceForTests } from '@/lib/viewer';
-import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { fixtureMe, fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
 import { links } from '@/platform/links';
 import { queryClient } from '@/platform/query-client';
+import { restoreKey } from '@/platform/restore-key';
 import { session } from '@/platform/session';
 import { PlatformError } from '@/platform/shared';
 import { storage } from '@/platform/storage';
@@ -23,6 +24,7 @@ import { ageAssuranceFake } from '@/test/platform/age-assurance';
 import { linksFake } from '@/test/platform/links';
 import { pushFake } from '@/test/platform/push';
 import { queryClientFake } from '@/test/platform/query-client';
+import { restoreKeyFake } from '@/test/platform/restore-key';
 import { sessionFake } from '@/test/platform/session';
 import { storageFake } from '@/test/platform/storage';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -31,7 +33,9 @@ import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 import { FONT_FACES } from '@/ui/fonts';
 
 import { resetColdStartAgeCheck } from '../data/age-signal';
+import { readMeFromCache } from '../data/me';
 import { writeUnreadNotificationsToCache } from '../data/me-unread';
+import { resetRestoreKeyAttempt } from '../data/session-restore';
 import { resetSystemState, setThemeChoice } from '../data/system-state';
 
 import { resetCreateDialog } from './create-dialog-store';
@@ -90,6 +94,7 @@ afterEach(() => {
   resetSessionPresence();
   resetSystemState();
   resetColdStartAgeCheck();
+  resetRestoreKeyAttempt();
   resetPushWiring();
   resetPushRegistration();
   resetCreateDialog();
@@ -296,6 +301,120 @@ describe('useRootViewModel', () => {
     expect(requestsTo('GET', '/v1/me')).toEqual([]);
     expect(result.current.shell.signedIn).toBe(false);
     expect(getSessionPresence()).toBe('absent');
+  });
+
+  describe('the restore key', () => {
+    const B64 = 'Zml4dHVyZQ';
+    const NONCE_ROUTE: StubRoute = {
+      method: 'POST',
+      path: '/v1/auth/nonce',
+      reply: json(200, {
+        nonce: 'n'.repeat(43),
+        nonceHash: 'h'.repeat(43),
+        state: 's'.repeat(43),
+        expiresAt: '2027-01-15T12:10:00.000Z',
+      }),
+    };
+    const KEY_ROUTE: StubRoute = {
+      method: 'POST',
+      path: '/v1/auth/restore-key',
+      reply: { kind: 'empty', status: 204 },
+    };
+
+    beforeEach(() => {
+      restoreKeyFake.scriptGet({
+        kind: 'found',
+        responseJson: JSON.stringify({
+          id: B64,
+          type: 'public-key',
+          response: { clientDataJSON: B64, authenticatorData: B64, signature: B64 },
+        }),
+      });
+      restoreKeyFake.scriptCreate({
+        kind: 'created',
+        cloudBackup: false,
+        responseJson: JSON.stringify({
+          id: B64,
+          type: 'public-key',
+          response: { clientDataJSON: B64, attestationObject: B64 },
+        }),
+      });
+    });
+
+    it('signs a new phone in behind the splash, then makes its own key', async () => {
+      const info = fixtureSessionInfo();
+      sessionFake.scriptPresence('absent');
+      stub.use([
+        NONCE_ROUTE,
+        KEY_ROUTE,
+        meRoute(info.me),
+        { method: 'POST', path: '/v1/auth/restore', reply: json(200, info) },
+      ]);
+      let release: (value: { kind: 'found' }) => void = () => undefined;
+      vi.spyOn(restoreKey, 'probe').mockReturnValue(
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+      );
+
+      const { result } = render();
+      await settle();
+      expect(result.current.boot).toBe('starting');
+      expect(splash.hidden).toBe(0);
+
+      act(() => {
+        release({ kind: 'found' });
+      });
+      await waitFor(() => {
+        expect(result.current.boot).toBe('ready');
+      });
+      // The first screen is the signed-in one.
+      expect(result.current.shell.signedIn).toBe(true);
+      expect(getSessionPresence()).toBe('present');
+      expect(readMeFromCache(queryClient.get())).toEqual(info.me);
+      expect(sessionFake.calls).toContainEqual({ op: 'adopt', hasToken: true });
+      await waitFor(() => {
+        expect(restoreKey.isRegistered()).toBe(true);
+      });
+      expect(requestsTo('POST', '/v1/auth/restore-key')).toHaveLength(1);
+    });
+
+    it('a failed restore is the normal signed-out app', async () => {
+      sessionFake.scriptPresence('absent');
+      restoreKeyFake.scriptProbe({ kind: 'found' });
+      stub.use([{ ...NONCE_ROUTE, reply: { kind: 'network_error' } }]);
+      const { result } = await readyHook();
+      expect(result.current.shell.signedIn).toBe(false);
+      expect(result.current.system).toBeNull();
+      expect(getSessionPresence()).toBe('absent');
+      expect(restoreKeyFake.calls).toEqual([{ op: 'probe' }]);
+    });
+
+    it('a stored session is never restored, and gets a key when it has none', async () => {
+      sessionFake.scriptPresence('present');
+      stub.use([NONCE_ROUTE, KEY_ROUTE, meRoute()]);
+      await readyHook();
+      await waitFor(() => {
+        expect(restoreKey.isRegistered()).toBe(true);
+      });
+      expect(restoreKeyFake.calls.map((call) => call.op)).not.toContain('probe');
+      expect(requestsTo('POST', '/v1/auth/restore-key')).toHaveLength(1);
+    });
+
+    it('leaves the start of an iPhone and the web as it is', async () => {
+      restoreKeyFake.setSupported(false);
+      for (const presence of ['absent', 'present', 'unknown'] as const) {
+        sessionFake.scriptPresence(presence);
+        stub.use([NONCE_ROUTE, KEY_ROUTE, meRoute()]);
+        const hook = await readyHook();
+        await settle();
+        hook.unmount();
+        resetSessionPresence();
+        resetSystemState();
+      }
+      expect(restoreKeyFake.calls).toEqual([]);
+      expect(requestsTo('POST', '/v1/auth/nonce')).toEqual([]);
+    });
   });
 
   it('loads Me for a stored session', async () => {

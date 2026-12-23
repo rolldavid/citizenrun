@@ -5,9 +5,11 @@ import * as auth from './auth.ts';
 import {
   AppleCallbackFormSchema,
   AppleHandoffBodySchema,
+  CreateRestoreKeyBodySchema,
   EmailAddressSchema,
   LogoutAllBodySchema,
   LogoutBodySchema,
+  RestoreSessionBodySchema,
   SessionInfoSchema,
   SignInWithAppleBodySchema,
   SignInIntentSchema,
@@ -318,7 +320,7 @@ describe('component ids', () => {
         ? [{ name, schema: value }]
         : [],
     );
-    expect(named.length).toBe(15);
+    expect(named.length).toBe(17);
     for (const { name, schema } of named) {
       expect(schema.meta()?.id).toBe(name.slice(0, -'Schema'.length));
     }
@@ -365,6 +367,98 @@ describe('SignInIntent', () => {
       expect(schema.safeParse({ ...body, intent: 'add_email' }).success).toBe(false);
     }
     expect(SignInIntentSchema.meta()?.id).toBeUndefined();
+  });
+});
+
+describe('restore key bodies', () => {
+  const created = {
+    nonce: TOKEN,
+    credential: {
+      id: 'a2V5',
+      type: 'public-key',
+      response: { clientDataJSON: 'e30', attestationObject: 'oA' },
+    },
+  };
+  const signed = {
+    nonce: TOKEN,
+    credential: {
+      id: 'a2V5',
+      type: 'public-key',
+      response: { clientDataJSON: 'e30', authenticatorData: 'AA', signature: 'MA' },
+    },
+  };
+
+  it('drop every member the server does not read', () => {
+    const extra = {
+      rawId: 'a2V5',
+      authenticatorAttachment: 'platform',
+      clientExtensionResults: {},
+    };
+    expect(
+      CreateRestoreKeyBodySchema.parse({
+        nonce: TOKEN,
+        credential: {
+          ...created.credential,
+          ...extra,
+          response: { ...created.credential.response, transports: ['internal'] },
+        },
+      }),
+    ).toEqual(created);
+    expect(
+      RestoreSessionBodySchema.parse({
+        nonce: TOKEN,
+        credential: {
+          ...signed.credential,
+          ...extra,
+          response: { ...signed.credential.response, userHandle: 'dXNlcg' },
+        },
+      }),
+    ).toEqual(signed);
+  });
+
+  it('take unpadded base64url within each bound', () => {
+    const id = 'a'.repeat(1364);
+    const withId = (value: string) => ({
+      ...signed,
+      credential: { ...signed.credential, id: value },
+    });
+    expect(RestoreSessionBodySchema.safeParse(withId(id)).success).toBe(true);
+    for (const refused of ['', `${id}a`, 'a2V5=', 'a+b', 'a/b', 'a b']) {
+      expect(RestoreSessionBodySchema.safeParse(withId(refused)).success, refused).toBe(false);
+    }
+    const bounds = { clientDataJSON: 4096, authenticatorData: 4096, signature: 1024 };
+    for (const [member, max] of Object.entries(bounds)) {
+      const withLength = (length: number) => ({
+        ...signed,
+        credential: {
+          ...signed.credential,
+          response: { ...signed.credential.response, [member]: 'a'.repeat(length) },
+        },
+      });
+      expect(RestoreSessionBodySchema.safeParse(withLength(max)).success, member).toBe(true);
+      expect(RestoreSessionBodySchema.safeParse(withLength(max + 1)).success, member).toBe(false);
+    }
+    const attestation = (length: number) => ({
+      ...created,
+      credential: {
+        ...created.credential,
+        response: { ...created.credential.response, attestationObject: 'a'.repeat(length) },
+      },
+    });
+    expect(CreateRestoreKeyBodySchema.safeParse(attestation(16_384)).success).toBe(true);
+    expect(CreateRestoreKeyBodySchema.safeParse(attestation(16_385)).success).toBe(false);
+  });
+
+  it('refuse another credential type and a malformed nonce', () => {
+    for (const schema of [CreateRestoreKeyBodySchema, RestoreSessionBodySchema]) {
+      const valid = schema === CreateRestoreKeyBodySchema ? created : signed;
+      expect(schema.safeParse(valid).success).toBe(true);
+      expect(schema.safeParse({ ...valid, nonce: 'short' }).success).toBe(false);
+      expect(
+        schema.safeParse({ ...valid, credential: { ...valid.credential, type: 'password' } })
+          .success,
+      ).toBe(false);
+    }
   });
 });
 

@@ -51,6 +51,7 @@ import {
   insertRecordOverride,
   insertRecordReport,
   insertReport,
+  insertRestoreCredential,
   insertRepost,
   insertSuggestion,
   insertUnmatchedFiling,
@@ -1396,6 +1397,16 @@ export async function everyKindCandidates(build: EveryKindBuild): Promise<void> 
   build.candidate.mergeOtherFollowerId = otherFollowerId;
 }
 
+/** `restore_credentials`: a key of one phone session of the user and one of the other user's. */
+export async function everyKindRestoreCredentials(build: EveryKindBuild): Promise<void> {
+  for (const userId of [build.user.id, build.other.id]) {
+    const key = await insertRestoreCredential(build.db, {
+      sessionId: await iosSessionOf(build, userId),
+    });
+    build.forbidden.push(key.credentialId, Buffer.from(key.publicKey).toString('base64url'));
+  }
+}
+
 /** The steps after `users`, in table order. */
 export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void>)[] = [
   everyKindAuthIdentities,
@@ -1433,6 +1444,7 @@ export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void
   everyKindFeed,
   everyKindConversations,
   everyKindCandidates,
+  everyKindRestoreCredentials,
 ];
 
 /**

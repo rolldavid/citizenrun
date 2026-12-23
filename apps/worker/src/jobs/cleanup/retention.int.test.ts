@@ -154,6 +154,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   users: { rules: ['H9'] },
   email_codes: { rules: ['H3'] },
   sessions: { rules: ['N1'] },
+  restore_credentials: { none: 'ends with its session' },
   auth_challenges: { rules: ['H2'] },
   reserved_handles: { rules: ['N2'] },
   uploads: { rules: ['H4', 'N3'] },

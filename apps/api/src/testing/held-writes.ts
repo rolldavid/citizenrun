@@ -1,3 +1,4 @@
+import type { Tx } from '@citizenrun/db';
 import { getTestDb } from '@citizenrun/db/testing';
 import { sql } from 'drizzle-orm';
 
@@ -15,6 +16,33 @@ async function lockWaiters(): Promise<number> {
   return rows[0]?.count ?? 0;
 }
 
+async function untilWaiting(waiters: number): Promise<void> {
+  for (let round = 0; round < ROUNDS && (await lockWaiters()) < waiters; round += 1) {
+    await new Promise((resolve) => setTimeout(resolve, ROUND_MS));
+  }
+}
+
+/**
+ * Sends the request of `send` after `change` has run in a transaction that commits only once the
+ * request waits on a row it changed: the request began before the change and finishes after it.
+ */
+export async function duringChange<T>(
+  change: (tx: Tx) => Promise<unknown>,
+  send: () => Promise<T>,
+): Promise<T> {
+  const sent: Promise<T>[] = [];
+  await getTestDb().transaction(async (tx) => {
+    await change(tx);
+    sent.push(send());
+    await untilWaiting(1);
+  });
+  const [answer] = await Promise.all(sent);
+  if (answer === undefined) {
+    throw new Error('The request was never sent.');
+  }
+  return answer;
+}
+
 /**
  * Sends the requests of `send` while a transaction of its own holds back every write to `table`
  * (reads go on), and lets the writes go once `waiters` statements wait on a lock, so requests sent
@@ -23,7 +51,7 @@ async function lockWaiters(): Promise<number> {
  * connection.
  */
 export async function withWritesHeld<T>(
-  table: 'data_exports' | 'uploads' | 'email_codes' | 'auth_challenges',
+  table: 'data_exports' | 'uploads' | 'email_codes' | 'auth_challenges' | 'sessions',
   waiters: number,
   send: () => Promise<T>[],
 ): Promise<T[]> {
@@ -31,9 +59,7 @@ export async function withWritesHeld<T>(
   await getTestDb().transaction(async (tx) => {
     await tx.execute(sql`lock table ${sql.identifier(table)} in share row exclusive mode`);
     sent = send();
-    for (let round = 0; round < ROUNDS && (await lockWaiters()) < waiters; round += 1) {
-      await new Promise((resolve) => setTimeout(resolve, ROUND_MS));
-    }
+    await untilWaiting(waiters);
   });
   return Promise.all(sent);
 }
