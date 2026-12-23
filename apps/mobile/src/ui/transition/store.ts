@@ -82,6 +82,7 @@ export type HeroEvent =
   | { type: 'pageMounted'; heroKey: string }
   | { type: 'pathname'; pathname: string }
   | { type: 'waitExpired'; recordId: number }
+  | { type: 'stalled'; recordId: number }
   | { type: 'landed'; recordId: number; finished: boolean }
   | { type: 'landNow' }
   | { type: 'overlayGone'; recordId: number }
@@ -623,6 +624,27 @@ function reduceWaitExpired(state: HeroState, event: HeroEvent & { type: 'waitExp
   return { state, effects: NO_EFFECTS };
 }
 
+/**
+ * A record has stood in one turn for far longer than the turn can take: its source never said
+ * where it stands, its path never arrived, or the web's transition never settled. It gives way, so
+ * the next press is taken, and the navigation it stood for is not lost.
+ */
+function reduceStalled(state: HeroState, event: HeroEvent & { type: 'stalled' }): Reduced {
+  const record = recordOf(state, event.recordId);
+  if (record === undefined) return { state, effects: NO_EFFECTS };
+  const effects: HeroEffect[] = [];
+  if (record.phase === 'measuring') {
+    // Nothing was pushed yet: the page opens now, as any page does.
+    effects.push({ kind: 'push', href: record.href });
+  } else if (record.phase === 'returning') {
+    // The caller's back runs now if it has not: a page is never kept from leaving.
+    effects.push({ kind: 'callBack', recordId: record.id });
+  } else if (record.phase !== 'waiting') {
+    return { state, effects: NO_EFFECTS };
+  }
+  return { state: abort(state, record, effects), effects };
+}
+
 function reduceLanded(state: HeroState, event: HeroEvent & { type: 'landed' }): Reduced {
   const { overlay } = state;
   const record = recordOf(state, event.recordId);
@@ -791,6 +813,8 @@ export function heroReducer(state: HeroState, event: HeroEvent): Reduced {
       return reducePathname(state, event);
     case 'waitExpired':
       return reduceWaitExpired(state, event);
+    case 'stalled':
+      return reduceStalled(state, event);
     case 'landed':
       return reduceLanded(state, event);
     case 'landNow': {
