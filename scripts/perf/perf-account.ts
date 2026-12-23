@@ -121,6 +121,28 @@ async function expectOk(
   return answer.body;
 }
 
+const HANDLE_TRIES = 6;
+
+/** Gives the account a handle: its local part, or that with a number when it is held or taken. */
+async function setHandle(call: ApiCall, email: string): Promise<void> {
+  const local = handleFor(email);
+  let refused = '';
+  // A deleted account's handle stays held after the account is gone (E-ME-08).
+  for (let attempt = 1; attempt <= HANDLE_TRIES; attempt += 1) {
+    const handle = attempt === 1 ? local : `${local}_${String(attempt)}`;
+    const answer = await call('PUT', '/v1/me/handle', { handle });
+    if (answer.status === 200) {
+      return;
+    }
+    const code = errorCodeOf(answer.body);
+    refused = `PUT /v1/me/handle answered ${String(answer.status)} ${code}`;
+    if (answer.status !== 409 || (code !== 'handle_reserved' && code !== 'handle_taken')) {
+      break;
+    }
+  }
+  throw new PerfAccountError(refused);
+}
+
 async function readMe(call: ApiCall): Promise<{ step: string; email: string | null }> {
   const me = await expectOk(call, 'GET', '/v1/me');
   const step = field(me, 'onboardingStep');
@@ -199,7 +221,7 @@ export async function ensureOnboarded(
         if (me.email === null) {
           throw new PerfAccountError('onboarding stuck at handle: the account has no email');
         }
-        await expectOk(call, 'PUT', '/v1/me/handle', { handle: handleFor(me.email) });
+        await setHandle(call, me.email);
         stepsTaken.push('set-handle');
         break;
       case 'issues':
