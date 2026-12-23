@@ -1,7 +1,18 @@
 import type { JSX } from 'react';
-import { faceAttrs, G, Image, Rect, Svg, svgRootProps, Text } from '@citizenrun/cards/primitives';
+import {
+  faceAttrs,
+  fieldFace,
+  G,
+  Image,
+  Rect,
+  Svg,
+  svgRootProps,
+  Text,
+} from '@citizenrun/cards/primitives';
 import { SLIDE_FONTS } from '@citizenrun/shared/slide';
-import type { SlideDesign } from '@citizenrun/shared/slide';
+import type { SlideDesign, SlideFontId } from '@citizenrun/shared/slide';
+import type { FieldFace } from '../primitives/types.ts';
+import { SLIDE } from '../canvas.ts';
 import { gradientLine, LinearGradientDef, paintOf, useCanvasId } from '../primitives/gradients.tsx';
 import { layoutSlide } from './layout.ts';
 import type { SlideBoxLayout, SlideLayout } from './layout.ts';
@@ -34,10 +45,11 @@ function Background({ layout }: { layout: SlideLayout }): JSX.Element | null {
   );
 }
 
-function Box({ box }: { box: SlideBoxLayout }): JSX.Element {
+/** A box in its own units, round its centre: the plate, then the words. */
+function BoxShapes({ box }: { box: SlideBoxLayout }): JSX.Element {
   const { plate, width, height } = box;
   return (
-    <G transform={slideBoxTransform(box)}>
+    <G>
       {plate === null ? null : (
         <Rect
           x={-width / 2}
@@ -64,6 +76,41 @@ function Box({ box }: { box: SlideBoxLayout }): JSX.Element {
         ),
       )}
     </G>
+  );
+}
+
+function Box({ box }: { box: SlideBoxLayout }): JSX.Element {
+  return (
+    <G transform={slideBoxTransform(box)}>
+      <BoxShapes box={box} />
+    </G>
+  );
+}
+
+/** The style of a text field set in a slide's face. */
+export function slideFieldFace(font: SlideFontId): FieldFace {
+  return fieldFace(SLIDE_FONTS[font]);
+}
+
+/** The room round a box drawn by itself, in its own units: a letter may reach past its line. */
+export const SLIDE_BOX_BLEED = SLIDE.type;
+
+/**
+ * One box by itself, upright, `unit` points to one of its own units: what an editor moves, turns
+ * and scales. It is larger than the box by SLIDE_BOX_BLEED on every side.
+ */
+export function SlideBoxDrawing({ box, unit }: { box: SlideBoxLayout; unit: number }): JSX.Element {
+  const width = box.width + 2 * SLIDE_BOX_BLEED;
+  const height = box.height + 2 * SLIDE_BOX_BLEED;
+  return (
+    <Svg
+      {...svgRootProps()}
+      width={width * unit}
+      height={height * unit}
+      viewBox={`${String(-width / 2)} ${String(-height / 2)} ${String(width)} ${String(height)}`}
+    >
+      <BoxShapes box={box} />
+    </Svg>
   );
 }
 

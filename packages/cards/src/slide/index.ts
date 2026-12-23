@@ -1,15 +1,27 @@
 // The `@citizenrun/cards/slide` entry: the layout and the drawing of a slide a person makes. It has
 // width tables of its own, so only the pages that make a slide load it.
-export { layoutSlide, slideLines, slideSize } from './layout.ts';
+export { layoutSlide, slideLines, slideSize, slideTypeSize } from './layout.ts';
 export type { SlideBoxLayout, SlideLayout, SlideLine } from './layout.ts';
-export { SlideDrawing, SlideShapes, slideBoxTransform } from './drawing.tsx';
+export {
+  SLIDE_BOX_BLEED,
+  SlideBoxDrawing,
+  SlideDrawing,
+  slideFieldFace,
+  SlideShapes,
+  slideBoxTransform,
+} from './drawing.tsx';
 export type { SlideDrawingProps } from './drawing.tsx';
+export { SceneDrawing } from './scenes.tsx';
+export type { SlideScene } from './scenes.tsx';
+export { SLIDE } from '../canvas.ts';
+export { slideFieldDrop } from './measure.ts';
 export { gradientLine } from '../primitives/gradients.tsx';
 export {
   fitBox,
   oneTurn,
   slideBoxSize,
   snapMove,
+  snapSized,
   snapTurn,
   STUDIO_CENTRE,
   STUDIO_FIT,

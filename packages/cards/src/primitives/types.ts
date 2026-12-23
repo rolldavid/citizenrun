@@ -2,6 +2,9 @@ import type { ReactNode } from 'react';
 
 // CARD-primitives (D-270): the only props a canvas element takes. A template cannot pass another.
 
+/** The face of a text field, as the styles of a field take it. */
+export type FieldFace = { fontFamily: string; fontWeight?: number };
+
 export type SvgProps = {
   width: number | string;
   height: number | string;

@@ -6,6 +6,7 @@ import type {
   CircleProps,
   ClipPathProps,
   DefsProps,
+  FieldFace,
   FontAttrs,
   NamedFace,
   FontFace,
@@ -99,6 +100,11 @@ export function faceAttrs({ family, weight }: NamedFace): FontAttrs {
     fontFamily: `'${family}', '${FONT_CSS.extrabold.family}', sans-serif`,
     fontWeight: String(weight),
   };
+}
+
+/** A slide's face for the text field it is written in: the family and the weight of its web font. */
+export function fieldFace({ family, weight }: NamedFace): FieldFace {
+  return { fontFamily: `'${family}', sans-serif`, fontWeight: weight };
 }
 
 /** What every root `Svg` spreads: the namespace, and what hides a canvas from screen readers (D-277). */
