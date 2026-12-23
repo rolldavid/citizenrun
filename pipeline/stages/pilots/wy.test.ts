@@ -568,7 +568,7 @@ describe('Wyoming, the merged template', () => {
     const counties = family('counties');
     expect(
       tracksOn(counties, LARAMIE_COUNTY, 'Laramie County Sheriff', '2026-08-18', 'republican'),
-    ).toEqual([['party_primary', '2026-05-14', '2026-05-29', null]]);
+    ).toEqual([['party_primary', '2026-05-14', '2026-05-29', '17:00']]);
     expect(
       tracksOn(counties, LARAMIE_COUNTY, 'Laramie County Sheriff', '2026-11-03', null),
     ).toEqual([['independent', null, '2026-08-24', null]]);

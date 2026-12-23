@@ -391,16 +391,16 @@ describe('WI statewide family', () => {
         t.fee_cents,
       ]);
     expect(shape(primary?.source_key)).toEqual([
-      ['party_primary', null, '2026-06-01', '17:00', '2026-04-15', '2026-06-01', null],
+      ['party_primary', null, '2026-06-01', '17:00', '2026-04-15', '2026-06-01', 0],
     ]);
     expect(shape(general?.source_key)).toEqual([
-      ['independent', null, '2026-06-01', '17:00', '2026-04-15', '2026-06-01', null],
+      ['independent', null, '2026-06-01', '17:00', '2026-04-15', '2026-06-01', 0],
     ]);
     // A 2028 Senate filer: June 1, 2028 is a Thursday, so it stands.
     const senate = electionsOf(run, refOf((r) => r.district_key === 'tiger:sldu:55002').slug);
     const senatePrimary = senate.find((e) => e.kind === 'primary' && e.party === 'democratic');
     expect(shape(senatePrimary?.source_key)).toEqual([
-      ['party_primary', null, '2028-06-01', '17:00', '2028-04-15', '2028-06-01', null],
+      ['party_primary', null, '2028-06-01', '17:00', '2028-04-15', '2028-06-01', 0],
     ]);
   });
 });
