@@ -1,15 +1,16 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { createElement, useContext, useEffect } from 'react';
+import { cloneElement, createElement, useContext, useEffect } from 'react';
 import type { JSX, ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { heartFilledPath } from '@/ui/icons/heart-filled';
 import { motion } from '@/ui/motion';
 import type * as UseBreakpoint from '@/ui/shells/use-breakpoint';
 import { color, fixed, gesture, radius, rule, size, space } from '@/ui/tokens';
+import { HeroSourceScope, HeroTransitionProvider } from '@/ui/transition';
 import { typography } from '@/ui/typography';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
@@ -21,16 +22,44 @@ import type { CardShellProps } from './card-shell';
 import { GROUND, PREVIEW, STATES } from './card-shell.fixtures';
 import { MediaBoxContext, MediaTapLayer } from './media-tap-layer';
 import type { MediaBoxContextValue } from './media-tap-layer';
+import { InteractionPreview } from './pressable';
 
 // The router: `push` is recorded, and the link stand-in gives its child the anchor a browser would
 // get and follows it after the child's own press, as the router's link does, so a case reads the
 // order of the two. `useRouter` is what a media box with an address and a double tap asks for.
 const router = vi.hoisted(() => ({ push: vi.fn<(href: string) => void>() }));
 
-vi.mock('expo-router', async () => {
-  const { FollowingLink } = await import('./__fixtures__/following-link');
-  return { Link: FollowingLink, useRouter: (): { push: (href: string) => void } => router };
-});
+/** As much of a press event as the router's link reads and calls. */
+type Pressed = { defaultPrevented?: boolean; preventDefault?: () => void } | undefined;
+type LinkProps = {
+  href: string;
+  target?: string;
+  rel?: string;
+  children: ReactElement<{ onPress?: (event: Pressed) => void }>;
+};
+
+// The router's link follows nothing once its child's own press has prevented the event's default,
+// and otherwise follows the address and keeps the browser from loading the page. The stand-in does
+// the same, and writes each address it follows in the list a case writes its own steps in.
+function StandInLink({ href, target, rel, children }: LinkProps): ReactElement {
+  const own = children.props.onPress;
+  return cloneElement(children, {
+    href,
+    role: 'link',
+    ...(target === undefined ? {} : { hrefAttrs: { target, rel } }),
+    onPress: (event: Pressed) => {
+      own?.(event);
+      if (event?.defaultPrevented === true) return;
+      event?.preventDefault?.();
+      pressOrder.push(`follow ${href}`);
+    },
+  } as Record<string, unknown>); // the child's props are not known to the stand-in
+}
+
+vi.mock('expo-router', () => ({
+  Link: StandInLink,
+  useRouter: (): { push: (href: string) => void } => router,
+}));
 
 // The image library draws nothing in jsdom: a picture is a box that says its key.
 vi.mock('expo-image', () => {
@@ -1084,5 +1113,232 @@ describe('CardShell', () => {
     const plain = draw(STATES.noHref);
     expect(screen.getByTestId('gallery.card-shell-no-href-box').getAttribute('role')).toBe('img');
     expect(largeHeart(plain)).toBeNull();
+  });
+});
+
+// MO-card-to-page: the card as a source of the transition to its office's page. These cases set
+// the window the transition reads, which stays for the rest of the file, so they come last.
+describe('CardShell as a source of the transition to its office', () => {
+  const SCOPE = 'feed.item-hero';
+  const BOX = 'gallery.card-shell-canvas-box';
+  /** Where the page draws the canvas of a card at the top of a phone's feed. */
+  const CANVAS_FRAME = { x: space.feedGap, y: 120, width: 358, height: 447.5 };
+
+  const heroPush = vi.fn<(href: string) => void>();
+  const heroRelease = vi.fn<(href: string) => void>();
+
+  beforeEach(() => {
+    heroPush.mockReset();
+    heroRelease.mockReset();
+    vi.useFakeTimers();
+  });
+
+  /** Renders one card under the transition's provider, in a list that marks its cards as sources or not. */
+  function drawInList(
+    props: CardShellProps,
+    given: { scope?: boolean; pressed?: boolean } = {},
+  ): HTMLElement {
+    const { scope = true, pressed = false } = given;
+    cleanup();
+    windowSize.width = PHONE.width;
+    windowSize.height = PHONE.height;
+    setViewport(PHONE.width, PHONE.height);
+    const card = <CardShell {...props} />;
+    const listed = scope ? <HeroSourceScope testID={SCOPE}>{card}</HeroSourceScope> : card;
+    renderWithProviders(
+      <HeroTransitionProvider
+        push={heroPush}
+        release={heroRelease}
+        pathname="/"
+        viewTransitionsSupported={false}
+        runViewTransition={() => Promise.resolve('skipped')}
+      >
+        {pressed ? (
+          <InteractionPreview state={{ pressed: true }}>{listed}</InteractionPreview>
+        ) : (
+          listed
+        )}
+      </HeroTransitionProvider>,
+    );
+    return screen.getByTestId(props.loading === true ? `${props.testID}-loading` : props.testID);
+  }
+
+  /** Says where the page drew the card's canvas, for the measurement the transition asks for. */
+  function placeCanvas(): HTMLElement {
+    const source = screen.getByTestId(SCOPE);
+    source.getBoundingClientRect = () =>
+      new DOMRect(CANVAS_FRAME.x, CANVAS_FRAME.y, CANVAS_FRAME.width, CANVAS_FRAME.height);
+    return source;
+  }
+
+  /** Lets the measurement come back and the overlay be drawn: the page answers on the next turn. */
+  function settle(): void {
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+  }
+
+  it('an office canvas in a scope is a hero source', () => {
+    const order = following();
+    const card = drawInList(STATES.canvas);
+    // The wrapper takes the list's id and holds the canvas, the whole canvas and nothing else. It
+    // has no size, margin or ground of its own: the box is drawn as it was.
+    const source = placeCanvas();
+    const ground = groundOf(card);
+    expect(source.parentElement).toBe(ground);
+    expect(ground.childElementCount).toBe(1);
+    expect(source.childElementCount).toBe(1);
+    expect(source.querySelector('svg text')).not.toBeNull();
+    for (const property of ['width', 'height', 'margin', 'padding', 'backgroundColor'] as const) {
+      expect(source.style[property], property).toBe('');
+    }
+    expect(source.style.opacity).toBe('');
+    expect(ground.style.backgroundColor).toBe(written(color.light.surface));
+    expect(ground.getAttribute('style')).toMatch(/aspect-ratio: ?0\.8\b/);
+
+    const followedByBrowser = fireEvent.click(screen.getByTestId(BOX));
+    settle();
+    // The transition opened the page: once, with the card's address.
+    expect(heroPush.mock.calls).toEqual([[OFFICE_PAGE]]);
+    // The box did not navigate as well: the link followed nothing, and the browser loads nothing.
+    expect(order).toEqual([]);
+    expect(followedByBrowser).toBe(false);
+    expect(router.push).not.toHaveBeenCalled();
+    // What flies is the card's own canvas.
+    expect(screen.getByTestId('transition.overlay').querySelector('svg text')).not.toBeNull();
+  });
+
+  it('outside a scope the box navigates as before', () => {
+    const order = following();
+    const card = drawInList(STATES.canvas, { scope: false });
+    expect(screen.queryByTestId(SCOPE)).toBeNull();
+    // The canvas stands in the box directly, with no wrapper round it.
+    expect(groundOf(card).firstElementChild?.querySelector('svg, text')).not.toBeNull();
+    fireEvent.click(screen.getByTestId(BOX));
+    settle();
+    expect(order).toEqual([`follow ${OFFICE_PAGE}`]);
+    expect(heroPush).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('transition.overlay')).toBeNull();
+
+    // A card that names nowhere to go is a picture in a list of sources too.
+    drawInList(STATES.noHref);
+    expect(screen.queryByTestId(SCOPE)).toBeNull();
+    expect(screen.getByTestId('gallery.card-shell-no-href-box').getAttribute('role')).toBe('img');
+  });
+
+  it('a media box is never a source', () => {
+    // A post in the list, and a post whose address would be an office's page.
+    for (const href of [POST_PAGE, OFFICE_PAGE]) {
+      drawInList({
+        ...STATES.mediaBox,
+        href,
+        box: { kind: 'media', media: <ProbeMedia /> },
+        testID: MEDIA_CARD,
+      });
+      expect(screen.queryByTestId(SCOPE), href).toBeNull();
+      fireEvent.click(screen.getByTestId(`${MEDIA_CARD}-media`));
+      act(() => {
+        vi.advanceTimersByTime(gesture.doubleTapMs);
+      });
+      // The media's own press opens the address, as it does in any list.
+      expect(router.push.mock.calls, href).toEqual([[href]]);
+      expect(heroPush, href).not.toHaveBeenCalled();
+      router.push.mockClear();
+    }
+    // Neither is a carousel's box, whose pages own their presses, nor a card that still loads.
+    drawInList(STATES.pagerBox);
+    expect(screen.queryByTestId(SCOPE)).toBeNull();
+    drawInList(STATES.loading);
+    expect(screen.queryByTestId(SCOPE)).toBeNull();
+  });
+
+  it('a #filing href and a /c/ href navigate as before', () => {
+    const order = following();
+    for (const href of [`${OFFICE_PAGE}#filing`, '/c/fixture-candidate', '/office', '/explore']) {
+      order.length = 0;
+      drawInList({ ...STATES.canvas, href });
+      expect(screen.queryByTestId(SCOPE), href).toBeNull();
+      fireEvent.click(screen.getByTestId(BOX));
+      settle();
+      expect(order, href).toEqual([`follow ${href}`]);
+    }
+    expect(heroPush).not.toHaveBeenCalled();
+  });
+
+  it('a modified press navigates as before', () => {
+    const order = following();
+    const onOpen = vi.fn();
+    drawInList({ ...STATES.canvas, onOpen });
+    placeCanvas();
+    // The key that opens a link in a new tab: the press is the link's own.
+    fireEvent.click(screen.getByTestId(BOX), { metaKey: true });
+    settle();
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(order).toEqual([`follow ${OFFICE_PAGE}`]);
+    expect(heroPush).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('transition.overlay')).toBeNull();
+    // So is a press with another button.
+    order.length = 0;
+    fireEvent.click(screen.getByTestId(BOX), { button: 1 });
+    settle();
+    expect(order).toEqual([`follow ${OFFICE_PAGE}`]);
+    expect(heroPush).not.toHaveBeenCalled();
+  });
+
+  it('the box keeps its role, label and href', () => {
+    drawInList(STATES.canvas);
+    const box = screen.getByRole('link', { name: FIXTURE_ALT_TEXT.known });
+    expect(box.getAttribute('data-testid')).toBe(BOX);
+    expect(box.tagName).toBe('A');
+    expect(box.getAttribute('href')).toBe(OFFICE_PAGE);
+    expect(screen.getAllByRole('link')).toEqual([box]);
+    // The canvas, in its wrapper, still reaches no screen reader, and the link still holds none of it.
+    const source = screen.getByTestId(SCOPE);
+    expect(source.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(box.contains(source)).toBe(false);
+    expect(box.textContent).toBe('');
+  });
+
+  it('no press scale on the box', () => {
+    const card = drawInList(STATES.canvas, { pressed: true });
+    const box = screen.getByTestId(BOX);
+    const ground = groundOf(card);
+    // Pressed, the box, its canvas and the wrapper round the canvas stand as they do at rest.
+    for (const part of [
+      box,
+      ...box.querySelectorAll<HTMLElement>('*'),
+      ground,
+      ...ground.querySelectorAll<HTMLElement>('*'),
+    ]) {
+      expect(part.style.transform).toBe('');
+      expect(part.style.transition).toBe('');
+    }
+    expect(box.style.backgroundColor).toBe('');
+  });
+
+  it('the open is reported once when the transition takes the press', () => {
+    const order = following();
+    drawInList({
+      ...STATES.withOnOpen,
+      testID: 'gallery.card-shell-canvas',
+      onOpen: () => {
+        order.push('onOpen');
+      },
+    });
+    placeCanvas();
+    fireEvent.click(screen.getByTestId(BOX));
+    // The screen is told before anything is measured or opened.
+    expect(order).toEqual(['onOpen']);
+    expect(heroPush).not.toHaveBeenCalled();
+    settle();
+    expect(order).toEqual(['onOpen']);
+    expect(heroPush.mock.calls).toEqual([[OFFICE_PAGE]]);
+
+    // The second press of a double tap starts nothing, opens nothing twice and is still the
+    // transition's: the link is not followed behind it.
+    fireEvent.click(screen.getByTestId(BOX));
+    settle();
+    expect(heroPush).toHaveBeenCalledTimes(1);
+    expect(order.filter((step) => step.startsWith('follow'))).toEqual([]);
   });
 });

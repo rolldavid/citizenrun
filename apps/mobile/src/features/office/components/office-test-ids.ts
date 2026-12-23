@@ -5,7 +5,10 @@
 export const OFFICE_TEST_IDS = {
   screen: 'office.screen',
   loading: 'office.loading',
+  /** Block 1, where a card's transition lands: the hero while the office loads, then the hero itself. */
   hero: 'office.hero',
+  /** The hero drawn in that block. */
+  heroSurface: 'office.hero-surface',
   /** The bar's share action, on the hero. */
   share: 'office.share',
   /** The holder's row under the hero's tiles. */

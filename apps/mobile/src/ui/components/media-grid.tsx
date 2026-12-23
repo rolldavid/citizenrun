@@ -1,13 +1,14 @@
 import { cloneElement, lazy, Suspense, useLayoutEffect, useState } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
-import type { LayoutChangeEvent, ViewStyle } from 'react-native';
+import type { GestureResponderEvent, LayoutChangeEvent, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { averageColor } from '@/ui/blurhash-color';
 import { motion, usePressMotion, useReducedMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, space } from '@/ui/tokens';
+import { HeroSourceView, useHeroSource } from '@/ui/transition';
 
 import { List } from './list';
 import type { ListProps } from './list';
@@ -165,7 +166,10 @@ function CanvasCellView({
  * A cell that holds a photo: a link named by the photo's alt text, with the photo, cropped to the
  * cell, over its own flat color. The photo itself reaches no screen reader. Pressing the cell runs
  * MO-press on its content; under a pointer and with focus the cell is outlined inside its own box,
- * so nothing moves. Nothing else is ever drawn over the photo: no badge, no count.
+ * so nothing moves. Nothing else is ever drawn over the photo: no badge, no count. The cell is a
+ * source of MO-grid-to-post: under the transition's provider a press grows the photo, cropped as
+ * the cell crops it, into the post's media box, and the transition takes the press; any other
+ * press is the link's own.
  */
 function PhotoCellView({
   cell,
@@ -179,10 +183,35 @@ function PhotoCellView({
   const theme = useTheme();
   const reduced = useReducedMotion();
   const ground = averageColor(cell.image.blurhash) ?? theme.color.well;
+  // What flies is the photo alone, from the same address the cell shows: it is drawn from memory
+  // in its first frame, with no flat color under it and no fade of its own.
+  const hero = useHeroSource({
+    kind: 'gridToPost',
+    href: cell.href,
+    content: (
+      <Suspense fallback={null}>
+        <PhotoImage
+          source={{ uri: cell.image.url }}
+          recyclingKey={cell.image.key}
+          contentFit="cover"
+          alt=""
+          accessibilityLabel=""
+          style={PHOTO}
+        />
+      </Suspense>
+    ),
+    testID: `${testID}-hero`,
+  });
+  // A transition that takes the press opens the post itself, so the link is kept from following
+  // its address as well.
+  const open = (event: GestureResponderEvent): void => {
+    if (hero.open(event)) event.preventDefault();
+  };
   return (
     <Pressable
       role="link"
       href={cell.href}
+      {...(hero.enabled ? { onPress: open } : {})}
       label={cell.alt}
       hover="none"
       feedback="move"
@@ -190,31 +219,35 @@ function PhotoCellView({
       testID={testID}
     >
       {({ hovered, focused }) => (
-        <View style={[CELL, { width, backgroundColor: ground }]}>
-          {/* The photo reaches no screen reader: the cell says its alt text. */}
-          <View
-            style={PHOTO}
-            aria-hidden={true}
-            accessibilityElementsHidden={true}
-            importantForAccessibility="no-hide-descendants"
-          >
-            <Suspense fallback={null}>
-              <PhotoImage
-                source={{ uri: cell.image.url }}
-                recyclingKey={cell.image.key}
-                contentFit="cover"
-                // MO-loading: the photo fades in over its flat color, and under reduced motion too.
-                transition={reduced ? motion.duration.fade : motion.duration.photoFade}
-                alt=""
-                accessibilityLabel=""
-                style={PHOTO}
-              />
-            </Suspense>
+        // The view the transition measures holds the cell's box and nothing else: it is as large
+        // as the photo.
+        <HeroSourceView binding={hero}>
+          <View style={[CELL, { width, backgroundColor: ground }]}>
+            {/* The photo reaches no screen reader: the cell says its alt text. */}
+            <View
+              style={PHOTO}
+              aria-hidden={true}
+              accessibilityElementsHidden={true}
+              importantForAccessibility="no-hide-descendants"
+            >
+              <Suspense fallback={null}>
+                <PhotoImage
+                  source={{ uri: cell.image.url }}
+                  recyclingKey={cell.image.key}
+                  contentFit="cover"
+                  // MO-loading: the photo fades in over its flat color, and under reduced motion too.
+                  transition={reduced ? motion.duration.fade : motion.duration.photoFade}
+                  alt=""
+                  accessibilityLabel=""
+                  style={PHOTO}
+                />
+              </Suspense>
+            </View>
+            {hovered || focused ? (
+              <View style={[OUTLINE, { borderColor: theme.color.rule }]} />
+            ) : null}
           </View>
-          {hovered || focused ? (
-            <View style={[OUTLINE, { borderColor: theme.color.rule }]} />
-          ) : null}
-        </View>
+        </HeroSourceView>
       )}
     </Pressable>
   );
@@ -261,7 +294,8 @@ function Loading({
  * and a narrower one is drawn as its row card across the whole grid on a line of its own (D-521).
  * The caller always gives both forms and never measures. A photo cell is a cell at every width.
  * Cells sit `gap` apart and the grid's outer edges stay flush. Nothing is ever drawn over a cell
- * but the outline under a pointer and with keyboard focus.
+ * but the outline under a pointer and with keyboard focus. A photo cell opens its post by
+ * MO-grid-to-post; a canvas cell and a row card open theirs as any link does.
  */
 export function MediaGrid({
   columns,
