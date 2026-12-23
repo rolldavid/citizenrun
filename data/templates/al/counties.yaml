@@ -75,7 +75,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=17-6-4'
             quote: '(a) Except as may be provided further by local election laws or by the electronic vote counting statutes, the county governing bodies shall designate the places of holding elections in the precincts established hereunder'
             citation: 'Code of Ala. 1975, § 17-6-4(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -126,7 +127,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=14-6-1'
             quote: 'The sheriff has the legal custody and charge of the jail in his or her county and all prisoners committed thereto, except in cases otherwise provided by law.'
             citation: 'Code of Ala. 1975, § 14-6-1'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -221,7 +223,8 @@ government_types:
           quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
           citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -274,7 +277,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=40-7-1'
             quote: '(a) The tax assessor or other assessing official in each of the several counties shall have the right and authority to assess all real estate, together with improvements thereon, and all personal property to the party last assessing the same, or to the owner of record, except such real estate and personal property which is now or may hereafter be assessed by the Department of Revenue.'
             citation: 'Code of Ala. 1975, § 40-7-1(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -336,7 +340,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=40-7-1'
             quote: '(a) The tax assessor or other assessing official in each of the several counties shall have the right and authority to assess all real estate, together with improvements thereon, and all personal property to the party last assessing the same, or to the owner of record, except such real estate and personal property which is now or may hereafter be assessed by the Department of Revenue.'
             citation: 'Code of Ala. 1975, § 40-7-1(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -393,7 +398,8 @@ government_types:
           quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
           citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -441,7 +447,8 @@ government_types:
           quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
           citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -485,7 +492,8 @@ government_types:
           quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
           citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

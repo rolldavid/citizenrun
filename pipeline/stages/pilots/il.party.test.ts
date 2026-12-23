@@ -170,6 +170,7 @@ describe('Illinois party family', () => {
       ...afterRest
     } = after;
     expect(beforeRest.powers).toEqual([]);
+    expect(beforeRest.pay).toBeNull();
     expect(afterRest.powers).toMatchObject([
       {
         power: 'party-nominations',
@@ -177,7 +178,8 @@ describe('Illinois party family', () => {
         quote: expect.stringContaining('electing from its own number a chair'),
       },
     ]);
-    expect({ ...afterRest, powers: [] }).toEqual(beforeRest);
+    expect(afterRest.pay).toEqual({ local: true });
+    expect({ ...afterRest, powers: [], pay: null }).toEqual(beforeRest);
     expect([beforeApplies, beforeEligibility, before.per_precinct]).toEqual([null, [], undefined]);
     // Elected precinct by precinct (D-318's precinct seats).
     expect(afterPerPrecinct).toBe(true);
@@ -296,7 +298,7 @@ describe('Illinois party family', () => {
             petition_opens: '2027-08-10',
             petition_due: '2027-11-08',
             signatures: 10,
-            fee_cents: null,
+            fee_cents: 0,
             field_meta: {
               signatures: {
                 rule_citation: '10 ILCS 5/7-10(i)',
@@ -311,7 +313,7 @@ describe('Illinois party family', () => {
             signatures: t.track === 'write_in' ? 0 : null,
             petition_opens: null,
             petition_due: null,
-            fee_cents: null,
+            fee_cents: 0,
           });
       }
     }

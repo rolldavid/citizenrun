@@ -500,43 +500,31 @@ const CLERK: PowerRow[] = [
   ],
 ];
 
-// The entries whose offices hold no power that an id of data/powers.yaml names (moderators,
-// sergeants, a treasurer, welfare directors, a fire committee, a land trust, a zoning inspector
-// whose ordinance was not read), the elected town administrators, whom § 17-8-1 does not reach
-// and whose charters were not read, and the two placeholder councils, whose offices carry no
-// powers (PIPE-expand step 2).
+// The entries whose offices hold no power that an id of data/powers.yaml names (sergeants, a
+// treasurer, welfare directors, a fire committee, a land trust, a zoning inspector whose ordinance
+// was not read), and the elected town administrators, whom § 17-8-1 does not reach and whose
+// charters were not read. Moderators carry § 45-3-18 (election-administration, relevance 1), and
+// the placeholder council entries carry their statutory powers in the template (while their
+// expanded placeholder offices take none).
 const NO_POWERS = [
-  'barrington-moderator',
   'bristol-administrator',
-  'charlestown-moderator',
-  'city-council',
   'cumberland-fire-committee-at-large',
   'cumberland-fire-committee-district',
-  'exeter-moderator',
   'exeter-sergeant',
   'exeter-zoning-inspector',
-  'foster-moderator',
   'foster-sergeant',
   'glocester-human-services',
   'glocester-sergeant',
-  'hopkinton-moderator',
   'hopkinton-public-welfare',
   'hopkinton-sergeant',
-  'jamestown-moderator',
   'lincoln-administrator',
-  'little-compton-moderator',
-  'new-shoreham-assistant-moderator',
   'new-shoreham-land-trust',
-  'new-shoreham-moderator',
   'new-shoreham-sergeant',
   'north-smithfield-administrator',
-  'scituate-moderator',
   'scituate-public-welfare',
   'scituate-sergeant',
   'scituate-treasurer',
   'tiverton-sergeant',
-  'town-council',
-  'west-greenwich-moderator',
   'west-greenwich-sergeant',
 ];
 
@@ -726,15 +714,39 @@ describe('Rhode Island statute pass, municipal', () => {
       'poll-worker-appointments',
     ]);
     // A township officer with no statute power: the type has no default, so no rows.
+    // Town moderators carry R.I. Gen. Laws § 45-3-18 (election-administration, relevance 1).
     expect(defaults.get('township-officer')).toBeUndefined();
     for (const [unit, title] of [
       [SCITUATE, 'Town Treasurer, Scituate town'],
-      [SCITUATE, 'Town Moderator, Scituate town'],
-      [BARRINGTON, 'Town Moderator, Barrington town'],
       [TIVERTON, 'Town Sergeant, Tiverton town'],
     ] as const) {
       expect(entryOf(unit, title).powers, title).toEqual([]);
       expect(powerRows(unit, title), title).toEqual([]);
+    }
+    const moderatorPower = {
+      power: 'election-administration',
+      relevance: 1,
+      citation: 'R.I. Gen. Laws § 45-3-18',
+      source_url: statute('TITLE45/45-3/45-3-18.htm'),
+      quote:
+        'Every moderator has the power to manage and regulate the business of each meeting, conforming to law, and to maintain peace and good order at the meeting.',
+    };
+    for (const [unit, title] of [
+      [SCITUATE, 'Town Moderator, Scituate town'],
+      [BARRINGTON, 'Town Moderator, Barrington town'],
+    ] as const) {
+      expect(entryOf(unit, title).powers, title).toEqual([moderatorPower]);
+      expect(
+        powerRows(unit, title).map((r) => [r.power_id, r.relevance, r.source_url, r.quote]),
+        title,
+      ).toEqual([
+        [
+          moderatorPower.power,
+          moderatorPower.relevance,
+          moderatorPower.source_url,
+          moderatorPower.quote,
+        ],
+      ]);
     }
     // Portsmouth's council stands on the placeholder entry: its office has no powers.
     const portsmouth = mergedOffice(PORTSMOUTH, 'Town Council, Portsmouth town');
@@ -786,7 +798,7 @@ describe('Rhode Island statute pass, municipal', () => {
     expect(officers(SCITUATE)).toEqual([
       ['Director of Public Welfare, Scituate town', ''],
       ['Town Clerk, Scituate town', 'election-administration 2'],
-      ['Town Moderator, Scituate town', ''],
+      ['Town Moderator, Scituate town', 'election-administration 1'],
       ['Town Sergeant, Scituate town', ''],
       ['Town Treasurer, Scituate town', ''],
     ]);

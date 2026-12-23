@@ -1281,7 +1281,52 @@ government_types:
           source_url: 'https://www.greeleycountyks.gov/documents/elections/primary-election-candidate-list-2026.pdf'
           quote: 'COUNTY OFFICES For At-Large Supervisor race'
           citation: 'Greeley County primary election candidate list, 2026'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0012.html'
+            quote: 'Fifth. Apportion and order the levying of taxes as provided by law.'
+            citation: 'K.S.A. 19-212, Fifth'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0041.html'
+            quote: 'This act is enabling legislation for the enactment of planning and zoning laws and regulations by cities and counties for the protection of the public health, safety and welfare'
+            citation: 'K.S.A. 12-741(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0068.html'
+            quote: 'The board of county commissioners of any county located in an area designated as a flood plain shall not authorize, pursuant to its building codes, the construction, reconstruction or renovation of any building, facility or structure which does not comply with the minimum requirements of the national flood insurance act of 1968'
+            citation: 'K.S.A. 12-768'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/kanconst/093_011_0013.html'
+            quote: 'The board of county commissioners of any county or the governing body of any city may, by resolution or ordinance, as the case requires, exempt from all ad valorem taxation all or any portion of the appraised valuation of:'
+            citation: 'Kan. Const. art. 11, § 13(a)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0005.html'
+            quote: "The sheriff shall submit a budget for the financing of the operation of the sheriff's office to the board of county commissioners for their approval."
+            citation: 'K.S.A. 19-805(c)'
+          - power: 'public-health-programs'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch65/065_002_0001.html'
+            quote: 'The board of county commissioners of each county shall act as the county board of health for the county.'
+            citation: 'K.S.A. 65-201(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch68/068_005_0101.html'
+            quote: 'The board of county commissioners of each of the several counties is hereby authorized to levy an annual tax upon all taxable tangible property in the county in an amount not to exceed the limitation prescribed by K.S.A. 79-1947, and amendments thereto, for road and bridge purposes'
+            citation: 'K.S.A. 68-5,101'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0005.html'
+            quote: 'Any personnel action taken by the sheriff under this section shall be subject to the following: (1) Personnel policies and procedures established by the board of county commissioners for all county employees other than elected officials; (2) any pay plan established by the board of county commissioners for all county employees other than elected officials;'
+            citation: 'K.S.A. 19-805(d)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_016_0075.html'
+            quote: "The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen's relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute."
+            citation: 'K.S.A. 12-1675(a)'
         pay:
           local: true
         pay_range: null

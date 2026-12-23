@@ -89,7 +89,8 @@ government_types:
             source_url: 'https://www.legis.iowa.gov/docs/code/331.383.pdf'
             quote: 'The board shall ensure that the county commissioner of elections conducts primary, general, city, school, and special elections in accordance with applicable state law.'
             citation: 'Iowa Code § 331.383'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1632,7 +1633,12 @@ government_types:
           source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
           quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
           citation: 'Iowa Code § 43.3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://www.legis.iowa.gov/docs/code/428A.5.pdf'
+            quote: 'The amount of tax imposed by this chapter shall be paid to the county recorder in the county where the real property is located and the amount received shall appear on the face of the document or instrument.'
+            citation: 'Iowa Code § 428A.5'
         pay:
           local: true
         pay_range: null

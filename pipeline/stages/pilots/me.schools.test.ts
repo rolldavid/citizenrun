@@ -353,17 +353,17 @@ describe('Maine statute pass, school', () => {
   it('school and district pay and ceilings', () => {
     // Directors are paid "between $10 and $25 per meeting" at a rate their voters approve (1251(4),
     // 1471(3)); a CSD committee member takes what the member's town authorizes (1652(1)(B)); a town
-    // committee serves "without pay, unless otherwise voted by the town" (2306). Each is left to the
-    // unit, and no ceiling is stored as pay; the trustees' pay has no statute read.
+    // committee serves "without pay, unless otherwise voted by the town" (2306); CSD trustees' pay
+    // is likewise local. Each is left to the unit, and no ceiling is stored as pay.
     for (const key of [
       'sad-board-of-directors',
       'rsu-board-of-directors',
       'csd-school-committee',
+      'csd-board-of-trustees',
       'school-committee',
     ]) {
       expect(entry(key).pay, key).toEqual({ local: true });
     }
-    expect(entry('csd-board-of-trustees').pay).toBeNull();
     // A placeholder office takes no pay and no maximum.
     for (const title of [
       'School Administrative District 11 Board of Directors',

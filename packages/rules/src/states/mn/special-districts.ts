@@ -231,7 +231,8 @@ function threeRiversContests(office: OfficeRef, year: number): readonly ContestO
 
 function track(
   kind: TrackKind,
-  fields: Partial<Omit<TrackOut, 'track' | 'closesOn'>> & { closesOn: Computed<IsoDate> },
+  fields: Partial<Omit<TrackOut, 'track' | 'closesOn' | 'fee' | 'signatures' | 'whereToFile'>> &
+    Pick<TrackOut, 'closesOn' | 'fee' | 'signatures' | 'whereToFile'>,
 ): TrackOut {
   return {
     track: kind,
@@ -239,10 +240,7 @@ function track(
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
     ...fields,
   };
@@ -252,7 +250,8 @@ function track(
 function affidavit(
   primary: IsoDate,
   period: Citation,
-  extra: Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
+  extra: Pick<TrackOut, 'fee' | 'signatures' | 'whereToFile'> &
+    Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
 ): TrackOut {
   return track('nonpartisan', {
     opensOn: computed(daysBefore(primary, 84), period),
@@ -269,6 +268,7 @@ function writeIn(general: IsoDate, primary: IsoDate): TrackOut {
     opensOn: computed(daysBefore(primary, 84), rule.citation),
     closesOn: computed(daysBefore(general, rule.lastDayBefore), rule.citation),
     closesTime: computed('17:00', WRITE_IN_HOUR),
+    fee: computed({ kind: 'none' }, rule.citation),
     signatures: computed<SignatureRule>({ kind: 'none' }, rule.citation),
     whereToFile: computed('the filing office for the office sought', WRITE_IN_WHERE),
   });

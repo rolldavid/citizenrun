@@ -305,7 +305,10 @@ const WITHDRAWAL_GENERAL = cite(
 
 const FIVE_PM = '17:00';
 
-function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function blankTrack(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -313,10 +316,7 @@ function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: computed(FIVE_PM, closesOn.citation),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }

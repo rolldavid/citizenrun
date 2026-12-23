@@ -203,15 +203,35 @@ describe('OH statewide family', () => {
     const statewide = StateTemplateSchema.shape.statewide.parse(own['statewide']);
     const legislature = StateTemplateSchema.shape.legislature.parse(own['legislature']);
     // Every statewide entry of the single file, in its order, then the added trustee seats. The
-    // Governor's job restriction is the one field the family completed on a moved entry; the
-    // single file had none.
+    // Governor's job restriction and the executive officers' R.C. 141.01/141.011 salaries are
+    // completed on the moved entries; the single file had none.
     // The statute pass's fields (powers and term_start, D-942) are checked by its own block below;
     // the single file had none.
     const moved = statewide.slice(0, single.statewide.length);
     expect(
-      moved.map((entry) => ({ ...entry, job_restrictions: [], powers: [], term_start: null })),
+      moved.map((entry) => ({
+        ...entry,
+        job_restrictions: [],
+        pay: null,
+        powers: [],
+        term_start: null,
+      })),
     ).toEqual(single.statewide);
     expect(single.statewide.every((entry) => entry.job_restrictions.length === 0)).toBe(true);
+    expect(single.statewide.every((entry) => entry.pay === null)).toBe(true);
+    expect(
+      moved.map((entry) => [
+        entry.key,
+        entry.pay && 'amount_cents' in entry.pay ? entry.pay.amount_cents : null,
+      ]),
+    ).toEqual([
+      ['governor', 18020300],
+      ['lieutenant-governor', 13312100],
+      ['secretary-of-state', 13312100],
+      ['attorney-general', 13312100],
+      ['treasurer-of-state', 13312100],
+      ['auditor-of-state', 13312100],
+    ]);
     expect(
       single.statewide.every((entry) => entry.powers.length === 0 && entry.term_start === null),
     ).toBe(true);
@@ -321,9 +341,10 @@ describe('OH statewide family', () => {
       'registered_voter',
       'other',
     ]);
-    // The executive officers' pay is not known yet: R.C. 141.01's amounts grow by R.C. 141.011's
-    // yearly percentages and no official page states the current amount.
-    expect(office('Governor of Ohio').pay_annual_cents).toBeNull();
+    // The executive officers' 2026 salaries come from R.C. 141.01 and R.C. 141.011(A)(1)-(7):
+    // Governor $180,203, other five statewide executive officers $133,121.
+    expect(office('Governor of Ohio').pay_annual_cents).toBe(18020300);
+    expect(office('Ohio Attorney General').pay_annual_cents).toBe(13312100);
   });
 
   it('legislative offices take their chamber eligibility', () => {
@@ -513,12 +534,19 @@ describe('Ohio statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // Article III, section 16, which gave the Lieutenant Governor duties, is repealed, and no
-    // section read grants the office a power an id names; statewide-executive-other has no
-    // default, so the office has no rows. The chambers keep their defaults (no power beyond
-    // lawmaking in article II that an id names).
-    expect(entry('lieutenant-governor').powers).toEqual([]);
-    expect(powerRows('Lieutenant Governor of Ohio')).toEqual([]);
+    // The Lieutenant Governor carries Ohio Const. art. III, § 15(B), (D) succession authority
+    // (state-legislation, relevance 2). The chambers carry their quoted article II vesting powers.
+    const ltGovPower = {
+      power: 'state-legislation',
+      relevance: 2,
+      citation: 'Ohio Const. art. III, § 15(B), (D)',
+      source_url:
+        'https://lsc.ohio.gov/assets/organizations/legislative-service-commission/files/a-guidebook-for-ohio-legislators-2025.pdf',
+      quote:
+        '(B) When the governor is unable to discharge the duties of office by reason of disability, the lieutenant governor shall serve as governor until the governor’s disability terminates.',
+    };
+    expect(entry('lieutenant-governor').powers).toEqual([ltGovPower]);
+    expect(powerRows('Lieutenant Governor of Ohio')).toEqual(asRows([ltGovPower]));
     expect(
       merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.citation])),
     ).toEqual([

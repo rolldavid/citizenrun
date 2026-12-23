@@ -576,7 +576,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 ,916 ,139 ,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1816,7 +1822,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 ,916 ,139 ,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3234,7 +3246,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 ,916 ,139 ,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5008,7 +5026,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 ,916 ,139 ,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5091,7 +5115,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 ,916 ,139 ,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5441,7 +5471,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 ,916 ,139 ,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5613,7 +5649,13 @@ statewide:
         source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=11&iFrame=true'
         quote: '(3) Matters arising under the act of April 6, 1951 (P.L.69, No.20), known as The Landlord and Tenant Act of 1951. The judges of the Philadelphia Municipal Court shall have the power to enter judgments exceeding $5,000 in matters arising under this subsection.'
         citation: '42 Pa.C.S. § 1123(a)(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22948000
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: '7. ASSUMPTIONS President Judge Judge (26) Senior Judge Per Diem'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, Philadelphia Municipal Court July-December 2026 Judge salary (,480; excluding President Judge ,026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6050,7 +6092,13 @@ government_types:
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/42/00.015.015.000..HTM
             quote: '(2) Matters arising under the act of April 6, 1951 (P.L.69, No.20), known as The Landlord and Tenant Act of 1951,'
             citation: '42 Pa.C.S. § 1515(a)(2)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 11746600
+          period: 'year'
+          source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+          quote: 'Magisterial District Judge (MDJ) Per diem compensation rates paid to assigned senior magisterial district judges are based on the annual salary of an active magisterial district judge.  ,578,466 '
+          citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 active Magisterial District Judge annual salary (,466)'
         pay_range: null
         benefits: null
         eligibility:

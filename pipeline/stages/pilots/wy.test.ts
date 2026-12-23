@@ -942,10 +942,17 @@ describe('Wyoming statute pass, merged', () => {
       ['public-fund-investment', 2, TITLE('35')],
       ['public-hospital-governance', 3, TITLE('35')],
     ]);
-    // The cemetery trustees' rules power matches no id, and the type has no default.
+    // 35-8-314(b): the cemetery district's property-tax levy via county commissioners (relevance 2).
     expect(
       powersOf('special-districts', BYRON_CEMETERY, 'Byron Cemetery District Board of Trustees'),
-    ).toEqual([]);
+    ).toEqual([
+      [
+        'property-tax-levy',
+        2,
+        'The board of county commissioners, at the time of making the levy for county purposes shall levy a tax for that year upon the taxable property in such district in its county',
+        TITLE('35'),
+      ],
+    ]);
     // The water board fixes its pay within 41-10-110(f)'s $25 a meeting: `local`, no pay column.
     const water = officeByTitle(
       family('special-districts'),

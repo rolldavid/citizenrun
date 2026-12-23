@@ -357,51 +357,136 @@ describe('Louisiana pilot expansion', () => {
     // Written by hand from the record of the pay sources read for this template.
     const salaries = 'https://legis.la.gov/legis/LawPrint.aspx?d=92688'; // R.S. 36:10
     const pscSalary = 'https://legis.la.gov/legis/LawPrint.aspx?d=99808'; // R.S. 45:1162
+    const besePerDiem = 'https://legis.la.gov/legis/LawPrint.aspx?d=81127'; // R.S. 17:5
+    const judicialPayAct = 'https://legis.la.gov/legis/ViewDocument.aspx?d=1481530'; // 2026 La. Acts No. 910
     const members = 'https://legis.la.gov/legis/LawPrint.aspx?d=84089'; // R.S. 24:31.1
-    const statewide: Readonly<Record<string, readonly [number, string, string] | null>> = {
-      Governor: [13_000_000, 'R.S. 36:10(A)', salaries],
-      'Lieutenant Governor': [11_500_000, 'R.S. 36:10(B)', salaries],
-      'Secretary of State': [11_500_000, 'R.S. 36:10(B)', salaries],
-      'Attorney General': [11_500_000, 'R.S. 36:10(B)', salaries],
-      'State Treasurer': [11_500_000, 'R.S. 36:10(B)', salaries],
-      'Commissioner of Insurance': [11_500_000, 'R.S. 36:10(B)', salaries],
-      'Public Service Commission, District 1': [4_500_000, 'R.S. 45:1162', pscSalary],
-      'Public Service Commission, District 2': [4_500_000, 'R.S. 45:1162', pscSalary],
-      'Public Service Commission, District 3': [4_500_000, 'R.S. 45:1162', pscSalary],
-      'Public Service Commission, District 4': [4_500_000, 'R.S. 45:1162', pscSalary],
-      'Public Service Commission, District 5': [4_500_000, 'R.S. 45:1162', pscSalary],
+    const supremeCitation =
+      '2026 La. Acts No. 910 (HB 983) and R.S. 13:102 (FY 2026-27 Associate Justice rate $197,060; Chief Justice receives up to 5% differential)';
+    const districtCitation =
+      '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)';
+    const beseCitation =
+      'R.S. 17:5 and R.S. 24:31(A) (FY 2026 federal GSA per diem rate for Baton Rouge, $178 per day)';
+    const statewide: Readonly<
+      Record<
+        string,
+        readonly [
+          kind: 'salary' | 'per_meeting',
+          amount: number,
+          period: 'year' | 'meeting',
+          annual: number | null,
+          citation: string,
+          sourceUrl: string,
+        ]
+      >
+    > = {
+      Governor: ['salary', 13_000_000, 'year', 13_000_000, 'R.S. 36:10(A)', salaries],
+      'Lieutenant Governor': ['salary', 11_500_000, 'year', 11_500_000, 'R.S. 36:10(B)', salaries],
+      'Secretary of State': ['salary', 11_500_000, 'year', 11_500_000, 'R.S. 36:10(B)', salaries],
+      'Attorney General': ['salary', 11_500_000, 'year', 11_500_000, 'R.S. 36:10(B)', salaries],
+      'State Treasurer': ['salary', 11_500_000, 'year', 11_500_000, 'R.S. 36:10(B)', salaries],
+      'Commissioner of Insurance': [
+        'salary',
+        11_500_000,
+        'year',
+        11_500_000,
+        'R.S. 36:10(B)',
+        salaries,
+      ],
+      'Public Service Commission, District 1': [
+        'salary',
+        4_500_000,
+        'year',
+        4_500_000,
+        'R.S. 45:1162',
+        pscSalary,
+      ],
+      'Public Service Commission, District 2': [
+        'salary',
+        4_500_000,
+        'year',
+        4_500_000,
+        'R.S. 45:1162',
+        pscSalary,
+      ],
+      'Public Service Commission, District 3': [
+        'salary',
+        4_500_000,
+        'year',
+        4_500_000,
+        'R.S. 45:1162',
+        pscSalary,
+      ],
+      'Public Service Commission, District 4': [
+        'salary',
+        4_500_000,
+        'year',
+        4_500_000,
+        'R.S. 45:1162',
+        pscSalary,
+      ],
+      'Public Service Commission, District 5': [
+        'salary',
+        4_500_000,
+        'year',
+        4_500_000,
+        'R.S. 45:1162',
+        pscSalary,
+      ],
+      ...Object.fromEntries(
+        Array.from({ length: 8 }, (_, i) => [
+          `State Board of Elementary and Secondary Education, District ${String(i + 1)}`,
+          ['per_meeting', 17_800, 'meeting', null, beseCitation, besePerDiem] as const,
+        ]),
+      ),
+      ...Object.fromEntries(
+        Array.from({ length: 7 }, (_, i) => [
+          `Justice of the Supreme Court, District ${String(i + 1)}`,
+          ['salary', 19_706_000, 'year', 19_706_000, supremeCitation, judicialPayAct] as const,
+        ]),
+      ),
+      'Judge, Eighteenth Judicial District Court': [
+        'salary',
+        17_706_400,
+        'year',
+        17_706_400,
+        districtCitation,
+        judicialPayAct,
+      ],
+      'Judge, Nineteenth Judicial District Court, Division B': [
+        'salary',
+        17_706_400,
+        'year',
+        17_706_400,
+        districtCitation,
+        judicialPayAct,
+      ],
     };
     const offices = officesOf(run, 'state:LA');
     for (const title of Object.keys(statewide)) {
       expect(offices.map((office) => office.title)).toContain(title);
     }
     for (const office of offices) {
-      const expected = statewide[office.title] ?? null;
-      if (expected === null) {
-        // The elected members of the State Board of Elementary and Secondary Education, the
-        // Supreme Court and the trial courts on county unions: no section read states a fixed
-        // salary in force.
-        expect(office.pay_kind, office.title).toBeNull();
-        expect(office.field_meta['pay_annual_cents'], office.title).toBeUndefined();
-        continue;
-      }
-      const [amount, citation, sourceUrl] = expected;
+      const expected = statewide[office.title];
+      expect(expected, office.title).toBeDefined();
+      if (expected === undefined) continue;
+      const [kind, amount, period, annual, citation, sourceUrl] = expected;
       expect(
         [office.pay_kind, office.pay_amount_cents, office.pay_period, office.pay_annual_cents],
         office.title,
-      ).toEqual(['salary', amount, 'year', amount]);
-      expect(office.field_meta['pay_annual_cents']).toMatchObject({
-        source_url: sourceUrl,
-        rule_citation: citation,
-      });
+      ).toEqual([kind, amount, period, annual]);
+      if (annual !== null) {
+        expect(office.field_meta['pay_annual_cents'], office.title).toMatchObject({
+          source_url: sourceUrl,
+          rule_citation: citation,
+        });
+      } else {
+        expect(office.field_meta['pay_amount_cents'], office.title).toMatchObject({
+          source_url: sourceUrl,
+          rule_citation: citation,
+        });
+      }
     }
-    expect(
-      [
-        ...new Set(
-          offices.filter((office) => office.pay_kind === null).map((o) => o.office_type_id),
-        ),
-      ].sort(),
-    ).toEqual(['state-appellate-judge', 'state-education-board', 'trial-judge']);
+    expect(offices.filter((office) => office.pay_kind === null)).toEqual([]);
 
     // Both chambers from stage 2 over the captured state's SLDU and SLDL districts.
     const districts = new Map(
@@ -467,6 +552,7 @@ describe('Louisiana statute powers, eligibility and trial courts', () => {
     // with its power ids in the order written.
     const expected: Record<string, readonly string[]> = {
       governor: ['state-legislation', 'state-education-policy'],
+      'lieutenant-governor': ['state-legislation'],
       'secretary-of-state': ['election-administration'],
       'attorney-general': ['charging-decisions'],
       treasurer: ['public-fund-investment', 'pension-investment'],
@@ -482,6 +568,9 @@ describe('Louisiana statute powers, eligibility and trial courts', () => {
       assessor: ['property-assessment'],
       'ebr-assessor': ['property-assessment'],
       'lafayette-assessor': ['property-assessment'],
+      coroner: ['public-health-programs'],
+      'ebr-coroner': ['public-health-programs'],
+      'lafayette-coroner': ['public-health-programs'],
       'soil-water-supervisor': ['soil-water-conservation', 'public-employee-bargaining'],
       'district-court-21': JUDGE_POWERS,
       'district-court-19-division-b': JUDGE_POWERS,
@@ -511,10 +600,28 @@ describe('Louisiana statute powers, eligibility and trial courts', () => {
       'property-tax-levy',
       'utility-rates',
     ]);
-    // The record lists no statute power of these offices among the power list's ids.
-    for (const key of ['lieutenant-governor', 'coroner']) {
-      expect(byKey.get(key)?.powers, key).toEqual([]);
-    }
+    // Lieutenant Governor (La. Const. art. IV, § 19) and Coroner (R.S. 13:5713(A)) carry their
+    // grounded constitutional and statutory powers.
+    expect(byKey.get('lieutenant-governor')?.powers).toEqual([
+      {
+        power: 'state-legislation',
+        relevance: 2,
+        source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=206435',
+        quote:
+          'When the governor is temporarily absent from the state, the lieutenant governor shall act as governor.',
+        citation: 'La. Const. art. IV, § 19',
+      },
+    ]);
+    expect(byKey.get('coroner')?.powers).toEqual([
+      {
+        power: 'public-health-programs',
+        relevance: 2,
+        source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=763362',
+        quote:
+          'The coroner shall either view the body or make an investigation into the cause and manner of death in all cases involving the following: (1) Suspicious, unexpected, or unusual deaths. (2) Sudden or violent deaths.',
+        citation: 'R.S. 13:5713(A)',
+      },
+    ]);
     for (const officeType of ['state-senate', 'state-house'] as const) {
       expect(
         chamber(officeType).powers.map((p) => [p.power, p.relevance, p.citation]),
@@ -587,7 +694,29 @@ describe('Louisiana statute powers, eligibility and trial courts', () => {
       expect(entry.track_set, entry.key).toBe('la_qualifying');
       expect(entry.term_years?.value, entry.key).toBe(6);
       expect(entry.seats.arrangement, entry.key).toBe('at_large');
-      expect(entry.pay, entry.key).toBeNull();
+      if (entry.key === 'district-court-14-magistrate') {
+        expect(entry.pay, entry.key).toEqual({
+          kind: 'salary',
+          amount_cents: 15_935_760,
+          period: 'year',
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=1147386',
+          quote:
+            'The salary of the magistrate judge of the Fourteenth Judicial District Court shall be ninety percent of the salary paid to judges of the Fourteenth Judicial District Court per annum',
+          citation:
+            'R.S. 13:589(C) (90% of $177,064 FY 2026-27 District Judge salary under 2026 La. Acts No. 910)',
+        });
+      } else {
+        expect(entry.pay, entry.key).toEqual({
+          kind: 'salary',
+          amount_cents: 17_706_400,
+          period: 'year',
+          source_url: 'https://legis.la.gov/legis/ViewDocument.aspx?d=1481530',
+          quote:
+            'Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459',
+          citation:
+            '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)',
+        });
+      }
       expect(entry.wikidata_position, entry.key).toBeNull();
       expect(entry.roster_url, entry.key).toBeNull();
     }

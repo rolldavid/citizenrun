@@ -261,7 +261,6 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
 const NO_TRACK_FIELDS = {
   petitionOpens: null,
   petitionDue: null,
-  signatures: null,
   alternatives: [],
   withdrawalDeadline: null,
 } as const;
@@ -335,7 +334,7 @@ function writeInTrack(november: IsoDate): TrackOut {
     opensOn: computed(`${String(year)}-01-01`, WRITE_IN),
     closesOn: computed(addDays(nthWeekdayOfMonth(year, 9, MONDAY, 1), 1), WRITE_IN),
     closesTime: null,
-    fee: null,
+    fee: computed({ kind: 'none' } as const, WRITE_IN),
     signatures: computed({ kind: 'none' } as const, WRITE_IN),
     whereToFile: computed('The superintendent of elections in the county', WRITE_IN_WHERE),
   };
@@ -374,7 +373,7 @@ function nonpartisanTracks(election: IsoDate): readonly TrackOut[] {
       opensOn: computed(`${election.slice(0, 4)}-01-01`, WRITE_IN),
       closesOn: computed(addDays(closesOn, NONPARTISAN_WRITE_IN_DAYS_AFTER), NONPARTISAN_WRITE_IN),
       closesTime: null,
-      fee: null,
+      fee: computed({ kind: 'none' } as const, NONPARTISAN_WRITE_IN),
       signatures: computed({ kind: 'none' } as const, NONPARTISAN_WRITE_IN),
       whereToFile: computed('The superintendent of elections in the county', WRITE_IN_WHERE),
     },

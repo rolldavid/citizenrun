@@ -430,7 +430,10 @@ function petitioners(officeTypeId: string, contestDate: IsoDate): Computed<Signa
     : null;
 }
 
-function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function blankTrack(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -438,10 +441,7 @@ function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }

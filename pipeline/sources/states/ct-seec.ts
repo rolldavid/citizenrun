@@ -541,6 +541,7 @@ export function parseCtRow(
   record: readonly string[],
   cols: Columns,
   reader: CtReader,
+  electionYear: number | null = null,
 ): CtRowOutcome {
   if (oneSpace(cell(record, cols.at('Committee Type'))) !== CT_CANDIDATE_COMMITTEE_TYPE) {
     return { kind: 'skip' };
@@ -596,7 +597,7 @@ export function parseCtRow(
     officeText: rawOffice,
     district,
     candidateName,
-    electionYear: null,
+    electionYear,
   };
   const repeatOf = (who: string): string =>
     `${filerId}\u0000${contributorClass}\u0000${date}\u0000${String(amountCents)}\u0000${who}`;
@@ -829,7 +830,7 @@ export function makeCtSeecAdapter(deps: CtAdapterDeps = {}): CtSeecAdapter {
           const onRecord = (record: readonly string[]): void => {
             if (cols === null || reader === null) return;
             rows += 1;
-            const outcome = parseCtRow(record, cols, reader);
+            const outcome = parseCtRow(record, cols, reader, file.year);
             if (outcome.kind === 'skip') return;
             if (outcome.kind === 'drop') {
               bump(dropped, outcome.reason);
@@ -888,7 +889,12 @@ export function makeCtSeecAdapter(deps: CtAdapterDeps = {}): CtSeecAdapter {
       const named = new Map<number, StateContributionRow[]>();
       const sums = new Map<number, IndividualSums>();
       for (const part of keptParts) {
-        if (!filersById.has(part.filerId)) {
+        const existing = filersById.get(part.filerId);
+        if (
+          existing === undefined ||
+          (part.filer.electionYear !== null &&
+            (existing.electionYear === null || part.filer.electionYear > existing.electionYear))
+        ) {
           filersById.set(part.filerId, part.filer);
         }
         const rowCycle = cycleOfDate(part.date);

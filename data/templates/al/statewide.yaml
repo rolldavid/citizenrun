@@ -378,7 +378,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
       citation: 'Ala. Code § 17-13-5(a)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 1
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'The state treasurer and state auditor shall, every year, at a time fixed by the legislature, make a full and complete report to the governor, showing the receipts and disbursements of every character, all claims audited and paid out, by items, and all taxes and revenues collected and paid into the treasury, and from what sources.'
+        citation: 'Ala. Const. § 137'
     pay: null
     pay_range: null
     benefits: null
@@ -484,7 +489,17 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
       citation: 'Ala. Code § 17-13-5(a)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The retail base rates established and in place on October 1, 2026 for each utility that is regulated by the commission and that provides retail electric service may not be increased before January 1, 2029.'
+        citation: 'Ala. Code § 37-1-81.1(a) (2026RS HB 475 Enrolled)'
+      - power: 'utility-resource-plans'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The commissioners and staff of the commission shall convene at least one public meeting per calendar year with utility representatives to provide information to the public on cost trends, reliability, resilience, general infrastructure investment plans, economic development impacts, security of the power grid, national trends in energy production, and other regulatory issues'
+        citation: 'Ala. Code § 37-1-81.2 (2026RS HB 475 Enrolled)'
     pay: null
     pay_range: null
     benefits: null
@@ -526,7 +541,17 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
       citation: 'Ala. Code § 17-13-5(a)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The retail base rates established and in place on October 1, 2026 for each utility that is regulated by the commission and that provides retail electric service may not be increased before January 1, 2029.'
+        citation: 'Ala. Code § 37-1-81.1(a) (2026RS HB 475 Enrolled)'
+      - power: 'utility-resource-plans'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The commissioners and staff of the commission shall convene at least one public meeting per calendar year with utility representatives to provide information to the public on cost trends, reliability, resilience, general infrastructure investment plans, economic development impacts, security of the power grid, national trends in energy production, and other regulatory issues'
+        citation: 'Ala. Code § 37-1-81.2 (2026RS HB 475 Enrolled)'
     pay: null
     pay_range: null
     benefits: null
@@ -568,7 +593,17 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
       citation: 'Ala. Code § 17-13-5(a)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The retail base rates established and in place on October 1, 2026 for each utility that is regulated by the commission and that provides retail electric service may not be increased before January 1, 2029.'
+        citation: 'Ala. Code § 37-1-81.1(a) (2026RS HB 475 Enrolled)'
+      - power: 'utility-resource-plans'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The commissioners and staff of the commission shall convene at least one public meeting per calendar year with utility representatives to provide information to the public on cost trends, reliability, resilience, general infrastructure investment plans, economic development impacts, security of the power grid, national trends in energy production, and other regulatory issues'
+        citation: 'Ala. Code § 37-1-81.2 (2026RS HB 475 Enrolled)'
     pay: null
     pay_range: null
     benefits: null
@@ -614,7 +649,17 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
       citation: 'Ala. Code § 17-13-5(a)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The retail base rates established and in place on October 1, 2026 for each utility that is regulated by the commission and that provides retail electric service may not be increased before January 1, 2029.'
+        citation: 'Ala. Code § 37-1-81.1(a) (2026RS HB 475 Enrolled)'
+      - power: 'utility-resource-plans'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The commissioners and staff of the commission shall convene at least one public meeting per calendar year with utility representatives to provide information to the public on cost trends, reliability, resilience, general infrastructure investment plans, economic development impacts, security of the power grid, national trends in energy production, and other regulatory issues'
+        citation: 'Ala. Code § 37-1-81.2 (2026RS HB 475 Enrolled)'
     pay: null
     pay_range: null
     benefits: null
@@ -665,7 +710,17 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
       citation: 'Ala. Code § 17-13-5(a)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The retail base rates established and in place on October 1, 2026 for each utility that is regulated by the commission and that provides retail electric service may not be increased before January 1, 2029.'
+        citation: 'Ala. Code § 37-1-81.1(a) (2026RS HB 475 Enrolled)'
+      - power: 'utility-resource-plans'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The commissioners and staff of the commission shall convene at least one public meeting per calendar year with utility representatives to provide information to the public on cost trends, reliability, resilience, general infrastructure investment plans, economic development impacts, security of the power grid, national trends in energy production, and other regulatory issues'
+        citation: 'Ala. Code § 37-1-81.2 (2026RS HB 475 Enrolled)'
     pay: null
     pay_range: null
     benefits: null
@@ -716,7 +771,17 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
       citation: 'Ala. Code § 17-13-5(a)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The retail base rates established and in place on October 1, 2026 for each utility that is regulated by the commission and that provides retail electric service may not be increased before January 1, 2029.'
+        citation: 'Ala. Code § 37-1-81.1(a) (2026RS HB 475 Enrolled)'
+      - power: 'utility-resource-plans'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The commissioners and staff of the commission shall convene at least one public meeting per calendar year with utility representatives to provide information to the public on cost trends, reliability, resilience, general infrastructure investment plans, economic development impacts, security of the power grid, national trends in energy production, and other regulatory issues'
+        citation: 'Ala. Code § 37-1-81.2 (2026RS HB 475 Enrolled)'
     pay: null
     pay_range: null
     benefits: null
@@ -767,7 +832,17 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
       citation: 'Ala. Code § 17-13-5(a)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The retail base rates established and in place on October 1, 2026 for each utility that is regulated by the commission and that provides retail electric service may not be increased before January 1, 2029.'
+        citation: 'Ala. Code § 37-1-81.1(a) (2026RS HB 475 Enrolled)'
+      - power: 'utility-resource-plans'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The commissioners and staff of the commission shall convene at least one public meeting per calendar year with utility representatives to provide information to the public on cost trends, reliability, resilience, general infrastructure investment plans, economic development impacts, security of the power grid, national trends in energy production, and other regulatory issues'
+        citation: 'Ala. Code § 37-1-81.2 (2026RS HB 475 Enrolled)'
     pay: null
     pay_range: null
     benefits: null
@@ -818,7 +893,17 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
       citation: 'Ala. Code § 17-13-5(a)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The retail base rates established and in place on October 1, 2026 for each utility that is regulated by the commission and that provides retail electric service may not be increased before January 1, 2029.'
+        citation: 'Ala. Code § 37-1-81.1(a) (2026RS HB 475 Enrolled)'
+      - power: 'utility-resource-plans'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The commissioners and staff of the commission shall convene at least one public meeting per calendar year with utility representatives to provide information to the public on cost trends, reliability, resilience, general infrastructure investment plans, economic development impacts, security of the power grid, national trends in energy production, and other regulatory issues'
+        citation: 'Ala. Code § 37-1-81.2 (2026RS HB 475 Enrolled)'
     pay: null
     pay_range: null
     benefits: null
@@ -869,7 +954,17 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
       citation: 'Ala. Code § 17-13-5(a)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The retail base rates established and in place on October 1, 2026 for each utility that is regulated by the commission and that provides retail electric service may not be increased before January 1, 2029.'
+        citation: 'Ala. Code § 37-1-81.1(a) (2026RS HB 475 Enrolled)'
+      - power: 'utility-resource-plans'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The commissioners and staff of the commission shall convene at least one public meeting per calendar year with utility representatives to provide information to the public on cost trends, reliability, resilience, general infrastructure investment plans, economic development impacts, security of the power grid, national trends in energy production, and other regulatory issues'
+        citation: 'Ala. Code § 37-1-81.2 (2026RS HB 475 Enrolled)'
     pay: null
     pay_range: null
     benefits: null
@@ -920,7 +1015,17 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
       citation: 'Ala. Code § 17-13-5(a)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The retail base rates established and in place on October 1, 2026 for each utility that is regulated by the commission and that provides retail electric service may not be increased before January 1, 2029.'
+        citation: 'Ala. Code § 37-1-81.1(a) (2026RS HB 475 Enrolled)'
+      - power: 'utility-resource-plans'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'The commissioners and staff of the commission shall convene at least one public meeting per calendar year with utility representatives to provide information to the public on cost trends, reliability, resilience, general infrastructure investment plans, economic development impacts, security of the power grid, national trends in energy production, and other regulatory issues'
+        citation: 'Ala. Code § 37-1-81.2 (2026RS HB 475 Enrolled)'
     pay: null
     pay_range: null
     benefits: null

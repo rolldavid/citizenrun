@@ -48,7 +48,12 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://codelibrary.amlegal.com/codes/los_angeles/latest/laac/0-0-0-1'
+            quote: 'The Mayor shall have the power and duty to: (a) exercise management authority over all departments, agencies and appointed offices of the City, except where the Charter provides otherwise;'
+            citation: 'Los Angeles City Charter § 231(a)'
         pay:
           kind: salary
           amount_cents: 31814500
@@ -192,7 +197,12 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://codelibrary.amlegal.com/codes/los_angeles/latest/laac/0-0-0-1'
+            quote: 'The City Attorney shall institute, conduct and defend all civil litigation, actions, and proceedings in which the City, or any officer or board, is an interested party, and shall prosecute violations of City ordinances.'
+            citation: 'Los Angeles City Charter § 271(c)'
         pay:
           kind: salary
           amount_cents: 29367200
@@ -242,7 +252,12 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://codelibrary.amlegal.com/codes/los_angeles/latest/laac/0-0-0-1'
+            quote: 'Generally, the Controller is the auditor and general accountant of the City and exercises supervision over all of the accounting personnel employed by the various departments of the City.'
+            citation: 'Los Angeles City Charter § 261'
         pay:
           kind: salary
           amount_cents: 26920000
@@ -743,7 +758,12 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.longbeach.gov/attorney/'
+            quote: 'The office is the sole and exclusive legal advisor of the City, City Council and all City commissions, committees, officers and employees.'
+            citation: 'Long Beach City Charter art. VI; City of Long Beach Office of the City Attorney'
         pay:
           local: true
         pay_range: null

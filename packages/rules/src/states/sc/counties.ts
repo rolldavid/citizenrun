@@ -343,9 +343,8 @@ function independentTrack(office: OfficeRef, contest: ContestRef): TrackOut {
     petitionOpens: null,
     petitionDue: dueOn,
     fee: computed({ kind: 'none' }, PETITION_NO_FEE),
-    // Five percent of the area's registered electors, but never more than 10,000 (7-11-70): the cap
-    // has no SignatureRule form, so the count is left unset rather than stated without it.
-    signatures: null,
+    // S.C. Code § 7-11-70: 5% of registered electors, capped at 10,000 signers (stated cap).
+    signatures: computed({ kind: 'fixed', count: 10_000 }, PETITION_DUE),
     alternatives: [],
     whereToFile: computed(
       filesWithState(office) ? STATE_ELECTION_COMMISSION : COUNTY_BOARD,

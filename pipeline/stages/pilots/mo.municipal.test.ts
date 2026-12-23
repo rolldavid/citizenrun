@@ -588,13 +588,9 @@ describe('Missouri statute pass, municipal', () => {
       ['Cass township Clerk', 1, false],
       ['Cass township Trustee and Treasurer', 1, false],
     ]);
-    // Township trustees have locally set compensation; township clerk and board pay remain null.
-    expect([entry('township-trustee').pay, entry('township-trustee').pay_range]).toEqual([
-      { local: true },
-      null,
-    ]);
-    for (const key of ['township-clerk', 'township-board']) {
-      expect([entry(key).pay, entry(key).pay_range], key).toEqual([null, null]);
+    // Township trustees, clerks and board members have locally set compensation.
+    for (const key of ['township-trustee', 'township-clerk', 'township-board']) {
+      expect([entry(key).pay, entry(key).pay_range], key).toEqual([{ local: true }, null]);
     }
     for (const title of ['Cass township Clerk', 'Cass township Trustee and Treasurer']) {
       const o = mergedOffice(CASS, title);

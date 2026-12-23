@@ -59,7 +59,7 @@ describe('New York local Article 6 petitions', () => {
           'https://legislation.nysenate.gov/pdf/laws/ELN6-144/',
         );
         expect(x.signatures).toBeNull();
-        expect(x.fee).toBeNull();
+        expect(x.fee?.value).toEqual({ kind: 'none' });
       }
       expect(tracks(office, general)[0]?.whereToFile?.value).toBe('the county board of elections');
     }

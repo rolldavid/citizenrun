@@ -230,7 +230,12 @@ government_types:
         schedule: la_gubernatorial
         track_set: la_qualifying
         partisan: null
-        powers: []
+        powers:
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=763362
+            quote: 'The coroner shall either view the body or make an investigation into the cause and manner of death in all cases involving the following: (1) Suspicious, unexpected, or unusual deaths. (2) Sudden or violent deaths.'
+            citation: R.S. 13:5713(A)
         pay: { rule: county_pay }
         pay_range: null
         benefits: null
@@ -585,7 +590,12 @@ government_types:
         schedule: la_gubernatorial
         track_set: la_qualifying
         partisan: null
-        powers: []
+        powers:
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=763362
+            quote: 'The coroner shall either view the body or make an investigation into the cause and manner of death in all cases involving the following: (1) Suspicious, unexpected, or unusual deaths. (2) Sudden or violent deaths.'
+            citation: R.S. 13:5713(A)
         pay: { rule: county_pay }
         pay_range: null
         benefits: null
@@ -799,7 +809,12 @@ government_types:
         schedule: la_gubernatorial
         track_set: la_qualifying
         partisan: null
-        powers: []
+        powers:
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=763362
+            quote: 'The coroner shall either view the body or make an investigation into the cause and manner of death in all cases involving the following: (1) Suspicious, unexpected, or unusual deaths. (2) Sudden or violent deaths.'
+            citation: R.S. 13:5713(A)
         pay: { rule: county_pay }
         pay_range: null
         benefits: null
@@ -948,7 +963,12 @@ statewide:
     schedule: la_gubernatorial
     track_set: la_qualifying
     partisan: null
-    powers: []
+    powers:
+      - power: state-legislation
+        relevance: 2
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206435
+        quote: When the governor is temporarily absent from the state, the lieutenant governor shall act as governor.
+        citation: La. Const. art. IV, § 19
     pay:
       kind: salary
       amount_cents: 11500000
@@ -1429,7 +1449,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206574
         quote: 'It shall supervise and control the public elementary and secondary schools and special schools under its jurisdiction and shall have budgetary responsibility for all funds appropriated or allocated by the state for those schools, all as provided by law.'
         citation: 'La. Const. art. VIII, §3(A)'
-    pay: null
+    pay:
+      kind: per_meeting
+      amount_cents: 17800
+      period: meeting
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81127
+      quote: Each member of the board shall be paid the same per diem provided by law for members of the state legislature for each day of actual attendance at meetings of the board or of a committee appointed by the board on which the member serves, or while on business for the board assigned by it, plus travel and other necessary expenses incurred in the performance of official duties.
+      citation: 'R.S. 17:5 and R.S. 24:31(A) (FY 2026 federal GSA per diem rate for Baton Rouge, $178 per day)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1490,7 +1516,13 @@ statewide:
         source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=206475'
         quote: 'In criminal matters, its appellate jurisdiction extends only to questions of law.'
         citation: 'La. Const. art. V, § 5(C)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19706000
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of one (1) Chief Justice and six (6) Associate Justices of the Supreme Court, as provided by R.S. 13:102 $ 1,282,315 $ 1,389,275
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:102 (FY 2026-27 Associate Justice rate $197,060; Chief Justice receives up to 5% differential)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1567,7 +1599,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1639,7 +1677,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1711,7 +1755,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1783,7 +1833,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1855,7 +1911,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1927,7 +1989,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1999,7 +2067,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2071,7 +2145,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2143,7 +2223,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2215,7 +2301,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2287,7 +2379,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2359,7 +2457,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2431,7 +2535,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2503,7 +2613,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2576,7 +2692,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2648,7 +2770,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2720,7 +2848,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2792,7 +2926,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2864,7 +3004,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2936,7 +3082,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3008,7 +3160,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3080,7 +3238,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3152,7 +3316,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3224,7 +3394,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3296,7 +3472,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3368,7 +3550,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3440,7 +3628,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3512,7 +3706,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3584,7 +3784,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3656,7 +3862,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3728,7 +3940,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3797,7 +4015,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=112079
         quote: 'If the court finds the lessor or owner entitled to the relief sought, or if the lessee or occupant fails to answer or to appear at the trial, the court shall render immediately a judgment of eviction ordering the lessee or occupant to deliver possession of the premises to the lessor or owner.'
         citation: 'La. C.C.P. art. 4732(B)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17706400
+      period: year
+      source_url: https://legis.la.gov/legis/ViewDocument.aspx?d=1481530
+      quote: Salaries of two hundred twenty-one (221) District Judges as provided by R.S. 13:691 $ 35,543,471 $ 39,113,459
+      citation: '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3866,7 +4090,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1147386
         quote: 'With the approval of the judges of the Fourteenth Judicial District Court, the magistrate judge may hear and preside over all criminal matters, except the adjudication of felony charges, including but not limited to preliminary motions; conduct extradition hearings; accept pleas in misdemeanor cases; hear and render judgments in other matters, including misdemeanor cases, preliminary to the trial on the merits; conduct trials of misdemeanor cases; have authority to set bail; and sign and issue search and arrest warrants upon probable cause being shown in accordance with law.'
         citation: 'R.S. 13:589(D)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 15935760
+      period: year
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1147386
+      quote: The salary of the magistrate judge of the Fourteenth Judicial District Court shall be ninety percent of the salary paid to judges of the Fourteenth Judicial District Court per annum
+      citation: 'R.S. 13:589(C) (90% of $177,064 FY 2026-27 District Judge salary under 2026 La. Acts No. 910)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4450,7 +4680,8 @@ party_committee:
           source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81580'
           quote: 'the newly-elected members of the committee shall elect the officers provided for by the rules and regulations of the state central committee'
           citation: 'R.S. 18:444(D), parish executive committee organization'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility: []

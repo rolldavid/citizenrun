@@ -1221,7 +1221,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1287,7 +1292,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1353,7 +1363,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1419,7 +1434,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1485,7 +1505,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1551,7 +1576,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1617,7 +1647,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1683,7 +1718,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1749,7 +1789,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1815,7 +1860,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1881,7 +1931,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1947,7 +2002,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2013,7 +2073,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2079,7 +2144,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2145,7 +2215,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2211,7 +2286,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2277,7 +2357,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2343,7 +2428,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2409,7 +2499,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2475,7 +2570,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2541,7 +2641,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2607,7 +2712,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2673,7 +2783,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2739,7 +2854,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2805,7 +2925,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2871,7 +2996,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2937,7 +3067,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -3003,7 +3138,12 @@ statewide:
         quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
         citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 16512862
+      max_cents: 19426897
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960'
+      citation: 'Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025, Division B to Division A) (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     benefits: null
     eligibility:
       - kind: 'residency'

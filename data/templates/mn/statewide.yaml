@@ -90,7 +90,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/127A.05'
         quote: 'The department shall be under the administrative control of the commissioner of education which office is established. The governor shall appoint the commissioner under the provisions of section 15.06.'
         citation: 'Minn. Stat. 127A.05, subd. 1 (the commissioner adopts statewide academic standards under Minn. Stat. 120B.02, subd. 1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20000000
+      period: 'year'
+      source_url: 'https://www.lrl.mn.gov/docs/2025/mandated/250736.pdf'
+      quote: '• Governor: o ,775 effective July 1, 2025, and ,000 effective July 1, 2026.'
+      citation: 'Minnesota State Compensation Council Report (March 31, 2025), Minn. Stat. § 15A.082, Governor effective July 1, 2026'
     pay_range: null
     benefits: null
     eligibility:
@@ -160,7 +166,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/93.25'
         quote: 'All leases for nonferrous metallic minerals, gas, or oil must be approved by the Executive Council, and any other mineral lease issued pursuant to this section that covers 160 or more acres must be approved by the Executive Council.'
         citation: 'Minn. Stat. 93.25, subd. 2 (the Executive Council of Minn. Stat. 9.011, subd. 1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10503800
+      period: 'year'
+      source_url: 'https://www.lrl.mn.gov/docs/2025/mandated/250736.pdf'
+      quote: '• Lieutenant Governor: o ,123 effective July 1, 2025, and ,038 effective July 1, 2026.'
+      citation: 'Minnesota State Compensation Council Report (March 31, 2025), Minn. Stat. § 15A.082, Lieutenant Governor effective July 1, 2026'
     pay_range: null
     benefits: null
     eligibility:
@@ -250,7 +262,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/93.25'
         quote: 'All leases for nonferrous metallic minerals, gas, or oil must be approved by the Executive Council, and any other mineral lease issued pursuant to this section that covers 160 or more acres must be approved by the Executive Council.'
         citation: 'Minn. Stat. 93.25, subd. 2 (the Executive Council of Minn. Stat. 9.011, subd. 1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14500000
+      period: 'year'
+      source_url: 'https://www.lrl.mn.gov/docs/2025/mandated/250736.pdf'
+      quote: '• Secretary of State: o ,059 effective July 1, 2025, and ,000 effective July 1, 2026.'
+      citation: 'Minnesota State Compensation Council Report (March 31, 2025), Minn. Stat. § 15A.082, Secretary of State effective July 1, 2026'
     pay_range: null
     benefits: null
     eligibility: []
@@ -325,7 +343,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/93.25'
         quote: 'All leases for nonferrous metallic minerals, gas, or oil must be approved by the Executive Council, and any other mineral lease issued pursuant to this section that covers 160 or more acres must be approved by the Executive Council.'
         citation: 'Minn. Stat. 93.25, subd. 2 (the Executive Council of Minn. Stat. 9.011, subd. 1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19000000
+      period: 'year'
+      source_url: 'https://www.lrl.mn.gov/docs/2025/mandated/250736.pdf'
+      quote: '• Attorney General: o ,036 effective July 1, 2025, and ,000 effective July 1, 2026.'
+      citation: 'Minnesota State Compensation Council Report (March 31, 2025), Minn. Stat. § 15A.082, Attorney General effective July 1, 2026'
     pay_range: null
     benefits: null
     eligibility: []
@@ -390,7 +414,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/93.25'
         quote: 'All leases for nonferrous metallic minerals, gas, or oil must be approved by the Executive Council, and any other mineral lease issued pursuant to this section that covers 160 or more acres must be approved by the Executive Council.'
         citation: 'Minn. Stat. 93.25, subd. 2 (the Executive Council of Minn. Stat. 9.011, subd. 1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13735800
+      period: 'year'
+      source_url: 'https://www.lrl.mn.gov/docs/2025/mandated/250736.pdf'
+      quote: '• State Auditor: o ,238 effective July 1, 2025, and ,358 effective July 1, 2026.'
+      citation: 'Minnesota State Compensation Council Report (March 31, 2025), Minn. Stat. § 15A.082, State Auditor effective July 1, 2026'
     pay_range: null
     benefits: null
     eligibility: []
@@ -472,7 +502,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/352.061'
         quote: 'The director shall, from time to time, certify to the State Board of Investment any portions of the state employees retirement fund that in the judgment of the director are not required for immediate use.'
         citation: 'Minn. Stat. 352.061'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 5500
+      period: 'meeting'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/15.0575'
+      quote: "Members of the boards may be compensated at the rate of $55 a day spent on board activities, when authorized by the board, plus expenses in the same manner and amount as authorized by the commissioner's plan adopted under section 43A.18, subdivision 2."
+      citation: 'Minn. Stat. § 15.0575, subd. 3(a) (cross-referenced by Minn. Stat. § 352.03, subd. 1a)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -510,7 +546,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/352.061'
         quote: 'The director shall, from time to time, certify to the State Board of Investment any portions of the state employees retirement fund that in the judgment of the director are not required for immediate use.'
         citation: 'Minn. Stat. 352.061'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 5500
+      period: 'meeting'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/15.0575'
+      quote: "Members of the boards may be compensated at the rate of $55 a day spent on board activities, when authorized by the board, plus expenses in the same manner and amount as authorized by the commissioner's plan adopted under section 43A.18, subdivision 2."
+      citation: 'Minn. Stat. § 15.0575, subd. 3(a) (cross-referenced by Minn. Stat. § 352.03, subd. 1a)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -548,7 +590,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/352.061'
         quote: 'The director shall, from time to time, certify to the State Board of Investment any portions of the state employees retirement fund that in the judgment of the director are not required for immediate use.'
         citation: 'Minn. Stat. 352.061'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 5500
+      period: 'meeting'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/15.0575'
+      quote: "Members of the boards may be compensated at the rate of $55 a day spent on board activities, when authorized by the board, plus expenses in the same manner and amount as authorized by the commissioner's plan adopted under section 43A.18, subdivision 2."
+      citation: 'Minn. Stat. § 15.0575, subd. 3(a) (cross-referenced by Minn. Stat. § 352.03, subd. 1a)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -586,7 +634,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/352.061'
         quote: 'The director shall, from time to time, certify to the State Board of Investment any portions of the state employees retirement fund that in the judgment of the director are not required for immediate use.'
         citation: 'Minn. Stat. 352.061'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 5500
+      period: 'meeting'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/15.0575'
+      quote: "Members of the boards may be compensated at the rate of $55 a day spent on board activities, when authorized by the board, plus expenses in the same manner and amount as authorized by the commissioner's plan adopted under section 43A.18, subdivision 2."
+      citation: 'Minn. Stat. § 15.0575, subd. 3(a) (cross-referenced by Minn. Stat. § 352.03, subd. 1a)'
     pay_range: null
     benefits: null
     eligibility: []

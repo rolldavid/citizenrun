@@ -683,10 +683,21 @@ describe('Nevada statute pass, county', () => {
         'where a registrar of voters has not been appointed pursuant to NRS 244.164',
       );
     }
-    // A county-row-other office has no national default and no statute power: no rows.
-    for (const title of ['Clark County Recorder', 'Clark County Public Administrator']) {
-      expect(powersOf(mergedLarge, CLARK, title), title).toEqual([]);
-    }
+    // County-row-other offices have no national default; the recorder carries its real property
+    // transfer tax collection duty (NRS 375) and the public administrator carries estate
+    // administration (NRS 253.040(1)).
+    expect(rowsOf(mergedLarge, CLARK, 'Clark County Recorder')).toEqual([
+      ['property-tax-levy', 1, NRS('375')],
+    ]);
+    expect(powersOf(mergedLarge, CLARK, 'Clark County Recorder')[0]?.quote).toBe(
+      'If any deed evidencing a transfer of title or land sale installment contract subject to the tax imposed by NRS 375.020 and 375.023 and, if applicable, NRS 375.026 is offered for recordation, the county recorder shall compute the amount of the tax due and shall collect that amount before acceptance of the deed for recordation.',
+    );
+    expect(rowsOf(mergedLarge, CLARK, 'Clark County Public Administrator')).toEqual([
+      ['public-fund-investment', 1, NRS('253')],
+    ]);
+    expect(powersOf(mergedLarge, CLARK, 'Clark County Public Administrator')[0]?.quote).toBe(
+      'Public administrators and persons employed or contracted with pursuant to NRS 253.125, as applicable, may administer on the estates of any deceased persons in any cases where by law they are entitled to administer by virtue of their position.',
+    );
   });
 
   it('terms start as the law says', () => {

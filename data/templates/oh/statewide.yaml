@@ -88,7 +88,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.04'
         quote: 'One investment expert member shall be appointed by the governor, and one investment expert member shall be jointly appointed by the speaker of the house of representatives and the president of the senate.'
         citation: 'R.C. 145.04(A)(5)(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18020300
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-141.011'
+      quote: '(A) Each calendar year from 2020 through 2028, the annual salaries of the elective officers of the state as prescribed by divisions (A) to (F) of section 141.01 of the Revised Code shall be increased as follows: (1) In calendar year 2020, by four per cent; (2) In calendar year 2021, by three per cent; (3) In calendar year 2022, by one and three-quarters per cent; (4) In calendar year 2023, by one and three-quarters per cent;'
+      citation: 'R.C. 141.01(A) ($154,248 base) and R.C. 141.011(A)(1)-(7) (2026 statutory schedule rate $180,203)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -152,8 +158,19 @@ statewide:
       source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
       quote: 'for the purpose of nominating persons as candidates of political parties'
       citation: 'R.C. 3513.01(A)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://lsc.ohio.gov/assets/organizations/legislative-service-commission/files/a-guidebook-for-ohio-legislators-2025.pdf'
+        quote: '(B) When the governor is unable to discharge the duties of office by reason of disability, the lieutenant governor shall serve as governor until the governor’s disability terminates.'
+        citation: 'Ohio Const. art. III, § 15(B), (D)'
+    pay:
+      kind: 'salary'
+      amount_cents: 13312100
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-141.011'
+      quote: '(A) Each calendar year from 2020 through 2028, the annual salaries of the elective officers of the state as prescribed by divisions (A) to (F) of section 141.01 of the Revised Code shall be increased as follows: (1) In calendar year 2020, by four per cent; (2) In calendar year 2021, by three per cent; (3) In calendar year 2022, by one and three-quarters per cent; (4) In calendar year 2023, by one and three-quarters per cent;'
+      citation: 'R.C. 141.01(B)-(F) ($113,947 base) and R.C. 141.011(A)(1)-(7) (2026 statutory schedule rate $133,121)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -228,7 +245,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3501.05'
         quote: 'The secretary of state shall do all of the following: (A) Appoint all members of boards of elections;'
         citation: 'R.C. 3501.05(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13312100
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-141.011'
+      quote: '(A) Each calendar year from 2020 through 2028, the annual salaries of the elective officers of the state as prescribed by divisions (A) to (F) of section 141.01 of the Revised Code shall be increased as follows: (1) In calendar year 2020, by four per cent; (2) In calendar year 2021, by three per cent; (3) In calendar year 2022, by one and three-quarters per cent; (4) In calendar year 2023, by one and three-quarters per cent;'
+      citation: 'R.C. 141.01(B)-(F) ($113,947 base) and R.C. 141.011(A)(1)-(7) (2026 statutory schedule rate $133,121)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -298,7 +321,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-135.12'
         quote: 'the state board of deposit shall meet on the third Monday of March for the purpose of designating the public depositories of the public moneys of the state, and at such meeting or any adjourned session thereof shall designate such public depositories and award the public moneys of the state to and among the public depositories so designated'
         citation: 'R.C. 135.12(A); the state board of deposit of R.C. 135.02 is the treasurer of state, the auditor of state and the attorney general'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13312100
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-141.011'
+      quote: '(A) Each calendar year from 2020 through 2028, the annual salaries of the elective officers of the state as prescribed by divisions (A) to (F) of section 141.01 of the Revised Code shall be increased as follows: (1) In calendar year 2020, by four per cent; (2) In calendar year 2021, by three per cent; (3) In calendar year 2022, by one and three-quarters per cent; (4) In calendar year 2023, by one and three-quarters per cent;'
+      citation: 'R.C. 141.01(B)-(F) ($113,947 base) and R.C. 141.011(A)(1)-(7) (2026 statutory schedule rate $133,121)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -368,7 +397,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.04'
         quote: "One member, known as the treasurer of state's investment designee, who shall be appointed by the treasurer of state for a term of four years and have the following qualifications:"
         citation: 'R.C. 145.04(A)(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13312100
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-141.011'
+      quote: '(A) Each calendar year from 2020 through 2028, the annual salaries of the elective officers of the state as prescribed by divisions (A) to (F) of section 141.01 of the Revised Code shall be increased as follows: (1) In calendar year 2020, by four per cent; (2) In calendar year 2021, by three per cent; (3) In calendar year 2022, by one and three-quarters per cent; (4) In calendar year 2023, by one and three-quarters per cent;'
+      citation: 'R.C. 141.01(B)-(F) ($113,947 base) and R.C. 141.011(A)(1)-(7) (2026 statutory schedule rate $133,121)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -433,7 +468,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-135.12'
         quote: 'the state board of deposit shall meet on the third Monday of March for the purpose of designating the public depositories of the public moneys of the state, and at such meeting or any adjourned session thereof shall designate such public depositories and award the public moneys of the state to and among the public depositories so designated'
         citation: 'R.C. 135.12(A); the state board of deposit of R.C. 135.02 is the treasurer of state, the auditor of state and the attorney general'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13312100
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-141.011'
+      quote: '(A) Each calendar year from 2020 through 2028, the annual salaries of the elective officers of the state as prescribed by divisions (A) to (F) of section 141.01 of the Revised Code shall be increased as follows: (1) In calendar year 2020, by four per cent; (2) In calendar year 2021, by three per cent; (3) In calendar year 2022, by one and three-quarters per cent; (4) In calendar year 2023, by one and three-quarters per cent;'
+      citation: 'R.C. 141.01(B)-(F) ($113,947 base) and R.C. 141.011(A)(1)-(7) (2026 statutory schedule rate $133,121)'
     pay_range: null
     benefits: null
     eligibility: []

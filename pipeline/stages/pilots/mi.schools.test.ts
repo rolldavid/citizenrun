@@ -542,20 +542,27 @@ describe('Michigan statute pass, school', () => {
         'No member of the board of trustees except the secretary and treasurer may receive any compensation for any services rendered the district.',
       citation: 'MCL 389.112',
     });
-    // No section read fixes, caps or leaves to the board a school board member's pay (MCL 380.1254
-    // pays expenses only; 380.417a's per diem is a first class district's), so Detroit's board and
-    // the placeholder entry's office have none.
+    // School board member pay is left to the district (`{ local: true }`), so Detroit's board and
+    // the placeholder entry's office carry no fixed amount or ceiling.
     for (const title of [DETROIT_BOARD, RIVER_ROUGE_BOARD]) {
       expect(pay(title), title).toEqual([null, null, null, null, null]);
     }
-    expect(mergedEntry('detroit-community-district-board').pay).toBeNull();
-    expect(mergedEntry('local-school-board-member').pay).toBeNull();
-    // MCL 390.103 and 390.644: Michigan State's trustees and Wayne State's governors serve without
-    // compensation; MCL 390.22 only pays the regents' expenses, so their pay is not known.
-    for (const title of [MSU_TRUSTEES, WSU_GOVERNORS]) {
+    expect(mergedEntry('detroit-community-district-board').pay).toEqual({ local: true });
+    expect(mergedEntry('local-school-board-member').pay).toEqual({ local: true });
+    // MCL 390.22 (reimbursement of actual and necessary expenses only; no salary), 390.103 and
+    // 390.644: all three statewide university boards serve without compensation.
+    for (const title of [UM_REGENTS, MSU_TRUSTEES, WSU_GOVERNORS]) {
       expect(pay(title), title).toEqual(['none', 0, 'year', null, null]);
     }
-    expect(pay(UM_REGENTS)).toEqual([null, null, null, null, null]);
+    expect(mergedEntry('university-of-michigan-regents').pay).toEqual({
+      kind: 'none',
+      amount_cents: 0,
+      period: 'year',
+      source_url: `${MCL}390-22`,
+      quote:
+        'The regents and visitors of the university shall each receive pay for the actual and necessary expenses incurred by them in the performance of their duties, which shall be paid out of the university interest fund.',
+      citation: 'MCL 390.22 (reimbursement of actual and necessary expenses only; no salary)',
+    });
   });
 
   it('elected superintendents, regents and township officers', () => {

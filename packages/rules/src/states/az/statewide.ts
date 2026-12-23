@@ -276,7 +276,10 @@ const NO_FEE: Citation = {
   validTo: null,
 };
 
-function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function blankTrack(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -285,9 +288,7 @@ function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'none' }, NO_FEE),
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -373,6 +374,7 @@ function partyPrimary(ctx: FilingContext): TrackOut {
     opensOn: computed(window.opens, PARTY_WINDOW),
     closesTime: computed('17:00', STATE_FILING_HOUR),
     petitionDue: computed(window.closes, PETITION_WITH_PAPER),
+    signatures: null,
   };
 }
 
@@ -401,6 +403,7 @@ function independent(ctx: FilingContext): TrackOut {
     whereToFile: destination(ctx.office, '16-341(C)'),
     opensOn: computed(window.opens, INDEPENDENT_WINDOW),
     petitionDue: closes,
+    signatures: null,
   };
 }
 

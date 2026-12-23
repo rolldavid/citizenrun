@@ -571,6 +571,11 @@ describe('Florida statute pass, court', () => {
     ]);
     // Every court of a kind carries the same grants, quoted the same.
     const groups: [match: (e: OfficeEntry) => boolean, count: number, first: string][] = [
+      [
+        (e) => e.key.startsWith('district-court-of-appeal-'),
+        6,
+        'district-court-of-appeal-judge-district-1',
+      ],
       [(e) => e.key.startsWith('circuit-judge-circuit-'), 20, 'circuit-judge-circuit-1'],
       [(e) => e.key.startsWith('county-court-judge-'), 67, 'county-court-judge-duval'],
     ];
@@ -581,8 +586,8 @@ describe('Florida statute pass, court', () => {
         expect(entry.powers, entry.key).toEqual(mergedEntry(first).powers);
       }
     }
-    // The Supreme Court, 20 circuits and 67 county courts; the six district courts have none.
-    expect(familyEntries().filter((e) => e.powers.length > 0)).toHaveLength(88);
+    // The Supreme Court, 6 district courts of appeal, 20 circuits and 67 county courts.
+    expect(familyEntries().filter((e) => e.powers.length > 0)).toHaveLength(94);
   });
 
   it('defaults are replaced only where the statute speaks', () => {
@@ -593,16 +598,26 @@ describe('Florida statute pass, court', () => {
       ['housing-court', 2],
     ]);
     // The district courts of appeal hear appeals of right from the trial courts (Art. V, s.
-    // 4(b)(1)); no section read grants them a power of the list, and the type has no default, so
-    // they have no rows.
+    // 4(b)(1)), grounded at relevance 2; the type has no national default.
     expect(defaults.get('state-appellate-judge')).toBeUndefined();
+    const dcaPower = {
+      power: 'bail-and-sentencing',
+      relevance: 2,
+      source_url: `${CONSTITUTION}#A5S04`,
+      quote:
+        'District courts of appeal shall have jurisdiction to hear appeals, that may be taken as a matter of right, from final judgments or orders of trial courts, including those entered on review of administrative action, not directly appealable to the supreme court or a circuit court.',
+      citation: 'Art. V, s. 4(b)(1), Fla. Const.',
+    };
     const appeal = familyEntries().filter((e) => e.key.startsWith('district-court-of-appeal-'));
     expect(appeal).toHaveLength(6);
     for (const entry of appeal) {
-      expect(entry.powers, entry.key).toEqual([]);
+      expect(entry.powers, entry.key).toEqual([dcaPower]);
     }
     for (const ordinal of ['First', 'Third', 'Fifth']) {
-      expect(powersOf(STATE, dca(ordinal)), ordinal).toEqual([]);
+      expect(
+        powersOf(STATE, dca(ordinal)).map((r) => [r.power_id, r.relevance, r.source_url, r.quote]),
+        ordinal,
+      ).toEqual([[dcaPower.power, dcaPower.relevance, dcaPower.source_url, dcaPower.quote]]);
     }
   });
 

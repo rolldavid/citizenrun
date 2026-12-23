@@ -507,19 +507,13 @@ describe('New York statute pass, school', () => {
   });
 
   it('school pay and ceilings: no statute read fixes or caps a member pay', () => {
-    // Buffalo, Rochester, and Syracuse board entries carry local pay; the remaining district
-    // entries keep null pay, and no ceiling or numeric pay column is written.
-    const localPayKeys = new Set([
-      'buffalo-board-at-large',
-      'buffalo-board-subdistrict',
-      'rochester-board-of-education',
-      'syracuse-board-of-education',
-    ]);
+    // All school district board entries mark local pay ({ local: true }) with no statutory
+    // ceiling, and no numeric pay column is written.
     const school = merged.template.template.government_types
       .filter((g) => g.kind === 'school_district')
       .flatMap((g) => g.offices);
     expect(school.map((o) => [o.key, o.pay, o.pay_range])).toEqual(
-      school.map((o) => [o.key, localPayKeys.has(o.key) ? { local: true } : null, null]),
+      school.map((o) => [o.key, { local: true }, null]),
     );
     for (const unit of [WYNANTSKILL, NORTH_GREENBUSH, COHOES, ALBANY, RENSSELAER, BUFFALO]) {
       for (const office of officesOf(merged, unit)) {

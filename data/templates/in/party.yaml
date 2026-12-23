@@ -64,7 +64,8 @@ party_committee:
           source_url: 'https://iga.in.gov/laws/2026/ic/titles/3'
           quote: 'a candidate vacancy for a local office shall be filled by either of the following: (1) A caucus comprised of the precinct committeemen who are eligible to participate under section 10 of this chapter.'
           citation: 'IC 3-13-1-6(b)(1)'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:
@@ -113,7 +114,8 @@ party_committee:
           source_url: 'https://iga.in.gov/laws/2026/ic/titles/3'
           quote: 'a candidate vacancy for a local office shall be filled by either of the following: (1) A caucus comprised of the precinct committeemen who are eligible to participate under section 10 of this chapter.'
           citation: 'IC 3-13-1-6(b)(1)'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

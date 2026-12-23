@@ -705,8 +705,15 @@ describe('Nevada statute pass, merged', () => {
     expect(sourcesOf(capture('counties/large'), CARSON_CITY, 'Carson City Treasurer')).toEqual([
       ['public-fund-investment', 2, `${CHARTERS}CtyCCCC.html`],
     ]);
-    // A recorder: no default and no statute power.
-    expect(powersOf(capture('counties/large'), CLARK, 'Clark County Recorder')).toEqual([]);
+    // A recorder computes and collects real property transfer tax before recording (NRS 375).
+    expect(powersOf(capture('counties/large'), CLARK, 'Clark County Recorder')).toEqual([
+      [
+        'property-tax-levy',
+        1,
+        'If any deed evidencing a transfer of title or land sale installment contract subject to the tax imposed by NRS 375.020 and 375.023 and, if applicable, NRS 375.026 is offered for recordation, the county recorder shall compute the amount of the tax due and shall collect that amount before acceptance of the deed for recordation.',
+        NRS('375'),
+      ],
+    ]);
   });
 
   it("municipal: a charter council-member mayor and a general-law mayor's veto", () => {
