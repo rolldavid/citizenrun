@@ -1276,15 +1276,18 @@ describe('MapSheet', () => {
     expect(screen.getByTestId(STATES.half.testID).childElementCount).toBe(1);
   });
 
-  it('a row says its level by a mark that carries the word', () => {
+  it('a row says its level by its mark and its word', () => {
     draw(STATES.levels, EXPANDED);
     const { testID, offices } = STATES.levels;
     for (const office of offices) {
       const row = screen.getByTestId(`${testID}-${office.id}`);
-      expect(within(row).getByRole('img', { name: office.level.label }), office.id).toBeTruthy();
+      // The word is printed beside the mark, so it is part of the row's own text.
+      expect(within(row).getByText(office.level.label), office.id).toBeTruthy();
+      expect(row.querySelectorAll('svg').length, office.id).toBeGreaterThan(1);
     }
-    // A row with no level draws no mark.
+    // A row with no level prints no level.
     draw(STATES.half, EXPANDED);
+    expect(within(screen.getByTestId(STATES.half.testID)).queryByText('Local')).toBeNull();
     expect(
       within(screen.getByTestId(STATES.half.testID)).queryByRole('img', { name: 'Local' }),
     ).toBeNull();

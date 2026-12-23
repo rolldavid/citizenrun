@@ -55,7 +55,7 @@ export type MapSheetProps = {
     win: string | null;
     /** The closing text, with the flag label at seven days or fewer; null draws no closing line. */
     deadline: { flagLabel: string | null; text: string } | null;
-    /** The office's level of government and its word: draws the level mark at the row's end. */
+    /** The office's level of government and its word: draws the level mark and the word under the title. */
     level?: { id: LevelId; label: string };
     href: string;
   }[];
@@ -158,6 +158,12 @@ const TAIL: ViewStyle = {
   alignItems: 'center',
   gap: space.x2,
   marginLeft: space.x3,
+};
+const LEVEL_LINE: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x1 + space.pip,
+  paddingVertical: space.pip,
 };
 const EMPTY: ViewStyle = { paddingVertical: space.x2 };
 const GROUP_HEAD: ViewStyle = {
@@ -304,6 +310,15 @@ function MapSheetRow({ office, gutter, onHoverOffice, testID }: RowProps): JSX.E
             </View>
             <View style={WORDS}>
               <Text role="label">{office.title}</Text>
+              {office.level === undefined ? null : (
+                // The level's mark and its word: a level is never told by its color alone.
+                <View style={LEVEL_LINE}>
+                  <LevelMark level={office.level.id} size="row" />
+                  <Text role="meta" tone="secondary">
+                    {office.level.label}
+                  </Text>
+                </View>
+              )}
               <Text role="caption" tone="secondary">
                 {office.line}
               </Text>
@@ -322,9 +337,6 @@ function MapSheetRow({ office, gutter, onHoverOffice, testID }: RowProps): JSX.E
               )}
             </View>
             <View style={TAIL}>
-              {office.level === undefined ? null : (
-                <LevelMark level={office.level.id} size="row" label={office.level.label} />
-              )}
               {office.issueId === null ? null : (
                 <IssueTile
                   issueId={office.issueId}
@@ -371,7 +383,7 @@ function LevelGroup({ group, gutter, onHoverOffice, testID }: GroupProps): JSX.E
         testID={`${id}-head`}
       >
         <View style={[GROUP_HEAD, sides]}>
-          <LevelMark level={group.level} size="row" />
+          <LevelMark level={group.level} size="heading" />
           <View style={GROUP_WORDS}>
             <Text role="eyebrow" tone="secondary" tabular={true} hidden={true}>
               {group.heading}

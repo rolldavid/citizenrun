@@ -629,11 +629,11 @@ describe('ExploreScreenView', () => {
     const offices = readyOf(fixtures.exploreMapOpenedOnOffice).data.map.sheet?.offices.items ?? [];
     expect(offices).toHaveLength(6);
     const rows = offices.map((entry) => screen.getByTestId(`explore.map-sheet-${entry.office.id}`));
-    // Each row of one district's offices says its level: by its mark, which carries the word.
+    // Each row of one district's offices says its level: its mark with the word beside it.
     for (const entry of offices) {
       const row = screen.getByTestId(`explore.map-sheet-${entry.office.id}`);
       const word = entry.office.level.charAt(0).toUpperCase() + entry.office.level.slice(1);
-      expect(within(row).getByRole('img', { name: word })).toBeTruthy();
+      expect(within(row).getByText(word)).toBeTruthy();
     }
     const council = rows.find((row) => row.textContent.includes('Fixture City Council, Ward 3'));
     // The office whose filing closes within a week carries the flag.
