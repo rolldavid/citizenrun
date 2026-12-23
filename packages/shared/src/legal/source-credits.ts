@@ -131,6 +131,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'NYS Joint Commission on Public Ethics', url: 'https://data.ny.gov/' },
   { name: 'Texas Ethics Commission', url: 'https://prd.tecprd.ethicsefile.com/' },
   { name: 'California Secretary of State', url: 'https://campaignfinance.cdn.sos.ca.gov/' },
+  { name: 'Colorado Secretary of State', url: 'https://tracer.sos.colorado.gov/' },
   { name: 'NYS Office of Information Technology Services', url: 'https://data.ny.gov/' },
   { name: 'Washington State Public Disclosure Commission', url: 'https://data.wa.gov/' },
   { name: 'Marion County GIS and Elections (open data, provided as is)', url: 'https://services1.arcgis.com/' },

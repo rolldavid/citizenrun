@@ -21952,16 +21952,18 @@
   url: https://tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/2026_ContributionData.csv.zip
   terms_url: https://www.coloradosos.gov/pubs/info_center/terms.html
   terms_read_on: '2026-12-06'
-  basis: 'Terms forbid automated collection, so the host is never requested; each year is read only from the file the owner saved (D-989).'
+  basis: 'Terms forbid automated collection, so the host is never requested; each year is read only from the file the owner saved.'
   licence_spdx: null
   attribution: 'Colorado Secretary of State'
   robots_checked_on: '2026-12-06'
   ci_status: unknown
   state: CO
-  link_only: true
   url_template: https://tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/{yyyy}_ContributionData.csv.zip
-  notes: "One edition per year, the year of the file, seeded from the owner's saves. No balance is read from it (D-324)."
-  credit: false
+  notes: "One edition per year, the year of the file, seeded from the owner's saves. No balance is read from it."
+  cadence: yearly
+  fetch_class: dataset
+  schedule:
+    by_hand: "Seeded by hand from the owner's saved yearly TRACER files; the fetcher never requests the host."
 
 - id: co-tracer-expenditure
   kind: dataset

@@ -20,6 +20,7 @@ import { azSosEntry } from '../../sources/states/az-sos.ts';
 import { caCalaccessEntry } from '../../sources/states/ca-calaccess.ts';
 import { caLaethicsEntry } from '../../sources/states/ca-laethics.ts';
 import { caSfethicsEntry } from '../../sources/states/ca-sfethics.ts';
+import { coTracerEntry } from '../../sources/states/co-tracer.ts';
 import { dcOcfEntry } from '../../sources/states/dc-ocf.ts';
 import { hiCscEntry } from '../../sources/states/hi-csc.ts';
 import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
@@ -96,6 +97,7 @@ const LANE = [
   'AR',
   'AZ',
   'CA',
+  'CO',
   'DC',
   'HI',
   'IA',
@@ -125,7 +127,6 @@ type RegisteredScope = (typeof SCOPES)[number];
 const NO_ADAPTER = [
   'AK',
   'AL',
-  'CO',
   'CT',
   'DE',
   'FL',
@@ -164,6 +165,7 @@ const RULE_OF: Readonly<Record<RegisteredScope, StateWindowRule>> = {
   AR: 'two_year_dated',
   AZ: 'two_year_dated',
   CA: 'two_year_dated',
+  CO: 'two_year_dated',
   DC: 'latest_campaign',
   HI: 'two_year_dated',
   IA: 'two_year_dated',
@@ -189,6 +191,7 @@ const LANE_ENTRIES: readonly StateAdapterEntry[] = [
   arSosEntry,
   azSosEntry,
   caCalaccessEntry,
+  coTracerEntry,
   dcOcfEntry,
   hiCscEntry,
   iaEcdbEntry,
@@ -304,6 +307,7 @@ describe('the state funding registry', () => {
       'ar-sos',
       'az-sos',
       'ca-calaccess',
+      'co-tracer',
       'dc-ocf',
       'hi-csc',
       'ia-ecdb',
@@ -351,6 +355,7 @@ describe('the state funding registry', () => {
     expect(stateAdapterFor('CA')).toBe(caCalaccessEntry);
     expect(stateAdapterFor('CA-LAC')).toBe(caLaethicsEntry);
     expect(stateAdapterFor('CA-SF')).toBe(caSfethicsEntry);
+    expect(stateAdapterFor('CO')).toBe(coTracerEntry);
     expect(stateAdapterFor('NY')).toBe(nyBoeEntry);
     expect(stateAdapterFor('NY-NYC')).toBe(nyNyccfbEntry);
     expect(stateAdapterFor('TX')).toBe(txTecEntry);
@@ -444,7 +449,7 @@ describe('the state funding registry', () => {
   });
 
   it('a state whose source was refused has no adapter', () => {
-    for (const state of ['CO', 'FL', 'IL', 'IN', 'MI', 'OH']) {
+    for (const state of ['FL', 'IL', 'IN', 'MI', 'OH']) {
       expect(stateAdapterFor(state), state).toBeNull();
     }
     // No NetFile agency of California passed its terms and robots check, so none is registered.

@@ -99,6 +99,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Select Committee on Ethics, U.S. Senate: https://www.ethics.senate.gov/
 - New York State Commission on Ethics and Lobbying in Government: https://data.ny.gov/
 - NYS Joint Commission on Public Ethics: https://data.ny.gov/
+- Colorado Secretary of State: https://tracer.sos.colorado.gov/
 - NYS Office of Information Technology Services: https://data.ny.gov/
 - Marion County GIS and Elections (open data, provided as is): https://services1.arcgis.com/
 - Lane County GIS, election precincts (provided as is, official county publications take precedence): https://lcgispubags.lanecountyor.gov/
@@ -217,6 +218,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Select Committee on Ethics, U.S. Senate](https://www.ethics.senate.gov/)
 - [New York State Commission on Ethics and Lobbying in Government](https://data.ny.gov/)
 - [NYS Joint Commission on Public Ethics](https://data.ny.gov/)
+- [Colorado Secretary of State](https://tracer.sos.colorado.gov/)
 - [NYS Office of Information Technology Services](https://data.ny.gov/)
 - [Marion County GIS and Elections (open data, provided as is)](https://services1.arcgis.com/)
 - [Lane County GIS, election precincts (provided as is, official county publications take precedence)](https://lcgispubags.lanecountyor.gov/)
@@ -295,6 +297,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Select Committee on Ethics, U.S. Senate](https://www.ethics.senate.gov/)
 - [New York State Commission on Ethics and Lobbying in Government](https://data.ny.gov/)
 - [NYS Joint Commission on Public Ethics](https://data.ny.gov/)
+- [Colorado Secretary of State](https://tracer.sos.colorado.gov/)
 - [NYS Office of Information Technology Services](https://data.ny.gov/)
 - [Lane County GIS, election precincts (provided as is, official county publications take precedence)](https://lcgispubags.lanecountyor.gov/)
 - [U.S. Fire Administration, National Fire Department Registry](https://apps.usfa.fema.gov/)

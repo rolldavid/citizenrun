@@ -137,6 +137,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - NYS Joint Commission on Public Ethics: https://data.ny.gov/
 - Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
 - California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/
+- Colorado Secretary of State: https://tracer.sos.colorado.gov/
 - NYS Office of Information Technology Services: https://data.ny.gov/
 - Washington State Public Disclosure Commission: https://data.wa.gov/
 - Marion County GIS and Elections (open data, provided as is): https://services1.arcgis.com/

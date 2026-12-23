@@ -7,6 +7,7 @@ import { azSosEntry } from '../../sources/states/az-sos.ts';
 import { caCalaccessEntry } from '../../sources/states/ca-calaccess.ts';
 import { caLaethicsEntry } from '../../sources/states/ca-laethics.ts';
 import { caSfethicsEntry } from '../../sources/states/ca-sfethics.ts';
+import { coTracerEntry } from '../../sources/states/co-tracer.ts';
 import { dcOcfEntry } from '../../sources/states/dc-ocf.ts';
 import { hiCscEntry } from '../../sources/states/hi-csc.ts';
 import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
@@ -106,6 +107,7 @@ export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [
   arSosEntry,
   azSosEntry,
   caCalaccessEntry,
+  coTracerEntry,
   dcOcfEntry,
   hiCscEntry,
   iaEcdbEntry,
