@@ -1068,10 +1068,11 @@ describe('PostScreenView', () => {
     };
     vi.useFakeTimers();
     const view = draw(fixtures.postVideo);
-    // The poster stands alone for as long as a photo may be flying to the box (MO-grid-to-post).
+    // The poster stands alone for as long as a photo may be flying to the box (MO-grid-to-post)
+    // and its copy may be fading from over it.
     expect(playing()).toBe(false);
     act(() => {
-      vi.advanceTimersByTime(motion.duration.gridToPost - 1);
+      vi.advanceTimersByTime(motion.duration.gridToPost + motion.duration.fade - 1);
     });
     expect(playing()).toBe(false);
     act(() => {
@@ -1789,8 +1790,13 @@ describe('the post as the place a grid photo lands', () => {
     comeIn();
     expect(screen.getByTestId('post.dialog').contains(screen.getByTestId('post.media'))).toBe(true);
     expect(mounted()).toBe(0);
+    // The flight is over, and the photo's copy is still fading from over the box.
     act(() => {
       vi.advanceTimersByTime(motion.duration.gridToPost);
+    });
+    expect(mounted()).toBe(0);
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.fade);
     });
     expect(mounted()).toBe(1);
   });
