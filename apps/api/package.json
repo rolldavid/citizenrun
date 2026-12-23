@@ -26,7 +26,7 @@
     "@resvg/resvg-js": "2.6.2",
     "@simplewebauthn/server": "14.2.1",
     "drizzle-orm": "catalog:",
-    "hono": "4.13.27",
+    "hono": "4.13.28",
     "ical-generator": "~11.1.4",
     "jose": "catalog:",
     "pg": "catalog:",

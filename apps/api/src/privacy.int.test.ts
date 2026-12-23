@@ -100,7 +100,7 @@ import { OPENAPI_FILE } from './scripts/gen-openapi.ts';
 import { calendarTokenHash } from './services/calendar/calendar-token.ts';
 import { issueFormToken, validateFormFields } from './web/documents/forms.ts';
 import type { FormValues, PublicFormName } from './web/documents/forms.ts';
-import { resetRecordContextCache } from './services/records/context.ts';
+import { resetRecordContextCache, resolveRecordContext } from './services/records/context.ts';
 import {
   createSupportItemRequest,
   createSupportMoneyRequest,
@@ -3153,10 +3153,12 @@ describe('the API privacy suite', () => {
     const itemUrl = `${testApp.deps.env.PUBLIC_URL}/c/fixture-moneyholder/funding?row=${encodeURIComponent(fixture.heldRowKey)}`;
     const now = testApp.deps.clock.now();
     const before = await markedColumns();
+    const recordCtx = await resolveRecordContext(testApp.deps, now);
     const result = await testApp.deps.db.transaction((tx) =>
       createSupportMoneyRequest(
         tx,
         testApp.deps,
+        recordCtx,
         {
           fullName: `Fixture ${value}`,
           contact: `${value.toLowerCase()}@example.test`,
@@ -3216,10 +3218,12 @@ describe('the API privacy suite', () => {
     })}`;
     const now = testApp.deps.clock.now();
     const before = await markedColumns();
+    const recordCtx = await resolveRecordContext(testApp.deps, now);
     const result = await testApp.deps.db.transaction((tx) =>
       createSupportItemRequest(
         tx,
         testApp.deps,
+        recordCtx,
         {
           kind: 'record',
           fullName: `Fixture ${value}`,
