@@ -22,6 +22,7 @@ import { size } from '@/ui/tokens';
 import { heroKeyFor, HeroTransitionProvider } from '@/ui/transition';
 
 import type { Row } from '../components/feed-items';
+import * as everyFixture from '../view-models/home.fixtures';
 import {
   homeExpandedAside,
   homeExpandedAsideLoading,
@@ -182,6 +183,29 @@ function layOut(surface: HTMLElement, height: number): void {
 afterEach(() => {
   late.wanted = false;
   setViewport(...PHONE);
+});
+
+/** The roles a person presses, types in or picks: each control of one needs a name. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+const EVERY_FIXTURE: Readonly<Record<string, HomeViewModel>> = everyFixture;
+
+describe('HomeScreenView, every fixture', () => {
+  // One case for each fixture, so none of them is a long one. The list's stand-in draws the first
+  // item and the Suggested follows module: each kind of item is some fixture's first.
+  it.each(Object.keys(EVERY_FIXTURE))('renders every fixture with named controls: %s', (name) => {
+    const vm = EVERY_FIXTURE[name];
+    if (vm === undefined) throw new Error(`no fixture ${name}`);
+    for (const viewport of [SMALL_PHONE, DESKTOP]) {
+      draw(vm, viewport);
+      for (const role of CONTROL_ROLES) {
+        expect(
+          screen.queryAllByRole(role, { name: /\S/ }),
+          `${name}: ${role} at ${String(viewport[0])}`,
+        ).toHaveLength(screen.queryAllByRole(role).length);
+      }
+    }
+  });
 });
 
 describe('HomeScreenView, suggested candidates and a reported filing', () => {

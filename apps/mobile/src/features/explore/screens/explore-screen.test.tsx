@@ -300,11 +300,12 @@ function nameOf(element: Element): string {
   return (element.getAttribute('aria-label') ?? element.textContent).trim();
 }
 
+/** The roles a person presses, types in or picks: each control of one needs a name. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
 /** Every control the page draws. */
 function controls(): HTMLElement[] {
-  return ['button', 'link', 'radio', 'switch', 'textbox', 'checkbox'].flatMap((role) =>
-    screen.queryAllByRole(role),
-  );
+  return CONTROL_ROLES.flatMap((role) => screen.queryAllByRole(role));
 }
 
 /** True when the id is one of the screen's own, or a part or an option of one. */
@@ -373,7 +374,7 @@ describe('ExploreScreenView', () => {
     ['a phone', COMPACT, 'light'],
     ['a desktop', EXPANDED, 'dark'],
   ] as const)('on %s', (_window, viewport, theme) => {
-    it.each(Object.keys(FIXTURES))('renders %s', (name) => {
+    it.each(Object.keys(FIXTURES))('renders every fixture with named controls: %s', (name) => {
       const vm = FIXTURES[name];
       if (vm === undefined) throw new Error(`no fixture ${name}`);
       const errors = vi.spyOn(console, 'error');
@@ -381,6 +382,11 @@ describe('ExploreScreenView', () => {
       expect(root.textContent).not.toContain('{{');
       expect(root.textContent).not.toMatch(/\b(?:explore|feed|common|errors|cards):/u);
       // Every control has a role, a name and an id of the screen's own.
+      for (const role of CONTROL_ROLES) {
+        expect(screen.queryAllByRole(role, { name: /\S/ }), `${name}: ${role}`).toHaveLength(
+          screen.queryAllByRole(role).length,
+        );
+      }
       for (const control of controls()) {
         expect(nameOf(control)).not.toBe('');
         const id = control.getAttribute('data-testid') ?? '';
