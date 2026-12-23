@@ -26,6 +26,7 @@ import {
   KY_EXPORT_COLUMNS,
   KY_EXPORT_HEADERS_TIMEOUT_MS,
   KY_EXPORT_URL,
+  KY_LIST_HEADERS_TIMEOUT_MS,
   KY_NOT_CONTRIBUTION_MODES,
   KY_NOT_CONTRIBUTION_TYPES,
   KY_OFFICES,
@@ -36,10 +37,12 @@ import {
   KyKrefError,
   KySourceNotCleared,
   KySourceRefused,
+  bisectKyDateRange,
   cleanAmount,
   kyElectionTypesUrl,
   kyExportUrl,
   kyFilerOf,
+  kyInitialDateChunks,
   kyKrefEntry,
   kyKrefProfile,
   kyListDate,
@@ -730,7 +733,7 @@ describe('the ky-kref requests and the source', () => {
     expect(result.report.requests).toBe(inner.urls.length + 1);
     expect(exportTimeouts.length).toBeGreaterThan(0);
     expect(exportTimeouts.every((ms) => ms === KY_EXPORT_HEADERS_TIMEOUT_MS)).toBe(true);
-    expect(listTimeouts.every((ms) => ms === undefined)).toBe(true);
+    expect(listTimeouts.every((ms) => ms === KY_LIST_HEADERS_TIMEOUT_MS)).toBe(true);
   });
 
   it('a register entry that is missing, forbidden or link only asks for nothing', async () => {
@@ -1012,5 +1015,54 @@ describe('the ky-kref entry, the saved files and the contributor classifier', ()
     const { rows } = await run({ fetcher, deps: { classifier }, fields: null });
     expect(classifier.texts).toEqual([{ kind: 'individual', employer: null, occupation: null }]);
     expect(rows[0]?.industryKey).toBeNull();
+  });
+
+  it('splits an export cleanly across non-overlapping MinimalDate/MaximalDate chunks on HTTP 504', async () => {
+    const chunks = kyInitialDateChunks('2024-11-05', '2026-12-22');
+    expect(chunks).toEqual([
+      { from: '2000-01-01', to: '2024-05-31' },
+      { from: '2024-06-01', to: '2024-09-30' },
+      { from: '2024-10-01', to: '2024-10-31' },
+      { from: '2024-11-01', to: '2026-12-22' },
+    ]);
+    expect(bisectKyDateRange({ from: '2024-10-01', to: '2024-10-31' })).toEqual([
+      { from: '2024-10-01', to: '2024-10-16' },
+      { from: '2024-10-17', to: '2024-10-31' },
+    ]);
+    expect(bisectKyDateRange({ from: '2024-10-01', to: '2024-10-01' })).toBeNull();
+    const rangedUrl = kyExportUrl('2024-11-05', 'GENERAL', 'STATE REPRESENTATIVE', {
+      from: '2024-10-01',
+      to: '2024-10-31',
+    });
+    expect(rangedUrl).toContain('MinimalDate=10%2F01%2F2024');
+    expect(rangedUrl).toContain('MaximalDate=10%2F31%2F2024');
+
+    const { group, row } = rowWhere(
+      (r) => kept(r) && categoryOf(r) === 'organisation',
+      'organisation contribution',
+    );
+    const base = fakeFetcher({ exports: only(group, [row]) });
+    const seenUrls: string[] = [];
+    const chunkedFetcher: Fetcher = {
+      fetch: (req) => base.fetch(req),
+      stream: async (req, consume) => {
+        seenUrls.push(req.url);
+        if (req.url.includes('/ExportContributors?') && !req.url.includes('MinimalDate=')) {
+          return { kind: 'error', status: 504, reason: 'http_status' };
+        }
+        if (req.url.includes('MinimalDate=01%2F01%2F2000')) {
+          return base.stream({ ...req, url: req.url.replace(/&MinimalDate=.*$/u, '') }, consume);
+        }
+        if (req.url.includes('/ExportContributors?')) {
+          await consume(Readable.from([`${HEADER.join(',')}\r\n`]));
+          return { kind: 'streamed', status: 200, finalUrl: req.url, value: 'done' };
+        }
+        return base.stream(req, consume);
+      },
+    };
+    const { rows } = await run({ fetcher: chunkedFetcher });
+    expect(rows).toHaveLength(1);
+    expect(seenUrls.some((u) => u.includes('MinimalDate=01%2F01%2F2000'))).toBe(true);
+    expect(seenUrls.some((u) => u.includes('MinimalDate=11%2F01%2F'))).toBe(true);
   });
 });

@@ -2393,6 +2393,7 @@ describe('the state, local and lobbying reference files', () => {
       'DC',
       'IA',
       'KS',
+      'KY',
       'LA',
       'MA',
       'MN',
