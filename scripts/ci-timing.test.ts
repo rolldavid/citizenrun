@@ -444,6 +444,7 @@ describe('the plan: scope by changed paths and reuse of a green run', () => {
       'pnpm-lock.yaml',
       'package.json',
       'pnpm-workspace.yaml',
+      'patches/domutils@3.2.2.patch',
       '.github/workflows/ci.yml',
       '.github/actions/setup/action.yml',
       'scripts/build-service.ts',
