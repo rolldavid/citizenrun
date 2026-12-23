@@ -12,6 +12,13 @@ export type FollowButtonProps = {
   onToggle: () => void;
   /** The standard height (default) or the small one, for a row. */
   size?: 'md' | 'sm';
+  /**
+   * Default 'quiet': an outline button that turns solid once following. 'lead': the main button of a
+   * page's header, solid until it is pressed and an outline button once following.
+   */
+  emphasis?: 'quiet' | 'lead';
+  /** Default false: as wide as the wider of its two labels. True: as wide as what holds it. */
+  fullWidth?: boolean;
   /** The name the accessible label follows: "Follow Dana Okafor". */
   subject: string;
   /** The person or office followed: the done state stamps once for each press on it. */
@@ -21,11 +28,14 @@ export type FollowButtonProps = {
 
 // As wide as the wider of its two labels, wherever it stands.
 const HUGS: ViewStyle = { alignSelf: 'flex-start' };
+const FILLS: ViewStyle = { alignSelf: 'stretch' };
 
 function FollowControl({
   following,
   onToggle,
   size = 'md',
+  emphasis = 'quiet',
+  fullWidth = false,
   subject,
   testID,
 }: FollowButtonProps): JSX.Element {
@@ -38,14 +48,14 @@ function FollowControl({
     ? { accessibilityHint: t('ui.actions.unfollowHint') }
     : { haptic: 'medium' as const };
   return (
-    <View style={HUGS}>
+    <View style={fullWidth ? FILLS : HUGS}>
       <WidthLock
         size={size}
         twin={following ? { label: follow, done: false } : { label: done, done: true }}
       >
         <Animated.View style={stamp}>
           <Button
-            variant={following ? 'primary' : 'secondary'}
+            variant={following === (emphasis === 'lead') ? 'secondary' : 'primary'}
             size={size}
             label={following ? done : follow}
             done={following}
@@ -69,7 +79,8 @@ function FollowControl({
 /**
  * C-FollowButton: Follow outside the action row. An outline button, and the ink button with the
  * check once following, at one width in both states so the row beside it never shifts. Turning on
- * stamps once (MO-follow); there is no third state and no color.
+ * stamps once (MO-follow); there is no third state and no color. As the lead of a page's header it
+ * is the other way round: solid while there is something to do, an outline button once done.
  */
 export function FollowButton(props: FollowButtonProps): JSX.Element {
   // A button handed another subject starts again, so a done state it arrives with never stamps.
