@@ -1046,6 +1046,33 @@ describe('PostScreenView', () => {
     }
   });
 
+  it('the picture fills its side of the dialog, and the page keeps it in the middle of its pane', () => {
+    draw(fixtures.postDialog, EXPANDED);
+    const dialog = screen.getByRole('dialog', { name: 'Post' });
+    // Sized to the picture: four fifths as wide as it is tall, and the pane of the words.
+    const tall = Number.parseFloat(dialog.style.height);
+    expect(Number.parseFloat(dialog.style.width)).toBe(Math.round(tall * 0.8) + size.messagesList);
+    /** The most the media's box may take of its pane; '' where it takes all of it. */
+    const widest = (): string => {
+      let box: HTMLElement | null = screen.getByTestId('post.media');
+      while (box !== null && box.style.maxWidth === '') box = box.parentElement;
+      return box?.style.maxWidth ?? '';
+    };
+    expect(widest()).toBe('');
+    draw(fixtures.postPhoto, EXPANDED);
+    expect(widest()).toMatch(/px$/u);
+  });
+
+  it('the tags of the two panes are chips that link to what they name', () => {
+    draw(fixtures.postDialog, EXPANDED);
+    const tag = screen.getByTestId('post.tag-row-office');
+    expect(tag.getAttribute('role')).toBe('link');
+    expect(tag.getAttribute('href')).toMatch(/^\/office\//u);
+    expect(tag.textContent).not.toBe('');
+    // In the words' own column under the caption, not a row of the list's height.
+    expect(before(screen.getByTestId('post.caption'), tag)).toBe(true);
+  });
+
   it('asks the repost question in a dialog at expanded', () => {
     draw(fixtures.postRepostDialog, EXPANDED);
     expect(screen.getByRole('dialog', { name: 'Repost to your followers?' })).toBeTruthy();
