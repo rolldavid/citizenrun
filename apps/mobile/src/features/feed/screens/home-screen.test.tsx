@@ -28,6 +28,7 @@ import {
   homeFeed,
   homeFeedOfficeSuggestion,
   homeItemSuggestions,
+  homeLoading,
   homeNewFilingMenu,
   homeNewFilingReport,
   homeNoFollows,
@@ -591,5 +592,24 @@ describe('HomeScreenView, at each width', () => {
     // Each module waits under its own header, and no person is drawn yet.
     expect(within(column).queryAllByRole('link')).toHaveLength(0);
     expect(within(column).getAllByRole('progressbar').length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('keeps the right column beside the feed while the first page loads', () => {
+    // With the column drawn, the skeletons stand where the feed's cards will, not mid-page.
+    drawOn(homeLoading, DESKTOP);
+    const column = screen.getByTestId('feed.right-column');
+    const deadlines = within(column).getByText(t('feed:aside.deadlines'));
+    const people = within(column).getByText(t('feed:aside.people'));
+    expect(before(deadlines, people)).toBe(true);
+    // Both modules wait: rows of skeleton and nobody to follow yet.
+    expect(within(column).queryAllByRole('link')).toHaveLength(0);
+    expect(within(column).queryAllByRole('button')).toHaveLength(0);
+    expect(within(column).getAllByRole('progressbar')).toHaveLength(4);
+
+    for (const viewport of [TABLET, COMPACT]) {
+      drawOn(homeLoading, viewport);
+      expect(screen.getByTestId('feed.screen')).toBeTruthy();
+      expect(screen.queryByTestId('feed.right-column')).toBeNull();
+    }
   });
 });

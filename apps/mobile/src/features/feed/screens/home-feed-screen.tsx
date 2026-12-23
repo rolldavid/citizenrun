@@ -28,7 +28,7 @@ import { FeedCell } from '../components/feed-cell';
 import { FEED_TEST_IDS } from '../components/feed-test-ids';
 import { rowKey, rowVideo, useFeedCanvases } from '../components/feed-items';
 import type { Row } from '../components/feed-items';
-import { HomeAside } from '../components/home-aside';
+import { HomeAside, HomeAsideLoading } from '../components/home-aside';
 import { HomeOverlays } from '../components/home-overlays';
 import { newSnapshotAction } from '../components/new-snapshot';
 import { homeFilingWindows, presentHomeToast } from '../components/present-home';
@@ -351,13 +351,15 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
 }
 function HomeStates({ vm }: { vm: HomeViewModel }): JSX.Element {
   const { t } = useHomeT();
-  const { breakpoint } = useBreakpoint();
+  const { breakpoint, showsRightColumn } = useBreakpoint();
   if (vm.status === 'ready') return <Ready vm={vm} />;
   return (
     <Screen
       width="feed"
       scroll={false}
       appBar={breakpoint === 'compact' ? homeBar(0, MESSAGES_HREF) : null}
+      // The skeletons stand where the feed will: beside the right column wherever it is drawn.
+      aside={vm.status === 'loading' && showsRightColumn ? <HomeAsideLoading t={t} /> : null}
       testID="feed.screen"
     >
       {vm.status === 'loading' ? (
