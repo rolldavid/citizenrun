@@ -60,6 +60,9 @@ const ROW: ViewStyle = {
 };
 const ROW_PANEL: ViewStyle = { ...ROW, paddingHorizontal: space.x3 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+// Beside a value the action keeps its own width and the value wraps: a word is never broken.
+const WORDS_BESIDE: ViewStyle = { flexGrow: 1, flexShrink: 0 };
+const VALUE: ViewStyle = { flexShrink: 1, minWidth: 0 };
 
 /**
  * Gives a control the focus where a layer notes what had it and hands it back: on the web, whose
@@ -189,15 +192,17 @@ export function Menu({
               ]}
             >
               {item.icon === undefined ? null : <Icon name={item.icon} size="medium" tone={tone} />}
-              <View style={WORDS}>
+              <View style={item.value === undefined ? WORDS : WORDS_BESIDE}>
                 <Text role={panel ? 'label' : 'body'} tone={tone}>
                   {item.label}
                 </Text>
               </View>
               {item.value === undefined ? null : (
-                <Text role={panel ? 'caption' : 'body'} tone="secondary">
-                  {item.value}
-                </Text>
+                <View style={VALUE}>
+                  <Text role={panel ? 'caption' : 'body'} tone="secondary">
+                    {item.value}
+                  </Text>
+                </View>
               )}
             </View>
           </Pressable>

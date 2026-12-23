@@ -1,4 +1,4 @@
-import { BRAND } from '@citizenrun/shared';
+import { BRAND, createI18n, RECORD_NAMESPACES } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -798,6 +798,13 @@ describe('Rail', () => {
     drawState('labeledVisitorMethod');
     expect(screen.getByTestId('shell.rail-method').getAttribute('aria-current')).toBe('page');
     expect(item('explore').getAttribute('aria-current')).toBeNull();
+  });
+
+  it('names every row from the catalogs the app starts with', () => {
+    const i18n = createI18n();
+    for (const namespace of RECORD_NAMESPACES) i18n.removeResourceBundle('en', namespace);
+    renderWithProviders(<Rail {...STATES.labeledVisitor} />, { i18n });
+    expect(screen.getByTestId('shell.rail-method').textContent).toBe('How we count');
   });
 
   it('draws the mark alone until it is known who is here', () => {
