@@ -375,6 +375,24 @@ describe('MediaCarousel', () => {
     expect(pager()['tabIndex']).toBeUndefined();
   });
 
+  it('the pager that is a stop has the name ui.media.photoOf and the role group', () => {
+    draw(STATES.three);
+    expect(pager()['tabIndex']).toBe(0);
+    expect(pager()['role']).toBe('group');
+    expect(pager()['aria-label']).toBe('Photo 1 of 3');
+    // The name follows the page in view.
+    scroll('onMomentumScrollEnd', WIDTH);
+    expect(pager()['aria-label']).toBe('Photo 2 of 3');
+    // In a card the pages are the stops, and the pager says nothing of its own.
+    draw(STATES.three, {}, (carousel) => (
+      <MediaBoxContext value={{ href: '/p/1', onDoubleTap: null, onOpen: null, testID: null }}>
+        {carousel}
+      </MediaBoxContext>
+    ));
+    expect(pager()['role']).toBeUndefined();
+    expect(pager()['aria-label']).toBeUndefined();
+  });
+
   it('the pager shows a ring only while it has the focus', () => {
     // A phone draws an outline that has a width whether or not the view has focus, so at rest the
     // pager carries none: the three-photo post showed the focus ring round its photos on a phone.

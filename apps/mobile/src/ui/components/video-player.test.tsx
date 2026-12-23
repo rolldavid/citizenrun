@@ -9,7 +9,7 @@ import type { VideoFakeCall } from '@/test/platform/video';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
-import { color, size } from '@/ui/tokens';
+import { color, rule, size } from '@/ui/tokens';
 
 import { MediaBoxContext } from './media-tap-layer';
 import { VideoPlayer } from './video-player';
@@ -480,6 +480,35 @@ describe('VideoPlayer', () => {
     expect(calls().at(-1)).toMatchObject({ op: 'update', playing: true });
     press(STATES.autoplayOff, 'media');
     expect(calls().at(-1)).toMatchObject({ op: 'update', playing: false });
+  });
+
+  it('the focused state draws the ring inside the box, which cuts what leaves it', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const { root } = draw(STATES.activeAutoplay, { theme });
+      const ring = (): HTMLElement | null =>
+        screen.queryByTestId(`${STATES.activeAutoplay.testID}-focus-ring`);
+      expect(root.style.overflow).toBe('hidden');
+      expect(ring()).toBeNull();
+      const media = part(STATES.activeAutoplay, 'media');
+      if (media === null) {
+        throw new Error('the player draws no press target');
+      }
+      fireEvent.focus(media);
+      const drawn = ring();
+      expect(drawn).not.toBeNull();
+      // The ring of the focus color, inside the box's edge by the ring's width and its gap.
+      expect(drawn?.style.outlineStyle).toBe('solid');
+      expect(drawn?.style.outlineWidth).toBe(`${String(rule.focus)}px`);
+      expect(drawn?.style.outlineColor).toBe(written(color[theme].focusRing));
+      expect(drawn?.style.outlineOffset).toBe(`${String(-(rule.focus + rule.focusGap))}px`);
+      // It takes no press, no screen reader meets it, and the controls are not inside it.
+      expect(window.getComputedStyle(drawn as HTMLElement).pointerEvents).toBe('none');
+      expect(drawn?.getAttribute('aria-hidden')).toBe('true');
+      expect(root.contains(drawn)).toBe(true);
+      expect(drawn?.contains(part(STATES.activeAutoplay, 'mute'))).toBe(false);
+      fireEvent.blur(media);
+      expect(ring()).toBeNull();
+    }
   });
 
   it('contain, never cropped', () => {
