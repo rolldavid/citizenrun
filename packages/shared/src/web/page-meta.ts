@@ -53,6 +53,8 @@ export type PostMetaInput = {
   id: string;
   author: { handle: string };
   caption: string | null;
+  /** The words each photo carries (D-1084); left out by a caller that reads the title alone. */
+  media?: readonly { description?: string | null | undefined }[] | undefined;
   status: 'processing' | 'held' | 'live' | 'removed' | 'failed';
 };
 
@@ -236,11 +238,13 @@ export function userPageMeta(user: UserMetaInput, ctx: PageMetaContext): PublicP
 }
 
 /**
- * The head of `/p/:id` (E-WEB-18): a live post's caption cut at a word, else the generic sentence;
+ * The head of `/p/:id` (E-WEB-18): a live post's caption, or with none the words of its first slide,
+ * cut at a word, else the generic sentence;
  * always noindex.
  */
 export function postPageMeta(post: PostMetaInput, ctx: PageMetaContext): PublicPageMeta {
-  const caption = post.caption?.trim() ?? '';
+  const slide = post.media?.find((item) => typeof item.description === 'string')?.description;
+  const caption = (post.caption?.trim() ?? '') || (slide?.replaceAll('\n', ' ') ?? '');
   const handle = post.author.handle;
   return publicHead(
     {

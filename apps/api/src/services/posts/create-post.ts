@@ -1,7 +1,8 @@
 import { moderationFlags, postMedia, postTags, posts, uploads } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { ApiError, newId } from '@citizenrun/shared';
-import type { CreatePostBody, PostView } from '@citizenrun/shared';
+import type { CreatePostBody, PostView, SlideDesign } from '@citizenrun/shared';
+import { postWords } from '@citizenrun/shared/slide';
 import { postMediaKeys } from '@citizenrun/shared/storage';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
@@ -20,7 +21,9 @@ import type { TagInput } from './tags.ts';
 
 // E-POST-01: a photo or video post with a client-generated id. The post is written `processing`
 // with its media rows, and every media and screening job is enqueued in the same transaction, so
-// a rollback leaves neither (D-238). The caption, the keys and the tag ids are never logged.
+// a rollback leaves neither (D-238). A photo may carry the design of the words on it, which are
+// screened with the caption (D-1084). The caption, those words, the keys and the tag ids are never
+// logged.
 
 export type CreatePostResult = { created: boolean; post: PostView };
 
@@ -28,7 +31,7 @@ export type CreatePostWrite = {
   id: string;
   authorId: string;
   caption: string | null;
-  uploads: ReadonlyArray<{ id: string; kind: 'photo' | 'video' }>;
+  uploads: ReadonlyArray<{ id: string; kind: 'photo' | 'video'; slide?: SlideDesign | null }>;
   tags: readonly TagInput[];
   keywordList: KeywordListName | null;
   needsScreen: boolean;
@@ -160,6 +163,7 @@ export async function createPostInTx(
       objectKey: keys.object,
       thumbKey: keys.thumb,
       posterKey: keys.poster,
+      slide: upload.slide ?? null,
       createdAt: now,
     };
   });
@@ -253,12 +257,13 @@ export async function createPost(
   }
   // 2. The kill switch.
   await requireSwitch(deps, 'posting_open', 'posting_paused');
-  // 3. The text gate.
+  // 3. The text gate, over the caption and the words of every slide.
   const caption = normalizeSocialText(body.caption);
+  const slides = body.media.map((item) => item.slide ?? null);
   const db = deps.db;
   const gate = await gateText(db, {
     kind: 'caption',
-    text: caption,
+    text: postWords(caption, slides),
     author: { id: viewerId, createdAt: viewer.createdAt },
     now,
   });
@@ -272,12 +277,16 @@ export async function createPost(
   const tags = lowerCaseTags(body.tags ?? []);
   const outcome = await db.transaction(async (tx) => {
     const locked = await lockUploads(tx, viewerId, keys);
+    // Words go on a photo: a video has no slide.
+    if (locked.some((upload, index) => upload.kind === 'video' && slides[index] !== null)) {
+      throw new ApiError('media_invalid');
+    }
     await checkTags(tx, viewerId, tags);
     return createPostInTx(tx, deps, {
       id,
       authorId: viewerId,
       caption,
-      uploads: locked,
+      uploads: locked.map((upload, index) => ({ ...upload, slide: slides[index] ?? null })),
       tags,
       keywordList: gate.keywordList,
       needsScreen: gate.needsScreen,

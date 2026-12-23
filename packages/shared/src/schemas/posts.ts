@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { LIMITS } from '../policy/limits.ts';
 import { OfficeSummarySchema } from './civic.ts';
 import { MediaSchema, pageSchema } from './common.ts';
+import { SlideDesignSchema } from './slide.ts';
 import { optionalText } from './text-input.ts';
 import { UserSummarySchema } from './users.ts';
 
@@ -20,12 +21,16 @@ export const TagRefSchema = z
 
 export type TagRef = z.infer<typeof TagRefSchema>;
 
-/** One finished photo or video of a post (D-471); the 320-wide copy is `display.thumb`. */
+/**
+ * One finished photo or video of a post (D-471); the 320-wide copy is `display.thumb`. `description`
+ * is the words of a slide in reading order, null for a photo or video that carries none (D-1084).
+ */
 export const PostMediaSchema = z
   .object({
     id: z.uuid(),
     kind: z.enum(['image', 'video']),
     display: MediaSchema,
+    description: z.string().nullable().optional(),
   })
   .meta({ id: 'PostMedia' });
 
@@ -76,7 +81,13 @@ export const CreatePostBodySchema = z
     id: z.uuidv7(),
     caption: optionalText(LIMITS.captionChars),
     media: z
-      .array(z.object({ uploadKey: z.string().min(1).max(200).startsWith('incoming/') }))
+      .array(
+        z.object({
+          uploadKey: z.string().min(1).max(200).startsWith('incoming/'),
+          // The design of a photo that carries words; its words are screened as the caption is.
+          slide: SlideDesignSchema.nullable().optional(),
+        }),
+      )
       .min(1)
       .max(LIMITS.photosPerPost)
       .superRefine((items, ctx) => {
