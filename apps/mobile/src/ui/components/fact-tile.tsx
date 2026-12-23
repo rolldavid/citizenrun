@@ -130,9 +130,9 @@ export function DaysLeftBlock({
  * never leaves a dash. "About", and "up to" before a legal maximum, are a small word on the figure's
  * baseline. Under a value that is worked out, disputed or past its freshness target one caption
  * says so, in the line's place; a disputed tile keeps its value. Two stand in a row inside
- * `FactTiles`; at large text they stack, but for a page's two lead tiles, whose words wrap instead. With `onPress` or a `proof` the tile is one target that
- * opens the value's footing: it gives under a finger as every pressable surface does, and draws no
- * chevron, no icon and no underline to say so.
+ * `FactTiles`; at large text they stack, but for a page's two lead tiles, whose words wrap instead.
+ * With `onPress` or a `proof` the tile is one target that opens the value's footing: it gives under a
+ * finger as every pressable surface does, and draws no chevron, no icon and no underline to say so.
  */
 export function FactTile({
   label,
