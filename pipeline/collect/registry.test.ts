@@ -146,13 +146,15 @@ describe('the recipe registry', () => {
         expect(entry.blocked, entry.source).toBe(true);
       }
     }
-    // The scheduled runs' browser never got these lists (D-1005): the Arkansas table never fills
-    // and the Montana grid has no working export for the pipeline's agent.
-    for (const id of ['ar-sos', 'mt-sos']) {
+    // Arkansas stays browser-local because robots.txt disallows its DataTables endpoint.
+    for (const id of ['ar-sos']) {
       const row = rows.get(id);
       expect(row?.mode, id).toBe('browser-local');
       expect(row?.owner_item, id).toBeDefined();
       expect(entries.find((entry) => entry.source === id)?.blocked, id).toBe(true);
     }
+    // Montana's ASP.NET CSV export works over plain HTTP and is not blocked.
+    expect(rows.get('mt-sos')?.mode).toBe('http');
+    expect(entries.find((entry) => entry.source === 'mt-sos')?.blocked).not.toBe(true);
   });
 });

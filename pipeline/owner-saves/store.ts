@@ -77,6 +77,15 @@ export async function storeLocalSave(
     if (projection.length !== file.bytes || !parseSpokane(projection, file.name))
       throw Error('Invalid Spokane roster projection');
   }
+  if (file.folder === 'ks-conservation' || /^ks-conservation-.*\.json$/iu.test(file.name.trim())) {
+    const { ksConservation, ksConservationLimit, parseKsConservation } =
+      await import('../sources/state-local-rosters/ks-conservation.ts');
+    if (file.folder !== ksConservation.folder || file.bytes > ksConservationLimit)
+      throw Error('Only the prepared Kansas conservation roster is allowed');
+    projection = await readFile(file.path);
+    if (projection.length !== file.bytes || !parseKsConservation(projection, file.name))
+      throw Error('Invalid Kansas conservation roster projection');
+  }
   const sha256 = projection
     ? createHash('sha256').update(projection).digest('hex')
     : await sha256Of(file.path);

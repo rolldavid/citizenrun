@@ -16,7 +16,7 @@ import { runStateFor } from '@/lib/view-models/run-state';
 import { buildUserEntry } from '@/lib/view-models/user-href';
 
 import type { MapLevel } from '../map/layers';
-import type { MapSelection, OfficeMapProps } from '../map/office-map.types';
+import type { MapCameraRequest, MapSelection, OfficeMapProps } from '../map/office-map.types';
 
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
 import type {
@@ -244,6 +244,24 @@ export function initialLevel(home: LngLatBounds | null): MapLevel {
   return home === null ? 'federal' : 'local';
 }
 
+/**
+ * MAP-first-open-sequence: whether this mount of the map is asked to play it. Only the session's
+ * first open, only with a home area, and never when the map opens on an office's district or a place.
+ */
+export function firstOpenSequenceOf(input: {
+  firstOpenOwed: boolean;
+  homeBounds: LngLatBounds | null;
+  selection: MapSelection | null;
+  cameraRequest: MapCameraRequest | null;
+}): boolean {
+  return (
+    input.firstOpenOwed &&
+    input.homeBounds !== null &&
+    input.selection === null &&
+    input.cameraRequest === null
+  );
+}
+
 /** The district to highlight for an office; null for none and for a level with no layer. */
 export function highlightOf(office: OfficeSummary | null): OfficeMapProps['highlight'] {
   if (office === null) return null;
@@ -295,7 +313,7 @@ export function officeEntryOf(
         runOffice(office, { openPlan: true });
       },
       onToggleFollow: () => {
-        toggles.setFollowing(office.id, !office.viewer.following);
+        toggles.setFollowing(office, !office.viewer.following);
       },
       onToggleBookmark: () => {
         toggles.setBookmarked(office.id, !office.viewer.bookmarked);

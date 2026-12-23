@@ -9,8 +9,11 @@ import { contentTypeOf, extOf, matchSave } from '../../owner-saves/match.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
+import { SOURCE as flSource } from './fl.ts';
 import { SOURCE as okSource } from './ok.ts';
 import { SOURCE as miSource } from './mi.ts';
+import { SOURCE as mnSource } from './mn.ts';
+import { SOURCE as neSource } from './ne.ts';
 import { hiElectionOf, hiMediaUrls, hiResults } from './hi.ts';
 import { runHistory } from './history.ts';
 import { runStateResults } from './index.ts';
@@ -97,8 +100,24 @@ describe('reviewed hand saves in the results store', () => {
           expect(url.host).toBe('www.elections.alaska.gov');
           expect(url.pathname).toContain('/' + entry.date.slice(2, 4) + 'GENR/');
           expect(url.pathname.endsWith('/' + entry.name)).toBe(true);
+        } else if (entry.state === 'HI') {
+          expect(entry.source).toBe(hiResults.id);
+          expect(hiElectionOf(entry.date)).toBe('general');
+          expect(hiMediaUrls(entry.date, 'general')).toContain(entry.url);
+        } else if (entry.state === 'FL') {
+          expect(entry.source).toBe(flSource.id);
+          expect(url.host).toBe('results.elections.myflorida.com');
+          expect(entry.name).toContain(entry.date.replaceAll('-', ''));
+        } else if (entry.state === 'MN') {
+          expect(entry.source).toBe(mnSource.id);
+          expect(url.host).toBe('electionresultsfiles.sos.mn.gov');
+          expect(url.pathname).toContain('/' + entry.date.replaceAll('-', '') + '/');
+        } else if (entry.state === 'NE') {
+          expect(entry.source).toBe(neSource.id);
+          expect(url.host).toBe('electionresults.nebraska.gov');
+          expect(entry.name).toContain(entry.date.slice(0, 4));
         } else {
-          expect(entry.state === 'MI' || entry.state === 'OK').toBe(true);
+          expect(['MI', 'OK']).toContain(entry.state);
           expect(entry.source).toBe(entry.state === 'MI' ? miSource.id : okSource.id);
           expect(url.host).toBe(
             entry.state === 'MI' ? 'mvic.sos.state.mi.us' : 'results.okelections.gov',
@@ -146,7 +165,7 @@ describe('reviewed hand saves in the results store', () => {
       'ok-sos-results-exports-20261103-race.csv',
       new TextEncoder().encode('untrusted'),
     );
-    for (const source of [okSource, miSource]) {
+    for (const source of [okSource, miSource, flSource, mnSource, neSource]) {
       expect(canReadStored(source)).toBe(true);
       expect(canReadStored({ ...source, state: 'LA' })).toBe(false);
       expect(

@@ -755,9 +755,16 @@ function designatingTrack(
   };
 }
 
+const OTB_SIGNERS = cite(
+  'N.Y. Election Law § 6-164',
+  ELN_6_164,
+  'Enrolled members of a party entitled to vote in the nomination of a candidate for public office or the election of a candidate for party position in a primary election of such party, and equal in number to at least the number of signers required to designate a candidate for such office or position may file with the officer or board with whom or which are filed designating petitions for such office or position a petition requesting an opportunity to write in the name of a candidate or candidates enrolled in such party, who need not be specified, for such office or position.',
+);
+
 /** The opportunity to ballot petition: a write-in line at the primary (§§ 6-158(4), 6-164). */
 function opportunityTrack(
   contest: ContestRef,
+  signers: Signers,
   holidays: StateHolidays,
   whereToFile: TrackOut['whereToFile'],
 ): TrackOut {
@@ -785,7 +792,14 @@ function opportunityTrack(
     ),
     petitionDue: computed(due.date, due.citation),
     fee: null,
-    signatures: null,
+    signatures:
+      signers.designating === null
+        ? null
+        : computed(signers.designating.value, {
+            ...signers.designating.citation,
+            citation: `${OTB_SIGNERS.citation}; ${signers.designating.citation.citation}`,
+            quote: `${OTB_SIGNERS.quote} … ${signers.designating.citation.quote}`,
+          }),
     alternatives: [],
     whereToFile,
     withdrawalDeadline: null,
@@ -848,6 +862,11 @@ const VILLAGE_CALENDAR_FROM_THIRD_TUESDAY = cite(
   'N.Y. Election Law § 15-104(1)(b)',
   ELN_15_104,
   'Any provision of a resolution adopted pursuant to this subdivision shall not otherwise alter the political calendar for any such election, which shall continue to be computed from the third Tuesday of March.',
+);
+const VILLAGE_WHERE_TO_FILE = cite(
+  'N.Y. Election Law § 15-108(10)',
+  'https://legislation.nysenate.gov/pdf/laws/ELN15-108/',
+  'A written objection to an independent nominating petition, designating petition or certificate of nomination shall be filed in the office of the village clerk no later than one day following the last date upon which such petition or certificate may be filed or within one day after such petition or certificate is received by the village clerk, if such petition or certificate is mailed as provided by law, whichever is later.',
 );
 const VILLAGE_SIGNERS = cite(
   'N.Y. Election Law § 15-108(6)',
@@ -925,7 +944,7 @@ function villageTrack(office: OfficeRef, contest: ContestRef, holidays: StateHol
     fee: null,
     signatures: villageSigners(office, contest),
     alternatives: [],
-    whereToFile: null,
+    whereToFile: computed('the office of the village clerk', VILLAGE_WHERE_TO_FILE),
     withdrawalDeadline: computed(decline.date, decline.citation),
   };
 }
@@ -947,7 +966,7 @@ function filingTracks(
       if (contest.kind === 'primary') {
         return [
           designatingTrack(contest, signers, holidays, board),
-          opportunityTrack(contest, holidays, board),
+          opportunityTrack(contest, signers, holidays, board),
         ];
       }
       return contest.kind === 'general'

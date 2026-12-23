@@ -95,6 +95,7 @@ export type OfficeMapProps = {
   ) => void;
   onNearMe: () => void; // the view-model reads the position and answers with a cameraRequest
   onViewportChange: (viewport: MapViewport) => void; // at camera idle
+  onCameraRequestEnd: (seq: number) => void; // the request's camera move has ended
   onStateChange: (state: 'loading' | 'ready' | 'error' | 'unsupported') => void;
   onRetry: () => void; // "Try again": the view-model refetches MapMeta; the surface remounts
 };

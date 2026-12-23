@@ -114,7 +114,12 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
           citation: 'IC 3-8-2-6'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/treasurer/'
+            quote: 'The county treasurer, along with the board of county commissioners, makes up the county board of finance, which has the inherent duties to determine the local public depositories for all the public funds of the county, as well as review the overall investment policy.'
+            citation: 'IC 5-13-7-1'
         pay: null
         pay_range: null
         benefits: null
@@ -312,7 +317,17 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
           citation: 'IC 3-8-2-6'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.in.gov/sboa/files/Byrns_Payroll_2025-Spring-Auditors_Part-1-Virtual.pdf'
+            quote: 'IC 36-2-5-3 provides that the county fiscal body shall fix the compensation of officers, deputies and employees, fix the number of officers, deputies and employees, describe and classify positions and services, and adopt schedules of compensation'
+            citation: 'IC 36-2-5-3'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.in.gov/sboa/files/Rogers_Appropriations_2018.pdf'
+            quote: 'The county fiscal body shall appropriate money to be paid out of the county treasury, and money may be paid out of the treasury only under an appropriation made by the fiscal body, except as otherwise provided by law.'
+            citation: 'IC 36-2-5-2(b)'
         pay: null
         pay_range: null
         benefits: null

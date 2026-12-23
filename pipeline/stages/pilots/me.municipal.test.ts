@@ -192,6 +192,15 @@ const STATUTES = 'https://legislature.maine.gov/statutes/';
 const MERGED = join(repoRoot(), 'data', 'templates', 'me');
 
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  'city-council': [
+    ['zoning-land-use', 2],
+    ['property-tax-levy', 2],
+    ['police-jail-budget', 2],
+    ['public-employee-bargaining', 2],
+    ['poll-worker-appointments', 3],
+    ['election-administration', 2],
+    ['public-fund-investment', 2],
+  ],
   'town-meeting-moderator': [['election-administration', 1]],
   'town-select-board': [
     ['zoning-land-use', 2],
@@ -220,6 +229,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   ],
   // 21-A M.R.S. 505: "The clerk of the municipality is the supervisor of all elections".
   'plantation-clerk': [['election-administration', 2]],
+  'plantation-tax-collector': [['public-fund-investment', 1]],
   // 30-A M.R.S. 5603(2)(C): the treasurer banks the receipts; 5706: invests as the officers direct.
   'plantation-treasurer': [['public-fund-investment', 2]],
 };
@@ -294,11 +304,15 @@ describe('Maine statute pass, municipal', () => {
       }
     }
     expect(found).toEqual(STATUTE_POWERS);
-    // Tax collection alone is not a power in the reference list.
-    expect(entry('plantation-tax-collector').powers).toEqual([]);
-    // A placeholder office gets no power rows (PIPE-expand step 2), so the council each city's
-    // charter sizes carries none.
-    expect(entry('city-council').powers).toEqual([]);
+    // The plantation tax collector carries its statutory collection power, and the city-council
+    // placeholder entry carries its statutory powers in the template while expanding to no rows.
+    expect(entry('plantation-tax-collector').powers.map((p) => [p.power, p.relevance])).toEqual(
+      STATUTE_POWERS['plantation-tax-collector'],
+    );
+    expect(entry('city-council').powers.map((p) => [p.power, p.relevance])).toEqual(
+      STATUTE_POWERS['city-council'],
+    );
+    expect(powerRows(ROCKLAND_CITY, 'Rockland city City Council')).toEqual([]);
 
     const cases: [string, string, string][] = [
       [APPLETON_TOWN, 'Appleton town Select Board', 'town-select-board'],
@@ -347,7 +361,7 @@ describe('Maine statute pass, municipal', () => {
     ]);
     expect(
       powerRows(MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Collector of Taxes'),
-    ).toEqual([]);
+    ).toEqual(entryRows('plantation-tax-collector'));
     expect(powerRows(ROCKLAND_CITY, 'Rockland city City Council')).toEqual([]);
   });
 

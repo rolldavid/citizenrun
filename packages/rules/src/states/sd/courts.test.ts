@@ -264,7 +264,7 @@ describe('South Dakota courts part', () => {
     expect(request?.closesOn.value).toBe('2028-08-01');
     expect(request?.closesOn.citation.citation).toBe('ARSD 5:02:06:03.02');
     expect(request?.whereToFile?.value).toBe('the Secretary of State');
-    expect(request?.signatures).toBeNull();
+    expect(request?.signatures?.value).toEqual({ kind: 'none' });
   });
 
   it('a year outside the served years, an unknown id or a contest before the text read', () => {
@@ -351,9 +351,9 @@ describe('South Dakota statute pass, court rules', () => {
       office: district5,
       contest: { date: '2024-11-05', kind: 'retention', party: null },
     });
-    expect(tracks.map((t) => [t.track, t.closesOn.value, t.closesTime, t.signatures])).toEqual([
-      ['incumbent', '2024-08-06', null, null],
-    ]);
+    expect(
+      tracks.map((t) => [t.track, t.closesOn.value, t.closesTime, t.signatures?.value ?? null]),
+    ).toEqual([['incumbent', '2024-08-06', null, { kind: 'none' }]]);
     // A general contest on the seat's track set files nothing: the question is never a general.
     expect(
       rules.filingTracks({

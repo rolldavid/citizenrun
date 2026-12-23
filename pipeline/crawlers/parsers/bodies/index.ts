@@ -27,6 +27,15 @@ export {
 } from './members.ts';
 export type { FindingTarget, SentenceField } from './sentences.ts';
 export { termFromText, writtenDate } from './terms.ts';
+export { fingerprintDirectory, rankDirectoryCandidates } from './directory-fingerprint.ts';
+export type {
+  DirectoryFingerprintInput,
+  DirectoryFingerprintResult,
+  DirectoryPlatform,
+  DomainConfidenceTier,
+  RejectionReason,
+  UniversalParser,
+} from './directory-fingerprint.ts';
 
 /** A grounded value a page's sentence states, in its canonical form (PIPE-grounding step 6). */
 export type BodyFinding = {
@@ -92,10 +101,15 @@ export function readBodyPage(page: {
     list.members.length > 0 &&
     list.members.length < page.schoolBoard.seats &&
     (list.family === 'table' || list.family === 'council_roster');
+  const atLargeDistrictCms =
+    page.schoolBoard !== undefined &&
+    list.family === 'district_cms' &&
+    list.members.length > 0 &&
+    list.members.every((m) => m.seat === null);
   const candidates =
     page.schoolBoard &&
     !list.tooMany &&
-    (!list.members.length || numberedGeneric || incompleteGeneric) &&
+    (!list.members.length || numberedGeneric || incompleteGeneric || atLargeDistrictCms) &&
     (page.role === 'members' || page.role === 'home')
       ? schoolList(text, keys, page.schoolBoard.seats, page.today, page.html)
       : [];

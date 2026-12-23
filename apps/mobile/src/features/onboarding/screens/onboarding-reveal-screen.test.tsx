@@ -1,12 +1,20 @@
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { JSX } from 'react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { loadExploreMapParts } from '@/features/explore';
+import { DistrictRevealPin, loadExploreMapParts } from '@/features/explore';
+import {
+  FIXTURE_REVEAL_DISTRICTS,
+  fixtureLocationResult,
+} from '@/features/onboarding/view-models/__fixtures__/reveal-districts';
+import { buildDistrictReveal } from '@/features/onboarding/view-models/reveal.build';
 import * as fixtures from '@/features/onboarding/view-models/reveal.fixtures';
 import type { DistrictRevealViewModel } from '@/features/onboarding/view-models/reveal.types';
+import { hapticsFake } from '@/test/platform/haptics';
 import { mapFake } from '@/test/platform/map';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { ReducedMotionOverride } from '@/ui/motion';
 
 import { OnboardingRevealScreenView } from './onboarding-reveal-screen';
 
@@ -34,6 +42,21 @@ const SUMMARY = 'onboarding.reveal-summary';
 const ROW = 'onboarding.reveal-row';
 const CONTINUE = 'onboarding.reveal-continue';
 const FOURTEEN = 'You live in 14 districts with 38 elected offices.';
+const STEP = 240;
+const MAP_WAIT_MS = 1200;
+/** Motion reduced: everything arrives at once, as it does where the sequence cannot play. */
+const STILL: RenderWithProvidersOptions = { reducedMotion: true };
+/** The first six fixture districts in the reveal's order, smallest first. */
+const FIRST_SIX = [
+  'Fixture City Ward 3',
+  'Fixture City',
+  'Fixture School District',
+  'Fixture Water District',
+  'Fixture Soil District',
+  'Fixture Township',
+];
+const LIGHT = { method: 'impact', weight: 'light' } as const;
+const SUCCESS = { method: 'notify', kind: 'success' } as const;
 
 /**
  * Tells every box that waits for its size what it is, as the first layout does: the map mounts its
@@ -53,17 +76,86 @@ function layOut(): void {
   }
 }
 
-/** Renders the screen from one view-model, in place of whatever was drawn before, and lays the map out. */
-function draw(vm: DistrictRevealViewModel, options: RenderWithProvidersOptions = {}): void {
+/**
+ * Renders the screen from one view-model, in place of whatever was drawn before, and lays the map
+ * out. With `pin`, the reveal is held at that many districts, as the fixture registry holds it.
+ */
+function draw(
+  vm: DistrictRevealViewModel,
+  options: RenderWithProvidersOptions = {},
+  pin: number | null = null,
+): void {
   cleanup();
   mapFake.reset();
-  renderWithProviders(<OnboardingRevealScreenView vm={vm} />, options);
+  const view = <OnboardingRevealScreenView vm={vm} />;
+  renderWithProviders(
+    pin === null ? view : <DistrictRevealPin shown={pin}>{view}</DistrictRevealPin>,
+    options,
+  );
   layOut();
 }
 
-/** The rows' titles, top to bottom. */
+/** The level each of the first six fixture districts is named with under its name. */
+function levelOf(name: string): string {
+  if (name === 'Fixture City Ward 3' || name === 'Fixture City' || name === 'Fixture Township') {
+    return 'Local';
+  }
+  return 'Special district';
+}
+
+/** The rows' texts, top to bottom; none when no row is drawn. */
 function rowNames(): string[] {
-  return screen.getAllByTestId(ROW).map((row) => row.textContent);
+  return screen.queryAllByTestId(ROW).map((row) => row.textContent);
+}
+
+/** The map reports that it has loaded. */
+function mapReady(): void {
+  act(() => {
+    mapFake.emitStatus({ kind: 'ready', styleErrors: 0 });
+  });
+}
+
+function pass(ms: number): void {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+}
+
+/** Lets `count` steps of the reveal pass, one at a time, as frames show them. */
+function steps(count: number): void {
+  for (let step = 0; step < count; step += 1) pass(STEP);
+}
+
+/** The sequence's clock and the clock the haptics' gap is read from, moved by hand. */
+function holdTheClock(): void {
+  vi.useFakeTimers({
+    toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+  });
+}
+
+/** The closing line while it only holds its place: the sentence, hidden from sight and from a screen reader. */
+function heldLines(): Element[] {
+  return [
+    ...screen.getByTestId('onboarding.reveal').querySelectorAll('[aria-hidden="true"]'),
+  ].filter((element) => element.textContent === FOURTEEN);
+}
+
+/** How many camera moves the map was asked for. */
+function fits(): Extract<(typeof mapFake.calls)[number], { op: 'fitBounds' }>[] {
+  return mapFake.calls.flatMap((call) => (call.op === 'fitBounds' ? [call] : []));
+}
+
+/**
+ * The opacity the reveal's own content is drawn at, '' when it sets none: the content is the
+ * nearest holder of the map that also holds the closing line.
+ */
+function contentOpacity(): string {
+  let element: HTMLElement | null = screen.getByTestId(MAP);
+  while (element !== null && !element.textContent.includes(FOURTEEN)) {
+    element = element.parentElement;
+  }
+  if (element === null) throw new Error('the map and the line share no holder');
+  return element.style.opacity;
 }
 
 beforeAll(async () => {
@@ -75,10 +167,14 @@ beforeEach(() => {
   setViewport(430, 932);
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('OnboardingRevealScreenView', () => {
   it('draws fourteen districts: the map, the line, the rows and the button', () => {
     const onDone = vi.fn<() => void>();
-    draw({ ...fixtures.revealFourteen, onDone });
+    draw({ ...fixtures.revealFourteen, onDone }, STILL);
 
     // Every outline at once, on a map that takes no touch.
     expect(screen.getByTestId(MAP)).toBeTruthy();
@@ -114,12 +210,12 @@ describe('OnboardingRevealScreenView', () => {
   });
 
   it('gives the heading the focus', () => {
-    draw(fixtures.revealFourteen);
+    draw(fixtures.revealFourteen, STILL);
     expect(document.activeElement).toBe(screen.getByTestId(SUMMARY));
   });
 
   it('words one district with one office', () => {
-    draw(fixtures.revealOne);
+    draw(fixtures.revealOne, STILL);
     expect(screen.getByTestId(SUMMARY).textContent).toBe(
       'You live in 1 district with 1 elected office.',
     );
@@ -128,7 +224,7 @@ describe('OnboardingRevealScreenView', () => {
   });
 
   it('holds the place of a map whose addresses are loading', () => {
-    draw(fixtures.revealMapLoading);
+    draw(fixtures.revealMapLoading, STILL);
     expect(screen.getByTestId(MAP_WAIT)).toBeTruthy();
     expect(screen.queryByTestId(MAP)).toBeNull();
     expect(mapFake.lastProps()).toBeNull();
@@ -147,7 +243,7 @@ describe('OnboardingRevealScreenView', () => {
   });
 
   it('takes the box away when the device cannot draw a map', () => {
-    draw(fixtures.revealFourteen);
+    draw(fixtures.revealFourteen, STILL);
     expect(screen.getByTestId(MAP)).toBeTruthy();
     act(() => {
       mapFake.emitStatus({ kind: 'error', code: 'map.webgl_unavailable' });
@@ -171,7 +267,7 @@ describe('OnboardingRevealScreenView', () => {
   });
 
   it('names the districts that may include the person, and says the location is approximate', () => {
-    draw(fixtures.revealApproximate);
+    draw(fixtures.revealApproximate, STILL);
     expect(screen.getByTestId('onboarding.reveal-may-include').textContent).toBe(
       '2 more districts may include you. Each office page says how to check.',
     );
@@ -183,7 +279,7 @@ describe('OnboardingRevealScreenView', () => {
     expect(screen.getAllByTestId(ROW)).toHaveLength(14);
     expect(mapFake.lastProps()?.geojson['cr-overlay']?.features).toHaveLength(14);
 
-    draw({ ...fixtures.revealApproximate, approximateCount: 1 });
+    draw({ ...fixtures.revealApproximate, approximateCount: 1 }, STILL);
     expect(screen.getByTestId('onboarding.reveal-may-include').textContent).toBe(
       '1 more district may include you. Each office page says how to check.',
     );
@@ -204,7 +300,8 @@ describe('OnboardingRevealScreenView', () => {
     expect(mapFake.lastProps()?.styleUrl).toBe('https://map.example.test/style-light.json?v=7');
   });
 
-  it('draws every state at each width with no raw key', () => {
+  it('every fixture renders', () => {
+    expect(Object.keys(fixtures)).toContain('revealSequence');
     for (const [width, height] of [
       [360, 740],
       [430, 932],
@@ -213,12 +310,326 @@ describe('OnboardingRevealScreenView', () => {
     ] as const) {
       setViewport(width, height);
       for (const [name, vm] of Object.entries(fixtures)) {
-        draw(vm);
+        // Everything at once: the line is there, and it is the one heading.
+        draw(vm, STILL);
         const root = screen.getByTestId('onboarding.reveal');
         expect(root.textContent, name).not.toContain('{{');
         expect(root.textContent, name).not.toContain('reveal.');
         expect(screen.getAllByRole('heading', { level: 1 }), name).toHaveLength(1);
+        // And as the sequence starts: no raw key in what is drawn first either.
+        draw(vm);
+        const first = screen.getByTestId('onboarding.reveal');
+        expect(first.textContent, name).not.toContain('{{');
+        expect(first.textContent, name).not.toContain('reveal.');
+        expect(screen.getByTestId(CONTINUE), name).toBeTruthy();
       }
     }
+  });
+
+  it('mid-sequence shows the drawn rows only and no closing line', () => {
+    draw(fixtures.revealSequence, {}, 6);
+    expect(rowNames()).toEqual(FIRST_SIX.map((name) => `${name} ${levelOf(name)}`));
+    // Six outlines on the map, of the fourteen it holds.
+    expect(mapFake.lastProps()?.geojson['cr-overlay']?.features).toHaveLength(14);
+    expect(
+      mapFake.lastProps()?.layers.find((layer) => layer.id === 'cr-reveal-line')?.filter,
+    ).toEqual(['all', ['==', ['get', 'kind'], 'reveal'], ['<=', ['get', 'order'], 6]]);
+    // The line holds its place and cannot be seen, read or found.
+    expect(screen.queryByTestId(SUMMARY)).toBeNull();
+    expect(screen.queryAllByRole('heading')).toEqual([]);
+    const held = heldLines();
+    expect(held.length).toBeGreaterThan(0);
+    const holder = held[0] as HTMLElement;
+    expect(holder.style.opacity).toBe('0');
+    expect(holder.querySelector('[data-testid]')).toBeNull();
+    expect(holder.querySelector('[role="heading"]')).toBeNull();
+    // It stands where the line will: after the map, before the rows.
+    const firstRow = screen.getAllByTestId(ROW)[0] as HTMLElement;
+    expect(
+      screen.getByTestId(MAP).compareDocumentPosition(holder) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      holder.compareDocumentPosition(firstRow) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.getByTestId(CONTINUE).getAttribute('aria-disabled')).not.toBe('true');
+
+    // The notes wait for the line as well.
+    draw(fixtures.revealApproximate, {}, 6);
+    expect(rowNames()).toHaveLength(6);
+    expect(screen.queryByTestId('onboarding.reveal-may-include')).toBeNull();
+    expect(screen.queryByTestId('onboarding.reveal-approximate')).toBeNull();
+    // A pin holds the step under reduced motion too, as a capture is taken.
+    draw(fixtures.revealSequence, STILL, 6);
+    expect(rowNames()).toHaveLength(6);
+    expect(screen.queryByTestId(SUMMARY)).toBeNull();
+  });
+
+  it('the closing line, the rows without an outline and the notes come with the last district', () => {
+    // Fourteen outlined districts and one that has a row and no drawing.
+    const unmapped = {
+      district: {
+        id: '01890000-0000-7000-8000-000000000399',
+        tileId: 399,
+        name: 'Fixture Unmapped Ward',
+        level: 'local',
+        geometryQuality: 'exact',
+      },
+      approximate: false,
+      outline: null,
+      labelPoint: null,
+    } as const;
+    const vm: DistrictRevealViewModel = {
+      ...buildDistrictReveal(
+        fixtureLocationResult([unmapped, ...FIXTURE_REVEAL_DISTRICTS], 38, 'approx'),
+        { status: 'loading', data: null },
+        () => undefined,
+      ),
+      approximateCount: 2,
+      map: fixtures.revealFourteen.map,
+    };
+    expect(vm.districts).toHaveLength(14);
+    expect(vm.rows).toHaveLength(15);
+
+    // One short of the last: thirteen rows, and nothing of what comes with the line.
+    draw(vm, {}, 13);
+    expect(rowNames()).toHaveLength(13);
+    expect(rowNames().join('|')).not.toContain('Fixture Unmapped Ward');
+    expect(screen.queryByTestId(SUMMARY)).toBeNull();
+    expect(screen.queryByTestId('onboarding.reveal-may-include')).toBeNull();
+    expect(screen.queryByTestId('onboarding.reveal-approximate')).toBeNull();
+
+    // The last district: the line with both figures, every row, the caption and the notice.
+    draw(vm, {}, 14);
+    const line = screen.getByTestId(SUMMARY);
+    expect(line.textContent).toBe('You live in 15 districts with 38 elected offices.');
+    expect([...line.querySelectorAll('*')].map((part) => part.textContent)).toEqual(
+      expect.arrayContaining(['15', '38']),
+    );
+    expect(rowNames()).toHaveLength(15);
+    vm.rows.forEach((row, index) => {
+      expect(rowNames()[index], row.name).toContain(row.name);
+    });
+    expect(rowNames().at(-1)).toContain('Fixture Unmapped Ward');
+    expect(screen.getByTestId('onboarding.reveal-may-include').textContent).toContain(
+      '2 more districts may include you.',
+    );
+    expect(screen.getByTestId('onboarding.reveal-approximate')).toBeTruthy();
+    expect(heldLines()).toEqual([]);
+
+    draw(fixtures.revealApproximate, {}, fixtures.revealApproximate.districts.length);
+    expect(screen.getByTestId(SUMMARY).textContent).toBe(FOURTEEN);
+    expect(rowNames()).toHaveLength(fixtures.revealApproximate.rows.length);
+    expect(screen.getByTestId('onboarding.reveal-may-include')).toBeTruthy();
+    expect(screen.getByTestId('onboarding.reveal-approximate')).toBeTruthy();
+  });
+
+  it('the line takes focus when it cuts in', () => {
+    draw(fixtures.revealSequence, {}, 6);
+    expect(screen.queryAllByRole('heading')).toEqual([]);
+    expect(document.activeElement).not.toBe(heldLines()[0]);
+
+    draw(fixtures.revealSequence, {}, 14);
+    const headings = screen.getAllByRole('heading', { level: 1 });
+    expect(headings).toEqual([screen.getByTestId(SUMMARY)]);
+    expect(document.activeElement).toBe(screen.getByTestId(SUMMARY));
+
+    // And in the sequence itself, in the step that draws the last district.
+    holdTheClock();
+    draw(fixtures.revealFourteen);
+    mapReady();
+    steps(12);
+    expect(screen.queryByTestId(SUMMARY)).toBeNull();
+    expect(screen.queryAllByRole('heading')).toEqual([]);
+    pass(STEP);
+    expect(document.activeElement).toBe(screen.getByTestId(SUMMARY));
+  });
+
+  it('See them works from the first frame', () => {
+    holdTheClock();
+    const onDone = vi.fn<() => void>();
+    draw({ ...fixtures.revealFourteen, onDone });
+    // The sequence waits for its map: nothing is drawn yet, and the button is there.
+    expect(rowNames()).toEqual([]);
+    expect(screen.queryByTestId(SUMMARY)).toBeNull();
+    const button = screen.getByTestId(CONTINUE);
+    expect(button.textContent).toBe('See them');
+    expect(button.getAttribute('aria-disabled')).not.toBe('true');
+    fireEvent.click(button);
+    expect(onDone).toHaveBeenCalledTimes(1);
+
+    // And after the second district.
+    mapReady();
+    pass(STEP);
+    expect(rowNames()).toHaveLength(2);
+    fireEvent.click(screen.getByTestId(CONTINUE));
+    expect(onDone).toHaveBeenCalledTimes(2);
+  });
+
+  it('one district at a time, each with its row, and the camera stepping out', () => {
+    holdTheClock();
+    draw(fixtures.revealFourteen);
+    expect(rowNames()).toEqual([]);
+    expect(heldLines().length).toBeGreaterThan(0);
+    mapReady();
+    // The first district is drawn where the map opened.
+    expect(rowNames()).toEqual([`${FIRST_SIX[0] ?? ''} Local`]);
+    expect(fits()).toEqual([]);
+    pass(STEP - 1);
+    expect(rowNames()).toHaveLength(1);
+    pass(1);
+    expect(rowNames()).toHaveLength(2);
+    expect(fits()).toHaveLength(1);
+    steps(4);
+    expect(rowNames()).toEqual(FIRST_SIX.map((name) => `${name} ${levelOf(name)}`));
+    expect(screen.queryByTestId(SUMMARY)).toBeNull();
+    steps(8);
+    expect(rowNames()).toHaveLength(14);
+    expect(screen.getByTestId(SUMMARY).textContent).toBe(FOURTEEN);
+    expect(heldLines()).toEqual([]);
+    // Thirteen moves, each a fit over the step's length that stops at zoom 12.
+    expect(fits()).toHaveLength(13);
+    for (const fit of fits()) {
+      expect(fit.opts.durationMs).toBe(STEP);
+      expect(fit.opts.maxZoom).toBe(12);
+    }
+  });
+
+  it('a light haptic for each district and success for the last', () => {
+    holdTheClock();
+    draw(fixtures.revealFourteen);
+    expect(hapticsFake.calls).toEqual([]);
+    mapReady();
+    expect(hapticsFake.calls).toEqual([LIGHT]);
+    steps(12);
+    expect(hapticsFake.calls).toEqual(Array.from({ length: 13 }, () => LIGHT));
+    pass(STEP);
+    expect(hapticsFake.calls).toEqual([...Array.from({ length: 13 }, () => LIGHT), SUCCESS]);
+    steps(20);
+    expect(hapticsFake.calls).toHaveLength(14);
+
+    // One district: it is the last, so its haptic is the line's.
+    hapticsFake.reset();
+    draw(fixtures.revealOne);
+    mapReady();
+    expect(screen.getByTestId(SUMMARY).textContent).toBe(
+      'You live in 1 district with 1 elected office.',
+    );
+    expect(hapticsFake.calls).toEqual([SUCCESS]);
+  });
+
+  it('no haptic and no sequence under reduced motion', () => {
+    holdTheClock();
+    draw(fixtures.revealFourteen, STILL);
+    expect(rowNames()).toHaveLength(14);
+    expect(screen.getByTestId(SUMMARY).textContent).toBe(FOURTEEN);
+    mapReady();
+    steps(20);
+    expect(rowNames()).toHaveLength(14);
+    // The camera was created on every district and does not move.
+    expect(fits()).toEqual([]);
+    expect(hapticsFake.calls).toEqual([]);
+  });
+
+  it('no haptic when the map fails', () => {
+    holdTheClock();
+    draw(fixtures.revealFourteen);
+    expect(rowNames()).toEqual([]);
+    act(() => {
+      mapFake.emitStatus({ kind: 'error', code: 'map.load_failed' });
+    });
+    // Everything at once, without the box.
+    expect(screen.queryByTestId(MAP)).toBeNull();
+    expect(screen.queryByTestId(MAP_WAIT)).toBeNull();
+    expect(rowNames()).toHaveLength(14);
+    expect(screen.getByTestId(SUMMARY).textContent).toBe(FOURTEEN);
+    steps(20);
+    expect(hapticsFake.calls).toEqual([]);
+
+    // The same midway: what was not drawn yet arrives at once, unfelt.
+    draw(fixtures.revealFourteen);
+    mapReady();
+    steps(2);
+    expect(rowNames()).toHaveLength(3);
+    const before = hapticsFake.calls.length;
+    act(() => {
+      mapFake.emitStatus({ kind: 'error', code: 'map.webgl_unavailable' });
+    });
+    expect(rowNames()).toHaveLength(14);
+    expect(screen.getByTestId(SUMMARY)).toBeTruthy();
+    steps(20);
+    expect(hapticsFake.calls).toHaveLength(before);
+  });
+
+  it('no haptic when the map is late', () => {
+    holdTheClock();
+    draw(fixtures.revealFourteen);
+    pass(MAP_WAIT_MS - 1);
+    expect(rowNames()).toEqual([]);
+    expect(screen.queryByTestId(SUMMARY)).toBeNull();
+    pass(1);
+    expect(rowNames()).toHaveLength(14);
+    expect(screen.getByTestId(SUMMARY).textContent).toBe(FOURTEEN);
+    // The map arriving later shows every district at once and starts nothing.
+    mapReady();
+    expect(fits()).toHaveLength(1);
+    expect(fits()[0]?.opts.durationMs).toBe(0);
+    steps(20);
+    expect(fits()).toHaveLength(1);
+    expect(hapticsFake.calls).toEqual([]);
+
+    // A map whose addresses never load is waited for no longer than that either.
+    draw(fixtures.revealMapLoading);
+    expect(screen.getByTestId(MAP_WAIT)).toBeTruthy();
+    expect(rowNames()).toEqual([]);
+    pass(MAP_WAIT_MS);
+    expect(rowNames()).toHaveLength(14);
+    expect(screen.getByTestId(SUMMARY).textContent).toBe(FOURTEEN);
+    expect(hapticsFake.calls).toEqual([]);
+  });
+
+  it('the sequence gives way when motion is reduced midway', () => {
+    holdTheClock();
+    cleanup();
+    mapFake.reset();
+    const screenWith = (reduced: boolean): JSX.Element => (
+      <ReducedMotionOverride value={reduced}>
+        <OnboardingRevealScreenView vm={fixtures.revealFourteen} />
+      </ReducedMotionOverride>
+    );
+    const view = renderWithProviders(screenWith(false));
+    layOut();
+    mapReady();
+    pass(STEP);
+    expect(rowNames()).toHaveLength(2);
+    expect(hapticsFake.calls).toEqual([LIGHT, LIGHT]);
+
+    // The setting is turned on: what was not drawn yet arrives at once, unfelt, and the camera jumps.
+    view.rerender(screenWith(true));
+    expect(rowNames()).toHaveLength(14);
+    expect(screen.getByTestId(SUMMARY).textContent).toBe(FOURTEEN);
+    expect(fits().at(-1)?.opts.durationMs).toBe(0);
+    steps(20);
+    expect(hapticsFake.calls).toEqual([LIGHT, LIGHT]);
+
+    // Turned off again, nothing starts over.
+    view.rerender(screenWith(false));
+    steps(20);
+    expect(rowNames()).toHaveLength(14);
+    expect(screen.getByTestId(SUMMARY)).toBeTruthy();
+    expect(hapticsFake.calls).toEqual([LIGHT, LIGHT]);
+  });
+
+  it('the box fades in only where everything arrives at once', () => {
+    draw(fixtures.revealFourteen, STILL);
+    // Drawn clear first, so the fade has somewhere to come from.
+    expect(contentOpacity()).toBe('0');
+
+    holdTheClock();
+    draw(fixtures.revealFourteen);
+    expect(contentOpacity()).toBe('');
+    // A sequence that gives way to everything at once does not start to fade.
+    pass(MAP_WAIT_MS);
+    expect(rowNames()).toHaveLength(14);
+    expect(contentOpacity()).toBe('');
   });
 });

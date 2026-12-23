@@ -11,7 +11,7 @@ import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
 import { motion, useFade, useSheetRise } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { useShortcutBlocker } from '@/ui/shortcuts';
+import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
 
@@ -133,7 +133,7 @@ function CompactSheet({
   const [outletTop, setOutletTop] = useState(0);
   const rise = useSheetRise(shown);
   const fade = useFade(shown);
-  useShortcutBlocker(open);
+  const layer = useShortcutLayer(open);
 
   const detent = restOf(detents);
   const fills = detent !== 'content';
@@ -203,7 +203,10 @@ function CompactSheet({
                 </Text>
               </View>
             )}
-            {fills ? <View style={CONTENT_FILLS}>{children}</View> : children}
+            {/* What the sheet holds registers its shortcuts in the sheet's layer. */}
+            <ShortcutLayerContext.Provider value={layer}>
+              {fills ? <View style={CONTENT_FILLS}>{children}</View> : children}
+            </ShortcutLayerContext.Provider>
             <View
               onLayout={(event: LayoutChangeEvent) => {
                 setOutletTop(event.nativeEvent.layout.y);
@@ -211,7 +214,13 @@ function CompactSheet({
             >
               <ToastOutlet place="sheet" active={open} lift={toastLift} />
             </View>
-            {hasContent(footer) ? <View style={FOOTER}>{footer}</View> : null}
+            {hasContent(footer) ? (
+              <View style={FOOTER}>
+                <ShortcutLayerContext.Provider value={layer}>
+                  {footer}
+                </ShortcutLayerContext.Provider>
+              </View>
+            ) : null}
           </Animated.View>
           <Animated.View style={[SCRIM, { backgroundColor: theme.color.scrim }, fade]}>
             {dismissible ? (

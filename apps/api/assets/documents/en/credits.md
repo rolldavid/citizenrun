@@ -125,6 +125,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Los Angeles City Ethics Commission: https://data.lacity.org/
 - San Francisco Ethics Commission: https://data.sf.gov/
 - Office of Campaign Finance: https://maps2.dcgis.dc.gov/
+- Pennsylvania Department of State: https://www.pa.gov/
 
 ## Sources
 
@@ -241,6 +242,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Los Angeles City Ethics Commission](https://data.lacity.org/)
 - [San Francisco Ethics Commission](https://data.sf.gov/)
 - [Office of Campaign Finance](https://maps2.dcgis.dc.gov/)
+- [Pennsylvania Department of State](https://www.pa.gov/)
 
 ## Government websites
 
@@ -310,6 +312,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [South Dakota Secretary of State](https://sdcfr.sdsos.gov/)
 - [San Francisco Ethics Commission](https://data.sf.gov/)
 - [Office of Campaign Finance](https://maps2.dcgis.dc.gov/)
+- [Pennsylvania Department of State](https://www.pa.gov/)
 
 ## Maps
 

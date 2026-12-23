@@ -1,13 +1,12 @@
 // MAP-district-reveal: the small map that outlines the districts a person lives in. The base style
-// and the mask, each district as the selection line over its casing, the camera fitted to all that
-// is drawn, and no gesture. It fetches nothing; the districts stay in memory and nothing about them
-// is stored or logged (MAP-privacy).
+// and the mask, each district as the selection line over its casing, the camera stepping out to all
+// that is drawn, and no gesture. It fetches nothing; the districts stay in memory and nothing about
+// them is stored or logged (MAP-privacy).
 import {
   MAP_WEB_CSS,
   OVERLAY_SOURCE_ID,
   mapThemeTokens,
   mapWebCssVariables,
-  mercatorBoundsToLngLat,
   outlineToGeoJson,
   typeRoles,
 } from '@citizenrun/shared';
@@ -24,19 +23,19 @@ import type {
   MapFeatureCollection,
   MapGeoJsonFeature,
   MapHandle,
-  MapPadding,
   MapStatus,
+  MapSurfaceProps,
   MapVectorSource,
 } from '@/platform/map';
 import { usePulse } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
-import { radius, size, space } from '@/ui/tokens';
+import { radius, size } from '@/ui/tokens';
 
-import { unionBounds } from './camera';
 import { boundsAtMaxZoom } from './home-bounds';
 import { buildRevealLayers } from './layers';
 import { ATTRIBUTION_FULL_FROM, AUTO_MAX_ZOOM, MAX_ZOOM, MIN_ZOOM } from './map-constants';
 import type { MapViewerDistrict } from './office-map.types';
+import { REVEAL_PADDING, revealBounds, revealFit } from './use-district-reveal';
 
 export type DistrictRevealMapProps = {
   /** The style of the active theme, as OfficeMap's. */
@@ -79,27 +78,14 @@ const COVER_BOTTOM: ViewStyle = {
   left: 0,
   height: size.target,
 };
-/** The room kept around the outlines on every side. */
-const PADDING: MapPadding = {
-  top: space.x6,
-  right: space.x6,
-  bottom: space.x6,
-  left: space.x6,
-};
 const NO_LAYERS: readonly string[] = [];
+const MAP_RENDER_MODE: MapSurfaceProps['renderMode'] = 'default'; // D-203
 
-/** The bounds of the first `count` districts' outlines together; null when none of them has one. */
-function boundsOfFirst(
-  districts: readonly MapViewerDistrict[],
-  count: number,
-): LngLatBounds | null {
-  return unionBounds(
-    districts
-      .slice(0, count)
-      .flatMap((district) =>
-        district.outline === null ? [] : [mercatorBoundsToLngLat(district.outline.bbox)],
-      ),
-  );
+/** Where the surface was created: what the camera framed, and the bounds it was given for that. */
+type Opening = { target: LngLatBounds; initialBounds: LngLatBounds };
+
+function sameBounds(a: LngLatBounds, b: LngLatBounds): boolean {
+  return a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3];
 }
 
 export function DistrictRevealMap({
@@ -115,6 +101,12 @@ export function DistrictRevealMap({
   const { t } = useTranslation(['explore']);
   const surface = useRef<MapHandle>(null);
   const [boxSize, setBoxSize] = useState<{ width: number; height: number } | null>(null);
+  // Set once, with the first size: the surface reads where it opens only when it is created.
+  const [opening, setOpening] = useState<Opening | null>(null);
+  /** What the camera was last sent to; null while it stands where it opened. */
+  const lastTarget = useRef<LngLatBounds | null>(null);
+  /** True once a ready surface has been looked at: only that first look jumps. */
+  const seenReady = useRef(false);
   const [status, setStatus] = useState<Status>('loading');
   const pulse = usePulse(true);
 
@@ -151,22 +143,26 @@ export function DistrictRevealMap({
     }),
     [theme.color, attributionShort],
   );
-  // What the camera frames: every outline drawn so far, never one district alone (INV-48).
-  const drawn = useMemo(() => boundsOfFirst(districts, shown), [districts, shown]);
-  // Before the first is drawn the map opens on it, so drawing it needs no move.
-  const opening = useMemo(() => drawn ?? boundsOfFirst(districts, 1), [drawn, districts]);
+  // Where a surface created now opens: on every outline drawn so far, and before the first is drawn
+  // on that first one, so drawing it needs no move.
+  const opens = useMemo(() => revealBounds(districts, Math.max(shown, 1)), [districts, shown]);
 
   const ready = status === 'ready';
-  // MAP-district-reveal: the fit when the map is ready, and again with each district drawn. A
-  // duration of 0 is a jump to the same fit.
+  // MAP-district-reveal-sequence: one move out with each district drawn, over the step's length. The
+  // camera already stands on what was drawn when the surface was created, so that needs none; what
+  // was drawn while the map loaded is jumped to once the map is ready.
   useEffect(() => {
-    if (!ready || drawn === null) return;
-    surface.current?.fitBounds(drawn, {
-      durationMs: stepMs,
-      padding: PADDING,
-      maxZoom: AUTO_MAX_ZOOM,
+    if (!ready || opening === null) return;
+    const jump = !seenReady.current;
+    seenReady.current = true;
+    const fit = revealFit(districts, shown, stepMs);
+    if (fit === null || sameBounds(fit.bounds, lastTarget.current ?? opening.target)) return;
+    lastTarget.current = fit.bounds;
+    surface.current?.fitBounds(fit.bounds, {
+      ...fit.opts,
+      durationMs: jump ? 0 : fit.opts.durationMs,
     });
-  }, [ready, drawn, stepMs]);
+  }, [ready, opening, districts, shown, stepMs]);
 
   const onStatus = (next: MapStatus): void => {
     switch (next.kind) {
@@ -188,7 +184,7 @@ export function DistrictRevealMap({
   };
 
   // Nothing to draw, or a map that cannot be shown: no box at all. The screen goes on without it.
-  if (opening === null || status === 'error' || status === 'unsupported') return <></>;
+  if (opens === null || status === 'error' || status === 'unsupported') return <></>;
 
   return (
     <View
@@ -200,17 +196,30 @@ export function DistrictRevealMap({
             ? before
             : { width, height },
         );
+        // The first frame is never above AUTO_MAX_ZOOM either (INV-48).
+        setOpening(
+          (before) =>
+            before ?? {
+              target: opens,
+              initialBounds: boundsAtMaxZoom(
+                opens,
+                { width, height },
+                REVEAL_PADDING,
+                AUTO_MAX_ZOOM,
+              ),
+            },
+        );
       }}
     >
-      {boxSize === null ? null : (
+      {boxSize === null || opening === null ? null : (
         <View style={COVER}>
           <map.Surface
             styleUrl={styleUrl}
             sources={sources}
             geojsonSources={geojsonSources}
             layers={layers}
-            initialBounds={boundsAtMaxZoom(opening, boxSize, PADDING, AUTO_MAX_ZOOM)}
-            initialPadding={PADDING}
+            initialBounds={opening.initialBounds}
+            initialPadding={REVEAL_PADDING}
             maxBounds={null}
             minZoom={MIN_ZOOM}
             maxZoom={MAX_ZOOM}
@@ -220,7 +229,7 @@ export function DistrictRevealMap({
             focusable={true}
             attributionButton={true}
             webStyle={webStyle}
-            renderMode="default"
+            renderMode={MAP_RENDER_MODE}
             accessibilityLabel={t('explore:map.label')}
             testID={testID}
             handleRef={surface}

@@ -1,11 +1,20 @@
 import { REGIONS, lngLatToMercator, mercatorBoundsToLngLat } from '@citizenrun/shared';
 import type { Level } from '@citizenrun/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { LngLatBounds } from '@/platform/map';
+import { motion } from '@/ui/motion';
 
-import { boundsAtMaxZoom, homeBounds, initialBounds } from './home-bounds';
+import { boundsAtMaxZoom, firstOpenFlight, homeBounds, openingView, sameView } from './home-bounds';
+import { AUTO_MAX_ZOOM } from './map-constants';
 import type { MapViewerDistrict, OutlineInput } from './office-map.types';
+
+// The motion entry loads Reanimated, which a test without a DOM cannot import. The helper reads only
+// the duration tokens.
+vi.mock('@/ui/motion', async () => {
+  const { motion: tokens } = await import('@citizenrun/shared');
+  return { motion: tokens };
+});
 
 const SQUARE = 'M0 0 L1000 0 L1000 1000 L0 1000 Z';
 const ZERO = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -84,6 +93,63 @@ describe('homeBounds', () => {
       Math.max(a[2], b[2]),
       Math.max(a[3], b[3]),
     ]);
+
+    // The flight of the first open fits that box and nothing closer.
+    const boxA: readonly [number, number, number, number] = [
+      -8_910_000, 4_225_000, -8_890_000, 4_245_000,
+    ];
+    const boxB: readonly [number, number, number, number] = [
+      -8_905_000, 4_230_000, -8_880_000, 4_236_000,
+    ];
+    const exactA: MapViewerDistrict = { ...LOCAL_A, outline: { svg: SQUARE, bbox: boxA } };
+    const exactB: MapViewerDistrict = { ...LOCAL_B, outline: { svg: SQUARE, bbox: boxB } };
+    const home = homeBounds([exactA, exactB, COUNTY], ME_BBOX);
+    if (home === null) throw new Error('No home area.');
+    const padding = { top: 68, right: 12, bottom: 200, left: 12 };
+    const flight = firstOpenFlight(home, padding);
+    const union = mercatorBoundsToLngLat([-8_910_000, 4_225_000, -8_880_000, 4_245_000]);
+    flight.bounds.forEach((edge, index) => {
+      expect(Math.abs(edge - (union[index] ?? Number.NaN))).toBeLessThan(1e-9);
+    });
+    expect(flight.opts.maxZoom).toBe(AUTO_MAX_ZOOM);
+    expect(flight.opts.maxZoom).toBe(12);
+    expect(flight.opts.durationMs).toBe(motion.duration.cameraFly);
+    expect(flight.opts.durationMs).toBe(1200);
+    expect(flight.opts.padding).toBe(padding);
+  });
+
+  it('first-open target falls back to the county, then to the location box', () => {
+    const approximate = viewer(14, 'local', [-80, 34, -79.9, 34.1], false);
+    const fromCounty = homeBounds([approximate, COUNTY], ME_BBOX);
+    expect(fromCounty).toEqual(boxOf(COUNTY));
+    if (fromCounty === null) throw new Error('No home area.');
+    expect(firstOpenFlight(fromCounty, ZERO).bounds).toEqual(boxOf(COUNTY));
+
+    const fromLocation = homeBounds([], ME_BBOX);
+    expect(fromLocation).toBe(ME_BBOX);
+    if (fromLocation === null) throw new Error('No home area.');
+    expect(firstOpenFlight(fromLocation, ZERO).bounds).toBe(ME_BBOX);
+
+    // With neither there is no home area, so no flight is built.
+    expect(homeBounds([], null)).toBeNull();
+  });
+
+  it('an automatic flight never asks for a zoom above 12, even for a tiny district', () => {
+    const [cx, cy] = lngLatToMercator([-78.64, 35.78]);
+    // 50 metres square.
+    const tiny: MapViewerDistrict = {
+      ...LOCAL_A,
+      outline: { svg: SQUARE, bbox: [cx - 25, cy - 25, cx + 25, cy + 25] },
+    };
+    const home = homeBounds([tiny], null);
+    if (home === null) throw new Error('No home area.');
+    expect(fittedZoom(home, PHONE)).toBeGreaterThan(12);
+    const flight = firstOpenFlight(home, ZERO);
+    // The library caps the zoom; the helper neither widens the box nor aims at a point.
+    expect(flight.opts.maxZoom).toBe(12);
+    expect(flight.bounds).toEqual(boxOf(tiny));
+    expect(flight.bounds[0]).toBeLessThan(flight.bounds[2]);
+    expect(flight.bounds[1]).toBeLessThan(flight.bounds[3]);
   });
 });
 
@@ -113,17 +179,55 @@ describe('boundsAtMaxZoom', () => {
   });
 });
 
-describe('initialBounds', () => {
-  it('initial bounds', () => {
+describe('openingView', () => {
+  const PADDING = { top: 68, right: 12, bottom: 200, left: 12 };
+
+  it('opens on the home area, else on the region, inside the padding', () => {
     const home = boxOf(LOCAL_A);
-    const session = { bounds: [-79, 35, -78, 36] as const, zoom: 9, area: 'lower48' as const };
-    const base = { home, area: 'lower48' as const, size: PHONE, padding: ZERO };
-    expect(initialBounds({ ...base, session })).toBe(session.bounds);
-    expect(initialBounds({ ...base, session: null })).toEqual(
-      boundsAtMaxZoom(home, PHONE, ZERO, 12),
-    );
-    expect(initialBounds({ ...base, session: null, home: null, area: 'hawaii' })).toBe(
-      REGIONS.hawaii.fit,
-    );
+    const base = { last: null, area: 'lower48' as const, size: PHONE, padding: PADDING };
+    expect(openingView({ ...base, home })).toEqual({
+      bounds: boundsAtMaxZoom(home, PHONE, PADDING, 12),
+      padding: PADDING,
+    });
+    const region = openingView({ ...base, home: null, area: 'hawaii' });
+    expect(region.bounds).toBe(REGIONS.hawaii.fit);
+    expect(region.padding).toBe(PADDING);
+  });
+
+  it('opens again on the same centre and zoom, whatever the controls cover', () => {
+    // Zoom 9 in a map of 390 by 844, written out in EPSG:3857 metres.
+    const metres = 40_075_016.68557849 / (512 * 2 ** 9);
+    const [cx, cy] = lngLatToMercator([-78.64, 35.78]);
+    const viewOf = (size: { width: number; height: number }): LngLatBounds =>
+      mercatorBoundsToLngLat([
+        cx - (size.width / 2) * metres,
+        cy - (size.height / 2) * metres,
+        cx + (size.width / 2) * metres,
+        cy + (size.height / 2) * metres,
+      ]);
+    const last = { bounds: viewOf(PHONE), zoom: 9 };
+    // A shorter map, as under a browser's address bar, and one turned on its side keep the zoom too.
+    for (const size of [PHONE, { width: 390, height: 700 }, { width: 844, height: 390 }]) {
+      const view = openingView({
+        last,
+        home: boxOf(LOCAL_A),
+        area: 'lower48',
+        size,
+        padding: PADDING,
+      });
+      expect(view.padding).toEqual(ZERO);
+      viewOf(size).forEach((edge, index) => {
+        expect(view.bounds[index]).toBeCloseTo(edge, 9);
+      });
+      expect(fittedZoom(view.bounds, size)).toBeCloseTo(9, 9);
+    }
+    expect(sameView(last, { width: 0, height: 0 })).toEqual({ bounds: last.bounds, padding: ZERO });
+  });
+
+  it('keeps a view across the antimeridian in one piece', () => {
+    const view = sameView({ bounds: [170, 50, -170, 60], zoom: 5 }, PHONE);
+    expect((view.bounds[0] + view.bounds[2]) / 2).toBeCloseTo(180, 9);
+    expect(view.bounds[0]).toBeLessThan(view.bounds[2]);
+    expect(fittedZoom(view.bounds, PHONE)).toBeCloseTo(5, 9);
   });
 });

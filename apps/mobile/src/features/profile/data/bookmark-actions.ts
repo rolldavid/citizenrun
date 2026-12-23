@@ -26,7 +26,7 @@ export function useBookmarkActions(): (office: OfficeSummary) => OfficeActions {
         latest.current.run(office, { openPlan: true });
       },
       onToggleFollow: () => {
-        latest.current.toggles.setFollowing(office.id, !office.viewer.following);
+        latest.current.toggles.setFollowing(office, !office.viewer.following);
       },
       onToggleBookmark: () => {
         latest.current.toggles.setBookmarked(office.id, !office.viewer.bookmarked);

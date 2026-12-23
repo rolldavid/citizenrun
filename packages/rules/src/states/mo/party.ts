@@ -227,7 +227,7 @@ function declarationTrack(office: OfficeRef, year: number): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, DECLARATION_CLOSES),
     alternatives:
       fee.value.kind === 'none'
         ? []
@@ -254,7 +254,7 @@ function writeInTrack(primary: IsoDate): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, WRITE_IN_DEADLINE),
     alternatives: [],
     whereToFile: computed('County or city election authority', WRITE_IN_DEADLINE),
     withdrawalDeadline: null,

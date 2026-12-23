@@ -16,6 +16,10 @@ import { postUpload } from './post-upload';
 import type { PostUploadJob } from './post-upload';
 import { postUploadState } from './post-upload-state';
 
+// The nudges feature's index draws its slots, which this node project does not load; the nudge the
+// upload asks for is checked in nudge-triggers.test.tsx.
+vi.mock('@/features/nudges', () => ({ requestNudge: (): void => undefined }));
+
 const CAPTION = 'A fixture caption that must never reach a log';
 const TICKET_EXPIRES = '2027-03-01T12:05:00.000Z';
 const NOW = '2027-03-01T12:00:00.000Z';

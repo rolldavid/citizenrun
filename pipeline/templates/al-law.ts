@@ -1,20 +1,24 @@
 // The Alabama Legislature publishes Code of Alabama sections at
 // https://alaleg.gov/code-of-alabama?section=<id> (and redirects the older
 // alison.legislature.state.al.us host there). The HTML shell loads section text
-// from the Legislature's public GraphQL endpoint; this reader requests that
-// section directly and extracts the text of the current version.
+// from the Legislature's public GraphQL endpoint; this reader queries that
+// endpoint directly, retries once on transient empty or server failures, and
+// extracts the plain text of the current section.
 import { z } from 'zod';
 import { extractHtmlText } from '../crawlers/text-html.ts';
-import type { FetchRequest } from '../lib/fetch/types.ts';
+import { ForbiddenHostError } from '../lib/fetch/errors.ts';
+import type { FetchRequest, FetchResult } from '../lib/fetch/types.ts';
+import type { RunContext } from '../lib/runner.ts';
 
 export const AL_GRAPHQL_URL = 'https://alaleg.gov/graphql';
+export const AL_GRAPHQL_MAX_ATTEMPTS = 2;
 
 const AL_CODE_HOSTS: ReadonlySet<string> = new Set([
   'alison.legislature.state.al.us',
   'alaleg.gov',
 ]);
 
-const SECTION_ID = /^[0-9]+[A-Za-z]?-[0-9]+[A-Za-z]?-[0-9]+(?:\.[0-9A-Za-z]+)?$/u;
+const SECTION_ID = /^[0-9]+[A-Za-z]?-[0-9]+[A-Za-z]?-[0-9]+[A-Za-z]?(?:\.[0-9A-Za-z]+)?$/u;
 
 const SECTION_QUERY = `query codeOfAlabamaSection($displayId: String!) {
   codesOfAlabama(where: { type: { eq: Section }, displayId: { eq: $displayId } }) {
@@ -41,6 +45,15 @@ const SectionResponseSchema = z.object({
     }),
   }),
 });
+
+export type AlabamaSectionText =
+  | { readonly kind: 'text'; readonly text: string }
+  | { readonly kind: 'none'; readonly reason: 'fetch_error' | 'unsupported_type' };
+
+export type AlabamaSectionFetch = {
+  readonly result: FetchResult;
+  readonly page: AlabamaSectionText | null;
+};
 
 /** The Code of Alabama section identifier for a cited code page URL, or null. */
 export function alabamaCodeSection(rawUrl: string): string | null {
@@ -83,9 +96,7 @@ export function extractAlabamaSectionText(
   section: string,
   body: Uint8Array,
   contentType: string | null,
-):
-  | { readonly kind: 'text'; readonly text: string }
-  | { readonly kind: 'none'; readonly reason: 'fetch_error' | 'unsupported_type' } {
+): AlabamaSectionText {
   const media = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
   if (media !== 'application/json') {
     return { kind: 'none', reason: 'unsupported_type' };
@@ -104,6 +115,12 @@ export function extractAlabamaSectionText(
   if (matching.length === 0) {
     return { kind: 'none', reason: 'fetch_error' };
   }
+  const hasBody = matching.some(
+    (row) => (row.content ?? '').trim().length > 0 || (row.title ?? '').trim().length > 0,
+  );
+  if (!hasBody) {
+    return { kind: 'none', reason: 'fetch_error' };
+  }
   const html = matching
     .flatMap((row) => [row.title ?? '', row.content ?? '', row.history ?? ''])
     .filter((part) => part.trim().length > 0)
@@ -113,4 +130,61 @@ export function extractAlabamaSectionText(
     return { kind: 'none', reason: 'fetch_error' };
   }
   return { kind: 'text', text };
+}
+
+function isRetryableOutcome(result: FetchResult, page: AlabamaSectionText | null): boolean {
+  if (result.kind === 'error') {
+    if (result.reason === 'network' || result.reason === 'timeout') {
+      return true;
+    }
+    return result.reason === 'http_status' && result.status !== null && result.status >= 500;
+  }
+  return result.kind === 'ok' && page?.kind === 'none' && page.reason === 'fetch_error';
+}
+
+/**
+ * Fetches one Code of Alabama section via the Legislature's public GraphQL endpoint.
+ * Retries once on transient server, network, or empty/incomplete payload responses;
+ * never retries refusals, challenges, or unsupported content types.
+ */
+export async function fetchAlabamaSection(
+  ctx: RunContext,
+  section: string,
+  state: string | null,
+): Promise<AlabamaSectionFetch> {
+  const request = alabamaSectionRequest(section, state);
+  let lastResult: FetchResult = { kind: 'error', status: null, reason: 'network' };
+  let lastPage: AlabamaSectionText | null = null;
+  for (let attempt = 1; attempt <= AL_GRAPHQL_MAX_ATTEMPTS; attempt += 1) {
+    let result: FetchResult;
+    try {
+      result = await ctx.fetcher.fetch(request);
+    } catch (error) {
+      if (!(error instanceof ForbiddenHostError)) {
+        throw error;
+      }
+      return { result: { kind: 'disallowed', reason: 'blocked_host' }, page: null };
+    }
+    let page: AlabamaSectionText | null = null;
+    if (result.kind === 'ok') {
+      if (result.status !== 200 || result.finalUrl !== AL_GRAPHQL_URL || result.via === 'browser') {
+        page = { kind: 'none', reason: 'fetch_error' };
+      } else {
+        const body = await ctx.bucket.getBytes(result.cacheKey);
+        page =
+          body === null
+            ? { kind: 'none', reason: 'fetch_error' }
+            : extractAlabamaSectionText(section, body, result.contentType);
+      }
+    }
+    if (page?.kind === 'text') {
+      return { result, page };
+    }
+    lastResult = result;
+    lastPage = page;
+    if (attempt >= AL_GRAPHQL_MAX_ATTEMPTS || !isRetryableOutcome(result, page)) {
+      break;
+    }
+  }
+  return { result: lastResult, page: lastPage };
 }

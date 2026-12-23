@@ -61,6 +61,56 @@ government_types:
             source_url: https://www.revisor.mn.gov/statutes/cite/412.221
             quote: 'The board shall consist of five members, each appointed by the mayor with the consent of the council for a term of five years.'
             citation: 'Minn. Stat. 412.221, subd. 16'
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/462.357'
+            quote: "For the purpose of promoting the public health, safety, morals, and general welfare, a municipality may by ordinance regulate on the earth's surface, in the air space above the surface, and in subsurface areas, the location, height, width, bulk, type of foundation, number of stories, size of buildings and other structures, the percentage of lot which may be occupied, the size of yards and other open spaces, the density and distribution of population, the uses of buildings and structures for trade, industry, residence, recreation, public activities, or other purposes"
+            citation: 'Minn. Stat. 462.357, subd. 1; municipality, 462.352, subd. 2'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/326B.121'
+            quote: 'If a municipality is not required by paragraph (a) to administer and enforce the State Building Code, the municipality may choose to administer and enforce the State Building Code within its jurisdiction by adopting the code by ordinance.'
+            citation: 'Minn. Stat. 326B.121, subd. 2(b); municipality, 326B.103, subd. 9'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/469.1813'
+            quote: 'The governing body of a political subdivision may grant a current or prospective abatement, by contract or otherwise, of the taxes imposed by the political subdivision on a parcel of property'
+            citation: 'Minn. Stat. 469.1813, subd. 1; political subdivision, 469.1812, subd. 4'
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/444.075'
+            quote: 'the governing body of a municipality or county may impose just and equitable charges for the use and for the availability of the facilities and for connections with them'
+            citation: 'Minn. Stat. 444.075, subd. 3(a); municipality and facilities, subd. 1'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/412.251'
+            quote: 'The council shall make its annual tax levy by resolution.'
+            citation: 'Minn. Stat. 412.251'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/429.021'
+            quote: 'The council of a municipality shall have power to make the following improvements: (1) To acquire, open, and widen any street, and to improve the same by constructing, reconstructing, and maintaining sidewalks, pavement, gutters, curbs, and vehicle parking strips of any material'
+            citation: 'Minn. Stat. 429.021, subd. 1(1); municipality, 429.011, subd. 2'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/179A.07'
+            quote: 'A public employer has an obligation to meet and negotiate in good faith with the exclusive representative of public employees in an appropriate unit regarding grievance procedures and the terms and conditions of employment'
+            citation: 'Minn. Stat. 179A.07, subd. 2(a); public employer, 179A.03, subd. 15(a)(6)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.21'
+            quote: 'Election judges for precincts in a municipality shall be appointed by the governing body of the municipality.'
+            citation: 'Minn. Stat. 204B.21, subd. 2; municipality and governing body, 200.02, subds. 9 and 10'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.16'
+            quote: 'By December 31 of each year, the governing body of each municipality and of each county with precincts in unorganized territory must designate by ordinance or resolution any changes to a polling place location.'
+            citation: 'Minn. Stat. 204B.16, subd. 1(a)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/118A.02'
+            quote: 'The governing body of each government entity shall designate, as a depository of its funds, one or more financial institutions.'
+            citation: 'Minn. Stat. 118A.02, subd. 1(a); government entity, 118A.01, subd. 2'
         pay:
           local: true
         pay_range: null
@@ -98,7 +148,57 @@ government_types:
           source_url: https://www.revisor.mn.gov/statutes/cite/205.13
           quote: Upon receipt of the proper filing fee, the clerk shall place the name of the candidate on the official ballot without partisan designation.
           citation: Minn. Stat. 205.13, subd. 1(a)
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/462.357'
+            quote: "For the purpose of promoting the public health, safety, morals, and general welfare, a municipality may by ordinance regulate on the earth's surface, in the air space above the surface, and in subsurface areas, the location, height, width, bulk, type of foundation, number of stories, size of buildings and other structures, the percentage of lot which may be occupied, the size of yards and other open spaces, the density and distribution of population, the uses of buildings and structures for trade, industry, residence, recreation, public activities, or other purposes"
+            citation: 'Minn. Stat. 462.357, subd. 1; municipality, 462.352, subd. 2'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/326B.121'
+            quote: 'If a municipality is not required by paragraph (a) to administer and enforce the State Building Code, the municipality may choose to administer and enforce the State Building Code within its jurisdiction by adopting the code by ordinance.'
+            citation: 'Minn. Stat. 326B.121, subd. 2(b); municipality, 326B.103, subd. 9'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/469.1813'
+            quote: 'The governing body of a political subdivision may grant a current or prospective abatement, by contract or otherwise, of the taxes imposed by the political subdivision on a parcel of property'
+            citation: 'Minn. Stat. 469.1813, subd. 1; political subdivision, 469.1812, subd. 4'
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/444.075'
+            quote: 'the governing body of a municipality or county may impose just and equitable charges for the use and for the availability of the facilities and for connections with them'
+            citation: 'Minn. Stat. 444.075, subd. 3(a); municipality and facilities, subd. 1'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/412.251'
+            quote: 'The council shall make its annual tax levy by resolution.'
+            citation: 'Minn. Stat. 412.251'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/429.021'
+            quote: 'The council of a municipality shall have power to make the following improvements: (1) To acquire, open, and widen any street, and to improve the same by constructing, reconstructing, and maintaining sidewalks, pavement, gutters, curbs, and vehicle parking strips of any material'
+            citation: 'Minn. Stat. 429.021, subd. 1(1); municipality, 429.011, subd. 2'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/179A.07'
+            quote: 'A public employer has an obligation to meet and negotiate in good faith with the exclusive representative of public employees in an appropriate unit regarding grievance procedures and the terms and conditions of employment'
+            citation: 'Minn. Stat. 179A.07, subd. 2(a); public employer, 179A.03, subd. 15(a)(6)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.21'
+            quote: 'Election judges for precincts in a municipality shall be appointed by the governing body of the municipality.'
+            citation: 'Minn. Stat. 204B.21, subd. 2; municipality and governing body, 200.02, subds. 9 and 10'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.16'
+            quote: 'By December 31 of each year, the governing body of each municipality and of each county with precincts in unorganized territory must designate by ordinance or resolution any changes to a polling place location.'
+            citation: 'Minn. Stat. 204B.16, subd. 1(a)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/118A.02'
+            quote: 'The governing body of each government entity shall designate, as a depository of its funds, one or more financial institutions.'
+            citation: 'Minn. Stat. 118A.02, subd. 1(a); government entity, 118A.01, subd. 2'
         pay:
           local: true
         pay_range: null
@@ -318,7 +418,52 @@ government_types:
         schedule: mn_muni_city_charter
         track_set: mn_muni_no_primary
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/462.357'
+            quote: "For the purpose of promoting the public health, safety, morals, and general welfare, a municipality may by ordinance regulate on the earth's surface, in the air space above the surface, and in subsurface areas, the location, height, width, bulk, type of foundation, number of stories, size of buildings and other structures, the percentage of lot which may be occupied, the size of yards and other open spaces, the density and distribution of population, the uses of buildings and structures for trade, industry, residence, recreation, public activities, or other purposes"
+            citation: 'Minn. Stat. 462.357, subd. 1; municipality, 462.352, subd. 2'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/326B.121'
+            quote: 'If a municipality is not required by paragraph (a) to administer and enforce the State Building Code, the municipality may choose to administer and enforce the State Building Code within its jurisdiction by adopting the code by ordinance.'
+            citation: 'Minn. Stat. 326B.121, subd. 2(b); municipality, 326B.103, subd. 9'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/469.1813'
+            quote: 'The governing body of a political subdivision may grant a current or prospective abatement, by contract or otherwise, of the taxes imposed by the political subdivision on a parcel of property'
+            citation: 'Minn. Stat. 469.1813, subd. 1; political subdivision, 469.1812, subd. 4'
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/444.075'
+            quote: 'the governing body of a municipality or county may impose just and equitable charges for the use and for the availability of the facilities and for connections with them'
+            citation: 'Minn. Stat. 444.075, subd. 3(a); municipality and facilities, subd. 1'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/429.021'
+            quote: 'The council of a municipality shall have power to make the following improvements: (1) To acquire, open, and widen any street, and to improve the same by constructing, reconstructing, and maintaining sidewalks, pavement, gutters, curbs, and vehicle parking strips of any material'
+            citation: 'Minn. Stat. 429.021, subd. 1(1); municipality, 429.011, subd. 2'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/179A.07'
+            quote: 'A public employer has an obligation to meet and negotiate in good faith with the exclusive representative of public employees in an appropriate unit regarding grievance procedures and the terms and conditions of employment'
+            citation: 'Minn. Stat. 179A.07, subd. 2(a); public employer, 179A.03, subd. 15(a)(6)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.21'
+            quote: 'Election judges for precincts in a municipality shall be appointed by the governing body of the municipality.'
+            citation: 'Minn. Stat. 204B.21, subd. 2; municipality and governing body, 200.02, subds. 9 and 10'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.16'
+            quote: 'By December 31 of each year, the governing body of each municipality and of each county with precincts in unorganized territory must designate by ordinance or resolution any changes to a polling place location.'
+            citation: 'Minn. Stat. 204B.16, subd. 1(a)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/118A.02'
+            quote: 'The governing body of each government entity shall designate, as a depository of its funds, one or more financial institutions.'
+            citation: 'Minn. Stat. 118A.02, subd. 1(a); government entity, 118A.01, subd. 2'
         pay: null
         pay_range: null
         benefits: null
@@ -359,7 +504,57 @@ government_types:
           source_url: https://www.newhopemn.gov/city_hall/city_council
           quote: all elected through nonpartisan elections to serve four-year terms
           citation: City of New Hope, City Council
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/462.357'
+            quote: "For the purpose of promoting the public health, safety, morals, and general welfare, a municipality may by ordinance regulate on the earth's surface, in the air space above the surface, and in subsurface areas, the location, height, width, bulk, type of foundation, number of stories, size of buildings and other structures, the percentage of lot which may be occupied, the size of yards and other open spaces, the density and distribution of population, the uses of buildings and structures for trade, industry, residence, recreation, public activities, or other purposes"
+            citation: 'Minn. Stat. 462.357, subd. 1; municipality, 462.352, subd. 2'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/326B.121'
+            quote: 'If a municipality is not required by paragraph (a) to administer and enforce the State Building Code, the municipality may choose to administer and enforce the State Building Code within its jurisdiction by adopting the code by ordinance.'
+            citation: 'Minn. Stat. 326B.121, subd. 2(b); municipality, 326B.103, subd. 9'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/469.1813'
+            quote: 'The governing body of a political subdivision may grant a current or prospective abatement, by contract or otherwise, of the taxes imposed by the political subdivision on a parcel of property'
+            citation: 'Minn. Stat. 469.1813, subd. 1; political subdivision, 469.1812, subd. 4'
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/444.075'
+            quote: 'the governing body of a municipality or county may impose just and equitable charges for the use and for the availability of the facilities and for connections with them'
+            citation: 'Minn. Stat. 444.075, subd. 3(a); municipality and facilities, subd. 1'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.newhopemn.gov/city_hall/city_council'
+            quote: "Adopting the City's annual budget and setting the property tax levy."
+            citation: 'City of New Hope, City Council'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/429.021'
+            quote: 'The council of a municipality shall have power to make the following improvements: (1) To acquire, open, and widen any street, and to improve the same by constructing, reconstructing, and maintaining sidewalks, pavement, gutters, curbs, and vehicle parking strips of any material'
+            citation: 'Minn. Stat. 429.021, subd. 1(1); municipality, 429.011, subd. 2'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/179A.07'
+            quote: 'A public employer has an obligation to meet and negotiate in good faith with the exclusive representative of public employees in an appropriate unit regarding grievance procedures and the terms and conditions of employment'
+            citation: 'Minn. Stat. 179A.07, subd. 2(a); public employer, 179A.03, subd. 15(a)(6)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.21'
+            quote: 'Election judges for precincts in a municipality shall be appointed by the governing body of the municipality.'
+            citation: 'Minn. Stat. 204B.21, subd. 2; municipality and governing body, 200.02, subds. 9 and 10'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.16'
+            quote: 'By December 31 of each year, the governing body of each municipality and of each county with precincts in unorganized territory must designate by ordinance or resolution any changes to a polling place location.'
+            citation: 'Minn. Stat. 204B.16, subd. 1(a)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/118A.02'
+            quote: 'The governing body of each government entity shall designate, as a depository of its funds, one or more financial institutions.'
+            citation: 'Minn. Stat. 118A.02, subd. 1(a); government entity, 118A.01, subd. 2'
         pay:
           local: true
         pay_range: null

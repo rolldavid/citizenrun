@@ -23,17 +23,20 @@ import { z } from 'zod';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { apiHeaders, operationPath } from './helpers/api.ts';
+import { closeAppBar } from './helpers/app-bar.ts';
 import { common, t } from './helpers/catalog.ts';
 import { E2E_NOW, freezeClock } from './helpers/clock.ts';
 import { readCode } from './helpers/mailbox.ts';
+import { nudge, pressRun, withdrawInPlace, withdrawRun } from './helpers/nudges.ts';
 import { shot } from './helpers/shot.ts';
 
 // TEST-e2e-run: Run on a partisan office, the plan's deadlines following the chosen ballot line,
-// every dated step's source and caution, the public listing and the calendar file, as seed user 05
-// in all four projects. The projects run one after another on one database, so the journey leaves
-// the user as it found them: not public, not running.
+// every dated step's source and caution, the public listing, the calendar file and the nudge that
+// follows Run once a visit, as seed user 05 in all four projects. The projects run one after
+// another on one database, so the journey leaves the user as it found them: not public, not
+// running.
 
-const { office, run, shell } = SELECTORS;
+const { appbar, office, run, shell } = SELECTORS;
 
 const JOURNEY_TIMEOUT_MS = 180_000;
 /** The seed user every step is signed in as, and the one client address it sends (TC-26). */
@@ -249,12 +252,16 @@ test('the run journey: plan, deadlines, sources, public listing and calendar', a
   let declarationId: string | null = null;
   let reset = false;
   try {
-    // Step 1: Run opens the plan. The seed may already have the user running: Running opens it too.
+    // Step 1: Run opens the plan. The user starts not running, so the press declares, and the nudge
+    // that follows it stands in the plan once the announcement bar is closed (D-552).
     let plan: RunPlan;
     {
+      await withdrawRun(page, partisanOffice);
       await page.goto(officePath);
       const runButton = page.getByTestId(office.runButton);
       await expect(runButton).toBeEnabled();
+      await expect(page.getByTestId(appbar.close)).toBeVisible();
+      await closeAppBar(page);
       const name = (await runButton.getAttribute('aria-label')) ?? '';
       const running = name.startsWith(common.ui.actions.running);
       const [response] = await Promise.all([
@@ -268,6 +275,7 @@ test('the run journey: plan, deadlines, sources, public listing and calendar', a
       plan = detail.plan;
       await expect(page).toHaveURL(new RegExp(`${officePath}/run$`));
       await expect(page.getByTestId(run.sheet)).toBeVisible();
+      await expect(nudge(page, 'after_run')).toBeVisible();
       await expectNoA11yViolations(page);
       await shot(page, 'run-sheet');
     }
@@ -364,6 +372,26 @@ test('the run journey: plan, deadlines, sources, public listing and calendar', a
       const again = await page.request.get(download.url());
       expect(again.status(), 'E-CAL-01 answers').toBe(200);
       expect(again.headers()['content-type'] ?? '').toMatch(/^text\/calendar/);
+      await expectNoA11yViolations(page);
+    }
+
+    // Step 6: Run asks for its nudge again, and it shows once in a visit. The calendar step loaded
+    // the page anew, so the first press here is a new visit's first.
+    {
+      const runAgain = async (): Promise<void> => {
+        await closePlan(page, testInfo.project.name);
+        await expect(page).toHaveURL(new RegExp(`${officePath}$`));
+        await withdrawInPlace(page, partisanOffice);
+        const answered = page.waitForResponse((each) => opensPlan(each, false));
+        await pressRun(page);
+        declarationId = DeclarationDetailSchema.parse(await (await answered).json()).declaration.id;
+      };
+      await runAgain();
+      await expect(nudge(page, 'after_run')).toBeVisible();
+      await expectNoA11yViolations(page);
+      await runAgain();
+      await page.waitForLoadState('networkidle');
+      await expect(nudge(page, 'after_run')).toHaveCount(0);
       await expectNoA11yViolations(page);
     }
 

@@ -4,10 +4,11 @@ import { REGIONS, mercatorBoundsToLngLat } from '@citizenrun/shared';
 import type { MapArea } from '@citizenrun/shared';
 
 import type { LngLatBounds, MapPadding } from '@/platform/map';
+import { motion } from '@/ui/motion';
 
 import { unionBounds } from './camera';
 import { AUTO_MAX_ZOOM } from './map-constants';
-import type { MapViewerDistrict, MapViewport } from './office-map.types';
+import type { MapViewerDistrict } from './office-map.types';
 
 /** Web Mercator's tile size in pixels, which the map libraries' zoom is measured against. */
 const TILE_SIZE = 512;
@@ -30,6 +31,16 @@ function longitudeOf(x: number): number {
 
 function latitudeOf(y: number): number {
   return (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * HALF_TURN) / Math.PI;
+}
+
+/** The box of this width and height about a centre, all in Web Mercator units. */
+function boxAround(cx: number, cy: number, width: number, height: number): LngLatBounds {
+  return [
+    longitudeOf(cx - width / 2),
+    latitudeOf(cy + height / 2),
+    longitudeOf(cx + width / 2),
+    latitudeOf(cy - height / 2),
+  ];
 }
 
 /** The viewer's area: their exact local districts, else their exact county district, else Me.location.bbox, else null. */
@@ -77,25 +88,65 @@ export function boundsAtMaxZoom(
   const wideY = Math.max(dy, h / scale);
   const cx = (x0 + x1) / 2;
   const cy = (yTop + yBottom) / 2;
-  return [
-    longitudeOf(cx - wideX / 2),
-    latitudeOf(cy + wideY / 2),
-    longitudeOf(cx + wideX / 2),
-    latitudeOf(cy - wideY / 2),
-  ];
+  return boxAround(cx, cy, wideX, wideY);
 }
 
-/** MAP-first-open: Surface.initialBounds. An automatic camera never goes past AUTO_MAX_ZOOM (INV-48). */
-export function initialBounds(input: {
-  session: MapViewport | null;
+export type FirstOpenFlight = {
+  bounds: LngLatBounds;
+  opts: { durationMs: number; padding: MapPadding; maxZoom: number };
+};
+
+/** The automatic camera move of the first open: fit the home area, never above AUTO_MAX_ZOOM (INV-48). */
+export function firstOpenFlight(home: LngLatBounds, padding: MapPadding): FirstOpenFlight {
+  // INV-48
+  return {
+    bounds: home,
+    opts: { durationMs: motion.duration.cameraFly, padding, maxZoom: AUTO_MAX_ZOOM },
+  };
+}
+
+/** What a surface is created on: Surface.initialBounds and the padding they are fitted with. */
+export type OpeningView = { bounds: LngLatBounds; padding: MapPadding };
+
+const NO_PADDING: MapPadding = { top: 0, right: 0, bottom: 0, left: 0 };
+
+/**
+ * The view a map was left at, for a map of this size: the same centre at the same zoom. The bounds a
+ * camera reports are the whole map's, what the controls and the sheet cover included, so they are
+ * fitted with no padding: with it, each new surface would open wider than the one before.
+ */
+export function sameView(
+  view: { bounds: LngLatBounds; zoom: number },
+  size: { width: number; height: number },
+): OpeningView {
+  // The surface is not laid out yet.
+  if (size.width <= 0 || size.height <= 0) return { bounds: view.bounds, padding: NO_PADDING };
+  const [west, south, rawEast, north] = view.bounds;
+  const east = west > rawEast ? rawEast + FULL_TURN : rawEast;
+  const cx = (mercatorX(west) + mercatorX(east)) / 2;
+  const cy = (mercatorY(north) + mercatorY(south)) / 2;
+  const scale = TILE_SIZE * 2 ** view.zoom;
+  return {
+    bounds: boxAround(cx, cy, size.width / scale, size.height / scale),
+    padding: NO_PADDING,
+  };
+}
+
+/**
+ * MAP-first-open: where a surface opens, on the last view of the session, else on the home area,
+ * else on the region. An automatic camera never goes past AUTO_MAX_ZOOM (INV-48).
+ */
+export function openingView(input: {
+  last: { bounds: LngLatBounds; zoom: number } | null;
   home: LngLatBounds | null;
   area: MapArea;
   size: { width: number; height: number };
   padding: MapPadding;
-}): LngLatBounds {
-  if (input.session !== null) return input.session.bounds;
-  if (input.home !== null) {
-    return boundsAtMaxZoom(input.home, input.size, input.padding, AUTO_MAX_ZOOM);
+}): OpeningView {
+  const { last, home, area, size, padding } = input;
+  if (last !== null) return sameView(last, size);
+  if (home !== null) {
+    return { bounds: boundsAtMaxZoom(home, size, padding, AUTO_MAX_ZOOM), padding };
   }
-  return REGIONS[input.area].fit;
+  return { bounds: REGIONS[area].fit, padding };
 }

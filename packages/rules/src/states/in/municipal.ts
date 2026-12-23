@@ -412,6 +412,7 @@ function conventionTrack(year: number, holidays: StateHolidays): TrackOut {
   const due = onDay(year, CONVENTION_DECLARATION_DUE, holidays);
   return {
     ...track('party_primary', computed(due, CONVENTION_DECLARATION), CONVENTION_DECLARATION),
+    signatures: computed({ kind: 'none' }, CONVENTION_DECLARATION),
     whereToFile: computed('the county clerk', CONVENTION_DECLARATION),
     withdrawalDeadline: computed(due, CONVENTION_DECLARATION),
   };
@@ -446,6 +447,7 @@ function writeInTrack(office: OfficeRef, general: IsoDate, holidays: StateHolida
       office.jurisdictionKind === 'township' && general === '2026-11-03'
         ? computed(daysBefore(primaryDate(year), DECLARATION_OPENS), WRITE_IN_FIRST_DAY_2026)
         : null,
+    signatures: computed({ kind: 'none' }, WRITE_IN),
     whereToFile: computed('the county election board', WRITE_IN_WHERE),
     withdrawalDeadline: computed(onDay(year, WITHDRAWAL_DUE, holidays), WRITE_IN_WITHDRAWN),
   };

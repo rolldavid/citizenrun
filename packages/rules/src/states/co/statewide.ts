@@ -468,13 +468,16 @@ const WRITE_IN = crs(
 /** The 67th day before a primary or the 110th before the general election (1-1-106(5)). */
 function writeIn(ctx: FilingContext): TrackOut {
   const days = ctx.contest.kind === 'primary' ? 67 : 110;
-  return blankTrack(
-    'write_in',
-    computed(
-      rolled(daysBefore(ctx.contest.date, days), 'previous_business_day', ctx.holidays),
-      WRITE_IN,
+  return {
+    ...blankTrack(
+      'write_in',
+      computed(
+        rolled(daysBefore(ctx.contest.date, days), 'previous_business_day', ctx.holidays),
+        WRITE_IN,
+      ),
     ),
-  );
+    signatures: computed({ kind: 'none' }, WRITE_IN),
+  };
 }
 
 function filingTracks(ctx: FilingContext): readonly TrackOut[] {

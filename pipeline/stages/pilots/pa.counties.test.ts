@@ -802,21 +802,23 @@ describe('Pennsylvania statute pass, county', () => {
     expect(commission.map((r) => r.power_id)).not.toContain('local-wage-labor-standards');
     expect(commission.map((r) => r.power_id)).not.toContain('building-energy-codes');
     expect(commission.every((r) => r.quote !== null)).toBe(true);
-    // Philadelphia's sheriff, whose first class county no section read covers, keeps the type's
-    // national default, at low with no quote.
-    expect(entry('city', 'philadelphia-sheriff').powers).toEqual([]);
+    // Philadelphia's sheriff carries 42 Pa.C.S. § 2921's quoted process-and-orders power in place
+    // of the unquoted national default.
+    expect(entry('city', 'philadelphia-sheriff').powers.map((p) => [p.power, p.relevance])).toEqual(
+      [['jail-and-patrol', 2]],
+    );
     const sheriff = powersOf(
       merged,
       mergedOffice(merged, PHILADELPHIA, 'Philadelphia Sheriff').slug,
     );
-    expect(sheriff.map((r) => [r.power_id, r.relevance, r.quote, r.confidence])).toEqual(
-      [...(defaults.get('sheriff') ?? [])].map(([power, relevance]) => [
-        power,
-        relevance,
-        null,
-        'low',
-      ]),
-    );
+    expect(sheriff.map((r) => [r.power_id, r.relevance, r.source_url, r.quote !== null])).toEqual([
+      [
+        'jail-and-patrol',
+        2,
+        'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/42/00.029.021.000..HTM',
+        true,
+      ],
+    ]);
     // Northampton's governing body, set by its charter, is a placeholder office: its template entry
     // carries the county commissioners' statute powers while the expanded placeholder office gets
     // no power rows, defaults included.
@@ -826,12 +828,21 @@ describe('Pennsylvania statute pass, county', () => {
     const body = mergedOffice(merged, NORTHAMPTON, 'Northampton County Governing Body');
     expect(body.placeholder).toBe(true);
     expect(powersOf(merged, body.slug)).toEqual([]);
-    // The coroner's type (county-row-other) has no national default and the entry no powers.
+    // The coroner's type (county-row-other) has no national default, while the entry carries its
+    // statutory salary-board and inquest-commitment powers (16 Pa.C.S. §§ 14725(a), 13930(a)).
     expect(defaults.get('county-row-other')).toBeUndefined();
-    expect(entry('county', 'coroner').powers).toEqual([]);
+    expect(entry('county', 'coroner').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['public-employee-bargaining', 2],
+      ['jail-and-patrol', 1],
+    ]);
     expect(
-      powersOf(mergedSmall, mergedOffice(mergedSmall, SNYDER, 'Snyder County Coroner').slug),
-    ).toEqual([]);
+      powersOf(mergedSmall, mergedOffice(mergedSmall, SNYDER, 'Snyder County Coroner').slug).map(
+        (r) => [r.power_id, r.relevance, r.quote !== null],
+      ),
+    ).toEqual([
+      ['jail-and-patrol', 1, true],
+      ['public-employee-bargaining', 2, true],
+    ]);
   });
 
   it('terms start as the law says', () => {
