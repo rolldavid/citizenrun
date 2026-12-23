@@ -119,6 +119,7 @@ import { PositionSummary } from '@/ui/components/position-summary';
 import type { PositionSummaryProps } from '@/ui/components/position-summary';
 import { PostCard } from '@/ui/components/post-card';
 import { PostStateBlock } from '@/ui/components/post-state-block';
+import type { PostStateBlockProps } from '@/ui/components/post-state-block';
 import { InteractionPreview, Pressable } from '@/ui/components/pressable';
 import { ProfileHeader } from '@/ui/components/profile-header';
 import { Progress } from '@/ui/components/progress';
@@ -1826,6 +1827,19 @@ function messageBubbleSection(): GallerySection {
   };
 }
 
+/**
+ * One state of C-PostStateBlock in the box a post gives it: as wide as a card's canvas, or as its
+ * cell where that is narrower. A column's cell is narrower than any box the block is drawn in.
+ */
+function PostStateBlockSpecimen({ fixture }: { fixture: PostStateBlockProps }): JSX.Element {
+  const layout = useBreakpoint();
+  return (
+    <View style={{ width: layout.canvasWidth, maxWidth: '100%' }}>
+      <PostStateBlock {...fixture} />
+    </View>
+  );
+}
+
 function mediaGridSection(): GallerySection {
   return {
     id: 'C-MediaGrid',
@@ -2743,7 +2757,13 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     (fixture, state) => <VideoPlayerSpecimen state={state} fixture={fixture} />,
   ),
   mediaGridSection(),
-  section('C-PostStateBlock', 'post-state-block', 'wide', PostStateBlock, postStateBlockFixtures),
+  fixtureSection<PostStateBlockProps>(
+    'C-PostStateBlock',
+    'post-state-block',
+    'full',
+    postStateBlockFixtures,
+    (fixture) => <PostStateBlockSpecimen fixture={fixture} />,
+  ),
   section('C-UploadProgress', 'upload-progress', 'wide', UploadProgress, uploadProgressFixtures),
   // The pictures are in the web app's public folder: a phone shows the well under the frame.
   fixtureSection<CropperProps>('C-Cropper', 'cropper', 'wide', cropperFixtures, (fixture) => (
