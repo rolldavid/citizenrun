@@ -197,9 +197,7 @@ describe('apiFetch', () => {
     configureApiClient(config({ getAuthorization: () => 'Bearer current', onUnauthorized }));
 
     const calls = fakeFetch({ status: 401, body: envelope('unauthenticated') });
-    await rejection(
-      apiFetch('/v1/auth/logout', { ...asSession('other'), method: 'POST' }),
-    );
+    await rejection(apiFetch('/v1/auth/logout', { ...asSession('other'), method: 'POST' }));
     expect(headersOf(calls[0]).get('Authorization')).toBe('Bearer other');
     expect(onUnauthorized).not.toHaveBeenCalled();
   });
