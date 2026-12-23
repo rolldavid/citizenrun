@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
-import { color } from '@/ui/tokens';
+import { color, rule } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { ReportSheet } from './report-sheet';
@@ -472,6 +472,30 @@ describe('ReportSheet', () => {
       expect(follows(body, done), where).toBe(true);
       fireEvent.click(done);
       expect(onClose).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('keeps the room of a focus ring round the reasons that scroll inside the sheet', () => {
+    const room = rule.focus + rule.focusGap;
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      const frame = draw(STATES.choosing);
+      const group = within(frame).getByTestId(`${STATES.choosing.testID}-reason`);
+      const scroller = [...frame.querySelectorAll<HTMLElement>('*')].find(
+        (part) =>
+          part.style.flexShrink === '1' && part.style.flexGrow === '0' && part.contains(group),
+      );
+      if (scroller === undefined) {
+        throw new Error('the sheet draws no scroll area');
+      }
+      // The form inside the area: the box that holds the reasons and the details field.
+      const form = [...scroller.querySelectorAll<HTMLElement>('*')].find(
+        (part) => part.style.paddingLeft !== '' && part.contains(group),
+      );
+      for (const side of ['Top', 'Right', 'Bottom', 'Left'] as const) {
+        expect(scroller.style[`margin${side}`], side).toBe(`${String(-room)}px`);
+        expect(form?.style[`padding${side}`], side).toBe(`${String(room)}px`);
+      }
     }
   });
 
