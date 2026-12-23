@@ -57616,3 +57616,524 @@
   notes: 'Verified 2026-12-23: georgiademocrat.org/robots.txt allows /officers/ for CitizenRunBot. Live parse emitted 7 sitting state party officers with zero contact PII.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+
+- id: wa-ev-pcos
+  kind: crawl_host
+  name: 'Washington Statewide Certified Precinct Committee Officers (Aug 4, 2026 Primary)'
+  publisher: 'Washington Secretary of State'
+  url: https://results.votewa.gov/results/public/api/jurisdictions/washington
+  terms_url: https://www.sos.wa.gov/about-office/policies-and-disclaimers
+  terms_read_on: 2026-12-23
+  basis: 'Official Washington Secretary of State Enhanced Voting August 4, 2026 Primary certified JSON across 24 counties reporting contested Democratic and Republican PCO winners (RCW 29A.80.041). Public election records; zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Washington Secretary of State'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WA
+  hosts: [results.votewa.gov]
+  robots_decisions:
+    - {
+        url: 'https://results.votewa.gov/results/public/api/jurisdictions/washington',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: results.votewa.gov/robots.txt answered 404 (allow-all). Reads certified county JSON (/results/public/api/elections/<county>-county-wa/20260804/data) only when isOfficialResults === true.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ri-ev-party-committees
+  kind: crawl_host
+  name: 'Rhode Island Statewide Certified Primary Party Committees (Sep 9, 2026 Primary)'
+  publisher: 'Rhode Island Board of Elections'
+  url: https://app.enhancedvoting.com/results/public/api/elections/RhodeIsland/RI2026StatewidePrimary/data
+  terms_url: https://www.enhancedvoting.com/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official Rhode Island Board of Elections Enhanced Voting September 9, 2026 Statewide Primary certified JSON (R.I. Gen. Laws § 17-12-6). Emits deterministic party committee winners only when isOfficialResults === true; zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Rhode Island Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: RI
+  hosts: [app.enhancedvoting.com]
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/RhodeIsland/RI2026StatewidePrimary/data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: app.enhancedvoting.com/robots.txt answered 404 (allow-all). Excludes School Committee contests and emits State, Senatorial District, Representative District, and Ward Committee winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-montgomery-county-committee
+  kind: crawl_host
+  name: 'Montgomery County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Montgomery County Voter Services'
+  url: https://webapp07.montcopa.org/election/2026UnofficialPrimaryElectionSummaryReport.pdf
+  terms_url: https://www.montgomerycountypa.gov/your-government/administration/solicitor/disclaimer
+  terms_read_on: 2026-12-23
+  basis: 'Official Montgomery County May 19, 2026 Primary Election Summary Report PDF (25 P.S. § 2837; certified June 8, 2026, OFFICIAL RESULTS inside document). Disclaimer places no restriction on reading public election results; zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Montgomery County Voter Services'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [webapp07.montcopa.org]
+  robots_decisions:
+    - {
+        url: 'https://webapp07.montcopa.org/election/2026UnofficialPrimaryElectionSummaryReport.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: webapp07.montcopa.org/robots.txt answered 404 (allow-all). Requires OFFICIAL RESULTS inside document; excludes State Committee contests.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-beaver-democratic-committee
+  kind: crawl_host
+  name: 'Beaver County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Beaver County Bureau of Elections'
+  url: https://www.beavercountypa.gov/getmedia/e72824a5-d3a3-4ef7-ab27-43b3e8106f5c/2026-General-Primary-Beaver-County-Precinct-Report-Upload6_Certified.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Beaver County May 19, 2026 General Primary Certified Precinct Level Results Report PDF (25 P.S. § 2837). No website terms of use found on 2026-12-23. Contains only ballot names and vote totals with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Beaver County Bureau of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [www.beavercountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.beavercountypa.gov/getmedia/e72824a5-d3a3-4ef7-ab27-43b3e8106f5c/2026-General-Primary-Beaver-County-Precinct-Report-Upload6_Certified.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.beavercountypa.gov/robots.txt returns 200 with only sitemap directive (allow-all). Emits deterministic Democratic Committeeman and Committeewoman winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-lawrence-democratic-committee
+  kind: crawl_host
+  name: 'Lawrence County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Lawrence County Voter Services'
+  url: https://lawrencecountypa.gov/getmedia/3d25417a-f64d-4304-becf-e572dbef658a/2026-Primary-Election-Official-Results.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Lawrence County May 19, 2026 Primary ES&S Summary Results Report PDF certified June 5, 2026 (25 P.S. § 2837). No website terms of use found on 2026-12-23. Contains only ballot names and vote totals with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Lawrence County Voter Services'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [lawrencecountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://lawrencecountypa.gov/getmedia/3d25417a-f64d-4304-becf-e572dbef658a/2026-Primary-Election-Official-Results.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: lawrencecountypa.gov/robots.txt allows /getmedia/. Emits deterministic Democratic County Committee winners excluding State Committee contests.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-mercer-county-committee
+  kind: crawl_host
+  name: 'Mercer County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Mercer County Election Office'
+  url: https://www.mercercountypa.gov/election/Election.Results/2026/Primary/SUMMARY.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Mercer County May 19, 2026 Primary ES&S Summary Results Report PDF (25 P.S. § 2837, 90 of 90 precincts). No website terms of use found on 2026-12-23. Contains only ballot names and vote totals with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Mercer County Election Office'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [www.mercercountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.mercercountypa.gov/election/Election.Results/2026/Primary/SUMMARY.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.mercercountypa.gov/robots.txt answered 404 (allow-all). Emits deterministic Democratic and Republican Precinct Committeeman and Committeewoman winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-mahoning-central-committee
+  kind: crawl_host
+  name: 'Mahoning County Democratic and Republican Central Committees Elected May 5, 2026'
+  publisher: 'Mahoning County Board of Elections'
+  url: https://vote.mahoningcountyoh.gov/DocumentCenter/View/2629/2026-Primary-Official-Canvass?bidId=
+  terms_url: https://vote.mahoningcountyoh.gov/site/copyright
+  terms_read_on: 2026-12-23
+  basis: 'Official Mahoning County Board of Elections May 5, 2026 Primary Official Canvass PDF (Ohio R.C. § 3517.03, 212 of 212 precincts). Public election record; zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Mahoning County Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OH
+  hosts: [vote.mahoningcountyoh.gov]
+  robots_decisions:
+    - {
+        url: 'https://vote.mahoningcountyoh.gov/DocumentCenter/View/2629/2026-Primary-Official-Canvass?bidId=',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: vote.mahoningcountyoh.gov/robots.txt allows /DocumentCenter/View/. Excludes State Central Committee contests.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-stark-democratic-central-committee
+  kind: crawl_host
+  name: 'Stark County Democratic Central Committee Elected May 5, 2026'
+  publisher: 'Stark County Board of Elections'
+  url: https://www.starkcountyohio.gov/Board%20of%20Elections/Election%20Results/2026/Primary/ElectionSummaryReportRPT_Official.pdf?t=202611021101090
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Stark County Board of Elections May 5, 2026 Primary Election Summary Report PDF (Ohio R.C. § 3517.03). No website terms of use found on 2026-12-23. Contains only ballot names and vote totals with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Stark County Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OH
+  hosts: [www.starkcountyohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.starkcountyohio.gov/Board%20of%20Elections/Election%20Results/2026/Primary/ElectionSummaryReportRPT_Official.pdf?t=202611021101090',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.starkcountyohio.gov/robots.txt answered 404 (allow-all). Emits deterministic Democratic Precinct Central Committee winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-sandusky-central-committee
+  kind: crawl_host
+  name: 'Sandusky County Democratic and Republican Central Committees Elected May 5, 2026'
+  publisher: 'Sandusky County Board of Elections'
+  url: https://sanduskycountyoh.gov/uploads/board%20of%20elections/2026/Sandusky%27s%20Official%20Canvass%205.5.26.pdf
+  terms_url: https://sanduskycountyoh.gov/index.php?page=public-record-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official Sandusky County Board of Elections May 5, 2026 Primary Official Canvass PDF (Ohio R.C. § 3517.03). Public record policy affirms open public access; zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Sandusky County Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OH
+  hosts: [sanduskycountyoh.gov]
+  robots_decisions:
+    - {
+        url: 'https://sanduskycountyoh.gov/uploads/board%20of%20elections/2026/Sandusky%27s%20Official%20Canvass%205.5.26.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: sanduskycountyoh.gov/robots.txt allows /uploads/. Excludes State Central Committee contests.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-ottawa-central-committee
+  kind: crawl_host
+  name: 'Ottawa County Democratic and Republican Central Committees Elected May 5, 2026'
+  publisher: 'Ottawa County Board of Elections'
+  url: https://boe.ottawa.oh.gov/wp-content/uploads/2026/05/Election-Summary.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Ottawa County Board of Elections May 5, 2026 Primary Official Canvass Summary PDF (Ohio R.C. § 3517.03, 36 of 36 precincts). No website terms of use found on 2026-12-23. Contains only ballot names and vote totals with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Ottawa County Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OH
+  hosts: [boe.ottawa.oh.gov]
+  robots_decisions:
+    - {
+        url: 'https://boe.ottawa.oh.gov/wp-content/uploads/2026/05/Election-Summary.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: boe.ottawa.oh.gov/robots.txt allows /wp-content/uploads/. Excludes State Central Committee contests.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-benton-democratic-pcp
+  kind: crawl_host
+  name: 'Benton County Democratic Precinct Committee Persons Elected May 19, 2026'
+  publisher: 'Benton County Records and Elections'
+  url: https://re.bentoncountyor.gov/wp-content/uploads/2026/06/2026May19-PCP-Dem-Results.pdf
+  terms_url: https://re.bentoncountyor.gov/website-disclaimer
+  terms_read_on: 2026-12-23
+  basis: 'Official Benton County May 19, 2026 Primary Democratic Precinct Committeeperson Summary PDF (ORS 248.015). Website disclaimer places no restriction on reading public election records; zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Benton County Records and Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [re.bentoncountyor.gov]
+  robots_decisions:
+    - {
+        url: 'https://re.bentoncountyor.gov/wp-content/uploads/2026/06/2026May19-PCP-Dem-Results.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: re.bentoncountyor.gov/robots.txt has empty Disallow (allow-all). Emits deterministic Democratic PCP winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-benton-republican-pcp
+  kind: crawl_host
+  name: 'Benton County Republican Precinct Committee Persons Elected May 19, 2026'
+  publisher: 'Benton County Records and Elections'
+  url: https://re.bentoncountyor.gov/wp-content/uploads/2026/06/2026May19-PCP-Rep-Results.pdf
+  terms_url: https://re.bentoncountyor.gov/website-disclaimer
+  terms_read_on: 2026-12-23
+  basis: 'Official Benton County May 19, 2026 Primary Republican Precinct Committeeperson Summary PDF (ORS 248.015). Website disclaimer places no restriction on reading public election records; zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Benton County Records and Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [re.bentoncountyor.gov]
+  robots_decisions:
+    - {
+        url: 'https://re.bentoncountyor.gov/wp-content/uploads/2026/06/2026May19-PCP-Rep-Results.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: re.bentoncountyor.gov/robots.txt has empty Disallow (allow-all). Emits deterministic Republican PCP winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-polk-democratic-pcp
+  kind: crawl_host
+  name: 'Polk County Official Democratic Precinct Committee Persons Roster (2026)'
+  publisher: 'Polk County Clerk'
+  url: https://www.polkcountyor.gov/DocumentCenter/View/6956/Democrat-PCP-List-9-30-26
+  terms_url: https://www.polkcountyor.gov/copyright
+  terms_read_on: 2026-12-23
+  basis: 'Official Polk County Clerk OCVR Report DP-012 active Democratic PCP roster dated September 30, 2026 (ORS 248.015). Drops Voter ID, mailing/residential address, and phone columns by x-coordinate at parse time.'
+  licence_spdx: null
+  attribution: 'Polk County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [www.polkcountyor.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.polkcountyor.gov/DocumentCenter/View/6956/Democrat-PCP-List-9-30-26',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.polkcountyor.gov/robots.txt allows /DocumentCenter/View/. Reads only precinct, name, status, and assignment by x-coordinate.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-polk-republican-pcp
+  kind: crawl_host
+  name: 'Polk County Official Republican Precinct Committee Persons Roster (2026)'
+  publisher: 'Polk County Clerk'
+  url: https://www.polkcountyor.gov/DocumentCenter/View/6958/Republican-PCP-List-9-30-26
+  terms_url: https://www.polkcountyor.gov/copyright
+  terms_read_on: 2026-12-23
+  basis: 'Official Polk County Clerk OCVR Report DP-012 active Republican PCP roster dated September 30, 2026 (ORS 248.015). Drops Voter ID, mailing/residential address, and phone columns by x-coordinate at parse time.'
+  licence_spdx: null
+  attribution: 'Polk County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [www.polkcountyor.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.polkcountyor.gov/DocumentCenter/View/6958/Republican-PCP-List-9-30-26',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.polkcountyor.gov/robots.txt allows /DocumentCenter/View/. Reads only precinct, name, status, and assignment by x-coordinate.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-umatilla-republican-pcp
+  kind: crawl_host
+  name: 'Umatilla County Official Republican Precinct Committee Persons Roster (2026)'
+  publisher: 'Umatilla County Elections'
+  url: https://www.co.umatilla.or.us/fileadmin/user_upload/Elections/2026_DP012_Republican.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Umatilla County Elections OCVR Report DP-012 active Republican PCP roster dated June 23, 2026 (ORS 248.015). No website terms found on 2026-12-23. Drops Voter ID, address, and phone columns by x-coordinate at parse time.'
+  licence_spdx: null
+  attribution: 'Umatilla County Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [www.co.umatilla.or.us]
+  robots_decisions:
+    - {
+        url: 'https://www.co.umatilla.or.us/fileadmin/user_upload/Elections/2026_DP012_Republican.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.co.umatilla.or.us/robots.txt answered 404 (allow-all). Reads only precinct, name, status, and assignment by x-coordinate.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-tillamook-democratic-pcp
+  kind: crawl_host
+  name: 'Tillamook County Official Democratic Precinct Committee Persons Roster (2026)'
+  publisher: 'Tillamook County Clerk'
+  url: https://www.tillamookcounty.gov/DocumentCenter/View/16845/DP12-DEM-11102026
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Tillamook County Clerk OCVR Report DP-012 active Democratic PCP roster dated November 10, 2026 (ORS 248.015). No website terms found on 2026-12-23. Drops Voter ID, address, and phone columns by x-coordinate at parse time.'
+  licence_spdx: null
+  attribution: 'Tillamook County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [www.tillamookcounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.tillamookcounty.gov/DocumentCenter/View/16845/DP12-DEM-11102026',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.tillamookcounty.gov/robots.txt allows /DocumentCenter/View/. Reads only precinct, name, status, and assignment by x-coordinate.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-tillamook-republican-pcp
+  kind: crawl_host
+  name: 'Tillamook County Official Republican Precinct Committee Persons Roster (2026)'
+  publisher: 'Tillamook County Clerk'
+  url: https://www.tillamookcounty.gov/DocumentCenter/View/16844/DP12-REP-11102026
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Tillamook County Clerk OCVR Report DP-012 active Republican PCP roster dated November 10, 2026 (ORS 248.015). No website terms found on 2026-12-23. Drops Voter ID, address, and phone columns by x-coordinate at parse time.'
+  licence_spdx: null
+  attribution: 'Tillamook County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [www.tillamookcounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.tillamookcounty.gov/DocumentCenter/View/16844/DP12-REP-11102026',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.tillamookcounty.gov/robots.txt allows /DocumentCenter/View/. Reads only precinct, name, status, and assignment by x-coordinate.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-park-precinct-committee
+  kind: crawl_host
+  name: 'Park County Democratic and Republican Precinct Committee Elected August 18, 2026'
+  publisher: 'Park County Clerk'
+  url: https://parkcounty-wy.gov/wp-content/uploads/2026/08/2026-Primary-Official-Results-Summary.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Park County Clerk August 18, 2026 Primary Election Summary PDF (W.S. 22-4-101, 22 of 22 precincts). No website terms found on 2026-12-23. Contains only ballot names and vote totals with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Park County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WY
+  hosts: [parkcounty-wy.gov]
+  robots_decisions:
+    - {
+        url: 'https://parkcounty-wy.gov/wp-content/uploads/2026/08/2026-Primary-Official-Results-Summary.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: parkcounty-wy.gov/robots.txt blocks only /wp-admin/ and allows /wp-content/uploads/. Emits deterministic Precinct Committeeman and Committeewoman winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-montgomery-democratic-committeepersons
+  kind: crawl_host
+  name: 'Montgomery County Official Democratic Precinct Committeepersons Roster (2026)'
+  publisher: 'Montgomery County Clerk and Recorder'
+  url: https://montgomerycountyil.gov/wp-content/uploads/MontgomeryCountyDem082026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Montgomery County Clerk sitting Democratic Precinct Committeepersons PDF dated August 2026 (10 ILCS 5/7-8). No website terms restricting automated reading found on 2026-12-23. Drops address, phone, and email columns by x-coordinate at parse time.'
+  licence_spdx: null
+  attribution: 'Montgomery County Clerk and Recorder'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IL
+  hosts: [montgomerycountyil.gov]
+  robots_decisions:
+    - {
+        url: 'https://montgomerycountyil.gov/wp-content/uploads/MontgomeryCountyDem082026.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: montgomerycountyil.gov/robots.txt allows /wp-content/uploads/. Reads only Precinct and Name columns by x-coordinate and skips vacant precincts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-montgomery-republican-committeepersons
+  kind: crawl_host
+  name: 'Montgomery County Official Republican Precinct Committeepersons Roster (2026)'
+  publisher: 'Montgomery County Clerk and Recorder'
+  url: https://montgomerycountyil.gov/wp-content/uploads/REPUBLICANPRECINCTCOMM05012026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Montgomery County Clerk sitting Republican Precinct Committeepersons PDF dated May 1, 2026 (10 ILCS 5/7-8). No website terms restricting automated reading found on 2026-12-23. Drops address, phone, and email columns by x-coordinate at parse time.'
+  licence_spdx: null
+  attribution: 'Montgomery County Clerk and Recorder'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IL
+  hosts: [montgomerycountyil.gov]
+  robots_decisions:
+    - {
+        url: 'https://montgomerycountyil.gov/wp-content/uploads/REPUBLICANPRECINCTCOMM05012026.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: montgomerycountyil.gov/robots.txt allows /wp-content/uploads/. Reads only Precinct and Name columns by x-coordinate and skips vacant precincts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
