@@ -1,0 +1,1794 @@
+# DATA-funding-state-donors
+state: MD
+reviewed_on: '2026-12-23'
+donors:
+  - key: state:MD:1199-seiu-nys-political-action-fund
+    name: '1199 SEIU - NYS Political Action Fund'
+    spellings:
+      - '1199 SEIU - NYS Political Action Fund'
+      - '1199 SEIU NYS PAC'
+      - '1199 SEIU -NYS Political Action Fund'
+      - '1199 SEIU NYS Political Action Fund'
+      - '1199 - SEIU - NYS PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:1199seiu-nys-political-action-fund
+    name: '1199SEIU NYS Political Action Fund'
+    spellings:
+      - '1199SEIU NYS Political Action Fund'
+    decided_on: '2026-12-23'
+  - key: state:MD:32bj-united-adf
+    name: '32BJ United ADF'
+    spellings:
+      - '32BJ United ADF'
+      - '32BJ United Adf'
+      - '32BJ UNITED ADF'
+    decided_on: '2026-12-23'
+  - key: state:MD:a-a-county-fop-lodge-70-pac
+    name: 'A.A. County FOP Lodge 70 PAC'
+    spellings:
+      - 'A.A. County FOP Lodge 70 PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:abc-of-chesapeake-shores-pac
+    name: 'ABC of Chesapeake Shores PAC'
+    spellings:
+      - 'ABC of Chesapeake Shores PAC'
+      - 'ABC Of Chesapeake Shores PAC'
+      - 'ABC of Chesapeake Shores'
+    decided_on: '2026-12-23'
+  - key: state:MD:active-ballot-club-local-27-educational-fund-pac
+    name: 'Active Ballot Club Local 27 Educational Fund PAC'
+    spellings:
+      - 'Active Ballot Club Local 27 Educational Fund PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:adt-llc
+    name: 'ADT LLC'
+    spellings:
+      - 'ADT LLC'
+      - 'ADT'
+      - 'ADT, LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:afscme
+    name: 'AFSCME'
+    spellings:
+      - 'AFSCME'
+    decided_on: '2026-12-23'
+  - key: state:MD:afscme-ace-pac
+    name: 'AFSCME-ACE PAC'
+    spellings:
+      - 'AFSCME-ACE PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:afscme-maryland-council-3
+    name: 'AFSCME Maryland Council 3'
+    spellings:
+      - 'AFSCME Maryland Council 3'
+      - 'AFSCME Maryland, Council 3'
+      - 'AFSCME Council 3'
+      - 'AFSCME MD Council 3'
+      - 'AFSCME Maryland Council 3 PAC'
+      - 'AFSCME MARYLAND COUNCIL 3'
+      - 'AFSCME, Council 3'
+    decided_on: '2026-12-23'
+  - key: state:MD:allegis-redwood-maxim-public-affairs-ll
+    name: 'Allegis Redwood Maxim Public Affairs, LL'
+    spellings:
+      - 'Allegis Redwood Maxim Public Affairs, LL'
+    decided_on: '2026-12-23'
+  - key: state:MD:allegis-redwood-maxim-public-affairs-llc
+    name: 'Allegis Redwood Maxim Public Affairs LLC'
+    spellings:
+      - 'Allegis Redwood Maxim Public Affairs LLC'
+      - 'Allegis Redwood Maxim Public Affairs, LLC'
+      - 'ALLEGIS REDWOOD MAXIM PUBLIC AFFAIRS LLC'
+      - 'Allegis Redwood Maxim Public Affairs'
+    decided_on: '2026-12-23'
+  - key: state:MD:alliance-for-automotive-innovation
+    name: 'Alliance for Automotive Innovation'
+    spellings:
+      - 'Alliance for Automotive Innovation'
+    decided_on: '2026-12-23'
+  - key: state:MD:allstate-insurance-company
+    name: 'Allstate Insurance Company'
+    spellings:
+      - 'Allstate Insurance Company'
+      - 'ALLSTATE INSURANCE COMPANY'
+      - 'Allstate Insurance Company PAC'
+      - 'Allstate Insurance Co'
+      - 'Allstate Insurance'
+      - 'Allstate Insurance Co.'
+    decided_on: '2026-12-23'
+  - key: state:MD:altria-client-services-llc
+    name: 'Altria Client Services LLC'
+    spellings:
+      - 'Altria Client Services LLC'
+      - 'Altria Client Services'
+      - 'Altria Client Services, LLC'
+      - 'ALTRIA CLIENT SERVICES LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:amazon
+    name: 'Amazon'
+    spellings:
+      - 'Amazon'
+      - 'Amazon LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:amazon-com-services-llc
+    name: 'Amazon.com Services LLC'
+    spellings:
+      - 'Amazon.com Services LLC'
+      - 'Amazon.com Services, LLC'
+      - 'Amazon.com Services'
+      - 'AMAZON.COM SERVICES LLC'
+      - 'Amazon.Com Services LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:american-property-casualty-insurance-association-pac
+    name: 'American Property Casualty Insurance Association PAC'
+    spellings:
+      - 'American Property Casualty Insurance Association PAC'
+      - 'American Property Casualty Insurance Association'
+      - 'American Property Casualty insurance Association'
+      - 'American Property Casualty Insurance Assoc.'
+      - 'American Property Casualty Insurance Assn'
+      - 'American Property and Casualty Insurance Association'
+      - 'AMERICAN PROPERTY CASUALTY INSURANCE ASSOCIATION'
+    decided_on: '2026-12-23'
+  - key: state:MD:american-property-casualty-insurance-association-political-account
+    name: 'American Property Casualty Insurance Association Political Account'
+    spellings:
+      - 'American Property Casualty Insurance Association Political Account'
+      - 'American Property Casualty Insurance Assoc Political Account'
+    decided_on: '2026-12-23'
+  - key: state:MD:andy-harris-for-congress
+    name: 'Andy Harris for Congress'
+    spellings:
+      - 'Andy Harris for Congress'
+      - 'Andy Harris For Congress'
+      - 'ANDY HARRIS FOR CONGRESS'
+    decided_on: '2026-12-23'
+  - key: state:MD:anne-arundel-county-licensed-beverage-association-pac
+    name: 'Anne Arundel County Licensed Beverage Association PAC'
+    spellings:
+      - 'Anne Arundel County Licensed Beverage Association PAC'
+      - 'Anne Arundel County Licensed Beverage Association'
+    decided_on: '2026-12-23'
+  - key: state:MD:anne-arundel-fire-pac
+    name: 'Anne Arundel Fire PAC'
+    spellings:
+      - 'Anne Arundel Fire PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:anthony-brown-for-congress
+    name: 'Anthony Brown for Congress'
+    spellings:
+      - 'Anthony Brown for Congress'
+      - 'Anthony Brown For Congress'
+    decided_on: '2026-12-23'
+  - key: state:MD:apartment-and-office-building-association-md-state-pac
+    name: 'Apartment and Office Building Association Md. State PAC'
+    spellings:
+      - 'Apartment and Office Building Association Md. State PAC'
+      - 'Apartment and Office Building Association'
+    decided_on: '2026-12-23'
+  - key: state:MD:aristotle-international-inc
+    name: 'Aristotle International Inc'
+    spellings:
+      - 'Aristotle International Inc'
+      - 'Aristotle International, Inc.'
+      - 'Aristotle International, Inc'
+      - 'Aristotle International'
+      - 'Aristotle International Inc.'
+    decided_on: '2026-12-23'
+  - key: state:MD:aristotle-international-inc-fbo-amazon-com-services-llc
+    name: 'Aristotle International, Inc. FBO Amazon.com Services LLC'
+    spellings:
+      - 'Aristotle International, Inc. FBO Amazon.com Services LLC'
+      - 'Aristotle International, Inc FBO Amazon.com Services LLC'
+      - 'Aristotle International, Inc FBO Amazon.com Services, LLC'
+      - 'Aristotle International, Inc. FBO / Amazon.Com Services, LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:asphalt-political-action-committee-maryland
+    name: 'Asphalt Political Action Committee, Maryland'
+    spellings:
+      - 'Asphalt Political Action Committee, Maryland'
+      - 'Maryland Asphalt PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:association-for-justice-pac-the-maryland
+    name: 'Association For Justice PAC, The Maryland'
+    spellings:
+      - 'Association For Justice PAC, The Maryland'
+      - 'Maryland Association for Justice PAC'
+      - 'Maryland Association for Justice'
+      - 'Maryland Association of Justice PAC'
+      - 'Maryland Association for Justice-PAC'
+      - 'MD Assoc for Justice Inc PAC'
+      - 'MD Assoc for Justice PAC'
+      - 'MD Association for Justice PAC'
+      - 'Maryland Assoc For Justice'
+      - 'Maryland Assoc. for Justice PAC'
+      - 'Maryland Association For Justice'
+      - 'Maryland Association of Justice'
+      - 'The Maryland Association for Justice PAC'
+      - 'MD Association for Justice Inc PAC'
+      - 'Maryland Assoc for Justice'
+      - 'Maryland assoc For Justice PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:association-of-maryland-pilots-political-action-committee-t
+    name: 'Association Of Maryland Pilots Political Action Committee, T'
+    spellings:
+      - 'Association Of Maryland Pilots Political Action Committee, T'
+    decided_on: '2026-12-23'
+  - key: state:MD:associaton-for-justice-pac-the-maryland
+    name: 'Associaton For Justice PAC, The Maryland'
+    spellings:
+      - 'Associaton For Justice PAC, The Maryland'
+    decided_on: '2026-12-23'
+  - key: state:MD:atandt-pac-md
+    name: 'AT&T PAC MD'
+    spellings:
+      - 'AT&T PAC MD'
+      - 'AT&T'
+      - 'At &T'
+      - 'At&T Maryland PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:atandt-services-inc
+    name: 'AT&T Services, Inc.'
+    spellings:
+      - 'AT&T Services, Inc.'
+      - 'AT&T Services, Inc'
+      - 'AT&T Services Inc'
+    decided_on: '2026-12-23'
+  - key: state:MD:atlantic-bingo-supply-inc
+    name: 'Atlantic Bingo Supply, Inc.'
+    spellings:
+      - 'Atlantic Bingo Supply, Inc.'
+      - 'Atlantic Bingo Supply, Inc'
+      - 'Atlantic Bingo Supply, LLC'
+      - 'Atlantic Bingo Supply'
+    decided_on: '2026-12-23'
+  - key: state:MD:atu-cope-voluntary-account
+    name: 'ATU Cope Voluntary Account'
+    spellings:
+      - 'ATU Cope Voluntary Account'
+      - 'ATU COPE VOLUNTARY ACCOUNT'
+      - 'ATU COPE Voluntary Account'
+    decided_on: '2026-12-23'
+  - key: state:MD:atu-special-holding-account
+    name: 'ATU Special Holding Account'
+    spellings:
+      - 'ATU Special Holding Account'
+    decided_on: '2026-12-23'
+  - key: state:MD:baltimore-city-fraternal-order-of-police-pac-fund
+    name: 'Baltimore City Fraternal Order Of Police PAC Fund'
+    spellings:
+      - 'Baltimore City Fraternal Order Of Police PAC Fund'
+      - 'Baltimore City Fraternal Order of Police'
+    decided_on: '2026-12-23'
+  - key: state:MD:baltimore-county-firefighters-pac
+    name: 'Baltimore County Firefighters PAC'
+    spellings:
+      - 'Baltimore County Firefighters PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:baltimore-county-licensed-beverage-association-pac
+    name: 'Baltimore County Licensed Beverage Association PAC'
+    spellings:
+      - 'Baltimore County Licensed Beverage Association PAC'
+      - 'Baltimore County Licensed Beverage Association'
+      - 'Baltimore County Licensed Beverage Assoc'
+      - 'Baltimore County Licensed Beverage Assoc. PAC'
+      - 'Baltimore County Licensed Beverage Assn PAC'
+      - 'Baltimore County Licensed Beverage ASsociation'
+      - 'Baltimore County Licensed Beverage Assoc.'
+    decided_on: '2026-12-23'
+  - key: state:MD:baltimore-fire-officers-pac
+    name: 'Baltimore Fire Officers PAC'
+    spellings:
+      - 'Baltimore Fire Officers PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:baltimore-gas-and-electric-pac
+    name: 'Baltimore Gas and Electric PAC'
+    spellings:
+      - 'Baltimore Gas and Electric PAC'
+      - 'Baltimore Gas & Electric PAC'
+      - 'BALTIMORE GAS AND ELECTRIC POLITICAL ACTION COMMITTEE'
+      - 'Baltimore Gas and Electric'
+      - 'Baltimore Gas And Electric Political Action Committee'
+      - 'Baltimore, Gas & Electric PAC'
+      - 'Baltimore Gas & electric'
+      - 'Baltimore Gas and Electric Political Action Committee'
+      - 'BALTIMORE GAS & ELECTRIC PAC'
+      - 'Baltimore Gas & Electric Pac'
+      - 'Baltimore Gas And Electric PAC'
+      - 'Baltimore Gas and Electric, Political Action Committee'
+      - 'Baltimore Gas & Electric State PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:baltimore-recycling-center
+    name: 'Baltimore Recycling Center'
+    spellings:
+      - 'Baltimore Recycling Center'
+      - 'Baltimore Recycling Center, LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:baltimore-washington-construction
+    name: 'Baltimore Washington Construction'
+    spellings:
+      - 'Baltimore Washington Construction'
+      - 'BALTIMORE WASHINGTON CONSTRUCTION'
+      - 'BALTIMORE WASHINGTON CONSTRUCTION AND'
+      - 'BAltimore washington construction'
+      - 'Baltimore Washington construction'
+    decided_on: '2026-12-23'
+  - key: state:MD:baltimore-washington-construction-and-public-employees-laborers-pac
+    name: 'Baltimore Washington Construction & Public Employees Laborers PAC'
+    spellings:
+      - 'Baltimore Washington Construction & Public Employees Laborers PAC'
+      - 'Baltimore Washington Construction and Public Employees Laborers PAC'
+      - 'BALTIMORE WASHINGTON CONSTRUCTION AND PUBLIC EMPLOYEES LABORERS PAC'
+      - 'Baltimore Washington Construction and Public Employees Laborers PAc'
+      - 'Baltimore Washington Construction & Public Employees Laborers'
+      - 'Baltimore Washington Construction and Public Employees Laborers'
+    decided_on: '2026-12-23'
+  - key: state:MD:bank-of-america
+    name: 'Bank of America'
+    spellings:
+      - 'Bank of America'
+    decided_on: '2026-12-23'
+  - key: state:MD:bankers-pac-md
+    name: 'Bankers PAC, MD'
+    spellings:
+      - 'Bankers PAC, MD'
+      - 'Maryland Bankers PAC'
+      - 'Maryland Bankers Political Action Committee'
+      - 'MARYLAND BANKERS POLITICAL ACTION COMMITTEE'
+      - 'Bankers PAC'
+      - 'Bankers PAC, Maryland'
+      - 'Bankers PAC MD'
+      - 'BANKERS PAC, MD'
+      - 'MD Bankers PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:beer-wholesalers-pac-mbwa-pac-md
+    name: 'Beer Wholesalers PAC - MBWA PAC MD'
+    spellings:
+      - 'Beer Wholesalers PAC - MBWA PAC MD'
+    decided_on: '2026-12-23'
+  - key: state:MD:bluejolt-advisory-llc
+    name: 'Bluejolt Advisory LLC'
+    spellings:
+      - 'Bluejolt Advisory LLC'
+      - 'Bluejolt Advisory, LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:briarcliff-apartments-east-limited-partnership
+    name: 'Briarcliff Apartments East Limited Partnership'
+    spellings:
+      - 'Briarcliff Apartments East Limited Partnership'
+    decided_on: '2026-12-23'
+  - key: state:MD:buch-construction-inc
+    name: 'Buch Construction, Inc.'
+    spellings:
+      - 'Buch Construction, Inc.'
+      - 'Buch Construction'
+    decided_on: '2026-12-23'
+  - key: state:MD:building-industry-political-action-committee-maryland
+    name: 'Building Industry, Political Action Committee Maryland'
+    spellings:
+      - 'Building Industry, Political Action Committee Maryland'
+    decided_on: '2026-12-23'
+  - key: state:MD:carefirst-bluecross-blueshield-associates-pac
+    name: "CareFirst BlueCross BlueShield Associates' PAC"
+    spellings:
+      - "CareFirst BlueCross BlueShield Associates' PAC"
+      - "Carefirst Bluecross Blueshield Associates' PAC"
+      - 'Carefirst Bluecross Blueshield Associates PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:ccbcc-operations-llc
+    name: 'CCBCC Operations, LLC'
+    spellings:
+      - 'CCBCC Operations, LLC'
+      - 'CCBCC Operations LLC'
+      - 'CCBCC Operations'
+    decided_on: '2026-12-23'
+  - key: state:MD:cellular-systems-and-signage-llc
+    name: 'Cellular Systems & Signage LLC'
+    spellings:
+      - 'Cellular Systems & Signage LLC'
+      - 'Cellular Systems & Signage, LLC'
+      - 'Cellular Systems & Signage'
+      - 'Cellular Systems and Signage LLC'
+      - 'Cellular Systems & SIgnage'
+    decided_on: '2026-12-23'
+  - key: state:MD:chamber-pac-the-maryland
+    name: 'Chamber PAC, The Maryland'
+    spellings:
+      - 'Chamber PAC, The Maryland'
+      - 'Chamber PAC, Maryland'
+      - 'Maryland Chamber PAC'
+      - 'MARYLAND CHAMBER PAC'
+      - 'Maryland Chamber'
+    decided_on: '2026-12-23'
+  - key: state:MD:chesapeake-pac
+    name: 'Chesapeake PAC'
+    spellings:
+      - 'Chesapeake PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:chesapeake-utilities-corporation
+    name: 'Chesapeake Utilities Corporation'
+    spellings:
+      - 'Chesapeake Utilities Corporation'
+      - 'CHESAPEAKE UTILITIES CORPORATION'
+      - 'Chesapeake Utilities Corp.'
+      - 'Chesapeake Utilities'
+      - 'Chesapeake Utilities Corp'
+    decided_on: '2026-12-23'
+  - key: state:MD:ci-renewables-llc
+    name: 'CI Renewables LLC'
+    spellings:
+      - 'CI Renewables LLC'
+      - 'CI Renewables, LLC'
+      - 'CI Renewables'
+      - 'Ci Renewables LLC'
+      - 'CI RENEWABLES LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:citizens-for-maggie-mcintosh
+    name: 'Citizens for Maggie McIntosh'
+    spellings:
+      - 'Citizens for Maggie McIntosh'
+    decided_on: '2026-12-23'
+  - key: state:MD:citizens-for-melony-griffith
+    name: 'Citizens for Melony Griffith'
+    spellings:
+      - 'Citizens for Melony Griffith'
+      - 'Citizens For Melony Griffith'
+    decided_on: '2026-12-23'
+  - key: state:MD:coca-cola-bottling-co-consolidated
+    name: 'Coca-Cola Bottling Co. Consolidated'
+    spellings:
+      - 'Coca-Cola Bottling Co. Consolidated'
+      - 'Coca Cola Bottling Co Consolidated'
+      - 'Coca-cola Bottling co. consolidated'
+    decided_on: '2026-12-23'
+  - key: state:MD:coca-cola-consolidated
+    name: 'Coca-Cola Consolidated'
+    spellings:
+      - 'Coca-Cola Consolidated'
+      - 'Coca Cola Consolidated'
+      - 'Coca- Cola Consolidated'
+      - 'Coca-Cola Consolidated Inc.'
+      - 'COCA COLA CONSOLIDATED'
+    decided_on: '2026-12-23'
+  - key: state:MD:columbia
+    name: 'Columbia'
+    spellings:
+      - 'Columbia'
+    decided_on: '2026-12-23'
+  - key: state:MD:comcast-corporation
+    name: 'Comcast Corporation'
+    spellings:
+      - 'Comcast Corporation'
+      - 'Comcast'
+      - 'COMCAST CORP'
+      - 'Comcast Political Action Committee Of Maryland'
+      - 'Comcast corporation'
+      - 'Comcast Corp'
+      - 'COMCAST CORPORATION'
+      - 'COMCAST CORPORATION PAC'
+      - 'COMCAST Corporation'
+      - 'comcast Corp'
+      - 'comcast'
+    decided_on: '2026-12-23'
+  - key: state:MD:community-dev-holdings-llc
+    name: 'Community Dev Holdings, LLC'
+    spellings:
+      - 'Community Dev Holdings, LLC'
+      - 'Community Dev. Holdings'
+      - 'Community Dev Holdings LLC'
+      - 'Community DEV Holdings, LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:constellation-employee-pac
+    name: 'Constellation Employee PAC'
+    spellings:
+      - 'Constellation Employee PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:constellation-energy-corporation
+    name: 'Constellation Energy Corporation'
+    spellings:
+      - 'Constellation Energy Corporation'
+      - 'Constellation Energy PAC'
+      - 'Constellation Energy Corp. PAC'
+      - 'Constellation Energy Corporation -PAC'
+      - 'Constellation Energy Corp'
+      - 'Constellation Energy Corporation PAC'
+      - 'Constellation Energy'
+    decided_on: '2026-12-23'
+  - key: state:MD:constellation-energy-corporation-employee-pac-cepac
+    name: 'Constellation Energy Corporation Employee PAC (CEPAC)'
+    spellings:
+      - 'Constellation Energy Corporation Employee PAC (CEPAC)'
+      - 'Constellation Energy Corporation Employee Political Action Committee(CEPAC)'
+      - 'Constellation Energy Corporation, Employee Political Action Committee (CEPAC),'
+      - 'Constellation Energy Corporation Employee Political Action Committee (CEPAC)'
+    decided_on: '2026-12-23'
+  - key: state:MD:constellation-energy-employee-pac
+    name: 'Constellation Energy Employee PAC'
+    spellings:
+      - 'Constellation Energy Employee PAC'
+      - 'Constellation Energy Corporation Employee Political Action Committee'
+      - 'Constellation Energy Corporation Employee PAC'
+      - 'Constellation Energy Corporation, Employee PAC'
+      - 'Constellation Energy Corp Employee PAC'
+      - 'Constellation Energy Corp Employee PAC ('
+      - 'Constellation Energy Corporation: Employee Political Action Committee'
+    decided_on: '2026-12-23'
+  - key: state:MD:cornerstone-government-affairs
+    name: 'Cornerstone Government Affairs'
+    spellings:
+      - 'Cornerstone Government Affairs'
+      - 'Cornerstone Government Affairs, LLC'
+      - 'Cornerstone Government Affairs, Inc.'
+    decided_on: '2026-12-23'
+  - key: state:MD:covanta-energy-llc
+    name: 'Covanta Energy, LLC'
+    spellings:
+      - 'Covanta Energy, LLC'
+      - 'Covanta Energy LLC'
+      - 'Covanta Energy'
+      - 'COVANTA ENERGY LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:cpa-committee-on-political-action-md-pac
+    name: 'CPA Committee On Political Action, MD PAC'
+    spellings:
+      - 'CPA Committee On Political Action, MD PAC'
+      - 'Maryland CPA Committee on Political Action'
+    decided_on: '2026-12-23'
+  - key: state:MD:cvs-health
+    name: 'CVS Health'
+    spellings:
+      - 'CVS Health'
+      - 'CVS Health, Inc'
+    decided_on: '2026-12-23'
+  - key: state:MD:cvs-pharmacy-inc
+    name: 'CVS Pharmacy, Inc.'
+    spellings:
+      - 'CVS Pharmacy, Inc.'
+      - 'CVS Pharmacy, Inc'
+      - 'CVS Pharmacy'
+      - 'CVS PHARMACY INC'
+      - 'CVS Pharmacy Inc'
+      - 'CVS Pharmacy Inc.'
+    decided_on: '2026-12-23'
+  - key: state:MD:cwa-cope-pcc
+    name: 'CWA - COPE PCC'
+    spellings:
+      - 'CWA - COPE PCC'
+      - 'CWA-COPE PCC'
+      - 'CWA Cope PCC'
+    decided_on: '2026-12-23'
+  - key: state:MD:davita
+    name: 'Davita'
+    spellings:
+      - 'Davita'
+      - 'Davita Inc'
+      - 'Davita, Inc'
+      - 'DaVita Inc'
+      - 'Davita Inc.'
+      - 'DaVita'
+      - 'DaVita, Inc.'
+      - 'DaVita, Inc'
+      - 'Davita, Inc.'
+      - 'Davita INC'
+    decided_on: '2026-12-23'
+  - key: state:MD:democratic-senate-caucus-committee
+    name: 'Democratic Senate Caucus Committee'
+    spellings:
+      - 'Democratic Senate Caucus Committee'
+      - 'Maryland Democratic Senate Caucus Committee'
+    decided_on: '2026-12-23'
+  - key: state:MD:dental-association-pac-maryland-state
+    name: 'Dental Association PAC, Maryland State'
+    spellings:
+      - 'Dental Association PAC, Maryland State'
+      - 'Maryland State Dental Association PAC'
+      - 'Maryland State Dental Association'
+      - 'Maryland State Dental Assoc, PAC'
+      - 'MARYLAND STATE DENTAL ASSOCIATION'
+      - 'MD State Dental Assn PAC'
+      - 'Maryland State Dental Association Political Action Committee'
+      - 'Maryland State Dental Assoc PAC'
+      - 'MD State Dental Association PAC'
+      - 'MD Dental Association PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:diageo-north-america
+    name: 'Diageo North America'
+    spellings:
+      - 'Diageo North America'
+      - 'Diageo North America, Inc'
+      - 'Diageo North America, Inc.'
+      - 'Diageo North America Inc.'
+      - 'Diageo North America, Inc,'
+    decided_on: '2026-12-23'
+  - key: state:MD:doordash-inc
+    name: 'DoorDash, Inc.'
+    spellings:
+      - 'DoorDash, Inc.'
+      - 'DoorDash Inc'
+      - 'DoorDash, Inc'
+      - 'Doordash'
+      - 'DoorDash'
+      - 'DoorDash Inc.'
+      - 'Doordash INC'
+      - 'Doordash Inc'
+    decided_on: '2026-12-23'
+  - key: state:MD:draftkings-inc
+    name: 'DraftKings, Inc.'
+    spellings:
+      - 'DraftKings, Inc.'
+      - 'DraftKings Inc'
+      - 'DraftKings'
+      - 'DraftKings Inc.'
+      - 'Draftkings Inc'
+      - 'DraftKings, Inc'
+      - 'DRAFTKINGS INC'
+      - 'Draftkings Inc.'
+      - 'Draftkings'
+    decided_on: '2026-12-23'
+  - key: state:MD:e-atlantic-reg-council-of-carpenters-md-pac
+    name: 'E. Atlantic Reg. Council of Carpenters MD PAC'
+    spellings:
+      - 'E. Atlantic Reg. Council of Carpenters MD PAC'
+      - 'E. Atlantic Reg Council of Carpenters MD PAC'
+      - 'E Atlantic Reg Council of Carpenters MD PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:eastern-gas-transmission-and-storage-inc
+    name: 'Eastern Gas Transmission and Storage, Inc.'
+    spellings:
+      - 'Eastern Gas Transmission and Storage, Inc.'
+      - 'Eastern Gas Transmission and Storage Inc'
+      - 'Eastern Gas Transmission and Storage Inc.'
+      - 'Eastern Gas Transmission and Storage'
+      - 'Eastern Gas Transmission and Storage, Inc'
+      - 'Eastern Gas Transmission & Storage Inc'
+      - 'Eastern Gas Transmission & Storage, Inc.'
+      - 'Eastern Gas Transmission and Storage,Inc.'
+      - 'Eastern Gas Transmission and Storage Inc..'
+    decided_on: '2026-12-23'
+  - key: state:MD:eastman-chemical-company
+    name: 'Eastman Chemical Company'
+    spellings:
+      - 'Eastman Chemical Company'
+    decided_on: '2026-12-23'
+  - key: state:MD:entertainment-software-association
+    name: 'Entertainment Software Association'
+    spellings:
+      - 'Entertainment Software Association'
+      - 'Entertainment Software Assoc'
+      - 'ENTERTAINMENT SOFTWARE ASSOC'
+      - 'ENTERTAINMENT SOFTWARE ASSOCIATION'
+      - 'Entertainment Software Assoc.'
+    decided_on: '2026-12-23'
+  - key: state:MD:epic-pharmpac
+    name: 'EPIC PharmPAC'
+    spellings:
+      - 'EPIC PharmPAC'
+      - 'EPIC PharmPAC of Maryland'
+      - 'Epic PharmPAC of MaryLAND'
+    decided_on: '2026-12-23'
+  - key: state:MD:evans-and-associates-llc
+    name: 'Evans & Associates, LLC'
+    spellings:
+      - 'Evans & Associates, LLC'
+      - 'Evans & Associates'
+      - 'Evans & Associates LLC'
+      - 'Evans and Associates'
+      - 'Evans and Associates LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:ewing-oil
+    name: 'Ewing Oil'
+    spellings:
+      - 'Ewing Oil'
+      - 'Ewing Oil Company'
+    decided_on: '2026-12-23'
+  - key: state:MD:exelon-pac
+    name: 'Exelon PAC'
+    spellings:
+      - 'Exelon PAC'
+      - 'Exelon Corporation Political Action Committee'
+      - 'Exelon'
+      - 'EXELON PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:facebook
+    name: 'Facebook'
+    spellings:
+      - 'Facebook'
+      - 'Facebook, Inc.'
+      - 'Facebook, Inc'
+      - 'Facebook Inc'
+      - 'FaceBook'
+      - 'FACEBOOK, INC.'
+    decided_on: '2026-12-23'
+  - key: state:MD:farm-bureau-pac-maryland
+    name: 'Farm Bureau PAC, Maryland'
+    spellings:
+      - 'Farm Bureau PAC, Maryland'
+      - 'Maryland Farm Bureau PAC'
+      - 'Maryland Farm Bureau, PAC'
+      - 'Maryland Farm Bureau'
+    decided_on: '2026-12-23'
+  - key: state:MD:fedex-corporation
+    name: 'FedEx Corporation'
+    spellings:
+      - 'FedEx Corporation'
+      - 'FEDEX Corp'
+      - 'FedEx Corporation PAC'
+      - 'FedEx PAC'
+      - 'FedEx Corp Pac'
+      - 'FedEx Corporation Pac'
+      - 'FedEX Corporation PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:firstenergy-pac
+    name: 'FirstEnergy PAC'
+    spellings:
+      - 'FirstEnergy PAC'
+      - 'FirstEnergy Political Action Committee'
+      - 'FirstEnergy Corp. Political Action Committee'
+      - 'FirstEnergy'
+      - 'Firstenergy Political Action Committee'
+      - 'FIRSTENERGY CORP POLITICAL ACTION COMMITTEE'
+      - 'FIRSTENERGY POLITICAL ACTION COMMITTEE'
+      - 'FirstEnergy Corp'
+    decided_on: '2026-12-23'
+  - key: state:MD:fitzway-maryland-pac
+    name: 'Fitzway Maryland PAC'
+    spellings:
+      - 'Fitzway Maryland PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:frank-d-boston-iii-attorney-at-law
+    name: 'Frank D. Boston III Attorney at Law'
+    spellings:
+      - 'Frank D. Boston III Attorney at Law'
+      - 'Frank D. Boston III, Attorney at Law'
+      - 'Frank D. Boston III Attorney At Law'
+      - 'Frank D Boston III Attorney at Law'
+      - 'FRANK D BOSTON III ATTORNEY AT LAW'
+      - 'Frank D Boston III Attorney At Law'
+      - 'Frank D. Boston, III, Attorney At Law'
+      - 'Frank D. Boston, III, Attorney at Law'
+      - 'Frank D.Boston, III Attorney at law'
+      - 'Frank D. Boston III, Attorney At Law'
+    decided_on: '2026-12-23'
+  - key: state:MD:fraport-maryland-inc
+    name: 'Fraport Maryland, Inc.'
+    spellings:
+      - 'Fraport Maryland, Inc.'
+      - 'Fraport Maryland, Inc'
+      - 'Fraport Maryland Inc'
+      - 'FRAPORT MARYLAND INC'
+      - 'Fraport MD, Inc'
+      - 'FRAPORT MARYLAND, INC'
+      - 'Fraport MD'
+      - 'Fraport Maryland INC'
+    decided_on: '2026-12-23'
+  - key: state:MD:friends-of-ben-barnes
+    name: 'Friends of Ben Barnes'
+    spellings:
+      - 'Friends of Ben Barnes'
+    decided_on: '2026-12-23'
+  - key: state:MD:friends-of-joseline-pena-melnyk
+    name: 'Friends of Joseline Pena-Melnyk'
+    spellings:
+      - 'Friends of Joseline Pena-Melnyk'
+      - 'Friends of Joseline Pena Melnyk'
+      - 'friends of Joseline Pena-Melnyk'
+    decided_on: '2026-12-23'
+  - key: state:MD:friends-of-lifebridge-health-pac
+    name: 'Friends Of LifeBridge Health PAC'
+    spellings:
+      - 'Friends Of LifeBridge Health PAC'
+      - 'Friends of Lifebridge Health PAC'
+      - 'Friends of Lifebridge Health'
+    decided_on: '2026-12-23'
+  - key: state:MD:friends-of-marc-korman
+    name: 'Friends of Marc Korman'
+    spellings:
+      - 'Friends of Marc Korman'
+      - 'FRIENDS OF MARC KORMAN'
+    decided_on: '2026-12-23'
+  - key: state:MD:friends-of-michael-a-jackson
+    name: 'Friends of Michael A. Jackson'
+    spellings:
+      - 'Friends of Michael A. Jackson'
+    decided_on: '2026-12-23'
+  - key: state:MD:g-s-proctor-and-associates-inc
+    name: 'G.S. Proctor and Associates, Inc.'
+    spellings:
+      - 'G.S. Proctor and Associates, Inc.'
+      - 'G.S. Proctor & Associates, Inc.'
+      - 'G.S. Proctor and Associates'
+      - 'G.S. Proctor & Associates Inc.'
+      - 'G.S. Proctor & Associates Inc'
+      - 'G. S. Proctor and Associates'
+      - 'G.S. Proctor and Associates Inc'
+      - 'G.S. Proctor and Associates, Inc'
+      - 'G S Proctor and Associates, Inc'
+      - 'G. S. Proctor Associates, Inc.'
+      - 'G.S Proctor and Associates'
+      - 'G.S. Proctor & Associates'
+      - 'G.S. Proctor And Associates, INC'
+      - 'G.S. Proctor and Associates, INC'
+      - 'G.s. Proctor and Associates'
+    decided_on: '2026-12-23'
+  - key: state:MD:general-motors-company-political-action-committee
+    name: 'General Motors Company Political Action Committee'
+    spellings:
+      - 'General Motors Company Political Action Committee'
+      - 'General Motors PAC'
+      - 'General Motors Company'
+      - 'General Motors Company PAC'
+      - 'General Motors Corporation Political Action Committee-MD'
+    decided_on: '2026-12-23'
+  - key: state:MD:gilead-sciences-inc
+    name: 'Gilead Sciences Inc'
+    spellings:
+      - 'Gilead Sciences Inc'
+      - 'Gilead Sciences, Inc.'
+      - 'Gilead Sciences, Inc'
+      - 'Gilead Sciences Inc.'
+      - 'Gilead Sciences'
+      - 'Gilead Sciences INC'
+      - 'GILEAD SCIENCES, INC'
+    decided_on: '2026-12-23'
+  - key: state:MD:glaxosmithkline-llc-pac
+    name: 'GlaxoSmithKline LLC PAC'
+    spellings:
+      - 'GlaxoSmithKline LLC PAC'
+      - 'GlaxoSmithKline LLC'
+      - 'GlaxoSmithKline PAC'
+      - 'Glaxosmithkline LLC PAC'
+      - 'GlaxoSmithKline'
+    decided_on: '2026-12-23'
+  - key: state:MD:google-client-services-llc
+    name: 'Google Client Services LLC'
+    spellings:
+      - 'Google Client Services LLC'
+      - 'Google Client Services'
+      - 'Google Client Services, LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:gordon-feinblatt-llc-pac
+    name: 'Gordon Feinblatt LLC PAC'
+    spellings:
+      - 'Gordon Feinblatt LLC PAC'
+      - 'Gordon Feinblatt PAC'
+      - 'Gordon Feinblatt'
+      - 'Gordon,Feinblatt LLC PAC'
+      - 'Gordon Feinblatt LLC'
+      - 'Gordon, Feinblatt LLC PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:greater-de-carpenters-pec
+    name: 'Greater DE Carpenters PEC'
+    spellings:
+      - 'Greater DE Carpenters PEC'
+    decided_on: '2026-12-23'
+  - key: state:MD:green-team-cleaning
+    name: 'Green Team Cleaning'
+    spellings:
+      - 'Green Team Cleaning'
+      - 'Green Team Cleaning LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:halp-development-corp
+    name: 'HALP Development Corp.'
+    spellings:
+      - 'HALP Development Corp.'
+      - 'Halp Development Corp'
+      - 'HALP Development Corp'
+    decided_on: '2026-12-23'
+  - key: state:MD:handr-block
+    name: 'H&R Block'
+    spellings:
+      - 'H&R Block'
+    decided_on: '2026-12-23'
+  - key: state:MD:harris-jones-and-malone-llc
+    name: 'Harris Jones & Malone, LLC'
+    spellings:
+      - 'Harris Jones & Malone, LLC'
+      - 'Harris Jones & Malone'
+      - 'Harris Jones & Malone LLC'
+      - 'Harris Jones Malone'
+      - 'Harris, Jones & Malone, LLC'
+      - 'Harris Jones and Malone LLC'
+      - 'Harris Jones and Malone'
+      - 'Harris, Jones & Malone'
+      - 'Harris Jones Malone, LLC'
+      - 'Harris, Jones and Malone'
+      - 'Harris, Jones, & Malone'
+    decided_on: '2026-12-23'
+  - key: state:MD:healthcare-facility-management
+    name: 'Healthcare Facility Management'
+    spellings:
+      - 'Healthcare Facility Management'
+      - 'Healthcare Facility Management LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:hospital-association-pac-maryland
+    name: 'Hospital Association PAC, Maryland'
+    spellings:
+      - 'Hospital Association PAC, Maryland'
+      - 'Maryland Hospital Association PAC'
+      - 'Maryland Hospital Assn PAC'
+      - 'Maryland Hospital Association, PAC'
+      - 'Maryland Hospital Association'
+      - 'Maryland Hospital Association Inc.'
+      - 'Maryland Hospital Association, Inc'
+    decided_on: '2026-12-23'
+  - key: state:MD:house-democratic-caucus
+    name: 'House Democratic Caucus'
+    spellings:
+      - 'House Democratic Caucus'
+      - 'Maryland House Democratic Caucus Committee'
+      - 'MD HOUSE DEMOCRATIC CAUCUS COMMITTEE'
+    decided_on: '2026-12-23'
+  - key: state:MD:howard-county-professional-firefighters-pac
+    name: 'Howard County Professional Firefighters PAC'
+    spellings:
+      - 'Howard County Professional Firefighters PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:ibew-pac-voluntary-fund
+    name: 'IBEW PAC Voluntary Fund'
+    spellings:
+      - 'IBEW PAC Voluntary Fund'
+      - 'IBEW PAC Voluntary FUND'
+      - 'IBEW Pac Voluntary Fund'
+      - 'IBEW Voluntary Fund'
+      - 'IBEW PAC VOLUNTARY FUND'
+    decided_on: '2026-12-23'
+  - key: state:MD:insulators-international-political-action-committee
+    name: 'Insulators International Political Action Committee'
+    spellings:
+      - 'Insulators International Political Action Committee'
+      - 'Insulators International PAC'
+      - 'INSULATORS INTERNATIONAL PAC'
+      - 'Insulators International'
+      - 'Insulators International Political'
+    decided_on: '2026-12-23'
+  - key: state:MD:international-brotherhood-of-electrical-workers-political-action-committee
+    name: 'International Brotherhood of Electrical Workers Political Action Committee'
+    spellings:
+      - 'International Brotherhood of Electrical Workers Political Action Committee'
+      - 'International Brotherhood of Electrical Workers'
+      - 'International Brotherhood of Electrical Workers PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:international-union-of-operating-engineers-loc-37-pac
+    name: 'International Union of Operating Engineers, Loc #37 PAC'
+    spellings:
+      - 'International Union of Operating Engineers, Loc #37 PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:j4p-associates
+    name: 'J4P Associates'
+    spellings:
+      - 'J4P Associates'
+    decided_on: '2026-12-23'
+  - key: state:MD:jaybridge-strat-consulting-llc
+    name: 'JayBridge Strat Consulting LLC'
+    spellings:
+      - 'JayBridge Strat Consulting LLC'
+      - 'Jaybridge Strat Consulting LLC'
+      - 'JayBridge Strat Consulting'
+    decided_on: '2026-12-23'
+  - key: state:MD:johnson-and-johnson-pac
+    name: 'Johnson & Johnson PAC'
+    spellings:
+      - 'Johnson & Johnson PAC'
+      - 'Johnson & Johnson Political Action Committee'
+      - 'Johnson and Johnson'
+      - 'Johnson & Johnson PAC�'
+      - 'Johnson & JOhnson PAC'
+      - 'Johnson & Johnson'
+    decided_on: '2026-12-23'
+  - key: state:MD:k-e-y-s-development-t-a-llc
+    name: 'K.E.Y.S Development T.A. LLC'
+    spellings:
+      - 'K.E.Y.S Development T.A. LLC'
+      - 'K.E.Y.S Development T.A LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:kress-hammen-government-affairs
+    name: 'Kress Hammen Government Affairs'
+    spellings:
+      - 'Kress Hammen Government Affairs'
+    decided_on: '2026-12-23'
+  - key: state:MD:kweisi-mfume-for-congress
+    name: 'Kweisi Mfume for Congress'
+    spellings:
+      - 'Kweisi Mfume for Congress'
+      - 'Kweisi Mfume For Congress'
+    decided_on: '2026-12-23'
+  - key: state:MD:legpac
+    name: 'LEGPAC'
+    spellings:
+      - 'LEGPAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:licensed-beverage-association-pac-maryland-state
+    name: 'Licensed Beverage Association PAC , Maryland State'
+    spellings:
+      - 'Licensed Beverage Association PAC , Maryland State'
+      - 'Maryland State Licensed Beverage Association PAC'
+      - 'Maryland State Licensed Beverage Association'
+      - 'Maryland Licensed Beverage Association'
+      - 'Maryland State Licensed Beverage Assoc.'
+      - 'MD State Licensed Beverage Association PAC'
+      - 'Maryland State Licensed beverage Assoc PAC'
+      - 'MARYLAND STATE LICENSED BEVERAGE ASSOCIATION PAC'
+      - 'MD STATE LICENSED BEVERAGE ASSOC PAC'
+      - 'MD State Licensed Beverage Assoc PAC'
+      - 'Maryland Licensed Beverage Association PAC'
+      - 'licensed Beverage Association'
+    decided_on: '2026-12-23'
+  - key: state:MD:local-500-seiu
+    name: 'Local 500 SEIU'
+    spellings:
+      - 'Local 500 SEIU'
+    decided_on: '2026-12-23'
+  - key: state:MD:lockheed-martin-employees-political-action-committee
+    name: 'Lockheed Martin Employees Political Action Committee'
+    spellings:
+      - 'Lockheed Martin Employees Political Action Committee'
+      - "Lockheed Martin Employees' PAC"
+      - 'Lockheed Martin Employees PAC'
+      - 'Lockheed Martin Employees" PAC'
+      - "Lockheed Martin Employees' Political Action Committee"
+    decided_on: '2026-12-23'
+  - key: state:MD:manno-and-associates-llc
+    name: 'Manno & Associates LLC'
+    spellings:
+      - 'Manno & Associates LLC'
+      - 'Manno and Associates'
+      - 'Manno and Associates LLC'
+      - 'Manno & Associates, LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:marriott-international-inc-pac
+    name: 'Marriott International, Inc. PAC'
+    spellings:
+      - 'Marriott International, Inc. PAC'
+      - 'Marriott International, Inc.'
+      - 'Marriott International, Inc'
+      - 'Marriott International, Inc. Political Action Committee'
+      - 'Marriott International Inc PAC'
+      - 'Marriott International PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:maryland-academy-of-audiology-inc
+    name: 'Maryland Academy of Audiology Inc'
+    spellings:
+      - 'Maryland Academy of Audiology Inc'
+      - 'Maryland Academy of Audiology Inc.'
+      - 'Maryland Academy of Audiology'
+      - 'Maryland Academy of Audiology, Inc.'
+      - 'Md Academy of Audiology Inc'
+      - 'Academy Of Audiology Political Action Committee, Maryland'
+      - 'MD Academy of Audiology INC'
+      - 'MD Academy of Audiology Inc.'
+      - 'Maryland Academy of Audiology, Inc'
+      - 'MARYLAND ACADEMY OF AUDIOLOGY INC.'
+    decided_on: '2026-12-23'
+  - key: state:MD:maryland-advancement-of-cannabis-political-action-committee
+    name: 'Maryland Advancement of Cannabis Political Action Committee'
+    spellings:
+      - 'Maryland Advancement of Cannabis Political Action Committee'
+    decided_on: '2026-12-23'
+  - key: state:MD:maryland-automobile-dealers-association
+    name: 'Maryland Automobile Dealers Association'
+    spellings:
+      - 'Maryland Automobile Dealers Association'
+      - 'Maryland Automobile Dealers Assoc'
+      - 'Maryland Automobile Dealers Assoc.'
+      - 'MD Automobile Dealers Association'
+      - 'Maryland Automobile Dealers ASSOC'
+    decided_on: '2026-12-23'
+  - key: state:MD:maryland-citizens-health-initiative
+    name: 'Maryland Citizens Health Initiative'
+    spellings:
+      - 'Maryland Citizens Health Initiative'
+      - "Maryland Citizens' Health Initiative"
+      - "Maryland Citizens' Health Initiative, Inc."
+      - 'Maryland Citizens Health Initiative Inc'
+      - 'Maryland Citizens Health Initiative, Inc'
+      - "Maryland Citizens' Health Initiative, Inc"
+      - 'Maryland Citizens Health Initiative Inc.'
+      - 'MARYLAND CITIZENS" HEALTH INITIATIVE'
+      - 'Maryland Citizens Health Initiative, Inc.'
+      - 'maryland citizens Health Initiative inc'
+      - "MARYLAND CITIZENS' HEALTH INITIATIVE INC."
+      - 'Maryland Citizens for Health Initiative'
+      - 'Maryland Citizens" Health Initiative, Inc.'
+      - "Maryland Citizens' Health Initiative Inc."
+    decided_on: '2026-12-23'
+  - key: state:MD:maryland-medical-pac
+    name: 'Maryland Medical PAC'
+    spellings:
+      - 'Maryland Medical PAC'
+      - 'Maryland Medical Political Action Committee'
+      - 'Maryland Medical'
+      - 'MD Medical PAC'
+      - 'MARYLAND MEDICAL PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:maryland-realtors-pac
+    name: 'Maryland Realtors PAC'
+    spellings:
+      - 'Maryland Realtors PAC'
+      - 'Maryland Realtors Political Action Committee'
+      - 'Realtors Political Action Committee'
+      - 'Maryland Realtors'
+      - 'Realtors PAC'
+      - 'Maryland REALTORS Political Action Committee'
+      - 'Maryland Realtors Political Action'
+      - 'Maryland REALTORS PAC'
+      - 'Realtors Political Action Committee (Maryland)'
+      - 'Realtors PAC (Maryland)'
+      - 'Realtors Political Action Committee Maryland'
+      - 'maryland REALTORS political Action Committee'
+      - 'Maryland REALTORS Political Committee'
+      - 'maryland Realtors political Action'
+      - 'Realtors PAC, Md.'
+      - 'Maryland REALTORS Political Action'
+      - 'MARYLAND REALTORS POLITICAL ACTION COMMITTEE'
+      - 'MD Realtors PAC'
+      - 'MD Realtors Political Action Committee'
+      - 'REALTORS PAC OF MD'
+    decided_on: '2026-12-23'
+  - key: state:MD:mcgeo-ufcw-local-1994-political-action-committee
+    name: 'MCGEO UFCW Local 1994 POLITICAL ACTION COMMITTEE'
+    spellings:
+      - 'MCGEO UFCW Local 1994 POLITICAL ACTION COMMITTEE'
+      - 'McGeo UFCW Local 1994'
+      - 'McGEO UFCW Local 1994'
+      - 'MCGEO UFCW LOCAL 1994'
+      - 'McGeo UFCW Local 1994 PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:md-de-dc-beverage-association
+    name: 'MD-DE-DC Beverage Association'
+    spellings:
+      - 'MD-DE-DC Beverage Association'
+      - 'MD DE DC Beverage Association'
+      - 'MD DE DC Beverage Assoc'
+      - 'MD-DE-DC Beverage Assoc.'
+      - 'MD-DE-DC Beverage Assn'
+    decided_on: '2026-12-23'
+  - key: state:MD:medical-mutual-pac
+    name: 'Medical Mutual PAC'
+    spellings:
+      - 'Medical Mutual PAC'
+      - 'Medical Mutual'
+      - 'Medical Mutual Political Action Committee'
+    decided_on: '2026-12-23'
+  - key: state:MD:metropolitan-baltimore-council-afl-cio
+    name: 'Metropolitan Baltimore Council AFL-CIO'
+    spellings:
+      - 'Metropolitan Baltimore Council AFL-CIO'
+      - 'Metropolitan Baltimore Council of AFL-CIO'
+    decided_on: '2026-12-23'
+  - key: state:MD:metropolitan-baltimore-council-afl-cio-cope-activities-fund
+    name: 'Metropolitan Baltimore Council AFL-CIO Cope Activities Fund'
+    spellings:
+      - 'Metropolitan Baltimore Council AFL-CIO Cope Activities Fund'
+      - 'Metropolitan Baltimore Council AFL-CIO COPE Activities Fund'
+    decided_on: '2026-12-23'
+  - key: state:MD:mid-atlantic-pipe-trades-association
+    name: 'Mid-Atlantic Pipe Trades Association'
+    spellings:
+      - 'Mid-Atlantic Pipe Trades Association'
+      - 'Mid-Atlantic Pipe Trades Assn'
+      - 'Mid Atlantic Pipe Trades Association'
+      - 'MID-ATLANTIC PIPE TRADES ASSOCIATION'
+      - 'Mid-Atlantic Pipe Trades Assoc.'
+      - 'MID-ATLANTIC PIPE TRADES ASSOC'
+      - 'Mid Atlantic Pipe Trades Assoc'
+      - 'Mid-Atlantic Pipe Trades Assoc'
+      - 'mid atlantic pipe trades association'
+    decided_on: '2026-12-23'
+  - key: state:MD:mmta-political-action-committee
+    name: 'MMTA Political Action Committee'
+    spellings:
+      - 'MMTA Political Action Committee'
+      - 'MMTA PAC'
+      - 'MMTA POLITICAL ACTION COMMITTEE'
+    decided_on: '2026-12-23'
+  - key: state:MD:montgomery-co-career-firefighters-assn-local-1664-pac
+    name: 'Montgomery Co. Career Firefighters Assn. Local 1664 PAC'
+    spellings:
+      - 'Montgomery Co. Career Firefighters Assn. Local 1664 PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:motor-truck-pac-maryland
+    name: 'Motor Truck PAC, Maryland'
+    spellings:
+      - 'Motor Truck PAC, Maryland'
+      - 'MD Motor Truck PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:msea-fund-for-children-and-public-educat
+    name: 'MSEA Fund for Children and Public Educat'
+    spellings:
+      - 'MSEA Fund for Children and Public Educat'
+      - 'MSEA Fund for children and public educat'
+      - 'MSEA Fund For Children and Public Educat'
+    decided_on: '2026-12-23'
+  - key: state:MD:msea-fund-for-children-and-public-education
+    name: 'MSEA Fund for Children and Public Education'
+    spellings:
+      - 'MSEA Fund for Children and Public Education'
+      - 'MSEA FUND FOR CHILDREN AND PUBLIC EDUCATION'
+      - 'MSEA Fund For Children And Public Education'
+      - 'MSEA Fund for Children & Public Education'
+      - 'MSEA Fund For Children and Public Education'
+    decided_on: '2026-12-23'
+  - key: state:MD:msea-s-fund-for-children-and-public-education-pac
+    name: "MSEA's Fund For Children And Public Education PAC"
+    spellings:
+      - "MSEA's Fund For Children And Public Education PAC"
+      - "MSEA's Fund for Children and Public Education"
+      - 'MSEA"s Fund For Children And Public Education PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:multi-housing-association-pac-the-maryland
+    name: 'Multi-Housing Association PAC,The Maryland'
+    spellings:
+      - 'Multi-Housing Association PAC,The Maryland'
+      - 'Maryland Multi-Housing Association PAC'
+      - 'Maryland Multi Housing Association PAC'
+      - 'Maryland Multi-Housing Association'
+      - 'MARYLAND MULTI-HOUSING ASSOCIATION PAC'
+      - 'Maryland Multi-Housing Association, Inc.'
+      - 'MD Multi-Housing Assoc. PAC'
+      - 'Maryland Multi Housing Assn PAC'
+      - 'Maryland Multi Housing Association'
+      - 'MD Multi Housing Assoc PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:naiop-maryland-pac
+    name: 'NAIOP Maryland PAC'
+    spellings:
+      - 'NAIOP Maryland PAC'
+      - 'NAIOP MARYLAND PAC'
+      - 'NAIOP PAC'
+      - 'NAIOP'
+    decided_on: '2026-12-23'
+  - key: state:MD:nareit
+    name: 'Nareit'
+    spellings:
+      - 'Nareit'
+      - 'NAREIT'
+    decided_on: '2026-12-23'
+  - key: state:MD:new-blue-interactive
+    name: 'New Blue Interactive'
+    spellings:
+      - 'New Blue Interactive'
+    decided_on: '2026-12-23'
+  - key: state:MD:new-car-and-truck-dealers-association-pac-maryland
+    name: 'New Car and Truck Dealers Association PAC, Maryland'
+    spellings:
+      - 'New Car and Truck Dealers Association PAC, Maryland'
+      - 'MD New Car & Truck Dealers Assn'
+      - 'Maryland New Car & Truck Dealers Assoc. PAC'
+      - 'MARYLAND NEW CAR & TRUCK DEALERS ASSOC'
+    decided_on: '2026-12-23'
+  - key: state:MD:ngen-llc
+    name: 'NGEN LLC'
+    spellings:
+      - 'NGEN LLC'
+      - 'NGEN, LLC'
+      - 'Ngen LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:norfolk-southern-corporation
+    name: 'Norfolk Southern Corporation'
+    spellings:
+      - 'Norfolk Southern Corporation'
+      - 'Norfolk Southern Corp'
+      - 'Norfolk Southern Corp.'
+      - 'Norfolk Southern'
+      - 'Norfolk Southern Corp. Political Fund'
+    decided_on: '2026-12-23'
+  - key: state:MD:northeast-maglev
+    name: 'Northeast Maglev'
+    spellings:
+      - 'Northeast Maglev'
+      - 'The Northeast Maglev, LLC'
+      - 'Northeast MAGLEV'
+      - 'The Northeast Maglev'
+      - 'Northeast Maglev LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:office-of-bruce-bereano
+    name: 'Office of Bruce Bereano'
+    spellings:
+      - 'Office of Bruce Bereano'
+      - 'The Office of Bruce Bereano'
+    decided_on: '2026-12-23'
+  - key: state:MD:office-of-bruce-c-bereano
+    name: 'Office of Bruce C. Bereano'
+    spellings:
+      - 'Office of Bruce C. Bereano'
+      - 'OFFICE OF BRUCE C. BEREANO'
+      - 'Office of Bruce C Bereano'
+      - 'Office Of Bruce C. Bereano'
+      - 'OFFICE OF BRUCE C BEREANO'
+      - 'Office of Bruce c. Bereano'
+    decided_on: '2026-12-23'
+  - key: state:MD:one-call-concepts-inc
+    name: 'One Call Concepts, Inc.'
+    spellings:
+      - 'One Call Concepts, Inc.'
+      - 'ONE CALL CONCEPTS INC'
+      - 'One Call Concepts Inc'
+      - 'One Call Concepts, Inc'
+      - 'ONE CALL CONCEPTS, INC.'
+      - 'One Call Concepts, INC.'
+      - 'One Call Concepts Inc.'
+      - 'One Call Concepts., Inc'
+      - 'One Call concepts Inc'
+      - 'One call concepts'
+      - 'one call concepts INC'
+      - 'One CAll concepts inc'
+    decided_on: '2026-12-23'
+  - key: state:MD:pac-for-metro-washington-chapter-of-abc
+    name: 'PAC For Metro Washington Chapter Of ABC'
+    spellings:
+      - 'PAC For Metro Washington Chapter Of ABC'
+      - 'PAC for Metro Washington Chapter ABC'
+      - 'PAC for Metro Washington Chapter for ABC'
+    decided_on: '2026-12-23'
+  - key: state:MD:patinkin-research-strategies
+    name: 'Patinkin Research Strategies'
+    spellings:
+      - 'Patinkin Research Strategies'
+    decided_on: '2026-12-23'
+  - key: state:MD:peloton-holdings
+    name: 'Peloton Holdings'
+    spellings:
+      - 'Peloton Holdings'
+      - 'Peloton Holdings, LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:pepco-holding-inc-political-action-committee
+    name: 'Pepco Holding Inc. Political Action Committee'
+    spellings:
+      - 'Pepco Holding Inc. Political Action Committee'
+      - 'Pepco Holding Inc. PAC'
+      - 'Pepco Holding'
+      - 'Pepco Holding Inc'
+      - 'Pepco Holding Inc PAC'
+      - 'PEPCO Holding Inc. PAC'
+      - 'Pepco Holding Inc Political Action Committee'
+      - 'Pepco Holding Inc.'
+      - 'Pepco Holding PAC'
+      - 'Pepco Holding, Inc. PAC'
+      - 'Pepco Holding Inc, Political Action Committee'
+      - 'Pepco Holding, Inc PAC'
+      - 'Pepco Holding, PAC'
+      - 'PEPCO Holding Inc. Political Action Committee'
+    decided_on: '2026-12-23'
+  - key: state:MD:perry-jacobson-llc
+    name: 'Perry Jacobson, LLC'
+    spellings:
+      - 'Perry Jacobson, LLC'
+      - 'Perry Jacobson LLC'
+      - 'PERRY JACOBSON LLC'
+      - 'PERRY JACOBSON, LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:perry-white-ross-and-jacobson-llc
+    name: 'Perry, White, Ross & Jacobson, LLC'
+    spellings:
+      - 'Perry, White, Ross & Jacobson, LLC'
+      - 'Perry, White, Ross & Jacobson'
+      - 'Perry, White, Ross, & Jacobson, LLC'
+      - 'Perry White Ross & Jacobson LLC'
+      - 'Perry, White, Ross & Jacobson LLC'
+      - 'Perry White Ross & Jacobson'
+      - 'Perry, White, Ross, & Jacobson LLC'
+      - 'Perry White Ross & Jacobson, LLC'
+      - 'Perry,White, Ross & Jacobson, LLC'
+      - 'PERRY, WHITE, ROSS & JACOBSON LLC'
+      - 'Perry White Ross and Jacobson'
+      - 'Perry White, Ross & Jacobson, LLC'
+      - 'Perry, White Ross & Jacobson, LLC'
+      - 'Perry, White, Ross, & Jacobson,LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:pfizer-inc
+    name: 'Pfizer Inc'
+    spellings:
+      - 'Pfizer Inc'
+      - 'Pfizer PAC'
+      - 'Pfizer Inc.'
+      - 'Pfizer Inc PAC'
+      - 'Pfizer, Inc'
+      - 'Pfizer, Inc.'
+      - 'PFIZER'
+      - 'Pfizer Pac'
+      - 'Pfizer'
+      - 'Pfizer INC'
+    decided_on: '2026-12-23'
+  - key: state:MD:phi-pac
+    name: 'PHI PAC'
+    spellings:
+      - 'PHI PAC'
+      - 'PHI-PAC'
+      - 'PAC PHI'
+      - 'PHI'
+      - 'Phi Pac'
+    decided_on: '2026-12-23'
+  - key: state:MD:phrma
+    name: 'PhRMA'
+    spellings:
+      - 'PhRMA'
+      - 'Phrma'
+      - 'PhRma'
+      - 'PhrMA'
+      - 'PHRMA'
+    decided_on: '2026-12-23'
+  - key: state:MD:platinum-improvements-llc
+    name: 'Platinum Improvements LLC'
+    spellings:
+      - 'Platinum Improvements LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:plumbers-and-gasfitters-union-local-5
+    name: 'Plumbers and Gasfitters Union Local #5'
+    spellings:
+      - 'Plumbers and Gasfitters Union Local #5'
+      - 'Plumbers & Gasfitters Union Local #5'
+    decided_on: '2026-12-23'
+  - key: state:MD:plumbers-and-steamfitters-local-486-pac
+    name: 'Plumbers and Steamfitters Local 486 PAC'
+    spellings:
+      - 'Plumbers and Steamfitters Local 486 PAC'
+      - 'Plumbers & Steamfitters Local 486'
+    decided_on: '2026-12-23'
+  - key: state:MD:plumbers-and-steamfitters-ua-local-486
+    name: 'Plumbers and Steamfitters UA Local 486'
+    spellings:
+      - 'Plumbers and Steamfitters UA Local 486'
+      - 'Plumbers and Steamfitters UA Local 486 PAC Fund'
+      - 'Plumbers & Steamfitters UA Local 486 PAC'
+      - 'Plumbers & Steamfitters UA Local 486 PAC Fund'
+      - 'Plumbers & Steamfitters UA Local 486'
+      - 'Plumbers & Steamfitters UA local 486 PAC Fund'
+    decided_on: '2026-12-23'
+  - key: state:MD:psychological-association-pac-maryland
+    name: 'Psychological Association PAC, Maryland'
+    spellings:
+      - 'Psychological Association PAC, Maryland'
+      - 'Maryland Psychological Association'
+      - 'Maryland Psychological Association PAC'
+      - 'Maryland Psychological Assoc. PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:realtors-pac-md-md-rpac
+    name: 'Realtors PAC, Md. (MD RPAC)'
+    spellings:
+      - 'Realtors PAC, Md. (MD RPAC)'
+    decided_on: '2026-12-23'
+  - key: state:MD:republicans-for-the-future-slate
+    name: 'Republicans for the Future Slate'
+    spellings:
+      - 'Republicans for the Future Slate'
+    decided_on: '2026-12-23'
+  - key: state:MD:residential-title-and-escrow-company
+    name: 'Residential Title & Escrow Company'
+    spellings:
+      - 'Residential Title & Escrow Company'
+      - 'RESIDENTIAL TITLE & ESCROW COMPANY'
+    decided_on: '2026-12-23'
+  - key: state:MD:restaurant-association-of-md-pac
+    name: 'Restaurant Association Of MD PAC'
+    spellings:
+      - 'Restaurant Association Of MD PAC'
+      - 'Restaurant Association of Maryland'
+      - 'Restaurant Association of Maryland PAC'
+      - 'RESTAURANT ASSOCIATION OF MARYLAND'
+      - 'Restaurant Association Of Maryland Political Action Committee'
+      - 'Restaurant Association of MD'
+      - 'Restaurant Assn. of MD PAC'
+      - 'Restaurant Association'
+      - 'Restaurant Association of Maryland (PAC)'
+    decided_on: '2026-12-23'
+  - key: state:MD:retail-merchants-association-maryland-mrma-pac
+    name: 'Retail Merchants Association, Maryland -MRMA PAC'
+    spellings:
+      - 'Retail Merchants Association, Maryland -MRMA PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:rickman-management-llc
+    name: 'Rickman Management LLC'
+    spellings:
+      - 'Rickman Management LLC'
+      - 'Rickman Management, LLC'
+      - 'Rickman Management'
+    decided_on: '2026-12-23'
+  - key: state:MD:rifkin-weiner-livingston-llc
+    name: 'Rifkin Weiner Livingston, LLC'
+    spellings:
+      - 'Rifkin Weiner Livingston, LLC'
+      - 'Rifkin Weiner Livingston LLC'
+      - 'Rifkin Weiner Livingston'
+      - 'Rifkin, Weiner, Livingston, LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:rise-investment-partners
+    name: 'RISE Investment Partners'
+    spellings:
+      - 'RISE Investment Partners'
+      - 'Rise Investment Partners, LLC'
+      - 'RISE Investment Partners LLC'
+      - 'Rise Investment Partners'
+      - 'RISE INVESTMENT PARTNERS'
+    decided_on: '2026-12-23'
+  - key: state:MD:rock-holdings-inc-state-pac
+    name: 'Rock Holdings Inc State PAC'
+    spellings:
+      - 'Rock Holdings Inc State PAC'
+      - 'Rock Holdings, Inc'
+      - 'Rock Holdings Inc.'
+      - 'Rock Holdings Inc. State PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:saul-ewing-llp
+    name: 'Saul Ewing LLP'
+    spellings:
+      - 'Saul Ewing LLP'
+      - 'Saul Ewing'
+    decided_on: '2026-12-23'
+  - key: state:MD:scatm-llc
+    name: 'SCATM, LLC'
+    spellings:
+      - 'SCATM, LLC'
+      - 'SCATM LLC'
+      - 'SCATM, LLC.'
+    decided_on: '2026-12-23'
+  - key: state:MD:seiu-local-500
+    name: 'SEIU Local 500'
+    spellings:
+      - 'SEIU Local 500'
+      - 'SEIU Local 500 PAC'
+      - 'Seiu Local 500'
+      - 'SEIU LOCAL 500 PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:service-employees-international-union-local-500-pac
+    name: 'Service Employees International Union Local 500 PAC'
+    spellings:
+      - 'Service Employees International Union Local 500 PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:smart-td-pac
+    name: 'SMART TD PAC'
+    spellings:
+      - 'SMART TD PAC'
+      - 'Smart TD PAC'
+      - 'Smart TD Pac'
+      - 'Smart Td Pac'
+    decided_on: '2026-12-23'
+  - key: state:MD:social-gaming-leadership-alliance
+    name: 'Social Gaming Leadership Alliance'
+    spellings:
+      - 'Social Gaming Leadership Alliance'
+      - 'Social Gaming and Leadership Alliance'
+      - 'The Social Gaming Leadership Alliance'
+    decided_on: '2026-12-23'
+  - key: state:MD:sports-betting-alliance
+    name: 'Sports Betting Alliance'
+    spellings:
+      - 'Sports Betting Alliance'
+      - 'SPORTS BETTING ALLIANCE'
+    decided_on: '2026-12-23'
+  - key: state:MD:state-farm-agents-and-associates-of-maryland-pac
+    name: 'State Farm Agents And Associates Of Maryland PAC'
+    spellings:
+      - 'State Farm Agents And Associates Of Maryland PAC'
+      - 'State Farm Agents and Associates of Maryland PAC'
+      - 'State Farm Agents & Associates PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:steamfitters-local-union-602
+    name: 'Steamfitters Local Union 602'
+    spellings:
+      - 'Steamfitters Local Union 602'
+      - 'Steamfitters Local Union #602'
+    decided_on: '2026-12-23'
+  - key: state:MD:steamfitters-local-union-no-602
+    name: 'Steamfitters Local Union No. 602'
+    spellings:
+      - 'Steamfitters Local Union No. 602'
+      - 'Steamfitters Local Union No 602'
+      - 'STEAMFITTERS LOCAL UNION NO 602'
+      - 'Steamfitters Local Union NO 602'
+    decided_on: '2026-12-23'
+  - key: state:MD:sunmed-growers
+    name: 'SunMed Growers'
+    spellings:
+      - 'SunMed Growers'
+      - 'Sunmed Growers'
+    decided_on: '2026-12-23'
+  - key: state:MD:t-mobile-usa-inc
+    name: 'T-Mobile USA, Inc.'
+    spellings:
+      - 'T-Mobile USA, Inc.'
+      - 'T-Mobile USA, Inc'
+      - 'T-Mobile USA Inc'
+      - 'T Mobile USA, Inc.'
+      - 'T Mobile Usa Inc'
+      - 'T Mobile USA, Inc'
+      - 'T-Mobile USA, INC'
+      - 'T-Mobile USA'
+      - 'T-Mobile USA, INC.'
+      - 'T Mobile USA Inc.'
+      - 'T Mobile USA, INC'
+    decided_on: '2026-12-23'
+  - key: state:MD:the-association-of-maryland-pilots
+    name: 'The Association of Maryland Pilots'
+    spellings:
+      - 'The Association of Maryland Pilots'
+      - 'The Association of Maryland Pilots PAC'
+      - 'Association of Maryland Pilots'
+      - 'The Association of MD Pilots PAC'
+      - 'The Association of MD Pilots'
+      - 'THE ASSOCIATION OF MARYLAND PILOTS'
+      - 'Maryland Association of Maryland Pilots'
+      - 'The Association of Maryland Pilots Political Action Committee'
+      - 'The Association of Maryland Pilots, PAC'
+      - 'Assn of Maryland Pilots'
+      - 'Association of Maryland Pilots PAC'
+      - 'Association Of Maryland Pilots Political'
+      - 'Association of MD Pilots'
+      - 'Association of MD Pilots PAC'
+      - 'Association of Maryland Pilots: Political Action Committee'
+      - 'ASSOCIATION OF MARYLAND PILOTS'
+    decided_on: '2026-12-23'
+  - key: state:MD:the-home-depot-inc-political-action-committee
+    name: 'The Home Depot Inc. Political Action Committee'
+    spellings:
+      - 'The Home Depot Inc. Political Action Committee'
+      - 'The Home Depot Inc. PAC'
+      - 'The Home Depot Inc PAC'
+      - 'The Home Depot, Inc. PAC'
+      - 'Home Depot'
+      - 'Home Depot Inc Political Action Committee'
+      - 'Home Depot PAC'
+      - 'THE HOME DEPOT INC. POLITICAL ACTION COMMITTEE'
+      - 'The Home Depot Inc Political Action Committee'
+      - 'The Home Depot, Inc'
+      - 'THE HOME DEPOT INC PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:thoroughbred-horsemen-s-pac
+    name: "Thoroughbred Horsemen's PAC"
+    spellings:
+      - "Thoroughbred Horsemen's PAC"
+      - "Thoroughbred Horsemen's Political Action Committee"
+      - "Thoroughbred Horsemen's Political Action"
+      - "Thoroughbred Horsemen's Political Committee, Md."
+    decided_on: '2026-12-23'
+  - key: state:MD:transportation-builders-and-materials-association-pac-md
+    name: 'Transportation Builders and Materials Association PAC, MD'
+    spellings:
+      - 'Transportation Builders and Materials Association PAC, MD'
+      - 'Maryland Transportation Builders & Materials Association PAC'
+      - 'Maryland Transportation Builders and Materials Association'
+    decided_on: '2026-12-23'
+  - key: state:MD:ufcw-local-400-abc-pac
+    name: 'UFCW Local 400 ABC PAC'
+    spellings:
+      - 'UFCW Local 400 ABC PAC'
+      - 'UFCW LOCAL 400 ABC PAC'
+      - 'UFCW Local 400 ABC'
+    decided_on: '2026-12-23'
+  - key: state:MD:united-food-and-commercial-workers-local-400-abc-pac
+    name: 'United Food & Commercial Workers Local 400 ABC PAC'
+    spellings:
+      - 'United Food & Commercial Workers Local 400 ABC PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:united-health-group-inc
+    name: 'United Health Group, Inc.'
+    spellings:
+      - 'United Health Group, Inc.'
+      - 'United Health Group Inc.'
+      - 'United Health Group Inc'
+      - 'United Health Group,Inc.'
+      - 'United Health Group'
+    decided_on: '2026-12-23'
+  - key: state:MD:unitedhealth-group-inc
+    name: 'UnitedHealth Group, Inc.'
+    spellings:
+      - 'UnitedHealth Group, Inc.'
+      - 'UnitedHealth Group Inc'
+      - 'UnitedHealth Group Inc.'
+      - 'UNITEDHEALTH GROUP INC'
+      - 'UnitedHealth Group'
+      - 'UnitedHealth Group, Inc'
+    decided_on: '2026-12-23'
+  - key: state:MD:usacs-pac
+    name: 'USACS PAC'
+    spellings:
+      - 'USACS PAC'
+      - 'USACS'
+    decided_on: '2026-12-23'
+  - key: state:MD:verizon-communications-inc-good-government-club-maryland-pac
+    name: 'Verizon Communications Inc. Good Government Club-Maryland PAC'
+    spellings:
+      - 'Verizon Communications Inc. Good Government Club-Maryland PAC'
+      - 'Verizon Communications Inc Good Government Club-Maryland PAC'
+      - 'Verizon Communications Inc. Good Government Club'
+    decided_on: '2026-12-23'
+  - key: state:MD:vertex-pharmaceuticals-incorporated
+    name: 'Vertex Pharmaceuticals Incorporated'
+    spellings:
+      - 'Vertex Pharmaceuticals Incorporated'
+      - 'Vertex Pharmaceuticals Inc'
+      - 'Vertex Pharmaceuticals'
+      - 'Vertex Pharmaceuticals Inc.'
+      - 'Vertex Pharmaceuticals, Inc.'
+    decided_on: '2026-12-23'
+  - key: state:MD:vgw-luckyland-inc
+    name: 'VGW Luckyland Inc.'
+    spellings:
+      - 'VGW Luckyland Inc.'
+      - 'VGW Luckyland Inc'
+      - 'VGW Luckyland, Inc.'
+      - 'VGW LUCKYLAND INC.'
+    decided_on: '2026-12-23'
+  - key: state:MD:vistra-corp
+    name: 'Vistra Corp'
+    spellings:
+      - 'Vistra Corp'
+      - 'Vistra Corporation'
+      - 'Vistra Corp.'
+      - 'VISTRA CORP'
+    decided_on: '2026-12-23'
+  - key: state:MD:w-m-rickman-construction-company-llc
+    name: 'W.M. Rickman Construction Company, LLC'
+    spellings:
+      - 'W.M. Rickman Construction Company, LLC'
+      - 'W. M. Rickman Construction Co., LLC'
+      - 'W.M. Rickman Construction Co LLC'
+      - 'W.M. Rickman Construction Co. LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:walmart
+    name: 'Walmart'
+    spellings:
+      - 'Walmart'
+      - 'Walmart Inc'
+      - 'Walmart Inc.'
+      - 'Walmart, Inc.'
+      - 'WalMart Inc'
+      - 'WALMART INC'
+      - 'WALMART'
+    decided_on: '2026-12-23'
+  - key: state:MD:washington-gas-light-company-pac
+    name: 'Washington Gas Light Company PAC'
+    spellings:
+      - 'Washington Gas Light Company PAC'
+      - 'Washington Gas Light Company'
+      - 'Washington Gas Light Company PAc'
+      - 'Washington Gas Light Company, PAC'
+      - 'Washington Gas Light'
+      - 'Washington Gas Light Company Pac'
+      - 'Washington Gas Light Company MD PAC'
+      - 'Washington Gas and Light Company'
+    decided_on: '2026-12-23'
+  - key: state:MD:waymo-llc
+    name: 'Waymo LLC'
+    spellings:
+      - 'Waymo LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:wes-moore-for-maryland
+    name: 'Wes Moore for Maryland'
+    spellings:
+      - 'Wes Moore for Maryland'
+    decided_on: '2026-12-23'
+  - key: state:MD:westport-capital-development-llc
+    name: 'Westport Capital Development LLC'
+    spellings:
+      - 'Westport Capital Development LLC'
+      - 'Westport Capital Development, LLC'
+      - 'WESTPORT CAPITAL DEVELOPMENT LLC'
+    decided_on: '2026-12-23'
+  - key: state:MD:wheelabrator-technologies
+    name: 'Wheelabrator Technologies'
+    spellings:
+      - 'Wheelabrator Technologies'
+      - 'WHEELABRATOR TECHNOLOGIES'
+    decided_on: '2026-12-23'
+  - key: state:MD:wills-group-political-action-committee-the
+    name: 'Wills Group Political Action Committee, The'
+    spellings:
+      - 'Wills Group Political Action Committee, The'
+      - 'The Wills Group Inc'
+      - 'The Wills Group'
+      - 'Wills Group PAC'
+      - 'The Wills Group Inc PAC'
+      - 'The Wills Group Inc. PAC'
+      - 'The wills group Inc PAC'
+    decided_on: '2026-12-23'
+  - key: state:MD:zeneca-inc
+    name: 'Zeneca Inc'
+    spellings:
+      - 'Zeneca Inc'
+      - 'Zeneca Inc.'
+      - 'Zeneca, Inc.'
+      - 'Zeneca, Inc. PAC'
+      - 'Zeneca. Inc. PAC'
+      - 'Zeneca Inc. Political Action Committee'
+      - 'Zeneca Inc PAC'
+    decided_on: '2026-12-23'

@@ -219,6 +219,7 @@ export function Popover({
               onContentSizeChange={(_width, height) => {
                 setContentHeight(height);
               }}
+              showsVerticalScrollIndicator={false}
             >
               {/* What the popover holds registers its shortcuts in the popover's layer. */}
               <ShortcutLayerContext.Provider value={layer}>
@@ -241,7 +242,10 @@ export function Popover({
             tabIndex={-1}
             testID={`${testID}-backdrop`}
             style={BACKDROP}
-            onPress={onClose}
+            // The caller's function takes nothing: the press event stays here.
+            onPress={() => {
+              onClose();
+            }}
           />
         </View>
       </Modal>

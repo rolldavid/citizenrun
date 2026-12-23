@@ -16,6 +16,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
 
 import { DialogFrame, usePresence } from './dialog';
+import { useDialogFocus } from './dialog-focus';
 import { useOverlay } from './overlay-registry';
 import { Pressable } from './pressable';
 import { Text } from './text';
@@ -134,6 +135,7 @@ function CompactSheet({
   const rise = useSheetRise(shown);
   const fade = useFade(shown);
   const layer = useShortcutLayer(open);
+  const [holdWindow, onScrimFocus] = useDialogFocus();
 
   const detent = restOf(detents);
   const fills = detent !== 'content';
@@ -156,7 +158,7 @@ function CompactSheet({
           if (dismissible) onClose();
         }}
       >
-        <View style={[ROOT, { paddingTop: insets.top }]}>
+        <View ref={holdWindow} style={[ROOT, { paddingTop: insets.top }]}>
           <Animated.View
             role="dialog"
             aria-modal={true}
@@ -230,6 +232,7 @@ function CompactSheet({
                 feedback="none"
                 // Focus stays inside the frame: a pointer presses the scrim, the keyboard has Escape.
                 focusable={false}
+                onFocusChange={onScrimFocus}
                 testID={`${testID}-scrim`}
                 onPress={onClose}
               >

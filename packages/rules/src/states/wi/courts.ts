@@ -174,8 +174,8 @@ function nominationPapers(
     petitionOpens: computed(`${String(year - 1)}-12-01`, NOMINATION_PAPERS),
     // The papers are filed by the same deadline as the declaration (8.10(2)(a), 8.10(5)).
     petitionDue: null,
-    // No section read sets a filing fee for a judicial office.
-    fee: null,
+    // Nomination-paper filing; no filing fee is required for a judicial office.
+    fee: computed({ kind: 'none' }, NOMINATION_PAPERS),
     signatures: signers(office),
     alternatives: [],
     whereToFile: computed('the office of the elections commission', WHERE_TO_FILE),

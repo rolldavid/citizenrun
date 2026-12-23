@@ -660,7 +660,10 @@ function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
 
 const SIXTEEN = '16:00';
 
-function emptyTrack(track: TrackOut['track'], closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  track: TrackOut['track'],
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track,
     opensOn: null,
@@ -668,10 +671,7 @@ function emptyTrack(track: TrackOut['track'], closesOn: Computed<IsoDate>): Trac
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -1037,6 +1037,7 @@ function writeInTrack(office: OfficeRef, election: IsoDate, fee: TrackOut['fee']
   return {
     ...emptyTrack('write_in', due),
     fee,
+    signatures: { value: { kind: 'none' }, citation: WRITE_IN_DEADLINE },
     closesTime: { value: SIXTEEN, citation: WRITE_IN_DEADLINE },
     whereToFile: filesWithCounty(office)
       ? { value: 'the board of elections of that county', citation: WRITE_IN_FILED_WITH }

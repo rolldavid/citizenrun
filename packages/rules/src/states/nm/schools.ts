@@ -38,6 +38,7 @@ import {
   PETITION_OFFICE_NO_FEE,
   PRIMARY_WITHDRAWAL,
   PRIMARY_WRITE_IN,
+  PRIMARY_WRITE_IN_PETITION,
   partisanContests,
   twentyThirdDayAfterPrimary,
 } from './statewide.ts';
@@ -152,9 +153,8 @@ function localTracks(contest: ContestRef): readonly TrackOut[] {
       closesTime: computed('17:00', FILING_DAY),
       petitionOpens: null,
       petitionDue: null,
-      // The Local Election Act sets no fee, and Chapter 22 requires no nominating petition of a
-      // school board candidate; the Act's petition "if required" is the local body's, not read.
-      fee: null,
+      // The Local Election Act sets no fee; the Act's petition "if required" is local.
+      fee: computed({ kind: 'none' }, FILING_DAY),
       signatures: null,
       alternatives: [],
       whereToFile: computed(COUNTY_CLERK, WHERE_TO_FILE),
@@ -167,8 +167,8 @@ function localTracks(contest: ContestRef): readonly TrackOut[] {
       closesTime: computed('17:00', WRITE_IN_DAY),
       petitionOpens: null,
       petitionDue: null,
-      fee: null,
-      signatures: null,
+      fee: computed({ kind: 'none' }, WRITE_IN_DAY),
+      signatures: computed({ kind: 'none' }, WRITE_IN_DAY),
       alternatives: [],
       whereToFile: computed(COUNTY_CLERK, WHERE_TO_FILE),
       withdrawalDeadline: null,
@@ -262,18 +262,23 @@ function pecWriteIn(contest: ContestRef, holidays: StateHolidays): TrackOut {
     ? nthWeekdayOfMonth(year, 3, TUESDAY, 3)
     : twentyThirdDayAfterPrimary(year, holidays);
   const day = computed(date, citation);
-  const generalPetition = !primary && contest.date >= LAWS_2023_FROM;
+  const after2023 = contest.date >= LAWS_2023_FROM;
   return {
     track: 'write_in',
     opensOn: day,
     closesOn: day,
     closesTime: computed(PEC_CLOSE, citation),
     petitionOpens: null,
-    petitionDue: generalPetition ? day : null,
-    fee: generalPetition ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
-    signatures: generalPetition
-      ? computed({ kind: 'percent_of_votes', percent: 1, base: 'last_governor' }, citation)
-      : null,
+    petitionDue: after2023 ? day : null,
+    fee: after2023 ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
+    signatures: !after2023
+      ? null
+      : primary
+        ? computed(
+            { kind: 'percent_of_votes', percent: 2, base: 'last_governor' },
+            PRIMARY_WRITE_IN_PETITION,
+          )
+        : computed({ kind: 'percent_of_votes', percent: 1, base: 'last_governor' }, citation),
     alternatives: [],
     whereToFile: PEC_WHERE,
     withdrawalDeadline: primary

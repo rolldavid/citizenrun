@@ -256,7 +256,10 @@ const SIXTEEN = '16:00';
 const MAJOR_PARTIES: readonly string[] = ['democratic', 'republican'];
 const DISTRICT_BOARD = "the board of elections of the most populous county of the court's district";
 
-function emptyTrack(track: TrackOut['track'], closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  track: TrackOut['track'],
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track,
     opensOn: null,
@@ -264,10 +267,7 @@ function emptyTrack(track: TrackOut['track'], closesOn: Computed<IsoDate>): Trac
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -321,6 +321,7 @@ function writeInTrack(election: IsoDate, holidays: StateHolidays): TrackOut {
   return {
     ...emptyTrack('write_in', due),
     fee: localJudicialFee('write_in', due.value),
+    signatures: { value: { kind: 'none' }, citation: WRITE_IN_DEADLINE },
     closesTime: { value: SIXTEEN, citation: WRITE_IN_DEADLINE },
     whereToFile: { value: DISTRICT_BOARD, citation: WRITE_IN_FILED_WITH_DISTRICT },
   };

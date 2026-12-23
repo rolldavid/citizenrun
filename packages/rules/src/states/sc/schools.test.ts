@@ -249,7 +249,7 @@ describe('SC school and education rules', () => {
     expect(track?.closesTime?.value).toBe('12:00');
     expect(track?.opensOn).toBeNull();
     expect(track?.signatures?.value).toEqual({ kind: 'none' });
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.withdrawalDeadline?.value).toBe('2032-10-03');
     expect(track?.withdrawalDeadline?.citation.citation).toBe('S.C. Code § 7-13-390');
   });

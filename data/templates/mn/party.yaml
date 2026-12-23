@@ -61,7 +61,8 @@ party_committee:
           source_url: https://www.revisor.mn.gov/statutes/cite/202A.18
           quote: Upon completion of the counting of votes the chair shall announce the names of persons who are elected, and shall certify the names to the chair of the county or legislative district executive committee and to the chair of the state central committee.
           citation: Minn. Stat. 202A.18, subd. 4
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:
@@ -96,8 +97,14 @@ party_committee:
         source_url: https://www.revisor.mn.gov/statutes/cite/202A.14
         quote: (a) In every state general election year, beginning at 7:00 p.m. on the date established pursuant to paragraph (b), there shall be held for every election precinct a party caucus in the manner provided in sections 202A.14 to 202A.19.
         citation: Minn. Stat. 202A.14, subd. 1(a)
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 2
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/202A.14'
+          quote: 'and the election of delegates to county or district conventions;'
+          citation: 'Minn. Stat. § 202A.14, subd. 2(g)'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

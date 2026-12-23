@@ -131,7 +131,12 @@ government_types:
           source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.2.html
           quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the county board of elections no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: State Senators Members of the State House of Representatives All county offices.'
           citation: G.S. 163-106.2(b)
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_105/GS_105-228.30.html'
+            quote: 'The transferor must pay the tax to the register of deeds of the county in which the real estate is located before recording the instrument of conveyance.'
+            citation: 'G.S. 105-228.30(a)'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -335,6 +340,34 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Each county is governed by a board of commissioners whose size and election structure are
+      # set by local act (G.S. 153A-34); counties without an explicit entry take this placeholder.
+      - key: county-board-of-commissioners
+        office_type: county-commission
+        applies_to: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: nc_state_general
+        track_set: nc_partisan
+        partisan: null
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: city
     kind: city
     unit_type_codes: null
@@ -616,7 +649,17 @@ government_types:
           source_url: 'https://cityofraleigh0drupal.blob.core.usgovcloudapi.net/drupal-prod/COR14/municipal-election-changes-2024-627.pdf'
           quote: 'The method of election of the City Council of the City of Raleigh shall be the nonpartisan primary and election'
           citation: 'Raleigh Charter § 9, Ordinance (2024) 627'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160A/GS_160A-69.html'
+            quote: 'The mayor shall preside at all council meetings, but shall have the right to vote only when there are equal numbers of votes in the affirmative and in the negative.'
+            citation: 'G.S. 160A-69'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160A/GS_160A-69.html'
+            quote: 'The mayor shall preside at all council meetings, but shall have the right to vote only when there are equal numbers of votes in the affirmative and in the negative.'
+            citation: 'G.S. 160A-69'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -1407,7 +1450,17 @@ statewide:
       source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.2.html
       quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the State Board no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: Governor Lieutenant Governor All State executive officers'
       citation: G.S. 163-106.2(a)
-    powers: []
+    powers:
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_120C/GS_120C-600.html'
+        quote: 'The Secretary of State shall perform systematic reviews of reports required to be filed under Articles 4 and 8 of this Chapter on a regular basis to assure complete and timely disclosure of reportable expenditures.'
+        citation: 'G.S. 120C-600(a)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_146/GS_146-22.html'
+        quote: 'approved by the Governor and Council of State.'
+        citation: 'G.S. 146-22(a)'
     pay:
       kind: salary
       amount_cents: 17343600
@@ -1807,7 +1860,12 @@ statewide:
       source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.2.html
       quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the State Board no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: Governor Lieutenant Governor All State executive officers'
       citation: G.S. 163-106.2(a)
-    powers: []
+    powers:
+      - power: 'soil-water-conservation'
+        relevance: 2
+        source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_106/GS_106-840.html'
+        quote: 'There is hereby created the Soil and Water Conservation Commission of the Department of Agriculture and Consumer Services with the power and duty to adopt rules to be followed in the development and implementation of a soil and water conservation program.'
+        citation: 'G.S. 106-840(a)'
     pay:
       kind: salary
       amount_cents: 17343600
@@ -2050,7 +2108,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2136,7 +2200,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2222,7 +2292,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2308,7 +2384,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2394,7 +2476,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2480,7 +2568,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2566,7 +2660,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2652,7 +2752,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2738,7 +2844,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2824,7 +2936,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2910,7 +3028,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2996,7 +3120,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3082,7 +3212,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3168,7 +3304,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3254,7 +3396,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3340,7 +3488,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3426,7 +3580,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3512,7 +3672,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3598,7 +3764,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3684,7 +3856,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3770,7 +3948,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3856,7 +4040,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3942,7 +4132,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4028,7 +4224,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4114,7 +4316,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4200,7 +4408,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4286,7 +4500,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4372,7 +4592,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4458,7 +4684,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4544,7 +4776,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4630,7 +4868,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4716,7 +4960,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4802,7 +5052,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4888,7 +5144,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4974,7 +5236,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5060,7 +5328,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17419900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5146,7 +5420,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5232,7 +5512,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5318,7 +5604,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5404,7 +5696,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5490,7 +5788,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5581,7 +5885,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5672,7 +5982,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5763,7 +6079,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5854,7 +6176,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5945,7 +6273,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6036,7 +6370,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6127,7 +6467,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6218,7 +6564,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6309,7 +6661,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6400,7 +6758,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6491,7 +6855,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6582,7 +6952,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6673,7 +7049,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6764,7 +7146,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6855,7 +7243,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6949,7 +7343,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7040,7 +7440,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7131,7 +7537,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7222,7 +7634,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7313,7 +7731,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7404,7 +7828,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7495,7 +7925,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7586,7 +8022,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7677,7 +8119,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7768,7 +8216,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7859,7 +8313,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7950,7 +8410,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8041,7 +8507,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8132,7 +8604,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8223,7 +8701,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8314,7 +8798,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8405,7 +8895,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8496,7 +8992,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8587,7 +9089,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8678,7 +9186,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8769,7 +9283,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8860,7 +9380,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8951,7 +9477,13 @@ statewide:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-228.html
         quote: 'After final disposition before the magistrate, the sole remedy for an aggrieved party is appeal for trial de novo before a district court judge or a jury.'
         citation: G.S. 7A-228(a)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16749900
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -9701,7 +10233,8 @@ special_districts:
             source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_139/GS_139-8.html
             quote: 'A soil and water conservation district organized under the provisions of this Article shall constitute a governmental subdivision of this State, and a public body corporate and politic, exercising public powers, and such district, and the supervisors thereof, shall have the following powers in addition to others granted in other sections of this Chapter:'
             citation: 'G.S. 139-8(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -9841,7 +10374,8 @@ party_committee:
           source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_115C/GS_115C-37.html'
           quote: 'such vacancy caused thereby may be filled by the actions of the county executive committee of the political party of such candidate.'
           citation: 'G.S. 115C-37(e), partisan county school board nomination vacancies'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility: []

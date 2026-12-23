@@ -211,12 +211,15 @@ describe('Maryland, the merged template', () => {
       ['school-district', 'school_district'],
       ['community-college', 'school_district'],
     ]);
-    // The municipal family's one body each charter sizes, on its placeholder entry.
+    // The municipal family's legislative body and mayor placeholders for unread charters.
     expect(
       template.government_types.flatMap((t) =>
         t.offices.filter((o) => o.placeholder === true).map((o) => [t.key, o.key, o.office_type]),
       ),
-    ).toEqual([['municipality', 'municipal-legislative-body', 'city-council']]);
+    ).toEqual([
+      ['municipality', 'municipal-legislative-body', 'city-council'],
+      ['municipality', 'municipal-mayor', 'mayor'],
+    ]);
     expect(template.county_pay).toBe('mixed');
     expect([
       template.party_committee.selection.value,
@@ -376,6 +379,7 @@ describe('Maryland, the merged template', () => {
     ]);
     expect(rows(municipal, WALKERSVILLE)).toEqual([
       ['Walkersville town Legislative Body', 'city-council', 1, true, 'tiger:place:2481275'],
+      ['Walkersville town Mayor', 'mayor', 1, true, 'tiger:place:2481275'],
     ]);
     expect(
       electionsOf(

@@ -388,12 +388,15 @@ describe('runStateResults', () => {
       'de-sos-results',
       'enhanced-voting',
       'fl-dos-results',
+      'ga-sos-results',
       'hi-oe-results',
       'ia-clarity-results',
       'ia-sos-results',
       'id-results',
       'ks-sos-results',
+      'ky-sbe-results',
       'la-results',
+      'ma-sos-results',
       'md-sbe-results',
       'md-sbe-results-dem',
       'md-sbe-results-np',
@@ -408,22 +411,28 @@ describe('runStateResults', () => {
       'nd-results',
       'ne-sos-results',
       'nh-sos-results',
+      'nj-dos-results',
       'nm-sos-results',
       'nv-sos-results',
       'ny-nyc-boe-results',
       'ny-sboe-results',
       'oh-sos-results',
       'ok-sos-results',
+      'or-sos-results',
       'pa-dos-results',
       'ri-boe-results',
       'sc-results',
+      'sd-sos-results',
+      'sd-sos-results-leg',
       'tn-sos-results',
       'tx-sos-results',
       'tx-tlc-results',
+      'ut-ltgov-results',
       'va-results',
       'vt-sos-results',
       'wa-results',
       'wi-wec-results',
+      'wv-sos-results',
       'wy-sos-results',
     ]);
   });
@@ -623,9 +632,11 @@ describe('runStateResults', () => {
       parseContext: parse,
       certificationByElectionKey: new Map(),
     });
-    // The statewide host refused the fetcher (robots): no request goes to it.
-    const hosts = new Set(fetcher.requests.map((recorded) => new URL(recorded.req.url).hostname));
-    expect([...hosts]).toEqual(['results.enr.clarityelections.com']);
+    // Both the statewide election-data index and the county Clarity sites are requested.
+    const hosts = [
+      ...new Set(fetcher.requests.map((recorded) => new URL(recorded.req.url).hostname)),
+    ].sort();
+    expect(hosts).toEqual(['results.enr.clarityelections.com', 'www.pa.gov']);
     const checks = (outcome.checks ?? []).map((check) => ({
       name: check.name,
       detail: JSON.parse(check.detail) as Record<string, unknown>,
@@ -636,7 +647,7 @@ describe('runStateResults', () => {
     ]);
     expect(checks[0]?.detail).toMatchObject({
       source: 'pa-dos-results',
-      status: 'robots',
+      status: 'none',
       dates: 0,
     });
     // The saved export's four contests are read; with no inventory context none reaches an office.

@@ -5,10 +5,9 @@
 // at the party primary of the second Tuesday in May and elected at the November general of an even
 // year; which even years an office is elected in follows from its template's stagger groups
 // (PIPE-expand step 8). W. Va. Code § 7-7-4 fixes the salaries of every county office but the
-// surveyor by the county's class, and § 7-7-3 sets the class from the county's assessed valuation,
-// which each county commission records with the State Auditor: no official list of the counties'
-// recorded classes was read, so `countyPay` gives the statute's salary only for a county whose
-// class is in the cited table below, and none yet is (D-317).
+// surveyor by the county's class, and § 7-7-3 sets the class from the county's assessed valuation
+// of all property classes, published annually by the West Virginia Tax Division in Classified
+// Assessed Valuations & Taxes Levied.
 import { writeInRecipient, writeInPlan } from './write-in.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
@@ -381,14 +380,90 @@ const SALARIES_2026: Schedule = {
 
 const SCHEDULES: readonly Schedule[] = [SALARIES_2022, SALARIES_2026];
 
+/** The West Virginia Tax Division's 2026 Tax Year / FY 2026-2027 Classified Assessed Valuations PDF. */
+const TAX_VALUATIONS_2026 =
+  'https://tax.wv.gov/Documents/PropertyTax/Classified-Assessed-Valuations-Taxes-Levied-2026.pdf';
+
 /**
- * Each county's class under § 7-7-3, keyed by county GEOID, with the official source that states it.
- * Empty: no official list of the classes the county commissions recorded was read (D-317).
+ * Each county's statutory class under W. Va. Code § 7-7-3(a), keyed by 5-digit county FIPS GEOID,
+ * derived from the West Virginia Tax Division's 2026 Tax Year Classified Assessed Valuations
+ * (All Property, Total Assessed Valuations, pp. 15-16; state total $132,412,116,689).
  */
+const COUNTY_VALUATION_ROWS: readonly (readonly [string, string, CountyClass, string])[] = [
+  ['54001', 'Barbour', 3, '$1,282,021,906'],
+  ['54003', 'Berkeley', 1, '$10,193,946,527'],
+  ['54005', 'Boone', 3, '$1,030,487,557'],
+  ['54007', 'Braxton', 4, '$988,017,408'],
+  ['54009', 'Brooke', 2, '$1,574,006,144'],
+  ['54011', 'Cabell', 1, '$5,110,824,556'],
+  ['54013', 'Calhoun', 6, '$549,831,228'],
+  ['54015', 'Clay', 8, '$362,687,908'],
+  ['54017', 'Doddridge', 3, '$1,470,257,383'],
+  ['54019', 'Fayette', 1, '$2,022,208,607'],
+  ['54021', 'Gilmer', 7, '$454,418,774'],
+  ['54023', 'Grant', 3, '$1,315,676,669'],
+  ['54025', 'Greenbrier', 1, '$2,744,241,528'],
+  ['54027', 'Hampshire', 2, '$1,797,010,517'],
+  ['54029', 'Hancock', 3, '$1,420,509,525'],
+  ['54031', 'Hardy', 3, '$1,265,339,273'],
+  ['54033', 'Harrison', 1, '$5,466,916,538'],
+  ['54035', 'Jackson', 1, '$2,035,559,292'],
+  ['54037', 'Jefferson', 1, '$6,476,524,292'],
+  ['54039', 'Kanawha', 1, '$11,533,786,759'],
+  ['54041', 'Lewis', 3, '$1,490,455,355'],
+  ['54043', 'Lincoln', 6, '$583,180,232'],
+  ['54045', 'Logan', 2, '$1,549,005,917'],
+  ['54047', 'McDowell', 5, '$689,310,726'],
+  ['54049', 'Marion', 1, '$3,436,326,205'],
+  ['54051', 'Marshall', 1, '$7,038,307,820'],
+  ['54053', 'Mason', 2, '$1,561,444,592'],
+  ['54055', 'Mercer', 1, '$2,902,114,605'],
+  ['54057', 'Mineral', 3, '$1,399,297,345'],
+  ['54059', 'Mingo', 4, '$929,150,317'],
+  ['54061', 'Monongalia', 1, '$7,856,023,056'],
+  ['54063', 'Monroe', 4, '$859,476,965'],
+  ['54065', 'Morgan', 2, '$1,558,398,970'],
+  ['54067', 'Nicholas', 3, '$1,406,288,044'],
+  ['54069', 'Ohio', 1, '$3,490,127,493'],
+  ['54071', 'Pendleton', 4, '$791,791,808'],
+  ['54073', 'Pleasants', 5, '$661,683,605'],
+  ['54075', 'Pocahontas', 3, '$1,082,340,415'],
+  ['54077', 'Preston', 2, '$1,997,256,330'],
+  ['54079', 'Putnam', 1, '$4,809,014,789'],
+  ['54081', 'Raleigh', 1, '$4,146,254,175'],
+  ['54083', 'Randolph', 2, '$1,780,384,786'],
+  ['54085', 'Ritchie', 3, '$1,151,512,752'],
+  ['54087', 'Roane', 4, '$795,873,730'],
+  ['54089', 'Summers', 4, '$883,109,142'],
+  ['54091', 'Taylor', 3, '$1,257,617,717'],
+  ['54093', 'Tucker', 3, '$1,095,858,782'],
+  ['54095', 'Tyler', 1, '$2,420,377,570'],
+  ['54097', 'Upshur', 3, '$1,342,614,088'],
+  ['54099', 'Wayne', 2, '$1,722,252,826'],
+  ['54101', 'Webster', 6, '$518,784,989'],
+  ['54103', 'Wetzel', 1, '$3,566,347,262'],
+  ['54105', 'Wirt', 8, '$324,759,729'],
+  ['54107', 'Wood', 1, '$5,176,638,418'],
+  ['54109', 'Wyoming', 3, '$1,044,463,743'],
+];
+
 const COUNTY_CLASSES: ReadonlyMap<
   string,
   { readonly class: CountyClass; readonly citation: Citation }
-> = new Map();
+> = new Map(
+  COUNTY_VALUATION_ROWS.map(([geoid, county, countyClass, assessed]) => [
+    geoid,
+    {
+      class: countyClass,
+      citation: cite(
+        `W. Va. Code § 7-7-3(a); WV Tax Division, Classified Assessed Valuations 2026 (${county} County: ${assessed})`,
+        TAX_VALUATIONS_2026,
+        `${county.toUpperCase()} Total Assessed Valuations ${assessed}`,
+        '2026-07-01',
+      ),
+    },
+  ]),
+);
 
 /** The § 7-7-4 salary of an office in a county of `countyClass` in `year`, in dollars, or null. */
 export function wvClassSalary(
@@ -421,6 +496,10 @@ function countyPay(
   }
   const known = COUNTY_CLASSES.get(office.countyGeoid);
   if (known === undefined) {
+    return null;
+  }
+  const julyFirst: IsoDate = `${String(year)}-07-01`;
+  if (julyFirst < known.citation.validFrom) {
     return null;
   }
   const salary = wvClassSalary(office.templateKey, known.class, year);

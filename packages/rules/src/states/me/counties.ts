@@ -41,8 +41,8 @@ export const ME_COUNTY_NONPARTISAN = 'me_county_nonpartisan';
 
 const STATE = 'ME';
 const STATUTES = 'https://legislature.maine.gov/statutes/';
-const GUIDE_2022 = 'https://lldc.mainelegislature.org/Open/Rpts/kf4920_z99m235_2022.pdf';
-const GUIDE_2024 = 'https://lldc.mainelegislature.org/Open/Rpts/kf4920_z99m235_2024.pdf';
+const PL_2015_C447 = 'https://lldc.mainelegislature.org/Open/Laws/2015/2015_PL_c447.pdf';
+const PL_2023_C304 = 'https://lldc.mainelegislature.org/Open/Laws/2023/2023_PL_c304.pdf';
 
 /** The first year the part serves: the earliest published guide its fixtures reproduce. */
 const FIRST_SERVED_YEAR = 2022;
@@ -132,35 +132,35 @@ const GENERAL_WITHDRAWAL = cite(
  */
 const WRITE_IN_DUE: readonly Versioned<{ readonly days: number; readonly citation: Citation }>[] = [
   {
-    validFrom: '2022-01-01',
-    validTo: '2023-12-31',
+    validFrom: '2016-04-10',
+    validTo: '2023-06-25',
     rule: {
       days: 60,
       citation: cite(
-        "21-A M.R.S. §722-A(1), as the Secretary of State's 2022 Candidate's Guide to Ballot Access states it",
-        GUIDE_2022,
-        'Who has filed a “Declaration of Write-in Candidacy” no later than 60 days prior to the election, which is April 15, 2022 for the Primary Election and September 9, 2022 for the General Election.',
-        '2022-01-01',
-        '2023-12-31',
+        '21-A M.R.S. §722-A (PL 2015, c. 447, §26)',
+        PL_2015_C447,
+        'on or before 5 p.m. on the 45th 60th day prior to the election.',
+        '2016-04-10',
+        '2023-06-25',
       ),
     },
   },
   {
-    validFrom: '2024-01-01',
-    validTo: '2025-12-31',
+    validFrom: '2023-06-26',
+    validTo: '2025-09-23',
     rule: {
       days: 70,
       citation: cite(
-        "21-A M.R.S. §722-A(1), as the Secretary of State's 2024 Candidate's Guide to Ballot Access states it",
-        GUIDE_2024,
-        'Who has filed a "Declaration of Write-In Candidacy" no later than 70 days prior to the election in question:',
-        '2024-01-01',
-        '2025-12-31',
+        '21-A M.R.S. §722-A (PL 2023, c. 304, Pt. A, §13)',
+        PL_2023_C304,
+        'on or before 5 p.m. on the 60th 70th day prior to the election.',
+        '2023-06-26',
+        '2025-09-23',
       ),
     },
   },
   {
-    validFrom: '2026-01-01',
+    validFrom: '2025-09-24',
     validTo: null,
     rule: {
       days: 70,
@@ -168,7 +168,7 @@ const WRITE_IN_DUE: readonly Versioned<{ readonly days: number; readonly citatio
         '21-A M.R.S. §722-A(1)',
         statute('21-A', '722-A'),
         'To be considered a declared write-in candidate, a person must file a declaration of write-in candidacy with the Secretary of State, on a form approved by the Secretary of State, on or before 5 p.m. on the 70th day prior to the election.',
-        '2026-01-01',
+        '2025-09-24',
       ),
     },
   },
@@ -418,8 +418,8 @@ function track(fields: TrackFields): TrackOut {
   return {
     ...fields,
     opensOn: null,
-    // No section read fixes a filing fee for a county candidate.
-    fee: null,
+    // Petition/declaration filing; Maine Title 21-A charges no filing fee.
+    fee: computed({ kind: 'none' }, fields.closesOn.citation),
     alternatives: [],
   };
 }
@@ -432,15 +432,14 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
   const { days, citation } = selectVersion(WRITE_IN_DUE, contest.date);
   const due = addDays(contest.date, -days);
   const closesOn = roll(due, 'next_business_day', holidays(Number(due.slice(0, 4))));
-  const statuteText = citation.sourceUrl.startsWith(STATUTES);
   return track({
     track: 'write_in',
     closesOn: computed(closesOn, citation),
-    closesTime: statuteText ? computed('17:00', citation) : null,
+    closesTime: computed('17:00', citation),
     petitionOpens: null,
     petitionDue: null,
     signatures: computed({ kind: 'none' }, citation),
-    whereToFile: statuteText ? computed('the Secretary of State', citation) : null,
+    whereToFile: computed('the Secretary of State', citation),
     withdrawalDeadline: null,
   });
 }

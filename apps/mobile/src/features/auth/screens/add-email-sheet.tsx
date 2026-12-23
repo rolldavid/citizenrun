@@ -43,7 +43,8 @@ export function AddEmailSheet({
   // The stage last shown, which a closing sheet keeps drawing while it leaves.
   const [last, setLast] = useState<OpenStage>('email');
   const [wasOpen, setWasOpen] = useState(stage !== 'closed');
-  const status: Code['status'] | null = stage === 'code' && code !== null ? code.status : null;
+  // The caller may close the sheet for a moment and keep the code: what was typed for it stays.
+  const status: Code['status'] | null = code?.status ?? null;
   const [answered, setAnswered] = useState(status);
 
   if (stage !== 'closed' && last !== stage) {

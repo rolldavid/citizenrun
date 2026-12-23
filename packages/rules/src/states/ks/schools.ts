@@ -444,7 +444,10 @@ const WRITE_IN_DEADLINE = cite(
 );
 const WRITE_IN_WHERE = computed('the Secretary of State', WRITE_IN_DEADLINE);
 
-function emptyTrack(track: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  track: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track,
     opensOn: null,
@@ -452,10 +455,7 @@ function emptyTrack(track: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -495,6 +495,7 @@ function independentTrack(year: number): TrackOut {
   return {
     ...emptyTrack('independent', computed(closes, INDEPENDENT_DEADLINE)),
     closesTime: computed('12:00', INDEPENDENT_DEADLINE),
+    fee: computed({ kind: 'none' }, INDEPENDENT_DEADLINE),
     // A district's 4% is capped at 5,000 and floored at 25 signers (§ 25-303(d)).
     signatures: computed({ kind: 'percent_of_registered', percent: 4 }, INDEPENDENT_SIGNATURES),
     whereToFile: INDEPENDENT_WHERE,
@@ -506,6 +507,7 @@ function writeInTrack(election: IsoDate): TrackOut {
   return {
     ...emptyTrack('write_in', computed(fourthMondayBefore(election), WRITE_IN_DEADLINE)),
     closesTime: computed('12:00', WRITE_IN_DEADLINE),
+    fee: computed({ kind: 'none' }, WRITE_IN_DEADLINE),
     signatures: computed({ kind: 'none' }, WRITE_IN_DEADLINE),
     whereToFile: WRITE_IN_WHERE,
   };

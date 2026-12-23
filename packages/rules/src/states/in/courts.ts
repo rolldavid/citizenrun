@@ -21,6 +21,7 @@
 // in no year (D-923). The Indiana Code's own pages (iga.in.gov) answered every request with an empty
 // script shell, so every rule is cited to the Election Division's own publication that states it
 // and names the section.
+import { IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import {
@@ -374,7 +375,11 @@ function onDay(year: number, monthDay: string, holidays: StateHolidays): IsoDate
   return rolled(`${String(year)}-${monthDay}`, holidays);
 }
 
-function track(kind: TrackKind, closesOn: Computed<IsoDate>, closesTime: Citation): TrackOut {
+function track(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+  closesTime: Citation,
+): Omit<TrackOut, 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -382,10 +387,8 @@ function track(kind: TrackKind, closesOn: Computed<IsoDate>, closesTime: Citatio
     closesTime: computed(NOON, closesTime),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' }, IN_NO_FEE),
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -436,6 +439,8 @@ function petitionTrack(year: number, holidays: StateHolidays): TrackOut {
         ? computed(daysBefore(primaryDate(year), DECLARATION_OPENS), PETITION_FIRST_DAY)
         : null,
     petitionDue: computed(onDay(year, PETITION_DUE, holidays), PETITION_TO_REGISTRATION),
+    // IC 3-8-6-3: 2% of total votes cast for Secretary of State in the district (not representable).
+    signatures: null,
     whereToFile: computed(ELECTION_DIVISION, PETITION_WHERE),
     withdrawalDeadline: computed(onDay(year, WITHDRAWAL_DUE, holidays), PETITION_WITHDRAWN),
   };

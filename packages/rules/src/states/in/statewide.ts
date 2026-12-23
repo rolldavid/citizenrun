@@ -471,7 +471,22 @@ const WRITE_IN_WITHDRAWN = cite(
   'A write-in candidate may withdraw not later than noon (prevailing local time), July 15.',
 );
 
-function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>, noon: Citation): TrackOut {
+/** Indiana does not charge candidate filing fees. */
+export const IN_NO_FEE: Citation = {
+  citation:
+    'South Carolina State Election Commission, Candidate Filing Fees By State (Survey Responses from States) (May 24, 2017)',
+  sourceUrl:
+    'https://www.scstatehouse.gov/CommitteeInfo/HouseLegislativeOversightCommittee/AgencyWebpages/ElectionCommission/Candidate%20Filing%20Fees%20by%20State%20(Survey%20Responses%20from%20States).pdf',
+  quote: 'Indiana None None',
+  validFrom: '2017-05-24',
+  validTo: null,
+};
+
+function blankTrack(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+  noon: Citation,
+): Omit<TrackOut, 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -479,10 +494,8 @@ function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>, noon: Citation
     closesTime: computed('12:00', noon),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' }, IN_NO_FEE),
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }

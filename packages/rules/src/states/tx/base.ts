@@ -173,6 +173,7 @@ const FEE_DISTRICT_ATTORNEY = feeCitation(
 const FEE_COUNTY_TIER = feeCitation(
   '(14) county commissioner, district clerk, county clerk, sheriff, county tax assessor-collector, county treasurer, or judge, constitutional county court: (A) county with a population of 200,000 or more . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1,250 (B) county with a population of under 200,000 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 750',
 );
+const FEE_COUNTY_SURVEYOR = feeCitation('(16) county surveyor 75');
 
 const INDEPENDENT_DECLARATION = cite(
   'Tex. Elec. Code § 142.002(b)(2)',
@@ -724,7 +725,10 @@ function primaryFee(office: OfficeRef): Computed<FeeRule> | null {
       citation: fixed.citation,
     };
   }
-  if (COUNTY_TIER_TYPES.has(office.officeTypeId)) {
+  if (office.templateKey === 'county-surveyor') {
+    return { value: { kind: 'fixed', cents: 7_500 }, citation: FEE_COUNTY_SURVEYOR };
+  }
+  if (COUNTY_TIER_TYPES.has(office.officeTypeId) || office.templateKey === 'district-clerk') {
     const population = office.population;
     if (population === null) {
       return null;
@@ -758,7 +762,10 @@ function primaryFiledWith(office: OfficeRef): Computed<string> {
 
 const SIX_PM: Computed<string> = { value: '18:00', citation: PRIMARY_DEADLINE };
 
-function emptyTrack(track: TrackOut['track'], closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  track: TrackOut['track'],
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track,
     opensOn: null,
@@ -766,10 +773,7 @@ function emptyTrack(track: TrackOut['track'], closesOn: Computed<IsoDate>): Trac
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -864,6 +868,8 @@ function localTrack(office: OfficeRef, electionDay: IsoDate): TrackOut {
     ...emptyTrack('nonpartisan', { value: deadline, citation: closing }),
     opensOn: { value: daysBefore(deadline, 30), citation: hour },
     closesTime: { value: '17:00', citation: hour },
+    fee: isCity ? null : { value: { kind: 'none' }, citation: closing },
+    signatures: isCity ? null : { value: { kind: 'none' }, citation: closing },
     whereToFile: isCity
       ? { value: 'the city secretary', citation: CITY_FILED_WITH }
       : {

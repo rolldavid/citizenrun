@@ -258,7 +258,8 @@ government_types:
             source_url: https://www.minneapolismn.gov/government/charter-and-code-of-ordinances/government-structure/roles-mayor-and-council/
             quote: 'Manages investments, treasury functions, and related financial operations within the policy parameters set by the Council'
             citation: 'City of Minneapolis, Roles of Mayor and City Council'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -344,7 +345,8 @@ government_types:
             source_url: https://www.revisor.mn.gov/statutes/cite/118A.02
             quote: 'The governing body of each government entity shall designate, as a depository of its funds, one or more financial institutions.'
             citation: 'Minn. Stat. 118A.02, subd. 1(a); government entity, 118A.01, subd. 2'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -391,7 +393,8 @@ government_types:
             source_url: https://www.stpaul.gov/departments/mayors-office
             quote: 'Appoints and supervises directors of all City departments'
             citation: "City of Saint Paul, Mayor's Office"
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -464,7 +467,8 @@ government_types:
             source_url: 'https://www.revisor.mn.gov/statutes/cite/118A.02'
             quote: 'The governing body of each government entity shall designate, as a depository of its funds, one or more financial institutions.'
             citation: 'Minn. Stat. 118A.02, subd. 1(a); government entity, 118A.01, subd. 2'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

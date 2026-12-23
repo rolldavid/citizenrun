@@ -93,7 +93,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures,
   declaredRules,
-  officialHosts: ['elections.erie.gov', 'elections.ny.gov', 'tompkinscountyny.gov'],
+  officialHosts: ['elections.erie.gov', 'elections.ny.gov', 'tompkinscountyny.gov', 'nysenate.gov'],
   partisanOfficeTypes: [...new Set(NY_COUNTY_OFFICES.map((office) => office.officeTypeId))],
   partyPrimaryExempt: false,
 };
@@ -365,9 +365,10 @@ describe('New York counties family rules', () => {
     ]);
     expect(in2027.petitionDue?.value).toBe(in2027.closesOn.value);
     expect(in2027.withdrawalDeadline?.value).toBe('2027-04-05');
-    expect(in2027.fee).toBeNull();
+    expect(in2027.fee?.value).toEqual({ kind: 'none' });
     expect(in2027.signatures).toBeNull();
-    expect(in2027.closesTime).toBeNull();
+    expect(in2027.closesTime?.value).toBe('17:00');
+    expect(in2027.closesTime?.citation.citation).toBe('N.Y. Election Law § 1-106(1)');
   });
 
   it('the opportunity-to-ballot and independent petitions have their own windows', () => {
@@ -403,7 +404,7 @@ describe('New York counties family rules', () => {
     ];
     expect(tracks.map((track) => [track.track, track.signatures?.value ?? null])).toEqual([
       ['party_primary', { kind: 'fixed', count: 2000 }],
-      ['write_in', null],
+      ['write_in', { kind: 'fixed', count: 2000 }],
       ['independent', { kind: 'fixed', count: 2000 }],
     ]);
     expect(tracks[0]?.signatures?.citation.citation).toBe('New York City Charter § 1057-b(a)(2)');
@@ -414,7 +415,7 @@ describe('New York counties family rules', () => {
     ];
     expect(daTracks.map((track) => [track.track, track.signatures?.value ?? null])).toEqual([
       ['party_primary', { kind: 'fixed', count: 4000 }],
-      ['write_in', null],
+      ['write_in', { kind: 'fixed', count: 4000 }],
       ['independent', { kind: 'fixed', count: 4000 }],
     ]);
     expect(daTracks[0]?.signatures?.citation.citation).toBe('N.Y. Election Law § 6-136(2)(b)');

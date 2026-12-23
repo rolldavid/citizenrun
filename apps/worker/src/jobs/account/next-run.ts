@@ -2,7 +2,8 @@ import type { Tx } from '@citizenrun/db';
 import type { JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
-import { REPORT_HOLD_CHECK_SECONDS } from './report-hold.ts';
+import { isUnderThirteen } from '../../lib/under-thirteen.ts';
+import { REPORT_HOLD_CHECK_SECONDS, holdSecondsLeft } from './report-hold.ts';
 
 // The chain of J-account.delete runs of one account. Each run that leaves something queues the
 // next one; J-reports.sla restarts a chain that a failure ended, so nothing held outlives its time.
@@ -11,6 +12,8 @@ import { REPORT_HOLD_CHECK_SECONDS } from './report-hold.ts';
 const SAME_RUN_SECONDS = 60;
 /** A queued run this late is overdue: two checks missed. */
 const OVERDUE_SECONDS = 2 * REPORT_HOLD_CHECK_SECONDS;
+/** A chain that failed for good runs again this long after the failure. */
+const FAILED_RESTART_SECONDS = 86_400; // J-reports.sla step 4
 
 /**
  * Queues the account's next run in the caller's transaction, unless another one is queued for that
@@ -38,17 +41,46 @@ export async function enqueueNextRun(
   }
 }
 
+type MissingRun = {
+  id: string;
+  skip: boolean;
+  requested_at: string | Date | null;
+  failed_seconds: number | null;
+};
+
+// Seconds until the lost run of an account starts. One that failed for good waits a day from the
+// failure, so an account that keeps failing raises one dead letter a day and not one an hour, but
+// not past the time its reported content has to be gone.
+function restartDelay(run: MissingRun, now: Date): number {
+  if (run.failed_seconds === null) {
+    return 0;
+  }
+  const wait = Math.max(0, FAILED_RESTART_SECONDS - run.failed_seconds);
+  const requestedAt = run.requested_at === null ? null : new Date(run.requested_at);
+  const holdLeft = holdSecondsLeft(requestedAt, now);
+  return holdLeft === 0 ? wait : Math.min(wait, holdLeft);
+}
+
 /**
- * Queues a run now for every account being deleted whose next run is missing (the last one failed
- * for good) or overdue, and returns how many. A chain with a run queued, waiting for a retry or
- * running gets none; an overdue one gets one, and no more until it is served. An under-13 account's
- * run stays one that keeps nothing (D-492), read from the runs the queue still holds.
+ * Queues a run for every account being deleted whose next run is missing or overdue, and returns
+ * how many: at once, or a day after the failure when the last run failed for good. A chain with a
+ * run queued, waiting for a retry or running gets none; an overdue one gets one, and no more until
+ * it is served.
+ *
+ * An under-13 account's run stays one that keeps nothing (D-492): the finding is on record
+ * (isUnderThirteen), whatever became of the queue's rows, and a run in the queue that says so
+ * carries it on as well.
  */
 export async function restartMissingRuns(ctx: JobContext): Promise<number> {
-  // index: users_not_active; the queue holds a day of finished runs and the few to come
-  const missing = await ctx.db.execute<{ id: string; skip: boolean }>(
+  // index: users_not_active, admin_actions_target; the queue holds a day of finished runs and the
+  // few to come
+  const missing = await ctx.db.execute<MissingRun>(
     sql`select u.id::text as id,
-               coalesce(bool_or(j.data ->> 'skipDeferral' = 'true'), false) as skip
+               (coalesce(bool_or(j.data ->> 'skipDeferral' = 'true'), false)
+                 or ${isUnderThirteen()}) as skip,
+               u.deletion_requested_at as requested_at,
+               floor(extract(epoch from now()
+                 - max(j.completed_on) filter (where j.state = 'failed')))::int as failed_seconds
         from users u
         left join pgboss.job j on j.name = 'account.delete' and j.data ->> 'userId' = u.id::text
         where u.status = 'deleting'
@@ -61,8 +93,13 @@ export async function restartMissingRuns(ctx: JobContext): Promise<number> {
         order by u.id`,
     'objects',
   );
-  for (const { id, skip } of missing) {
-    await ctx.enqueue('account.delete', { userId: id, skipDeferral: skip });
+  for (const run of missing) {
+    const startAfter = restartDelay(run, ctx.now());
+    await ctx.enqueue(
+      'account.delete',
+      { userId: run.id, skipDeferral: run.skip },
+      startAfter === 0 ? {} : { startAfter },
+    );
     await ctx.touch();
   }
   return missing.length;

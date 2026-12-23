@@ -19,6 +19,7 @@ import {
   nthWeekdayOfMonth,
   weekdayOf,
 } from '../../dates.ts';
+import { MO_WRITE_IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -278,7 +279,7 @@ function writeInTrack(date: IsoDate): TrackOut {
     closesTime: computed('17:00', WRITE_IN),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, MO_WRITE_IN_NO_FEE),
     signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     whereToFile: computed('the election authority', WRITE_IN),
@@ -310,9 +311,9 @@ function declarationTrack(office: OfficeRef, date: IsoDate, holidays: StateHolid
     closesTime: computed('17:00', window.citation),
     petitionOpens: null,
     petitionDue: null,
-    // No filing fee and no signature requirement is read for these declarations.
-    fee: null,
-    signatures: null,
+    // RSMo 115.127.5 / 162.291 declarations require no filing fee and no petition signatures.
+    fee: computed({ kind: 'none' }, window.citation),
+    signatures: computed({ kind: 'none' }, window.citation),
     alternatives: [],
     whereToFile: whereToFile(office),
     withdrawalDeadline: computed(addDays(date, -WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL),
@@ -351,7 +352,7 @@ function kansasCityTrack(office: OfficeRef, date: IsoDate): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, KANSAS_CITY_DECLARATION),
     signatures: computed({ kind: 'fixed', count: atLarge ? 500 : 250 }, KANSAS_CITY_DECLARATION),
     alternatives: [],
     whereToFile: computed('the secretary of the board of directors', KANSAS_CITY_DECLARATION),

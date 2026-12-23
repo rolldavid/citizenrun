@@ -54,7 +54,7 @@ describe('the courts part', () => {
     rules,
     fixtures: MO_COURTS_FIXTURES,
     declaredRules,
-    officialHosts: ['sos.mo.gov', 'revisor.mo.gov'],
+    officialHosts: ['sos.mo.gov', 'revisor.mo.gov', 'www.stlouis-mo.gov'],
     // Circuit and associate circuit judges outside the nonpartisan court plan are nominated at the
     // party primary; the retention questions are not partisan.
     partisanOfficeTypes: ['trial-judge'],

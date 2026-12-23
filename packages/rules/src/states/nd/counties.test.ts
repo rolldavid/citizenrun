@@ -138,11 +138,11 @@ describe('North Dakota counties family rules', () => {
     ]).toEqual(['2030-01-02', '2030-04-08', '2030-04-10']);
   });
 
-  it('signatures and fee are not known yet', () => {
+  it('signatures use the 300-signer statutory cap, and no fee is charged', () => {
     // 16.1-11-11(2): two percent of the office's last vote, but never more than 300 signers.
     const [track] = tracksOf(AUDITOR, PRIMARY_2026);
-    expect(track?.signatures).toBeNull();
-    expect(track?.fee).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'fixed', count: 300 });
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
   });
 
   it('the general election has no track', () => {

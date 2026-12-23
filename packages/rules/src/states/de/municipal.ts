@@ -201,7 +201,10 @@ function wilmingtonContests(year: number): readonly ContestOut[] {
 const NOON = '12:00';
 const HALF_FOUR = '16:30';
 
-function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -209,10 +212,7 @@ function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -232,6 +232,8 @@ function partyFiling(year: number, holidays: StateHolidays): TrackOut {
   return {
     ...emptyTrack('party_primary', computed(closes, FILING_DAY)),
     closesTime: computed(NOON, FILING_DAY),
+    // Party city executive committee sets the fee (§ 3103(a)(3), (b)).
+    fee: null,
     signatures: computed({ kind: 'none' }, WHERE_TO_FILE_PRIMARY),
     alternatives: [
       {
@@ -256,6 +258,7 @@ function unaffiliated(year: number, holidays: StateHolidays): TrackOut {
     closesTime: moved ? computed(HALF_FOUR, DEADLINE_ROLL) : null,
     petitionOpens: computed(`${String(year)}-01-01`, UNAFFILIATED_PETITION_OPENS),
     petitionDue: closes,
+    fee: computed({ kind: 'none' }, UNAFFILIATED_DAY),
     signatures: computed({ kind: 'percent_of_registered', percent: 1 }, UNAFFILIATED_SIGNATURES),
     whereToFile: computed(COUNTY_OFFICE, UNAFFILIATED_DAY),
   };
@@ -271,6 +274,7 @@ function writeIn(election: IsoDate, holidays: StateHolidays): TrackOut {
   return {
     ...emptyTrack('write_in', closes),
     closesTime: computed(HALF_FOUR, citation),
+    fee: computed({ kind: 'none' }, citation),
     signatures: computed({ kind: 'none' }, citation),
     whereToFile: computed(COUNTY_OFFICE, citation),
     withdrawalDeadline: computed(daysBefore(election, 15), WRITE_IN_WITHDRAWAL),

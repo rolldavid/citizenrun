@@ -405,10 +405,19 @@ function filingPeriod(year: number, holidays: StateHolidays): FilingPeriod {
   };
 }
 
+const PROSECUTOR_FEE: Citation = {
+  citation:
+    'Ark. Code § 7-10-103(b); State Board of Election Commissioners Rules for Nonpartisan Office Filing Fees § 105',
+  sourceUrl: HANDBOOK_2026,
+  quote:
+    'FILING FEE SCHEDULE FOR NONPARTISAN OFFICE Year 2025 Fee* Nonpartisan Office Annual Salary Fiscal Year 2024-2025 (Percentage of Salary) 3% ... Prosecuting Attorney Division A $194,268.97 $5,830 Prosecuting Attorney Division B $165,128.62 $4,960',
+  validFrom: '2022-01-01',
+  validTo: null,
+};
+
 const NO_TRACK_FIELDS = {
   petitionOpens: null,
   petitionDue: null,
-  signatures: null,
   alternatives: [],
   withdrawalDeadline: null,
 } as const;
@@ -449,8 +458,12 @@ function independentTrack(year: number, period: FilingPeriod, holidays: StateHol
       PETITION_CIRCULATION,
     ),
     petitionDue: computed(roll(statutoryDue, 'next_business_day', holidays(year)), PETITION_DUE),
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' }, INDEPENDENT_NOTICE),
+    // Ark. Code § 7-7-103(b): 3% of qualified electors based on last gubernatorial vote (capped at 2,000).
+    signatures: computed(
+      { kind: 'percent_of_votes', percent: 3, base: 'last_governor' },
+      PETITION_DUE,
+    ),
     alternatives: [],
     whereToFile: computed('The county clerk', PETITION_WHERE),
     withdrawalDeadline: null,
@@ -479,7 +492,7 @@ function nonpartisanTrack(period: FilingPeriod, holidays: StateHolidays): TrackO
       NONPARTISAN_CIRCULATION,
     ),
     petitionDue: computed(petitionDue, NONPARTISAN_PETITION_WINDOW),
-    fee: null,
+    fee: computed({ kind: 'percent_of_annual_pay', percent: 3 }, PROSECUTOR_FEE),
     signatures: computed({ kind: 'none' }, NONPARTISAN_FEE_PERIOD),
     alternatives: [],
     whereToFile: computed('The Secretary of State', NONPARTISAN_WHERE),

@@ -1,9 +1,10 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { createElement, useEffect, useImperativeHandle } from 'react';
+import { cloneElement, createElement, useEffect, useImperativeHandle } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
 import type * as ReactNative from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getI18n } from '@/lib/i18n';
 import { linksFake } from '@/test/platform/links';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
@@ -11,6 +12,7 @@ import { clearOncePerItem } from '@/ui/motion';
 import { layoutFor } from '@/ui/shells/use-breakpoint';
 import { useActiveShortcuts } from '@/ui/shortcuts';
 import { color, rule, size } from '@/ui/tokens';
+import { HeroSourceScope, HeroTransitionProvider } from '@/ui/transition';
 import { typography } from '@/ui/typography';
 
 import {
@@ -71,12 +73,35 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
-// The router's link, standing in a test: it gives its child the anchor a browser would get and
-// follows it after the child's own press, so a case reads the order of the two.
-vi.mock('expo-router', async () => {
-  const { FollowingLink } = await import('./__fixtures__/following-link');
-  return { Link: FollowingLink };
-});
+/** As much of a press event as the router's link reads and calls. */
+type Pressed = { defaultPrevented?: boolean; preventDefault?: () => void } | undefined;
+type LinkProps = {
+  href: string;
+  target?: string;
+  rel?: string;
+  children: ReactElement<{ onPress?: (event: Pressed) => void }>;
+};
+
+// The router's link, standing in a test: it gives its child the anchor a browser would get. After
+// the child's own press it follows the address and keeps the browser from loading the page, unless
+// that press has prevented the event's default, as the router's link does. Each address followed is
+// written in the list a case writes its own steps in, so a case reads the order of the two.
+function StandInLink({ href, target, rel, children }: LinkProps): ReactElement {
+  const own = children.props.onPress;
+  return cloneElement(children, {
+    href,
+    role: 'link',
+    ...(target === undefined ? {} : { hrefAttrs: { target, rel } }),
+    onPress: (event: Pressed) => {
+      own?.(event);
+      if (event?.defaultPrevented === true) return;
+      event?.preventDefault?.();
+      pressOrder.push(`follow ${href}`);
+    },
+  } as Record<string, unknown>); // the child's props are not known to the stand-in
+}
+
+vi.mock('expo-router', () => ({ Link: StandInLink }));
 
 type StateName = keyof typeof STATES;
 
@@ -865,6 +890,32 @@ describe('SpotlightCarousel', () => {
     expect(drawn()).toEqual([true, true]);
   });
 
+  it('has the pager buttons at medium and expanded only', () => {
+    const t = getI18n().getFixedT('en', 'common');
+    const names = [t('ui.carousel.previous'), t('ui.carousel.next')];
+    for (const [width, height] of [
+      [820, 1180],
+      [1440, 900],
+    ] as const) {
+      setViewport(width, height);
+      draw(SET);
+      for (const name of names) {
+        // Hidden until hover or focus, the buttons still reach a screen reader, and the one that
+        // can be pressed on this page stays in the Tab order.
+        const button = screen.getByRole('button', { name, hidden: true });
+        expect(button.closest('[aria-hidden]'), `${name} ${String(width)}`).toBeNull();
+        if (button.getAttribute('aria-disabled') !== 'true') {
+          expect(button.getAttribute('tabindex'), `${name} ${String(width)}`).toBe('0');
+        }
+      }
+    }
+    setViewport(390, 844);
+    draw(SET);
+    for (const name of names) {
+      expect(screen.queryByRole('button', { name, hidden: true }), name).toBeNull();
+    }
+  });
+
   it('a pager button moves one page', () => {
     setViewport(...MEDIUM);
     const width = pageWidth(MEDIUM);
@@ -1154,5 +1205,168 @@ describe('SpotlightCarousel', () => {
     renderWithProviders(<SpotlightCarousel {...SET} pages={[]} />);
     expect(screen.queryByTestId(ID)).toBeNull();
     expect(screen.queryByRole('status')).toBeNull();
+  });
+});
+
+// MO-card-to-page: each office page of a carousel as a source of the transition to its office.
+describe('SpotlightCarousel as a source of the transition to an office', () => {
+  const SCOPE = 'feed.item-hero';
+  const heroPush = vi.fn<(href: string) => void>();
+  const heroRelease = vi.fn<(href: string) => void>();
+
+  /** The set with a canvas a case can tell apart on each page. */
+  const MARKED: SpotlightCarouselProps = {
+    ...SET,
+    pages: SET.pages.map((each, at) => ({
+      ...each,
+      canvas: <span data-testid={`fixture.canvas-${String(at)}`} />,
+    })),
+  };
+
+  beforeEach(() => {
+    heroPush.mockReset();
+    heroRelease.mockReset();
+    vi.useFakeTimers();
+  });
+
+  /** Renders one carousel under the transition's provider, in a list that marks its cards as sources or not. */
+  function drawInList(props: SpotlightCarouselProps, scope = true): HTMLElement {
+    cleanup();
+    page.pagers = [];
+    page.scrolls = [];
+    const carousel = <SpotlightCarousel {...props} />;
+    renderWithProviders(
+      <HeroTransitionProvider
+        push={heroPush}
+        release={heroRelease}
+        pathname="/"
+        viewTransitionsSupported={false}
+        runViewTransition={() => Promise.resolve('skipped')}
+      >
+        {scope ? <HeroSourceScope testID={SCOPE}>{carousel}</HeroSourceScope> : carousel}
+      </HeroTransitionProvider>,
+    );
+    return screen.getByTestId(props.testID);
+  }
+
+  /** The wrapper round the canvas of the page at `index`: null for a page that is no source. */
+  function sourceOf(index: number): HTMLElement | null {
+    return screen
+      .getByTestId(`fixture.canvas-${String(index)}`)
+      .closest(`[data-testid="${SCOPE}"]`);
+  }
+
+  /** Says where the page drew the canvas of the page in view, for the measurement the transition asks for. */
+  function placeCanvas(index: number, width: number): void {
+    const source = sourceOf(index);
+    if (source === null) throw new Error(`page ${String(index)} is no source`);
+    source.getBoundingClientRect = () => new DOMRect(0, 120, width, width / 0.8);
+  }
+
+  /** Lets the measurement come back and the overlay be drawn: the page answers on the next turn. */
+  function settle(): void {
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+  }
+
+  it('office pages are sources and the title page is not', () => {
+    const width = pageWidth(COMPACT);
+    drawInList(MARKED);
+    // One wrapper for each office page, round that page's canvas alone.
+    expect(screen.getAllByTestId(SCOPE)).toHaveLength(MARKED.pages.length - 1);
+    expect(sourceOf(0)).toBeNull();
+    for (const at of [1, 2, 3, 4, 5]) {
+      const source = sourceOf(at);
+      expect(source?.childElementCount, String(at)).toBe(1);
+      expect(source?.firstElementChild?.getAttribute('data-testid'), String(at)).toBe(
+        `fixture.canvas-${String(at)}`,
+      );
+      // The canvas still reaches no screen reader, and the page's link holds none of it.
+      expect(source?.closest('[aria-hidden="true"]'), String(at)).not.toBeNull();
+      expect(screen.getByTestId(`${ID}-page-${String(at)}`).contains(source), String(at)).toBe(
+        false,
+      );
+    }
+    // The title page still pages the card, and opens nothing.
+    page.scrolls = [];
+    fireEvent.click(screen.getByTestId(`${ID}-page-0`));
+    settle();
+    expect(page.scrolls).toEqual([{ x: width, y: 0, animated: true }]);
+    expect(heroPush).not.toHaveBeenCalled();
+    expect(pressOrder).toEqual([]);
+    // The box round the pager is a group named by the position, and no link.
+    const box = screen.getByRole('group', { name: 'Page 1 of 6' });
+    expect(box.getAttribute('data-testid')).toBe(`${ID}-box`);
+    expect(box.getAttribute('href')).toBeNull();
+
+    // In a list that marks no source, no page is one and an office page is followed as a link.
+    drawInList(MARKED, false);
+    expect(screen.queryByTestId(SCOPE)).toBeNull();
+    swipeTo(2, width);
+    fireEvent.click(screen.getByTestId(`${ID}-page-2`));
+    settle();
+    expect(pressOrder).toEqual([`follow ${String(pageOf(MARKED, 2).href)}`]);
+    expect(heroPush).not.toHaveBeenCalled();
+  });
+
+  it('the overlay shows the page in view', () => {
+    const width = pageWidth(COMPACT);
+    drawInList(MARKED);
+    swipeTo(2, width);
+    placeCanvas(2, width);
+    const followedByBrowser = fireEvent.click(screen.getByTestId(`${ID}-page-2`));
+    settle();
+    expect(heroPush.mock.calls).toEqual([[pageOf(MARKED, 2).href]]);
+    // What flies is the canvas of the page that was pressed, and of no other page.
+    const overlay = screen.getByTestId('transition.overlay');
+    expect(within(overlay).getAllByTestId('fixture.canvas-2').length).toBeGreaterThan(0);
+    for (const other of [0, 1, 3, 4, 5]) {
+      expect(within(overlay).queryByTestId(`fixture.canvas-${String(other)}`)).toBeNull();
+    }
+    // The transition opened the office: the page's link followed nothing.
+    expect(pressOrder).toEqual([]);
+    expect(followedByBrowser).toBe(false);
+  });
+
+  it('an office page reports its open before the transition', () => {
+    const width = pageWidth(COMPACT);
+    const onPageChange = vi.fn();
+    drawInList({
+      ...MARKED,
+      onPageChange,
+      onOpenPage: (index) => {
+        pressOrder.push(`onOpenPage ${String(index)}`);
+      },
+    });
+    heroPush.mockImplementation((href) => {
+      pressOrder.push(`push ${href}`);
+    });
+    swipeTo(3, width);
+    placeCanvas(3, width);
+    fireEvent.click(screen.getByTestId(`${ID}-page-3`));
+    // The screen is told at the press, once, with the page; the office opens after it.
+    expect(pressOrder).toEqual(['onOpenPage 3']);
+    settle();
+    expect(pressOrder).toEqual(['onOpenPage 3', `push ${String(pageOf(MARKED, 3).href)}`]);
+    // Opening a page pages nothing.
+    expect(onPageChange).toHaveBeenCalledTimes(1);
+
+    // A press that is the link's own, with the key that opens a new tab, is told the same way
+    // and left to the link.
+    pressOrder.length = 0;
+    heroPush.mockClear();
+    drawInList({
+      ...MARKED,
+      onOpenPage: (index) => {
+        pressOrder.push(`onOpenPage ${String(index)}`);
+      },
+    });
+    swipeTo(1, width);
+    placeCanvas(1, width);
+    fireEvent.click(screen.getByTestId(`${ID}-page-1`), { metaKey: true });
+    settle();
+    expect(pressOrder).toEqual(['onOpenPage 1', `follow ${String(pageOf(MARKED, 1).href)}`]);
+    expect(heroPush).not.toHaveBeenCalled();
   });
 });

@@ -11,6 +11,7 @@
 // 115.453). No independent filer exists for a party office.
 import { waiverNotice } from './fee-waiver.ts';
 import { MONDAY, TUESDAY, daysBefore, firstWeekdayAfter, nthWeekdayOfMonth } from '../../dates.ts';
+import { MO_WRITE_IN_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -253,7 +254,7 @@ function writeInTrack(primary: IsoDate): TrackOut {
     closesTime: computed(FIVE_PM, WRITE_IN_DEADLINE),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, MO_WRITE_IN_NO_FEE),
     signatures: computed({ kind: 'none' }, WRITE_IN_DEADLINE),
     alternatives: [],
     whereToFile: computed('County or city election authority', WRITE_IN_DEADLINE),

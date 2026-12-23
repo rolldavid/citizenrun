@@ -577,9 +577,14 @@ describe('Kansas statute pass, school', () => {
     // K.S.A. 72-1137: members "may receive compensation from the school district", with no
     // amount and no cap, so the board entry is { local: true } and the office has no pay figure.
     expect(mergedEntry('board-of-education').pay).toEqual({ local: true });
-    // K.S.A. 71-201(a) pays trustees their expenses only and names no compensation: not known yet.
+    // K.S.A. 71-201(a) pays trustees their expenses only and names no statutory compensation: each
+    // college board entry is marked local (`{ local: true }`) and the expanded office has no pay
+    // figure.
     for (const key of COLLEGE_KEYS) {
-      expect([mergedEntry(key).pay, mergedEntry(key).pay_range], key).toEqual([null, null]);
+      expect([mergedEntry(key).pay, mergedEntry(key).pay_range], key).toEqual([
+        { local: true },
+        null,
+      ]);
     }
     for (const office of [
       officeIn(merged, KCK_BOARD),

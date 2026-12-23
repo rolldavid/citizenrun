@@ -1,5 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
-import { FlashList } from '@shopify/flash-list';
+import { FlashList, useFlashListContext } from '@shopify/flash-list';
 import type { FlashListProps, FlashListRef, ViewToken } from '@shopify/flash-list';
 import {
   createContext,
@@ -25,15 +25,18 @@ import type {
 import { video } from '@/platform/video';
 import { focusRingStyle } from '@/ui/focus';
 import { isPullToRefreshSupported } from '@/ui/haptic';
-import { useReducedMotion } from '@/ui/motion';
+import { useReducedMotion, useScreenFocused } from '@/ui/motion';
 import { useShell } from '@/ui/shells/app-shell';
 import { useOnReselect } from '@/ui/shells/reselect';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useShortcut } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, space } from '@/ui/tokens';
+import { radius, rule, size, space } from '@/ui/tokens';
 
 import { FeedRule } from './feed-rule';
+import { isElement } from './focus-rest';
+import { ListCellLayer } from './list-cell-layer';
+import { ListEdgeRoom, ListSideRoomProvider, useListEdgeRoom } from './list-side-room';
 import { createListVideoTracker } from './list-video';
 import type { ListVideo, ListVideoTracker } from './list-video';
 import { Notice } from './notice';
@@ -104,6 +107,9 @@ type Status = ListProps<unknown>['status'];
 type LoadingShape = NonNullable<ListProps<unknown>['loadingShape']>;
 
 const VIDEO_VISIBILITY = { itemVisiblePercentThreshold: video.visibleThreshold };
+// An item taller than the list never shows that share of itself: it is in view once it fills the
+// same share of the list.
+const VIDEO_COVERAGE = { viewAreaCoveragePercentThreshold: video.visibleThreshold };
 // The feed tracker times its own continuous second. FlashList otherwise delays each change.
 const ITEM_VISIBILITY = { itemVisiblePercentThreshold: 50, minimumViewTime: 0 };
 
@@ -408,27 +414,43 @@ function useVideoActivation<T>(
   );
   const latestVideos = useRef(videos);
   const hasVideo = videoOf !== undefined;
+  // What each of the two measures last reported: an item is in view by either.
+  const inView = useRef<{ shown: readonly number[]; filling: readonly number[] }>({
+    shown: [],
+    filling: [],
+  });
   // React Native refuses a pairs array that changes between renders: it is made once.
-  const [pairs] = useState<VideoPairs<T> | null>(() =>
-    hasVideo
-      ? [
-          {
-            viewabilityConfig: VIDEO_VISIBILITY,
-            onViewableItemsChanged: ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
-              const indices: number[] = [];
-              for (const token of viewableItems) {
-                if (token.index !== null) indices.push(token.index);
-              }
-              if (tracker.current === null) {
-                early.current = indices;
-              } else {
-                tracker.current.viewableChanged(indices);
-              }
-            },
-          },
-        ]
-      : null,
-  );
+  const [pairs] = useState<VideoPairs<T> | null>(() => {
+    if (!hasVideo) return null;
+    const heard = (measure: 'shown' | 'filling', viewableItems: ViewToken<T>[]): void => {
+      const reported: number[] = [];
+      for (const token of viewableItems) {
+        if (token.index !== null) reported.push(token.index);
+      }
+      inView.current = { ...inView.current, [measure]: reported };
+      const { shown, filling } = inView.current;
+      const indices = [...new Set([...shown, ...filling])].sort((a, b) => a - b);
+      if (tracker.current === null) {
+        early.current = indices;
+      } else {
+        tracker.current.viewableChanged(indices);
+      }
+    };
+    return [
+      {
+        viewabilityConfig: VIDEO_VISIBILITY,
+        onViewableItemsChanged: ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
+          heard('shown', viewableItems);
+        },
+      },
+      {
+        viewabilityConfig: VIDEO_COVERAGE,
+        onViewableItemsChanged: ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
+          heard('filling', viewableItems);
+        },
+      },
+    ];
+  });
 
   useEffect(() => {
     if (!hasVideo) return undefined;
@@ -508,10 +530,20 @@ function isFocusHost(host: unknown): host is FocusHost {
 }
 
 /**
+ * True for a scroll element the page has measured and that shows all it holds: there is nothing to
+ * scroll. A list scrolls up and down only. One that is not measured yet has no height, and is
+ * taken to scroll.
+ */
+function holdsAll(host: HTMLElement): boolean {
+  return host.clientHeight > 0 && host.scrollHeight <= host.clientHeight + 1;
+}
+
+/**
  * The keyboard reaches a list on the web as it reaches any scrolling region: its scroll element is a
  * Tab stop, a named group, whose arrow and page keys scroll it, with the focus ring while it has
  * focus. A list whose rows hold no control could not be scrolled from the keyboard otherwise. A
- * phone's scroll view has no attributes and is left as it is. True while the element has focus.
+ * list that holds all its rows in its box has nothing to scroll, and is no stop. A phone's scroll
+ * view has no attributes and is left as it is. True while the element has focus.
  */
 function useKeyboardScroll<T>(
   listRef: RefObject<FlashListRef<T> | null>,
@@ -523,9 +555,25 @@ function useKeyboardScroll<T>(
     if (!drawn) return undefined;
     const host: unknown = listRef.current?.getScrollableNode();
     if (!isFocusHost(host)) return undefined;
-    host.setAttribute('tabindex', '0');
-    host.setAttribute('role', 'group');
-    host.setAttribute('aria-label', label);
+    const mark = (): void => {
+      if (isElement(host) && holdsAll(host)) {
+        host.removeAttribute('tabindex');
+        host.removeAttribute('role');
+        host.removeAttribute('aria-label');
+        return;
+      }
+      host.setAttribute('tabindex', '0');
+      host.setAttribute('role', 'group');
+      host.setAttribute('aria-label', label);
+    };
+    mark();
+    // What it holds arrives and grows after it is drawn, and its box follows its window.
+    const sizes =
+      isElement(host) && typeof ResizeObserver === 'function' ? new ResizeObserver(mark) : null;
+    if (sizes !== null && isElement(host)) {
+      sizes.observe(host);
+      if (host.firstElementChild !== null) sizes.observe(host.firstElementChild);
+    }
     const focus = (): void => {
       setFocused(true);
     };
@@ -535,6 +583,7 @@ function useKeyboardScroll<T>(
     host.addEventListener('focus', focus);
     host.addEventListener('blur', blur);
     return () => {
+      sizes?.disconnect();
       host.removeEventListener('focus', focus);
       host.removeEventListener('blur', blur);
       setFocused(false);
@@ -577,6 +626,18 @@ function separatorOf(
   }
 }
 
+/**
+ * Drawn inside the list, where the library's own layout call can be reached: hands it to the list.
+ * It draws nothing.
+ */
+function LayoutHandle({ layoutRef }: { layoutRef: RefObject<(() => void) | null> }): null {
+  const library = useFlashListContext();
+  useLayoutEffect(() => {
+    layoutRef.current = library?.layout ?? null;
+  });
+  return null;
+}
+
 /** Skeletons in the place of items: in the list's columns, and at the gutter where rows are. */
 function Skeletons({
   shape,
@@ -600,7 +661,7 @@ function Skeletons({
               ? BETWEEN_ROWS
               : null,
         // A grid cell reaches the edges; a row keeps the gutter; a card stands the feed gap inside
-        // each edge of a phone and fills the feed column from medium up.
+        // each edge of a phone and at the start of the feed column from medium up.
         shape === 'cell'
           ? null
           : shape === 'card'
@@ -611,7 +672,14 @@ function Skeletons({
       {cells.map((cell) => (
         <View
           key={cell}
-          style={[{ width: COLUMN_SHARE[columns] }, shape === 'cell' ? GRID_CELL : null]}
+          style={[
+            // From medium up a card is as wide as the canvas, which a short window makes narrower
+            // than the feed column: its skeleton is as wide, so nothing changes width as it arrives.
+            shape === 'card' && columns === 1 && layout.breakpoint !== 'compact'
+              ? { width: layout.canvasWidth, maxWidth: '100%' }
+              : { width: COLUMN_SHARE[columns] },
+            shape === 'cell' ? GRID_CELL : null,
+          ]}
         >
           <Skeleton shape={shape} />
         </View>
@@ -666,6 +734,29 @@ export function List<T>({
   // What the screen draws above its content and lets scroll away: null on most screens.
   const top = useScreenTop();
   const listRef = useRef<FlashListRef<T>>(null);
+  // The most room an item has asked for beside itself. A list cuts what leaves its scroller, so a
+  // one-column list that is the feed column widens the scroller by that much on each side and
+  // insets its content by the same: the items stay where they were, and what they draw outside
+  // shows. It never takes more than the shell leaves free beside the feed column, so the scroller
+  // never lies over the rail or the right column.
+  const [askedRoom, setAskedRoom] = useState(0);
+  const [ownWidth, setOwnWidth] = useState<number | null>(null);
+  const freeRoom =
+    layout.breakpoint === 'expanded'
+      ? size.columnGap
+      : layout.breakpoint === 'medium'
+        ? Math.floor((layout.mainWidth - layout.feedColumnWidth) / 2)
+        : 0;
+  const isFeedColumn = ownWidth !== null && Math.abs(ownWidth - layout.feedColumnWidth) < 1;
+  // What draws the list flush with its own edges asks for the room of a focus ring there.
+  const edgeRoom = useListEdgeRoom();
+  const sideRoom = Math.max(
+    columns === 1 && isFeedColumn ? Math.min(askedRoom, freeRoom) : 0,
+    edgeRoom,
+  );
+  const askSideRoom = (room: number): void => {
+    setAskedRoom((current) => Math.max(current, room));
+  };
   // A thread of messages: the newest item is the last, and older pages arrive before the first.
   const bottom = anchor === 'bottom';
   // MO-tab-restore: the tab this list belongs to is the one that was active when it first drew.
@@ -675,6 +766,23 @@ export function List<T>({
   // A list hidden under a pushed screen on the web measures its items as nothing and loses its
   // offset; shown again, it takes the offset back once its items are measured again.
   const shown = useRef({ hidden: false, offset: 0 });
+  // The same, in the commit that puts the list's screen back in front: the page says the list was
+  // resized a frame later, and no frame at all while a transition of the page holds it. The list
+  // is laid out and back at its offset before anything reads where its items stand.
+  const screenFocused = useScreenFocused();
+  const layOut = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
+    // Hidden, and its screen is in front since this commit: it is on its way back.
+    const { hidden, offset } = shown.current;
+    if (!screenFocused || !hidden) return;
+    // The resize that follows finds the list shown, and moves nothing again.
+    shown.current.hidden = false;
+    if (offset <= 0) return;
+    // Now, and again once its items are measured, which the layout asked for here ends with.
+    restore.current = offset;
+    layOut.current?.();
+    listRef.current?.scrollToOffset({ offset, animated: false });
+  }, [screenFocused]);
   const activation = useVideoActivation(items, videoOf);
   const drawn = status !== 'loading' && !(status === 'ready' && items.length === 0);
   const focused = useKeyboardScroll(listRef, drawn, t('ui.list.label'));
@@ -808,6 +916,7 @@ export function List<T>({
         )
       }
       keyExtractor={keyOf}
+      CellRendererComponent={ListCellLayer}
       {...(typeOf === undefined ? {} : { getItemType: typeOf })}
       numColumns={columns}
       {...(spanOf === undefined
@@ -819,21 +928,14 @@ export function List<T>({
             },
           })}
       {...(pull === null ? {} : { renderScrollComponent: pull.PullScrollView })}
+      {...(sideRoom > 0 ? { contentContainerStyle: { paddingHorizontal: sideRoom } } : {})}
       ListHeaderComponent={
-        bottom ? (
-          <>
-            {top}
-            {pagingEdge()}
-            {header}
-          </>
-        ) : top === null || top === undefined ? (
-          header
-        ) : (
-          <>
-            {top}
-            {header}
-          </>
-        )
+        <>
+          <LayoutHandle layoutRef={layOut} />
+          {top}
+          {bottom ? pagingEdge() : null}
+          {header}
+        </>
       }
       ListFooterComponent={bottom ? null : pagingEdge()}
       ItemSeparatorComponent={separatorOf(separator)}
@@ -907,6 +1009,7 @@ export function List<T>({
         restore.current = null;
         if (offset > 0) listRef.current?.scrollToOffset({ offset, animated: false });
       }}
+      showsVerticalScrollIndicator={false}
     />
   );
 
@@ -921,7 +1024,7 @@ export function List<T>({
 
   return (
     <View
-      style={ROOT}
+      style={sideRoom > 0 ? [ROOT, { marginHorizontal: -sideRoom }] : ROOT}
       testID={testID}
       onLayout={(event: LayoutChangeEvent) => {
         if (wasAtTop.current === null) {
@@ -929,6 +1032,8 @@ export function List<T>({
           onAtTopChange?.(true);
         }
         const hidden = event.nativeEvent.layout.height === 0;
+        // Its width without the room it has taken: what its column gives it.
+        if (!hidden) setOwnWidth(event.nativeEvent.layout.width - 2 * sideRoom);
         const back = shown.current.hidden && !hidden;
         shown.current.hidden = hidden;
         const { offset } = shown.current;
@@ -939,21 +1044,26 @@ export function List<T>({
       }}
       {...refreshAction}
     >
-      <ActiveVideoContext.Provider value={activation.activeKey}>
-        {keyboardItems ? (
-          <ListKeyboardScope active={keyboardActive}>
-            {pulled}
-            <ListKeys
-              listRef={listRef}
-              keys={items.map(keyOf)}
-              visibleIndices={visible}
-              enabled={keyboardActive && items.length > 0}
-            />
-          </ListKeyboardScope>
-        ) : (
-          pulled
-        )}
-      </ActiveVideoContext.Provider>
+      <ListSideRoomProvider onAsk={askSideRoom}>
+        {/* The room asked for is this list's: a list inside one of its items keeps none. */}
+        <ListEdgeRoom room={0}>
+          <ActiveVideoContext.Provider value={activation.activeKey}>
+            {keyboardItems ? (
+              <ListKeyboardScope active={keyboardActive}>
+                {pulled}
+                <ListKeys
+                  listRef={listRef}
+                  keys={items.map(keyOf)}
+                  visibleIndices={visible}
+                  enabled={keyboardActive && items.length > 0}
+                />
+              </ListKeyboardScope>
+            ) : (
+              pulled
+            )}
+          </ActiveVideoContext.Provider>
+        </ListEdgeRoom>
+      </ListSideRoomProvider>
     </View>
   );
 }

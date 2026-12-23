@@ -894,6 +894,17 @@ describe('MapSheet', () => {
     expect(line.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('is a panel at expanded', () => {
+    const props = STATES.half;
+    draw(props, EXPANDED);
+    // A card in the results column: nothing of a sheet, and no dialog over the map.
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByTestId(`${props.testID}-sheet`)).toBeNull();
+    const panel = screen.getByTestId(props.testID);
+    expect(within(panel).getByRole('heading', { level: 2 }).textContent).toBe(props.place.title);
+    expect(within(panel).getByText(props.place.countLabel)).toBeDefined();
+  });
+
   it('nothing is drawn until the box is measured', () => {
     const { testID } = STATES.half;
     draw(STATES.half);

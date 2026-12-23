@@ -72,7 +72,8 @@ party_committee:
           source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0020/0130-0380-0020-0020.html'
           quote: 'If a vacancy occurs, the remaining members of the county central committee may select a precinct resident to fill the vacancy.'
           citation: 'MCA 13-38-202(2), (5), precinct committee vacancies'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:
@@ -141,7 +142,8 @@ party_committee:
           source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0020/0130-0380-0020-0020.html'
           quote: 'If a vacancy occurs, the remaining members of the county central committee may select a precinct resident to fill the vacancy.'
           citation: 'MCA 13-38-202(2), (5), precinct committee vacancies'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

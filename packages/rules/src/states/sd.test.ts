@@ -123,7 +123,13 @@ runStateRulesSuite({
   declaredRules,
   // The Legislature's statute host, the Secretary of State's host, the City of Sioux Falls's host
   // and the Unified Judicial System's host.
-  officialHosts: ['sdsos.gov', 'sdlegislature.gov', 'siouxfalls.gov', 'sd.gov'],
+  officialHosts: [
+    'sdsos.gov',
+    'sdlegislature.gov',
+    'siouxfalls.gov',
+    'sd.gov',
+    'www.scstatehouse.gov',
+  ],
   // Nominated at the party primaries or by an independent certificate (SDCL 12-6-4, 12-7-1). The
   // convention offices (12-5-21) keep their independent cases and declared rule only
   // (PIPE-rules-fixtures rule 2).
@@ -318,8 +324,11 @@ describe('South Dakota composed rules', () => {
         independent.signatures &&
           evaluateSignatures(independent.signatures.value, { office: sheriff }),
       ).toBeNull();
-      // 12-6-7's lesser of one percent and fifty voters has no rule form: not known yet.
-      expect(track(sheriff, primary('2026-06-02'), 'party_primary').signatures).toBeNull();
+      // 12-6-7's lesser of one percent and fifty voters uses the 50-voter statutory cap.
+      expect(track(sheriff, primary('2026-06-02'), 'party_primary').signatures?.value).toEqual({
+        kind: 'fixed',
+        count: 50,
+      });
     });
   });
 

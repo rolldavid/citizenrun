@@ -61,7 +61,13 @@ statewide:
         source_url: 'https://coa.nmcourts.gov/about/our-courts/'
         quote: 'This court has mandatory appellate jurisdiction over : criminal matters in which the sentence imposed is life in prison or the death penalty, appeals from the Public Regulation Commission'
         citation: 'New Mexico Courts, Our Court (N.M. Const. art. VI, § 2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 25165483
+      period: 'year'
+      source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+      quote: '9844JB Associate Justices * $251,654.83'
+      citation: 'New Mexico Judicial Branch, FY2027 Judicial Officer Compensation, 9844JB ordinary justice, excluding Chief Justice supplement'
     pay_range: null
     benefits: null
     eligibility:
@@ -143,7 +149,13 @@ statewide:
         source_url: 'https://coa.nmcourts.gov/about/our-courts/'
         quote: 'Court of Appeals Ten judges preside, sitting in panels of three. The Court of Appeals has offices in Santa Fe and Albuquerque. This court has mandatory jurisdiction in : civil, non-capital criminal, juvenile cases'
         citation: 'New Mexico Court of Appeals, Our Court (NMSA 1978, § 34-5-8)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23907209
+      period: 'year'
+      source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+      quote: '9843JB Court of Appeals Judges $239,072.09'
+      citation: 'New Mexico Judicial Branch, FY2027 Judicial Officer Compensation, 9843JB regular Court of Appeals judge, excluding chief rate'
     pay_range: null
     benefits: null
     eligibility:
@@ -4448,8 +4460,14 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: "A probate court is hereby established for each county, which shall be a court of record, and, until otherwise provided by law, shall have the same jurisdiction as heretofore exercised by the probate courts of New Mexico and shall also have jurisdiction to determine heirship with respect to real property in all proceedings for the administration of decedents' estates."
+            citation: 'N.M. Const. art. VI, § 23'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

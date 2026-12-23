@@ -1,7 +1,9 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { RenderResult } from '@testing-library/react';
+import { useEffect } from 'react';
 import type { JSX } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TextInput, View } from 'react-native';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { linksFake } from '@/test/platform/links';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -10,10 +12,12 @@ import { motion } from '@/ui/motion';
 import { useShortcut } from '@/ui/shortcuts';
 import type { KeyEventLike } from '@/ui/shortcuts';
 import { color, gutter, radius, size, space, z } from '@/ui/tokens';
+import { HeroSourceView, HeroTransitionProvider, useHeroSource } from '@/ui/transition';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { Dialog } from './dialog';
 import type { DialogProps } from './dialog';
+import { RadioGroup } from './radio-group';
 import { GROUND, PREVIEW, STATES } from './dialog.fixtures';
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
@@ -462,5 +466,358 @@ describe('Dialog', () => {
     expect(frame.style.animationName).toBe('');
     expect(scrimOf(frame).style.opacity).toBe('1');
     expect(scrimOf(frame).style.transform).toBe('');
+  });
+
+  describe('keeps the keyboard inside the frame', () => {
+    const LEAVE = { label: 'Leave', variant: 'primary', testID: 'probe.leave' } as const;
+    const STAY = { label: 'Stay', variant: 'quiet', testID: 'probe.stay' } as const;
+    const never = (): void => undefined;
+
+    /** Tab, or Shift+Tab, pressed on what has the focus; true when the page is left to move it. */
+    function tab(backwards = false): boolean {
+      const from = document.activeElement;
+      if (!(from instanceof HTMLElement)) {
+        throw new Error('nothing has the focus');
+      }
+      return fireEvent.keyDown(from, { key: 'Tab', shiftKey: backwards });
+    }
+
+    /** Gives the scrim the focus, as the modal under the frame does, and lets it hand it on. */
+    async function focusScrim(): Promise<void> {
+      await act(async () => {
+        screen.getByTestId(`${PROBE}-scrim`).focus();
+        await Promise.resolve();
+      });
+    }
+
+    it('Tab from the last control goes to the first, and Shift+Tab from the first to the last', () => {
+      for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+        setViewport(viewport[0], viewport[1]);
+        draw(
+          probe({
+            actions: [
+              { ...STAY, onPress: never },
+              { ...LEAVE, onPress: never },
+            ],
+          }),
+        );
+        const stay = screen.getByTestId('probe.stay');
+        const leave = screen.getByTestId('probe.leave');
+        leave.focus();
+        // The focus is moved here, and the page moves it no further.
+        expect(tab()).toBe(false);
+        expect(document.activeElement).toBe(stay);
+        expect(tab(true)).toBe(false);
+        expect(document.activeElement).toBe(leave);
+        // Between two controls the page moves the focus itself.
+        stay.focus();
+        expect(tab()).toBe(true);
+        expect(document.activeElement).toBe(stay);
+      }
+    });
+
+    it('with one control, Tab and Shift+Tab leave the focus on it, never on the scrim', () => {
+      draw(probe({ actions: [{ ...LEAVE, onPress: never }] }));
+      const leave = screen.getByTestId('probe.leave');
+      const scrim = screen.getByTestId(`${PROBE}-scrim`);
+      leave.focus();
+      for (const backwards of [false, true]) {
+        expect(tab(backwards)).toBe(false);
+        expect(document.activeElement).toBe(leave);
+        expect(document.activeElement).not.toBe(scrim);
+      }
+    });
+
+    it('wraps to the one stop of a group, not to its first option', () => {
+      draw(
+        probe({
+          children: (
+            <RadioGroup
+              label="Reason"
+              value="second"
+              options={[
+                { value: 'first', label: 'First' },
+                { value: 'second', label: 'Second' },
+              ]}
+              onChange={never}
+              testID="probe.reason"
+            />
+          ),
+          actions: [{ ...LEAVE, onPress: never }],
+        }),
+      );
+      const [first, second] = screen.getAllByRole('radio');
+      // The group is one Tab stop: its chosen option. A script can focus the other, the keyboard
+      // cannot.
+      expect(first?.getAttribute('tabindex')).toBe('-1');
+      expect(second?.getAttribute('tabindex')).toBe('0');
+      screen.getByTestId('probe.leave').focus();
+      expect(tab()).toBe(false);
+      expect(document.activeElement).toBe(second);
+      expect(tab(true)).toBe(false);
+      expect(document.activeElement).toBe(screen.getByTestId('probe.leave'));
+    });
+
+    it('the scrim hands on a focus it is given: to the last control, or to the frame with none', async () => {
+      draw(
+        probe({
+          actions: [
+            { ...STAY, onPress: never },
+            { ...LEAVE, onPress: never },
+          ],
+        }),
+      );
+      await focusScrim();
+      expect(document.activeElement).toBe(screen.getByTestId('probe.leave'));
+      // A dialog that holds no control yet keeps the focus on its frame, which names it; the frame
+      // is no Tab stop.
+      const frame = draw(probe());
+      expect(frame.hasAttribute('tabindex')).toBe(false);
+      await focusScrim();
+      expect(document.activeElement).toBe(frame);
+      expect(frame.getAttribute('tabindex')).toBe('-1');
+      // Tab stays there while there is nothing to go to.
+      expect(tab()).toBe(false);
+      expect(tab(true)).toBe(false);
+      expect(document.activeElement).toBe(frame);
+      // Once the focus has left it, the frame takes none again.
+      act(() => {
+        frame.blur();
+      });
+      expect(frame.hasAttribute('tabindex')).toBe(false);
+    });
+
+    it('moves the focus from the frame to the first control that arrives after it opened', async () => {
+      cleanup();
+      const view = renderWithProviders(<Dialog {...probe()} />);
+      const frame = screen.getByTestId(PROBE);
+      await focusScrim();
+      expect(document.activeElement).toBe(frame);
+      await act(async () => {
+        view.rerender(
+          <Dialog
+            {...probe({
+              actions: [
+                { ...STAY, onPress: never },
+                { ...LEAVE, onPress: never },
+              ],
+            })}
+          />,
+        );
+        await Promise.resolve();
+      });
+      expect(document.activeElement).toBe(screen.getByTestId('probe.stay'));
+      expect(frame.hasAttribute('tabindex')).toBe(false);
+    });
+
+    it('wraps from a text field, which lets no key press past it', () => {
+      draw(
+        probe({
+          children: <TextInput testID="probe.field" accessibilityLabel="Note" />,
+          actions: [{ ...LEAVE, onPress: never }],
+        }),
+      );
+      const field = screen.getByTestId('probe.field');
+      const leave = screen.getByTestId('probe.leave');
+      // The field is the first stop and the button the last.
+      field.focus();
+      expect(tab(true)).toBe(false);
+      expect(document.activeElement).toBe(leave);
+      expect(tab()).toBe(false);
+      expect(document.activeElement).toBe(field);
+    });
+
+    it('leaves the keys of a layer opened from inside it to that layer', () => {
+      const outer = (innerOpen: boolean): JSX.Element => (
+        <Dialog
+          {...probe({
+            children: (
+              <Dialog
+                {...probe({
+                  open: innerOpen,
+                  testID: 'probe.inner',
+                  title: 'Inner',
+                  actions: [
+                    { label: 'Done', variant: 'primary', onPress: never, testID: 'probe.done' },
+                  ],
+                })}
+              />
+            ),
+            actions: [{ ...LEAVE, onPress: never }],
+          })}
+        />
+      );
+      cleanup();
+      const view = renderWithProviders(outer(false));
+      view.rerender(outer(true));
+      // A key pressed in the inner window reaches the outer dialog's handler through the tree. The
+      // focus is not in the outer window, so the outer dialog moves nothing.
+      const done = screen.getByTestId('probe.done');
+      done.focus();
+      expect(document.activeElement).toBe(done);
+      tab();
+      expect(document.activeElement).toBe(done);
+      tab(true);
+      expect(document.activeElement).toBe(done);
+    });
+  });
+});
+
+// The dialog as the place a shared transition's overlay is drawn while it is up (MO-grid-to-post).
+// These cases run on the test's clock, which the page answers a measurement on.
+describe('Dialog as the host of a shared transition', () => {
+  /** Where the page draws the photo of a grid cell behind the dialog. */
+  const CELL = { x: 24, y: 200, width: 240, height: 300 };
+  const POST = '/p/fixture-post';
+
+  const push = vi.fn<(href: string) => void>();
+  const handles: { open: (() => boolean) | null } = { open: null };
+
+  /** A grid cell that opens a post: a fixture, as plain as a source can be. */
+  function Cell(): JSX.Element {
+    const binding = useHeroSource({
+      kind: 'gridToPost',
+      href: POST,
+      content: <View testID="fixture.photo" />,
+      testID: 'fixture.cell-hero',
+    });
+    useEffect(() => {
+      handles.open = () => binding.open();
+    });
+    return (
+      <HeroSourceView binding={binding}>
+        <View />
+      </HeroSourceView>
+    );
+  }
+
+  /** The app round the dialog: the transition's provider over a cell and the dialog. */
+  function App({ dialog }: { dialog: DialogProps }): JSX.Element {
+    return (
+      <HeroTransitionProvider
+        push={push}
+        release={() => undefined}
+        pathname="/explore"
+        viewTransitionsSupported={false}
+        runViewTransition={() => Promise.resolve('skipped')}
+      >
+        <Cell />
+        <Dialog {...dialog} />
+      </HeroTransitionProvider>
+    );
+  }
+
+  /** Presses the cell where the page drew it, and lets the measurement come back. */
+  function openFromCell(): void {
+    screen.getByTestId('fixture.cell-hero').getBoundingClientRect = () =>
+      new DOMRect(CELL.x, CELL.y, CELL.width, CELL.height);
+    act(() => {
+      handles.open?.();
+    });
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+  }
+
+  /** The window of a dialog: the view that holds its frame and its scrim. */
+  function windowOf(frame: HTMLElement): HTMLElement {
+    const root = frame.parentElement;
+    if (root === null) throw new Error('the dialog stands in no window');
+    return root;
+  }
+
+  beforeEach(() => {
+    cleanup();
+    setViewport(...EXPANDED);
+    vi.useFakeTimers();
+    push.mockReset();
+    handles.open = null;
+  });
+
+  it('an open dialog hosts the overlay', () => {
+    renderWithProviders(<App dialog={probe({ size: 'lg' })} />);
+    const frame = screen.getByTestId(PROBE);
+    const root = windowOf(frame);
+    // The place is the last view of the dialog's window, over the whole of it, above the frame
+    // and the scrim. It takes no press and reaches no screen reader.
+    const host = root.lastElementChild;
+    if (!(host instanceof HTMLElement)) throw new Error('the dialog holds no place for an overlay');
+    expect(host).not.toBe(frame);
+    expect(host).not.toBe(scrimOf(frame));
+    expect(host.style.zIndex).toBe(String(z.transition));
+    expect(z.transition).toBeGreaterThan(z.overlay);
+    expect(window.getComputedStyle(host).position).toBe('absolute');
+    expect(window.getComputedStyle(host).pointerEvents).toBe('none');
+    expect(host.getAttribute('aria-hidden')).toBe('true');
+    expect(host.childElementCount).toBe(0);
+
+    openFromCell();
+    // The photo is drawn in the dialog's window, not under it, and outside the frame that fades.
+    const overlay = screen.getByTestId('transition.overlay');
+    expect(host.contains(overlay)).toBe(true);
+    expect(frame.contains(overlay)).toBe(false);
+    expect(within(overlay).getByTestId('fixture.photo')).toBeTruthy();
+    expect(screen.getAllByTestId('transition.overlay')).toHaveLength(1);
+  });
+
+  it('a closed dialog hosts nothing', () => {
+    const view = renderWithProviders(<App dialog={probe({ open: false })} />);
+    expect(screen.queryByTestId(PROBE)).toBeNull();
+    openFromCell();
+    // No dialog is up: the overlay is drawn where the app draws it, over the navigator.
+    const overlay = screen.getByTestId('transition.overlay');
+    const appHost = overlay.parentElement;
+    expect(appHost?.style.zIndex).toBe(String(z.transition));
+
+    // A dialog that opens takes the overlay into its window, and gives it back when it has gone.
+    view.rerender(<App dialog={probe()} />);
+    const frame = screen.getByTestId(PROBE);
+    const moved = screen.getByTestId('transition.overlay');
+    expect(windowOf(frame).contains(moved)).toBe(true);
+    expect(appHost?.childElementCount).toBe(0);
+    view.rerender(<App dialog={probe({ open: false })} />);
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.fade);
+    });
+    expect(screen.queryByTestId(PROBE)).toBeNull();
+    expect(appHost?.contains(screen.getByTestId('transition.overlay'))).toBe(true);
+    expect(screen.getAllByTestId('transition.overlay')).toHaveLength(1);
+  });
+
+  it('focus, Esc and onRequestClose are unchanged', () => {
+    const onClose = vi.fn<() => void>();
+    const onPress = vi.fn<() => void>();
+    renderWithProviders(
+      <App
+        dialog={probe({
+          onClose,
+          actions: [{ label: 'Leave', variant: 'primary', onPress, testID: 'probe.leave' }],
+        })}
+      />,
+    );
+    openFromCell();
+    const frame = screen.getByTestId(PROBE);
+    expect(windowOf(frame).contains(screen.getByTestId('transition.overlay'))).toBe(true);
+    // The frame is still the first view of the window, so focus starts inside it, and the place
+    // of the overlay holds nothing that takes focus.
+    expect(windowOf(frame).firstElementChild).toBe(frame);
+    const host = windowOf(frame).lastElementChild;
+    expect(host?.querySelector('[tabindex], a, button, input')).toBeNull();
+    // With an overlay over it the dialog closes as it always has: Escape, then the scrim.
+    pressEscape();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    const scrim = screen.getByTestId(`${PROBE}-scrim`);
+    expect(scrim.getAttribute('tabindex')).toBe('-1');
+    fireEvent.click(scrim);
+    expect(onClose).toHaveBeenCalledTimes(2);
+    // And a press goes through the overlay's place to the control under it.
+    fireEvent.click(screen.getByTestId('probe.leave'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+    // A dialog that may not be dismissed still is not.
+    cleanup();
+    onClose.mockReset();
+    renderWithProviders(<App dialog={probe({ onClose, dismissible: false })} />);
+    pressEscape();
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

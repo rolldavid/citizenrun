@@ -491,7 +491,12 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+            quote: 'the town clerk shall provide a provisional ballot packet to such moderator or moderators.'
+            citation: 'Conn. Gen. Stat. § 9-232j, provisional ballots at federal elections'
         pay:
           local: true
         pay_range: null
@@ -785,7 +790,17 @@ government_types:
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan: null
-        powers: []
+        powers:
+          - power: 'rent-tenant-rules'
+            relevance: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_098.htm'
+            quote: 'Any town, city or borough may, and any town, city or borough with a population of twenty-five thousand or more, as determined by the most recent decennial census, shall, through its legislative body, adopt an ordinance that creates a fair rent commission.'
+            citation: 'Conn. Gen. Stat. § 7-148b(b)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_203.htm'
+            quote: 'Any municipality may, by affirmative vote of its legislative body or, pursuant to subdivision (2) of this subsection, by its board of selectmen, enter into a written agreement, for a period of not more than thirty years, with any party (A) owning or proposing to acquire an interest in real property in such municipality, (B) owning personal property in such municipality, (C) owning or proposing to acquire an interest in air space in such municipality, or (D) who is the lessee of, or who proposes to be the lessee of, air space in such municipality in such a manner that the air space leased or proposed to be leased shall be assessed to the lessee pursuant to section 12-64, fixing the assessment of the personal property, real property or air space which is the subject of the agreement, and all improvements on such real property or in such air space and to be constructed on such real property or in such air space, subject to the provisions of subsection (b) of this section.'
+            citation: 'Conn. Gen. Stat. § 12-65b(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -1053,7 +1068,12 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_204.htm'
+            quote: 'When any community, authorized to raise money by taxation, lays a tax, it shall appoint a collector thereof; and the selectmen of towns, and the committees of other communities, except as otherwise specially provided by law, shall make out and sign rate bills containing the proportion which each individual is to pay according to the assessment list; and any judge of the Superior Court or any justice of the peace, on their application or that of their successors in office, shall issue a warrant for the collection of any sums due on such rate bills.'
+            citation: 'Conn. Gen. Stat. § 12-130(a)'
         pay:
           local: true
         pay_range: null
@@ -1378,7 +1398,12 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_204.htm'
+            quote: 'When any community, authorized to raise money by taxation, lays a tax, it shall appoint a collector thereof; and the selectmen of towns, and the committees of other communities, except as otherwise specially provided by law, shall make out and sign rate bills containing the proportion which each individual is to pay according to the assessment list; and any judge of the Superior Court or any justice of the peace, on their application or that of their successors in office, shall issue a warrant for the collection of any sums due on such rate bills.'
+            citation: 'Conn. Gen. Stat. § 12-130(a)'
         pay:
           local: true
         pay_range: null

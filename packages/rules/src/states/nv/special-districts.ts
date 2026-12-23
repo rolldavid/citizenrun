@@ -85,6 +85,18 @@ const NO_PETITION = cite(
   'NRS 293.177(1)',
   'a name may not be printed on a ballot to be used at a primary election unless the person named has filed a declaration of candidacy with the appropriate filing officer and paid the filing fee required by NRS 293.193',
 );
+const DISTRICT_FEE = cite(
+  '293',
+  '193',
+  'NRS 293.193(1)',
+  'Any district office other than district judge ... 30',
+);
+const NO_FEE_UNPAID = cite(
+  '293',
+  '193',
+  'NRS 293.193(2)',
+  'No filing fee may be required from a candidate for an office the holder of which receives no compensation.',
+);
 const WITHDRAWAL = cite(
   '293',
   '202',
@@ -153,8 +165,21 @@ function withdrawalDeadline(closes: IsoDate, holidays: StateHolidays): IsoDate {
   return date;
 }
 
+function feeFor(office: OfficeRef): TrackOut['fee'] {
+  if (office.payAnnualCents === null) {
+    return null;
+  }
+  return office.payAnnualCents === 0
+    ? computed({ kind: 'none' }, NO_FEE_UNPAID)
+    : computed({ kind: 'fixed', cents: 3000 }, DISTRICT_FEE);
+}
+
 /** 293.177(1)(b), 293.185(2) and 293.202(1): the declaration of candidacy, filed for the primary. */
-function nonpartisanTracks(contestRef: ContestRef, holidays: StateHolidays): readonly TrackOut[] {
+function nonpartisanTracks(
+  office: OfficeRef,
+  contestRef: ContestRef,
+  holidays: StateHolidays,
+): readonly TrackOut[] {
   if (contestRef.kind !== 'primary' || contestRef.date < VALID_FROM) {
     return [];
   }
@@ -170,9 +195,7 @@ function nonpartisanTracks(contestRef: ContestRef, holidays: StateHolidays): rea
       closesTime: computed('17:00', WINDOW),
       petitionOpens: null,
       petitionDue: null,
-      // 293.193(1) lists $30 for a district office and 293.193(2) waives it for an unpaid one;
-      // which applies depends on the board's compensation, so no fee is computed.
-      fee: null,
+      fee: feeFor(office),
       signatures: computed({ kind: 'none' }, NO_PETITION),
       alternatives: [],
       whereToFile: computed('the county clerk', WHERE_TO_FILE),
@@ -250,7 +273,7 @@ export const nvSpecialDistrictsPart: StateRulesPart = {
     if (office.trackSet !== NV_DISTRICT_NONPARTISAN) {
       throw new RangeError(`nv special districts: unknown track set ${office.trackSet}`);
     }
-    return nonpartisanTracks(contestRef, holidays);
+    return nonpartisanTracks(office, contestRef, holidays);
   },
   certificationDate: ({ office, contest: contestRef }) => {
     if (office.schedule !== NV_DISTRICT_BIENNIAL || contestRef.date < VALID_FROM) {

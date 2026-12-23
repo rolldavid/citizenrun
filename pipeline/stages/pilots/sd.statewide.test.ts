@@ -454,12 +454,20 @@ describe('South Dakota statute pass, statewide', () => {
 
   it('defaults are replaced only where the statute speaks', async () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
-    // The State Auditor's type has no national default and no section read grants the office a
-    // power an id names (SDCL 4-9-1, the warrant, has none), so it has no rows at all.
+    // The State Auditor's type has no national default; the office carries its cited claims-audit,
+    // warrant-refusal, and State Board of Finance powers (SDCL §§ 4-9-2, 4-9-7, 4-1-1).
     expect(defaults.get('statewide-executive-other') ?? []).toEqual([]);
-    expect(entry('state-auditor').powers).toEqual([]);
+    expect(entry('state-auditor').powers.map((p) => [p.power, p.relevance, p.citation])).toEqual([
+      ['public-fund-investment', 2, 'SDCL § 4-9-2'],
+      ['public-fund-investment', 2, 'SDCL § 4-9-7'],
+      ['public-fund-investment', 2, 'SDCL § 4-1-1'],
+    ]);
     const auditor = mergedOffice('South Dakota State Auditor');
-    expect(merged.expand.officePowers.filter((p) => p.office_key === auditor.slug)).toEqual([]);
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === auditor.slug)
+        .map((p) => [p.power_id, p.relevance, p.source_url]),
+    ).toEqual([['public-fund-investment', 2, 'https://sdlegislature.gov/api/Statutes/4-9-2.html']]);
     // Both chambers carry the constitutional lawmaking powers (S.D. Const. art. III, § 1).
     for (const chamber of merged.template.template.legislature) {
       expect(

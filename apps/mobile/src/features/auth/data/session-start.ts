@@ -1,7 +1,7 @@
 import type { SessionInfo } from '@citizenrun/shared';
 import type { QueryClient } from '@tanstack/react-query';
 
-import { writeMeToCache } from '@/features/system';
+import { renewRestoreKey, writeMeToCache } from '@/features/system';
 import { setSessionPresence } from '@/lib/session-state';
 import { session } from '@/platform/session';
 
@@ -17,5 +17,6 @@ export async function startSession(
   }
   writeMeToCache(client, info.me);
   setSessionPresence('present');
+  void renewRestoreKey(); // D-1078
   return 'started';
 }

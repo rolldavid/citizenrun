@@ -508,8 +508,8 @@ function retentionDeclarationTrack(election: IsoDate, holidays: StateHolidays): 
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    fee: { value: { kind: 'none' }, citation: RETENTION_DECLARATION_FILED },
+    signatures: { value: { kind: 'none' }, citation: RETENTION_DECLARATION_FILED },
     alternatives: [],
     whereToFile: { value: SECRETARY, citation: RETENTION_DECLARATION_FILED },
     // The thirteenth Tuesday before the municipal primary.

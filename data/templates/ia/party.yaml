@@ -67,7 +67,8 @@ party_committee:
           source_url: 'https://www.legis.iowa.gov/docs/code/43.100.pdf'
           quote: 'The county central committee shall elect the officers of the committee.'
           citation: 'Iowa Code §§ 43.99, 43.100(1), county central committee'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       # § 43.99 states no qualification for a member; § 43.91(1) qualifies the persons voting at the
@@ -107,8 +108,14 @@ party_committee:
         source_url: https://www.legis.iowa.gov/docs/code/43.4.pdf
         quote: Delegates to county conventions of political parties and party committee members shall be elected at precinct caucuses held not later than the fourth Monday in February of each even-numbered year.
         citation: Iowa Code § 43.4(1)
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.97.pdf'
+          quote: 'The said county convention shall: 1. Make nominations to fill vacancies on the general election ballot as provided by law.'
+          citation: 'Iowa Code § 43.97(1)'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

@@ -334,11 +334,11 @@ describe('MI municipal part', () => {
       office: VILLAGE_TRUSTEES,
       contest: general('2026-11-03'),
     });
-    expect([petition?.closesOn.citation.citation, petition?.fee, petition?.signatures]).toEqual([
-      'MCL 168.381(4)',
-      null,
-      null,
-    ]);
+    expect([
+      petition?.closesOn.citation.citation,
+      petition?.fee?.value,
+      petition?.signatures,
+    ]).toEqual(['MCL 168.381(4)', { kind: 'none' }, null]);
   });
 
   it("Detroit's officers are elected in 2013 and every fourth year", () => {

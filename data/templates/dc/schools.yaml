@@ -76,7 +76,13 @@ government_types:
             source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
             quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
             citation: 'D.C. Code § 38-2652(a)(2)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 2000000
+          period: 'year'
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.10'
+          quote: 'Notwithstanding any other provision of law, each member of the State Board of Education ("SBOE") shall, in 2024, receive an annual salary of $20,000; except, the President of the SBOE shall, in 2024, receive an annual salary of $21,000. In each subsequent year, the annual salary of each member and the President of the SBOE shall be increased by a percentage equal to the percentage by which the Consumer Price Index for All Urban Consumers for the Washington-Arlington-Alexandria, DC-MD-VA-WV Metropolitan Statistical Area'
+          citation: 'D.C. Code § 1-611.10(a) (2024 statutory base of $20,000, adjusted annually by CPI-U)'
         pay_range: null
         benefits: null
         eligibility:
@@ -156,7 +162,13 @@ government_types:
             source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
             quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
             citation: 'D.C. Code § 38-2652(a)(2)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 2000000
+          period: 'year'
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.10'
+          quote: 'Notwithstanding any other provision of law, each member of the State Board of Education ("SBOE") shall, in 2024, receive an annual salary of $20,000; except, the President of the SBOE shall, in 2024, receive an annual salary of $21,000. In each subsequent year, the annual salary of each member and the President of the SBOE shall be increased by a percentage equal to the percentage by which the Consumer Price Index for All Urban Consumers for the Washington-Arlington-Alexandria, DC-MD-VA-WV Metropolitan Statistical Area'
+          citation: 'D.C. Code § 1-611.10(a) (2024 statutory base of $20,000, adjusted annually by CPI-U)'
         pay_range: null
         benefits: null
         eligibility:
@@ -236,7 +248,13 @@ government_types:
             source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
             quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
             citation: 'D.C. Code § 38-2652(a)(2)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 2000000
+          period: 'year'
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.10'
+          quote: 'Notwithstanding any other provision of law, each member of the State Board of Education ("SBOE") shall, in 2024, receive an annual salary of $20,000; except, the President of the SBOE shall, in 2024, receive an annual salary of $21,000. In each subsequent year, the annual salary of each member and the President of the SBOE shall be increased by a percentage equal to the percentage by which the Consumer Price Index for All Urban Consumers for the Washington-Arlington-Alexandria, DC-MD-VA-WV Metropolitan Statistical Area'
+          citation: 'D.C. Code § 1-611.10(a) (2024 statutory base of $20,000, adjusted annually by CPI-U)'
         pay_range: null
         benefits: null
         eligibility:
@@ -316,7 +334,13 @@ government_types:
             source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
             quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
             citation: 'D.C. Code § 38-2652(a)(2)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 2000000
+          period: 'year'
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.10'
+          quote: 'Notwithstanding any other provision of law, each member of the State Board of Education ("SBOE") shall, in 2024, receive an annual salary of $20,000; except, the President of the SBOE shall, in 2024, receive an annual salary of $21,000. In each subsequent year, the annual salary of each member and the President of the SBOE shall be increased by a percentage equal to the percentage by which the Consumer Price Index for All Urban Consumers for the Washington-Arlington-Alexandria, DC-MD-VA-WV Metropolitan Statistical Area'
+          citation: 'D.C. Code § 1-611.10(a) (2024 statutory base of $20,000, adjusted annually by CPI-U)'
         pay_range: null
         benefits: null
         eligibility:
@@ -396,7 +420,13 @@ government_types:
             source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
             quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
             citation: 'D.C. Code § 38-2652(a)(2)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 2000000
+          period: 'year'
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.10'
+          quote: 'Notwithstanding any other provision of law, each member of the State Board of Education ("SBOE") shall, in 2024, receive an annual salary of $20,000; except, the President of the SBOE shall, in 2024, receive an annual salary of $21,000. In each subsequent year, the annual salary of each member and the President of the SBOE shall be increased by a percentage equal to the percentage by which the Consumer Price Index for All Urban Consumers for the Washington-Arlington-Alexandria, DC-MD-VA-WV Metropolitan Statistical Area'
+          citation: 'D.C. Code § 1-611.10(a) (2024 statutory base of $20,000, adjusted annually by CPI-U)'
         pay_range: null
         benefits: null
         eligibility:
@@ -476,7 +506,13 @@ government_types:
             source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
             quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
             citation: 'D.C. Code § 38-2652(a)(2)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 2000000
+          period: 'year'
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.10'
+          quote: 'Notwithstanding any other provision of law, each member of the State Board of Education ("SBOE") shall, in 2024, receive an annual salary of $20,000; except, the President of the SBOE shall, in 2024, receive an annual salary of $21,000. In each subsequent year, the annual salary of each member and the President of the SBOE shall be increased by a percentage equal to the percentage by which the Consumer Price Index for All Urban Consumers for the Washington-Arlington-Alexandria, DC-MD-VA-WV Metropolitan Statistical Area'
+          citation: 'D.C. Code § 1-611.10(a) (2024 statutory base of $20,000, adjusted annually by CPI-U)'
         pay_range: null
         benefits: null
         eligibility:
@@ -556,7 +592,13 @@ government_types:
             source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
             quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
             citation: 'D.C. Code § 38-2652(a)(2)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 2000000
+          period: 'year'
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.10'
+          quote: 'Notwithstanding any other provision of law, each member of the State Board of Education ("SBOE") shall, in 2024, receive an annual salary of $20,000; except, the President of the SBOE shall, in 2024, receive an annual salary of $21,000. In each subsequent year, the annual salary of each member and the President of the SBOE shall be increased by a percentage equal to the percentage by which the Consumer Price Index for All Urban Consumers for the Washington-Arlington-Alexandria, DC-MD-VA-WV Metropolitan Statistical Area'
+          citation: 'D.C. Code § 1-611.10(a) (2024 statutory base of $20,000, adjusted annually by CPI-U)'
         pay_range: null
         benefits: null
         eligibility:
@@ -636,7 +678,13 @@ government_types:
             source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
             quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
             citation: 'D.C. Code § 38-2652(a)(2)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 2000000
+          period: 'year'
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.10'
+          quote: 'Notwithstanding any other provision of law, each member of the State Board of Education ("SBOE") shall, in 2024, receive an annual salary of $20,000; except, the President of the SBOE shall, in 2024, receive an annual salary of $21,000. In each subsequent year, the annual salary of each member and the President of the SBOE shall be increased by a percentage equal to the percentage by which the Consumer Price Index for All Urban Consumers for the Washington-Arlington-Alexandria, DC-MD-VA-WV Metropolitan Statistical Area'
+          citation: 'D.C. Code § 1-611.10(a) (2024 statutory base of $20,000, adjusted annually by CPI-U)'
         pay_range: null
         benefits: null
         eligibility:
@@ -717,7 +765,13 @@ statewide:
         source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
         quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
         citation: 'D.C. Code § 38-2652(a)(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 2000000
+      period: 'year'
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.10'
+      quote: 'Notwithstanding any other provision of law, each member of the State Board of Education ("SBOE") shall, in 2024, receive an annual salary of $20,000; except, the President of the SBOE shall, in 2024, receive an annual salary of $21,000. In each subsequent year, the annual salary of each member and the President of the SBOE shall be increased by a percentage equal to the percentage by which the Consumer Price Index for All Urban Consumers for the Washington-Arlington-Alexandria, DC-MD-VA-WV Metropolitan Statistical Area'
+      citation: 'D.C. Code § 1-611.10(a) (2024 statutory base of $20,000, adjusted annually by CPI-U)'
     pay_range: null
     benefits: null
     eligibility:

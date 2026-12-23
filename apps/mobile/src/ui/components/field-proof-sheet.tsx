@@ -92,7 +92,7 @@ export function FieldProofSheet({ proof, testID }: FieldProofSheetProps): JSX.El
   return (
     <Sheet open={proof !== null} onClose={close} testID={testID}>
       {shown === null ? null : (
-        <ScrollView style={SCROLLER}>
+        <ScrollView style={SCROLLER} showsVerticalScrollIndicator={false}>
           <Text role="eyebrow" tone="secondary">
             {shown.label}
           </Text>

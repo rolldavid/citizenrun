@@ -196,6 +196,7 @@ describe('WA pilot expansion', () => {
     const placeholders: string[] = [];
     const none: string[] = [];
     const courtPlaceholders: string[] = [];
+    const cityPlaceholders: string[] = [];
     for (const unit of census) {
       const offices = officesOf(run, unit.source_key);
       if (offices.length === 0) {
@@ -204,21 +205,24 @@ describe('WA pilot expansion', () => {
         // A county's own offices stand beside its district court placeholder (RCW 3.34.010 and
         // 3.34.020: each county sets its number of district judges above the statute's least).
         courtPlaceholders.push(...offices.filter((o) => o.placeholder).map((o) => o.title));
+      } else if (unit.kind === 'city' && offices.some((o) => o.placeholder)) {
+        if (offices.every((o) => o.placeholder)) {
+          cityPlaceholders.push(unit.name);
+        }
       } else if (offices.some((o) => o.placeholder)) {
         expect(offices).toHaveLength(1);
         placeholders.push(unit.name);
       }
     }
     expect(none.sort()).toEqual(NOT_ELECTED);
-    expect(placeholders.sort()).toEqual(
-      [...CITY_PLACEHOLDERS, ...SPECIAL_DISTRICT_PLACEHOLDERS].sort(),
-    );
+    expect(cityPlaceholders.sort()).toEqual([...CITY_PLACEHOLDERS].sort());
+    expect(placeholders.sort()).toEqual([...SPECIAL_DISTRICT_PLACEHOLDERS].sort());
     expect(courtPlaceholders.sort()).toEqual([
       'Mason County District Court Judge',
       'Thurston County District Court Judge',
     ]);
     expect(placeholderCount(run, 'county')).toBe(2);
-    expect(placeholderCount(run, 'city')).toBe(2);
+    expect(placeholderCount(run, 'city')).toBe(9);
     expect(placeholderCount(run, 'school_district')).toBe(0);
     expect(placeholderCount(run, 'special_district')).toBe(26);
     // The fire, water-sewer, port, park and cemetery blocks place their districts by function and name.
@@ -253,9 +257,14 @@ describe('WA pilot expansion', () => {
       'Yelm city',
     ]) {
       expect(
-        officesByName(name).map((o) => [o.office_type_id, o.seats, o.placeholder]),
+        officesByName(name)
+          .map((o) => [o.office_type_id, o.seats, o.placeholder])
+          .sort(),
         name,
-      ).toEqual([['city-council', 7, false]]);
+      ).toEqual([
+        ['city-council', 7, false],
+        ['mayor', 1, true],
+      ]);
     }
   });
 
@@ -313,6 +322,8 @@ describe('WA pilot expansion', () => {
       'town-mayor': 1,
       'town-treasurer': 1,
       'code-city-council': 5,
+      'municipal-council': 2,
+      'municipal-mayor': 7,
       'port-commissioner': 18,
       'pud-commissioner': 9,
     };
@@ -329,7 +340,7 @@ describe('WA pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(83);
+    expect(run.expand.counts['election_years_unknown']).toBe(92);
     const [director] = officesByName('Olympia School District');
     expect(director?.title).toBe('Olympia School District Director');
     expect(electionsOf(run, director?.slug ?? '')).toEqual([]);
@@ -456,12 +467,21 @@ describe('WA legislature and statewide offices', () => {
       ).toEqual(['salary', LEGISLATOR_PAY, 'year', LEGISLATOR_PAY]);
       expect(office.field_meta['pay_annual_cents']?.source_url).toBe(COMMISSION_SCHEDULE);
     }
-    // The superior courts stand in the state's jurisdiction on their county unions; no pay source
-    // was read for them, so their pay is not known yet.
+    // Superior court judges sit in the state's jurisdiction on their county unions; RCW 43.03.012(3)(d)
+    // sets their annual salary at $244,631 effective July 1, 2026.
     const courts = officesOf(run, 'state:WA').filter((o) => o.office_type_id === 'trial-judge');
     expect(courts.length).toBeGreaterThan(0);
     for (const office of courts) {
-      expect([office.pay_kind, office.pay_annual_cents], office.title).toEqual([null, null]);
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_period, office.pay_annual_cents],
+        office.title,
+      ).toEqual(['salary', 24463100, 'year', 24463100]);
+      expect(office.field_meta['pay_annual_cents']?.source_url, office.title).toBe(
+        'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012',
+      );
+      expect(office.field_meta['pay_annual_cents']?.rule_citation, office.title).toBe(
+        'RCW 43.03.012(3)(d)',
+      );
     }
     const statewide = officesOf(run, 'state:WA').filter((o) => o.office_type_id !== 'trial-judge');
     expect(statewide.map((o) => o.title).sort()).toEqual(Object.keys(STATEWIDE_PAY).sort());
@@ -557,6 +577,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly string[]>> = {
   ],
   'county-assessor': ['property-assessment'], // RCW 84.41.030
   'county-auditor': ['election-administration'], // RCW 29A.04.216
+  'county-clerk': ['public-fund-investment'], // RCW 36.48.090
+  'county-coroner': ['jail-and-patrol', 'public-health-programs'], // RCW 36.24.010, 36.24.020
   'county-prosecuting-attorney': ['charging-decisions'], // RCW 36.27.020
   'county-sheriff': ['jail-and-patrol'], // RCW 36.28.010
   'county-treasurer': ['public-fund-investment'], // RCW 36.29.020

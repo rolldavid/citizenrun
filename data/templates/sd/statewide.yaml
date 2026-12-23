@@ -79,7 +79,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-4.html'
         quote: 'Whenever the Legislature is in session, any bill presented to the Governor for signature shall become law when the Governor signs the bill or fails to veto the bill within five days, not including Saturdays, Sundays, or holidays, of presentation.'
         citation: 'S.D. Const. art. IV, § 4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14852292
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Governor * | $148,522.92'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1. The asterisk denotes housing, excluded from the cash rate.'
     pay_range: null
     benefits: null
     eligibility:
@@ -155,7 +161,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-5.html'
         quote: 'The lieutenant governor shall be president of the senate but shall have no vote unless the senators be equally divided.'
         citation: 'S.D. Const. art. IV, § 5'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14400000
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Lt. Governor ,000.00'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1'
     pay_range: null
     benefits: null
     eligibility:
@@ -240,7 +252,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/12-27-29.1.html'
         quote: 'In addition to any other penalty or relief provided under this chapter, the secretary of state, may impose a civil penalty for the failure to timely file any statement, amendment, or correction required to be filed by this chapter.'
         citation: 'SDCL 12-27-29.1'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12910069
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Secretary of State | $129,100.69'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility: []
@@ -305,7 +323,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/1-11-1.html'
         quote: 'When requested by the Governor or either branch of the Legislature, or whenever, in the judgment of the attorney general, the welfare of the state demands, to appear for the state and prosecute or defend, in any court or before any officer, any cause or matter, civil or criminal, in which the state may be a party or interested;'
         citation: 'SDCL 1-11-1(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14281050
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Attorney General | $142,810.50'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility: []
@@ -364,8 +388,29 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/12-5-21.html'
       quote: 'In a year when the Governor is to be elected, the delegates selected to participate in the state convention shall nominate candidates for attorney general, secretary of state, state auditor, state treasurer, commissioner of school and public lands, and public utilities commissioner.'
       citation: 'SDCL 12-5-21'
-    powers: []
-    pay: null
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/4-9-2.html'
+        quote: 'All accounts, claims, and vouchers that are by law directed to be paid out of the state treasury must be presented to, and examined and adjusted by, the state auditor,'
+        citation: 'SDCL § 4-9-2'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/4-9-7.html'
+        quote: 'The state auditor may refuse to issue a warrant if he determines that such issue and payment is or would be illegal, unauthorized, or improper.'
+        citation: 'SDCL § 4-9-7'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/4-1-1.html'
+        quote: 'The State Board of Finance shall consist of the Governor, state treasurer, secretary of state, state auditor, attorney general, commissioner of school and public lands, commissioner of finance and management, and commissioner of human resources and administration, any five of whom shall constitute a quorum.'
+        citation: 'SDCL § 4-1-1'
+    pay:
+      kind: 'salary'
+      amount_cents: 12910069
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'State Auditor | $129,100.69'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility: []
@@ -435,7 +480,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/4-5-13.html'
         quote: 'In addition to those members appointed by the executive board, the state treasurer, the commissioner of school and public lands, and the executive director of the South Dakota Retirement System shall serve as ex officio voting members.'
         citation: 'SDCL 4-5-13'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12910069
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'State Treasurer | $129,100.69'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility: []
@@ -510,7 +561,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/4-5-13.html'
         quote: 'In addition to those members appointed by the executive board, the state treasurer, the commissioner of school and public lands, and the executive director of the South Dakota Retirement System shall serve as ex officio voting members.'
         citation: 'SDCL 4-5-13'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12910069
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Commissioner, School and Public Lands | $129,100.69'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
     pay_range: null
     benefits: null
     eligibility: []
@@ -578,7 +635,13 @@ statewide:
         source_url: 'https://sdlegislature.gov/api/Statutes/49-34A-8.3.html'
         quote: 'In addition to any other rate authorized by this chapter, the commission may approve business development rates authorizing a utility to negotiate and agree with a customer for specific rates which differ from standard rates otherwise applicable to the customer.'
         citation: 'SDCL 49-34A-8.3'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13725936
+      period: 'year'
+      source_url: 'https://open.sd.gov/executive_salaries.aspx'
+      quote: 'Commissioner, Public Utilities Commission (3) | $137,259.36'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 49-1-7.'
     pay_range: null
     benefits: null
     eligibility:

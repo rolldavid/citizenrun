@@ -10,6 +10,7 @@ import {
   readWaPdcOfficials,
   waPdcFilingWindow,
   waPdcOfficialsUrl,
+  waPdcRowOfficeTitle,
 } from './wa-pdc-officials.ts';
 
 const NOW = new Date('2026-12-21T16:00:00.000Z');
@@ -66,6 +67,10 @@ describe('parseWaJurisdiction & parseWaSeat', () => {
       name: 'Mapleton SD 403',
       kind: 'school_district',
     });
+    expect(parseWaJurisdiction('MAPLETON PUBLIC SCHOOLS', ['school_district'])).toEqual({
+      name: 'Mapleton Public Schools',
+      kind: 'school_district',
+    });
     expect(parseWaJurisdiction('PORT OF CEDAR BAY', ['special_district'])).toEqual({
       name: 'Port of Cedar Bay',
       kind: 'special_district',
@@ -74,9 +79,28 @@ describe('parseWaJurisdiction & parseWaSeat', () => {
 
   it('extracts concise seat labels from PDC position strings', () => {
     expect(parseWaSeat('City Council Member Position 4')).toBe('Position 4');
+    expect(parseWaSeat('City Council Member Position 04')).toBe('Position 4');
+    expect(parseWaSeat('City Council Member Pos. 2')).toBe('Position 2');
     expect(parseWaSeat('Commissioner District No. 2')).toBe('District 2');
+    expect(parseWaSeat('Commissioner Dist. 03')).toBe('District 3');
+    expect(parseWaSeat('Subdistrict 2')).toBe('District 2');
+    expect(parseWaSeat('Sub-District 03')).toBe('District 3');
+    expect(parseWaSeat('Commissioner 2')).toBe('Position 2');
+    expect(parseWaSeat('School Director 4')).toBe('Position 4');
+    expect(parseWaSeat('03')).toBe('Position 3');
+    expect(parseWaSeat('0')).toBeNull();
+    expect(parseWaSeat('Council Member Seat A')).toBe('Seat A');
     expect(parseWaSeat('Council Member At-Large')).toBe('At Large');
     expect(parseWaSeat('')).toBeNull();
+  });
+
+  it('maps Washington county row officers to canonical county office titles', () => {
+    expect(waPdcRowOfficeTitle('King', 'County Assessor')).toBe('King County Assessor');
+    expect(waPdcRowOfficeTitle('King County', 'County Prosecutor')).toBe(
+      'King County Prosecuting Attorney',
+    );
+    expect(waPdcRowOfficeTitle('Pierce', 'County Sheriff')).toBe('Pierce County Sheriff');
+    expect(waPdcRowOfficeTitle('Pierce', 'Mayor')).toBeNull();
   });
 });
 

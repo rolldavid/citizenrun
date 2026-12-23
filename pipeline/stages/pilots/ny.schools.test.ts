@@ -507,13 +507,13 @@ describe('New York statute pass, school', () => {
   });
 
   it('school pay and ceilings: no statute read fixes or caps a member pay', () => {
-    // No section read fixes a board member's pay or a maximum, so every board's pay stays "not
-    // known yet" and no ceiling is written (O-C).
+    // All school district board entries mark local pay ({ local: true }) with no statutory
+    // ceiling, and no numeric pay column is written.
     const school = merged.template.template.government_types
       .filter((g) => g.kind === 'school_district')
       .flatMap((g) => g.offices);
     expect(school.map((o) => [o.key, o.pay, o.pay_range])).toEqual(
-      school.map((o) => [o.key, null, null]),
+      school.map((o) => [o.key, { local: true }, null]),
     );
     for (const unit of [WYNANTSKILL, NORTH_GREENBUSH, COHOES, ALBANY, RENSSELAER, BUFFALO]) {
       for (const office of officesOf(merged, unit)) {

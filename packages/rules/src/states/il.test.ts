@@ -654,7 +654,7 @@ describe('IL deadline rules: the cases of the state', () => {
     });
   });
 
-  it('no closing hour without a source', async () => {
+  it('closes petition tracks at 5:00 p.m. under 10 ILCS 5/1-4(a) and leaves non-petition tracks null', async () => {
     await eachZone(() => {
       for (const fixture of IL_FIXTURES) {
         for (const c of fixture.cases) {
@@ -663,8 +663,14 @@ describe('IL deadline rules: the cases of the state', () => {
             contest: c.contest,
           });
           for (const t of tracks) {
-            // No cited section states the hour a window closes.
-            expect(t.closesTime).toBeNull();
+            const isCaucus =
+              c.office.trackSet === 'il_township_caucus' && t.track === 'party_primary';
+            if (t.track === 'write_in' || t.track === 'incumbent' || isCaucus) {
+              expect(t.closesTime).toBeNull();
+            } else {
+              expect(t.closesTime?.value).toBe('17:00');
+              expect(t.closesTime?.citation.citation).toBe('10 ILCS 5/1-4(a)');
+            }
           }
         }
       }
@@ -871,7 +877,7 @@ describe('IL deadline rules: the cases of the state', () => {
         expect(primary.petitionOpens?.citation.quote).toContain('more than 90 days');
         expect(primary.petitionDue?.value).toBe(due);
         expect(primary.petitionDue).toEqual(primary.closesOn);
-        expect(primary.fee).toBeNull();
+        expect(primary.fee?.value).toEqual({ kind: 'none' });
         expect(trackOf(lines, 'write_in')).toMatchObject({
           whereToFile: {
             value: 'the proper election authority or authorities',
@@ -883,7 +889,7 @@ describe('IL deadline rules: the cases of the state', () => {
           },
           petitionDue: null,
           petitionOpens: null,
-          fee: null,
+          fee: { value: { kind: 'none' } },
         });
       }
     }
@@ -912,7 +918,7 @@ describe('IL deadline rules: the cases of the state', () => {
         signatures: null,
         petitionDue: null,
         petitionOpens: null,
-        fee: null,
+        fee: { value: { kind: 'none' } },
       });
     }
   });

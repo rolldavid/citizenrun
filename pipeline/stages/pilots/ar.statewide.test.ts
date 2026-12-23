@@ -312,7 +312,7 @@ describe('AR statewide family', () => {
       ['party_primary', '2025-11-03', '2025-11-12', '12:00', null, null, null],
     ]);
     expect(shape(general?.source_key)).toEqual([
-      ['independent', '2025-11-03', '2025-11-12', '12:00', '2026-01-31', '2026-05-01', null],
+      ['independent', '2025-11-03', '2025-11-12', '12:00', '2026-01-31', '2026-05-01', 0],
     ]);
     const runoff = elections.find((e) => e.kind === 'primary_runoff');
     expect(tracksOf(run, runoff?.source_key ?? '')).toEqual([]);

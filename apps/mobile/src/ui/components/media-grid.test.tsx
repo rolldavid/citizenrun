@@ -2,18 +2,19 @@ import { runAgainstAltText } from '@citizenrun/cards';
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type * as FlashListModule from '@shopify/flash-list';
-import { act, cleanup, screen, within } from '@testing-library/react';
-import { createElement, isValidElement } from 'react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cloneElement, createElement, isValidElement } from 'react';
 import type { ReactElement } from 'react';
 import type * as ReactNative from 'react-native';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { presentRowCard } from '@/ui/present/present-row-card';
 import { FIXTURE_NOW, OFFICE_FIXTURES } from '@/ui/present/office-summary.fixtures';
 import { motion } from '@/ui/motion';
 import { color, rule, size, space } from '@/ui/tokens';
+import { HeroTransitionProvider } from '@/ui/transition';
 
 import { MediaGrid, mediaGridLayout } from './media-grid';
 import type { MediaGridProps } from './media-grid';
@@ -72,9 +73,55 @@ const images = vi.hoisted(() => ({ props: [] as Record<string, unknown>[] }));
 vi.mock('expo-image', () => ({
   Image: (props: Record<string, unknown>): ReactElement => {
     images.props.push({ ...props });
-    return createElement('div', { 'data-photo': props['recyclingKey'] });
+    const source = props['source'] as { uri?: string } | undefined; // every photo here has an address
+    return createElement('div', { 'data-photo': props['recyclingKey'], 'data-uri': source?.uri });
   },
 }));
+
+/** Each address a link followed, in order. */
+const followed = vi.hoisted(() => ({ hrefs: [] as string[] }));
+
+/** As much of a press event as the router's link reads and calls. */
+type Pressed = { defaultPrevented?: boolean; preventDefault?: () => void } | undefined;
+type LinkProps = {
+  href: string;
+  target?: string;
+  rel?: string;
+  children: ReactElement<{ onPress?: (event: Pressed) => void }>;
+};
+
+// The router's link follows nothing once its child's own press has prevented the event's default,
+// and otherwise follows the address and keeps the browser from loading the page. The stand-in does
+// the same, and writes down each address it follows.
+function StandInLink({ href, target, rel, children }: LinkProps): ReactElement {
+  const own = children.props.onPress;
+  return cloneElement(children, {
+    href,
+    role: 'link',
+    ...(target === undefined ? {} : { hrefAttrs: { target, rel } }),
+    onPress: (event: Pressed) => {
+      own?.(event);
+      if (event?.defaultPrevented === true) return;
+      event?.preventDefault?.();
+      followed.hrefs.push(href);
+    },
+  } as Record<string, unknown>); // the child's props are not known to the stand-in
+}
+
+// The rest of the router is the stand-in every test of the design system has.
+vi.mock('expo-router', async () => {
+  const { useTestIsFocused, useTestNavigation } = await import('@/test/router');
+  const { routerModule } = await import('@/test/router-mock');
+  return {
+    Link: StandInLink,
+    useRouter: () => routerModule.router,
+    useIsFocused: useTestIsFocused,
+    useNavigation: useTestNavigation,
+    useFocusEffect: (effect: Parameters<typeof routerModule.useFocusEffect>[0]): void => {
+      routerModule.useFocusEffect(effect);
+    },
+  };
+});
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
 // and it loads the phone files; the module build is the one that draws real svg elements on the web.
@@ -106,6 +153,8 @@ const STATE_NAMES = [
   'mixedNarrow',
   'photoNoBlurhash',
   'photosLoading',
+  'hover',
+  'pressed',
 ] as const;
 
 const ALL: Readonly<Record<StateName, MediaGridProps>> = STATES;
@@ -275,7 +324,7 @@ describe('MediaGrid', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the fifteen states', () => {
+  it('the fixtures hold the seventeen states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.media-grid-${kebab(state)}`);
@@ -339,8 +388,44 @@ describe('MediaGrid', () => {
       const ids = ALL[state].cells.map((cell) => cell.id);
       expect(new Set(ids).size, state).toBe(ids.length);
     }
-    expect(PREVIEW).toEqual({});
+    // The two states a pointer makes are Explore's grid again, each under its own test id; what
+    // forces the state is the preview, never a prop.
+    for (const state of ['hover', 'pressed'] as const) {
+      expect(STATES[state]).toMatchObject({ columns: 2, gap: 'pip', status: 'ready' });
+      expect(STATES[state].cells.map((cell) => cell.id)).toEqual(
+        STATES.explore.cells.map((cell) => cell.id),
+      );
+      expect(Object.keys(STATES[state]).sort()).toEqual(Object.keys(STATES.explore).sort());
+    }
+    expect(PREVIEW).toEqual({ hover: { hovered: true }, pressed: { pressed: true } });
     expect(GROUND).toEqual({});
+  });
+
+  it('renders the hover state', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const grid = draw(STATES.hover, 360, { theme }, PREVIEW.hover);
+      const cells = cellsOf(grid, STATES.hover);
+      expect(cells).toHaveLength(6);
+      for (const cell of cells) {
+        // Each cell draws the one outline of a cell under a pointer, in the theme's rule.
+        const outlines = outlinesIn(cell);
+        expect(outlines).toHaveLength(1);
+        expect(outlines[0]?.style.borderTopColor).toBe(written(color[theme].rule));
+        // Nothing is pressed: the content is where it rests.
+        expect(AT_REST).toContain(frameOf(cell).style.transform);
+      }
+    }
+  });
+
+  it('renders the pressed state', () => {
+    const grid = draw(STATES.pressed, 360, {}, PREVIEW.pressed);
+    const cells = cellsOf(grid, STATES.pressed);
+    expect(cells).toHaveLength(6);
+    for (const cell of cells) {
+      // Each cell's content is where a press moves it, and no outline is drawn.
+      expect(frameOf(cell).style.transform).toBe(`scale(${String(motion.scale.press)})`);
+      expect(outlinesIn(cell)).toHaveLength(0);
+    }
   });
 
   it('has a label and a role', () => {
@@ -531,6 +616,32 @@ describe('MediaGrid', () => {
     cleanup();
     renderWithProviders(<MediaGrid {...STATES.loading} />);
     expect(screen.getByTestId(STATES.loading.testID).childElementCount).toBe(0);
+  });
+
+  it('the list keeps the room of a focus ring at each side beside a column, and none on a phone', () => {
+    const room = rule.focus + rule.focusGap;
+    const list = (): HTMLElement => screen.getByTestId(`${STATES.threeColumns.testID}-list`);
+    const inset = (): unknown =>
+      (flash.props.at(-1) as FlashListProps<unknown> | undefined)?.contentContainerStyle;
+    for (const viewport of [
+      [820, 1180],
+      [1440, 900],
+    ] as const) {
+      setViewport(viewport[0], viewport[1]);
+      draw(STATES.threeColumns, 889);
+      // The scroller reaches that far past the cells on each side and its content is inset by the
+      // same: the cells stand where they stood, and a ring at the grid's edge is drawn whole.
+      expect(list().style.marginLeft, String(viewport[0])).toBe(`-${String(room)}px`);
+      expect(list().style.marginRight, String(viewport[0])).toBe(`-${String(room)}px`);
+      expect(inset(), String(viewport[0])).toEqual({ paddingHorizontal: room });
+    }
+    // A phone's grid runs to the window's edges: there is no room to take.
+    setViewport(390, 844);
+    draw(STATES.explore, 390);
+    expect(screen.getByTestId(`${STATES.explore.testID}-list`).style.marginLeft).toBe('');
+    expect(inset()).toBeUndefined();
+    // The window the cases after this one draw in.
+    setViewport(1024, 768);
   });
 
   it('the hover outline', () => {
@@ -777,5 +888,273 @@ describe('MediaGrid', () => {
         expect(leading.props, name).toEqual(builtLeading.props);
       }
     }
+  });
+});
+
+// MO-grid-to-post: a photo cell as the source of the transition to its post. These cases run on
+// the test's clock, which the page answers a measurement on, and set the window the transition
+// reads, which stays for the rest of the file, so they come last.
+describe('MediaGrid as a source of the transition to a post', () => {
+  /** Where the page draws the first cell of a three-column grid on a phone. */
+  const CELL_FRAME = { x: 0, y: 200, width: 118.67, height: 148.33 };
+
+  /** A phone's window: the cell's frame is inside it. */
+  const PHONE = { width: 390, height: 844 };
+
+  const heroPush = vi.fn<(href: string) => void>();
+  const heroRelease = vi.fn<(href: string) => void>();
+
+  beforeEach(() => {
+    heroPush.mockReset();
+    heroRelease.mockReset();
+    followed.hrefs.length = 0;
+    setViewport(PHONE.width, PHONE.height);
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** Renders one grid under the transition's provider and lays it out `width` wide. */
+  function drawInApp(props: MediaGridProps, width: number): HTMLElement {
+    cleanup();
+    views.props = [];
+    flash.props = [];
+    images.props = [];
+    renderWithProviders(
+      <HeroTransitionProvider
+        push={heroPush}
+        release={heroRelease}
+        pathname="/explore"
+        viewTransitionsSupported={false}
+        runViewTransition={() => Promise.resolve('skipped')}
+      >
+        <MediaGrid {...props} />
+      </HeroTransitionProvider>,
+    );
+    const onLayout = views.props.findLast(
+      (each) => each['testID'] === props.testID && typeof each['onLayout'] === 'function',
+    )?.['onLayout'];
+    if (typeof onLayout !== 'function') {
+      throw new Error(`the grid ${props.testID} is not laid out`);
+    }
+    act(() => {
+      onLayout({ nativeEvent: { layout: { x: 0, y: 0, width, height: width } } });
+    });
+    return screen.getByTestId(props.testID);
+  }
+
+  /** The first photo cell of a state, as the grid was given it. */
+  function firstPhoto(
+    props: MediaGridProps,
+  ): Extract<MediaGridProps['cells'][number], { kind: 'photo' }> {
+    const found = props.cells.find((cell) => cell.kind === 'photo');
+    if (found === undefined) throw new Error('the state has no photo cell');
+    return found;
+  }
+
+  /** Says where the page drew a cell's photo, for the measurement the transition asks for. */
+  function placePhoto(cellTestID: string): HTMLElement {
+    const source = screen.getByTestId(`${cellTestID}-hero`);
+    source.getBoundingClientRect = () =>
+      new DOMRect(CELL_FRAME.x, CELL_FRAME.y, CELL_FRAME.width, CELL_FRAME.height);
+    return source;
+  }
+
+  /** Lets the measurement come back and the overlay be drawn: the page answers on the next turn. */
+  function settle(): void {
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+  }
+
+  it('photo cells are hero sources', () => {
+    const props = STATES.photosThree;
+    const grid = drawInApp(props, 360);
+    // Every photo cell holds the view the transition measures, under the cell's own id.
+    for (const cell of props.cells) {
+      const link = within(grid).getByTestId(`${props.testID}-${cell.id}`);
+      expect(within(link).getByTestId(`${props.testID}-${cell.id}-hero`)).toBeTruthy();
+    }
+    const first = firstPhoto(props);
+    const cellTestID = `${props.testID}-${first.id}`;
+    placePhoto(cellTestID);
+    const followedByBrowser = fireEvent.click(screen.getByTestId(cellTestID));
+    settle();
+    // The transition opened the post: once, with the cell's address, over the photo it drew.
+    expect(screen.getByTestId('transition.overlay')).toBeTruthy();
+    expect(heroPush.mock.calls).toEqual([[first.href]]);
+    expect(first.href).toMatch(/^\/p\/[^/]+$/u);
+    // The cell did not navigate as well: the link followed nothing, and the browser loads nothing.
+    expect(followed.hrefs).toEqual([]);
+    expect(followedByBrowser).toBe(false);
+    expect(heroRelease).not.toHaveBeenCalled();
+
+    // With no provider round the grid a cell is the link it always was, with nothing round its box.
+    followed.hrefs.length = 0;
+    const plain = draw(props, 360);
+    expect(plain.querySelector('[data-testid$="-hero"]')).toBeNull();
+    fireEvent.click(screen.getByTestId(cellTestID));
+    settle();
+    expect(followed.hrefs).toEqual([first.href]);
+    expect(heroPush).toHaveBeenCalledTimes(1);
+  });
+
+  it("the overlay shows the cell's photo", () => {
+    const props = STATES.photosThree;
+    drawInApp(props, 360);
+    const first = firstPhoto(props);
+    const cellTestID = `${props.testID}-${first.id}`;
+    placePhoto(cellTestID);
+    images.props = [];
+    fireEvent.click(screen.getByTestId(cellTestID));
+    settle();
+    const overlay = screen.getByTestId('transition.overlay');
+    // One photo flies: the cell's own, from the address the cell shows it from.
+    const flying = [...overlay.querySelectorAll<HTMLElement>('[data-photo]')];
+    expect(flying).toHaveLength(1);
+    expect(flying[0]?.getAttribute('data-photo')).toBe(first.image.key);
+    expect(flying[0]?.getAttribute('data-uri')).toBe(first.image.url);
+    // Cropped as the cell crops it, with no fade and no placeholder of its own.
+    const drawn = images.props.filter(
+      (each) => each['recyclingKey'] === first.image.key && each['transition'] === undefined,
+    );
+    expect(drawn.length).toBeGreaterThan(0);
+    for (const each of drawn) {
+      expect(each).toMatchObject({ source: { uri: first.image.url }, contentFit: 'cover' });
+      expect(each['placeholder']).toBeUndefined();
+    }
+    // Nothing over the photo, and nothing round it: no word, no icon, no outline, no ground.
+    expect(overlay.textContent).toBe('');
+    expect(overlay.querySelector('svg')).toBeNull();
+    expect(outlinesIn(overlay)).toHaveLength(0);
+    for (const part of overlay.querySelectorAll<HTMLElement>('*')) {
+      expect(part.style.backgroundColor).toBe('');
+      expect(part.style.borderRadius).toBe('');
+      expect(part.style.boxShadow).toBe('');
+    }
+    // The photo is laid out as large as the cell it left.
+    const box = flying[0]?.parentElement;
+    expect(pointsOf(box?.style.width ?? '')).toBeCloseTo(CELL_FRAME.width, 2);
+    expect(pointsOf(box?.style.height ?? '')).toBeCloseTo(CELL_FRAME.height, 2);
+  });
+
+  it('canvas cells navigate as before', () => {
+    const props = STATES.explore;
+    const grid = drawInApp(props, 360);
+    expect(thumbnailsIn(grid)).toHaveLength(props.cells.length);
+    expect(grid.querySelector('[data-testid$="-hero"]')).toBeNull();
+    const first = props.cells[0];
+    if (first === undefined) throw new Error('the state has no cell');
+    fireEvent.click(screen.getByTestId(`${props.testID}-${first.id}`));
+    settle();
+    expect(followed.hrefs).toEqual([first.href]);
+    expect(heroPush).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('transition.overlay')).toBeNull();
+  });
+
+  it('row cards are not sources', () => {
+    // Three columns on a phone: every cell is under the least width of a canvas.
+    const props = STATES.threeColumns;
+    const grid = drawInApp(props, 360);
+    const { cellWidth, narrow } = mediaGridLayout({ width: 360, columns: 3, gap: space.pip });
+    expect(cellWidth).toBeLessThan(size.canvasMinCell);
+    expect(narrow).toBe(true);
+    expect(grid.querySelector('[data-testid$="-hero"]')).toBeNull();
+    const first = props.cells[0];
+    if (first === undefined) throw new Error('the state has no cell');
+    fireEvent.click(screen.getByTestId(`${props.testID}-${first.id}`));
+    settle();
+    expect(followed.hrefs).toEqual([first.href]);
+    expect(heroPush).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('transition.overlay')).toBeNull();
+
+    // Beside row cards the photos are sources still, and the row cards are not.
+    const mixed = drawInApp(STATES.mixedNarrow, 488);
+    for (const cell of STATES.mixedNarrow.cells) {
+      const id = `${STATES.mixedNarrow.testID}-${cell.id}`;
+      expect(within(mixed).queryByTestId(`${id}-hero`) !== null, cell.id).toBe(
+        cell.kind === 'photo',
+      );
+    }
+    // Neither is a cell that still loads.
+    expect(drawInApp(STATES.photosLoading, 360).querySelector('[data-testid$="-hero"]')).toBeNull();
+  });
+
+  it('a photo cell keeps its link role and alt text', () => {
+    const props = STATES.photosThree;
+    const grid = drawInApp(props, 360);
+    const { cellWidth } = mediaGridLayout({ width: 360, columns: 3, gap: space.pip });
+    expect(within(grid).getAllByRole('link')).toHaveLength(props.cells.length);
+    for (const given of props.cells) {
+      const cell = within(grid).getByRole('link', { name: given.alt });
+      expect(cell.getAttribute('data-testid')).toBe(`${props.testID}-${given.id}`);
+      expect(cell.tagName).toBe('A');
+      expect(cell.getAttribute('href')).toBe(given.href);
+      // The view the transition measures holds the cell's 4:5 box and nothing else, and has no
+      // size, room or ground of its own: the cell is drawn as it was.
+      const source = within(cell).getByTestId(`${props.testID}-${given.id}-hero`);
+      expect(source.childElementCount).toBe(1);
+      for (const property of ['width', 'height', 'margin', 'padding', 'backgroundColor'] as const) {
+        expect(source.style[property], property).toBe('');
+      }
+      expect(source.style.opacity).toBe('');
+      const box = photoBoxOf(cell);
+      expect(box.parentElement).toBe(source);
+      expect(pointsOf(box.style.width)).toBeCloseTo(cellWidth, 2);
+      expect(['0.8', '0.8 / 1']).toContain(box.style.aspectRatio);
+      // The photo in the cell keeps its fade over the flat color.
+      expect(photo(given.image.key)).toMatchObject({
+        source: { uri: given.image.url },
+        contentFit: 'cover',
+        transition: motion.duration.photoFade,
+      });
+    }
+    // Under a pointer the cell is outlined, inside its own box, as before.
+    cleanup();
+    renderWithProviders(
+      <HeroTransitionProvider
+        push={heroPush}
+        release={heroRelease}
+        pathname="/explore"
+        viewTransitionsSupported={false}
+        runViewTransition={() => Promise.resolve('skipped')}
+      >
+        <InteractionPreview state={{ hovered: true }}>
+          <MediaGrid {...props} />
+        </InteractionPreview>
+      </HeroTransitionProvider>,
+    );
+    const onLayout = views.props.findLast(
+      (each) => each['testID'] === props.testID && typeof each['onLayout'] === 'function',
+    )?.['onLayout'] as ((event: unknown) => void) | undefined;
+    act(() => {
+      onLayout?.({ nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 360 } } });
+    });
+    for (const cell of cellsOf(screen.getByTestId(props.testID), props)) {
+      expect(outlinesIn(cell)).toHaveLength(1);
+      expect(photoBoxOf(cell).contains(outlinesIn(cell)[0] ?? null)).toBe(true);
+    }
+  });
+
+  it('a modified press navigates as before', () => {
+    const props = STATES.photosThree;
+    drawInApp(props, 360);
+    const first = firstPhoto(props);
+    const cellTestID = `${props.testID}-${first.id}`;
+    placePhoto(cellTestID);
+    // The key that opens a link in a new tab: the press is the link's own.
+    fireEvent.click(screen.getByTestId(cellTestID), { metaKey: true });
+    settle();
+    expect(followed.hrefs).toEqual([first.href]);
+    expect(heroPush).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('transition.overlay')).toBeNull();
+    // So is a press with another button.
+    followed.hrefs.length = 0;
+    fireEvent.click(screen.getByTestId(cellTestID), { button: 1 });
+    settle();
+    expect(followed.hrefs).toEqual([first.href]);
+    expect(heroPush).not.toHaveBeenCalled();
   });
 });

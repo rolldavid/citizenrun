@@ -98,7 +98,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
             quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
             citation: 'N.Y. Civ. Serv. Law § 201(11)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -189,7 +190,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
             quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
             citation: 'N.Y. Civ. Serv. Law § 201(11)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -263,7 +265,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN1723-A/'
             quote: 'The board of education of any union free school district may authorize the district treasurer or other officer having custody of district moneys to invest moneys of the district in the manner provided by section eleven of the general municipal law.'
             citation: 'N.Y. Educ. Law § 1723-a'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -318,7 +321,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
             quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
             citation: 'N.Y. Civ. Serv. Law § 201(11)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -372,7 +376,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN1604/'
             quote: 'to determine the rate of compensation of each teacher'
             citation: 'N.Y. Educ. Law § 1604(8)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -429,7 +434,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
             quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
             citation: 'N.Y. Civ. Serv. Law § 201(11)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -494,7 +500,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
             quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
             citation: 'N.Y. Civ. Serv. Law § 201(11)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -567,7 +574,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
             quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
             citation: 'N.Y. Civ. Serv. Law § 201(11)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -628,7 +636,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
             quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
             citation: 'N.Y. Civ. Serv. Law § 201(11)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { breakpointFor, layoutFor } from './use-breakpoint';
+import { breakpointFor, canvasWidthWithin, layoutFor } from './use-breakpoint';
 
 function at(width: number, height = 800, fontScale = 1, topBarHeight = 0) {
   return layoutFor({ width, height, fontScale, topBarHeight });
@@ -40,48 +40,96 @@ describe('breakpoints and layout', () => {
     expect(layout.feedColumnWidth).toBe(600);
     expect(layout.canvasWidth).toBe(600);
     expect(layout.showsRightColumn).toBe(false);
+    expect(layout.showsFeedAside).toBe(false);
   });
 
-  it('1024 by 768', () => {
+  it('1024 by 768: the feed column stands alone', () => {
     const layout = at(1024, 768);
     expect(layout.breakpoint).toBe('expanded');
     expect(layout.mainWidth).toBe(804);
-    expect(layout.feedColumnWidth).toBe(388);
+    // Beside the right column a card would be 376 wide, so the right column leaves.
+    expect(layout.showsFeedAside).toBe(false);
+    expect(layout.feedColumnWidth).toBe(630);
+    expect(layout.canvasWidth).toBe(630);
+    // A page keeps its action card at every expanded width.
+    expect(layout.showsRightColumn).toBe(true);
   });
 
-  it('1236 wide', () => {
-    expect(at(1236, 900).feedColumnWidth).toBe(600);
+  it('the right column leaves before a card is narrower than 500', () => {
+    // 220 of rail, 48 + 48 of gaps, 320 of right column and 12 inside the edge leave 500 at 1148.
+    expect(at(1147).showsFeedAside).toBe(false);
+    expect(at(1147).feedColumnWidth).toBe(630);
+    expect(at(1148).showsFeedAside).toBe(true);
+    expect(at(1148).feedColumnWidth).toBe(500);
+    expect(at(1236).showsFeedAside).toBe(true);
+    expect(at(1236).feedColumnWidth).toBe(588);
+    for (let width = 1024; width <= 1400; width += 1) {
+      const layout = at(width);
+      expect(layout.feedColumnWidth, String(width)).toBeGreaterThanOrEqual(500);
+      expect(layout.feedColumnWidth, String(width)).toBeLessThanOrEqual(630);
+      // The column, its gaps and the right column never ask for more than is right of the rail.
+      const asked = layout.showsFeedAside
+        ? 48 + layout.feedColumnWidth + 48 + 320 + 12
+        : layout.feedColumnWidth;
+      expect(asked, String(width)).toBeLessThanOrEqual(layout.mainWidth);
+    }
+  });
+
+  it('the feed column is 630 from 1278 up', () => {
+    expect(at(1277).feedColumnWidth).toBe(629);
+    expect(at(1278).feedColumnWidth).toBe(630);
+    expect(at(1280, 720).feedColumnWidth).toBe(630);
   });
 
   it('1440 by 900', () => {
     const layout = at(1440, 900);
     expect(layout.mainWidth).toBe(1060);
-    expect(layout.feedColumnWidth).toBe(600);
-    expect(layout.canvasWidth).toBeCloseTo(540.8, 10);
+    expect(layout.feedColumnWidth).toBe(630);
+    expect(layout.canvasWidth).toBe(630);
     expect(layout.showsRightColumn).toBe(true);
-  });
-
-  it('1440 by 900 under a 44 point top bar', () => {
-    expect(at(1440, 900, 1, 44).canvasWidth).toBeCloseTo(505.6, 10);
+    expect(layout.showsFeedAside).toBe(true);
   });
 
   it('1920 wide caps the content at 1280', () => {
     expect(at(1920, 1080).mainWidth).toBe(1060);
+    expect(at(1920, 1080).feedColumnWidth).toBe(630);
+    expect(at(2560, 1440).feedColumnWidth).toBe(630);
   });
 
-  it('an expanded window shorter than its fixed chrome keeps the narrowest canvas', () => {
-    // 224 points are reserved, so a window 200 high has no free height at all.
-    expect(at(1440, 200).canvasWidth).toBe(179);
-    expect(at(1440, 224).canvasWidth).toBe(179);
-    expect(at(1440, 200, 1, 44).canvasWidth).toBe(179);
-    // 0.8 x (448 - 224) is 179.2: from there up the height decides again.
-    expect(at(1440, 448).canvasWidth).toBeCloseTo(179.2, 10);
-    expect(at(1440, 447).canvasWidth).toBe(179);
-    for (const height of [0, 100, 224, 300, 900]) {
-      const layout = at(1024, height);
-      expect(layout.canvasWidth, String(height)).toBeGreaterThanOrEqual(179);
-      expect(layout.canvasWidth, String(height)).toBeLessThanOrEqual(layout.feedColumnWidth);
+  it('a card is as wide as its column whatever the height of the window', () => {
+    for (const width of [1024, 1236, 1280, 1440, 1920, 2560]) {
+      for (const height of [0, 200, 448, 720, 768, 800, 900, 1080, 1440]) {
+        for (const topBarHeight of [0, 44]) {
+          const layout = at(width, height, 1, topBarHeight);
+          expect(layout.canvasWidth, `${String(width)}x${String(height)}`).toBe(
+            layout.feedColumnWidth,
+          );
+          expect(layout.feedColumnWidth).toBe(at(width, 900).feedColumnWidth);
+        }
+      }
     }
+  });
+
+  it('the free height is the window less the top bar', () => {
+    expect(at(1440, 900).freeHeight).toBe(900);
+    expect(at(1440, 900, 1, 44).freeHeight).toBe(856);
+    expect(at(1440, 20, 1, 44).freeHeight).toBe(0);
+  });
+
+  it('canvasWidthWithin holds a 4:5 box inside a height', () => {
+    const layout = at(1440, 800);
+    // Four fifths of the room, in whole points, while that is under a canvas of the feed.
+    expect(canvasWidthWithin(layout, 720)).toBe(576);
+    expect(canvasWidthWithin(layout, 641)).toBe(512);
+    // With room to spare it is a canvas of the feed, and no wider.
+    expect(canvasWidthWithin(layout, 787.5)).toBe(630);
+    expect(canvasWidthWithin(layout, 5000)).toBe(630);
+    expect(canvasWidthWithin(at(820, 1180), 5000)).toBe(600);
+    // With none it is the narrowest a canvas is drawn at.
+    expect(canvasWidthWithin(layout, 0)).toBe(179);
+    expect(canvasWidthWithin(layout, -100)).toBe(179);
+    expect(canvasWidthWithin(layout, 224)).toBe(179);
+    expect(canvasWidthWithin(layout, 225)).toBe(180);
   });
 
   it('a compact canvas is the safe width less the feed gap at each side', () => {

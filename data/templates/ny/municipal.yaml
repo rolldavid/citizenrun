@@ -148,7 +148,12 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://advocate.nyc.gov/about/'
+            quote: 'The Public Advocate serves on the committee which selects the director of the New York City Independent Budget Office and appoints members to several boards and commissions, including one member of the New York City Planning Commission.'
+            citation: 'New York City Charter § 24; Office of the New York City Public Advocate, Duties of the Office'
         pay:
           kind: salary
           amount_cents: 21840000
@@ -404,7 +409,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT485-B/'
             quote: 'A county, city, town or village may, by local law, and a school district, except a city school district to which article fifty-two of the education law applies, may, by resolution, reduce the per centum of exemption otherwise allowed pursuant to this section'
             citation: 'N.Y. Real Property Tax Law § 485-b(7); N.Y. Village Law § 3-301(4)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -468,7 +474,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT485-B/'
             quote: 'A county, city, town or village may, by local law, and a school district, except a city school district to which article fifty-two of the education law applies, may, by resolution, reduce the per centum of exemption otherwise allowed pursuant to this section'
             citation: 'N.Y. Real Property Tax Law § 485-b(7)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -523,7 +530,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
             quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
             citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. Real Property Tax Law § 485-b(7)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -568,7 +576,8 @@ government_types:
             source_url: 'https://ecode360.com/13551216'
             quote: 'designate the depositories of all city moneys'
             citation: 'Buffalo City Charter § 7-4(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -637,7 +646,8 @@ government_types:
             source_url: 'https://ecode360.com/13551020'
             quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
             citation: 'Buffalo City Charter § 3-7(m)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -706,7 +716,8 @@ government_types:
             source_url: 'https://ecode360.com/13551020'
             quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
             citation: 'Buffalo City Charter § 3-7(m)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -775,7 +786,8 @@ government_types:
             source_url: 'https://ecode360.com/13551020'
             quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
             citation: 'Buffalo City Charter § 3-7(m)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -844,7 +856,8 @@ government_types:
             source_url: 'https://ecode360.com/13551020'
             quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
             citation: 'Buffalo City Charter § 3-7(m)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -913,7 +926,8 @@ government_types:
             source_url: 'https://ecode360.com/13551020'
             quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
             citation: 'Buffalo City Charter § 3-7(m)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -982,7 +996,8 @@ government_types:
             source_url: 'https://ecode360.com/13551020'
             quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
             citation: 'Buffalo City Charter § 3-7(m)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1051,7 +1066,8 @@ government_types:
             source_url: 'https://ecode360.com/13551020'
             quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
             citation: 'Buffalo City Charter § 3-7(m)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1120,7 +1136,8 @@ government_types:
             source_url: 'https://ecode360.com/13551020'
             quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
             citation: 'Buffalo City Charter § 3-7(m)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1189,7 +1206,8 @@ government_types:
             source_url: 'https://ecode360.com/13551020'
             quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
             citation: 'Buffalo City Charter § 3-7(m)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1253,7 +1271,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
             quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
             citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. Real Property Tax Law § 485-b(7)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1326,7 +1345,8 @@ government_types:
             source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
             quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
             citation: 'N.Y. Gen. City Law § 20(13)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1395,7 +1415,8 @@ government_types:
             source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
             quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
             citation: 'N.Y. Gen. City Law § 20(13)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1464,7 +1485,8 @@ government_types:
             source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
             quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
             citation: 'N.Y. Gen. City Law § 20(13)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1533,7 +1555,8 @@ government_types:
             source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
             quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
             citation: 'N.Y. Gen. City Law § 20(13)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1602,7 +1625,8 @@ government_types:
             source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
             quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
             citation: 'N.Y. Gen. City Law § 20(13)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1666,7 +1690,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
             quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
             citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. Real Property Tax Law § 485-b(7)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1711,7 +1736,8 @@ government_types:
             source_url: 'https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf'
             quote: 'The department of audit, headed by the city auditor, shall: (1) Conduct, at least annually, an audit (commonly known as a post-audit) of the affairs of every officer, department and board of the city, including the board of education and the Syracuse Housing Authority.'
             citation: 'Syracuse City Charter § 5-501(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1765,7 +1791,8 @@ government_types:
             source_url: 'https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf'
             quote: 'The council shall levy and cause to be raised by tax the amount of said budget, and the amount shall be levied, assessed and raised by tax upon the real and personal property liable to taxation in the city as provided by law and this charter.'
             citation: 'Syracuse City Charter § 4-108'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1831,7 +1858,8 @@ government_types:
             source_url: 'https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf'
             quote: 'The council shall levy and cause to be raised by tax the amount of said budget, and the amount shall be levied, assessed and raised by tax upon the real and personal property liable to taxation in the city as provided by law and this charter.'
             citation: 'Syracuse City Charter § 4-108'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1885,7 +1913,8 @@ government_types:
             source_url: 'https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf'
             quote: 'The council shall levy and cause to be raised by tax the amount of said budget, and the amount shall be levied, assessed and raised by tax upon the real and personal property liable to taxation in the city as provided by law and this charter.'
             citation: 'Syracuse City Charter § 4-108'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1949,7 +1978,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
             quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
             citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. Real Property Tax Law § 485-b(7)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2003,7 +2033,8 @@ government_types:
             source_url: 'https://ecode360.com/13986711'
             quote: 'The Treasurer shall be responsible for making all temporary investments of City funds as authorized by the General Municipal Law.'
             citation: 'Albany City Charter § 603(b)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2051,8 +2082,14 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
-        pay: null
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.albanyny.gov/318/Office-of-Audit-Control'
+            quote: 'Conducts performance, financial, and compliance audits of City departments and programs. Reviews financial activity, internal controls, and City investments. Certifies the accuracy and legality of accounts payable and expenditures.'
+            citation: 'Albany City Charter art. VI, § 602; City of Albany Office of Audit & Control'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2116,7 +2153,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
             quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
             citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. Real Property Tax Law § 485-b(7)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2185,7 +2223,8 @@ government_types:
             source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
             quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
             citation: 'N.Y. Gen. City Law § 20(13)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2254,7 +2293,8 @@ government_types:
             source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
             quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
             citation: 'N.Y. Gen. City Law § 20(13)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2323,7 +2363,8 @@ government_types:
             source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
             quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
             citation: 'N.Y. Gen. City Law § 20(13)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2392,7 +2433,8 @@ government_types:
             source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
             quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
             citation: 'N.Y. Gen. City Law § 20(13)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2461,7 +2503,8 @@ government_types:
             source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
             quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
             citation: 'N.Y. Gen. City Law § 20(13)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2530,7 +2573,8 @@ government_types:
             source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
             quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
             citation: 'N.Y. Gen. City Law § 20(13)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2599,7 +2643,8 @@ government_types:
             source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
             quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
             citation: 'N.Y. Gen. City Law § 20(13)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2643,7 +2688,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
             quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
             citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. Real Property Tax Law § 485-b(7)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2713,7 +2759,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
             quote: 'The term "agreement" means the result of the exchange of mutual promises between the chief executive officer of a public employer and an employee organization which becomes a binding contract, for the period set forth therein, except as to any provisions therein which require approval by a legislative body, and as to those provisions, shall become binding when the appropriate legislative body gives its approval.'
             citation: 'N.Y. Civil Service Law § 201(12)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2781,7 +2828,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN64/'
             quote: 'Shall have the general management and control of the finances of the town and shall designate in the manner provided by section ten of the general municipal law the depositaries in which the supervisor, town clerk, tax collector, tax receiver, and trustees of the freeholders and commonalty of a town shall deposit and secure all moneys coming into their hands by virtue of their offices.'
             citation: 'N.Y. Town Law § 64(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2833,7 +2881,8 @@ government_types:
             source_url: https://legislation.nysenate.gov/pdf/laws/TWN84-A/
             quote: 'the town clerk shall make an appropriate entry on the list indicating that an absentee ballot has been applied for by, and issued to, the applicant.'
             citation: 'N.Y. Town Law § 84-a(3), absentee ballot records for special town elections'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2884,7 +2933,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/HAY284/'
             quote: 'shall be expended for the repair and improvement of such highways, sluices, culverts, and bridges and walks, at such places and in such manner as may be agreed upon by the town board and the town superintendent of highways.'
             citation: 'N.Y. Highway Law § 284'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2952,7 +3002,8 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
             quote: 'The term "agreement" means the result of the exchange of mutual promises between the chief executive officer of a public employer and an employee organization which becomes a binding contract, for the period set forth therein, except as to any provisions therein which require approval by a legislative body, and as to those provisions, shall become binding when the appropriate legislative body gives its approval.'
             citation: 'N.Y. Civil Service Law § 201(12)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

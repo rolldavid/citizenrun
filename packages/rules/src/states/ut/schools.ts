@@ -389,7 +389,11 @@ const LOCAL_BOARD_FILING_OFFICER = cite(
 );
 const LOCAL_BOARD_FEE_CENTS = 5000;
 
-function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+type PartialWhereTrack = Omit<TrackOut, 'whereToFile'> & {
+  readonly whereToFile?: TrackOut['whereToFile'];
+};
+
+function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): Omit<TrackOut, 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -400,7 +404,6 @@ function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     fee: null,
     signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -416,7 +419,7 @@ function fromDay(citation: Citation, contest: ContestRef): boolean {
  * office's salary) and the signature count (the lesser of two numbers) have no form the track
  * holds, and the signatures are due by a day each party's convention sets: all three are null.
  */
-function partyPrimaryTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
+function partyPrimaryTrack(contest: ContestRef, holidays: StateHolidays): PartialWhereTrack {
   const period = declarationPeriod(contest, holidays);
   const { opens, closes } = period.value;
   return {
@@ -495,7 +498,7 @@ function versionOn<T>(versions: readonly Versioned<T>[], d: IsoDate): T | null {
 }
 
 /** The unaffiliated candidate's certificate of nomination, by the text in force on the general. */
-function unaffiliatedTrack(contest: ContestRef, holidays: StateHolidays): TrackOut | null {
+function unaffiliatedTrack(contest: ContestRef, holidays: StateHolidays): PartialWhereTrack | null {
   const rule = versionOn(UNAFFILIATED_RULES, contest.date);
   if (rule === null) {
     return null;
@@ -546,14 +549,14 @@ function nonpartisanTrack(contest: ContestRef, holidays: StateHolidays): TrackOu
   };
 }
 
-function present(tracks: readonly (TrackOut | null)[]): readonly TrackOut[] {
-  return tracks.filter((t): t is TrackOut => t !== null);
+function present(tracks: readonly (PartialWhereTrack | null)[]): readonly PartialWhereTrack[] {
+  return tracks.filter((t): t is PartialWhereTrack => t !== null);
 }
 
 function filingTracks(
   input: { readonly office: OfficeRef; readonly contest: ContestRef },
   holidays: StateHolidays,
-): readonly TrackOut[] {
+): readonly PartialWhereTrack[] {
   const { contest } = input;
   switch (input.office.trackSet) {
     case UT_SCHOOL_STATE_BOARD:
@@ -720,7 +723,7 @@ export const utSchoolsPart: StateRulesPart = {
   runPlanOfficeTypes: OFFICE_TYPES,
   contests,
   filingTracks: (input, holidays) =>
-    withUtahFilingOfficer(input.office, filingTracks(input, holidays)),
+    withUtahFilingOfficer(input.office, input.contest.date, filingTracks(input, holidays)),
   // A local board is canvassed by its county and a State Board of Education district by its county
   // or, when it spans counties, by the state board of canvassers (Utah Code 20A-4-301, 20A-4-306):
   // which one is not in the office reference, so no day is given.

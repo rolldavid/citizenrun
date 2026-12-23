@@ -693,6 +693,35 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Every Virginia county is governed by an elected board of supervisors (Va. Const. art. VII,
+      # § 5; Va. Code § 15.2-1400); counties without an explicit entry take this placeholder.
+      - key: county-board-of-supervisors
+        office_type: county-commission
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: va_june_primary
+        track_set: va_partisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: city
     kind: city
     unit_type_codes:
@@ -1017,6 +1046,38 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Every Virginia independent city elects a governing council under its charter (Va. Const.
+      # art. VII, § 5); cities without an explicit council entry take this placeholder.
+      - key: city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: va_november_general
+        track_set: va_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
       - key: virginia-beach-mayor
         office_type: mayor
         applies_to:
@@ -4203,8 +4264,19 @@ party_committee:
       schedule: va_no_public_election
       track_set: va_partisan
       partisan: null
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter5/section24.2-509/'
+          quote: 'The duly constituted authorities of the political party for the district, county, city, or town in which any other office is to be filled shall have the right to determine the method by which a party nomination for that office shall be made.'
+          citation: 'Va. Code § 24.2-509(A)'
+        - power: 'poll-worker-appointments'
+          relevance: 2
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter1/section24.2-115/'
+          quote: 'If practicable, officers shall be appointed from lists of nominations filed by the political parties entitled to appointments. The party shall file its nominations with the secretary of the electoral board at least 10 days before February 1 each year.'
+          citation: 'Va. Code § 24.2-115'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility: []

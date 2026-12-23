@@ -232,7 +232,7 @@ describe('OK special-district rules', () => {
       '2033-05-13',
     ]);
     expect(track2027?.closesTime).toBeNull();
-    expect(track2027?.fee).toBeNull();
+    expect(track2027?.fee?.value).toEqual({ kind: 'none' });
     expect(track2027?.whereToFile?.value).toMatch(/local conservation district/);
     // A tie's runoff is held within thirty days on no fixed date: no contest, so no track.
     expect(tracks(conservation(2), general('2027-06-08'))).toEqual([]);

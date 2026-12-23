@@ -245,10 +245,26 @@ describe('Indiana statute pass, school', () => {
   }
 
   it('a placeholder board carries no statute powers and no defaults', () => {
-    // The board powers of IC 20-26-5 could not be read (the code site draws its text in a browser
-    // only), so the entry lists none; and a placeholder office gets no power rows at all
-    // (PIPE-expand step 2), so neither quoted powers nor the type's defaults reach a board.
-    expect(boardEntry().powers).toEqual([]);
+    // The school-board template entry carries its cited IC 20-26-5-4 powers, while expanded
+    // placeholder offices still receive no power rows.
+    expect(boardEntry().powers).toEqual([
+      {
+        power: 'school-governance',
+        relevance: 3,
+        citation: 'IC 20-26-5-4(a)(2)',
+        source_url: 'https://iga.in.gov/laws/2026/ic/titles/20',
+        quote:
+          'To take charge of, manage, and conduct the educational affairs of the school corporation and to establish, locate, and provide the necessary schools, school libraries, other libraries where permitted by law, other buildings, facilities, property, and equipment.',
+      },
+      {
+        power: 'public-employee-bargaining',
+        relevance: 2,
+        citation: 'IC 20-26-5-4(a)(8)(A)',
+        source_url: 'https://iga.in.gov/laws/2026/ic/titles/20',
+        quote:
+          'Employ, contract for, and discharge superintendents, supervisors, principals, teachers, librarians, athletic coaches',
+      },
+    ]);
     expect(boardEntry().placeholder).toBe(true);
     for (const key of [FORT_WAYNE, INDIANAPOLIS, EAST_CHICAGO]) {
       const office = board(key);

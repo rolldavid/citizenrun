@@ -274,10 +274,9 @@ function independentTrack(year: number): TrackOut {
     closesTime: computed(NOON, KS_COURT_INDEPENDENT),
     petitionOpens: null,
     petitionDue: closes,
-    fee: null,
-    // 25-303(d): 4% of the qualified voters of the district or county, within bounds no
-    // SignatureRule expresses: not known yet.
-    signatures: null,
+    fee: computed({ kind: 'none' }, KS_COURT_INDEPENDENT),
+    // K.S.A. 25-303(d): 4% of qualified voters, never fewer than 25 nor more than 5,000 signers.
+    signatures: computed({ kind: 'range', min: 25, max: 5000 }, KS_COURT_INDEPENDENT),
     alternatives: [],
     whereToFile: computed('the office of the secretary of state', WHERE),
     withdrawalDeadline: computed(ksCourtPrimaryDate(year), NOMINATION_WITHDRAWAL),
@@ -293,7 +292,7 @@ function writeInTrack(contest: ContestRef): TrackOut {
     closesTime: computed(NOON, WRITE_IN),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, WRITE_IN),
     signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     whereToFile: computed('the appropriate county election office', WRITE_IN),

@@ -3,7 +3,7 @@
 import type { Citation, ContestRef, OfficeRef, TrackOut } from '../../types.ts';
 
 const sourceUrl = 'https://olls.info/crs/crs2026-title-01.pdf';
-const validFrom = '2027-01-01'; // first regular cycle served with the 2026 code
+const validFrom = '2022-01-01'; // C.R.S. 1-4-907 (amended 1995) and 1-4-1101(1) (enacted 1993)
 const PETITION: Citation = {
   citation: 'C.R.S. 1-4-907',
   sourceUrl,
@@ -62,21 +62,28 @@ function recipient(office: OfficeRef): string | null {
   }
 }
 
+type TrackWithoutWhere = Omit<TrackOut, 'whereToFile'> & {
+  readonly whereToFile?: TrackOut['whereToFile'];
+};
+
 export function withPartisanOffice(
   office: OfficeRef,
   contest: ContestRef,
-  tracks: readonly TrackOut[],
+  tracks: readonly TrackWithoutWhere[],
 ): readonly TrackOut[] {
+  const materialize = (list: readonly TrackWithoutWhere[]): readonly TrackOut[] =>
+    list.map((track) => ({ ...track, whereToFile: track.whereToFile ?? null }));
   if (
     contest.date < validFrom ||
     (contest.kind !== 'primary' && contest.kind !== 'general') ||
     tracks.length === 0
   )
-    return tracks;
+    return materialize(tracks);
   const value = recipient(office);
-  if (!value) return tracks;
+  if (!value) return materialize(tracks);
   return tracks.map((track) => {
-    if (track.whereToFile !== null) return track;
+    const existing = track.whereToFile ?? null;
+    if (existing !== null) return { ...track, whereToFile: existing };
     const citation =
       track.track === 'write_in'
         ? AFFIDAVIT
@@ -84,6 +91,6 @@ export function withPartisanOffice(
             track.petitionDue !== null
           ? PETITION
           : null;
-    return citation ? { ...track, whereToFile: { value, citation } } : track;
+    return { ...track, whereToFile: citation ? { value, citation } : null };
   });
 }

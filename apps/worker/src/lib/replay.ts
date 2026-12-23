@@ -27,6 +27,8 @@ export const ModerationReplayEntrySchema = z
     userHash: UserHash.nullable(),
     reason: SuspendedReasonSchema.nullable(),
     at: z.iso.datetime(),
+    // Only on the suspension of an account found to be under 13; every other entry leaves it out.
+    under13: z.literal(true).optional(),
   })
   .strict();
 
@@ -61,10 +63,11 @@ function bodyOf(prefix: ReplayPrefix, entry: unknown): { at: string; json: strin
   if (!parsed.success) {
     return null;
   }
-  const { v, kind, targetType, targetId, userHash, reason, at } = parsed.data;
+  const { v, kind, targetType, targetId, userHash, reason, at, under13 } = parsed.data;
   return {
     at,
-    json: JSON.stringify({ v, kind, targetType, targetId, userHash, reason, at }),
+    // An absent field writes no key.
+    json: JSON.stringify({ v, kind, targetType, targetId, userHash, reason, at, under13 }),
   };
 }
 

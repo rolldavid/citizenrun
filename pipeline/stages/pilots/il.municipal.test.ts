@@ -143,7 +143,7 @@ describe('Illinois municipal family', () => {
       mayor: ['applies_to', 'term_years', 'eligibility', 'pay'],
       'city-clerk': ['applies_to', 'eligibility', 'pay'],
       'city-treasurer': ['applies_to', 'eligibility', 'pay', 'seats'],
-      'city-council': [],
+      'city-council': ['pay'],
       // The statute pass: the clerk is a township officer (O-K); the township board sets each
       // township officer's pay (60 ILCS 1/65-20(a)).
       'township-supervisor': ['eligibility', 'pay'],
@@ -343,6 +343,12 @@ const ALDERPERSON_KEYS = ['3000', '15000', '20000', '50000', '70000', '90000', '
 );
 const MUNICIPAL_CLERK: readonly PowerRow[] = [['election-administration', 1]];
 const MUNICIPAL_TREASURER: readonly PowerRow[] = [['public-fund-investment', 3]];
+const PLACEHOLDER_COUNCIL: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['property-tax-levy', 3],
+  ['building-energy-codes', 3],
+  ['police-jail-budget', 2],
+];
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'chicago-mayor': EXECUTIVE,
   'chicago-clerk': MUNICIPAL_CLERK,
@@ -353,9 +359,11 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'village-clerk': MUNICIPAL_CLERK,
   mayor: EXECUTIVE,
   'city-clerk': MUNICIPAL_CLERK,
+  'city-council': PLACEHOLDER_COUNCIL,
   'city-treasurer': MUNICIPAL_TREASURER,
   ...Object.fromEntries(ALDERPERSON_KEYS.map((key) => [key, COUNCIL])),
   'town-president': EXECUTIVE,
+  'town-trustees': PLACEHOLDER_COUNCIL,
   'town-clerk': MUNICIPAL_CLERK,
   'township-clerk': [['election-administration', 1]],
   'township-supervisor': TOWNSHIP_BOARD,
@@ -437,9 +445,13 @@ describe('Illinois statute pass, municipal', () => {
       }
     }
     expect(found).toEqual(STATUTE_POWERS);
-    // A placeholder office gets no power rows (PIPE-expand), so the bodies each unit sets carry none.
-    expect(entry('city-council').powers).toEqual([]);
-    expect(entry('town-trustees').powers).toEqual([]);
+    // Placeholder council entries carry their statutory powers on the template entry.
+    expect(entry('city-council').powers.map((p): PowerRow => [p.power, p.relevance])).toEqual(
+      PLACEHOLDER_COUNCIL,
+    );
+    expect(entry('town-trustees').powers.map((p): PowerRow => [p.power, p.relevance])).toEqual(
+      PLACEHOLDER_COUNCIL,
+    );
 
     // The expanded offices carry the entry's quoted rows in place of the national defaults.
     const cases: [string, string, string][] = [

@@ -43,6 +43,7 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { MemoryBucket } from '../../testing/memory-bucket.ts';
 import { SidecarSchema, readSavedSample } from '../../testing/saved-sample.ts';
 import { parseCents } from '../amounts.ts';
+import { stateAdapterFor } from './adapters.ts';
 import type { StatePerson } from './inputs.ts';
 import { filerNameVariants, proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
@@ -708,6 +709,386 @@ describe('the co-tracer rows', () => {
     expect(sum(after.rows) - sum(before.rows)).toBe(3_000);
     expect(after.report.datasets[CO_DATASET_ID]?.edition).toBe('2025');
   });
+
+  it('withholds person-shaped, personal-data or first-named organisation rows while keeping real organisation names', async () => {
+    const filerId = FILER_IDS[0] ?? '';
+    const rows = [
+      madeUp(filerId, {
+        RecordID: 'FIXTURE-911',
+        ContributorType: 'Other',
+        LastName: 'DOE, JANE',
+        FirstName: '',
+        ContributionAmount: '200',
+      }),
+      madeUp(filerId, {
+        RecordID: 'FIXTURE-912',
+        ContributorType: 'Business',
+        LastName: '123 Fixture St',
+        FirstName: '',
+        ContributionAmount: '250',
+      }),
+      madeUp(filerId, {
+        RecordID: 'FIXTURE-913',
+        ContributorType: 'Business',
+        LastName: 'person@example.test',
+        FirstName: '',
+        ContributionAmount: '300',
+      }),
+      madeUp(filerId, {
+        RecordID: 'FIXTURE-914',
+        ContributorType: 'Corporation',
+        LastName: 'Fixture',
+        FirstName: 'Alex',
+        ContributionAmount: '350',
+      }),
+      madeUp(filerId, {
+        RecordID: 'FIXTURE-915',
+        ContributorType: 'Political Committee',
+        LastName: 'DOE, JANE PAC',
+        FirstName: '',
+        ContributionAmount: '400',
+      }),
+    ];
+    const result = await run({ store: { editions: only2024(rows) }, filerIds: [filerId] });
+    expect(
+      result.rows.map((row) => [row.contributorClass, row.amountCents, row.organisationName]),
+    ).toEqual([
+      ['Other', 20_000, null],
+      ['Business', 25_000, null],
+      ['Business', 30_000, null],
+      ['Corporation', 35_000, null],
+      ['Political Committee', 40_000, 'DOE, JANE PAC'],
+    ]);
+    expect(result.report.rowsDropped).toContainEqual({ reason: 'entity_unnamed', count: 4 });
+  });
+
+  it('counts itemised and coordinated non-monetary in-kind receipts in totals', async () => {
+    const filerId = FILER_IDS[0] ?? '';
+    const rows = [
+      madeUp(filerId, {
+        RecordID: 'FIXTURE-921',
+        ContributorType: 'Political Committee',
+        ContributionType: 'Non-Monetary (Itemized)',
+        LastName: 'FIXTURE IN-KIND PAC',
+        FirstName: '',
+        ContributionAmount: '125.50',
+      }),
+      madeUp(filerId, {
+        RecordID: 'FIXTURE-922',
+        ContributorType: 'Political Party Committee',
+        ContributionType: 'Non-Monetary (Coordinated)',
+        LastName: 'FIXTURE PARTY COMMITTEE',
+        FirstName: '',
+        ContributionAmount: '74.50',
+      }),
+    ];
+    const result = await run({ store: { editions: only2024(rows) }, filerIds: [filerId] });
+    expect(result.rows.reduce((sum, row) => sum + row.amountCents, 0)).toBe(20_000);
+    expect(result.rows.map((row) => row.organisationName)).toEqual([
+      'FIXTURE IN-KIND PAC',
+      'FIXTURE PARTY COMMITTEE',
+    ]);
+  });
+
+  it('keeps only the latest record in a multi-step amendment chain', async () => {
+    const filerId = FILER_IDS[0] ?? '';
+    const rows = [
+      madeUp(filerId, {
+        RecordID: 'FIXTURE-931',
+        Amended: 'Y',
+        ContributionAmount: '100',
+      }),
+      madeUp(filerId, {
+        RecordID: 'FIXTURE-932',
+        Amended: 'Y',
+        Amendment: 'Y',
+        AmendedRecordID: 'FIXTURE-931',
+        ContributionAmount: '-100',
+      }),
+      madeUp(filerId, {
+        RecordID: 'FIXTURE-933',
+        Amended: 'Y',
+        Amendment: 'Y',
+        AmendedRecordID: 'FIXTURE-931',
+        ContributionAmount: '150',
+      }),
+      madeUp(filerId, {
+        RecordID: 'FIXTURE-934',
+        Amended: 'N',
+        Amendment: 'Y',
+        AmendedRecordID: 'FIXTURE-933',
+        ContributionAmount: '-150',
+      }),
+      madeUp(filerId, {
+        RecordID: 'FIXTURE-935',
+        Amended: 'N',
+        Amendment: 'Y',
+        AmendedRecordID: 'FIXTURE-933',
+        ContributionAmount: '225',
+      }),
+    ];
+    const result = await run({ store: { editions: only2024(rows) }, filerIds: [filerId] });
+    expect(result.rows.map((row) => [row.contributorClass, row.amountCents])).toEqual([
+      ['Individual', 22_500],
+    ]);
+    expect(result.report.duplicatesRemoved).toBe(4);
+  });
+
+  it('an amended original with a replacement and no reversal row is superseded rather than double-counted', async () => {
+    const filerId = FILER_IDS[0] ?? '';
+    const original = madeUp(filerId, {
+      RecordID: 'FIXTURE-941',
+      Amended: 'Y',
+      ContributionAmount: '100',
+    });
+    const replacement = madeUp(filerId, {
+      RecordID: 'FIXTURE-942',
+      Amended: 'N',
+      Amendment: 'Y',
+      AmendedRecordID: 'FIXTURE-941',
+      ContributionAmount: '150',
+    });
+    const result = await run({
+      store: { editions: only2024([original, replacement]) },
+      filerIds: [filerId],
+    });
+    expect(result.rows.map((row) => [row.contributorClass, row.amountCents])).toEqual([
+      ['Individual', 15_000],
+    ]);
+    expect(result.report.duplicatesRemoved).toBe(1);
+  });
+
+  it('a linked replacement supersedes its target even when the original was not flagged Amended', async () => {
+    const filerId = FILER_IDS[0] ?? '';
+    const original = madeUp(filerId, {
+      RecordID: 'FIXTURE-943',
+      Amended: 'N',
+      ContributionAmount: '100',
+    });
+    const replacement = madeUp(filerId, {
+      RecordID: 'FIXTURE-944',
+      Amended: 'N',
+      Amendment: 'Y',
+      AmendedRecordID: 'FIXTURE-943',
+      ContributionAmount: '125',
+    });
+    const result = await run({
+      store: { editions: only2024([original, replacement]) },
+      filerIds: [filerId],
+    });
+    expect(result.rows.map((row) => [row.contributorClass, row.amountCents])).toEqual([
+      ['Individual', 12_500],
+    ]);
+    expect(result.report.duplicatesRemoved).toBe(1);
+  });
+
+  it('a mismatched or unmatched negative reversal is superseded and never reduces the replacement total', async () => {
+    const filerId = FILER_IDS[0] ?? '';
+    const mismatched = await run({
+      store: {
+        editions: only2024([
+          madeUp(filerId, {
+            RecordID: 'FIXTURE-945',
+            Amended: 'Y',
+            ContributionAmount: '100',
+          }),
+          madeUp(filerId, {
+            RecordID: 'FIXTURE-946',
+            Amended: 'Y',
+            Amendment: 'Y',
+            AmendedRecordID: 'FIXTURE-945',
+            ContributionAmount: '-50',
+          }),
+          madeUp(filerId, {
+            RecordID: 'FIXTURE-947',
+            Amended: 'N',
+            Amendment: 'Y',
+            AmendedRecordID: 'FIXTURE-945',
+            ContributionAmount: '150',
+          }),
+        ]),
+      },
+      filerIds: [filerId],
+    });
+    expect(mismatched.rows.map((row) => [row.contributorClass, row.amountCents])).toEqual([
+      ['Individual', 15_000],
+    ]);
+    expect(mismatched.report.duplicatesRemoved).toBe(2);
+
+    const unmatched = await run({
+      store: {
+        editions: only2024([
+          madeUp(filerId, {
+            RecordID: 'FIXTURE-948',
+            Amended: 'Y',
+            Amendment: 'Y',
+            AmendedRecordID: 'FIXTURE-PRIOR',
+            ContributionAmount: '-100',
+          }),
+          madeUp(filerId, {
+            RecordID: 'FIXTURE-949',
+            Amended: 'N',
+            Amendment: 'Y',
+            AmendedRecordID: 'FIXTURE-PRIOR',
+            ContributionAmount: '150',
+          }),
+        ]),
+      },
+      filerIds: [filerId],
+    });
+    expect(unmatched.rows.map((row) => [row.contributorClass, row.amountCents])).toEqual([
+      ['Individual', 15_000],
+    ]);
+    expect(unmatched.report.duplicatesRemoved).toBe(1);
+  });
+
+  it('multi-step amendments without reversals keep only the final version, while split replacements keep all unamended parts', async () => {
+    const filerId = FILER_IDS[0] ?? '';
+    const chained = await run({
+      store: {
+        editions: only2024([
+          madeUp(filerId, { RecordID: 'FIXTURE-951', Amended: 'Y', ContributionAmount: '100' }),
+          madeUp(filerId, {
+            RecordID: 'FIXTURE-952',
+            Amended: 'Y',
+            Amendment: 'Y',
+            AmendedRecordID: 'FIXTURE-951',
+            ContributionAmount: '150',
+          }),
+          madeUp(filerId, {
+            RecordID: 'FIXTURE-953',
+            Amended: 'N',
+            Amendment: 'Y',
+            AmendedRecordID: 'FIXTURE-952',
+            ContributionAmount: '225',
+          }),
+        ]),
+      },
+      filerIds: [filerId],
+    });
+    expect(chained.rows.map((row) => [row.contributorClass, row.amountCents])).toEqual([
+      ['Individual', 22_500],
+    ]);
+    expect(chained.report.duplicatesRemoved).toBe(2);
+
+    const sameTarget = await run({
+      store: {
+        editions: only2024([
+          madeUp(filerId, { RecordID: 'FIXTURE-961', Amended: 'Y', ContributionAmount: '100' }),
+          madeUp(filerId, {
+            RecordID: 'FIXTURE-962',
+            Amended: 'Y',
+            Amendment: 'Y',
+            AmendedRecordID: 'FIXTURE-961',
+            ContributionAmount: '150',
+          }),
+          madeUp(filerId, {
+            RecordID: 'FIXTURE-963',
+            Amended: 'N',
+            Amendment: 'Y',
+            AmendedRecordID: 'FIXTURE-961',
+            ContributionAmount: '225',
+          }),
+        ]),
+      },
+      filerIds: [filerId],
+    });
+    expect(sameTarget.rows.map((row) => [row.contributorClass, row.amountCents])).toEqual([
+      ['Individual', 22_500],
+    ]);
+    expect(sameTarget.report.duplicatesRemoved).toBe(2);
+
+    const split = await run({
+      store: {
+        editions: only2024([
+          madeUp(filerId, { RecordID: 'FIXTURE-971', Amended: 'Y', ContributionAmount: '100' }),
+          madeUp(filerId, {
+            RecordID: 'FIXTURE-972',
+            Amended: 'N',
+            Amendment: 'Y',
+            AmendedRecordID: 'FIXTURE-971',
+            ContributionAmount: '60',
+          }),
+          madeUp(filerId, {
+            RecordID: 'FIXTURE-973',
+            Amended: 'N',
+            Amendment: 'Y',
+            AmendedRecordID: 'FIXTURE-971',
+            ContributionAmount: '40',
+          }),
+        ]),
+      },
+      filerIds: [filerId],
+    });
+    expect(split.rows.map((row) => [row.contributorClass, row.amountCents])).toEqual([
+      ['Individual', 10_000],
+    ]);
+    expect(split.report.duplicatesRemoved).toBe(1);
+  });
+
+  it('a later-year replacement without a reversal supersedes the prior-year original, and a self-referencing row stays kept', async () => {
+    const filerId = FILER_IDS[0] ?? '';
+    const crossYear = await run({
+      store: {
+        editions: new Map([
+          [2023, { header: HEADER, rows: [] }],
+          [
+            2024,
+            {
+              header: HEADER,
+              rows: [
+                madeUp(filerId, {
+                  RecordID: 'FIXTURE-981',
+                  Amended: 'Y',
+                  ContributionAmount: '100',
+                }),
+              ],
+            },
+          ],
+          [
+            2025,
+            {
+              header: HEADER,
+              rows: [
+                madeUp(filerId, {
+                  RecordID: 'FIXTURE-982',
+                  Amended: 'N',
+                  Amendment: 'Y',
+                  AmendedRecordID: 'FIXTURE-981',
+                  ContributionAmount: '150',
+                  FiledDate: '2025-01-15 00:00:00',
+                }),
+              ],
+            },
+          ],
+        ]),
+      },
+      filerIds: [filerId],
+    });
+    expect(crossYear.rows.map((row) => [row.contributorClass, row.amountCents])).toEqual([
+      ['Individual', 15_000],
+    ]);
+    expect(crossYear.report.duplicatesRemoved).toBe(1);
+
+    const selfRef = await run({
+      store: {
+        editions: only2024([
+          madeUp(filerId, {
+            RecordID: 'FIXTURE-991',
+            Amended: 'Y',
+            Amendment: 'Y',
+            AmendedRecordID: 'FIXTURE-991',
+            ContributionAmount: '100',
+          }),
+        ]),
+      },
+      filerIds: [filerId],
+    });
+    expect(selfRef.rows.map((row) => [row.contributorClass, row.amountCents])).toEqual([
+      ['Individual', 10_000],
+    ]);
+    expect(selfRef.report.duplicatesRemoved).toBe(0);
+  });
 });
 
 describe('the co-tracer filers', () => {
@@ -1080,6 +1461,7 @@ describe('the co-tracer entry and the saved files', () => {
     expect(coTracerProfile.duplicateRule).toBe('superseded_original');
     expect(coTracerProfile.termYears).toBeNull();
     expect(coTracerProfile.datasets).toEqual([CO_DATASET_ID]);
+    expect(stateAdapterFor('CO')).toBe(coTracerEntry);
     expect('summaries' in coTracerEntry.create(unclassifiedStateClassifier())).toBe(false);
   });
 

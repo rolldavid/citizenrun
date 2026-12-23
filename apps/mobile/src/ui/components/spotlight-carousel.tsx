@@ -4,6 +4,7 @@ import type { JSX, ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import type {
+  GestureResponderEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollViewInstance,
@@ -14,6 +15,7 @@ import { useCarouselJumpAnimated } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useShortcut } from '@/ui/shortcuts';
 import { radius, rule, size, space } from '@/ui/tokens';
+import { HeroSourceView, useHeroSource } from '@/ui/transition';
 
 import { ActionRow } from './action-row';
 import { CardShell } from './card-shell';
@@ -99,6 +101,7 @@ type PagerPageProps = {
   /** True for the page a screen reader and the Tab key reach: the page in view, and one that holds the focus. */
   exposed: boolean;
   width: number;
+  /** What a press does before the page's own address is opened: the carousel pages, or the screen is told. */
   onPress: () => void;
   onFocusChange: (focused: boolean) => void;
   testID: string;
@@ -108,7 +111,9 @@ type PagerPageProps = {
  * One page of the pager: its canvas, a still that reaches no screen reader, under a press target
  * that fills the page but for a focus ring's reach, named by the canvas's alt text. An office page is a link to its office;
  * the title page is a button. A page out of view is hidden from screen readers and from the Tab key,
- * unless it holds the focus: what has the focus is never hidden.
+ * unless it holds the focus: what has the focus is never hidden. In a list that marks its cards as
+ * sources, an office page's canvas grows into the office's hero (MO-card-to-page): each page is a
+ * source of its own, so what flies is the canvas of the page that was pressed.
  */
 function PagerPage({
   page,
@@ -118,6 +123,18 @@ function PagerPage({
   onFocusChange,
   testID,
 }: PagerPageProps): JSX.Element {
+  // The title page has no address, so it is never a source.
+  const hero = useHeroSource({
+    kind: 'cardToPage',
+    href: page.href ?? undefined,
+    content: page.canvas,
+  });
+  // The carousel's own part first. A transition that takes the press opens the office itself, so
+  // the link is kept from following its address as well.
+  const press = (event: GestureResponderEvent): void => {
+    onPress();
+    if (hero.open(event)) event.preventDefault();
+  };
   const height = width / BOX_RATIO;
   const box: ViewStyle = { width, height };
   const inside: ViewStyle = {
@@ -131,13 +148,15 @@ function PagerPage({
     hover: 'none',
     radius: radius.none,
     focusable: exposed,
-    onPress,
+    onPressEvent: press,
     onFocusChange,
     testID,
   } as const;
   return (
     <View style={[box, CUT]} {...(exposed ? {} : UNREAD)}>
-      <View {...UNREAD}>{page.canvas}</View>
+      <View {...UNREAD}>
+        <HeroSourceView binding={hero}>{page.canvas}</HeroSourceView>
+      </View>
       <View style={TARGET}>
         {page.href === null ? (
           <Pressable role="button" {...target}>

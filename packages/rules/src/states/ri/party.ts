@@ -319,8 +319,8 @@ function committeeTrack(year: number, holidays: StateHolidays): TrackOut {
     closesTime: computed(FOUR_PM, DECLARATION_HOUR),
     petitionOpens,
     petitionDue: papersDue,
-    // No section of chapter 17-14 read charges a filing fee.
-    fee: null,
+    // Declaration and nomination papers only; chapter 17-14 charges no filing fee.
+    fee: computed({ kind: 'none' }, DECLARATION_PERIOD),
     signatures: computed({ kind: 'fixed', count: UNENDORSED_SIGNERS }, UNENDORSED_SIGNATURES),
     alternatives: [],
     whereToFile: computed(LOCAL_BOARD, WHERE_TO_FILE),

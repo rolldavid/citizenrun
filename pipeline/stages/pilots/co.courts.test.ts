@@ -236,8 +236,8 @@ describe('Colorado courts family', () => {
     expect(
       rules
         .filingTracks({ office, contest: { date: '2026-11-03', kind: 'retention', party: null } })
-        .map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.fee]),
-    ).toEqual([['incumbent', '2026-05-04', '2026-08-03', null]]);
+        .map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.fee?.value]),
+    ).toEqual([['incumbent', '2026-05-04', '2026-08-03', { kind: 'none' }]]);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -443,9 +443,18 @@ describe('Colorado statute pass, court', () => {
     expect(powersOf('Judge of the Colorado Court of Appeals').map((p) => p.power_id)).toEqual([
       'bail-and-sentencing',
     ]);
-    // Denver's juvenile court carries C.R.S. § 13-8-103; Denver's probate court has no matching
-    // power id, so its entry keeps no statute powers and the trial judge's national defaults stand.
-    expect(entry('denver-probate-court-judge').powers).toEqual([]);
+    // Denver's juvenile court carries C.R.S. § 13-8-103 and Denver's probate court carries C.R.S.
+    // § 13-9-103(1)(a) estate-administration jurisdiction.
+    expect(entry('denver-probate-court-judge').powers).toEqual([
+      {
+        power: 'public-fund-investment',
+        relevance: 1,
+        citation: 'C.R.S. § 13-9-103(1)(a)',
+        source_url: 'https://olls.info/crs/crs2026-title-13.htm',
+        quote:
+          'The probate court of the city and county of Denver has original and exclusive jurisdiction in said city and county of: (a) The administration, settlement, and distribution of estates of decedents, wards, and absentees;',
+      },
+    ]);
     expect(
       entry('denver-juvenile-court-judge').powers.map((p) => [
         p.power,

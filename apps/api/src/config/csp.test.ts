@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { DOCUMENT_PAGE_CSS, PUBLIC_HERO_CSS } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { testApiEnv } from '../testing/env.ts';
+import { HERO_FIRST_JS } from '../web/hero-first.ts';
 import { UNSUBSCRIBE_PAGE_JS } from '../web/unsubscribe.ts';
 import {
   CSP_ENFORCED,
@@ -26,11 +27,11 @@ const FIXTURE_INPUTS: CspInputs = {
   upgradeInsecureRequests: true,
 };
 
-// The document stylesheet's and the unsubscribe script's hashes, computed here independently of
-// csp.ts.
+// The hashes of the server's own stylesheets and scripts, computed here independently of csp.ts.
 const DOCUMENT_STYLE_HASH = `'sha256-${createHash('sha256').update(DOCUMENT_PAGE_CSS, 'utf8').digest('base64')}'`;
 const HERO_STYLE_HASH = `'sha256-${createHash('sha256').update(PUBLIC_HERO_CSS, 'utf8').digest('base64')}'`;
 const UNSUBSCRIBE_SCRIPT_HASH = `'sha256-${createHash('sha256').update(UNSUBSCRIBE_PAGE_JS, 'utf8').digest('base64')}'`;
+const HERO_FIRST_HASH = `'sha256-${createHash('sha256').update(HERO_FIRST_JS, 'utf8').digest('base64')}'`;
 
 function directive(policy: string, name: string): string | undefined {
   return policy.split('; ').find((part) => part === name || part.startsWith(`${name} `));
@@ -40,7 +41,7 @@ describe('content security policy', () => {
   it('the shell policy for a fixture input is exactly this string', () => {
     expect(buildShellCsp(FIXTURE_INPUTS)).toBe(
       "default-src 'self'; " +
-        `script-src 'self' https://appleid.cdn-apple.com https://accounts.google.com/gsi/client 'sha256-c2NyaXB0Zml4dHVyZQ==' ${UNSUBSCRIBE_SCRIPT_HASH}; ` +
+        `script-src 'self' https://appleid.cdn-apple.com https://accounts.google.com/gsi/client 'sha256-c2NyaXB0Zml4dHVyZQ==' ${UNSUBSCRIBE_SCRIPT_HASH} ${HERO_FIRST_HASH}; ` +
         "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; " +
         "img-src 'self' data: blob: https://media-x.t3.example.test; " +
         "media-src 'self' blob: https://media-x.t3.example.test; " +
@@ -58,7 +59,7 @@ describe('content security policy', () => {
     );
     expect(pageHashes).toEqual({
       styles: [HERO_STYLE_HASH, DOCUMENT_STYLE_HASH],
-      scripts: [UNSUBSCRIBE_SCRIPT_HASH],
+      scripts: [UNSUBSCRIBE_SCRIPT_HASH, HERO_FIRST_HASH],
     });
   });
 
@@ -85,14 +86,15 @@ describe('content security policy', () => {
     );
   });
 
-  it('the policy hashes the unsubscribe script', () => {
-    expect(pageHashes.scripts).toEqual([UNSUBSCRIBE_SCRIPT_HASH]);
+  it('the policy hashes the unsubscribe script and the start of the app after a hero', () => {
+    expect(pageHashes.scripts).toEqual([UNSUBSCRIBE_SCRIPT_HASH, HERO_FIRST_HASH]);
     for (const inputs of [
       FIXTURE_INPUTS,
       cspInputs(testApiEnv(), { scriptHashes: [], styleHashes: [] }),
     ]) {
       const scriptSrc = directive(buildShellCsp(inputs), 'script-src') ?? '';
       expect(scriptSrc.split(' ')).toContain(UNSUBSCRIBE_SCRIPT_HASH);
+      expect(scriptSrc.split(' ')).toContain(HERO_FIRST_HASH);
       expect(directive(buildShellCsp(inputs), 'style-src')).not.toContain(UNSUBSCRIBE_SCRIPT_HASH);
     }
   });
@@ -239,7 +241,7 @@ describe('the enforced policy for a deployed configuration', () => {
     const scripts = FIXTURE_SCRIPT_HASHES.join(' ');
     expect(fixturePolicy().split('; ')).toEqual([
       "default-src 'self'",
-      `script-src 'self' https://appleid.cdn-apple.com https://accounts.google.com/gsi/client ${scripts} ${UNSUBSCRIBE_SCRIPT_HASH}`,
+      `script-src 'self' https://appleid.cdn-apple.com https://accounts.google.com/gsi/client ${scripts} ${UNSUBSCRIBE_SCRIPT_HASH} ${HERO_FIRST_HASH}`,
       "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
       "img-src 'self' data: blob: https://media.s3.example.test",
       "media-src 'self' blob: https://media.s3.example.test",

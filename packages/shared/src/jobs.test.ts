@@ -1288,6 +1288,7 @@ describe('the moderation and compliance payloads', () => {
       'replay.log.targetId',
       'replay.log.adminActionId',
       'replay.log.reason',
+      'replay.log.under13',
     ]);
   });
 
@@ -1409,6 +1410,9 @@ describe('the moderation and compliance payloads', () => {
     expect(ReplayLogPayloadSchema.safeParse({ ...replay, reason: 'legal_hold' }).success).toBe(
       false,
     );
+    // Absent is the only way to say no.
+    expect(ReplayLogPayloadSchema.safeParse({ ...replay, under13: true }).success).toBe(true);
+    expect(ReplayLogPayloadSchema.safeParse({ ...replay, under13: false }).success).toBe(false);
     const photo = { target: 'post_media', mediaId: SAMPLE_ID };
     expect(ModeratePhotoPayloadSchema.safeParse(photo).success).toBe(true);
     expect(

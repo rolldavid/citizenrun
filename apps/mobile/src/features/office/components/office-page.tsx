@@ -45,6 +45,7 @@ import { focusTarget } from '@/ui/focus';
 import { useEntrance } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { rule, size, space } from '@/ui/tokens';
+import { HeroTarget } from '@/ui/transition';
 
 type ReadyOffice = Extract<OfficeViewModel, { status: 'ready' }>;
 
@@ -151,6 +152,7 @@ function PageScroll({ scrollRef, area, inside, children }: PageScrollProps): JSX
       contentContainerStyle={[CONTENT, inside]}
       keyboardShouldPersistTaps="handled"
       {...(told ?? {})}
+      showsVerticalScrollIndicator={false}
     >
       {children}
     </ScrollView>
@@ -161,9 +163,21 @@ function PageScroll({ scrollRef, area, inside, children }: PageScrollProps): JSX
  * The page itself: one scroll area holding the blocks in their order, with the actions in a bar
  * under it, or in a card beside it when the window is wide. A visitor with no session on the web
  * finds the public footer under the page at every width: it takes the bar's place, and stands
- * under the page beside the card. The screen loads this module on demand (D-1058).
+ * under the page beside the card. The screen loads this module on demand (D-1058). Block 1 is where
+ * a card's transition lands (MO-card-to-page): the target stands still round the block, so the frame
+ * it reports is the hero's resting one while the block enters inside it.
  */
-export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
+export function OfficePage({
+  vm,
+  heroKey,
+  onBack,
+}: {
+  vm: ReadyOffice;
+  /** The key the page shares with the cards that open it; null on no route of an office. */
+  heroKey: string | null;
+  /** The way back of the bar on the hero. */
+  onBack: () => void;
+}): JSX.Element {
   const { t, locale } = useOfficeT();
   const layout = useBreakpoint();
   const now = useNow();
@@ -277,10 +291,19 @@ export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
     >
       <OfficeSheets vm={vm} t={t} ctx={ctx} onScrollToBlock={scrollToBlock}>
         <PageScroll scrollRef={scrollRef} area={area} inside={inside}>
-          <Block id="hero" enter={0} style={{ ...HERO, ...bleed }} onPlace={place}>
-            <OfficeHero {...block} />
-            <ShareAnchor anchor={shareAnchor} />
-          </Block>
+          <View style={[HERO, bleed]}>
+            <HeroTarget
+              kind="cardToPage"
+              heroKey={heroKey}
+              ready={true}
+              testID={OFFICE_TEST_IDS.hero}
+            >
+              <Block id="hero" enter={0} onPlace={place}>
+                <OfficeHero {...block} onBack={onBack} />
+                <ShareAnchor anchor={shareAnchor} />
+              </Block>
+            </HeroTarget>
+          </View>
           <Block id="notices" enter={1} onPlace={place}>
             <OfficeNotices data={data} t={t} />
           </Block>

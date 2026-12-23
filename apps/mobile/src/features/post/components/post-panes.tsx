@@ -9,7 +9,6 @@ import type { PostViewModel } from '@/features/post/view-models/post.types';
 import { useScreenFocused } from '@/lib/navigation';
 import { ActionRow } from '@/ui/components/action-row';
 import { Avatar } from '@/ui/components/avatar';
-import { Dialog } from '@/ui/components/dialog';
 import { linkTo, pageOf, restFocus } from '@/ui/components/focus-rest';
 import { IconButton } from '@/ui/components/icon-button';
 import { LinkifiedText } from '@/ui/components/linkified-text';
@@ -19,17 +18,16 @@ import { MediaBoxContext } from '@/ui/components/media-tap-layer';
 import { Screen } from '@/ui/components/screen';
 import { presentPostActions } from '@/ui/present/post-card';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { useTheme } from '@/ui/theme';
-import { rule, size, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 import { noSnippet } from '@/ui/web-attrs';
 
 import { CommentListRow, CommentsHeading, PostComposer, TagRows } from './post-comments';
-import { PostMedia } from './post-media';
-import { PostOverlays, isDialogOpen, isOverlayOpen, usePostMenu } from './post-menus';
+import { PostMediaBox } from './post-media';
+import { PostOverlays, isOverlayOpen, usePostMenu } from './post-menus';
+import { PanesFrame } from './post-panes-frame';
 import { PostShortcuts } from './post-shortcuts';
 import { commentItems } from './present-comment';
 import type { CommentItem } from './present-comment';
-import { useGuardedClose } from './use-guarded-close';
 import { usePostT, usePresentContext } from './use-post-t';
 
 type ReadyPost = Extract<PostViewModel, { status: 'ready' }>;
@@ -38,17 +36,6 @@ type ReadyPost = Extract<PostViewModel, { status: 'ready' }>;
 const AT = '@';
 const DOT = ' · ';
 
-const ROW: ViewStyle = { flexDirection: 'row' };
-const MEDIA_PANE: ViewStyle = {
-  flex: 1,
-  minWidth: 0,
-  alignItems: 'center',
-  justifyContent: 'center',
-};
-const MEDIA_BOX: ViewStyle = { width: '100%' };
-const SIDE: ViewStyle = { width: size.messagesList };
-// The pane is as tall as the media beside it: what it holds never makes the row taller.
-const SIDE_FILL: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 const LIST: ViewStyle = { flex: 1, minHeight: 0 };
 const CAPTION: ViewStyle = { paddingBottom: space.x2 };
 const PAGE: ViewStyle = { paddingTop: space.x4 };
@@ -66,20 +53,26 @@ function typeOf(item: CommentItem): string {
  * The post in two panes, at expanded: its media at the left on the well, as tall as the window
  * allows, and at the right its author, caption, tags and comments, with the action row and the
  * composer at the pane's foot. The comments scroll inside the pane. Nothing is drawn over the
- * media but what the media draws itself, and a double tap on it likes the post.
+ * media but what the media draws itself, and a double tap on it likes the post. The media's box
+ * is where a photo that grows from a grid lands (MO-grid-to-post).
  */
 function Panes({
   vm,
   row,
+  heroKey,
+  settled = true,
 }: {
   vm: ReadyPost;
   /** Reaches the row of the two panes, for a caller that reads where it stands. */
   row?: RefObject<HostInstance | null>;
+  /** The key the post shares with the grid cells that open it; null on no route of a post. */
+  heroKey: string | null;
+  /** False while what holds the panes is still coming into place. */
+  settled?: boolean;
 }): JSX.Element {
   const { data } = vm;
   const { t } = usePostT();
   const ctx = usePresentContext();
-  const theme = useTheme();
   const layout = useBreakpoint();
   const focused = useScreenFocused();
   const { menu, openPost, openComment, close } = usePostMenu();
@@ -98,15 +91,20 @@ function Panes({
   const rowPad: ViewStyle = { paddingHorizontal: layout.gutter - space.cardPadding };
 
   const items = useMemo(() => commentItems(data.comments.items), [data.comments.items]);
+  // The comments keep the gutter inside what scrolls, as they do on the post's page: the list
+  // reaches the pane's edges, so a row's menu button and a focus ring at the gutter are drawn whole.
+  const { gutter } = layout;
   const renderItem = useCallback(
     (item: CommentItem): ReactElement => (
-      <CommentListRow item={item} data={data} onOpenMenu={openComment} />
+      <View style={{ paddingHorizontal: gutter }}>
+        <CommentListRow item={item} data={data} onOpenMenu={openComment} />
+      </View>
     ),
-    [data, openComment],
+    [data, openComment, gutter],
   );
 
   const header = (
-    <View>
+    <View style={pad}>
       {post.caption === null || post.caption === '' ? null : (
         <View style={CAPTION}>
           <LinkifiedText text={post.caption} role="body" testID="post.caption" />
@@ -124,25 +122,22 @@ function Panes({
         onToggleLike={entry.onToggleLike}
         enabled={data.state === 'live' && !vm.stale && focused}
       />
-      <View ref={row} style={ROW}>
-        <View style={[MEDIA_PANE, { backgroundColor: theme.color.well }]}>
-          {/* Never wider than a canvas of the feed, so its height stays inside the window. */}
-          <View style={[MEDIA_BOX, { maxWidth: layout.canvasWidth }]}>
-            <MediaBoxContext
-              value={{
-                href: null,
-                onDoubleTap: post.viewer.liked || actions === null ? null : entry.onToggleLike,
-                onOpen: null,
-                testID: null,
-              }}
-            >
-              <PostMedia data={data} active={active} />
-            </MediaBoxContext>
-          </View>
-        </View>
-        <View style={{ width: rule.hairline, backgroundColor: theme.color.rule }} />
-        <View style={SIDE}>
-          <View style={SIDE_FILL}>
+      <PanesFrame
+        {...(row === undefined ? {} : { row })}
+        media={
+          <MediaBoxContext
+            value={{
+              href: null,
+              onDoubleTap: post.viewer.liked || actions === null ? null : entry.onToggleLike,
+              onOpen: null,
+              testID: null,
+            }}
+          >
+            <PostMediaBox data={data} active={active} heroKey={heroKey} settled={settled} />
+          </MediaBoxContext>
+        }
+        side={
+          <>
             <View style={pad}>
               <ListRow
                 leading={
@@ -183,7 +178,7 @@ function Panes({
                 testID="post.author"
               />
             </View>
-            <View style={[LIST, pad]}>
+            <View style={LIST}>
               <List<CommentItem>
                 items={items}
                 renderItem={renderItem}
@@ -206,9 +201,9 @@ function Panes({
               </View>
             )}
             <PostComposer data={data} />
-          </View>
-        </View>
-      </View>
+          </>
+        }
+      />
       <PostOverlays
         data={data}
         menu={menu}
@@ -252,20 +247,22 @@ function useFocusBack(row: RefObject<HostInstance | null>, href: string): void {
 }
 
 /**
- * The post over the page it was opened from: the two panes in a large dialog named by the
- * screen's title. Closing it goes back, and the focus goes back to what opened it. While a
- * question stands over it, the dialog stays.
+ * The two panes of the post in the dialog over the page it was opened from. When the dialog has
+ * gone, the focus goes back to what opened it. `settled` is false while the dialog is still coming
+ * in: the media's box is where it will stay only after that.
  */
-export function PostDialog({ vm }: { vm: ReadyPost }): JSX.Element {
-  const { t } = usePostT();
-  const onClose = useGuardedClose(isDialogOpen(vm.data), vm.data.onClose);
+export function PostDialogPanes({
+  vm,
+  heroKey,
+  settled,
+}: {
+  vm: ReadyPost;
+  heroKey: string | null;
+  settled: boolean;
+}): JSX.Element {
   const row = useRef<HostInstance | null>(null);
   useFocusBack(row, vm.data.entry.href);
-  return (
-    <Dialog open={true} size="lg" title={t('post:title')} onClose={onClose} testID="post.dialog">
-      <Panes vm={vm} row={row} />
-    </Dialog>
-  );
+  return <Panes vm={vm} row={row} heroKey={heroKey} settled={settled} />;
 }
 
 /**
@@ -274,7 +271,15 @@ export function PostDialog({ vm }: { vm: ReadyPost }): JSX.Element {
  * quote (INV-19). A visitor with no session on the web finds the public footer under the page; the
  * line that asks to sign in stays at the foot of the pane.
  */
-export function PostPanesPage({ vm, onBack }: { vm: ReadyPost; onBack: () => void }): JSX.Element {
+export function PostPanesPage({
+  vm,
+  onBack,
+  heroKey,
+}: {
+  vm: ReadyPost;
+  onBack: () => void;
+  heroKey: string | null;
+}): JSX.Element {
   const { t } = usePostT();
   const chrome = vm.data.publicPage;
   return (
@@ -289,7 +294,7 @@ export function PostPanesPage({ vm, onBack }: { vm: ReadyPost; onBack: () => voi
       testID="post.screen"
     >
       <View style={PAGE} testID="post.content" {...noSnippet()}>
-        <Panes vm={vm} />
+        <Panes vm={vm} heroKey={heroKey} />
       </View>
     </Screen>
   );

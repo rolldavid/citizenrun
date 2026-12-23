@@ -107,6 +107,11 @@ const SOIL_PETITION = cite(
   '4.1-20-16',
   'The final filing date for nominating petitions is no later than four p.m. sixty-four days before the day of the election.',
 );
+const SOIL_SIGNATURES = cite(
+  't04-1c20',
+  '4.1-20-16(1)',
+  "Any individual running for the office of supervisor shall present to the county auditor of the county in which the district lies a petition giving that individual's name and mailing address and the title and term of the office, and containing the signatures of not less than twenty-five nor more than three hundred qualified electors of the district.",
+);
 const SOIL_WHERE = cite(
   't04-1c20',
   '4.1-20-16',
@@ -202,8 +207,9 @@ function countyTrack(contest: ContestRef, holidays: StateHolidays): readonly Tra
       closesTime: computed(FOUR_PM, COUNTY_PETITION),
       petitionOpens: null,
       petitionDue: due,
-      fee: null,
-      signatures: null,
+      fee: computed({ kind: 'none' }, COUNTY_PETITION),
+      // N.D.C.C. § 61-24.5-06: 2% of county gubernatorial vote, capped at 300 signers.
+      signatures: computed({ kind: 'fixed', count: 300 }, COUNTY_PETITION),
       alternatives: [],
       whereToFile: computed('the county auditor', COUNTY_PETITION),
       withdrawalDeadline: null,
@@ -234,8 +240,9 @@ function cityTrack(contest: ContestRef, holidays: StateHolidays): readonly Track
       closesTime: computed(FOUR_PM, CITY_PETITION),
       petitionOpens: computed(`${String(year)}-01-01`, CITY_CIRCULATION),
       petitionDue: due,
-      fee: null,
-      signatures: null,
+      fee: computed({ kind: 'none' }, CITY_PETITION),
+      // N.D.C.C. § 40-21-07: 10% of the office's last city-election vote, capped at 300 signers.
+      signatures: computed({ kind: 'fixed', count: 300 }, CITY_PETITION),
       alternatives: [],
       whereToFile: computed('the city auditor', CITY_PETITION),
       withdrawalDeadline: computed(due.value, CITY_WITHDRAWAL),
@@ -264,10 +271,8 @@ function soilTrack(contest: ContestRef, holidays: StateHolidays): readonly Track
       closesTime: computed(FOUR_PM, SOIL_PETITION),
       petitionOpens: null,
       petitionDue: due,
-      fee: null,
-      // "not less than twenty-five nor more than three hundred qualified electors": no
-      // SignatureRule states a range, so not known yet.
-      signatures: null,
+      fee: computed({ kind: 'none' }, SOIL_SIGNATURES),
+      signatures: computed({ kind: 'range', min: 25, max: 300 }, SOIL_SIGNATURES),
       alternatives: [],
       whereToFile: computed(
         'the county auditor of the county in which the district lies, or where it lies in more than one county, of the county where the candidate resides',

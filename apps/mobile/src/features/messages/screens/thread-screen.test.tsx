@@ -6,11 +6,14 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
+import { hapticsFake } from '@/test/platform/haptics';
 import { headFake } from '@/test/platform/head';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
 import type * as ToastModule from '@/ui/components/toast';
+import { resetHapticGap } from '@/ui/haptic';
+import { size } from '@/ui/tokens';
 
 import * as inboxFixtures from '../view-models/inbox.fixtures';
 import * as fixtures from '../view-models/thread.fixtures';
@@ -816,6 +819,58 @@ describe('ThreadScreenView', () => {
     expect(within(screen.getByTestId('messages.thread')).queryAllByRole('link')).toHaveLength(0);
   });
 
+  it('a message that was not sent plays the warning haptic once, as it fails', async () => {
+    const WARNING = { method: 'notify', kind: 'warning' };
+    const failed = readyOf(fixtures.threadFailed);
+    /** The failed thread with the sends named by `ids` still on their way. */
+    const sending = (ids: readonly string[]): Ready => ({
+      ...failed,
+      data: {
+        ...failed.data,
+        messages: {
+          ...failed.data.messages,
+          items: failed.data.messages.items.map((entry) =>
+            entry.local === 'failed' && ids.includes(entry.message.id)
+              ? { ...entry, local: 'pending' as const }
+              : entry,
+          ),
+        },
+      },
+    });
+    const unsentIds = failed.data.messages.items
+      .filter((entry) => entry.local === 'failed')
+      .map((entry) => entry.message.id);
+    expect(unsentIds).toHaveLength(2);
+    const [first = '', second = ''] = unsentIds;
+    hapticsFake.reset();
+    resetHapticGap();
+
+    // A thread opened with a message that had already failed says nothing new.
+    const view = await drawView(<ThreadScreenView vm={sending([second])} />);
+    expect(hapticsFake.calls).toEqual([]);
+    // The send on its way fails: felt once.
+    resetHapticGap();
+    view.rerender(at(failed));
+    expect(hapticsFake.calls).toEqual([WARNING]);
+    // The same thread drawn again is not felt again.
+    resetHapticGap();
+    view.rerender(at({ ...failed, data: { ...failed.data } }));
+    expect(hapticsFake.calls).toEqual([WARNING]);
+    // A retry is a send on its way, which plays nothing; failing again is felt again.
+    resetHapticGap();
+    view.rerender(at(sending([first])));
+    expect(hapticsFake.calls).toEqual([WARNING]);
+    resetHapticGap();
+    view.rerender(at(failed));
+    expect(hapticsFake.calls).toEqual([WARNING, WARNING]);
+
+    // A thread with nothing unsent plays nothing.
+    hapticsFake.reset();
+    resetHapticGap();
+    await draw('threadActive');
+    expect(hapticsFake.calls).toEqual([]);
+  });
+
   it('photos are named by whose they are, and shared items are cards', async () => {
     await draw('threadPhoto');
     const photos = screen.getAllByTestId('messages.bubble-photo');
@@ -1139,6 +1194,33 @@ describe('ThreadScreenView', () => {
       ),
     );
     expect(announce).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the composer last in the thread at expanded', async () => {
+    await draw('threadActive', EXPANDED);
+    const composer = await field();
+    const drawn = bubbles();
+    expect(drawn.length).toBeGreaterThan(0);
+    for (const bubble of drawn) {
+      expect(follows(bubble, composer)).toBe(true);
+    }
+    // The composer stands in the thread's own screen, after its list.
+    const thread = screen.getByTestId('messages.thread');
+    expect(follows(thread, composer)).toBe(true);
+    expect(screen.getByTestId('messages.thread-screen').contains(composer)).toBe(true);
+  });
+
+  it("a received message's menu box is as wide as a menu", async () => {
+    await draw('threadActive', EXPANDED);
+    const items = readyOf(fixtures.threadActive).data.messages.items;
+    const own = items.map((entry) => entry.message.isOwn);
+    expect(new Set(own).size).toBe(2);
+    const widths = screen
+      .getAllByTestId('messages.bubble-anchor')
+      .map((box) => window.getComputedStyle(box).width);
+    // A menu lines its end edge up with its box's: under a box as wide as itself it starts at the
+    // received message's own edge, in the thread, and not over the list beside it.
+    expect(widths).toEqual(own.map((mine) => `${String(mine ? size.target : size.popoverMin)}px`));
   });
 
   it('expanded', async () => {

@@ -277,7 +277,10 @@ function lastDay(d: IsoDate, holidays: StateHolidays): IsoDate {
   });
 }
 
-function emptyTrack(track: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  track: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track,
     opensOn: null,
@@ -285,10 +288,7 @@ function emptyTrack(track: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }

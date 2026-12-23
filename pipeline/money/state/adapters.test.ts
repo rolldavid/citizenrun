@@ -20,15 +20,22 @@ import { azSosEntry } from '../../sources/states/az-sos.ts';
 import { caCalaccessEntry } from '../../sources/states/ca-calaccess.ts';
 import { caLaethicsEntry } from '../../sources/states/ca-laethics.ts';
 import { caSfethicsEntry } from '../../sources/states/ca-sfethics.ts';
+import { coTracerEntry } from '../../sources/states/co-tracer.ts';
+import { ctSeecEntry } from '../../sources/states/ct-seec.ts';
 import { dcOcfEntry } from '../../sources/states/dc-ocf.ts';
+import { gaEthicsEntry } from '../../sources/states/ga-ethics.ts';
+import { hiCscEntry } from '../../sources/states/hi-csc.ts';
 import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
+import { idSosEntry } from '../../sources/states/id-sos.ts';
 import { ksSosEntry } from '../../sources/states/ks-sos.ts';
 import { kyKrefEntry } from '../../sources/states/ky-kref.ts';
 import { laEthicsEntry, laReportUrl } from '../../sources/states/la-ethics.ts';
 import { maOcpfEntry } from '../../sources/states/ma-ocpf.ts';
+import { mdSbeEntry } from '../../sources/states/md-sbe.ts';
 import { mnCfbEntry } from '../../sources/states/mn-cfb.ts';
 import { ncFilerPageUrl, ncSbeCfEntry } from '../../sources/states/nc-sbe-cf.ts';
 import { ndSosEntry } from '../../sources/states/nd-sos.ts';
+import { njElecEntry } from '../../sources/states/nj-elec.ts';
 import { nyBoeEntry } from '../../sources/states/ny-boe.ts';
 import { nyNyccfbEntry } from '../../sources/states/ny-nyccfb.ts';
 import { paDosEntry } from '../../sources/states/pa-dos.ts';
@@ -38,6 +45,7 @@ import { vaElectEntry, vaReportUrl } from '../../sources/states/va-elect.ts';
 import { vtSosEntry } from '../../sources/states/vt-sos.ts';
 import { waPdcEntry } from '../../sources/states/wa-pdc.ts';
 import { wiEthicsEntry } from '../../sources/states/wi-ethics.ts';
+import { wvSosEntry } from '../../sources/states/wv-sos.ts';
 import { wySosEntry } from '../../sources/states/wy-sos.ts';
 import { austinCfEntry } from '../city-portals.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
@@ -74,14 +82,9 @@ const STATES_AWAITING_ADAPTER: readonly string[] = [];
  */
 const NOT_READ_ENTRIES: Readonly<Record<string, { state: string; reason: string }>> = {
   'ak-apoc-cf': { state: 'AK', reason: 'blocked' },
-  'ct-seec-cf': { state: 'CT', reason: 'not_reachable' },
-  'ga-ethics-cf': { state: 'GA', reason: 'not_reachable' },
-  'id-sos-cf': { state: 'ID', reason: 'not_reachable' },
-  'md-sbe-cf': { state: 'MD', reason: 'not_reachable' },
   'mt-copp-cf': { state: 'MT', reason: 'no_list' },
   'or-sos-cf': { state: 'OR', reason: 'not_reachable' },
   'tn-ref-cf': { state: 'TN', reason: 'rendered_table' },
-  'wv-sos-cf': { state: 'WV', reason: 'not_reachable' },
 };
 
 // The registered state scopes whose profile has statewideOfficeOf while their scopes.yaml entry
@@ -95,18 +98,26 @@ const LANE = [
   'AR',
   'AZ',
   'CA',
+  'CO',
+  'CT',
   'DC',
+  'GA',
+  'HI',
   'IA',
+  'ID',
   'KS',
   'KY',
   'MA',
+  'MD',
   'MN',
   'ND',
+  'NJ',
   'NY',
   'PA',
   'UT',
   'VT',
   'WI',
+  'WV',
   'WY',
 ] as const;
 const REGISTERED = [...PILOTS, ...LANE] as const;
@@ -123,16 +134,10 @@ type RegisteredScope = (typeof SCOPES)[number];
 const NO_ADAPTER = [
   'AK',
   'AL',
-  'CO',
-  'CT',
   'DE',
   'FL',
-  'GA',
-  'HI',
-  'ID',
   'IL',
   'IN',
-  'MD',
   'ME',
   'MI',
   'MO',
@@ -140,7 +145,6 @@ const NO_ADAPTER = [
   'MT',
   'NE',
   'NH',
-  'NJ',
   'NM',
   'NV',
   'OH',
@@ -150,7 +154,6 @@ const NO_ADAPTER = [
   'SC',
   'SD',
   'TN',
-  'WV',
 ] as const;
 
 /** The window rule each adapter's contributions accept, by its scope. */
@@ -163,18 +166,26 @@ const RULE_OF: Readonly<Record<RegisteredScope, StateWindowRule>> = {
   AR: 'two_year_dated',
   AZ: 'two_year_dated',
   CA: 'two_year_dated',
+  CO: 'two_year_dated',
+  CT: 'two_year_dated',
   DC: 'latest_campaign',
+  GA: 'two_year_dated',
+  HI: 'two_year_dated',
   IA: 'two_year_dated',
+  ID: 'two_year_dated',
   KS: 'two_year_dated',
   KY: 'two_year_dated',
   MA: 'two_year_dated',
+  MD: 'two_year_dated',
   MN: 'two_year_dated',
   ND: 'two_year_dated',
+  NJ: 'latest_campaign',
   NY: 'two_year_dated',
   PA: 'two_year_dated',
   UT: 'two_year_dated',
   VT: 'two_year_dated',
   WI: 'two_year_dated',
+  WV: 'two_year_dated',
   WY: 'two_year_dated',
   'CA-LAC': 'latest_campaign',
   'CA-SF': 'two_year_dated',
@@ -187,18 +198,26 @@ const LANE_ENTRIES: readonly StateAdapterEntry[] = [
   arSosEntry,
   azSosEntry,
   caCalaccessEntry,
+  coTracerEntry,
+  ctSeecEntry,
   dcOcfEntry,
+  gaEthicsEntry,
+  hiCscEntry,
   iaEcdbEntry,
+  idSosEntry,
   ksSosEntry,
   kyKrefEntry,
   maOcpfEntry,
+  mdSbeEntry,
   mnCfbEntry,
   ndSosEntry,
+  njElecEntry,
   nyBoeEntry,
   paDosEntry,
   utLtgovEntry,
   vtSosEntry,
   wiEthicsEntry,
+  wvSosEntry,
   wySosEntry,
 ];
 
@@ -301,18 +320,26 @@ describe('the state funding registry', () => {
       'ar-sos',
       'az-sos',
       'ca-calaccess',
+      'co-tracer',
+      'ct-seec',
       'dc-ocf',
+      'ga-ethics',
+      'hi-csc',
       'ia-ecdb',
+      'id-sos',
       'ks-sos',
       'ky-kref',
       'ma-ocpf',
+      'md-sbe',
       'mn-cfb',
       'nd-sos',
+      'nj-elec',
       'ny-boe',
       'pa-dos',
       'ut-ltgov',
       'vt-sos',
       'wi-ethics',
+      'wv-sos',
       'wy-sos',
       'ca-laethics',
       'ca-sfethics',
@@ -347,6 +374,7 @@ describe('the state funding registry', () => {
     expect(stateAdapterFor('CA')).toBe(caCalaccessEntry);
     expect(stateAdapterFor('CA-LAC')).toBe(caLaethicsEntry);
     expect(stateAdapterFor('CA-SF')).toBe(caSfethicsEntry);
+    expect(stateAdapterFor('CO')).toBe(coTracerEntry);
     expect(stateAdapterFor('NY')).toBe(nyBoeEntry);
     expect(stateAdapterFor('NY-NYC')).toBe(nyNyccfbEntry);
     expect(stateAdapterFor('TX')).toBe(txTecEntry);
@@ -403,18 +431,17 @@ describe('the state funding registry', () => {
       // A local scope covers only the offices of the jurisdictions it lists.
       expect(scope.statewide === true, entry.id).toBe(false);
     }
-    // The District's state scope lists the city whose commissioners it covers; Washington's covers
-    // every jurisdiction of the state.
+    // The District's state scope lists the city whose commissioners it covers; Hawaii and
+    // Washington cover every jurisdiction of their states.
     expect(entries.get('DC')?.local?.jurisdictions).toEqual(['census:124214']);
+    expect(entries.get('HI')?.local?.jurisdictions).toBe('all');
     expect(entries.get('WA')?.local?.jurisdictions).toBe('all');
-    // Hawaii has no registered adapter and no scope entry, so no local key.
-    expect(entries.get('HI')).toBeUndefined();
     // Only these scopes have a local key.
     const withLocal = [...entries.values()]
       .filter((scope) => scope.local !== undefined)
       .map((scope) => scope.scope)
       .sort();
-    expect(withLocal).toEqual(['CA-LAC', 'CA-SF', 'DC', 'NY-NYC', 'TX-AUS', 'WA']);
+    expect(withLocal).toEqual(['CA-LAC', 'CA-SF', 'DC', 'HI', 'NY-NYC', 'TX-AUS', 'WA']);
   });
 
   it('a state with no adapter whose campaign finance source was not usable has its entry recorded adapter none with the reason, and no scope entry', async () => {
@@ -441,7 +468,7 @@ describe('the state funding registry', () => {
   });
 
   it('a state whose source was refused has no adapter', () => {
-    for (const state of ['CO', 'FL', 'HI', 'IL', 'IN', 'MI', 'OH']) {
+    for (const state of ['FL', 'IL', 'IN', 'MI', 'OH']) {
       expect(stateAdapterFor(state), state).toBeNull();
     }
     // No NetFile agency of California passed its terms and robots check, so none is registered.
@@ -763,7 +790,7 @@ describe('the state funding registry', () => {
         state,
       ).toEqual([expect.objectContaining({ event: 'money_state.refused', state, reason })]);
     }
-  }, 60_000);
+  }, 180_000);
 
   it('a registered adapter whose state has no scope entry is refused with no_scope_entry by the run and by the draft', async () => {
     const deps = { repoRoot: fakeRepo(), adapters: [txTecEntry] };

@@ -644,11 +644,22 @@ describe('Idaho statute pass, special-district', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The auditorium directors' act (67-4912) grants rate and promotion powers no id names, and
-    // the property tax (67-4913) only to districts formed after 1987 or of 25,000 people or fewer;
-    // `special-district-other` has no default, so the entry's empty list leaves no rows. A
-    // placeholder office has none either.
-    expect(powersOf(AUDITORIUM)).toEqual([]);
+    // Auditorium directors carry their cited property-tax and hotel/motel tax powers (67-4913,
+    // 67-4917B); an unclassified placeholder office carries no power rows.
+    expect(powersOf(AUDITORIUM)).toEqual([
+      [
+        'property-tax-levy',
+        3,
+        'the board shall have power and authority to levy and collect property taxes on and against all taxable property within the district, provided said property taxes shall not exceed a levy of four-hundredths percent (.04%) of market value for assessment purposes',
+        `${CODE}Title67/T67CH49/SECT67-4913/`,
+      ],
+      [
+        'public-fund-investment',
+        2,
+        'The board shall have power and authority to levy a sales tax of not to exceed five percent (5%) of the receipts derived by hotels and motels within the district from the furnishing of hotel and motel rooms,',
+        `${CODE}Title67/T67CH49/SECT67-4917B/`,
+      ],
+    ]);
     expect(powersOf(UNCLASSIFIED)).toEqual([]);
   });
 
@@ -703,11 +714,10 @@ describe('Idaho statute pass, special-district', () => {
 
   it('school and district pay and ceilings', () => {
     // Each of these boards fixes its own members' pay: fire (31-1421(1)), hospital (39-1328, within
-    // $600 a year), cemetery (27-119, within $25 a day), highway (40-1314(1)) and the countywide
-    // highway boards (40-1404, 40-1404A(4), by 40-1314). Water and sewer directors (42-3209) and
-    // auditorium directors (67-4909) have a maximum only, and conservation supervisors are paid only
-    // from special project funds (22-2721(6), (7)): pay not known. A maximum is not a template field,
-    // so no office carries a pay column.
+    // $600 a year), cemetery (27-119, within $25 a day), highway (40-1314(1)), the countywide
+    // highway boards (40-1404, 40-1404A(4), by 40-1314), auditorium (67-4909), and water and sewer
+    // (42-3209). Conservation supervisors receive no regular compensation (22-2721(6)). A maximum
+    // is not a template field, so no local-pay office carries a pay column.
     for (const key of [
       'fire-protection-district-commissioners',
       'hospital-district-trustees',
@@ -715,21 +725,24 @@ describe('Idaho statute pass, special-district', () => {
       'highway-district-commissioners',
       'ada-county-highway-district-commissioners',
       'countywide-highway-district-commissioners',
+      'auditorium-district-directors',
+      'water-sewer-district-directors',
     ]) {
       expect(entryOf(key).pay, key).toEqual({ local: true });
     }
-    for (const key of [
-      'water-sewer-district-directors',
-      'soil-water-conservation-district-supervisors',
-      'auditorium-district-directors',
-    ]) {
-      expect(entryOf(key).pay, key).toBeNull();
-    }
+    expect(entryOf('soil-water-conservation-district-supervisors').pay).toEqual({
+      kind: 'none',
+      amount_cents: 0,
+      period: 'year',
+      source_url: `${CODE}Title22/T22CH27/SECT22-2721/`,
+      quote:
+        'A supervisor shall receive no compensation for services from regular district funds, county funds authorized in section 22-2726, Idaho Code, or state funds authorized in section 22-2727, Idaho Code.',
+      citation: 'Idaho Code § 22-2721(6)',
+    });
     for (const key of [
       FIRE,
       WATER,
       HOSPITAL,
-      CONSERVATION,
       CEMETERY,
       ADA_HIGHWAY,
       POWER_HIGHWAY,
@@ -749,9 +762,9 @@ describe('Idaho statute pass, special-district', () => {
         key,
       ).toEqual([null, null, null, null, null, null]);
     }
-    // Library trustees serve without salary (33-2715(4)) and recreation directors receive no
-    // compensation (31-4305): pay of kind none.
-    for (const key of [LIBRARY, RECREATION]) {
+    // Conservation supervisors (22-2721(6)), library trustees (33-2715(4)), and recreation
+    // directors (31-4305) receive no regular compensation: pay of kind none.
+    for (const key of [CONSERVATION, LIBRARY, RECREATION]) {
       const office = onlyOffice(key);
       expect(
         [

@@ -526,14 +526,51 @@ describe('Massachusetts statute pass, county', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The register of deeds and clerk give no powers (no power id names recording deeds or court
-    // files) and county-row-other has no national default, so they have no rows. The register of
-    // probate sits on the county board of examiners under M.G.L. c. 54, § 122.
-    expect(entry('norfolk-register-of-deeds').powers).toEqual([]);
+    // County row offices (`county-row-other`) have no national default; each carries its grounded
+    // statutory duties: the register of deeds enforces subdivision-control endorsements (M.G.L.
+    // c. 41, § 81X) and appoints an assistant register (M.G.L. c. 36, § 4), the register of
+    // probate sits on the county board of examiners (M.G.L. c. 54, § 122), and the clerk of courts
+    // admits to bail (M.G.L. c. 276, § 57) and sits on the board of examiners (c. 54, § 122).
+    expect(entry('norfolk-register-of-deeds').powers).toEqual([
+      {
+        power: 'zoning-land-use',
+        relevance: 1,
+        source_url:
+          'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section81X',
+        quote:
+          'No register of deeds shall record any plan showing a division of a tract of land into two or more lots, and ways, whether existing or proposed, providing access thereto, in a city or town in which the subdivision control law is in force unless (1) such plan bears an endorsement of the planning board of such city or town that such plan has been approved by such planning board',
+        citation: 'M.G.L. c. 41, § 81X',
+      },
+      {
+        power: 'public-employee-bargaining',
+        relevance: 1,
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter36/Section4',
+        quote:
+          'Each register, with the approval of the superior court, may appoint an assistant register of deeds, removable at his pleasure, for whose official acts he shall be responsible',
+        citation: 'M.G.L. c. 36, § 4',
+      },
+    ]);
     expect(entry('norfolk-register-of-probate').powers.map((p) => [p.power, p.relevance])).toEqual([
       ['election-administration', 1],
     ]);
-    expect(powerRows(NORFOLK_COUNTY, 'Norfolk County Register of Deeds')).toEqual([]);
+    expect(
+      powerRows(NORFOLK_COUNTY, 'Norfolk County Register of Deeds').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+      ]),
+    ).toEqual([
+      [
+        'public-employee-bargaining',
+        1,
+        'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter36/Section4',
+      ],
+      [
+        'zoning-land-use',
+        1,
+        'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section81X',
+      ],
+    ]);
     expect(
       powerRows(STATE, 'Norfolk County Register of Probate').map((p) => [
         p.power_id,

@@ -560,7 +560,7 @@ function primarySigners(office: OfficeRef, contestDate: IsoDate): Computed<Signa
     case 'appellate':
       return { value: governorVotes(2), citation: SIGNERS_STATEWIDE };
     case 'county_office':
-      return null;
+      return { value: { kind: 'none' }, citation: COUNTY_OFFICE_FILING };
     case 'district':
     case 'metropolitan':
     case 'magistrate':
@@ -663,8 +663,8 @@ function primaryWriteInTrack(office: OfficeRef, primary: IsoDate): TrackOut {
     track: 'write_in',
     ...oneDay(day, amended(primary) ? WRITE_IN_PRIMARY : null),
     petitionOpens: null,
-    petitionDue: null,
-    fee: null,
+    petitionDue: amended(primary) ? day : null,
+    fee: amended(primary) ? { value: { kind: 'none' }, citation: PETITION_OFFICE_NO_FEE } : null,
     // § 1-8-36.1(C): the same number of signatures as the party's other candidates.
     signatures: amended(primary)
       ? (() => {
@@ -731,7 +731,7 @@ function retentionTrack(office: OfficeRef, election: IsoDate, holidays: StateHol
     ...oneDay(day, RETENTION_FILING),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: { value: { kind: 'none' }, citation: RETENTION_FILING },
     signatures: { value: { kind: 'none' }, citation: RETENTION_FILING },
     alternatives: [],
     whereToFile: where(office),

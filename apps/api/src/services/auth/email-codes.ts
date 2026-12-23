@@ -35,6 +35,7 @@ import { finishSignIn } from './complete-sign-in.ts';
 import { applyExistingIdentity, isUniqueViolation, resolveIdentity } from './resolve-identity.ts';
 import type { IdentityInput } from './resolve-identity.ts';
 import { isReviewAddress, parseReviewEmails } from './review-signin.ts';
+import { isRestoredSession } from './sessions.ts';
 import type { NewSession } from './sessions.ts';
 import {
   checkCreationPreconditions,
@@ -353,6 +354,14 @@ export async function verifyEmailSignIn(
   const { viewer, intent, now } = input;
   if (intent !== 'sign_in' && viewer === null) {
     throw new ApiError('unauthenticated');
+  }
+  // Before the code is read, so the same code still works after the user signs in again.
+  if (
+    intent === 'add_email' &&
+    viewer !== null &&
+    (await isRestoredSession(deps.db, viewer.sessionId))
+  ) {
+    throw new ApiError('recent_sign_in_required');
   }
   const adminEmails = parseAdminEmails(env.ADMIN_EMAILS);
   // Read before the transaction: the creation checks inside it never wait on a second client.

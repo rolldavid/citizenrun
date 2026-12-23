@@ -41,10 +41,15 @@ type Ready = Extract<SettingsAccountViewModel, { status: 'ready' }>;
 
 const DIALOG = 'settings.logout-all-dialog';
 
-function show(vm: SettingsAccountViewModel): RenderResult {
+/** Renders the screen in a window of one size, in place of whatever was drawn before. */
+function showAt(vm: SettingsAccountViewModel, width: number, height: number): RenderResult {
   cleanup();
-  setViewport(390, 844);
+  setViewport(width, height);
   return renderWithProviders(<SettingsAccountScreenView vm={vm} />);
+}
+
+function show(vm: SettingsAccountViewModel): RenderResult {
+  return showAt(vm, 390, 844);
 }
 
 /** Renders the screen from one view-model, in place of whatever was drawn before. */
@@ -172,6 +177,27 @@ describe('SettingsAccountScreenView', () => {
     draw(withData(fixtures.accountAddEmailCode, { onCloseAddEmail }));
     fireEvent.click(screen.getByTestId('auth.add-email-sheet-grabber'));
     expect(onCloseAddEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the add-email sheet as a dialog at medium and expanded', () => {
+    for (const [width, height] of [
+      [820, 1180],
+      [1440, 900],
+    ] as const) {
+      showAt(fixtures.accountAddEmailCode, width, height);
+      const sheet = screen.getByRole('dialog', { name: 'Add an email' });
+      expect(sheet, String(width)).toBe(screen.getByTestId('auth.add-email-sheet'));
+      // The grabber, and the name it closes by, belong to the phone's sheet alone. The scrim
+      // behind the frame carries the same word, so the frame is where the name is looked for.
+      expect(screen.queryByTestId('auth.add-email-sheet-grabber'), String(width)).toBeNull();
+      expect(within(sheet).queryByRole('button', { name: 'Close' }), String(width)).toBeNull();
+      // The screen stays behind the dialog, under its own heading.
+      expect(
+        within(screen.getByTestId('settings.account')).getByRole('heading', { level: 1 })
+          .textContent,
+        String(width),
+      ).toBe('Email and sign-in');
+    }
   });
 
   it('in use', () => {

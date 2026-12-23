@@ -375,7 +375,8 @@ function petitionSignatures(office: OfficeRef): Computed<SignatureRule> | null {
 function track(
   kind: TrackKind,
   closesOn: Computed<IsoDate>,
-  rest: Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
+  rest: Pick<TrackOut, 'fee' | 'signatures' | 'whereToFile'> &
+    Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
 ): TrackOut {
   return {
     track: kind,
@@ -384,10 +385,7 @@ function track(
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
     ...rest,
   };
@@ -400,6 +398,7 @@ function writeIn(election: IsoDate, holidays: StateHolidays): TrackOut {
     { value: moved(daysBefore(election, SECOND_FRIDAY_BEFORE), holidays), citation: WRITE_IN },
     {
       closesTime: { value: FOUR_PM, citation: WRITE_IN },
+      fee: { value: { kind: 'none' }, citation: WRITE_IN },
       signatures: { value: { kind: 'none' }, citation: WRITE_IN },
       whereToFile: { value: 'the filing official for the elective office', citation: WRITE_IN },
     },
@@ -426,6 +425,7 @@ function primaryTracks(
       'incumbent',
       { value: affidavitDay, citation: court.affidavit },
       {
+        fee: { value: { kind: 'none' }, citation: court.affidavit },
         signatures: { value: { kind: 'none' }, citation: court.affidavit },
         whereToFile: { value: court.where, citation: court.affidavit },
         withdrawalDeadline: withdrawal(affidavitDay),
@@ -436,6 +436,7 @@ function primaryTracks(
       { value: petitionDay, citation: court.petition },
       {
         closesTime: { value: FOUR_PM, citation: court.petition },
+        fee: { value: { kind: 'none' }, citation: court.petition },
         signatures: petitionSignatures(office),
         whereToFile: { value: court.where, citation: court.petitionWhere ?? court.petition },
         withdrawalDeadline: withdrawal(petitionDay),
@@ -458,6 +459,7 @@ function justiceTracks(general: IsoDate, holidays: StateHolidays): readonly Trac
       'incumbent',
       { value: affidavitDay, citation: JUSTICE_AFFIDAVIT },
       {
+        fee: { value: { kind: 'none' }, citation: JUSTICE_AFFIDAVIT },
         signatures: { value: { kind: 'none' }, citation: JUSTICE_AFFIDAVIT },
         whereToFile: { value: 'the secretary of state', citation: JUSTICE_AFFIDAVIT },
       },
@@ -467,6 +469,7 @@ function justiceTracks(general: IsoDate, holidays: StateHolidays): readonly Trac
       { value: qualifyingDay, citation: QUALIFYING_DEADLINE },
       {
         closesTime: { value: FOUR_PM, citation: QUALIFYING_DEADLINE },
+        fee: { value: { kind: 'none' }, citation: JUSTICE_QUALIFYING },
         signatures: {
           value: { kind: 'percent_of_votes', percent: 1, base: 'last_governor' },
           citation: QUALIFYING_SIGNATURES,

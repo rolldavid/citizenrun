@@ -272,7 +272,7 @@ describe('Arkansas counties family rules', () => {
         t.closesTime?.value,
         t.petitionOpens?.value,
         t.petitionDue?.value,
-        t.fee,
+        t.fee?.value,
         t.whereToFile?.value,
       ]),
     ).toEqual([
@@ -283,7 +283,7 @@ describe('Arkansas counties family rules', () => {
         '15:00',
         '2025-07-20',
         '2025-09-18',
-        null,
+        { kind: 'percent_of_annual_pay', percent: 3 },
         'The Secretary of State',
       ],
     ]);
@@ -345,7 +345,11 @@ describe('Arkansas counties family rules', () => {
       independent.petitionDue?.value,
     ]).toEqual(['2025-11-03', '2025-11-12', '2026-01-31', '2026-05-01']);
     expect(independent.petitionDue?.citation.citation).toBe('Ark. Code § 7-7-103(b)(1)(A)');
-    expect(independent.signatures).toBeNull();
+    expect(independent.signatures?.value).toEqual({
+      kind: 'percent_of_votes',
+      percent: 3,
+      base: 'last_governor',
+    });
   });
 
   it('the general primary is a runoff', () => {

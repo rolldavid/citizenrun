@@ -35,6 +35,8 @@ import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { webAssetsFor } from './assets.ts';
 import { escapeHtml } from './escape.ts';
+import { HERO_FIRST_JS } from './hero-first.ts';
+import { LANDING_RETRY_MS } from './public-pages/landing.ts';
 import type * as Summary from './public-pages/summary.ts';
 import {
   BODY_MARKER,
@@ -871,6 +873,52 @@ describe('the landing page and the public pages', () => {
     expect(rebuilt).toHaveLength(12);
   });
 
+  it('a failed read serves the last sample and is tried again after a minute', async () => {
+    const testApp = await createTestApp();
+    const office = await scoredOffice(testApp, 'CA', '30');
+    const read = async () => {
+      const response = await send(testApp, 'GET', '/');
+      expect(response.status).toBe(200);
+      return landingOffices(await response.text()).map((entry) => entry.id);
+    };
+    expect(await read()).toEqual([office.id]);
+
+    const added = await scoredOffice(testApp, 'TX', '40');
+    testApp.fakes.clock.advance(HOUR_MS);
+    const execute = vi
+      .spyOn(testApp.deps.db, 'execute')
+      .mockRejectedValue(new Error('canceling statement due to statement timeout'));
+    expect(await read()).toEqual([office.id]);
+    const calls = execute.mock.calls.length;
+    expect(calls).toBeGreaterThan(0);
+    testApp.fakes.clock.advance(LANDING_RETRY_MS - 1);
+    expect(await read()).toEqual([office.id]);
+    expect(execute).toHaveBeenCalledTimes(calls);
+
+    execute.mockRestore();
+    expect(await read()).toEqual([office.id]);
+    testApp.fakes.clock.advance(1);
+    expect(await read()).toEqual([added.id, office.id]);
+  });
+
+  it('a failed first read opens the page with no office', async () => {
+    const testApp = await createTestApp();
+    const office = await scoredOffice(testApp, 'CA', '30');
+    const execute = vi
+      .spyOn(testApp.deps.db, 'execute')
+      .mockRejectedValue(new Error('canceling statement due to statement timeout'));
+    const response = await send(testApp, 'GET', '/');
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(landingOffices(html)).toEqual([]);
+    expect(html).toContain('<link rel="canonical" href="https://app.example.test/">');
+
+    execute.mockRestore();
+    testApp.fakes.clock.advance(LANDING_RETRY_MS);
+    const again = landingOffices(await (await send(testApp, 'GET', '/')).text());
+    expect(again.map((entry) => entry.id)).toEqual([office.id]);
+  });
+
   it('fewer states give a shorter sample', async () => {
     const testApp = await createTestApp();
     const one = await scoredOffice(testApp, 'CA', '30');
@@ -924,6 +972,40 @@ describe('the landing page and the public pages', () => {
       expect(html, path).toContain('id="os-page-data"');
     }
     expectRedirect(await send(testApp, 'GET', '/explore'), '/?next=%2Fexplore');
+  });
+
+  it('the app starts after the image of a hero, and at once without one', async () => {
+    const testApp = await createTestApp();
+    const { db } = testApp.deps;
+    const office = await scoredOffice(testApp, 'ZZ', '10');
+    const person = await insertPerson(db);
+    const running = `<script src="${CHUNK}" defer></script>`;
+    const held = `<link rel="preload" as="script" href="${CHUNK}" fetchpriority="low" data-os-app>`;
+
+    const withImage = await send(testApp, 'GET', `/office/${office.slug}`);
+    const image = await withImage.text();
+    expect(image).toMatch(/<div id="os-hero"[\s\S]*<img /);
+    expect(image).toContain(held);
+    expect(image).toContain(`<script>${HERO_FIRST_JS}</script>`);
+    expect(image).not.toContain(running);
+    const policy = directives(withImage.headers.get('content-security-policy') ?? '');
+    expect(policy.get('script-src')).toContain(sha256Source(HERO_FIRST_JS));
+
+    // A person with no photo: the hero holds no image to wait for.
+    const text = await (await send(testApp, 'GET', `/c/${person.slug}`)).text();
+    expect(text).toContain('id="os-hero"');
+    expect(text).not.toMatch(/<div id="os-hero"[\s\S]*<img /);
+    for (const html of [text, await (await send(testApp, 'GET', '/')).text()]) {
+      expect(html).toContain(running);
+      expect(html).not.toContain('data-os-app');
+    }
+
+    // With the summary switched off no hero is written, so nothing is waited for.
+    summary.on = false;
+    const off = await (await send(testApp, 'GET', `/office/${office.slug}`)).text();
+    summary.on = null;
+    expect(off).toContain(running);
+    expect(off).not.toContain('data-os-app');
   });
 
   it('the hero stylesheet is allowed by the policy', async () => {

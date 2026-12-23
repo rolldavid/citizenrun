@@ -60,8 +60,19 @@ party_committee:
         source_url: 'https://code.wvlegislature.gov/3-1-9/'
         quote: 'At the same time the voters of the county in each magisterial district or executive committee district, as the case may be, shall elect one male and one female member of the party’s county executive committee'
         citation: 'W. Va. Code § 3-1-9(c)'
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://code.wvlegislature.gov/3-5-19/'
+          quote: 'Each appointment made under this section shall be made by the executive committee of the political party for the political division in which the vacancy occurs:'
+          citation: 'W. Va. Code § 3-5-19(a)(1)'
+      pay:
+        kind: 'none'
+        amount_cents: 0
+        period: 'year'
+        source_url: 'https://sos.wv.gov/media/468/download?inline'
+        quote: 'COUNTY EXECUTIVE COMMITTEE Term: 4 years Minimum Age: N/A Salary: No Salary'
+        citation: '2026 Running for Office Guide (West Virginia Secretary of State), p. 25'
       pay_range: null
       benefits: null
       eligibility:
@@ -127,8 +138,19 @@ party_committee:
         source_url: 'https://code.wvlegislature.gov/3-1-9/'
         quote: 'Every fourth year at the primary election, the voters of each political party in each state senatorial district shall elect four members consisting of two male members and two female members of the state executive committee of the party.'
         citation: 'W. Va. Code § 3-1-9(a)'
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://code.wvlegislature.gov/3-5-19/'
+          quote: 'Each appointment made under this section shall be made by the executive committee of the political party for the political division in which the vacancy occurs:'
+          citation: 'W. Va. Code § 3-5-19(a)(1)'
+      pay:
+        kind: 'none'
+        amount_cents: 0
+        period: 'year'
+        source_url: 'https://sos.wv.gov/media/468/download?inline'
+        quote: 'STATE EXECUTIVE COMMITTEE Term: 4 years Minimum Age: N/A Salary: No Salary'
+        citation: '2026 Running for Office Guide (West Virginia Secretary of State), p. 25'
       pay_range: null
       benefits: null
       eligibility:

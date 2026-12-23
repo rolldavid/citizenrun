@@ -267,7 +267,19 @@ type FilingContext = {
   readonly holidays: StateHolidays;
 };
 
-function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+const NO_FEE: Citation = {
+  citation: 'Ariz. Const. art. VII, § 14',
+  sourceUrl: 'https://www.azleg.gov/const/7/14.htm',
+  quote:
+    'No fee shall ever be required in order to have the name of any candidate placed on the official ballot for any election or primary.',
+  validFrom: '1912-02-14',
+  validTo: null,
+};
+
+function blankTrack(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -275,10 +287,8 @@ function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' }, NO_FEE),
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -364,6 +374,7 @@ function partyPrimary(ctx: FilingContext): TrackOut {
     opensOn: computed(window.opens, PARTY_WINDOW),
     closesTime: computed('17:00', STATE_FILING_HOUR),
     petitionDue: computed(window.closes, PETITION_WITH_PAPER),
+    signatures: null,
   };
 }
 
@@ -392,6 +403,7 @@ function independent(ctx: FilingContext): TrackOut {
     whereToFile: destination(ctx.office, '16-341(C)'),
     opensOn: computed(window.opens, INDEPENDENT_WINDOW),
     petitionDue: closes,
+    signatures: null,
   };
 }
 

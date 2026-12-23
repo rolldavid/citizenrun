@@ -391,16 +391,16 @@ describe('WI statewide family', () => {
         t.fee_cents,
       ]);
     expect(shape(primary?.source_key)).toEqual([
-      ['party_primary', null, '2026-06-01', '17:00', '2026-04-15', '2026-06-01', null],
+      ['party_primary', null, '2026-06-01', '17:00', '2026-04-15', '2026-06-01', 0],
     ]);
     expect(shape(general?.source_key)).toEqual([
-      ['independent', null, '2026-06-01', '17:00', '2026-04-15', '2026-06-01', null],
+      ['independent', null, '2026-06-01', '17:00', '2026-04-15', '2026-06-01', 0],
     ]);
     // A 2028 Senate filer: June 1, 2028 is a Thursday, so it stands.
     const senate = electionsOf(run, refOf((r) => r.district_key === 'tiger:sldu:55002').slug);
     const senatePrimary = senate.find((e) => e.kind === 'primary' && e.party === 'democratic');
     expect(shape(senatePrimary?.source_key)).toEqual([
-      ['party_primary', null, '2028-06-01', '17:00', '2028-04-15', '2028-06-01', null],
+      ['party_primary', null, '2028-06-01', '17:00', '2028-04-15', '2028-06-01', 0],
     ]);
   });
 });
@@ -510,12 +510,19 @@ describe('Wisconsin statute pass, statewide', () => {
     for (const key of TRB_KEYS) {
       expect(summary(key), key).toEqual([['pension-investment', 1, `${STAT}15.76`]]);
     }
+    // The Lieutenant Governor succeeds to the governorship on vacancy (Wis. Const. art. V, § 7(1));
+    // the Employee Trust Funds Board authorizes and terminates annuity and death-benefit payments
+    // (Wis. Stat. § 40.03(1)(a)).
+    expect(summary('lieutenant-governor')).toEqual([['state-legislation', 1, CONST]]);
+    for (const key of ETF_KEYS) {
+      expect(summary(key), key).toEqual([['pension-investment', 3, `${STAT}40.03`]]);
+    }
     // Every row of every entry with powers carries its entry's quote and page.
     const withPowers = fragment.template.statewide.filter((e) => e.powers.length > 0);
     for (const entry of withPowers) {
       expect(powerRows(entry.key), entry.key).toEqual(asRows(entry.powers));
     }
-    expect(withPowers).toHaveLength(8);
+    expect(withPowers).toHaveLength(11);
   });
 
   it('defaults are replaced only where the statute speaks', async () => {
@@ -538,15 +545,44 @@ describe('Wisconsin statute pass, statewide', () => {
     // The Attorney General's wage-law default is not carried: 165.25 grants no such power.
     expect([...(defaults.get('attorney-general') ?? [])]).toEqual([['labor-law-enforcement', 2]]);
     expect(summary('attorney-general').map((r) => r[0])).not.toContain('labor-law-enforcement');
-    // The Lieutenant Governor has no power an id names (14.34), and the type has no default.
+    // `statewide-executive-other` has no national default; the Lieutenant Governor carries the
+    // constitutional succession clause (Wis. Const. art. V, § 7(1)) at relevance 1.
     expect(defaults.has('statewide-executive-other')).toBe(false);
-    expect(mergedEntry('lieutenant-governor').powers).toEqual([]);
-    expect(powerRows('lieutenant-governor')).toEqual([]);
-    // The Employee Trust Funds Board does not invest (40.03 (1); the investment board does, 25.17),
-    // and no other id covers its powers, so its members keep the type's default, with no quote.
+    expect(mergedEntry('lieutenant-governor').powers).toEqual([
+      {
+        power: 'state-legislation',
+        relevance: 1,
+        source_url: CONST,
+        quote:
+          'Upon the governor’s death, resignation or removal from office, the lieutenant governor shall become governor for the balance of the unexpired term.',
+        citation: 'Wis. Const. art. V, § 7(1)',
+      },
+    ]);
+    expect(powerRows('lieutenant-governor')).toEqual(
+      asRows(mergedEntry('lieutenant-governor').powers),
+    );
+    // The Employee Trust Funds Board grounds `pension-investment` at relevance 3 in Wis. Stat.
+    // § 40.03(1)(a) (authorizing and terminating annuities and death benefits), replacing the
+    // unquoted default with the statutory quote.
     for (const key of ETF_KEYS) {
-      expect(mergedEntry(key).powers, key).toEqual([]);
-      expect(powerRows(key), key).toEqual([['pension-investment', 3, null, null]]);
+      expect(mergedEntry(key).powers, key).toEqual([
+        {
+          power: 'pension-investment',
+          relevance: 3,
+          source_url: `${STAT}40.03`,
+          quote:
+            'Shall authorize and terminate the payment of all annuities and death benefits, except disability annuities, in accordance with this chapter',
+          citation: 'Wis. Stat. § 40.03(1)(a)',
+        },
+      ]);
+      expect(powerRows(key), key).toEqual([
+        [
+          'pension-investment',
+          3,
+          `${STAT}40.03`,
+          'Shall authorize and terminate the payment of all annuities and death benefits, except disability annuities, in accordance with this chapter',
+        ],
+      ]);
     }
     // Both chambers carry their national defaults grounded in the constitutional vesting clause.
     expect(

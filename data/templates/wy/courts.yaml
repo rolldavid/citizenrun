@@ -139,7 +139,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title07.pdf'
         quote: '(a) A person charged with the commission of any bailable offense may be admitted to bail by: (i) A justice of the supreme court; (ii) A district judge or district court commissioner of the district in which the person is charged; or (iii) A circuit judge, or magistrate of the county in which the person is charged.'
         citation: 'W.S. 7-10-104(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18725000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a Supreme Court justice, $187,250. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -234,7 +240,13 @@ statewide:
       quote: 'Judges of the chancery court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4 of the Wyoming Constitution.'
       citation: 'W.S. 5-13-107'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17120000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a Chancery Court judge, $171,200. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -309,7 +321,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
         citation: 'Wyo. Const. art. 5, § 10'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17120000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a District Court judge, $171,200. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -410,7 +428,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
         citation: 'Wyo. Const. art. 5, § 10'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17120000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a District Court judge, $171,200. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -511,7 +535,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
         citation: 'Wyo. Const. art. 5, § 10'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17120000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a District Court judge, $171,200. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -612,7 +642,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
         citation: 'Wyo. Const. art. 5, § 10'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17120000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a District Court judge, $171,200. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -713,7 +749,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
         citation: 'Wyo. Const. art. 5, § 10'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17120000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a District Court judge, $171,200. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -814,7 +856,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
         citation: 'Wyo. Const. art. 5, § 10'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17120000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a District Court judge, $171,200. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -915,7 +963,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
         citation: 'Wyo. Const. art. 5, § 10'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17120000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a District Court judge, $171,200. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1016,7 +1070,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
         citation: 'Wyo. Const. art. 5, § 10'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17120000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a District Court judge, $171,200. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1117,7 +1177,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
         citation: 'Wyo. Const. art. 5, § 10'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17120000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a District Court judge, $171,200. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1223,7 +1289,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
         citation: 'W.S. 5-9-128(a)(v)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15370000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a Circuit Court judge, $153,700. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1304,7 +1376,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
         citation: 'W.S. 5-9-128(a)(v)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15370000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a Circuit Court judge, $153,700. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1385,7 +1463,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
         citation: 'W.S. 5-9-128(a)(v)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15370000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a Circuit Court judge, $153,700. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1466,7 +1550,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
         citation: 'W.S. 5-9-128(a)(v)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15370000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a Circuit Court judge, $153,700. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1547,7 +1637,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
         citation: 'W.S. 5-9-128(a)(v)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15370000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a Circuit Court judge, $153,700. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1628,7 +1724,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
         citation: 'W.S. 5-9-128(a)(v)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15370000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a Circuit Court judge, $153,700. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1709,7 +1811,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
         citation: 'W.S. 5-9-128(a)(v)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15370000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a Circuit Court judge, $153,700. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1790,7 +1898,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
         citation: 'W.S. 5-9-128(a)(v)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15370000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a Circuit Court judge, $153,700. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1871,7 +1985,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
         citation: 'W.S. 5-9-128(a)(v)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15370000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4'
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a Circuit Court judge, $153,700. Excludes proposed changes and benefits.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1947,7 +2067,8 @@ government_types:
             source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
             quote: 'Judges and magistrates of the circuit court shall have the power and the duty to decide promptly the bail application of any person arrested for a violation of state law within the county, whether or not the formal document charging the person with a violation of state law has been filed with the court.'
             citation: 'W.S. 5-9-132(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

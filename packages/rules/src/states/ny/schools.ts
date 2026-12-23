@@ -170,8 +170,8 @@ function boardPetition(election: IsoDate, holidays: StateHolidays): TrackOut {
     closesTime: computed(CLOSING_HOUR, BOARD_PETITION_DUE),
     petitionOpens: null,
     petitionDue: closesOn,
-    // No section read names a fee.
-    fee: null,
+    // Petition-only filing; New York Education Law charges no filing fee.
+    fee: computed({ kind: 'none' }, BOARD_PETITION_DUE),
     // Twenty-five or two per cent of the last annual election's voters, whichever is greater: the
     // larger number needs the district's poll list, which is not loaded.
     signatures: null,
@@ -193,7 +193,7 @@ function cityPetition(election: IsoDate, holidays: StateHolidays): TrackOut {
     closesTime: computed(CLOSING_HOUR, rule),
     petitionOpens: null,
     petitionDue: closesOn,
-    fee: null,
+    fee: computed({ kind: 'none' }, rule),
     signatures: computed({ kind: 'fixed', count: CITY_SIGNATURE_COUNT }, CITY_SIGNATURES),
     alternatives: [],
     whereToFile: computed('the clerk of the board of education', rule),

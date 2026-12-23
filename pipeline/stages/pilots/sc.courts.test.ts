@@ -352,17 +352,33 @@ describe('South Carolina statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // No power id names probate jurisdiction (S.C. Code §§ 14-23-1150, 62-1-302), so the entry
-    // keeps an empty list and the national defaults of the type apply, at low with no quote.
-    expect(mergedCourts().map((e) => e.powers)).toEqual([[]]);
+    // Probate judges carry their cited S.C. Code § 62-1-302(a)(1) estate-jurisdiction power in
+    // place of the two unquoted trial-judge defaults.
+    expect(mergedCourts().map((e) => e.powers)).toEqual([
+      [
+        {
+          power: 'public-fund-investment',
+          relevance: 1,
+          citation: 'S.C. Code § 62-1-302(a)(1)',
+          source_url: 'https://www.scstatehouse.gov/code/t62c001.php',
+          quote:
+            'To the full extent permitted by the Constitution, and except as otherwise specifically provided, the probate court has exclusive original jurisdiction over all subject matter related to: (1) estates of decedents, including the contest of wills, construction of wills, determination of property in which the estate of a decedent or a protected person has an interest, and determination of heirs and successors of decedents and estates of protected persons,',
+        },
+      ],
+    ]);
     const slug = mergedJudgeOf(GREENVILLE).slug;
     expect(
       merged.expand.officePowers
         .filter((p) => p.office_key === slug)
         .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
     ).toEqual([
-      ['bail-and-sentencing', 3, null, null, 'low'],
-      ['housing-court', 2, null, null, 'low'],
+      [
+        'public-fund-investment',
+        1,
+        'To the full extent permitted by the Constitution, and except as otherwise specifically provided, the probate court has exclusive original jurisdiction over all subject matter related to: (1) estates of decedents, including the contest of wills, construction of wills, determination of property in which the estate of a decedent or a protected person has an interest, and determination of heirs and successors of decedents and estates of protected persons,',
+        'https://www.scstatehouse.gov/code/t62c001.php',
+        'low',
+      ],
     ]);
   });
 });

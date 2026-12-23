@@ -647,8 +647,34 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
           quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
           citation: 'S.C. Code § 7-11-10(A)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'to assess property and levy ad valorem property taxes and uniform service charges, including the power to tax different areas at different rates related to the nature and level of governmental services provided and make appropriations for functions and operations of the county,'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'adopt zoning and subdivision regulations;'
+            citation: 'S.C. Code § 4-9-130(4)'
+          - power: 'police-jail-budget'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'courts and criminal justice administration; correctional institutions; public health; social services; transportation; planning; economic development; recreation; public safety, including police and fire protection, disaster preparedness, regulatory code enforcement;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'public-health-programs'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'public health; social services; transportation; planning; economic development; recreation; public safety, including police and fire protection, disaster preparedness, regulatory code enforcement; hospital and medical care;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'appropriations for general public works, including roads, drainage, street lighting, and other public works;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -917,7 +943,17 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
           quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
           citation: 'S.C. Code § 7-11-10(A)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://www.scstatehouse.gov/code/t14c017.php'
+            quote: 'If any clerk fail to pay over fines and forfeitures received by him or any moneys paid to him by order or permission of the court within five days after demand of the person entitled to receive the same, he shall forfeit and pay five per cent per month until the same shall be paid over,'
+            citation: 'S.C. Code § 14-17-730'
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://www.scstatehouse.gov/code/t12c024.php'
+            quote: 'The clerk of court or register of deeds, before recording a deed subject to the fee imposed by this chapter, shall collect the fee and place a notation on the deed containing the following information: the date the deed was filed; the fee collected; and any other information required by the county.'
+            citation: 'S.C. Code § 12-24-60'
         pay:
           local: true
         pay_range: null
@@ -963,7 +999,17 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
           quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
           citation: 'S.C. Code § 7-11-10(A)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 1
+            source_url: 'https://www.scstatehouse.gov/code/t23c015.php'
+            quote: 'If the sheriff shall be a party plaintiff or defendant in any judicial process, execution, warrant, summons or notice to be served or executed within his county, the coroner shall serve or execute such process, execution, warrant, summons or notice.'
+            citation: 'S.C. Code § 23-15-120'
+          - power: 'public-health-programs'
+            relevance: 1
+            source_url: 'https://www.scstatehouse.gov/code/t17c005.php'
+            quote: 'If a person dies: (1) as a result of violence; (2) as a result of apparent suicide; (3) when in apparent good health; (4) when unattended by a physician; (5) in any suspicious or unusual manner; (6) while an inmate of a penal or correctional institution'
+            citation: 'S.C. Code § 17-5-530(A)'
         pay:
           local: true
         pay_range: null
@@ -1128,7 +1174,12 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
           quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
           citation: 'S.C. Code § 7-11-10(A)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://www.scstatehouse.gov/code/t12c024.php'
+            quote: 'The clerk of court or register of deeds, before recording a deed subject to the fee imposed by this chapter, shall collect the fee and place a notation on the deed containing the following information: the date the deed was filed; the fee collected; and any other information required by the county.'
+            citation: 'S.C. Code § 12-24-60'
         pay:
           local: true
         pay_range: null
@@ -1181,7 +1232,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1237,7 +1294,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1355,7 +1418,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1535,7 +1604,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1591,7 +1666,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1647,7 +1728,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1703,7 +1790,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1759,7 +1852,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1939,7 +2038,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2057,7 +2162,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm'
+      quote: 'CIRCUIT SOLICITOR 3,550,800 3,550,800 (16.00) (16.00)'
+      citation: 'South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 60 (16 full-time Circuit Solicitors at ,925 each, matching Circuit Court Judge salary under Part IB Proviso 60.1)'
     pay_range: null
     benefits: null
     eligibility:

@@ -70,7 +70,8 @@ party_committee:
           source_url: 'https://sdlegislature.gov/api/Statutes/12-5-14.html'
           quote: 'A county central committee of a political party shall form the party organization by electing a county chairperson'
           citation: 'SDCL 12-5-14, county central committee officers'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:
@@ -114,8 +115,19 @@ party_committee:
         source_url: 'https://sdlegislature.gov/api/Statutes/12-6-6.html'
         quote: 'Two or more candidates for delegates to the state convention of the party may be included in one nominating petition.'
         citation: 'SDCL 12-6-6'
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://sdlegislature.gov/api/Statutes/12-5-21.html'
+          quote: 'In a year when the Governor is to be elected, the delegates selected to participate in the state convention shall nominate candidates for attorney general, secretary of state, state auditor, state treasurer, commissioner of school and public lands, and public utilities commissioner.'
+          citation: 'SDCL § 12-5-21'
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://sdlegislature.gov/api/Statutes/12-5-22.html'
+          quote: 'Nominations by a state convention shall be made by a majority vote of the votes cast and shall be certified to the secretary of state by the officers of the convention, within three days of the close of the convention.'
+          citation: 'SDCL § 12-5-22'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

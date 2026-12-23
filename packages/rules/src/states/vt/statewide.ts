@@ -86,6 +86,11 @@ const PRIMARY_PETITION = title17(
   '2356(a)',
   'Primary petitions for major party candidates shall be filed not earlier than the fourth Monday in April and not later than 5:00 p.m. on the fourth Thursday after the first Monday in May preceding the primary election prescribed by section 2351 of this chapter',
 );
+const PRIMARY_PETITION_NO_FEE = title17(
+  CHAPTER_49,
+  '2353(a)',
+  'The name of any person shall be printed upon the primary ballot as a candidate for nomination by any major political party for the office indicated, if a petition containing the requisite number of signatures made by registered voters, in substantially the following form, is filed with the proper official, together with the person’s written consent to having his or her name printed on the ballot',
+);
 const PRIMARY_PETITION_PLACE = title17(
   CHAPTER_49,
   '2357(a)',
@@ -271,7 +276,8 @@ function signatures(table: Readonly<Record<Level, Signatures>>, office: OfficeRe
 function track(
   kind: TrackKind,
   closesOn: Computed<IsoDate>,
-  rest: Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
+  rest: Pick<TrackOut, 'fee' | 'signatures' | 'whereToFile'> &
+    Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
 ): TrackOut {
   return {
     track: kind,
@@ -280,10 +286,7 @@ function track(
     closesTime: computed(FIVE_PM, closesOn.citation),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
     ...rest,
   };
@@ -299,6 +302,7 @@ function writeIn(contest: ContestRef, holidays: StateHolidays): readonly TrackOu
   const citation = contest.kind === 'primary' ? PRIMARY_WRITE_IN : GENERAL_WRITE_IN;
   return [
     track('write_in', lastDay(thursdayBefore(contest.date), holidays, citation), {
+      fee: computed({ kind: 'none' }, citation),
       signatures: computed({ kind: 'none' }, citation),
       whereToFile: computed(WRITE_IN_OFFICE, citation),
     }),
@@ -318,6 +322,7 @@ function partisanTracks(
       track('party_primary', closes, {
         opensOn: computed(fourthMondayInApril(year), PRIMARY_PETITION),
         petitionDue: closes,
+        fee: computed({ kind: 'none' }, PRIMARY_PETITION_NO_FEE),
         signatures: signatures(PRIMARY_SIGNATURES_BY_LEVEL, office),
         whereToFile: computed(PRIMARY_FILING_OFFICE[levelOf(office)], PRIMARY_PETITION_PLACE),
       }),
@@ -331,6 +336,7 @@ function partisanTracks(
       track('independent', closes, {
         opensOn: computed(fourthMondayInApril(year), STATEMENT_OF_NOMINATION),
         petitionDue: closes,
+        fee: computed({ kind: 'none' }, STATEMENT_PLACE),
         signatures: signatures(STATEMENT_SIGNATURES_BY_LEVEL, office),
         whereToFile: computed('Secretary of State', STATEMENT_PLACE),
         withdrawalDeadline: lastDay(addDays(primary, 10), holidays, WITHDRAWAL),

@@ -72,6 +72,16 @@ export const links: Links = {
   readPublicPageData: () => null,
   removePublicHero: () => undefined,
   sendBeacon: () => undefined,
+  viewTransitionsSupported: false,
+  runViewTransition: async (request) => {
+    try {
+      await request.update();
+    } catch {
+      // the caller's own failure: nothing is reported here
+    }
+    return 'unsupported';
+  },
+  subscribeHistoryStep: () => () => undefined,
 };
 
 export type * from './types';

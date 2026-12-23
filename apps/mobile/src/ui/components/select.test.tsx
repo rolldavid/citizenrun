@@ -616,6 +616,17 @@ describe('Select', () => {
     }
   });
 
+  it('opens a list popover at medium', () => {
+    setViewport(...MEDIUM);
+    fireEvent.click(draw());
+    const popover = screen.getByTestId(`${PROBE}-popover`);
+    expect(within(popover).getByRole('listbox')).toBeDefined();
+    // No sheet, so no grabber and nothing in the list named Close.
+    expect(screen.queryByTestId(`${PROBE}-sheet`)).toBeNull();
+    expect(screen.queryByTestId(`${PROBE}-sheet-grabber`)).toBeNull();
+    expect(within(popover).queryByRole('button', { name: 'Close' })).toBeNull();
+  });
+
   it('the rows of the list are at least a compact row high, split by soft rules', () => {
     fireEvent.click(draw({ value: 'pay' }));
     const list = within(screen.getByTestId(`${PROBE}-popover`)).getByRole('listbox');

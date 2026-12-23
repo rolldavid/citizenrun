@@ -4091,7 +4091,13 @@ statewide:
         source_url: https://supreme.courts.ca.gov/about-court/court-and-judicial-branch
         quote: The only other matters coming directly to the Supreme Court are appeals from decisions of the Public Utilities Commission.
         citation: Supreme Court of California, The Court and the Judicial Branch (Cal. Pub. Util. Code § 1756)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 29872100
+      period: 'year'
+      source_url: 'https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf'
+      quote: 'Statute establishes judges’ base salaries and governs annual raises. The California Department of Human Resources (CalHR) calculates annual increases in judges’ salaries, which take effect July 1.'
+      citation: 'Cal. Gov. Code §§ 68201(a), 68203; LAO Oct. 21, 2026 (2026-27 Supreme Court Associate Justice base salary $298,721)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4154,7 +4160,13 @@ statewide:
         source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
         quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
         citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 28005200
+      period: 'year'
+      source_url: 'https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf'
+      quote: 'Statute establishes judges’ base salaries and governs annual raises. The California Department of Human Resources (CalHR) calculates annual increases in judges’ salaries, which take effect July 1.'
+      citation: 'Cal. Gov. Code §§ 68201(b), 68203; LAO Oct. 21, 2026 (2026-27 Court of Appeal Justice base salary $280,052)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4218,7 +4230,13 @@ statewide:
         source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
         quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
         citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 28005200
+      period: 'year'
+      source_url: 'https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf'
+      quote: 'Statute establishes judges’ base salaries and governs annual raises. The California Department of Human Resources (CalHR) calculates annual increases in judges’ salaries, which take effect July 1.'
+      citation: 'Cal. Gov. Code §§ 68201(b), 68203; LAO Oct. 21, 2026 (2026-27 Court of Appeal Justice base salary $280,052)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4282,7 +4300,13 @@ statewide:
         source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
         quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
         citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 28005200
+      period: 'year'
+      source_url: 'https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf'
+      quote: 'Statute establishes judges’ base salaries and governs annual raises. The California Department of Human Resources (CalHR) calculates annual increases in judges’ salaries, which take effect July 1.'
+      citation: 'Cal. Gov. Code §§ 68201(b), 68203; LAO Oct. 21, 2026 (2026-27 Court of Appeal Justice base salary $280,052)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4346,7 +4370,13 @@ statewide:
         source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
         quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
         citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 28005200
+      period: 'year'
+      source_url: 'https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf'
+      quote: 'Statute establishes judges’ base salaries and governs annual raises. The California Department of Human Resources (CalHR) calculates annual increases in judges’ salaries, which take effect July 1.'
+      citation: 'Cal. Gov. Code §§ 68201(b), 68203; LAO Oct. 21, 2026 (2026-27 Court of Appeal Justice base salary $280,052)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4410,7 +4440,13 @@ statewide:
         source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
         quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
         citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 28005200
+      period: 'year'
+      source_url: 'https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf'
+      quote: 'Statute establishes judges’ base salaries and governs annual raises. The California Department of Human Resources (CalHR) calculates annual increases in judges’ salaries, which take effect July 1.'
+      citation: 'Cal. Gov. Code §§ 68201(b), 68203; LAO Oct. 21, 2026 (2026-27 Court of Appeal Justice base salary $280,052)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4474,7 +4510,13 @@ statewide:
         source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
         quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
         citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 28005200
+      period: 'year'
+      source_url: 'https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf'
+      quote: 'Statute establishes judges’ base salaries and governs annual raises. The California Department of Human Resources (CalHR) calculates annual increases in judges’ salaries, which take effect July 1.'
+      citation: 'Cal. Gov. Code §§ 68201(b), 68203; LAO Oct. 21, 2026 (2026-27 Court of Appeal Justice base salary $280,052)'
     pay_range: null
     benefits: null
     eligibility:

@@ -13,6 +13,7 @@
 // those offices (100 and 60 days before the primary) without naming a section; the track is written
 // from that page and left undeclared (D-997 item 6).
 import { localDeclarationPlan, LOCAL_FILING_FROM, localWriteInPlan } from './local-filing.ts';
+import { MO_WRITE_IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   FRIDAY,
@@ -298,10 +299,14 @@ function declarationTrack(election: IsoDate, holidays: StateHolidays): TrackOut 
     closesTime: computed(CLOSING_HOUR, window.citation),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    // RSMo 115.127.5 declaration of candidacy requires no statewide filing fee or nominating petition.
+    fee: computed({ kind: 'none' }, window.citation),
+    signatures: computed({ kind: 'none' }, window.citation),
     alternatives: [],
-    whereToFile: null,
+    whereToFile: computed(
+      'the election authority or political subdivision conducting the election',
+      window.citation,
+    ),
     withdrawalDeadline: computed(tuesdayBefore(election, WITHDRAWAL_TUESDAY), WITHDRAWAL),
   };
 }
@@ -314,7 +319,7 @@ function writeInTrack(election: IsoDate): TrackOut {
     closesTime: computed(CLOSING_HOUR, WRITE_IN),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, MO_WRITE_IN_NO_FEE),
     signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     whereToFile: computed('the proper election authority', WRITE_IN),

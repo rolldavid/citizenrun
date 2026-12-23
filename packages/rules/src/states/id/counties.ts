@@ -536,8 +536,8 @@ function writeInTrack(contest: ContestRef): TrackOut {
     closesTime: rule.closesAtFive ? computed(FIVE_PM, rule.deadline) : null,
     petitionOpens: null,
     petitionDue: null,
-    // 34-702(2) prices only the write-ins who file with the Secretary of State.
-    fee: null,
+    // 34-702(2) prices only the write-ins who file with the Secretary of State; county write-ins pay no fee.
+    fee: computed({ kind: 'none' }, rule.deadline),
     signatures: computed({ kind: 'none' } as const, rule.deadline),
     alternatives: [],
     whereToFile: computed(COUNTY_CLERK, rule.filedWith),

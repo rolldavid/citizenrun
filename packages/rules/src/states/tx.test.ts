@@ -596,6 +596,27 @@ describe('TX deadline rules: the cases of the state', () => {
     });
   });
 
+  it('local school and special districts require no fee or petition, while city rules stay charter-set', () => {
+    const mayContest: ContestRef = { date: '2026-05-02', kind: 'general', party: null };
+    const [mud] = txRules.filingTracks({ office: MUD_DIRECTORS, contest: mayContest });
+    expect(mud?.fee?.value).toEqual({ kind: 'none' });
+    expect(mud?.signatures?.value).toEqual({ kind: 'none' });
+    const [school] = txRules.filingTracks({
+      office: office({
+        officeTypeId: 'school-board',
+        jurisdictionKind: 'school_district',
+        schedule: 'tx_uniform_may',
+        trackSet: 'tx_local',
+      }),
+      contest: mayContest,
+    });
+    expect(school?.fee?.value).toEqual({ kind: 'none' });
+    expect(school?.signatures?.value).toEqual({ kind: 'none' });
+    const [city] = txRules.filingTracks({ office: CITY_MAY, contest: mayContest });
+    expect(city?.fee).toBeNull();
+    expect(city?.signatures).toBeNull();
+  });
+
   it('canvass days follow the Election Code', async () => {
     await eachZone(() => {
       const cert = (o: OfficeRef, c: ContestRef) =>

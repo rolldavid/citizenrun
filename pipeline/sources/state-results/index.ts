@@ -53,11 +53,14 @@ import {
   localDateTime,
 } from './due.ts';
 import { SOURCE as flDosResults } from './fl.ts';
+import { SOURCE as gaSosResults } from './ga.ts';
 import { SOURCE as hiOeResults } from './hi.ts';
 import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia.ts';
 import { SOURCE as idResults } from './id.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
+import { SOURCE as kySbeResults } from './ky.ts';
 import { laResults } from './la.ts';
+import { SOURCE as maSosResults } from './ma.ts';
 import { MD_SOURCES } from './md.ts';
 import { SOURCE as meSosResults } from './me.ts';
 import { SOURCE as miSosResults } from './mi.ts';
@@ -69,15 +72,18 @@ import { ndEnrResults } from './nd-enr.ts';
 import { ndResults } from './nd.ts';
 import { SOURCE as neSosResults } from './ne.ts';
 import { SOURCE as nhSosResults } from './nh.ts';
+import { SOURCE as njDosResults } from './nj.ts';
 import { SOURCE as nmSosResults } from './nm.ts';
 import { SOURCE as nvSosResults } from './nv.ts';
 import { SOURCE as nySboeResults } from './ny.ts';
 import { nycSource } from './nyc.ts';
 import { SOURCE as ohSosResults } from './oh.ts';
 import { SOURCE as okSosResults } from './ok.ts';
+import { SOURCE as orSosResults } from './or.ts';
 import { SOURCE as paDosResults } from './pa.ts';
 import { SOURCE as riBoeResults } from './ri.ts';
 import { scResults } from './sc.ts';
+import { SD_SOURCES } from './sd.ts';
 import {
   exportsByDate,
   listReadableExports,
@@ -92,10 +98,12 @@ import { SOURCE as txSosResults } from './tx.ts';
 import { SOURCE as txTlcResults } from './tx-tlc.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ResultsState, StateResultsSource, StoredExport } from './types.ts';
+import { SOURCE as utLtgovResults } from './ut.ts';
 import { vaResults } from './va.ts';
 import { SOURCE as vtSosResults } from './vt.ts';
 import { waResults } from './wa.ts';
 import { SOURCE as wiWecResults } from './wi.ts';
+import { SOURCE as wvSosResults } from './wv.ts';
 import { SOURCE as wySosResults } from './wy.ts';
 import { canReadStored, fromOwnerSave } from './verified-saves.ts';
 import { appendAll } from '../../lib/arrays.ts';
@@ -139,11 +147,14 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   DC: [dcBoeResults],
   DE: [deSosResults],
   FL: [flDosResults],
+  GA: [gaSosResults],
   HI: [hiOeResults],
   IA: [iaSosResults, iaClarityResults],
   ID: [idResults],
   KS: [ksSosResults],
+  KY: [kySbeResults],
   LA: [laResults],
+  MA: [maSosResults],
   MD: MD_SOURCES,
   ME: [meSosResults],
   MI: [miSosResults],
@@ -154,20 +165,25 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   ND: [ndResults, ndEnrResults],
   NE: [neSosResults],
   NH: [nhSosResults],
+  NJ: [njDosResults],
   NM: [nmSosResults],
   NV: [nvSosResults],
   NY: [nySboeResults, nycSource],
   OH: [ohSosResults],
   OK: [okSosResults],
+  OR: [orSosResults],
   PA: [paDosResults],
   RI: [riBoeResults],
   SC: [scResults],
+  SD: SD_SOURCES,
   TN: [tnSosResults],
   TX: [txSosResults, txTlcResults],
+  UT: [utLtgovResults],
   VA: [vaResults],
   VT: [vtSosResults],
   WA: [waResults],
   WI: [wiWecResults],
+  WV: [wvSosResults],
   WY: [wySosResults],
 };
 

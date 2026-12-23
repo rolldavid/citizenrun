@@ -233,7 +233,7 @@ describe('Idaho counties family rules', () => {
     expect([primary.closesOn.value, primary.closesTime?.value]).toEqual(['2026-03-20', '17:00']);
     expect(general.closesOn.value).toBe('2026-03-20');
     expect(general.closesOn.citation.citation).toBe('Idaho Code § 34-702A(3)');
-    expect(primary.fee).toBeNull();
+    expect(primary.fee?.value).toEqual({ kind: 'none' });
     expect(primary.signatures?.value).toEqual({ kind: 'none' });
     expect(primary.withdrawalDeadline?.value).toBe('2026-03-20');
     expect(general.withdrawalDeadline?.value).toBe('2026-09-04');

@@ -412,7 +412,12 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
           quote: (3) All county offices except (a) judicial offices and (b) those offices for which a county home rule charter provides otherwise.
           citation: RCW 29A.04.110
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.48.090'
+            quote: 'Whenever the clerk of the superior court has funds held in trust for any litigant or for any purpose, they shall be deposited in a separate fund designated "clerk''s trust fund," and shall not be commingled with any public funds.'
+            citation: 'RCW 36.48.090'
         pay:
           local: true
         pay_range: null
@@ -471,7 +476,17 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
           quote: (3) All county offices except (a) judicial offices and (b) those offices for which a county home rule charter provides otherwise.
           citation: RCW 29A.04.110
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 1
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.24.010'
+            quote: 'The coroner shall perform the duties of the sheriff in all cases where the sheriff is interested or otherwise incapacitated from serving; and whenever the coroner acts as sheriff he or she shall possess the powers and perform all the duties of sheriff'
+            citation: 'RCW 36.24.010'
+          - power: 'public-health-programs'
+            relevance: 1
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.24.020'
+            quote: 'Any coroner, in his or her discretion, may hold an inquest if the coroner suspects that the death of a person was unnatural, or violent, or resulted from unlawful means, or from suspicious circumstances, or was of such a nature as to indicate the possibility of death by the hand of the deceased or through the instrumentality of some other person'
+            citation: 'RCW 36.24.020'
         pay:
           local: true
         pay_range: null
@@ -761,7 +776,44 @@ government_types:
             source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=3.66.060'
             quote: 'The district court shall have jurisdiction: (1) Concurrent with the superior court of all misdemeanors and gross misdemeanors committed in their respective counties and of all violations of city ordinances. It shall in no event impose a greater punishment than a fine of five thousand dollars, or imprisonment for one year in the county or city jail as the case may be, or both such fine and imprisonment, unless otherwise expressly provided by statute.'
             citation: 'RCW 3.66.060(1)'
-        pay: null
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 23292400
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+          quote: '(e) Full-time judges of the district court. . . . ,924 (4) The salary for a part-time district court judge shall be the proportion of full-time work for which the position is authorized, multiplied by the salary for a full-time district court judge.'
+          citation: 'RCW 43.03.012(3)(e), (4) (effective July 1, 2026; part-time judges paid county-authorized fraction of ,924)'
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      # Home rule charter counties set their own legislative body structure (Wash. Const. art. XI, § 4).
+      - key: charter-county-council
+        office_type: county-commission
+        applies_to:
+          name_pattern: '^(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan: null
+        powers: []
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1495,6 +1547,76 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Cities whose charter or optional code plan is not separately modeled take placeholders for
+      # their elected council and mayor (RCW 35A.12.010, RCW 35A.12.040, RCW 35.22.200).
+      - key: municipal-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: wa_local_odd_year
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
+          quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+          citation: RCW 29A.52.231
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: municipal-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: wa_local_odd_year
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
+          quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+          citation: RCW 29A.52.231
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: school-district
     kind: school_district
     unit_type_codes: null
@@ -1546,7 +1668,8 @@ government_types:
             source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=28A.400.010
             quote: 'In all districts the board of directors shall elect a superintendent who shall have such qualification as the local school board alone shall determine.'
             citation: 'RCW 28A.400.010'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1605,7 +1728,8 @@ government_types:
             source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=28A.400.010
             quote: 'In all districts the board of directors shall elect a superintendent who shall have such qualification as the local school board alone shall determine.'
             citation: 'RCW 28A.400.010'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1966,7 +2090,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2043,7 +2173,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2120,7 +2256,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2197,7 +2339,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2274,7 +2422,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2351,7 +2505,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2428,7 +2588,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2505,7 +2671,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2582,7 +2754,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2659,7 +2837,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2736,7 +2920,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2813,7 +3003,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2890,7 +3086,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2967,7 +3169,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3044,7 +3252,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3121,7 +3335,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3198,7 +3418,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3275,7 +3501,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3352,7 +3584,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3429,7 +3667,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3506,7 +3750,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3583,7 +3833,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3660,7 +3916,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3737,7 +3999,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3814,7 +4082,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3891,7 +4165,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3968,7 +4248,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4045,7 +4331,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4122,7 +4414,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4199,7 +4497,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4276,7 +4580,13 @@ statewide:
         source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
         quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
         citation: 'RCW 59.12.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24463100
+      period: 'year'
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012'
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: 'RCW 43.03.012(3)(d)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4778,7 +5088,8 @@ special_districts:
             source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=54.24.080
             quote: 'The commission of each district which shall have revenue obligations outstanding shall have the power and shall be required to establish, maintain, and collect rates or charges for electric energy and water and other services'
             citation: 'RCW 54.24.080(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4852,7 +5163,8 @@ special_districts:
             source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=52.16.130
             quote: 'the board of fire commissioners of a district may levy each year, in addition to the levy or levies provided in RCW 52.16.080 for the payment of the principal and interest of any outstanding general obligation bonds, an ad valorem tax on all taxable property located in the district'
             citation: 'RCW 52.16.130'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4929,7 +5241,8 @@ special_districts:
             source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=57.08.081
             quote: 'the commissioners of any district shall provide for revenues by fixing rates and charges for furnishing sewer and drainage service and facilities to those to whom service is available or for providing water'
             citation: 'RCW 57.08.081(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -5012,7 +5325,13 @@ special_districts:
             source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=89.08.220
             quote: '(7)(a) To prepare and keep current a comprehensive long-range program recommending the conservation of all the renewable natural resources of the district.'
             citation: 'RCW 89.08.220(7)(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=89.08.200'
+          quote: 'Supervisors shall serve without compensation, but they shall be entitled to expenses, including traveling expenses, necessarily incurred in discharge of their duties.'
+          citation: 'RCW 89.08.200'
         pay_range: null
         benefits: null
         eligibility:
@@ -5084,7 +5403,8 @@ special_districts:
             source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=53.36.020
             quote: 'A district may raise revenue by levy of an annual tax not to exceed forty-five cents per thousand dollars of assessed value against the assessed valuation of the taxable property in such port district for general port purposes'
             citation: 'RCW 53.36.020'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -5236,7 +5556,8 @@ special_districts:
             source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=68.52.290
             quote: 'Annually, after the county board of equalization has equalized assessments for general tax purposes, the secretary of the district shall prepare a budget of the requirements of the cemetery district fund, certify the same and deliver it to the board of county commissioners in ample time for such board to levy district taxes.'
             citation: 'RCW 68.52.290'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -5343,7 +5664,8 @@ party_committee:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.80&full=true'
           quote: 'all elected precinct committee officers in each legislative district for the purpose of selecting a legislative district chair in such district.'
           citation: 'RCW 29A.80.061, legislative district chair selection'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

@@ -119,8 +119,9 @@ describe('IL school and education rules', () => {
     const [nonpartisan] = tracksFor(CONSOLIDATED_2027);
     expect(nonpartisan?.whereToFile?.value).toBe('the secretary of the board of trustees');
     expect(nonpartisan?.whereToFile?.citation.citation).toBe('110 ILCS 805/3-7.10');
-    expect(nonpartisan?.closesTime).toBeNull();
-    expect(nonpartisan?.fee).toBeNull();
+    expect(nonpartisan?.closesTime?.value).toBe('17:00');
+    expect(nonpartisan?.closesTime?.citation.citation).toBe('10 ILCS 5/1-4(a)');
+    expect(nonpartisan?.fee?.value).toEqual({ kind: 'none' });
   });
 
   it('the 2029 window and declaration, worked by hand', () => {

@@ -16,6 +16,7 @@ import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
 import { space } from '@/ui/tokens';
+import { HeroPage, heroKeyFor, useHeroBack } from '@/ui/transition';
 
 export type OfficeScreenProps = { slug: string };
 
@@ -27,11 +28,17 @@ function leave(): void {
 }
 
 /** A full-screen state of the page, under the app bar with no title: its sentence is the heading. */
-function StateFrame({ children }: { children: ReactNode }): JSX.Element {
+function StateFrame({
+  onBack,
+  children,
+}: {
+  onBack: () => void;
+  children: ReactNode;
+}): JSX.Element {
   return (
     <Screen
       width="page"
-      appBar={{ variant: 'screen', title: null, onBack: leave }}
+      appBar={{ variant: 'screen', title: null, onBack }}
       testID={OFFICE_TEST_IDS.screen}
     >
       <View style={STATE}>{children}</View>
@@ -39,17 +46,41 @@ function StateFrame({ children }: { children: ReactNode }): JSX.Element {
   );
 }
 
-/** SCR-office-slug: the office page in every state of its view-model, all of them one visit. */
-export function OfficeScreenView({ vm }: { vm: OfficeViewModel }): JSX.Element {
+/**
+ * SCR-office-slug: the office page in every state of its view-model, all of them one visit and one
+ * page of a card's transition (MO-card-to-page). `slug` is the route's own office; a view drawn on
+ * no route of an office, as a fixture is, takes the office it shows.
+ */
+export function OfficeScreenView({
+  vm,
+  slug,
+}: {
+  vm: OfficeViewModel;
+  slug?: string;
+}): JSX.Element {
+  // Never the path in front: a page kept under another route would read that route's.
+  const own =
+    slug !== undefined && slug !== '' ? slug : vm.status === 'ready' ? vm.data.office.slug : null;
+  const heroKey = own === null ? null : heroKeyFor(`/office/${own}`, 'cardToPage');
   return (
     <ScreenVisit>
-      <OfficeStates vm={vm} />
+      <HeroPage heroKey={heroKey}>
+        <OfficeStates vm={vm} heroKey={heroKey} />
+      </HeroPage>
     </ScreenVisit>
   );
 }
 
-function OfficeStates({ vm }: { vm: OfficeViewModel }): JSX.Element {
+function OfficeStates({
+  vm,
+  heroKey,
+}: {
+  vm: OfficeViewModel;
+  heroKey: string | null;
+}): JSX.Element {
   const { t } = useOfficeT();
+  // One back for every state: the transition that opened the page runs first, then the page leaves.
+  const back = useHeroBack(heroKey, leave) ?? leave;
   // What draws a loaded office arrives on demand, asked for while the office is on the way.
   const page = useOfficePage();
   // The server's #os-hero stays while the loading blocks stand under it, and leaves in the commit
@@ -60,11 +91,11 @@ function OfficeStates({ vm }: { vm: OfficeViewModel }): JSX.Element {
   );
   switch (vm.status) {
     case 'loading':
-      return <OfficeLoading />;
+      return <OfficeLoading heroKey={heroKey} onBack={back} />;
     case 'error':
       if (vm.code === 'not_found') {
         return (
-          <StateFrame>
+          <StateFrame onBack={back}>
             <EmptyState
               kind="empty"
               art="chair"
@@ -81,7 +112,7 @@ function OfficeStates({ vm }: { vm: OfficeViewModel }): JSX.Element {
         );
       }
       return (
-        <StateFrame>
+        <StateFrame onBack={back}>
           <EmptyState
             kind="error"
             art="chair"
@@ -98,7 +129,7 @@ function OfficeStates({ vm }: { vm: OfficeViewModel }): JSX.Element {
       );
     case 'offline':
       return (
-        <StateFrame>
+        <StateFrame onBack={back}>
           <EmptyState
             art="chair"
             headingLevel={1}
@@ -114,13 +145,13 @@ function OfficeStates({ vm }: { vm: OfficeViewModel }): JSX.Element {
       );
     case 'ready':
       if (page.parts !== null) {
-        return <page.parts.OfficePage vm={vm} />;
+        return <page.parts.OfficePage vm={vm} heroKey={heroKey} onBack={back} />;
       }
       // The office has answered before the code that draws the page: the loading blocks stay
       // until it arrives. When it cannot be fetched, the screen says so and offers another try.
       if (page.failed) {
         return (
-          <StateFrame>
+          <StateFrame onBack={back}>
             <EmptyState
               kind="error"
               art="chair"
@@ -136,7 +167,7 @@ function OfficeStates({ vm }: { vm: OfficeViewModel }): JSX.Element {
           </StateFrame>
         );
       }
-      return <OfficeLoading />;
+      return <OfficeLoading heroKey={heroKey} onBack={back} />;
     default:
       return assertNever(vm);
   }
@@ -153,7 +184,7 @@ export function OfficeScreen({ slug }: OfficeScreenProps): JSX.Element {
       ) : (
         <head.Title>{t('common:documentTitle', { title: t('office:documentTitle') })}</head.Title>
       )}
-      <OfficeScreenView vm={vm} />
+      <OfficeScreenView vm={vm} slug={slug} />
     </>
   );
 }

@@ -11,6 +11,7 @@
 // meeting is fixtured, so the meeting has no contest. South Dakota municipal ballots carry no party
 // designation (SDCL 9-13-21) and no write-in line, so no partisan or write-in track is given. No
 // section sets a filing fee, so none is given.
+import { SD_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import {
   FRIDAY,
@@ -405,7 +406,7 @@ function nonpartisanTracks(office: OfficeRef, contest: ContestRef): readonly Tra
       closesTime: papers.closesTime,
       petitionOpens: papers.petitionOpens,
       petitionDue: papers.closesOn,
-      fee: null,
+      fee: computed({ kind: 'none' }, SD_NO_FEE),
       signatures: signatures(office, contest.date),
       alternatives: [],
       whereToFile: whereToFile(office, contest.date, papers),

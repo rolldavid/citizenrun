@@ -59,7 +59,7 @@ describe('New York local Article 6 petitions', () => {
           'https://legislation.nysenate.gov/pdf/laws/ELN6-144/',
         );
         expect(x.signatures).toBeNull();
-        expect(x.fee).toBeNull();
+        expect(x.fee?.value).toEqual({ kind: 'none' });
       }
       expect(tracks(office, general)[0]?.whereToFile?.value).toBe('the county board of elections');
     }
@@ -174,7 +174,11 @@ describe('New York local petition evidence after 2026', () => {
       );
       expect(opportunity?.petitionOpens?.citation.quote).toContain('sixteen days');
       expect(opportunity?.whereToFile).toEqual(ordinary?.whereToFile);
-      expect(opportunity).toMatchObject({ signatures: null, opensOn: null, closesTime: null });
+      expect(opportunity).toMatchObject({
+        signatures: null,
+        opensOn: null,
+        closesTime: { value: '17:00' },
+      });
       expect(
         nyRules
           .runPlan(office.officeTypeId, 'write_in', '2028-03-20')
@@ -200,7 +204,8 @@ describe('New York local petition evidence after 2026', () => {
         expect(d.citation.sourceUrl).toContain('www.nysenate.gov/legislation/laws/ELN/');
         expect(d.citation.validFrom).toBe('2027-01-01');
       }
-      expect(t.closesTime).toBeNull();
+      expect(t.closesTime?.value).toBe('17:00');
+      expect(t.closesTime?.citation.citation).toBe('N.Y. Election Law § 1-106(1)');
     }
     const prior = tracks(sheriff, { ...primary, date: '2026-06-23' });
     expect(prior[0]?.closesOn.value).toBe('2026-04-06');

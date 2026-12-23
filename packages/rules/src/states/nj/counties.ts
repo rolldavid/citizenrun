@@ -9,6 +9,7 @@
 //
 // The statute text is the Division of Elections' compilation of the New Jersey Statutes; the
 // one-time 2025 primary is cited to the Division's published 2025 primary timeline.
+import { NJ_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import { MONDAY, TUESDAY, addDays, firstWeekdayAfter, nthWeekdayOfMonth } from '../../dates.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
@@ -216,8 +217,7 @@ function partyPrimaryTrack(year: number): TrackOut {
     closesTime: computed(FOUR_PM, due.citation),
     petitionOpens: null,
     petitionDue: due,
-    // No filing fee section was read, so none is given.
-    fee: null,
+    fee: computed({ kind: 'none' }, NJ_NO_FEE),
     signatures: computed({ kind: 'range', min: 150, max: 300 }, PRIMARY_PETITION_SIGNERS),
     alternatives: [],
     whereToFile: computed('the county clerk', PRIMARY_PETITION_ADDRESS),
@@ -238,7 +238,7 @@ function independentTrack(year: number): TrackOut {
     closesTime: computed(FOUR_PM, DIRECT_PETITION_DUE),
     petitionOpens: null,
     petitionDue: due,
-    fee: null,
+    fee: computed({ kind: 'none' }, NJ_NO_FEE),
     // Five per cent of the last General Assembly vote, at most 250 (N.J.S.A. 19:13-5): a base no
     // signature rule kind expresses, so the count is not given.
     signatures: null,

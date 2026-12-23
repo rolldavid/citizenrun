@@ -30,6 +30,8 @@ import {
   rateLimits,
   reports,
   reservedHandles,
+  restoreCredentials,
+  sessions,
   suggestions,
   unmatchedFilings,
   uploads,
@@ -48,6 +50,7 @@ import {
   insertLike,
   insertModerationFlag,
   insertPost,
+  insertPostMedia,
   insertReport,
   insertRepost,
   insertUser,
@@ -99,6 +102,7 @@ const COVERED: readonly string[] = [
   'email_codes',
   'auth_challenges',
   'sessions',
+  'restore_credentials',
   'user_consents',
   'user_issues',
   'uploads',
@@ -607,6 +611,13 @@ describe('J-account.delete', () => {
     expect(user?.status).toBe('deleting');
     expect(await rowsHolding('sessions', 'user_id', kind.user.id)).toBe(0);
     expect(await rowsHolding('sessions', 'user_id', kind.other.id)).toBe(1);
+    // A restore key ends with its session; the other user's stays.
+    const keys = await db
+      .select({ userId: sessions.userId })
+      .from(restoreCredentials)
+      .innerJoin(sessions, eq(sessions.id, restoreCredentials.sessionId));
+    expect(keys).toEqual([{ userId: kind.other.id }]);
+    expect(await db.$count(restoreCredentials)).toBe(1);
     // A push token ends with its session, and its tickets with it.
     expect(await rowsHolding('push_tokens', 'user_id', kind.user.id)).toBe(0);
     expect(await ticketsOf(kind.run.userPushToken)).toBe(0);
@@ -1246,7 +1257,9 @@ describe('J-account.delete', () => {
     expect(result.mailer.sent).toHaveLength(1);
     const [email] = result.mailer.sent;
     expect(email?.to).toEqual([kind.user.email]);
-    expect(email?.idempotencyKey).toBe(`job:${jobId}`);
+    // The account's own key, so a second run's email is the same one.
+    const userHash = keyedHash(testKeys(), { kind: 'user', userId: kind.user.id });
+    expect(email?.idempotencyKey).toBe(`account-deleted:${userHash}`);
     expect(email?.headers).toEqual({});
     expect(email?.subject.length).toBeGreaterThan(0);
 
@@ -1447,6 +1460,70 @@ describe('J-account.delete', () => {
         ranked_repost_count: 0,
       });
     }
+  });
+
+  it.each([
+    { name: 'delete the account', reported: false },
+    { name: 'keep a reported comment', reported: true },
+  ])('two runs at once that $name lower a counter once', async ({ reported }) => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const postId = kind.social.otherPostId;
+    // Others' likes, comments and reposts, so a second subtraction gives a wrong count and not one
+    // below zero, which the table refuses.
+    for (let index = 0; index < 3; index += 1) {
+      const stays = await insertUser(getTestDb(), {}, { now: clock.now() });
+      await insertLike(getTestDb(), { userId: stays.id, postId, createdAt: clock.now() });
+      await insertComment(getTestDb(), { postId, authorId: stays.id, createdAt: clock.now() });
+      await insertRepost(getTestDb(), { original: postId, authorId: stays.id, status: 'live' });
+    }
+    expect(await storedCounters(postId)).toEqual(await trueCounters(postId));
+    if (reported) {
+      await insertReport(getTestDb(), {
+        reporterId: kind.other.id,
+        targetType: 'comment',
+        targetId: kind.social.userCommentId,
+      });
+    }
+    await markDeleting(kind.user.id);
+    const mailer = new CaptureMailer();
+    const payload = { userId: kind.user.id, skipDeferral: false };
+
+    const running: Promise<{ outcome: string }>[] = [];
+    await getTestDb().transaction(async (blocker) => {
+      // The counters' post, so both runs, each on its own connection, reach their last step and
+      // wait before either has changed anything there.
+      await blocker.execute(sql`select id from posts where id = ${postId}::uuid for update`);
+      running.push(
+        runJob(accountDelete, payload, { clock, mailer }),
+        runJob(accountDelete, payload, { clock, mailer }),
+      );
+      await vi.waitFor(
+        async () => {
+          const [row] = await blocker.execute<{ waiting: number }>(
+            sql`select count(distinct l.pid)::int as waiting from pg_locks l
+                join pg_stat_activity a on a.pid = l.pid
+                where not l.granted and a.datname = current_database()`,
+            'objects',
+          );
+          expect(row?.waiting).toBe(2);
+        },
+        { timeout: 15_000, interval: 50 },
+      );
+    });
+
+    expect((await Promise.all(running)).map((result) => result.outcome)).toEqual([
+      'completed',
+      'completed',
+    ]);
+    expect(await storedCounters(postId)).toEqual(await trueCounters(postId));
+    expect(lines(reported ? 'account.delete.held' : 'account.deleted')).toHaveLength(1);
+    expect(lines('account.delete.skipped')).toEqual([
+      expect.objectContaining({ reason: reported ? 'finished_elsewhere' : 'gone' }),
+    ]);
+    expect(await queuedDeletionsOf(kind.user.id)).toHaveLength(reported ? 1 : 0);
+    // One goodbye, although two jobs sent it.
+    expect(mailer.sent.map((mail) => mail.to)).toEqual([[kind.user.email]]);
   });
 
   it('an open report on a post keeps that post alone', async () => {
@@ -2115,6 +2192,161 @@ describe('J-account.delete', () => {
     expect(await userCount(kind.user.id)).toBe(0);
     const [stored] = await getTestDb().select().from(legalHolds).where(eq(legalHolds.id, holdId));
     expect(stored?.userSnapshot).toMatchObject({ user: { email: kind.user.email } });
+  });
+
+  it('waits for a legal hold asked for while the run was already looking', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const target = kind.social.postIds[0] ?? '';
+    const report = await insertReport(getTestDb(), {
+      reporterId: kind.social.friendId,
+      targetType: 'post',
+      targetId: target,
+      reason: 'child_safety',
+    });
+    const holdId = newId();
+    const enqueue = createEnqueue(await createTestBoss());
+    await markDeleting(kind.user.id);
+    // Between the run's first look at the queue and its look at the reports, the admin asks for the
+    // hold and dismisses the report.
+    const fake = appleAnswering(200, async () => {
+      await enqueue('legal.hold', {
+        holdId,
+        reason: 'ncmec_report',
+        targetType: 'post',
+        targetId: target,
+        adminId: kind.other.id,
+      });
+      await decide(report.id, 'dismissed');
+    });
+    const before = await postObjectsOf([target]);
+    expect(before.length).toBeGreaterThan(0);
+
+    const result = await runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock, env: APPLE_ENV, outbound: fake.fetch },
+    );
+
+    expect(result.outcome).toBe('completed');
+    expect(fake.calls).toHaveLength(1);
+    expect(lines('account.delete.waiting')).toHaveLength(1);
+    expect(await signInsOf(kind.user.id)).toHaveLength(3);
+    expect(await postObjectsOf([target])).toEqual(before);
+    expect(await queuedDeletionsOf(kind.user.id)).toHaveLength(1);
+
+    await runQueued({ queues: ['legal.hold'], clock });
+    await run(kind.user.id, clock);
+    expect(await userCount(kind.user.id)).toBe(0);
+    const [stored] = await getTestDb().select().from(legalHolds).where(eq(legalHolds.id, holdId));
+    expect(stored?.objectKeys.length).toBeGreaterThan(0);
+    expect(stored?.userSnapshot).toMatchObject({ user: { email: kind.user.email } });
+  });
+
+  it("waits while a legal hold on the other member's message is being made", async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const holdId = newId();
+    // The conversation goes for both members, and this message with it.
+    await createEnqueue(await createTestBoss())('legal.hold', {
+      holdId,
+      reason: 'ncmec_report',
+      targetType: 'message',
+      targetId: kind.social.otherMessageId,
+      adminId: null,
+    });
+    await markDeleting(kind.user.id);
+
+    await run(kind.user.id, clock);
+    expect(lines('account.delete.waiting')).toHaveLength(1);
+    expect(await userCount(kind.user.id)).toBe(1);
+    expect(await rowsHolding('messages', 'id', kind.social.otherMessageId)).toBe(1);
+
+    await runQueued({ queues: ['legal.hold'], clock });
+    await run(kind.user.id, clock);
+    expect(await userCount(kind.user.id)).toBe(0);
+    const [stored] = await getTestDb().select().from(legalHolds).where(eq(legalHolds.id, holdId));
+    expect(stored?.userSnapshot).toMatchObject({
+      user: { id: kind.other.id },
+      content: { body: expect.any(String) as unknown },
+    });
+  });
+
+  it("waits while a legal hold on another person's item it removes is being made", async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const db = getTestDb();
+    const { social } = kind;
+    const [ownPost = ''] = social.postIds;
+    const nested = await insertComment(db, {
+      postId: social.otherPostId,
+      authorId: social.friendId,
+      parentId: social.otherReplyId,
+    });
+    const repost = await insertRepost(db, { original: ownPost, authorId: social.friendId });
+    const repostMedia = await insertPostMedia(db, { postId: repost.id });
+    const onRepost = await insertComment(db, { postId: repost.id, authorId: kind.other.id });
+    const removed = [
+      ['a comment on their post', 'comment', social.otherCommentId],
+      ['a reply under their comment', 'comment', social.otherReplyId],
+      ['a reply under that reply', 'comment', nested.id],
+      ['a repost of their post', 'post', repost.id],
+      ['the media of that repost', 'post_media', repostMedia.id],
+      ['a comment on that repost', 'comment', onRepost.id],
+      ['the sender of a photo stored in their conversation', 'user', kind.other.id],
+    ] as const;
+    const enqueue = createEnqueue(await createTestBoss());
+    const hold = async (targetType: 'comment' | 'post' | 'post_media' | 'user', id: string) => {
+      const holdId = newId();
+      await db.execute(sql`delete from pgboss.job where name = 'legal.hold'`);
+      await enqueue('legal.hold', {
+        holdId,
+        reason: 'ncmec_report',
+        targetType,
+        targetId: id,
+        adminId: null,
+      });
+      return holdId;
+    };
+    await markDeleting(kind.user.id);
+
+    const waited: string[] = [];
+    for (const [name, targetType, id] of removed) {
+      await hold(targetType, id);
+      const before = lines('account.delete.waiting').length;
+      await run(kind.user.id, clock);
+      if (lines('account.delete.waiting').length > before) {
+        waited.push(name);
+      }
+    }
+    expect(waited).toEqual(removed.map(([name]) => name));
+    expect(await userCount(kind.user.id)).toBe(1);
+
+    // The hold's snapshot has the other person's text, and then the deletion goes on.
+    const [comment] = await db
+      .select({ body: comments.body })
+      .from(comments)
+      .where(eq(comments.id, social.otherCommentId));
+    const holdId = await hold('comment', social.otherCommentId);
+    await runQueued({ queues: ['legal.hold'], clock });
+    const [stored] = await db.select().from(legalHolds).where(eq(legalHolds.id, holdId));
+    expect(stored?.userSnapshot).toMatchObject({
+      user: { id: kind.other.id },
+      content: { body: comment?.body },
+    });
+
+    // A hold on what the deletion leaves alone does not stop it.
+    await hold('post', social.otherPostId);
+    await enqueue('legal.hold', {
+      holdId: newId(),
+      reason: 'ncmec_report',
+      targetType: 'user',
+      targetId: social.friendId,
+      adminId: null,
+    });
+    await run(kind.user.id, clock);
+    expect(await userCount(kind.user.id)).toBe(0);
+    expect(await rowsHolding('comments', 'id', social.otherCommentId)).toBe(0);
   });
 
   it('skipDeferral keeps nothing', async () => {

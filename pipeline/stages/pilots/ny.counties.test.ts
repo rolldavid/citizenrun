@@ -580,8 +580,8 @@ describe('New York counties fragment', () => {
         t.closes_time,
       ]),
     ).toEqual([
-      ['party_primary', '2029-02-27', '2029-04-02', '2029-04-05', '2029-04-05', null],
-      ['write_in', '2029-03-20', null, '2029-04-12', '2029-04-12', null],
+      ['party_primary', '2029-02-27', '2029-04-02', '2029-04-05', '2029-04-05', '23:59'],
+      ['write_in', '2029-03-20', null, '2029-04-12', '2029-04-12', '17:00'],
     ]);
     const general = elections.find((e) => e.kind === 'general' && e.election_date === '2029-11-06');
     expect(
@@ -753,19 +753,24 @@ describe('New York statute pass, county', () => {
         dropped,
       ).not.toContain(dropped);
     }
-    // The county clerk has no power an id names (County Law § 525: register and clerk of the
-    // courts), so its entry's list is empty and the office keeps the type's national defaults,
-    // at low with no quote.
-    expect(entry('county', 'county-clerk').powers).toEqual([]);
+    // The county clerk carries N.Y. County Law § 526(1) (appointing a deputy county clerk),
+    // replacing the county-clerk national defaults with its quoted statutory row.
+    const clerkQuote =
+      'Within ten days after assuming the duties of the office, each county clerk shall appoint a deputy county clerk by an instrument in writing filed and recorded in his office.';
+    const clerkUrl = 'https://legislation.nysenate.gov/pdf/laws/CNT526/';
+    expect(entry('county', 'county-clerk').powers).toEqual([
+      {
+        power: 'public-employee-bargaining',
+        relevance: 1,
+        source_url: clerkUrl,
+        quote: clerkQuote,
+        citation: 'N.Y. County Law § 526(1)',
+      },
+    ]);
     const clerk = powersOf(mergedOffice(ERIE, 'Erie County Clerk').slug);
-    expect(clerk.map((r) => [r.power_id, r.relevance, r.quote, r.confidence])).toEqual(
-      [...(defaults.get('county-clerk') ?? [])].map(([power, relevance]) => [
-        power,
-        relevance,
-        null,
-        'low',
-      ]),
-    );
+    expect(
+      clerk.map((r) => [r.power_id, r.relevance, r.source_url, r.quote, r.confidence]),
+    ).toEqual([['public-employee-bargaining', 1, clerkUrl, clerkQuote, 'low']]);
     // New York County's district attorney carries the NYC-specific County Law § 927 prosecutorial duty.
     expect(
       entry('city', 'nyc-district-attorney-new-york').powers.map((p) => [

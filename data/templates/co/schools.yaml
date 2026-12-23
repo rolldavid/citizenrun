@@ -265,7 +265,8 @@ government_types:
             source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
             quote: 'Employ a chief executive officer to administer the affairs and the programs of the district, pursuant to a contract;'
             citation: 'C.R.S. 23-71-122(1)(f)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -318,7 +319,13 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
         citation: 'C.R.S. 23-20-117.5(1)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.cu.edu/regents/policy/2'
+      quote: 'No member of the Board of Regents shall receive any monetary payment from the university, other than reimbursement of reasonable expenses, consistent with university reimbursement policies, without prior approval of the Board.'
+      citation: 'University of Colorado Board of Regents, Regent Policy 2.B'
     pay_range: null
     benefits: null
     eligibility:
@@ -375,7 +382,13 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
         citation: 'C.R.S. 23-20-117.5(1)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.cu.edu/regents/policy/2'
+      quote: 'No member of the Board of Regents shall receive any monetary payment from the university, other than reimbursement of reasonable expenses, consistent with university reimbursement policies, without prior approval of the Board.'
+      citation: 'University of Colorado Board of Regents, Regent Policy 2.B'
     pay_range: null
     benefits: null
     eligibility:
@@ -432,7 +445,13 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
         citation: 'C.R.S. 23-20-117.5(1)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.cu.edu/regents/policy/2'
+      quote: 'No member of the Board of Regents shall receive any monetary payment from the university, other than reimbursement of reasonable expenses, consistent with university reimbursement policies, without prior approval of the Board.'
+      citation: 'University of Colorado Board of Regents, Regent Policy 2.B'
     pay_range: null
     benefits: null
     eligibility:
@@ -489,7 +508,13 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
         citation: 'C.R.S. 23-20-117.5(1)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.cu.edu/regents/policy/2'
+      quote: 'No member of the Board of Regents shall receive any monetary payment from the university, other than reimbursement of reasonable expenses, consistent with university reimbursement policies, without prior approval of the Board.'
+      citation: 'University of Colorado Board of Regents, Regent Policy 2.B'
     pay_range: null
     benefits: null
     eligibility:
@@ -546,7 +571,13 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
         citation: 'C.R.S. 23-20-117.5(1)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.cu.edu/regents/policy/2'
+      quote: 'No member of the Board of Regents shall receive any monetary payment from the university, other than reimbursement of reasonable expenses, consistent with university reimbursement policies, without prior approval of the Board.'
+      citation: 'University of Colorado Board of Regents, Regent Policy 2.B'
     pay_range: null
     benefits: null
     eligibility:
@@ -603,7 +634,13 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
         citation: 'C.R.S. 23-20-117.5(1)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.cu.edu/regents/policy/2'
+      quote: 'No member of the Board of Regents shall receive any monetary payment from the university, other than reimbursement of reasonable expenses, consistent with university reimbursement policies, without prior approval of the Board.'
+      citation: 'University of Colorado Board of Regents, Regent Policy 2.B'
     pay_range: null
     benefits: null
     eligibility:
@@ -660,7 +697,13 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
         citation: 'C.R.S. 23-20-117.5(1)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.cu.edu/regents/policy/2'
+      quote: 'No member of the Board of Regents shall receive any monetary payment from the university, other than reimbursement of reasonable expenses, consistent with university reimbursement policies, without prior approval of the Board.'
+      citation: 'University of Colorado Board of Regents, Regent Policy 2.B'
     pay_range: null
     benefits: null
     eligibility:
@@ -717,7 +760,13 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
         citation: 'C.R.S. 23-20-117.5(1)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.cu.edu/regents/policy/2'
+      quote: 'No member of the Board of Regents shall receive any monetary payment from the university, other than reimbursement of reasonable expenses, consistent with university reimbursement policies, without prior approval of the Board.'
+      citation: 'University of Colorado Board of Regents, Regent Policy 2.B'
     pay_range: null
     benefits: null
     eligibility:
@@ -774,7 +823,13 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
         citation: 'C.R.S. 23-20-117.5(1)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.cu.edu/regents/policy/2'
+      quote: 'No member of the Board of Regents shall receive any monetary payment from the university, other than reimbursement of reasonable expenses, consistent with university reimbursement policies, without prior approval of the Board.'
+      citation: 'University of Colorado Board of Regents, Regent Policy 2.B'
     pay_range: null
     benefits: null
     eligibility:

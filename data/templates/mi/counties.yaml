@@ -1059,7 +1059,12 @@ government_types:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-192'
           quote: 'at which time the qualified and registered electors of each political party may vote for party candidates for the offices.'
           citation: 'MCL 168.192'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-280-23'
+            quote: 'The commissioner shall have jurisdiction over all drains within his county, including those heretofore established and now in process of construction.'
+            citation: 'MCL 280.23'
         pay:
           local: true
         pay_range: null

@@ -68,7 +68,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures: MO_SCHOOLS_FIXTURES,
   declaredRules,
-  officialHosts: ['sos.mo.gov', 'revisor.mo.gov'],
+  officialHosts: ['sos.mo.gov', 'revisor.mo.gov', 'www.stlouis-mo.gov'],
   // School directors and trustees file a declaration for a ballot with no party primary: no office
   // type of the family is nominated at a primary.
   partisanOfficeTypes: [],
@@ -162,8 +162,8 @@ describe('MO school and education rules', () => {
     const [declaration] = out;
     expect(declaration?.closesOn.citation.citation).toBe('RSMo 115.127.5 (H.B. 271, 2021)');
     expect(declaration?.closesTime?.citation.quote).toContain('5:00 p.m., the fourteenth Tuesday');
-    expect(declaration?.fee).toBeNull();
-    expect(declaration?.signatures).toBeNull();
+    expect(declaration?.fee?.value).toEqual({ kind: 'none' });
+    expect(declaration?.signatures?.value).toEqual({ kind: 'none' });
     expect(declaration?.whereToFile).toBeNull();
     expect(declaration?.withdrawalDeadline?.value).toBe('2026-02-10');
     expect(declaration?.withdrawalDeadline?.citation.citation).toBe('RSMo 115.127.6');

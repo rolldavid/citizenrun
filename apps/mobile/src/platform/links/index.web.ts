@@ -17,11 +17,16 @@ import { isIssuedUrlAllowed } from './issued-url';
 import type {
   AppTarget,
   BeaconTarget,
+  HistoryStep,
   Links,
   OpenOutcome,
   PageKeyEvent,
   ReloadReason,
+  Unsubscribe,
+  ViewTransitionOutcome,
+  ViewTransitionRequest,
 } from './types';
+import { isTransitionName, viewTransitionCss } from './view-transition';
 
 const EmailSchema = z.email();
 
@@ -152,6 +157,145 @@ function beacon(nudgeId: string, target: BeaconTarget | null): void {
   }).catch(() => undefined);
 }
 
+/** Read at each call: TypeScript declares the function, the browser may not have it. */
+function hasViewTransitions(): boolean {
+  return typeof document !== 'undefined' && typeof document.startViewTransition === 'function';
+}
+
+let timingSheet: CSSStyleSheet | null = null;
+
+/** The transition's durations, in one sheet adopted once through the CSS object model (D-446). */
+function applyTiming(css: string): void {
+  if (typeof CSSStyleSheet === 'undefined' || !('adoptedStyleSheets' in document)) {
+    return; // the browser's own durations apply
+  }
+  if (timingSheet !== null) {
+    timingSheet.replaceSync(css);
+    return;
+  }
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(css);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  timingSheet = sheet;
+}
+
+const NAME_PROPERTY = 'view-transition-name';
+
+/** The node as an element some part of which is on screen, or null: only such an element is shared. */
+function visibleElement(node: unknown): HTMLElement | null {
+  if (typeof HTMLElement === 'undefined' || !(node instanceof HTMLElement)) {
+    return null;
+  }
+  const { left, top, right, bottom, width, height } = node.getBoundingClientRect();
+  const onScreen =
+    width > 0 &&
+    height > 0 &&
+    right > 0 &&
+    bottom > 0 &&
+    left < window.innerWidth &&
+    top < window.innerHeight;
+  return onScreen ? node : null;
+}
+
+async function runAlone(update: ViewTransitionRequest['update']): Promise<void> {
+  try {
+    await update();
+  } catch {
+    // the caller's own failure: nothing is reported here
+  }
+}
+
+async function transition(request: ViewTransitionRequest): Promise<ViewTransitionOutcome> {
+  if (!hasViewTransitions()) {
+    await runAlone(request.update);
+    return 'unsupported';
+  }
+  const name = request.name !== null && isTransitionName(request.name) ? request.name : null;
+  const named = new Set<HTMLElement>();
+  const share = (node: unknown): void => {
+    const element = name === null ? null : visibleElement(node);
+    if (element !== null) {
+      element.style.setProperty(NAME_PROPERTY, name);
+      named.add(element);
+    }
+  };
+  // a name set through the element's style outlives React's renders, so it is always taken back here
+  const unshare = (): void => {
+    for (const element of named) {
+      element.style.removeProperty(NAME_PROPERTY);
+    }
+    named.clear();
+  };
+  const run = { updated: false, skipped: false };
+  try {
+    applyTiming(viewTransitionCss(name, request.timing));
+    share(request.source);
+    const running = document.startViewTransition(async () => {
+      run.updated = true;
+      // before the target takes it: two rendered elements with one name make the browser skip
+      unshare();
+      share(await request.update());
+    });
+    // a skipped transition rejects ready, at once, while its update goes on and finished resolves
+    running.ready.catch(() => {
+      run.skipped = true;
+    });
+    // a failed update rejects this one beside finished
+    running.updateCallbackDone.catch(() => undefined);
+    await running.finished;
+  } catch {
+    run.skipped = true;
+    if (!run.updated) {
+      await runAlone(request.update);
+    }
+  } finally {
+    unshare();
+  }
+  return run.skipped ? 'skipped' : 'transitioned';
+}
+
+type HistoryStepListener = (step: HistoryStep) => boolean;
+
+const historyStepListeners = new Set<HistoryStepListener>();
+/** True while a held step is handed on: the router hears it, and no listener is asked again. */
+let handingStepOn = false;
+
+function onHistoryStep(event: PopStateEvent): void {
+  // a step the browser animated itself is left alone: a second movement would play over it
+  if (handingStepOn || event.hasUAVisualTransition) {
+    return;
+  }
+  const state: unknown = event.state;
+  let proceeded = false;
+  const proceed = (): void => {
+    if (proceeded) {
+      return;
+    }
+    proceeded = true;
+    handingStepOn = true;
+    // the router reads the address and the history entry as they are now, not the event; what a
+    // listener throws is reported by the page and does not come back here
+    window.dispatchEvent(new PopStateEvent('popstate', { state }));
+    handingStepOn = false;
+  };
+  for (const listener of [...historyStepListeners]) {
+    if (listener({ pathname: window.location.pathname, proceed })) {
+      event.stopImmediatePropagation();
+      return;
+    }
+  }
+}
+
+function subscribeHistoryStep(listener: HistoryStepListener): Unsubscribe {
+  // capturing, so it runs before the router's own listener on the window; added once, however
+  // often this is called, and it offers a step to nobody when no listener is left
+  window.addEventListener('popstate', onHistoryStep, true);
+  historyStepListeners.add(listener);
+  return () => {
+    historyStepListeners.delete(listener);
+  };
+}
+
 export const links: Links = {
   // Not async: window.open must run inside the caller's press handler.
   openExternal: (url) => {
@@ -254,6 +398,11 @@ export const links: Links = {
     document.getElementById('os-hero')?.remove();
   },
   sendBeacon: beacon,
+  get viewTransitionsSupported() {
+    return hasViewTransitions();
+  },
+  runViewTransition: transition,
+  subscribeHistoryStep,
 };
 
 export type * from './types';

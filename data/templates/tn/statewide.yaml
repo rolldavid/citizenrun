@@ -56,7 +56,13 @@ statewide:
         source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2023/TNCodeBill_Volume1_2023.pdf'
         quote: '(iii) The governor shall appoint: (a) Successors to the members representing the first, fifth, and ninth congressional districts as the members’ terms expire or are otherwise vacated;'
         citation: 'Tenn. Code Ann. § 49-1-301(a)(3)(A)(iii) (state board of education)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23976000
+      period: 'year'
+      source_url: 'https://www.capitol.tn.gov/Bills/114/Fiscal/SB2329.pdf'
+      quote: 'The current salary for the Chief Justice of the Supreme Court, as of February 21, 2026, is ,760.'
+      citation: 'Tennessee General Assembly Fiscal Review Committee, SB 2329 / HB 2494 Fiscal Note (March 8, 2026) and Tenn. Code Ann. § 8-1-102 (Governor salary equals Chief Justice of the Supreme Court)'
     pay_range: null
     benefits: null
     eligibility:

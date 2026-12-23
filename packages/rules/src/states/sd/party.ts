@@ -16,6 +16,7 @@ import {
   selectVersion,
 } from '../../dates.ts';
 import type { Versioned } from '../../dates.ts';
+import { SD_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -251,7 +252,7 @@ function statementTrack(year: number): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, SD_NO_FEE),
     signatures: computed({ kind: 'none' }, STATEMENT_IS_PETITION),
     alternatives: [],
     whereToFile: computed('the county auditor', STATEMENT_DEADLINE),
@@ -275,8 +276,9 @@ function petitionTrack(year: number, contestDate: IsoDate): TrackOut {
     closesTime: computed(FIVE_PM, rule.deadline),
     petitionOpens: computed(`${String(year)}-01-01`, CIRCULATION_OPENS),
     petitionDue: computed(close, rule.deadline),
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' }, SD_NO_FEE),
+    // SDCL 12-6-7: the lesser of 1% of the party's last vote for governor and 50 voters (stated cap).
+    signatures: computed({ kind: 'fixed', count: 50 }, rule.deadline),
     alternatives: [],
     whereToFile: computed('the county auditor', rule.office),
     withdrawalDeadline: computed(addDays(close, 2), rule.withdrawal),

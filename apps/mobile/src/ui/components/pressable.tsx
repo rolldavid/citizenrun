@@ -4,6 +4,7 @@ import type { JSX, ReactNode, Ref } from 'react';
 import { Pressable as NativePressable, View } from 'react-native';
 import type {
   AccessibilityActionEvent,
+  GestureResponderEvent,
   Insets,
   KeyDownEvent,
   ViewInstance,
@@ -20,7 +21,14 @@ import { useTheme } from '@/ui/theme';
 import { gesture, radius, size } from '@/ui/tokens';
 
 export type PressableProps = {
+  /** Called with nothing: a caller's own function is never handed the press event. */
   onPress?: () => void;
+  /**
+   * Called with the press event, before `onPress`. With `href`, a handler that calls
+   * `event.preventDefault()` keeps the link from being followed.
+   */
+  onPressEvent?: (event: GestureResponderEvent) => void;
+  /** Called with nothing, as `onPress` is. */
   onLongPress?: () => void;
   /** An in-app path, or with `external` an outside https:// URL: renders a link, an anchor on the web. */
   href?: string;
@@ -201,11 +209,14 @@ function toggledState(
  * C-Pressable: the one press target. Pressed runs MO-press on its content (a scale, never a move),
  * paints pressedBg, or both; a pointer paints hoverBg where asked; focus draws the ring. A control
  * that waits (`state.busy`) is inactive: it says it is disabled and busy, takes no press and follows
- * no link, and keeps its place in the Tab order and the focus it was pressed with (D-971). A
- * C-Pressable never holds another.
+ * no link, and keeps its place in the Tab order and the focus it was pressed with (D-971). The
+ * press event goes to `onPressEvent` alone, and a link whose handler prevents the event's default
+ * is not followed; `onPress` and `onLongPress` are called with nothing, so a function a caller
+ * handed over is never given an event it did not ask for. A C-Pressable never holds another.
  */
 export function Pressable({
   onPress,
+  onPressEvent,
   onLongPress,
   href,
   external = false,
@@ -271,23 +282,35 @@ export function Pressable({
   const fills = feedback === 'fill' || feedback === 'moveAndFill';
   const moves = feedback === 'move' || feedback === 'moveAndFill';
 
-  const press = (): void => {
+  // The haptic, then the handler that asked for the event, with the event itself: the router's
+  // link reads the same event after it, and follows nothing once the handler has prevented its
+  // default. The plain handler is called with nothing.
+  const press = (event: GestureResponderEvent): void => {
     if (busy) {
       return;
     }
     if (haptic !== undefined) {
       playHaptic(haptic);
     }
+    onPressEvent?.(event);
     onPress?.();
   };
+  // The press target hands a long press its event too: it stays here.
+  const longPress =
+    busy || onLongPress === undefined
+      ? undefined
+      : (): void => {
+          onLongPress();
+        };
 
   // Android removes the default click action when a group leaves this option out of Tab order.
   const activation =
-    !focusable && !disabled && !busy && onPress !== undefined
+    !focusable && !disabled && !busy && (onPress !== undefined || onPressEvent !== undefined)
       ? {
           accessibilityActions: [{ name: 'activate' }],
           onAccessibilityAction: (event: AccessibilityActionEvent): void => {
-            if (event.nativeEvent.actionName === 'activate') press();
+            if (event.nativeEvent.actionName !== 'activate') return;
+            press(event as unknown as GestureResponderEvent); // an action is the press of a screen reader: it carries no touch, and the types name none for it
           },
         }
       : {};
@@ -366,7 +389,7 @@ export function Pressable({
       hitSlop={slop}
       style={style}
       onPress={press}
-      onLongPress={busy ? undefined : onLongPress}
+      onLongPress={longPress}
       delayLongPress={gesture.longPressMs}
       onPressIn={motion.handlers.onPressIn}
       onPressOut={motion.handlers.onPressOut}

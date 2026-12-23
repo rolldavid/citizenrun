@@ -307,7 +307,7 @@ const SUITE: StateSuiteInput = {
   fixtures: IN_FIXTURES,
   declaredRules,
   // The Election Division's and the Judicial Branch's host, and the General Assembly's code host.
-  officialHosts: ['in.gov', 'www.in.gov', 'iga.in.gov'],
+  officialHosts: ['in.gov', 'www.in.gov', 'iga.in.gov', 'www.scstatehouse.gov'],
   // Nominated at a party primary. The convention offices (the Lieutenant Governor, the Attorney
   // General, the Secretary of State, the State Comptroller, the Treasurer of State; IC 3-8-4-2)
   // are left out as the statewide family left them; school boards file a petition and precinct

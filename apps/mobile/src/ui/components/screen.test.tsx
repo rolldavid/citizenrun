@@ -524,6 +524,75 @@ describe('Screen', () => {
     expect(scrollOf(STATES.homeAppBar.testID).contains(screen.getByRole('img'))).toBe(true);
   });
 
+  it('gives a feed with no bar room above its first item from medium up, in what scrolls', () => {
+    /** What the list of a feed is handed to draw above its first item. */
+    const topOf = (props: Partial<ScreenProps>): Element | null => {
+      draw(
+        <Screen appBar={null} width="feed" scroll={false} testID="probe.screen" {...props}>
+          <ListProbe />
+        </Screen>,
+      );
+      const first = screen.getByTestId('probe.list').firstElementChild;
+      return first === screen.getByText('First office') ? null : first;
+    };
+    for (const viewport of [MEDIUM, EXPANDED, [1440, 720], [1024, 768]] as const) {
+      setViewport(viewport[0], viewport[1]);
+      // As much as the right column keeps above its first module, so the two start on one line.
+      const top = topOf({});
+      expect(top instanceof HTMLElement ? top.style.height : '', String(viewport[0])).toBe(
+        `${String(space.x6)}px`,
+      );
+      // A bar that stays, or the offline line, is the feed's top: no more room is added.
+      expect(topOf({ appBar: { variant: 'screen', title: 'Post', onBack: null } })).toBeNull();
+      expect(topOf({ offline: true })).toBeNull();
+      // Only a feed, and only one a list scrolls.
+      expect(topOf({ width: 'column' })).toBeNull();
+    }
+    // A phone's feed starts under the bar of Home, or at its own top.
+    setViewport(...COMPACT);
+    expect(topOf({})).toBeNull();
+  });
+
+  it('draws the aside of a feed only while a card beside it is wide enough', () => {
+    const aside = <View testID="probe.card" />;
+    /** [window width, whether the feed has the right column beside it, the feed column there] */
+    for (const [width, beside, column] of [
+      [1024, false, 630],
+      [1147, false, 630],
+      [1148, true, 500],
+      [1236, true, 588],
+      [1280, true, 630],
+      [1440, true, 630],
+      [2560, true, 630],
+    ] as const) {
+      setViewport(width, 800);
+      draw(
+        <Screen appBar={null} width="feed" testID="probe.screen" aside={aside}>
+          <View testID={PROBE} />
+        </Screen>,
+      );
+      expect(screen.queryByTestId('probe.card') !== null, String(width)).toBe(beside);
+      const area = scrollOf('probe.screen');
+      if (beside) {
+        // One column gap from the rail, the column, then the right column a column gap on.
+        expect(area.style.width, String(width)).toBe(`${String(column)}px`);
+        expect(area.parentElement?.style.paddingLeft).toBe(`${String(size.columnGap)}px`);
+      } else {
+        // Alone, the column stands in the middle of what is right of the rail.
+        const box = boxOf(screen.getByTestId(PROBE), true);
+        expect(box.style.width, String(width)).toBe(`${String(column)}px`);
+        expect(box.style.alignSelf, String(width)).toBe('center');
+      }
+      // A page keeps its action card at every expanded width.
+      draw(
+        <Screen appBar={null} width="page" testID="probe.screen" aside={aside}>
+          <View testID={PROBE} />
+        </Screen>,
+      );
+      expect(screen.queryByTestId('probe.card'), String(width)).not.toBeNull();
+    }
+  });
+
   it("keeps the feed's gap between the shell's banner and the first item of Home's list", () => {
     setViewport(...COMPACT);
     const banner = <Text role="body">Suspended</Text>;
@@ -892,12 +961,18 @@ describe('Screen', () => {
     expect(screen.getByTestId('probe.footer').parentElement?.style.maxWidth).toBe('');
   });
 
-  it('a page with an aside keeps its gutter at the left and the right column beside it', () => {
+  it('a page with an aside keeps a gutter at both ends inside its scroll area, and the right column where it stood', () => {
     const box = boxAt('page', EXPANDED, { aside: <Text role="body">Run for this office</Text> });
     const area = scrollOf('probe.screen');
     expect(box.style.paddingLeft).toBe(`${String(gutter.regular)}px`);
-    expect(box.style.paddingRight).toBe('');
-    expect(area.style.maxWidth).toBe(`${String(size.officeContent + gutter.regular)}px`);
+    // The end gutter is inside what scrolls, so a focus ring or a row that reaches the gutter is
+    // not cut at the column's end.
+    expect(box.style.paddingRight).toBe(`${String(gutter.regular)}px`);
+    expect(area.style.maxWidth).toBe(`${String(size.officeContent + gutter.regular * 2)}px`);
+    // The area takes that room back out of the gap before the right column: the content is as
+    // wide as it was and the right column has not moved.
+    expect(area.style.marginRight).toBe(`${String(-gutter.regular)}px`);
+    expect(gutter.regular).toBeLessThan(size.columnGap);
     expect(area.parentElement?.style.flexDirection).toBe('row');
     const aside = screen.getByText('Run for this office');
     expect(area.contains(aside)).toBe(false);
@@ -924,6 +999,20 @@ describe('Screen', () => {
     const root = screen.getByTestId('probe.screen');
     expect(root.style.paddingTop).toBe('');
     expect(root.style.paddingBottom).toBe('');
+  });
+
+  it("the footer specimen stands in the screen's column on a wide window", () => {
+    for (const viewport of [MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      const root = drawState('withFooter');
+      const save = within(root).getByTestId('gallery.screen-save');
+      // Under the scroll area, in a box as wide as the column and in the middle with it: its
+      // button never runs the width of the window.
+      expect(scrollOf(STATES.withFooter.testID).contains(save), String(viewport[0])).toBe(false);
+      const box = save.closest<HTMLElement>(`[style*="max-width: ${String(size.feedColumn)}px"]`);
+      expect(box?.style.width, String(viewport[0])).toBe('100%');
+      expect(box?.style.alignSelf, String(viewport[0])).toBe('center');
+    }
   });
 
   it('keeps the footer under the content and reports the height it covers', () => {

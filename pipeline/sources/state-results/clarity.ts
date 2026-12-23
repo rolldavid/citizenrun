@@ -157,6 +157,11 @@ export function detailXmlUrl(siteUrl: string, version: string): string {
   return new URL(`${version}/reports/detailxml.zip`, siteUrl).toString();
 }
 
+/** `<site><version>/json/en/summary.json`, used when a Clarity site publishes no `detailxml.zip`. */
+export function summaryJsonUrl(siteUrl: string, version: string): string {
+  return new URL(`${version}/json/en/summary.json`, siteUrl).toString();
+}
+
 /** The site's published version, as `current_ver.txt` holds it. */
 export function parseCurrentVersion(source: string, text: string): string {
   const version = text.trim();
@@ -324,6 +329,85 @@ export function parseClarityDetailXml(
   return sortTallies(tallies);
 }
 
+const ClaritySummaryContestSchema = z.object({
+  C: z.string(),
+  VF: z.union([z.number(), z.string()]).nullable().optional(),
+  CH: z.array(z.string()),
+  P: z.array(z.string().nullable().optional()).optional(),
+  V: z.array(z.union([z.number(), z.string()])),
+});
+
+const ClaritySummaryPayloadSchema = z.union([
+  z.array(ClaritySummaryContestSchema),
+  z.object({ Contests: z.array(ClaritySummaryContestSchema) }),
+]);
+
+/**
+ * The tallies of one Clarity `json/en/summary.json` (array of contests) or `json/sum.json`
+ * (`{ Contests: [...] }`), used when a site publishes no `reports/detailxml.zip`.
+ */
+export function parseClaritySummaryJson(
+  raw: Uint8Array,
+  source: string = SOURCE_FOR_ERRORS,
+  electionLabel: string | null = null,
+): readonly ContestTally[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(decodeText(raw));
+  } catch {
+    throw new ResultsFormatError(source, 'the export is not valid Clarity summary JSON');
+  }
+  const checked = ClaritySummaryPayloadSchema.safeParse(parsed);
+  if (!checked.success) {
+    throw new ResultsFormatError(source, 'the export is not a Clarity summary JSON payload');
+  }
+  const contests = Array.isArray(checked.data) ? checked.data : checked.data.Contests;
+  const tallies: ContestTally[] = [];
+  for (const contest of contests) {
+    const contestName = contest.C.trim().replace(/\s+/gu, ' ');
+    if (contestName === '') {
+      throw new ResultsFormatError(source, 'a contest has no name');
+    }
+    if (contest.CH.length !== contest.V.length) {
+      throw new ResultsFormatError(source, 'a contest choice count disagrees with its vote count');
+    }
+    const voteFor =
+      contest.VF === undefined || contest.VF === null
+        ? null
+        : countCell(source, String(contest.VF));
+    const partyMatch = CONTEST_PARTY.exec(contestName);
+    const trailingParty = partyMatch?.[1] ?? partyMatch?.[2] ?? null;
+    const leadingParty =
+      trailingParty === null && electionLabel !== null && PRIMARY_ELECTION.test(electionLabel)
+        ? (LEADING_CONTEST_PARTY.exec(contestName)?.[1] ?? null)
+        : null;
+    const accumulator = new ContestAccumulator(contestName, {
+      districtText: null,
+      partyText: trailingParty ?? leadingParty,
+      electionLabel,
+    });
+    for (let i = 0; i < contest.CH.length; i += 1) {
+      const choiceText = contest.CH[i] ?? '';
+      const rawVotes = contest.V[i];
+      const votes = countCell(source, rawVotes === undefined ? undefined : String(rawVotes));
+      if (votes === null) {
+        throw new ResultsFormatError(source, 'a choice has no total');
+      }
+      const named = NAMED_WRITE_IN.exec(choiceText.trim());
+      accumulator.add({
+        choice: choiceText,
+        namedWriteIn: named === null ? null : (named[1] ?? null),
+        partyText: choiceParty(contest.P?.[i] ?? undefined),
+        votes,
+        place: null,
+        magnitude: voteFor,
+      });
+    }
+    tallies.push(withChoiceParty(accumulator.tally(source, null)));
+  }
+  return sortTallies(tallies);
+}
+
 /** True when the export's `detail.xml` carries the source's certified label as written (A4 rule 3); never without a label. */
 export function carriesCertifiedLabel(detailXml: Uint8Array, label: string | null): boolean {
   return label !== null && label !== '' && decodeText(detailXml).includes(label);
@@ -338,11 +422,10 @@ function sourceIdOf(state: StateCode, scope: ClarityScope): ClaritySourceId {
   throw new Error(`no statewide Clarity source is registered for ${state}`);
 }
 
-function siteFileName(entry: ClarityElection): string {
+function siteFileName(entry: ClarityElection, kind: 'detailxml' | 'summary' = 'detailxml'): string {
   const id = sitePath(entry.site_url)?.[3] ?? 'site';
-  return entry.county_fips === null
-    ? `${id}-detailxml.zip`
-    : `${entry.county_fips}-${id}-detailxml.zip`;
+  const suffix = kind === 'detailxml' ? 'detailxml.zip' : 'summary.json';
+  return entry.county_fips === null ? `${id}-${suffix}` : `${entry.county_fips}-${id}-${suffix}`;
 }
 
 const STATES: ReadonlySet<string> = new Set(STATE_CODES);
@@ -424,18 +507,33 @@ export function claritySource(
         const page = await fetchPage(ctx, source, currentVersionUrl(entry.site_url));
         if (page === null) continue;
         const version = parseCurrentVersion(id, decodeText(page.bytes));
-        const stored = await downloadExport(ctx, source, {
+        const xmlUrl = detailXmlUrl(entry.site_url, version);
+        let stored = await downloadExport(ctx, source, {
           date,
-          url: detailXmlUrl(entry.site_url, version),
-          fileName: siteFileName(entry),
+          url: xmlUrl,
+          fileName: siteFileName(entry, 'detailxml'),
           previous,
         });
+        // Some newer statewide Clarity sites omit `reports/detailxml.zip` (404) and publish
+        // `json/en/summary.json` instead. Only fall back when we do not already hold this XML URL.
+        if (stored === null && previous?.url !== xmlUrl) {
+          stored = await downloadExport(ctx, source, {
+            date,
+            url: summaryJsonUrl(entry.site_url, version),
+            fileName: siteFileName(entry, 'summary'),
+            previous,
+          });
+        }
         first ??= stored;
       }
       return first;
     },
 
     parse(raw: Uint8Array): Promise<readonly ContestTally[]> {
+      const trimmed = decodeText(raw).trimStart();
+      if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        return Promise.resolve().then(() => parseClaritySummaryJson(raw, id));
+      }
       return withZip(id, raw, async (zip) => {
         if (!zip.names.includes(DETAIL_XML)) {
           throw new ResultsFormatError(id, 'the archive holds no detail.xml');

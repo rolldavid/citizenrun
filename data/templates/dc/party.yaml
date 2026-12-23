@@ -51,8 +51,14 @@ party_committee:
         source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
         quote: 'In such election of officials referred to in paragraph (1) of § 1-1001.01, and in each election of officials designated for election at large pursuant to paragraph (4) of § 1-1001.01, the Board shall arrange the ballot of each party to enable the registered voters of such party to vote separately or by slate for each official duly qualified and nominated for election to such office.'
         citation: 'D.C. Code § 1-1001.08(c)(1)'
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.10'
+          quote: 'the successor or successors to serve the remainder of the term shall be chosen pursuant to the rules of the duly authorized party committee, except that the successor shall have the qualifications required by this subchapter for the office.'
+          citation: 'D.C. Code § 1-1001.10(d)(1)'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:
@@ -101,8 +107,14 @@ party_committee:
         source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
         quote: 'In each election of officials designated, pursuant to paragraph (4) of § 1-1001.01, for election from a ward, the Board shall arrange the ballot of each party to enable the registered voters of such party, residing in such ward, to vote separately or by slate for each official duly qualified and nominated from such ward for election to such office from such ward.'
         citation: 'D.C. Code § 1-1001.08(c)(2)'
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.10'
+          quote: 'the successor or successors to serve the remainder of the term shall be chosen pursuant to the rules of the duly authorized party committee, except that the successor shall have the qualifications required by this subchapter for the office.'
+          citation: 'D.C. Code § 1-1001.10(d)(1)'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

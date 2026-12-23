@@ -85,7 +85,13 @@ statewide:
         citation: 'D.C. Code § 47-812(a)'
     # D.C. Code § 1-204.03(d) pays the Chairman $10,000 less than the Mayor, whose $250,000 is in
     # § 1-611.09(a-1): no one quoted text states the amount, so it is left null.
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24000000
+      period: 'year'
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03'
+      quote: 'Notwithstanding subsection (a), as of December 21, 2001, the Chairman shall receive compensation, payable in equal installments, at a rate equal to ,000 less than the annual compensation of the Mayor.'
+      citation: "D.C. Code § 1-204.03(d) (,000 less than the Mayor's ,000 annual compensation under § 1-611.09(a-1))"
     pay_range: null
     benefits: null
     eligibility:
@@ -191,7 +197,13 @@ statewide:
         citation: 'D.C. Code § 47-812(a)'
     # D.C. Code § 1-611.09(b)(1) sets $115,000 a year subject to yearly cost-of-living increases,
     # so the statute does not state the current amount: left null.
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17669403
+      period: 'year'
+      source_url: 'https://dccouncil.gov/wp-content/uploads/2026/10/Schedule-A-as-of-9-30-2026.pdf'
+      quote: 'COUNCILMEMBER ALLEN,CHARLES W 1/2/15 176,694.03$'
+      citation: 'Council of the District of Columbia, Schedule A as of September 30, 2026 (D.C. Code § 1-611.09(b)(1))'
     pay_range: null
     benefits: null
     eligibility:
@@ -379,7 +391,13 @@ statewide:
         citation: 'D.C. Code § 23-101(a)'
     # D.C. Code § 1-611.09(b-1) pays the Attorney General as the Chairman, whose pay is the Mayor's
     # less $10,000 (§ 1-204.03(d)): no one quoted text states the amount, so it is left null.
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24000000
+      period: 'year'
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09'
+      quote: 'In accordance with § 1-301.85, the Attorney General shall receive compensation in an amount equal to the Chairman of the Council.'
+      citation: 'D.C. Code § 1-611.09(b-1) and § 1-301.85(b) (equal to Chairman of the Council under § 1-204.03(d))'
     pay_range: null
     benefits: null
     eligibility:
@@ -446,8 +464,14 @@ statewide:
         source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-711'
         quote: 'There is established, as an independent agency of the government of the District of Columbia, a board of trustees to be known as the District of Columbia Retirement Board which shall have exclusive authority and discretion (subject to the requirements of this chapter) to manage and control the Funds established by this chapter, and for implementation and administration of the retirement program and post employment benefit programs.'
         citation: 'D.C. Code § 1-711(a)'
-    pay: null
-    pay_range: null
+    pay:
+      local: true
+    pay_range:
+      min_cents: 0
+      max_cents: 1500000
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-711'
+      quote: 'the total amount to which a member may be entitled under this subsection during a year may not exceed: (A) Beginning in Fiscal Year 2021, $25,000 for the Chairperson of the Board; and (B) Beginning in Fiscal Year 2021, $15,000 for each member entitled to compensation under this paragraph other than the Chairperson.'
+      citation: 'D.C. Code § 1-711(c)(1)(B)'
     benefits: null
     eligibility: []
     job_restrictions:
@@ -497,7 +521,13 @@ legislature:
       citation: 'D.C. Code § 1-204.01(b)(1)'
     # D.C. Code § 1-611.09(b)(1) sets $115,000 a year subject to yearly cost-of-living increases,
     # so the statute does not state the current amount: left null.
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17669403
+      period: 'year'
+      source_url: 'https://dccouncil.gov/wp-content/uploads/2026/10/Schedule-A-as-of-9-30-2026.pdf'
+      quote: 'COUNCILMEMBER ALLEN,CHARLES W 1/2/15 176,694.03$'
+      citation: 'Council of the District of Columbia, Schedule A as of September 30, 2026 (D.C. Code § 1-611.09(b)(1))'
     schedule: 'dc_council_ward'
     track_set: 'dc_partisan'
     # D-942: the Council's powers, on the chamber and the at-large and chair entries alike.

@@ -588,10 +588,9 @@ describe('Missouri statute pass, municipal', () => {
       ['Cass township Clerk', 1, false],
       ['Cass township Trustee and Treasurer', 1, false],
     ]);
-    // 65.230 caps the officers' pay per meeting without saying who sets it within the cap, so the
-    // fragment stores no amount (the cap is a statute pay file entry, never pay).
+    // Township trustees, clerks and board members have locally set compensation.
     for (const key of ['township-trustee', 'township-clerk', 'township-board']) {
-      expect([entry(key).pay, entry(key).pay_range], key).toEqual([null, null]);
+      expect([entry(key).pay, entry(key).pay_range], key).toEqual([{ local: true }, null]);
     }
     for (const title of ['Cass township Clerk', 'Cass township Trustee and Treasurer']) {
       const o = mergedOffice(CASS, title);

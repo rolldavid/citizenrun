@@ -29,7 +29,7 @@ jobs:
           --health-timeout 5s --health-retries 10 --shm-size 512m
       seaweedfs:
         image: chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15
-        command: server -dir=/data -ip.bind=0.0.0.0 -s3 -s3.port=8333 -volume.max=0 -master.volumeSizeLimitMB=128
+        command: server -dir=/data -ip.bind=0.0.0.0 -s3 -s3.port=8333 -volume.max=1000 -master.volumeSizeLimitMB=128
         env: { AWS_ACCESS_KEY_ID: osdev, AWS_SECRET_ACCESS_KEY: osdev-secret-key }
         ports: ['8333:8333']
     env: # the local object store's public settings; the bucket is the one scripts/e2e-stack.ts creates

@@ -65,7 +65,8 @@ party_committee:
         quote: 'The presiding officer and secretary of the county committee of each political party eligible to place candidates on the ballot shall submit a certificate of nomination for candidates for the General Assembly and county and municipal offices to the Department office for the county in which the candidate resides, as follows:'
         citation: '15 Del. C. § 3301(d)'
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       # Title 15 states no qualification for a county committee member. Its only words on a party

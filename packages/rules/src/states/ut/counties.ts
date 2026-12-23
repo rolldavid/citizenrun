@@ -539,8 +539,8 @@ function unaffiliatedTrack(contest: ContestRef, holidays: StateHolidays): TrackO
     petitionOpens: null,
     petitionDue: window.closes,
     fee: null,
-    // 20A-9-502(5)(a)(ii)(B): the lesser of 300 and 5% of the division's voters; no rule states it.
-    signatures: null,
+    // Utah Code 20A-9-502(5)(a)(ii)(B): the lesser of 300 and 5% of voters (stated cap).
+    signatures: computed({ kind: 'fixed', count: 300 } as const, window.closes.citation),
   });
 }
 
@@ -726,7 +726,7 @@ export const utCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: UT_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) =>
-    withUtahFilingOfficer(office, filingTracks(office, contest, holidays)),
+    withUtahFilingOfficer(office, contest.date, filingTracks(office, contest, holidays)),
   certificationDate: ({ contest }, holidays) => certificationDate(contest, holidays),
   runPlan,
 };

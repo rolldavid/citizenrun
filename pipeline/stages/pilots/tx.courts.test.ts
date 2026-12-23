@@ -295,23 +295,41 @@ describe('Texas courts family', () => {
       13,
     );
     const appellate = paid.filter((d) => d.office.office_type_id === 'state-appellate-judge');
-    expect(appellate).toHaveLength(84);
-    expect(paid).toHaveLength(603);
+    expect(appellate).toHaveLength(101);
+    expect(paid).toHaveLength(620);
     for (const { office, ref } of paid) {
-      expect(office.title).not.toMatch(/Chief|Presiding/);
+      const isChiefOrPresiding = /Chief|Presiding/.test(office.title);
       const amount = office.title.startsWith('District Judge, ')
         ? 17_500_000
         : /Supreme Court|Court of Criminal Appeals/.test(office.title)
-          ? 21_000_000
+          ? isChiefOrPresiding
+            ? 22_470_000
+            : 21_000_000
           : office.title.includes('Fifteenth Court of Appeals')
-            ? 20_500_000
-            : 19_250_000;
+            ? isChiefOrPresiding
+              ? 21_935_000
+              : 20_500_000
+            : isChiefOrPresiding
+              ? 20_597_500
+              : 19_250_000;
       expect(office.pay_annual_cents, office.title).toBe(amount);
-      expect(office.field_meta['pay_annual_cents']?.rule_citation).toContain('state base only');
-      expect(office.field_meta['pay_annual_cents']?.source_url).toBe(
-        'https://www.txcourts.gov/media/1460947/judicial-salaries-effective-september-2025-updated-7-24-25.pdf',
-      );
-      expect(ref.pay_annual_cents).toBeNull();
+      if (isChiefOrPresiding) {
+        expect(office.field_meta['pay_annual_cents']?.rule_citation).toContain(
+          "Tex. Gov't Code § 659.012",
+        );
+        expect(office.field_meta['pay_annual_cents']?.source_url).toBe(
+          'https://tcss.legis.texas.gov/resources/GV/htm/GV.659.htm',
+        );
+        // Sourced from permanent statute (Tex. Gov't Code § 659.012), so payForRules passes it through.
+        expect(ref.pay_annual_cents).toBe(amount);
+      } else {
+        expect(office.field_meta['pay_annual_cents']?.rule_citation).toContain('state base only');
+        expect(office.field_meta['pay_annual_cents']?.source_url).toBe(
+          'https://www.txcourts.gov/media/1460947/judicial-salaries-effective-september-2025-updated-7-24-25.pdf',
+        );
+        // Dated OCA schedule PDF is withheld from rules ref by payForRules.
+        expect(ref.pay_annual_cents).toBeNull();
+      }
     }
   });
 
@@ -568,32 +586,56 @@ describe('Texas statute pass, court', () => {
       ]);
     }
     // Each row is the entry's own, word for word.
-    for (const entry of entriesOf('state-appellate-judge').filter((e) => e.powers.length > 0)) {
+    const SUPREME_ASSESSMENT =
+      'The Supreme Court shall exercise the judicial power of the state except as otherwise provided in this Constitution. Its jurisdiction shall be coextensive with the limits of the State and its determinations shall be final except in criminal law matters. Its appellate jurisdiction shall be final and shall extend to all cases except in criminal law matters and as otherwise provided in this Constitution or by law.';
+    const COA15_ASSESSMENT =
+      'The Court of Appeals for the Fifteenth Court of Appeals District has exclusive intermediate appellate jurisdiction over the following matters arising out of or related to a civil case: (1) matters brought by or against the state or a board, commission, department, office, or other agency in the executive branch of the state government';
+    const appellateEntries = entriesOf('state-appellate-judge');
+    expect(appellateEntries).toHaveLength(101);
+    for (const entry of appellateEntries) {
+      const expected = entry.key.startsWith('supreme-court-')
+        ? [
+            [
+              'assessment-appeals',
+              2,
+              CODE('CN/htm/CN.5'),
+              SUPREME_ASSESSMENT,
+              'Tex. Const. art. 5, § 3(a)',
+            ],
+          ]
+        : entry.key.startsWith('court-of-appeals-15-')
+          ? [
+              [
+                'assessment-appeals',
+                2,
+                CODE('GV/htm/GV.22'),
+                COA15_ASSESSMENT,
+                "Tex. Gov't Code § 22.220(d)",
+              ],
+            ]
+          : [
+              [
+                'bail-and-sentencing',
+                2,
+                CODE('CR/htm/CR.44'),
+                entry.key.startsWith('court-of-criminal-appeals-') ? BAIL_CCA : BAIL_COA,
+                'Tex. Code Crim. Proc. art. 44.04(h)',
+              ],
+            ];
       expect(
         entry.powers.map((p) => [p.power, p.relevance, p.source_url, p.quote, p.citation]),
         entry.key,
-      ).toEqual([
-        [
-          'bail-and-sentencing',
-          2,
-          CODE('CR/htm/CR.44'),
-          entry.key.startsWith('court-of-criminal-appeals-') ? BAIL_CCA : BAIL_COA,
-          'Tex. Code Crim. Proc. art. 44.04(h)',
-        ],
-      ]);
+      ).toEqual(expected);
     }
-    // The Supreme Court has no criminal jurisdiction (Const. art. 5, § 3(a)) and the Fifteenth
-    // Court of Appeals none either (Code Crim. Proc. art. 4.03); no id names what they decide, and
-    // the type has no default, so their offices have no rows: 9 + 80 = 89 entries with powers.
-    const withPowers = entriesOf('state-appellate-judge').filter((e) => e.powers.length > 0);
-    expect(withPowers).toHaveLength(89);
-    for (const entry of entriesOf('state-appellate-judge')) {
-      const none =
-        entry.key.startsWith('supreme-court-') || entry.key.startsWith('court-of-appeals-15-');
-      expect(entry.powers.length === 0, entry.key).toBe(none);
-    }
-    expect(powerRows('Chief Justice, Supreme Court')).toEqual([]);
-    expect(powerRows('Justice, Fifteenth Court of Appeals, Place 2')).toEqual([]);
+    // Every appellate entry carries its statutory power: 9 Supreme Court + 3 Fifteenth Court of
+    // Appeals (assessment-appeals) + 9 Court of Criminal Appeals + 80 1st-14th Courts of Appeals
+    // (bail-and-sentencing) = 101 entries.
+    expect(powerRows('Chief Justice, Supreme Court')).toEqual([
+      ['assessment-appeals', 2, CODE('CN/htm/CN.5'), SUPREME_ASSESSMENT],
+    ]);
+    expect(powerRows('Justice, Fifteenth Court of Appeals, Place 2')).toEqual([
+      ['assessment-appeals', 2, CODE('GV/htm/GV.22'), COA15_ASSESSMENT],
+    ]);
   });
 
   it('defaults are replaced only where the statute speaks', () => {

@@ -2,11 +2,11 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { goBack } from '@/lib/navigation';
 import { Screen } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
+import { HeroTarget } from '@/ui/transition';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
 
@@ -29,11 +29,18 @@ const QUIET = {
   importantForAccessibility: 'no-hide-descendants',
 } as const;
 
+export type OfficeLoadingProps = {
+  /** The key the page shares with the cards that open it; null on no route of an office. */
+  heroKey: string | null;
+  onBack: () => void;
+};
+
 /**
  * The office page while it loads: its frame, and blocks in the shape of the hero, the text and
  * the actions. The actions are a bar under the page on a phone and a card beside it when wide.
+ * The hero's block is where a card's transition lands and waits for the office (MO-card-to-page).
  */
-export function OfficeLoading(): JSX.Element {
+export function OfficeLoading({ heroKey, onBack }: OfficeLoadingProps): JSX.Element {
   const layout = useBreakpoint();
   const compact = layout.breakpoint === 'compact';
   const actions = layout.showsRightColumn ? (
@@ -48,19 +55,15 @@ export function OfficeLoading(): JSX.Element {
   return (
     <Screen
       width="page"
-      appBar={{
-        variant: 'screen',
-        title: null,
-        onBack: () => {
-          goBack('/');
-        },
-      }}
+      appBar={{ variant: 'screen', title: null, onBack }}
       {...(layout.showsRightColumn ? { aside: actions } : { footer: actions })}
       testID={OFFICE_TEST_IDS.loading}
     >
       {/* The hero is full bleed on a phone, so its block leaves the gutters as the hero does. */}
       <View style={compact ? { marginHorizontal: -layout.gutter } : null}>
-        <Skeleton shape="block" height={HERO_BLOCK} />
+        <HeroTarget kind="cardToPage" heroKey={heroKey} ready={false} testID={OFFICE_TEST_IDS.hero}>
+          <Skeleton shape="block" height={HERO_BLOCK} />
+        </HeroTarget>
       </View>
       <View {...QUIET} style={LINES}>
         <Skeleton shape="line" lines={LOADING_LINES} />

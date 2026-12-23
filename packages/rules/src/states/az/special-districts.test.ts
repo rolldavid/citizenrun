@@ -177,7 +177,8 @@ describe('AZ special-district rules', () => {
     expect(paper?.petitionDue?.value).toBe('2028-07-10');
     expect(paper?.signatures?.value).toEqual({ kind: 'percent_of_registered', percent: 0.5 });
     expect(paper?.whereToFile?.value).toBe('the county elections officer');
-    expect(paper?.fee).toBeNull();
+    expect(paper?.fee?.value).toEqual({ kind: 'none' });
+    expect(paper?.fee?.citation.citation).toBe('Ariz. Const. art. VII, § 14');
     expect(writeIn?.opensOn?.value).toBe('2028-06-10');
     expect(writeIn?.closesOn.value).toBe('2028-07-24');
     expect(weekdayOf('2028-07-24')).toBe(MONDAY);

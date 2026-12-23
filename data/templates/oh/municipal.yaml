@@ -3485,7 +3485,8 @@ government_types:
             source_url: 'https://codes.ohio.gov/ohio-revised-code/section-135.14'
             quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
             citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -3586,7 +3587,8 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
             quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
             citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -3649,7 +3651,8 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-507.021
             quote: 'The township fiscal officer may set the compensation of those persons subject to division (B) of this section.'
             citation: 'R.C. 507.021(A)–(B), assistants to the fiscal officer, subject to the township budget or appropriation'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

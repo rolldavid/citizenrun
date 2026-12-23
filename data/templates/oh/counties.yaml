@@ -294,7 +294,8 @@ government_types:
             source_url: 'https://codes.ohio.gov/ohio-revised-code/section-309.08'
             quote: 'The prosecuting attorney may inquire into the commission of crimes within the county. The prosecuting attorney shall prosecute, on behalf of the state, all complaints, suits, and controversies in which the state is a party'
             citation: 'R.C. 309.08(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -437,7 +438,17 @@ government_types:
           source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
           quote: 'for the purpose of nominating persons as candidates of political parties'
           citation: 'R.C. 3513.01(A)'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-317.05'
+            quote: "The county recorder may appoint deputies to aid in the performance of the county recorder's duties. Such an appointment or removal shall be in writing and filed with the county treasurer."
+            citation: 'R.C. 317.05'
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-317.13'
+            quote: 'the county recorder shall record in the official records, in legible handwriting, typewriting, or printing, or by any authorized photographic or electronic process, all deeds, mortgages, plats, or other instruments of writing that are required or authorized by the Revised Code to be recorded and that are presented to the county recorder for that purpose.'
+            citation: 'R.C. 317.13(A)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -497,7 +508,12 @@ government_types:
           source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
           quote: 'for the purpose of nominating persons as candidates of political parties'
           citation: 'R.C. 3513.01(A)'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-2303.05'
+            quote: 'The clerk of the court of common pleas may appoint one or more deputies. Such appointment or appointments shall be endorsed by the clerk and entered on the journal of the court.'
+            citation: 'R.C. 2303.05'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -563,7 +579,8 @@ government_types:
             source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5543.01'
             quote: "(1) Construction, reconstruction, improvement, maintenance, and repair of all bridges and highways within the engineer's county, under the jurisdiction of the board of county commissioners, except for those county roads the board places on nonmaintained status pursuant to section 5541.05 of the Revised Code;"
             citation: 'R.C. 5543.01(A)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -626,8 +643,14 @@ government_types:
           source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
           quote: 'for the purpose of nominating persons as candidates of political parties'
           citation: 'R.C. 3513.01(A)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-313.13'
+            quote: 'The coroner, any deputy coroner, an investigator appointed pursuant to section 313.05 of the Revised Code, or any other person the coroner designates as having the authority to act under this section may go to the dead body and take charge of it.'
+            citation: 'R.C. 313.13(A)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -700,7 +723,8 @@ government_types:
             source_url: 'https://cuyahogacms.blob.core.windows.net/home/docs/default-source/council/legislation/county-charter/articleii.pdf?sfvrsn=7a0ab7b1_4'
             quote: 'To submit to the Council prior to the beginning of each biennium, a proposed operating budget for the upcoming biennium'
             citation: 'Cuyahoga County Charter art. II, sec. 2.03(9)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -745,7 +769,8 @@ government_types:
             source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
             quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
             citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -790,7 +815,8 @@ government_types:
             source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
             quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
             citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -835,7 +861,8 @@ government_types:
             source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
             quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
             citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -880,7 +907,8 @@ government_types:
             source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
             quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
             citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -925,7 +953,8 @@ government_types:
             source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
             quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
             citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -970,7 +999,8 @@ government_types:
             source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
             quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
             citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1015,7 +1045,8 @@ government_types:
             source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
             quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
             citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1060,7 +1091,8 @@ government_types:
             source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
             quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
             citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1105,7 +1137,8 @@ government_types:
             source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
             quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
             citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1150,7 +1183,8 @@ government_types:
             source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
             quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
             citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1195,7 +1229,8 @@ government_types:
             source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
             quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
             citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

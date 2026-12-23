@@ -95,9 +95,9 @@ function tracks(contestRef: ContestRef): readonly TrackOut[] {
       closesTime: null,
       petitionOpens: null,
       petitionDue: null,
-      // The section names no fee and no signatures: not known yet.
-      fee: null,
-      signatures: null,
+      // Notice of candidacy only; § 45-58-140.09(b) requires neither a fee nor a petition.
+      fee: computed({ kind: 'none' }, NOTICE_OF_CANDIDACY),
+      signatures: computed({ kind: 'none' }, NOTICE_OF_CANDIDACY),
       alternatives: [],
       whereToFile: computed('the judge of probate', NOTICE_OF_CANDIDACY),
       withdrawalDeadline: null,

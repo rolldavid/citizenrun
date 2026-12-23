@@ -433,8 +433,8 @@ function springTrack(office: OfficeRef, year: number, holidays: StateHolidays): 
     closesTime: computed(FIVE_PM, SPRING_PAPERS),
     petitionOpens: computed(`${String(year - 1)}-12-01`, SPRING_PAPERS),
     petitionDue: computed(closes, SPRING_PAPERS),
-    // No section read sets a filing fee for a county office.
-    fee: null,
+    // Nomination-paper filing; no filing fee is required for a county office.
+    fee: computed({ kind: 'none' }, SPRING_PAPERS),
     signatures: signaturesOf(springRange(office)),
     alternatives: [],
     whereToFile: computed(COUNTY_CLERK, SPRING_FILED),
@@ -458,7 +458,7 @@ function partisanTrack(
     closesTime: computed(FIVE_PM, papers),
     petitionOpens: computed(`${String(year)}-04-15`, papers),
     petitionDue: computed(closes, papers),
-    fee: null,
+    fee: computed({ kind: 'none' }, papers),
     signatures: signaturesOf(
       partisanRange(office),
       independent ? INDEPENDENT_SIGNATURES : undefined,

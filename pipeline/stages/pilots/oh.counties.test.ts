@@ -133,7 +133,7 @@ const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
   'county-commissioner': ['pay'],
   'county-auditor': ['body_size', 'stagger'],
   'county-treasurer': ['body_size', 'stagger', 'pay'],
-  'prosecuting-attorney': ['body_size', 'stagger', 'eligibility', 'job_restrictions'],
+  'prosecuting-attorney': ['body_size', 'stagger', 'pay', 'eligibility', 'job_restrictions'],
   sheriff: ['body_size', 'stagger', 'eligibility', 'pay'],
   'county-recorder': ['body_size', 'stagger', 'pay'],
 };
@@ -664,9 +664,22 @@ describe('Ohio statute pass, county', () => {
       ['property-assessment', 3, true],
       ['public-fund-investment', 3, true],
     ]);
-    // A county-row-other office with no quoted power has no default; Cuyahoga County Executive
-    // carries quoted charter powers under Charter § 2.03.
-    expect(powerRows(MERCER_COUNTY, 'Mercer County Recorder')).toEqual([]);
+    // The county recorder carries its statutory powers under R.C. 317.05 and 317.13; Cuyahoga
+    // County Executive carries quoted charter powers under Charter § 2.03.
+    expect(powerRows(MERCER_COUNTY, 'Mercer County Recorder')).toEqual([
+      [
+        'public-employee-bargaining',
+        1,
+        "The county recorder may appoint deputies to aid in the performance of the county recorder's duties. Such an appointment or removal shall be in writing and filed with the county treasurer.",
+        'https://codes.ohio.gov/ohio-revised-code/section-317.05',
+      ],
+      [
+        'zoning-land-use',
+        1,
+        'the county recorder shall record in the official records, in legible handwriting, typewriting, or printing, or by any authorized photographic or electronic process, all deeds, mortgages, plats, or other instruments of writing that are required or authorized by the Revised Code to be recorded and that are presented to the county recorder for that purpose.',
+        'https://codes.ohio.gov/ohio-revised-code/section-317.13',
+      ],
+    ]);
     expect(
       powerRows(CUYAHOGA_COUNTY, 'Cuyahoga County Executive').map(([power, rel, quote]) => [
         power,

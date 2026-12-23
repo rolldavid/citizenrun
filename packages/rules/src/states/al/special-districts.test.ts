@@ -165,12 +165,12 @@ describe('AL special-district rules', () => {
     );
   });
 
-  it('no closing hour, fee or signatures without a source', () => {
+  it('no fee or petition is required, and no closing hour without a source', () => {
     const [track] = rules.filingTracks({ office: trustees(), contest: general('2024-09-10') });
     expect(track?.closesTime).toBeNull();
     expect(track?.opensOn).toBeNull();
-    expect(track?.fee).toBeNull();
-    expect(track?.signatures).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.petitionDue).toBeNull();
     expect(track?.withdrawalDeadline).toBeNull();
   });

@@ -416,8 +416,10 @@ describe('Colorado partisan filing offices', () => {
       ['write_in', name, 'C.R.S. 1-4-1101(1)'],
     ]);
   });
-  it('does not apply to old cycles or unidentified rows', () => {
-    expect(trackOf(GENERAL_2026, 'independent').whereToFile).toBeNull();
+  it('applies to 2026 cycles and withholds unidentified rows', () => {
+    expect(trackOf(GENERAL_2026, 'independent').whereToFile?.value).toBe(
+      'County clerk and recorder',
+    );
     expect(offices('county-row-other', general)).toEqual([
       ['independent', undefined, undefined],
       ['write_in', undefined, undefined],

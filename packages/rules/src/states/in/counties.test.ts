@@ -91,7 +91,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures,
   declaredRules,
-  officialHosts: ['www.in.gov'],
+  officialHosts: ['www.in.gov', 'www.scstatehouse.gov'],
   partisanOfficeTypes: [
     ...new Set(
       [...COUNTY_BOARD_OFFICES, PROSECUTING_ATTORNEY].map((office) => office.officeTypeId),
@@ -232,7 +232,7 @@ describe('Indiana counties family rules', () => {
     expect(track.signatures?.value).toEqual({ kind: 'none' });
     expect(track.withdrawalDeadline?.value).toBe('2026-02-13');
     expect(track.withdrawalDeadline?.citation.citation).toBe('IC 3-8-2-20');
-    expect(track.fee).toBeNull();
+    expect(track.fee?.value).toEqual({ kind: 'none' });
   });
 
   it('a Central county keeps local dates', () => {

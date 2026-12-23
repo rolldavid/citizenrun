@@ -327,8 +327,18 @@ describe('NV statewide family', () => {
     // Art. 4, §§ 3 and 4: four and two years; 12 years in each house.
     expect([senate?.term_years?.value, senate?.term_limit_terms?.value]).toEqual([4, 3]);
     expect([house?.term_years?.value, house?.term_limit_terms?.value]).toEqual([2, 6]);
+    // NRS 218A.630(1): $130 per day for each day of service.
+    const legislativePay = {
+      kind: 'salary',
+      amount_cents: 13000,
+      period: 'day',
+      source_url: 'https://www.leg.state.nv.us/nrs/nrs-218a.html',
+      quote:
+        'Each Legislator is entitled to receive as compensation $130 per day for each day of service',
+      citation: 'NRS 218A.630(1)',
+    };
     for (const chamber of [senate, house]) {
-      expect(chamber?.pay).toBeNull();
+      expect(chamber?.pay).toEqual(legislativePay);
       expect(chamber?.term_start).toBeNull();
       // The wave's three rows; the row the statute pass added after them is checked below.
       expect(chamber?.eligibility.slice(0, 3).map((e) => [e.kind, e.value])).toEqual([

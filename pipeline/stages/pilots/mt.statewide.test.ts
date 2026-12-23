@@ -528,10 +528,34 @@ describe('Montana statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The lieutenant governor (art. VI, § 4(2): duties provided by law and delegated) and the clerk
-    // of the supreme court have no power of the list, and their type has no default.
-    expect(powersOf('Lieutenant Governor of Montana')).toEqual([]);
-    expect(powersOf('Clerk of the Montana Supreme Court')).toEqual([]);
+    // The lieutenant governor and the clerk of the supreme court have no national defaults; each
+    // carries its cited constitutional or statutory power.
+    expect(
+      powersOf('Lieutenant Governor of Montana').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+      ]),
+    ).toEqual([
+      [
+        'state-legislation',
+        1,
+        'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0040/0000-0060-0010-0040.html',
+      ],
+    ]);
+    expect(
+      powersOf('Clerk of the Montana Supreme Court').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+      ]),
+    ).toEqual([
+      [
+        'public-fund-investment',
+        1,
+        'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0040/section_0040/0030-0020-0040-0040.html',
+      ],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

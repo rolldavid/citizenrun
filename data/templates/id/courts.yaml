@@ -35,7 +35,13 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect9/'
         quote: 'The Supreme Court shall have jurisdiction to review, upon appeal, any decision of the district courts, or the judges thereof, any order of the public utilities commission, any order of the industrial accident board'
         citation: 'Idaho Const. art. V, § 9'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18650800
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+      quote: '(1) Commencing on July 1, 2025, the salary of the justices of the supreme court shall be one hundred eighty-six thousand five hundred eight dollars ($186,508) per annum.'
+      citation: 'Idaho Code § 59-502(1). Annual base $186,508 from July 1, 2025. See subsection (5) for payment conditions.'
     pay_range: null
     benefits: null
     eligibility:
@@ -117,7 +123,13 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH24/SECT1-2406/'
         quote: 'the Idaho court of appeals shall have jurisdiction to hear and to decide all cases assigned to it by the Idaho supreme court; provided, that the supreme court shall not assign cases invoking the supreme court’s original jurisdiction, nor appeals from imposition of sentences of capital punishment in criminal cases'
         citation: 'Idaho Code § 1-2406(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17850800
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+      quote: '(1) Commencing on July 1, 2025, the salary of the justices of the supreme court shall be one hundred eighty-six thousand five hundred eight dollars ($186,508) per annum. (2) Commencing on July 1, 2023, judges of the court of appeals shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a supreme court justice.'
+      citation: 'Idaho Code § 59-502(1)–(2). Annual base $186,508 less $8,000 from July 1, 2025. See subsection (5) for payment conditions.'
     pay_range: null
     benefits: null
     eligibility:
@@ -199,7 +211,13 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title6/T6CH3/SECT6-305/'
         quote: 'The district court of the county in which the property, or some part of it, is situated, has jurisdiction of proceedings under this chapter.'
         citation: 'Idaho Code § 6-305'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17250800
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+      quote: '(1) Commencing on July 1, 2025, the salary of the justices of the supreme court shall be one hundred eighty-six thousand five hundred eight dollars ($186,508) per annum. (2) Commencing on July 1, 2023, judges of the court of appeals shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a supreme court justice. (3) Commencing on July 1, 2017, district judges shall receive an annual salary in an amount of six thousand dollars ($6,000) less than the annual salary of a judge of the court of appeals.'
+      citation: 'Idaho Code § 59-502(1)–(3). Annual base $186,508 less $8,000 and $6,000 from July 1, 2025. See subsection (5) for payment conditions.'
     pay_range: null
     benefits: null
     eligibility:
@@ -276,7 +294,13 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title6/T6CH3/SECT6-305/'
         quote: 'The district court of the county in which the property, or some part of it, is situated, has jurisdiction of proceedings under this chapter.'
         citation: 'Idaho Code § 6-305'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17250800
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+      quote: '(1) Commencing on July 1, 2025, the salary of the justices of the supreme court shall be one hundred eighty-six thousand five hundred eight dollars ($186,508) per annum. (2) Commencing on July 1, 2023, judges of the court of appeals shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a supreme court justice. (3) Commencing on July 1, 2017, district judges shall receive an annual salary in an amount of six thousand dollars ($6,000) less than the annual salary of a judge of the court of appeals.'
+      citation: 'Idaho Code § 59-502(1)–(3). Annual base $186,508 less $8,000 and $6,000 from July 1, 2025. See subsection (5) for payment conditions.'
     pay_range: null
     benefits: null
     eligibility:
@@ -353,7 +377,13 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title6/T6CH3/SECT6-305/'
         quote: 'The district court of the county in which the property, or some part of it, is situated, has jurisdiction of proceedings under this chapter.'
         citation: 'Idaho Code § 6-305'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17250800
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+      quote: '(1) Commencing on July 1, 2025, the salary of the justices of the supreme court shall be one hundred eighty-six thousand five hundred eight dollars ($186,508) per annum. (2) Commencing on July 1, 2023, judges of the court of appeals shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a supreme court justice. (3) Commencing on July 1, 2017, district judges shall receive an annual salary in an amount of six thousand dollars ($6,000) less than the annual salary of a judge of the court of appeals.'
+      citation: 'Idaho Code § 59-502(1)–(3). Annual base $186,508 less $8,000 and $6,000 from July 1, 2025. See subsection (5) for payment conditions.'
     pay_range: null
     benefits: null
     eligibility:
@@ -430,7 +460,13 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title6/T6CH3/SECT6-305/'
         quote: 'The district court of the county in which the property, or some part of it, is situated, has jurisdiction of proceedings under this chapter.'
         citation: 'Idaho Code § 6-305'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17250800
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+      quote: '(1) Commencing on July 1, 2025, the salary of the justices of the supreme court shall be one hundred eighty-six thousand five hundred eight dollars ($186,508) per annum. (2) Commencing on July 1, 2023, judges of the court of appeals shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a supreme court justice. (3) Commencing on July 1, 2017, district judges shall receive an annual salary in an amount of six thousand dollars ($6,000) less than the annual salary of a judge of the court of appeals.'
+      citation: 'Idaho Code § 59-502(1)–(3). Annual base $186,508 less $8,000 and $6,000 from July 1, 2025. See subsection (5) for payment conditions.'
     pay_range: null
     benefits: null
     eligibility:
@@ -507,7 +543,13 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title6/T6CH3/SECT6-305/'
         quote: 'The district court of the county in which the property, or some part of it, is situated, has jurisdiction of proceedings under this chapter.'
         citation: 'Idaho Code § 6-305'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17250800
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+      quote: '(1) Commencing on July 1, 2025, the salary of the justices of the supreme court shall be one hundred eighty-six thousand five hundred eight dollars ($186,508) per annum. (2) Commencing on July 1, 2023, judges of the court of appeals shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a supreme court justice. (3) Commencing on July 1, 2017, district judges shall receive an annual salary in an amount of six thousand dollars ($6,000) less than the annual salary of a judge of the court of appeals.'
+      citation: 'Idaho Code § 59-502(1)–(3). Annual base $186,508 less $8,000 and $6,000 from July 1, 2025. See subsection (5) for payment conditions.'
     pay_range: null
     benefits: null
     eligibility:
@@ -584,7 +626,13 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title6/T6CH3/SECT6-305/'
         quote: 'The district court of the county in which the property, or some part of it, is situated, has jurisdiction of proceedings under this chapter.'
         citation: 'Idaho Code § 6-305'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17250800
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+      quote: '(1) Commencing on July 1, 2025, the salary of the justices of the supreme court shall be one hundred eighty-six thousand five hundred eight dollars ($186,508) per annum. (2) Commencing on July 1, 2023, judges of the court of appeals shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a supreme court justice. (3) Commencing on July 1, 2017, district judges shall receive an annual salary in an amount of six thousand dollars ($6,000) less than the annual salary of a judge of the court of appeals.'
+      citation: 'Idaho Code § 59-502(1)–(3). Annual base $186,508 less $8,000 and $6,000 from July 1, 2025. See subsection (5) for payment conditions.'
     pay_range: null
     benefits: null
     eligibility:
@@ -661,7 +709,13 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title6/T6CH3/SECT6-305/'
         quote: 'The district court of the county in which the property, or some part of it, is situated, has jurisdiction of proceedings under this chapter.'
         citation: 'Idaho Code § 6-305'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17250800
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+      quote: '(1) Commencing on July 1, 2025, the salary of the justices of the supreme court shall be one hundred eighty-six thousand five hundred eight dollars ($186,508) per annum. (2) Commencing on July 1, 2023, judges of the court of appeals shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a supreme court justice. (3) Commencing on July 1, 2017, district judges shall receive an annual salary in an amount of six thousand dollars ($6,000) less than the annual salary of a judge of the court of appeals.'
+      citation: 'Idaho Code § 59-502(1)–(3). Annual base $186,508 less $8,000 and $6,000 from July 1, 2025. See subsection (5) for payment conditions.'
     pay_range: null
     benefits: null
     eligibility:
@@ -788,7 +842,13 @@ government_types:
             source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
             quote: '(b) Proceedings in forcible entry, forcible detainer, and unlawful detainer;'
             citation: 'Idaho Code § 1-2208(1)(b)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16450800
+          period: 'year'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+          quote: 'Commencing on July 1, 2023, magistrate judges shall receive an annual salary in an amount of eight thousand dollars (,000) less than the annual salary of a district judge.'
+          citation: 'Idaho Code § 59-502(1)–(4) (,508 Supreme Court − ,000 Court of Appeals − ,000 District Judge − ,000 Magistrate Judge = ,508)'
         pay_range: null
         benefits: null
         eligibility:

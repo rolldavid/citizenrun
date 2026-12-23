@@ -354,11 +354,11 @@ describe('Kentucky courts family', () => {
       ['nonpartisan', '2027-11-03', '2028-01-07', '16:00', 'the Secretary of State'],
     ]);
     expect(trackView(seventh, '2028-11-07')).toEqual([
-      ['write_in', '2027-11-03', '2028-09-11', '16:00', null],
+      ['write_in', '2027-11-03', '2028-09-11', '16:00', 'the Secretary of State'],
     ]);
     // 2026: the fourth Monday in August (KRS 118.215(1)(b)), the calendar's August 24.
     expect(trackView(district, '2026-11-03')).toEqual([
-      ['write_in', '2025-11-05', '2026-08-24', '16:00', null],
+      ['write_in', '2025-11-05', '2026-08-24', '16:00', 'the Secretary of State'],
     ]);
   });
 });
@@ -518,16 +518,29 @@ describe('Kentucky statute pass, court', () => {
   it('defaults are replaced only where the statute speaks', () => {
     // The circuit and district judges' lists hold the type's two defaults, now quoted.
     expect([...(defaults.get('trial-judge') ?? [])].sort(byPower)).toEqual(CIRCUIT);
-    // The Court of Appeals: the type has no default, and its jurisdiction (Ky. Const. § 111(2),
-    // KRS 22A.020) grants no power of the list, so no rows.
+    // The Court of Appeals: the type has no national default, and Ky. Const. § 111(2) grounds its
+    // appellate jurisdiction under bail-and-sentencing at relevance 2.
     expect(defaults.get('state-appellate-judge')).toBeUndefined();
+    const appealsPower = {
+      power: 'bail-and-sentencing',
+      relevance: 2,
+      source_url: `${CONSTITUTION}123`,
+      quote:
+        'The Court of Appeals shall have appellate jurisdiction only, except that it may be authorized by rules of the Supreme Court to review directly decisions of administrative agencies of the Commonwealth, and it may issue all writs necessary in aid of its appellate jurisdiction, or the complete determination of any cause within its appellate jurisdiction. In all other cases, it shall exercise appellate jurisdiction as provided by law.',
+      citation: 'Ky. Const. § 111(2)',
+    };
     const appeals = fragmentEntries().filter((e) => e.key.startsWith('court-of-appeals-judge-'));
     expect(appeals).toHaveLength(7);
     for (const entry of appeals) {
-      expect(entry.powers, entry.key).toEqual([]);
+      expect(entry.powers, entry.key).toEqual([appealsPower]);
     }
     for (const ordinal of ['First', 'Third', 'Sixth', 'Seventh']) {
-      expect(powersOf(APPEALS(ordinal)), ordinal).toEqual([]);
+      expect(
+        powersOf(APPEALS(ordinal)).map((r) => [r.power_id, r.relevance, r.source_url, r.quote]),
+        ordinal,
+      ).toEqual([
+        [appealsPower.power, appealsPower.relevance, appealsPower.source_url, appealsPower.quote],
+      ]);
     }
   });
 

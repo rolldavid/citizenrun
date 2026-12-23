@@ -61,12 +61,14 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Washington Secretary of State: https://results.vote.wa.gov/
 - Louisiana Secretary of State: https://voterportal.sos.la.gov/
 - Virginia Department of Elections: https://historical.elections.virginia.gov/
+- Oregon Secretary of State: https://records.sos.state.or.us/
 - Arkansas Secretary of State: https://arkansas.tally-enr.com/
 - Idaho county election clerks, Secretary of State and Office of Information Technology Services: https://the-idaho-map-open-data-idaho.hub.arcgis.com/
 - Idaho Secretary of State: https://voteidaho.gov/
 - North Dakota Secretary of State: https://results.sos.nd.gov/
 - North Dakota Secretary of State: https://resultsnd.sos.nd.gov/
 - South Carolina State Election Commission: https://www.enr-scvotes.org/
+- Vermont Secretary of State: https://electionarchive.vermont.gov/
 - Texas Legislative Council, Capitol Data Portal, Comprehensive Election Datasets, CC BY: https://data.capitol.texas.gov/
 - Local governments' meeting and vote records, through the Granicus Legistar Web API: https://webapi.legistar.com/
 - The unitedstates project, images: https://unitedstates.github.io/
@@ -99,6 +101,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Select Committee on Ethics, U.S. Senate: https://www.ethics.senate.gov/
 - New York State Commission on Ethics and Lobbying in Government: https://data.ny.gov/
 - NYS Joint Commission on Public Ethics: https://data.ny.gov/
+- Colorado Secretary of State: https://tracer.sos.colorado.gov/
 - NYS Office of Information Technology Services: https://data.ny.gov/
 - Marion County GIS and Elections (open data, provided as is): https://services1.arcgis.com/
 - Lane County GIS, election precincts (provided as is, official county publications take precedence): https://lcgispubags.lanecountyor.gov/
@@ -108,14 +111,20 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
 - Arizona Secretary of State: https://seethemoney.az.gov/
 - Arkansas Secretary of State: https://ethics-disclosures.sos.arkansas.gov/
+- Connecticut State Elections Enforcement Commission: https://seec.ct.gov/
+- Georgia Government Transparency and Campaign Finance Commission: https://peachfile.ethics.ga.gov/
+- Idaho Secretary of State: https://sunshine.voteidaho.gov/
 - Kansas Secretary of State: https://www.kssos.org/
 - Kentucky Registry of Election Finance: https://secure.kentucky.gov/
+- Maryland State Board of Elections: https://campaignfinance.maryland.gov/
 - North Dakota Secretary of State: https://cfrs.sos.nd.gov/
 - Utah Lieutenant Governor: https://disclosures.utah.gov/
 - Vermont Secretary of State: https://campaignfinance.vermont.gov/
+- West Virginia Secretary of State: https://cfrs.wvsos.gov/
 - Wisconsin Ethics Commission: https://campaignfinance.wi.gov/
 - Wyoming Secretary of State: https://www.wycampaignfinance.gov/
 - Alabama Secretary of State: https://fcpa.alabamavotes.gov/
+- New Jersey Election Law Enforcement Commission: https://www.njelecefilesearch.com/
 - New Mexico Secretary of State: https://login.cfis.sos.state.nm.us/
 - Oklahoma Ethics Commission: https://guardian.ok.gov/
 - Rhode Island Board of Elections: https://ricampaignfinance.com/
@@ -126,6 +135,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - San Francisco Ethics Commission: https://data.sf.gov/
 - Office of Campaign Finance: https://maps2.dcgis.dc.gov/
 - Pennsylvania Department of State: https://www.pa.gov/
+- State of Hawaii Campaign Spending Commission: https://hicscdata.hawaii.gov/
+- West Virginia State Tax Division: https://tax.wv.gov/
+- City of Bloomington: https://data.bloomington.in.gov/
+- City of Baton Rouge and Parish of East Baton Rouge: https://data.brla.gov/
 
 ## Sources
 
@@ -178,12 +191,14 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Washington Secretary of State](https://results.vote.wa.gov/)
 - [Louisiana Secretary of State](https://voterportal.sos.la.gov/)
 - [Virginia Department of Elections](https://historical.elections.virginia.gov/)
+- [Oregon Secretary of State](https://records.sos.state.or.us/)
 - [Arkansas Secretary of State](https://arkansas.tally-enr.com/)
 - [Idaho county election clerks, Secretary of State and Office of Information Technology Services](https://the-idaho-map-open-data-idaho.hub.arcgis.com/)
 - [Idaho Secretary of State](https://voteidaho.gov/)
 - [North Dakota Secretary of State](https://results.sos.nd.gov/)
 - [North Dakota Secretary of State](https://resultsnd.sos.nd.gov/)
 - [South Carolina State Election Commission](https://www.enr-scvotes.org/)
+- [Vermont Secretary of State](https://electionarchive.vermont.gov/)
 - [Texas Legislative Council, Capitol Data Portal, Comprehensive Election Datasets, CC BY](https://data.capitol.texas.gov/)
 - [Local governments' meeting and vote records, through the Granicus Legistar Web API](https://webapi.legistar.com/)
 - [The unitedstates project, images](https://unitedstates.github.io/)
@@ -216,6 +231,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Select Committee on Ethics, U.S. Senate](https://www.ethics.senate.gov/)
 - [New York State Commission on Ethics and Lobbying in Government](https://data.ny.gov/)
 - [NYS Joint Commission on Public Ethics](https://data.ny.gov/)
+- [Colorado Secretary of State](https://tracer.sos.colorado.gov/)
 - [NYS Office of Information Technology Services](https://data.ny.gov/)
 - [Marion County GIS and Elections (open data, provided as is)](https://services1.arcgis.com/)
 - [Lane County GIS, election precincts (provided as is, official county publications take precedence)](https://lcgispubags.lanecountyor.gov/)
@@ -225,14 +241,20 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Iowa Ethics and Campaign Disclosure Board](https://data.iowa.gov/)
 - [Arizona Secretary of State](https://seethemoney.az.gov/)
 - [Arkansas Secretary of State](https://ethics-disclosures.sos.arkansas.gov/)
+- [Connecticut State Elections Enforcement Commission](https://seec.ct.gov/)
+- [Georgia Government Transparency and Campaign Finance Commission](https://peachfile.ethics.ga.gov/)
+- [Idaho Secretary of State](https://sunshine.voteidaho.gov/)
 - [Kansas Secretary of State](https://www.kssos.org/)
 - [Kentucky Registry of Election Finance](https://secure.kentucky.gov/)
+- [Maryland State Board of Elections](https://campaignfinance.maryland.gov/)
 - [North Dakota Secretary of State](https://cfrs.sos.nd.gov/)
 - [Utah Lieutenant Governor](https://disclosures.utah.gov/)
 - [Vermont Secretary of State](https://campaignfinance.vermont.gov/)
+- [West Virginia Secretary of State](https://cfrs.wvsos.gov/)
 - [Wisconsin Ethics Commission](https://campaignfinance.wi.gov/)
 - [Wyoming Secretary of State](https://www.wycampaignfinance.gov/)
 - [Alabama Secretary of State](https://fcpa.alabamavotes.gov/)
+- [New Jersey Election Law Enforcement Commission](https://www.njelecefilesearch.com/)
 - [New Mexico Secretary of State](https://login.cfis.sos.state.nm.us/)
 - [Oklahoma Ethics Commission](https://guardian.ok.gov/)
 - [Rhode Island Board of Elections](https://ricampaignfinance.com/)
@@ -243,6 +265,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [San Francisco Ethics Commission](https://data.sf.gov/)
 - [Office of Campaign Finance](https://maps2.dcgis.dc.gov/)
 - [Pennsylvania Department of State](https://www.pa.gov/)
+- [State of Hawaii Campaign Spending Commission](https://hicscdata.hawaii.gov/)
+- [West Virginia State Tax Division](https://tax.wv.gov/)
+- [City of Bloomington](https://data.bloomington.in.gov/)
+- [City of Baton Rouge and Parish of East Baton Rouge](https://data.brla.gov/)
 
 ## Government websites
 
@@ -276,6 +302,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Idaho Secretary of State](https://voteidaho.gov/)
 - [North Dakota Secretary of State](https://results.sos.nd.gov/)
 - [North Dakota Secretary of State](https://resultsnd.sos.nd.gov/)
+- [Vermont Secretary of State](https://electionarchive.vermont.gov/)
 - [Texas Legislative Council, Capitol Data Portal, Comprehensive Election Datasets, CC BY](https://data.capitol.texas.gov/)
 - [Library of Congress](https://api.congress.gov/)
 - [Texas Legislative Council, Precincts26P, March 2026 primary, CC BY (selected counties, reprojected and simplified for display)](https://data.capitol.texas.gov/)
@@ -293,6 +320,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Select Committee on Ethics, U.S. Senate](https://www.ethics.senate.gov/)
 - [New York State Commission on Ethics and Lobbying in Government](https://data.ny.gov/)
 - [NYS Joint Commission on Public Ethics](https://data.ny.gov/)
+- [Colorado Secretary of State](https://tracer.sos.colorado.gov/)
 - [NYS Office of Information Technology Services](https://data.ny.gov/)
 - [Lane County GIS, election precincts (provided as is, official county publications take precedence)](https://lcgispubags.lanecountyor.gov/)
 - [U.S. Fire Administration, National Fire Department Registry](https://apps.usfa.fema.gov/)
@@ -300,10 +328,15 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Iowa Ethics and Campaign Disclosure Board](https://data.iowa.gov/)
 - [Arizona Secretary of State](https://seethemoney.az.gov/)
 - [Arkansas Secretary of State](https://ethics-disclosures.sos.arkansas.gov/)
+- [Connecticut State Elections Enforcement Commission](https://seec.ct.gov/)
+- [Georgia Government Transparency and Campaign Finance Commission](https://peachfile.ethics.ga.gov/)
+- [Idaho Secretary of State](https://sunshine.voteidaho.gov/)
 - [Kentucky Registry of Election Finance](https://secure.kentucky.gov/)
+- [Maryland State Board of Elections](https://campaignfinance.maryland.gov/)
 - [North Dakota Secretary of State](https://cfrs.sos.nd.gov/)
 - [Utah Lieutenant Governor](https://disclosures.utah.gov/)
 - [Vermont Secretary of State](https://campaignfinance.vermont.gov/)
+- [West Virginia Secretary of State](https://cfrs.wvsos.gov/)
 - [Wisconsin Ethics Commission](https://campaignfinance.wi.gov/)
 - [Wyoming Secretary of State](https://www.wycampaignfinance.gov/)
 - [Alabama Secretary of State](https://fcpa.alabamavotes.gov/)
@@ -313,6 +346,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [San Francisco Ethics Commission](https://data.sf.gov/)
 - [Office of Campaign Finance](https://maps2.dcgis.dc.gov/)
 - [Pennsylvania Department of State](https://www.pa.gov/)
+- [State of Hawaii Campaign Spending Commission](https://hicscdata.hawaii.gov/)
+- [West Virginia State Tax Division](https://tax.wv.gov/)
+- [City of Bloomington](https://data.bloomington.in.gov/)
+- [City of Baton Rouge and Parish of East Baton Rouge](https://data.brla.gov/)
 
 ## Maps
 

@@ -38,7 +38,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: ca-san-jose-council
   state: CA
   title: 'San Jose: the City Council page'
@@ -62,7 +62,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: co-sos-candidate-lists
   state: CO
   title: 'Colorado Secretary of State: the 2026 candidate lists'
@@ -91,7 +91,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: co-sos-election-calendars
   state: CO
   title: 'Colorado Secretary of State: the election calendars, 2025 to 2027'
@@ -103,7 +103,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: co-tracer-bulk-finance
   state: CO
   title: 'Colorado TRACER: the yearly campaign finance files'
@@ -115,7 +115,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: co-denver-county-court-judges
   state: CO
   title: 'Denver: the ordinance that fixes the number of County Court judges'
@@ -139,7 +139,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: co-special-district-calendars
   state: CO
   title: 'Colorado Department of Local Affairs: the special district election calendars'
@@ -151,7 +151,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: co-tracer-candidate-lists
   state: CO
   title: 'Colorado TRACER: the candidate registrations of each election year'
@@ -175,7 +175,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: hi-hawaii-county-charter
   state: HI
   title: 'County of Hawaii: the County Charter'
@@ -187,7 +187,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: il-sbe-forms
   state: IL
   title: 'Illinois State Board of Elections: the candidate forms'
@@ -381,7 +381,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: nh-sos-election-documents
   state: NH
   title: 'New Hampshire Secretary of State: the filing period, the order of names and the ballot questions'
@@ -397,7 +397,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: nh-sos-officeholder-rosters
   state: NH
   title: 'New Hampshire Secretary of State: the 2027-2028 rosters of state representatives and county officers'
@@ -422,7 +422,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: nm-local-charters-and-rosters
   state: NM
   title: 'New Mexico: the Las Cruces charter, the San Juan County commission and the Bernalillo County election notices'
@@ -600,7 +600,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: oh-charter-toledo
   state: OH
   title: "Toledo: the city charter's council sections"
@@ -661,7 +661,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: tn-constitution
   state: TN
   title: 'Tennessee Constitution: the current text'
@@ -729,7 +729,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: tn-courts-trial-judges
   state: TN
   title: 'Tennessee courts: the trial court judges directory'
@@ -789,7 +789,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: tn-county-candidate-lists
   state: TN
   title: 'Tennessee county election commissions: the 2026 county candidate lists'
@@ -813,7 +813,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: tn-sos-write-in-form
   state: TN
   title: 'Tennessee Secretary of State: the write-in candidacy certificate'
@@ -825,7 +825,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: tn-cic-code-sections
   state: TN
   title: "Tennessee Code sections from the Code Improvement Commission's structured release (release 76, 2021)"
@@ -912,7 +912,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: wv-berkeley-commission-terms
   state: WV
   title: 'Berkeley County, West Virginia: the County Commission and its terms'
@@ -936,7 +936,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: oh-sos-elections-candidates-page
   state: OH
   title: 'Ohio Secretary of State: the candidates page'
@@ -948,7 +948,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: oh-sos-elections-results-page
   state: OH
   title: 'Ohio Secretary of State: the election results and data page'
@@ -960,7 +960,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: oh-sos-elections-forms-page
   state: OH
   title: 'Ohio Secretary of State: the Forms and Petitions page'
@@ -972,7 +972,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: oh-cfs-public-site
   state: OH
   title: 'Ohio Secretary of State: the campaign finance site'
@@ -996,7 +996,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: nh-sos-candidates-page
   state: NH
   title: 'New Hampshire Secretary of State: the candidates page'
@@ -1008,7 +1008,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: nh-sos-voters-page
   state: NH
   title: 'New Hampshire Secretary of State: the voters page'
@@ -1020,7 +1020,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: nh-sos-checklist-history-page
   state: NH
   title: 'New Hampshire Secretary of State: the names on the checklist history'
@@ -1044,7 +1044,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: pa-dos-candidate-database
   state: PA
   title: 'Pennsylvania Department of State: the candidate database'
@@ -1056,7 +1056,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: ak-doe-results-precinct
   state: AK
   title: 'Alaska Division of Elections general election precinct returns'
@@ -1176,7 +1176,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: hi-olvr-candidate-report
   state: HI
   title: 'Hawaii Office of Elections: the candidate report'
@@ -1200,7 +1200,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: mn-sos-candidate-filings
   state: MN
   title: 'Minnesota Secretary of State: the candidate filings'
@@ -1236,7 +1236,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: hi-lrb-constitution
   state: HI
   title: 'Legislative Reference Bureau: the Constitution of the State of Hawaii'
@@ -1248,7 +1248,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: hi-dhrd-holidays
   state: HI
   title: 'Hawaii Department of Human Resources Development: the State holidays'
@@ -1260,7 +1260,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: hi-ers-trustees
   state: HI
   title: 'Hawaii Employees Retirement System: the Board of Trustees'
@@ -1272,7 +1272,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: hi-csc-forms-and-data
   state: HI
   title: 'Hawaii Campaign Spending Commission: the candidate committee forms and data'
@@ -1284,7 +1284,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: co-registration-statistics
   state: CO
   title: 'Colorado Secretary of State: the voter registration statistics'
@@ -1296,7 +1296,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: fl-registration-reports
   state: FL
   title: 'Florida Division of Elections: the voter registration reports'
@@ -1320,7 +1320,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: mn-registration-counts
   state: MN
   title: 'Minnesota Secretary of State: the voter registration counts'
@@ -1344,7 +1344,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: in-gateway-compensation
   state: IN
   title: 'Indiana Gateway: employee compensation by unit'
@@ -1380,7 +1380,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: la-lafayettevotes
   state: LA
   title: 'lafayettevotes.net: the election office pages'
@@ -1392,7 +1392,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: fl-libertycountyflsoe
   state: FL
   title: 'libertycountyflsoe.gov: the election office pages'
@@ -1416,7 +1416,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: fl-votejacksonfl
   state: FL
   title: 'votejacksonfl.gov: the election office pages'
@@ -1452,7 +1452,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: il-colesco
   state: IL
   title: 'www.colesco.illinois.gov: the election office pages'
@@ -1464,7 +1464,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: co-dola-lgis
   state: CO
   title: "Colorado Department of Local Affairs: a special district's record in the Local Government Information System"
@@ -1488,7 +1488,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: tn-code-lexis
   state: TN
   title: "Tennessee Code Annotated: the General Assembly's free public copy on LexisNexis"
@@ -1500,7 +1500,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: co-crs-lexis
   state: CO
   title: 'Colorado Revised Statutes: the free public copy on LexisNexis'
@@ -1512,7 +1512,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: publisher-ecode360-pages
   state: US
   title: 'Charter and code pages on eCode360 (General Code)'
@@ -1560,7 +1560,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: in-judicial-branch-pages
   state: IN
   title: 'Indiana Judicial Branch: the court directory and the judicial selection and retention pages'
@@ -1584,7 +1584,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: nh-cfs-downloads-page
   state: NH
   title: 'New Hampshire Campaign Finance System: the receipts and expenditures exports, run from the downloads page'
@@ -1608,7 +1608,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: ks-conservation-districts
   state: KS
   title: 'Kansas Department of Agriculture conservation districts, contact-free JSON from the local preparer only'

@@ -250,6 +250,7 @@ describe('POST /v1/me/age', () => {
     ).toBe(DAY_MS);
     expect(await sessionsOf(user.id)).toEqual([]);
     expect(await deletionJobsFor(user.id)).toEqual([{ userId: user.id, skipDeferral: false }]);
+    expect(row.under13).toBe(false);
     // The age record is left as it was: nothing of the minor signal is stored.
     expect(row.ageMethod).toBe('none');
     expect(row.ageResult).toBeNull();
@@ -262,6 +263,7 @@ describe('POST /v1/me/age', () => {
     const row = await userRow(user.id);
     expect(row.status).toBe('deleting');
     expect(row.suspendedReason).toBe('under_18');
+    expect(row.under13).toBe(true);
     expect(await deletionJobsFor(user.id)).toEqual([{ userId: user.id, skipDeferral: true }]);
   });
 
@@ -358,7 +360,13 @@ describe('POST /v1/me/age', () => {
     const { user, auth } = await member();
     await expectDeletion(await report({ result: 'under_13', sourceTier: 'confirmed' }, { auth }));
     expect(await replayJobs()).toEqual([
-      { kind: 'user_suspended', targetId: user.id, adminActionId: null, reason: 'under_18' },
+      {
+        kind: 'user_suspended',
+        targetId: user.id,
+        adminActionId: null,
+        reason: 'under_18',
+        under13: true,
+      },
     ]);
     expect(await deletionJobsFor(user.id)).toEqual([{ userId: user.id, skipDeferral: true }]);
   });

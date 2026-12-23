@@ -313,7 +313,8 @@ async function pulledFolder(
   return { dir, key };
 }
 
-describe('the field-report correction loop end to end', () => {
+// Each step goes on from the one before it, so the order is never shuffled.
+describe('the field-report correction loop end to end', { shuffle: false }, () => {
   it('step 1: triage, the host rule, the fetch and one pass A entry at the head of the queue', async () => {
     const result = await loop(at(1));
     expect(result.newReports).toBe(3);

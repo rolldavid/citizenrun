@@ -15,6 +15,9 @@ export type OfficeResultYearProps = {
 
 // The tag stands under the year: the two do not fit the column side by side.
 const CELL: ViewStyle = { alignItems: 'flex-start', gap: space.x1, paddingVertical: space.x2 };
+// Words that wrap to a second line fill a row of the table's least height: they keep room above
+// and below them, so they never touch the rows on either side.
+const WORDS: ViewStyle = { paddingVertical: space.x1 };
 
 export type OfficeResultWordsProps = { text: string; testID?: string };
 
@@ -24,9 +27,11 @@ export type OfficeResultWordsProps = { text: string; testID?: string };
  */
 export function OfficeResultWords({ text, testID }: OfficeResultWordsProps): JSX.Element {
   return (
-    <Text role="body" {...(testID === undefined ? {} : { testID })}>
-      {text}
-    </Text>
+    <View style={WORDS}>
+      <Text role="body" {...(testID === undefined ? {} : { testID })}>
+        {text}
+      </Text>
+    </View>
   );
 }
 

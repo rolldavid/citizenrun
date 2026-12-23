@@ -265,8 +265,21 @@ function windowOpens(year: number): IsoDate {
   return firstWeekdayAfter(nthWeekdayOfMonth(year - 1, 11, MONDAY, 1), WEDNESDAY);
 }
 
+const PARTY_SIGNERS = cite(
+  'KRS 118.125(2)',
+  `${KRS}57000`,
+  'It shall be signed by the candidate and by not less than two (2) registered voters who, at the time of signing, are of the same party as the candidate and from the district or jurisdiction from which the candidate seeks nomination.',
+  '2022-01-01',
+);
+const INDEPENDENT_SIGNERS = cite(
+  'KRS 118.315(2)',
+  `${KRS}57003`,
+  "for a county officer, member of the General Assembly, or Commonwealth's attorney, one hundred (100) petitioners; for a soil and water conservation district supervisor, twenty-five (25) petitioners; for a city officer or board of education member, two (2) petitioners; and for an officer of a division less than a county, except as provided in this subsection, twenty (20) petitioners.",
+  '2022-01-01',
+);
+const DIVISION_KEYS: ReadonlySet<string> = new Set(['magistrates', 'constables']);
+
 const NO_TRACK_FIELDS = {
-  signatures: null,
   alternatives: [],
   withdrawalDeadline: null,
 } as const;
@@ -293,6 +306,7 @@ function partyPrimaryTrack(office: OfficeRef, year: number): TrackOut {
           FEE_COMMONWEALTHS_ATTORNEY,
         )
       : computed({ kind: 'fixed', cents: COUNTY_CLERK_FEE_CENTS }, FEE_COUNTY_CLERK),
+    signatures: computed({ kind: 'fixed', count: 2 }, PARTY_SIGNERS),
     whereToFile: secretary
       ? computed('The Secretary of State', PARTY_WINDOW_SECRETARY)
       : computed('The county clerk of the county', PARTY_WINDOW),
@@ -336,6 +350,10 @@ function independentTrack(office: OfficeRef, year: number, holidays: StateHolida
           FEE_COMMONWEALTHS_ATTORNEY,
         )
       : computed({ kind: 'fixed', cents: COUNTY_CLERK_FEE_CENTS }, FEE_COUNTY_CLERK),
+    signatures: computed(
+      { kind: 'fixed', count: DIVISION_KEYS.has(office.templateKey) ? 20 : 100 },
+      INDEPENDENT_SIGNERS,
+    ),
     whereToFile: isCommonwealthsAttorney(office)
       ? computed('The Secretary of State', PETITION_WINDOW)
       : computed('The county clerk of the county', STATEMENT_WHERE),

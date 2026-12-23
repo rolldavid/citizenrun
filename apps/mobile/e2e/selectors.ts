@@ -110,6 +110,8 @@ export const SELECTORS = {
     itemRepost: 'feed.item-repost',
     // Home's Messages button in the compact app bar.
     messagesButton: 'feed.messages-button',
+    // The box of an office card, which grows into its office page (MO-card-to-page).
+    itemHero: 'feed.item-hero',
   },
   post: {
     // Create: the pick stage.
@@ -151,6 +153,8 @@ export const SELECTORS = {
     // The author row of the post page's side pane at expanded; its line under the name holds the age.
     author: 'post.author',
     media: 'post.media',
+    // The media box a grid's photo grows into (MO-grid-to-post).
+    mediaHero: 'post.media-hero',
     processing: 'post.processing',
     actions: 'post.actions',
     like: 'post.like',
@@ -178,6 +182,7 @@ export const SELECTORS = {
   },
   office: {
     screen: 'office.screen',
+    hero: 'office.hero',
     dealLine: 'office.deal-line',
     // One element per field, by its camelCase name: among them the fact rows `costToRunCents`,
     // `effortHours`, `effortCostCents` and `cashOnHandCents`.
@@ -904,10 +909,15 @@ export const SELECTORS = {
     changes: 'measure.changes',
     notFound: 'measure.not-found',
   },
+  // The copy a shared transition flies over the pages.
+  transition: {
+    overlay: 'transition.overlay',
+  },
   // The landing page a visitor with no session sees on the web.
   landing: {
     signUp: 'landing.sign-up',
     sampleCard: 'landing.sample-card',
+    cardHero: 'landing.card-hero',
     storeApple: 'landing.store-apple',
     storeGoogle: 'landing.store-google',
   },

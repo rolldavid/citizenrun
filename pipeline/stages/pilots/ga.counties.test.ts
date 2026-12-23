@@ -681,20 +681,38 @@ describe('Georgia statute pass, county', () => {
         title,
       ).toBe(true);
     }
-    // The coroner and the surveyor are county row offices with no national default and no section
-    // read that grants a power an id names, so they have no rows; the clerk of superior court
-    // administers boards of equalization (O.C.G.A. § 48-5-311) and DeKalb's CEO exercises
-    // executive-budget authority (O.C.G.A. § 36-81-4).
+    // County row offices have no national default; each carries its grounded statutory duty: the
+    // coroner executes process when the sheriff is disqualified or refuses (O.C.G.A. § 45-16-8),
+    // the surveyor partitions lands and makes county surveys (O.C.G.A. § 36-7-8), the clerk of
+    // superior court administers boards of equalization (O.C.G.A. § 48-5-311) and DeKalb's CEO
+    // exercises executive-budget authority (O.C.G.A. § 36-81-4).
     expect(defaults.get('county-row-other')).toBeUndefined();
     expect(defaults.get('county-executive')).toBeUndefined();
-    for (const [key, title] of [
-      [GORDON_COUNTY, 'Gordon County Coroner'],
-      [CLAYTON_COUNTY, 'Clayton County Surveyor'],
-    ] as const) {
-      expect(entryIn(merged, key, title).powers, title).toEqual([]);
-      expect(powerRowsIn(merged, key, title), title).toEqual([]);
-    }
+    expect(entryIn(merged, GORDON_COUNTY, 'Gordon County Coroner').powers).toEqual([
+      {
+        power: 'jail-and-patrol',
+        relevance: 1,
+        source_url:
+          'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.45.html',
+        quote:
+          'If any person makes an affidavit stating (1) that a sheriff is disqualified from acting in any proceeding, which disqualification was not apparent at the outset of the proceeding, or (2) that a sheriff or his deputy refuses to serve a writ or other process, then the clerk of the court from which the process issues shall place the process in the hands of the coroner for execution.',
+        citation: 'O.C.G.A. § 45-16-8 (release 86, 2022)',
+      },
+    ]);
+    expect(entryIn(merged, CLAYTON_COUNTY, 'Clayton County Surveyor').powers).toEqual([
+      {
+        power: 'zoning-land-use',
+        relevance: 1,
+        source_url:
+          'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html',
+        quote:
+          'It shall be the duty of the county surveyor: To observe punctually and carry into effect all such orders as he may receive from any officer who may lawfully command him; To partition lands, to make resurveys, to give plats of all surveys, and to administer all oaths required by law in such cases; To survey county lines and district lines and to make other surveys in which his county may be interested',
+        citation: 'O.C.G.A. § 36-7-8 (release 86, 2022)',
+      },
+    ]);
     for (const [key, title, expected] of [
+      [GORDON_COUNTY, 'Gordon County Coroner', [['jail-and-patrol', 1]]],
+      [CLAYTON_COUNTY, 'Clayton County Surveyor', [['zoning-land-use', 1]]],
       [GORDON_COUNTY, 'Gordon County Clerk of Superior Court', [['assessment-appeals', 2]]],
       [DEKALB_COUNTY, 'DeKalb County Chief Executive Officer', [['police-jail-budget', 2]]],
     ] as const) {

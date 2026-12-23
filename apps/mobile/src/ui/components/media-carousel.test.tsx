@@ -4,6 +4,7 @@ import type { ReactElement, ReactNode, Ref } from 'react';
 import type * as ReactNative from 'react-native';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getI18n } from '@/lib/i18n';
 import { linksFake } from '@/test/platform/links';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
@@ -374,6 +375,24 @@ describe('MediaCarousel', () => {
     expect(pager()['tabIndex']).toBeUndefined();
   });
 
+  it('the pager that is a stop has the name ui.media.photoOf and the role group', () => {
+    draw(STATES.three);
+    expect(pager()['tabIndex']).toBe(0);
+    expect(pager()['role']).toBe('group');
+    expect(pager()['aria-label']).toBe('Photo 1 of 3');
+    // The name follows the page in view.
+    scroll('onMomentumScrollEnd', WIDTH);
+    expect(pager()['aria-label']).toBe('Photo 2 of 3');
+    // In a card the pages are the stops, and the pager says nothing of its own.
+    draw(STATES.three, {}, (carousel) => (
+      <MediaBoxContext value={{ href: '/p/1', onDoubleTap: null, onOpen: null, testID: null }}>
+        {carousel}
+      </MediaBoxContext>
+    ));
+    expect(pager()['role']).toBeUndefined();
+    expect(pager()['aria-label']).toBeUndefined();
+  });
+
   it('the pager shows a ring only while it has the focus', () => {
     // A phone draws an outline that has a width whether or not the view has focus, so at rest the
     // pager carries none: the three-photo post showed the focus ring round its photos on a phone.
@@ -649,6 +668,32 @@ describe('MediaCarousel', () => {
     setViewport(820, 1180);
     draw(STATES.three);
     expect(screen.getByTestId('gallery.media-carousel-three-next')).toBeDefined();
+  });
+
+  it('has the pager buttons at medium and expanded only', () => {
+    const t = getI18n().getFixedT('en', 'common');
+    const names = [t('ui.carousel.previous'), t('ui.carousel.next')];
+    for (const [width, height] of [
+      [820, 1180],
+      [1440, 900],
+    ] as const) {
+      setViewport(width, height);
+      draw(STATES.three);
+      for (const name of names) {
+        // Hidden until hover or focus, the buttons still reach a screen reader, and the one that
+        // can be pressed on this page stays in the Tab order.
+        const button = screen.getByRole('button', { name, hidden: true });
+        expect(button.closest('[aria-hidden]'), `${name} ${String(width)}`).toBeNull();
+        if (button.getAttribute('aria-disabled') !== 'true') {
+          expect(button.getAttribute('tabindex'), `${name} ${String(width)}`).toBe('0');
+        }
+      }
+    }
+    setViewport(390, 844);
+    draw(STATES.three);
+    for (const name of names) {
+      expect(screen.queryByRole('button', { name, hidden: true }), name).toBeNull();
+    }
   });
 
   it('focus on the page in view shows the pager buttons', () => {

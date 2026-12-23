@@ -4,6 +4,7 @@ import type { RenderResult } from '@testing-library/react';
 import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { userProfileFixtures } from '@/features/profile/fixtures';
 import type { BlockFlow, ReportFlow } from '@/lib/view-models/common.types';
 import { sessionFake } from '@/test/platform/session';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -278,6 +279,52 @@ describe('SafetyOverlays', () => {
       within(screen.getByTestId(DIALOG)).getByTestId('safety.block-error').textContent,
     ).toContain('Something went wrong. Try again.');
     expect(screen.queryByTestId('toast')).toBeNull();
+  });
+
+  it('the report sheet is a dialog at medium and expanded', () => {
+    const { report, block } = userProfileFixtures.userReportOpen.data;
+    for (const [width, height] of [
+      [820, 1180],
+      [1440, 900],
+    ] as const) {
+      setViewport(width, height);
+      const view = draw({ report, block });
+      const dialog = screen.getByRole('dialog', { name: 'Report this account' });
+      expect(dialog.getAttribute('data-testid'), String(width)).toBe(SHEET);
+      // No grabber, and nothing in the dialog is named Close: that name is the scrim's behind it.
+      expect(screen.queryByTestId(`${SHEET}-grabber`), String(width)).toBeNull();
+      expect(within(dialog).queryByLabelText('Close'), String(width)).toBeNull();
+      expect(
+        screen.getAllByLabelText('Close').map((part) => part.getAttribute('data-testid')),
+        String(width),
+      ).toEqual([`${SHEET}-scrim`]);
+      // The whole form stands in the dialog: the reasons, the details and Send.
+      expect(within(dialog).getAllByRole('radio'), String(width)).toHaveLength(
+        REPORT_REASONS.length,
+      );
+      expect(dialog.contains(detail()), String(width)).toBe(true);
+      expect(dialog.contains(send()), String(width)).toBe(true);
+      // The block dialog stays closed beside it.
+      expect(screen.queryByTestId(DIALOG), String(width)).toBeNull();
+      view.unmount();
+    }
+    // On a phone the same form is the sheet, with its grabber.
+    setViewport(430, 932);
+    draw({ report, block });
+    expect(screen.getByTestId(`${SHEET}-grabber`).getAttribute('aria-label')).toBe('Close');
+  });
+
+  it('the block dialog is an alert dialog with its destructive action last', () => {
+    const { report, block } = userProfileFixtures.userBlockOpen.data;
+    setViewport(1440, 900);
+    draw({ report, block });
+    const dialog = screen.getByRole('alertdialog', { name: 'Block @test_bell?' });
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
+    const confirm = within(dialog).getByRole('button', { name: 'Block' });
+    expect(cancel.compareDocumentPosition(confirm) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(within(dialog).getAllByRole('button').at(-1)).toBe(confirm);
+    // The report sheet stays closed beside it.
+    expect(screen.queryByTestId(SHEET)).toBeNull();
   });
 
   it('a done block shows its toast once', () => {

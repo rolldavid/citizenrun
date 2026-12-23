@@ -204,7 +204,7 @@ function papersTrack(office: OfficeRef, contest: ContestRef, holidays: StateHoli
     closesTime: computed(CLOSING_TIME, PAPERS),
     petitionOpens: computed(`${String(year - 1)}-${String(DECEMBER)}-01`, PAPERS),
     petitionDue: due,
-    fee: null,
+    fee: computed({ kind: 'none' }, PAPERS),
     signatures: signaturesOf(office),
     alternatives: [],
     whereToFile: computed('the municipal clerk', WHERE_TO_FILE),

@@ -12,8 +12,10 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
+import { HeroOverlayHost } from '@/ui/transition';
 
 import { Button } from './button';
+import { useDialogFocus } from './dialog-focus';
 import { useOverlay } from './overlay-registry';
 import { Pressable } from './pressable';
 import { Text } from './text';
@@ -145,7 +147,9 @@ export function usePresence(
 /**
  * The frame C-Dialog and C-Sheet's dialog form share: a `Modal` holding the frame and, behind it,
  * the scrim. `surface` at the card radius with the overlay shadow and no rule; it fades in while
- * it scales up. The frame comes first in the tree, so focus starts inside it.
+ * it scales up. The frame comes first in the tree, so focus starts inside it, and Tab wraps between
+ * the Tab stops of its window: the scrim never keeps the focus. While it is up it holds the place
+ * where a shared transition's overlay is drawn (MO-grid-to-post).
  */
 export function DialogFrame({
   open,
@@ -167,6 +171,7 @@ export function DialogFrame({
   const fade = useFade(shown);
   const enter = useDialogEnter(shown);
   const layer = useShortcutLayer(open);
+  const [holdWindow, onScrimFocus] = useDialogFocus();
 
   if (__DEV__ && actions.length > 3) {
     throw new Error('A dialog has at most three actions');
@@ -198,6 +203,7 @@ export function DialogFrame({
       >
         {/* The gutter stays clear round the small frame, and at each side of the large one. */}
         <View
+          ref={holdWindow}
           style={[ROOT, large ? { paddingHorizontal: layout.gutter } : { padding: layout.gutter }]}
         >
           <Animated.View
@@ -253,6 +259,7 @@ export function DialogFrame({
                 feedback="none"
                 // Focus stays inside the frame: a pointer presses the scrim, the keyboard has Escape.
                 focusable={false}
+                onFocusChange={onScrimFocus}
                 testID={`${testID}-scrim`}
                 onPress={onClose}
               >
@@ -261,6 +268,9 @@ export function DialogFrame({
             ) : null}
           </Animated.View>
           <ToastOutlet place="window" />
+          {/* A modal stands above every view of the app: while this one is up, a shared
+              transition's overlay is drawn here, above the scrim and the frame. */}
+          {mounted ? <HeroOverlayHost /> : null}
         </View>
       </Modal>
       <head.ModalLayer target={modal} visible={mounted} />

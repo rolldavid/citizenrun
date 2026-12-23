@@ -618,7 +618,7 @@ function fee(office: OfficeRef): Computed<FeeRule> | null {
     }
     return null;
   }
-  if (office.jurisdictionKind === 'county') {
+  if (office.jurisdictionKind === 'county' || office.officeTypeId === 'trial-judge') {
     return computed({ kind: 'percent_of_annual_pay', percent: 1 }, FEE_COUNTY_OR_JUDICIAL);
   }
   return null;
@@ -634,7 +634,7 @@ function nominationSigners(office: OfficeRef): Computed<SignatureRule> | null {
   if (ONE_PERCENT_TYPES.has(office.officeTypeId)) {
     return computed({ kind: 'range', min: 40, max: 60 }, SIGNERS_DISTRICT);
   }
-  if (office.jurisdictionKind === 'county') {
+  if (office.jurisdictionKind === 'county' || office.officeTypeId === 'trial-judge') {
     return computed({ kind: 'range', min: 20, max: 40 }, SIGNERS_COUNTY);
   }
   return null;
@@ -720,7 +720,10 @@ function inLieu(office: OfficeRef, contestDate: IsoDate): TrackOut['alternatives
   ];
 }
 
-function emptyTrack(track: TrackOut['track'], closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  track: TrackOut['track'],
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track,
     opensOn: null,
@@ -728,10 +731,7 @@ function emptyTrack(track: TrackOut['track'], closesOn: Computed<IsoDate>): Trac
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -761,6 +761,7 @@ function writeIn(office: OfficeRef, contest: ContestRef): TrackOut {
     ...emptyTrack('write_in', computed(daysBefore(contest.date, 14), WRITE_IN_WINDOW)),
     opensOn: computed(daysBefore(contest.date, 57), WRITE_IN_WINDOW),
     fee: office.jurisdictionKind !== 'city' ? computed({ kind: 'none' }, WRITE_IN_NO_FEE) : null,
+    signatures: nominationSigners(office),
     whereToFile: computed(
       'the elections official responsible for the conduct of the election',
       WRITE_IN_WINDOW,
@@ -783,6 +784,7 @@ function retentionTrack(office: OfficeRef, contest: ContestRef): TrackOut {
   return {
     ...emptyTrack('nonpartisan', computed(closesOn, RETENTION_DECLARATION)),
     fee: fee(office),
+    signatures: computed({ kind: 'none' }, RETENTION_DECLARATION),
     whereToFile: computed('the Secretary of State', RETENTION_DECLARATION),
   };
 }
@@ -905,6 +907,9 @@ function districtWindow(contest: ContestRef): TrackOut {
     ...emptyTrack('nonpartisan', computed(closesOn, DISTRICT_DECLARATION)),
     opensOn: computed(daysBefore(contest.date, 113), DISTRICT_DECLARATION),
     closesTime: computed('17:00', DISTRICT_DECLARATION),
+    // Uniform District Election Law (§ 10510) declarations carry no filing fee or signatures.
+    fee: computed({ kind: 'none' }, DISTRICT_DECLARATION),
+    signatures: computed({ kind: 'none' }, DISTRICT_DECLARATION),
     whereToFile: computed('the county elections official', DISTRICT_DECLARATION),
     withdrawalDeadline: computed(closesOn, DISTRICT_WITHDRAWAL),
   };

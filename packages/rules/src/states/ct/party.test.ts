@@ -205,9 +205,9 @@ describe('Connecticut party part', () => {
     });
     expect(track?.whereToFile?.value).toBe('The registrars of voters of the town');
     // The forms open the day after the caucus endorses (§ 9-409(a)), a day the party chooses; no
-    // fee or withdrawal day was read.
-    expect([track?.opensOn, track?.petitionOpens, track?.fee, track?.withdrawalDeadline]).toEqual([
-      null,
+    // fee is charged for primary petitions, and no withdrawal day was read.
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
+    expect([track?.opensOn, track?.petitionOpens, track?.withdrawalDeadline]).toEqual([
       null,
       null,
       null,

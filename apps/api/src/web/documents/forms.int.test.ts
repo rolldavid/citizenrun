@@ -1,6 +1,20 @@
 import { fileURLToPath } from 'node:url';
-import { moderationFlags, posts, removalRequests, users } from '@citizenrun/db';
-import { insertPerson, insertPost, insertPostMedia, insertUser } from '@citizenrun/db/testing';
+import {
+  FLAG_CACHE_MS,
+  createDb,
+  createPool,
+  moderationFlags,
+  posts,
+  removalRequests,
+  users,
+} from '@citizenrun/db';
+import {
+  getTestDatabaseUrl,
+  insertPerson,
+  insertPost,
+  insertPostMedia,
+  insertUser,
+} from '@citizenrun/db/testing';
 import { BRAND, brandVariant, createI18n, newId } from '@citizenrun/shared';
 import { signToken, verifyToken } from '@citizenrun/shared/crypto';
 import { itemUrl } from '@citizenrun/shared/record';
@@ -30,7 +44,13 @@ const MINUTE_MS = 60 * SECOND_MS;
 const HOUR_MS = 60 * MINUTE_MS;
 const STATEMENT =
   'I have a good-faith belief that this image of me was published without my consent, and the information in this request is accurate.';
-const NEW_PAGES = ['/child-safety', '/delete-account', '/dmca', '/credits'] as const;
+// Each page with the date its wording last changed.
+const NEW_PAGES = [
+  ['/child-safety', 'December 21, 2026'],
+  ['/delete-account', 'December 23, 2026'],
+  ['/dmca', 'December 21, 2026'],
+  ['/credits', 'December 21, 2026'],
+] as const;
 const FORM_PAGES = ['/support', '/report-intimate-image'] as const;
 const FOOTER_HREFS = LEGAL_PAGES.map((page) => page.path);
 // A Friday, 15:00 in New York (EST).
@@ -179,12 +199,12 @@ async function postStatus(testApp: TestApp, postId: string): Promise<string | un
 describe('the information pages', () => {
   it('each page answers logged out', async () => {
     const testApp = await createTestApp();
-    for (const path of NEW_PAGES) {
+    for (const [path, effective] of NEW_PAGES) {
       const get = await send(testApp, 'GET', path);
       expect(get.status, path).toBe(200);
       expect(get.headers.get('content-type'), path).toBe('text/html; charset=utf-8');
       expect(get.headers.get('cache-control'), path).toBe('public, max-age=300');
-      expect(get.text, path).toContain('<p>Effective date: December 21, 2026</p>');
+      expect(get.text, path).toContain(`<p>Effective date: ${effective}</p>`);
       expect(get.text, path).toContain(`<link rel="canonical" href="${ORIGIN}${path}">`);
       const head = await send(testApp, 'HEAD', path);
       expect(head.status, path).toBe(200);
@@ -718,5 +738,49 @@ describe('the money and record kinds of the support form', () => {
       targetUrl: rowUrl,
     });
     expect(await dailyCount(testApp)).toBe(1);
+  });
+
+  it('a money request takes one connection, whenever the switches were last read', async () => {
+    const fixtures = await createTestApp();
+    const w = await insertWorkedExamples(fixtures.deps.db);
+    await turnFundingOn(fixtures);
+    // One connection: a read through the pool while the transaction is open can never be served.
+    // The pool gives up on it here, where the service's own would wait for ever.
+    const pool = createPool(getTestDatabaseUrl(), { max: 1, applicationName: 'os-test-one' });
+    pool.options.connectionTimeoutMillis = 2000;
+    try {
+      const clock = new FakeClock();
+      const db = createDb(pool);
+      const transaction = db.transaction.bind(db);
+      let opened = 0;
+      // Every cached switch and scope rule is too old once the transaction is open.
+      db.transaction = (work, config) =>
+        transaction((tx) => {
+          opened += 1;
+          clock.advance(FLAG_CACHE_MS);
+          return work(tx);
+        }, config);
+      const testApp = await createTestApp({ db, clock });
+
+      const response = await submitSupport(testApp, {
+        kind: 'money',
+        description: 'The amount on this row is not what the filing shows.',
+        itemUrl:
+          testApp.deps.env.PUBLIC_URL +
+          itemUrl({
+            targetType: 'money_row',
+            targetKey: w.rows.gottheimerDirect.sourceKey,
+            personSlug: 'josh-gottheimer',
+            committeeFecId: null,
+          }),
+        sourceUrl: FEC_SOURCE,
+      });
+
+      expect(response.status).toBe(200);
+      expect(opened).toBeGreaterThan(0);
+      expect(await requests(fixtures)).toHaveLength(1);
+    } finally {
+      await pool.end();
+    }
   });
 });

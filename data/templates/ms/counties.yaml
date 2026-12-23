@@ -83,7 +83,8 @@ government_types:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2020/html/HB/1200-1299/HB1227PS.htm'
             quote: "The board of supervisors of each county shall hold a meeting at the courthouse, or at the chancery clerk's office in counties where the chancery clerk's office is in a building separate from the courthouse, on the first Monday of August, to hear objections to the assessment. The board shall examine the assessment rolls, and hear and determine all exceptions thereto,"
             citation: 'Miss. Code Ann. § 27-35-89(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -193,7 +194,8 @@ government_types:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2900-2999/SB2913IN.htm'
             quote: 'The clerk of the board of supervisors, as county auditor, is authorized and required to examine the accounts, dockets and records of clerks, sheriffs and other officers of his county, to ascertain if any money payable into the county treasury is properly chargeable to them, and he shall charge them with such money.'
             citation: 'Miss. Code Ann. § 19-17-17; Miss. Const. art. VI, § 170'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -245,7 +247,8 @@ government_types:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
             quote: "shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
             citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -297,7 +300,8 @@ government_types:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/1800-1899/HB1878SG.htm'
             quote: 'With respect to each and every parcel of property subject to assessment, the tax assessor shall, in ascertaining true value, consider whenever possible the income capitalization approach to value, the cost approach to value and the market data approach to value, as such approaches are determined by the Department of Revenue.'
             citation: 'Miss. Code Ann. § 27-35-50(2)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -343,8 +347,14 @@ government_types:
           source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
           quote: "shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
           citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'public-health-programs'
+            relevance: 1
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0300-0399/HB0377SG.htm'
+            quote: '"County medical examiner investigator" means a nonphysician coroner or deputy coroner trained to investigate and certify deaths affecting the public interest.'
+            citation: 'Miss. Code Ann. § 41-61-53(c)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -400,8 +410,14 @@ government_types:
           source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
           quote: "shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
           citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1100-1199/HB1150SG.htm'
+            quote: 'There shall be elected for each county a surveyor who shall take and subscribe the oath of office prescribed by the Constitution and give bond, with sufficient surety, to be payable, conditioned and approved as provided by law and in the same manner as other county officials, in a penalty not less than Fifty Thousand Dollars ($50,000.00).'
+            citation: 'Miss. Code Ann. § 19-27-1'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -474,7 +490,8 @@ government_types:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0600-0699/HB0630SG.htm'
             quote: 'Before every election, the election commissioners shall appoint three (3) persons for each voting precinct to be poll managers, one (1) of whom shall be designated by the election commissioners as election bailiff.'
             citation: 'Miss. Code Ann. § 23-15-231'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -542,7 +559,8 @@ government_types:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0600-0699/HB0630SG.htm'
             quote: 'Before every election, the election commissioners shall appoint three (3) persons for each voting precinct to be poll managers, one (1) of whom shall be designated by the election commissioners as election bailiff.'
             citation: 'Miss. Code Ann. § 23-15-231'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -610,7 +628,8 @@ government_types:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0600-0699/HB0630SG.htm'
             quote: 'Before every election, the election commissioners shall appoint three (3) persons for each voting precinct to be poll managers, one (1) of whom shall be designated by the election commissioners as election bailiff.'
             citation: 'Miss. Code Ann. § 23-15-231'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -678,7 +697,8 @@ government_types:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0600-0699/HB0630SG.htm'
             quote: 'Before every election, the election commissioners shall appoint three (3) persons for each voting precinct to be poll managers, one (1) of whom shall be designated by the election commissioners as election bailiff.'
             citation: 'Miss. Code Ann. § 23-15-231'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -746,7 +766,8 @@ government_types:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0600-0699/HB0630SG.htm'
             quote: 'Before every election, the election commissioners shall appoint three (3) persons for each voting precinct to be poll managers, one (1) of whom shall be designated by the election commissioners as election bailiff.'
             citation: 'Miss. Code Ann. § 23-15-231'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -794,7 +815,8 @@ government_types:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/1200-1299/HB1270IN.htm'
             quote: 'It shall be the duty of every constable to keep and preserve the peace within his county, by faithfully aiding and assisting in executing the criminal laws of the state; to give information, without delay, to some justice court judge or other proper officer, of all riots, routs and unlawful assemblies, and of every violation of the penal laws which may come to his knowledge in any manner whatsoever; to execute and return all process, civil and criminal, lawfully directed to him, according to the command thereof'
             citation: 'Miss. Code Ann. § 19-19-5(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

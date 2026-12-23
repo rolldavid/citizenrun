@@ -69,7 +69,8 @@ party_committee:
           source_url: 'https://olls.info/crs/crs2026-title-01.htm'
           quote: 'to organize by selecting a chairperson, a vice-chairperson, and a secretary and any other officers provided for in the county rules'
           citation: 'C.R.S. 1-3-103(1)(b)–(c), county central committee'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:
@@ -115,8 +116,14 @@ party_committee:
         source_url: https://olls.info/crs/crs2026-title-01.htm
         quote: Precinct committeepersons and delegates to county assemblies must be elected at precinct caucuses that must be held in a public place or in a private home that is open to the public during the caucus in or proximate to each precinct at a time and place to be fixed by the county central committee or executive committee of each political party.
         citation: C.R.S. 1-3-102(1)(a)(I)
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+          quote: 'Assemblies of the major political parties may make assembly designations of candidates for nomination on the primary election ballot.'
+          citation: 'C.R.S. § 1-4-601(1)(a)'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

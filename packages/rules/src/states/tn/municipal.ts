@@ -224,7 +224,10 @@ export function augustPetitionDeadline(electionDate: IsoDate): Computed<IsoDate>
   return computed(rule.date(yearOf(electionDate)), rule.citation);
 }
 
-function track(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function track(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -232,10 +235,7 @@ function track(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: computed(NOON, closesOn.citation),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }

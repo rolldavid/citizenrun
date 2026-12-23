@@ -90,7 +90,7 @@ describe('MO statewide part', () => {
     fixtures: [...MO_STATEWIDE_FIXTURES, ...MO_STATEWIDE_STATUTE_CASES],
     declaredRules,
     // The Secretary of State's host and the Revisor of Statutes' host.
-    officialHosts: ['sos.mo.gov', 'revisor.mo.gov'],
+    officialHosts: ['sos.mo.gov', 'revisor.mo.gov', 'www.stlouis-mo.gov'],
     partisanOfficeTypes: [
       'governor',
       'statewide-executive-other',

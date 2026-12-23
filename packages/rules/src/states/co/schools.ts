@@ -338,7 +338,11 @@ function fromDay(citation: Citation, contest: ContestRef): boolean {
   );
 }
 
-function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+type PartialWhereTrack = Omit<TrackOut, 'whereToFile'> & {
+  readonly whereToFile?: TrackOut['whereToFile'];
+};
+
+function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): Omit<TrackOut, 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -346,10 +350,10 @@ function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    // Petition/assembly/write-in filing; Colorado charges no statutory filing fee.
+    fee: computed({ kind: 'none' }, closesOn.citation),
     signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -399,11 +403,17 @@ const WRITE_IN_AFFIDAVIT = {
   quote:
     'A person who wishes to be a write-in candidate for an office in an election shall file an affidavit of intent stating that he or she desires the office and is qualified to assume its duties if elected.',
 } satisfies Note;
+const LOCAL_PETITION_WHERE = cite(
+  'C.R.S. 1-4-907',
+  CRS_TITLE_1,
+  'The petition, when executed and acknowledged as prescribed in this part 9, shall be filed as follows: With the secretary of state if it is for an office that is voted on by the electors of the entire state or of a congressional district or for the offices of members of the general assembly or district attorney or a district office of state concern; with the county clerk and recorder if it is for a county office; and with the designated election official if it is for a nonpartisan local election.',
+  '1995-07-01',
+);
 const LOCAL_AFFIDAVIT = cite(
   WRITE_IN_AFFIDAVIT.ruleCitation,
   WRITE_IN_AFFIDAVIT.sourceUrl,
   'The affidavit shall be filed with the county clerk and recorder if it is for a county office and with the designated election official if it is for a local office.',
-  '2027-01-01', // first regular school election served from this edition
+  '2022-01-01',
 );
 const WRITE_IN_NONPARTISAN = cite(
   'C.R.S. 1-4-1102(2)',
@@ -442,7 +452,9 @@ function petitionTrack(
             'the secretary of the board of education of the school district',
             DIRECTOR_NOTICE,
           )
-        : null,
+        : !director && fromDay(LOCAL_PETITION_WHERE, contest)
+          ? computed('the designated election official', LOCAL_PETITION_WHERE)
+          : null,
   };
 }
 
@@ -454,32 +466,20 @@ function nonpartisanWriteIn(
   if (!fromDay(WRITE_IN_NONPARTISAN, contest)) {
     return null;
   }
-  const affidavit: TrackOut = {
+  return {
     ...emptyTrack(
       'write_in',
       shortened(daysBefore(contest.date, 64), WRITE_IN_NONPARTISAN, holidays),
     ),
     signatures: computed({ kind: 'none' }, WRITE_IN_NONPARTISAN),
-  };
-  // The district's designated election official takes the affidavit. The board
-  // secretary provision in 22-31-107(2) is for the petition and written notice.
-  const year = yearOf(contest.date);
-  if (
-    office.state !== 'CO' ||
-    office.officeTypeId !== 'school-board' ||
-    office.templateKey !== 'board-of-education' ||
-    office.schedule !== CO_SCHOOL_BOARD ||
-    office.jurisdictionKind !== 'school_district' ||
-    office.partisan !== false ||
-    contest.party !== null ||
-    !isOdd(year) ||
-    contest.date !== schoolElectionDay(year) ||
-    !fromDay(LOCAL_AFFIDAVIT, contest)
-  )
-    return affidavit;
-  return {
-    ...affidavit,
-    whereToFile: computed('the school district’s designated election official', LOCAL_AFFIDAVIT),
+    whereToFile: fromDay(LOCAL_AFFIDAVIT, contest)
+      ? computed(
+          office.officeTypeId === 'school-board'
+            ? 'the school district’s designated election official'
+            : 'the designated election official',
+          LOCAL_AFFIDAVIT,
+        )
+      : null,
   };
 }
 
@@ -521,7 +521,7 @@ function firstBusinessDayInJanuary(year: number, holidays: StateHolidays): IsoDa
  * of the third Tuesday in March and the seventy-fifth day after the first business day in January,
  * extended to the next business day when it is not one (C.R.S. 1-1-106(4)).
  */
-function partyPrimaryTrack(contest: ContestRef, holidays: StateHolidays): TrackOut | null {
+function partyPrimaryTrack(contest: ContestRef, holidays: StateHolidays): PartialWhereTrack | null {
   if (!fromDay(PARTY_PETITIONS, contest)) {
     return null;
   }
@@ -539,7 +539,7 @@ function partyPrimaryTrack(contest: ContestRef, holidays: StateHolidays): TrackO
 }
 
 /** An unaffiliated candidate's petition: from 173 days before the general to 5 p.m. on the 117th. */
-function unaffiliatedTrack(contest: ContestRef, holidays: StateHolidays): TrackOut | null {
+function unaffiliatedTrack(contest: ContestRef, holidays: StateHolidays): PartialWhereTrack | null {
   if (!fromDay(UNAFFILIATED_OPENS, contest) || !fromDay(UNAFFILIATED_DUE, contest)) {
     return null;
   }
@@ -553,7 +553,7 @@ function unaffiliatedTrack(contest: ContestRef, holidays: StateHolidays): TrackO
 }
 
 /** The write-in affidavit: 67 days before a primary, 110 days before the general. */
-function partisanWriteIn(contest: ContestRef, holidays: StateHolidays): TrackOut | null {
+function partisanWriteIn(contest: ContestRef, holidays: StateHolidays): PartialWhereTrack | null {
   if (!fromDay(WRITE_IN_PARTISAN, contest)) {
     return null;
   }
@@ -567,14 +567,14 @@ function partisanWriteIn(contest: ContestRef, holidays: StateHolidays): TrackOut
   };
 }
 
-function present(tracks: readonly (TrackOut | null)[]): readonly TrackOut[] {
-  return tracks.filter((t): t is TrackOut => t !== null);
+function present(tracks: readonly (PartialWhereTrack | null)[]): readonly PartialWhereTrack[] {
+  return tracks.filter((t): t is PartialWhereTrack => t !== null);
 }
 
 function filingTracks(
   input: { readonly office: OfficeRef; readonly contest: ContestRef },
   holidays: StateHolidays,
-): readonly TrackOut[] {
+): readonly PartialWhereTrack[] {
   const { office, contest } = input;
   switch (office.trackSet) {
     case CO_SCHOOL_DIRECTOR:

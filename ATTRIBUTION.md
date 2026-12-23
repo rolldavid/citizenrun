@@ -89,12 +89,15 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Washington Secretary of State: https://results.vote.wa.gov/
 - Louisiana Secretary of State: https://voterportal.sos.la.gov/
 - Virginia Department of Elections: https://historical.elections.virginia.gov/
+- Pennsylvania Department of State: https://www.pa.gov/
+- Oregon Secretary of State: https://records.sos.state.or.us/
 - Arkansas Secretary of State: https://arkansas.tally-enr.com/
 - Idaho county election clerks, Secretary of State and Office of Information Technology Services: https://the-idaho-map-open-data-idaho.hub.arcgis.com/
 - Idaho Secretary of State: https://voteidaho.gov/
 - North Dakota Secretary of State: https://results.sos.nd.gov/
 - North Dakota Secretary of State: https://resultsnd.sos.nd.gov/
 - South Carolina State Election Commission: https://www.enr-scvotes.org/
+- Vermont Secretary of State: https://electionarchive.vermont.gov/
 - Texas Legislative Council, Capitol Data Portal, Comprehensive Election Datasets, CC BY: https://data.capitol.texas.gov/
 - Local governments' meeting and vote records, through the Granicus Legistar Web API: https://webapi.legistar.com/
 - The unitedstates project, images: https://unitedstates.github.io/
@@ -137,6 +140,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - NYS Joint Commission on Public Ethics: https://data.ny.gov/
 - Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
 - California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/
+- Colorado Secretary of State: https://tracer.sos.colorado.gov/
 - NYS Office of Information Technology Services: https://data.ny.gov/
 - Washington State Public Disclosure Commission: https://data.wa.gov/
 - Marion County GIS and Elections (open data, provided as is): https://services1.arcgis.com/
@@ -147,16 +151,23 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Pennsylvania Department of State: https://www.pa.gov/
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
+- State of Hawaii Campaign Spending Commission: https://hicscdata.hawaii.gov/
 - Arizona Secretary of State: https://seethemoney.az.gov/
 - Arkansas Secretary of State: https://ethics-disclosures.sos.arkansas.gov/
+- Connecticut State Elections Enforcement Commission: https://seec.ct.gov/
+- Georgia Government Transparency and Campaign Finance Commission: https://peachfile.ethics.ga.gov/
+- Idaho Secretary of State: https://sunshine.voteidaho.gov/
 - Kansas Secretary of State: https://www.kssos.org/
 - Kentucky Registry of Election Finance: https://secure.kentucky.gov/
+- Maryland State Board of Elections: https://campaignfinance.maryland.gov/
 - North Dakota Secretary of State: https://cfrs.sos.nd.gov/
 - Utah Lieutenant Governor: https://disclosures.utah.gov/
 - Vermont Secretary of State: https://campaignfinance.vermont.gov/
+- West Virginia Secretary of State: https://cfrs.wvsos.gov/
 - Wisconsin Ethics Commission: https://campaignfinance.wi.gov/
 - Wyoming Secretary of State: https://www.wycampaignfinance.gov/
 - Alabama Secretary of State: https://fcpa.alabamavotes.gov/
+- New Jersey Election Law Enforcement Commission: https://www.njelecefilesearch.com/
 - New Mexico Secretary of State: https://login.cfis.sos.state.nm.us/
 - Oklahoma Ethics Commission: https://guardian.ok.gov/
 - Rhode Island Board of Elections: https://ricampaignfinance.com/
@@ -170,3 +181,6 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - San Francisco Ethics Commission: https://data.sf.gov/
 - San Francisco Ethics Commission: https://data.sf.gov/
 - Office of Campaign Finance: https://maps2.dcgis.dc.gov/
+- West Virginia State Tax Division: https://tax.wv.gov/
+- City of Bloomington: https://data.bloomington.in.gov/
+- City of Baton Rouge and Parish of East Baton Rouge: https://data.brla.gov/

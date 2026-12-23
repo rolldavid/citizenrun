@@ -169,6 +169,8 @@ export type BodyOffice = {
   readonly seats: number;
   /** The seat label of its title (`District 3`, `Division 2`, `At Large`) or of its ward key; null for none. */
   readonly label: string | null;
+  /** True when `label` came solely from a numbered jurisdiction name (`School District 1`, `Fire Protection District 2`) rather than a seat/district subdivision. */
+  readonly jurisdictionDistrictLabel?: true;
 };
 
 /** Bind only a single Colorado metropolitan district to its five-seat template. */
@@ -199,6 +201,16 @@ export function metropolitanDistrict(
     : undefined;
 }
 
+const JURISDICTION_DISTRICT_NUMBER =
+  /\b(?:(?:public|unified|independent|consolidated|community|union|joint|elementary|high)\s+){0,2}(?:school|fire(?:\s+protection)?|water(?:\s*(?:and|&|-)\s*(?:sewer|sanitation))?|sewer|sanitation|hospital|public\s+utility|utility|metropolitan|metro|soil\s+(?:and|&)\s+water\s+conservation|conservation|library|cemetery|port|transit|irrigation|drainage|park(?:\s*(?:and|&)\s*recreation)?|recreation|improvement|management|services?|service|special|judicial)\s+district\s+(?:no\.?\s*|number\s*|#\s*)?(?:[0-9]{1,4}[a-z]?|[a-z]{1,2}-?\d{1,3}[a-z]?)\b/giu;
+
+/** Extracts a seat label from an office title or district key without confusing a numbered jurisdiction name (`School District 1`, `Fire Protection District 2`) for a seat. */
+export function officeSeatLabel(title: string | null, districtKey: string): string | null {
+  const cleanedTitle =
+    title === null ? null : title.replace(JURISDICTION_DISTRICT_NUMBER, ' ').replace(/\s+/gu, ' ');
+  return seatLabelOf(cleanedTitle) ?? officeLabel(cleanedTitle, districtKey);
+}
+
 /** The office as the body facts read it. */
 export function bodyOfficeOf(
   office: Pick<
@@ -206,13 +218,24 @@ export function bodyOfficeOf(
     'slug' | 'jurisdiction_key' | 'office_type_id' | 'seats' | 'title' | 'district_key'
   >,
 ): BodyOffice {
+  const rawLabel = seatLabelOf(office.title) ?? officeLabel(office.title, office.district_key);
+  const seatLabel = officeSeatLabel(office.title, office.district_key);
   return {
     slug: office.slug,
     jurisdictionKey: office.jurisdiction_key,
     officeTypeId: office.office_type_id,
     seats: office.seats,
-    label: seatLabelOf(office.title) ?? officeLabel(office.title, office.district_key),
+    label: seatLabel ?? rawLabel,
+    ...(rawLabel !== null && seatLabel === null
+      ? { jurisdictionDistrictLabel: true as const }
+      : {}),
   };
+}
+
+function effectiveOfficeLabel(
+  office: Pick<BodyOffice, 'label' | 'jurisdictionDistrictLabel'>,
+): string | null {
+  return office.jurisdictionDistrictLabel === true ? null : office.label;
 }
 
 /** A body page's stored HTML and when it was last checked. */
@@ -265,32 +288,128 @@ export type Placement =
 // district key the same label can be "district-2" or "district-a". These additional
 // forms must match both the kind and the identifier. Keep the written label on the holding.
 const SEAT_QUALIFIER =
-  /^(?:councilmanic|commissioner|supervisorial|election|aldermanic|magisterial)\s+/i;
+  /^(?:(?:councilmanic|commissioner|supervisorial|supervisory|election|aldermanic|magisterial|director|trustee|single[- ]member|residency|judicial|school|commission|council|board)\s+)+/i;
+
+const AT_LARGE_POSITION_KINDS: ReadonlySet<string> = new Set([
+  'position',
+  'seat',
+  'place',
+  'post',
+  'group',
+]);
+
+const SINGLE_LETTER_ROMAN: Readonly<Record<string, string>> = {
+  i: '1',
+  v: '5',
+  x: '10',
+};
+
+const ALT_KIND_PREFIX: Readonly<Record<string, string>> = {
+  dist: 'district',
+  div: 'division',
+  pct: 'precinct',
+  pl: 'place',
+  pos: 'position',
+  subdist: 'subdistrict',
+  'sub-dist': 'subdistrict',
+  'sub-district': 'subdistrict',
+  wd: 'ward',
+};
+
+const PLACEMENT_ORDINAL: Readonly<Record<string, string>> = {
+  '1st': '1',
+  '2nd': '2',
+  '3rd': '3',
+  '4th': '4',
+  '5th': '5',
+  '6th': '6',
+  '7th': '7',
+  '8th': '8',
+  '9th': '9',
+  '10th': '10',
+  '11th': '11',
+  '12th': '12',
+  '13th': '13',
+  '14th': '14',
+  '15th': '15',
+  '16th': '16',
+  '17th': '17',
+  '18th': '18',
+  '19th': '19',
+  '20th': '20',
+  first: '1',
+  second: '2',
+  third: '3',
+  fourth: '4',
+  fifth: '5',
+  sixth: '6',
+  seventh: '7',
+  eighth: '8',
+  ninth: '9',
+  tenth: '10',
+  eleventh: '11',
+  twelfth: '12',
+  thirteenth: '13',
+  fourteenth: '14',
+  fifteenth: '15',
+  sixteenth: '16',
+  seventeenth: '17',
+  eighteenth: '18',
+  nineteenth: '19',
+  twentieth: '20',
+};
 
 function placementKey(label: string): { id: string; kind: string; alternate: boolean } | null {
   const trimmed = label.trim().replace(SEAT_QUALIFIER, '');
+  const ordinal =
+    /^(1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|11th|12th|13th|14th|15th|16th|17th|18th|19th|20th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth)\s+(district|dist\.?|ward|wd\.?|position|pos\.?|seat|precinct|pct\.?|zone|area|sub-?dist(?:rict)?\.?|division|div\.?|post|place|pl\.?|region|group)$/i.exec(
+      trimmed,
+    );
+  if (ordinal?.[1] !== undefined && ordinal[2] !== undefined) {
+    const num = PLACEMENT_ORDINAL[ordinal[1].toLowerCase()];
+    const rawKind = ordinal[2].toLowerCase().replace(/\.$/, '');
+    const kind = ALT_KIND_PREFIX[rawKind] ?? rawKind;
+    if (num !== undefined) {
+      const id = seatKey(`${kind} ${num}`);
+      return id === null ? null : { id, kind, alternate: false };
+    }
+  }
   const original = seatKey(trimmed);
-  if (original !== null)
+  if (original !== null) {
+    // Extract canonical seat kind even when prefixed with `At-Large` (`At-Large Position 1`).
+    const withoutAtLarge = trimmed
+      .replace(/\bat[- ]large\b/gi, ' ')
+      .replace(/^[\s,:-]+|[\s,:-]+$/g, '')
+      .replace(/\s+/g, ' ');
+    const rawKind = /^([a-z-]+)/i.exec(withoutAtLarge)?.[1]?.toLowerCase().replace(/\.$/, '') ?? '';
+    const kind = ALT_KIND_PREFIX[rawKind] ?? rawKind;
     return {
       id: original,
-      kind: /^[a-z]+/i.exec(trimmed)?.[0]?.toLowerCase() ?? '',
+      kind,
       alternate: false,
     };
-  const match = /^(dist\.?\s+|[a-z]+-)([1-9]\d{0,2}[a-z]?|[a-z])$/i.exec(trimmed);
+  }
+  const match =
+    /^((?:dist|pos|pct|div|pl|wd|sub-?dist)\.?[ \t]+|[a-z]+-)([1-9]\d{0,2}[a-z]?|[a-z]|ii|iii|iv|vi|vii|viii|ix|xi|xii|xiii|xiv|xv|xvi|xvii|xviii|xix|xx)$/i.exec(
+      trimmed,
+    );
   if (!match) return null;
-  const kind = match[1]?.toLowerCase().startsWith('dist')
-    ? 'district'
-    : match[1]?.slice(0, -1).toLowerCase();
+  const rawPrefix = (match[1] ?? '').toLowerCase();
+  const prefixStem = rawPrefix.endsWith('-')
+    ? rawPrefix.slice(0, -1)
+    : rawPrefix.replace(/\.?\s+$/, '');
+  const kind = ALT_KIND_PREFIX[prefixStem] ?? prefixStem;
   if (!kind || !match[2]) return null;
   const id = seatKey(kind + ' ' + match[2]);
   return id === null ? null : { id, kind, alternate: true };
 }
 
 /**
- * The office a member holds (B4): the mayor or county executive the one office of that type in the
- * unit; a member with a seat label the one body office whose label is that seat (`At Large` the
- * body's one office without a label); a member with none the body's office when it is its only
- * one and has no label (an at-large body). Anything else is listed.
+ * The office a member holds: the mayor or county executive the one office of that type in the
+ * unit; a member with a seat label the one body office whose label is that seat (`At Large` or a
+ * numbered at-large position/seat/place/post/group on a single multi-seat unlabeled/at-large body
+ * office); a member with none the body's office when it is its only one and has no label.
+ * Anything else is listed.
  */
 export function placeMember(
   member: Pick<BodyMember, 'role' | 'seat'>,
@@ -306,23 +425,101 @@ export function placeMember(
   }
   const [first] = bodyOffices;
   if (first === undefined) return { listed: 'no_office' };
+  const firstLabel = effectiveOfficeLabel(first);
   if (member.seat === null) {
-    return bodyOffices.length === 1 && (first.label === null || seatKey(first.label) === 'at-large')
+    return bodyOffices.length === 1 && (firstLabel === null || seatKey(firstLabel) === 'at-large')
       ? { slug: first.slug, seat: null }
       : { listed: 'seat_unknown' };
   }
   const wanted = placementKey(member.seat);
   if (wanted === null) return { listed: 'seat_unknown' };
-  const found =
+  const explicitAtLargeSeat = /\bat[- ]large\b/i.test(member.seat) && wanted.id !== 'at-large';
+  let found =
     wanted.id === 'at-large'
-      ? bodyOffices.filter((o) => o.label === null || seatKey(o.label) === 'at-large')
-      : bodyOffices.filter((o) => o.label !== null && placementKey(o.label)?.id === wanted.id);
+      ? bodyOffices.filter((o) => {
+          const lbl = effectiveOfficeLabel(o);
+          return lbl === null || seatKey(lbl) === 'at-large';
+        })
+      : bodyOffices.filter((o) => {
+          const lbl = effectiveOfficeLabel(o);
+          if (lbl === null) return false;
+          const parsed = placementKey(lbl);
+          if (parsed?.id !== wanted.id) return false;
+          // An explicit numbered at-large seat (`At-Large Group 1`, `At-Large Position 2`) must
+          // never collide with a numbered geographic subdivision (`District 1`, `Ward 2`).
+          if (
+            explicitAtLargeSeat &&
+            AT_LARGE_POSITION_KINDS.has(wanted.kind) &&
+            !/\bat[- ]large\b/i.test(lbl) &&
+            !AT_LARGE_POSITION_KINDS.has(parsed.kind)
+          ) {
+            return false;
+          }
+          return true;
+        });
+
+  if (explicitAtLargeSeat && found.length === 0 && AT_LARGE_POSITION_KINDS.has(wanted.kind)) {
+    const pooledAtLarge = bodyOffices.filter((o) => {
+      const lbl = effectiveOfficeLabel(o);
+      return o.seats > 1 && (lbl === null || seatKey(lbl) === 'at-large');
+    });
+    if (pooledAtLarge.length === 1 && pooledAtLarge[0] !== undefined) {
+      return { slug: pooledAtLarge[0].slug, seat: member.seat };
+    }
+  }
+
+  // Single-letter Roman numerals (`I`, `V`, `X`) match numeric seats (`1`, `5`, `10`) ONLY when
+  // the body has zero lettered offices (so lettered seats `District A..I` can never collide with
+  // numeric `District 1..10`).
+  if (found.length === 0 && wanted.id !== 'at-large') {
+    const romanAsNum = SINGLE_LETTER_ROMAN[wanted.id];
+    const hasLetteredOffice = bodyOffices.some((o) => {
+      const lbl = effectiveOfficeLabel(o);
+      const key = lbl === null ? null : placementKey(lbl)?.id;
+      return key !== null && key !== undefined && /^[a-z]$/.test(key);
+    });
+    if (romanAsNum !== undefined && !hasLetteredOffice) {
+      found = bodyOffices.filter((o) => {
+        const lbl = effectiveOfficeLabel(o);
+        return lbl !== null && placementKey(lbl)?.id === romanAsNum;
+      });
+    } else if (/^(?:1|5|10)$/.test(wanted.id)) {
+      const hasNumericOffice = bodyOffices.some((o) => {
+        const lbl = effectiveOfficeLabel(o);
+        const key = lbl === null ? null : placementKey(lbl)?.id;
+        return key !== null && key !== undefined && /^\d+$/.test(key);
+      });
+      if (!hasNumericOffice) {
+        const targetRoman = wanted.id === '1' ? 'i' : wanted.id === '5' ? 'v' : 'x';
+        found = bodyOffices.filter((o) => {
+          const lbl = effectiveOfficeLabel(o);
+          return lbl !== null && placementKey(lbl)?.id === targetRoman;
+        });
+      }
+    }
+  }
+
   const [match] = found;
-  if (found.length !== 1 || !match) return { listed: 'seat_unknown' };
-  const target = match.label === null ? null : placementKey(match.label);
-  if ((wanted.alternate || target?.alternate) && target?.kind !== wanted.kind)
-    return { listed: 'seat_unknown' };
-  return { slug: match.slug, seat: member.seat === AT_LARGE_LABEL ? AT_LARGE_LABEL : member.seat };
+  if (found.length === 1 && match) {
+    const matchLabel = effectiveOfficeLabel(match);
+    const target = matchLabel === null ? null : placementKey(matchLabel);
+    if ((wanted.alternate || target?.alternate) && target?.kind !== wanted.kind)
+      return { listed: 'seat_unknown' };
+    return {
+      slug: match.slug,
+      seat: member.seat === AT_LARGE_LABEL ? AT_LARGE_LABEL : member.seat,
+    };
+  }
+  if (
+    found.length === 0 &&
+    bodyOffices.length === 1 &&
+    first.seats > 1 &&
+    (firstLabel === null || seatKey(firstLabel) === 'at-large') &&
+    AT_LARGE_POSITION_KINDS.has(wanted.kind)
+  ) {
+    return { slug: first.slug, seat: member.seat };
+  }
+  return { listed: 'seat_unknown' };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -706,7 +903,13 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
       const placement =
         member.family === 'school_board' && bodyOffices.length === 1 && bodyOffices[0]?.schoolBoard
           ? { slug: bodyOffices[0].slug, seat: null }
-          : placeMember(member, bodyOffices, unitOffices);
+          : member.family !== 'school_board' &&
+              bodyOffices.length === 1 &&
+              bodyOffices[0]?.schoolBoard &&
+              bodyOffices[0].label !== null &&
+              bodyOffices[0].jurisdictionDistrictLabel === true
+            ? ({ listed: 'seat_unknown' } as const)
+            : placeMember(member, bodyOffices, unitOffices);
       if ('listed' in placement) {
         listed.push(listedRow(body.unit_key, member, stored, placement.listed));
         continue;
