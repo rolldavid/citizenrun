@@ -2,6 +2,7 @@ import type { Tx } from '@citizenrun/db';
 import { MONEY_TARGET_TYPES, newId } from '@citizenrun/shared';
 import type { RecordTargetType } from '@citizenrun/shared';
 import { fundingShown, reasonsFor } from '@citizenrun/shared/record';
+import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { resolveRecordContext } from './context.ts';
@@ -15,6 +16,9 @@ import { resolveItemUrl } from './targets.ts';
 // or logged (INV-88).
 
 export type SupportKind = 'money' | 'record';
+
+/** What the form resolves before its transaction and hands on unread. */
+export type SupportContext = RecordContext;
 
 export type SupportItemInput = {
   kind: SupportKind;
@@ -73,30 +77,34 @@ function sourceErrorKey(
     : MEASURE_RECENTLY_REVIEWED_ERROR;
 }
 
-/** Which of the two kinds the form offers: money while funding shows (M14), record while records_on is on. */
+/** The kinds `ctx` offers: money while funding shows (M14), record while records_on is on. */
+export function supportKindsOf(ctx: RecordContext): { money: boolean; record: boolean } {
+  return { money: fundingShown(ctx, FEDERAL), record: ctx.switches.recordsOn };
+}
+
+/** Which of the two kinds the form offers now. */
 export async function supportKindsShown(
   deps: Deps,
   now: Date,
 ): Promise<{ money: boolean; record: boolean }> {
-  const ctx = await resolveRecordContext(deps, now);
-  return { money: fundingShown(ctx, FEDERAL), record: ctx.switches.recordsOn };
+  return supportKindsOf(await resolveRecordContext(deps, now));
 }
 
 /**
  * The money and record kinds' part of `POST /support`, after the form's own checks of
  * L-public-forms: the kind's switch, the per-sender limit, the duplicate check, the item, the cited
  * source, then the request, its report and the hold, and the day's counter, all in the caller's
- * transaction.
+ * transaction. The caller resolves `ctx` before it opens that transaction: resolving it reads
+ * through the pool, and a transaction that waits for a second connection can wait for ever.
  */
 export async function createSupportItemRequest(
   tx: Tx,
   deps: Deps,
+  ctx: RecordContext,
   input: SupportItemInput,
   now: Date,
 ): Promise<SupportItemResult> {
-  const ctx = await resolveRecordContext(deps, now);
-  const offered = input.kind === 'money' ? fundingShown(ctx, FEDERAL) : ctx.switches.recordsOn;
-  if (!offered) {
+  if (!supportKindsOf(ctx)[input.kind]) {
     return ITEM_ERROR;
   }
 
@@ -197,8 +205,9 @@ export type SupportMoneyResult = SupportItemResult;
 export function createSupportMoneyRequest(
   tx: Tx,
   deps: Deps,
+  ctx: RecordContext,
   input: SupportMoneyInput,
   now: Date,
 ): Promise<SupportItemResult> {
-  return createSupportItemRequest(tx, deps, { ...input, kind: 'money' }, now);
+  return createSupportItemRequest(tx, deps, ctx, { ...input, kind: 'money' }, now);
 }
