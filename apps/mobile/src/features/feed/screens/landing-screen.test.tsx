@@ -11,13 +11,7 @@ import { FontsProvider } from '@/ui/fonts';
 import { HeroTransitionProvider } from '@/ui/transition';
 
 import { LandingPageView } from '../components/landing-page';
-import {
-  landingFontsPending,
-  landingNext,
-  landingNoSample,
-  landingNoStores,
-  landingSample,
-} from '../view-models/landing.fixtures';
+import * as everyFixture from '../view-models/landing.fixtures';
 import type { LandingViewModel } from '../view-models/landing.types';
 
 import { LandingScreenView } from './landing-screen';
@@ -59,13 +53,12 @@ const COMPACT = [390, 844] as const;
 const TABLET = [820, 1180] as const;
 const DESKTOP = [1440, 900] as const;
 
-const FIXTURES: Readonly<Record<string, LandingViewModel>> = {
-  landingSample,
-  landingNoSample,
-  landingNoStores,
-  landingNext,
-  landingFontsPending,
-};
+const { landingNext, landingNoSample, landingNoStores, landingSample } = everyFixture;
+
+const FIXTURES: Readonly<Record<string, LandingViewModel>> = everyFixture;
+
+/** The roles a person presses, types in or picks: each control of one needs a name. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
 
 function draw(
   vm: LandingViewModel,
@@ -94,26 +87,31 @@ function canvasOf(card: HTMLElement): Element {
 afterEach(cleanup);
 
 describe('LandingScreenView', () => {
-  it('renders every state', () => {
+  it.each(Object.keys(FIXTURES))('renders every fixture with named controls: %s', (name) => {
+    const vm = FIXTURES[name];
+    if (vm === undefined) throw new Error(`no fixture ${name}`);
     const errors = vi.spyOn(console, 'error');
-    for (const [name, vm] of Object.entries(FIXTURES)) {
-      const container = draw(vm);
-      expect(screen.getByTestId('landing.screen'), name).toBeTruthy();
-      const interactive = container.querySelectorAll<HTMLElement>(
-        'a, button, [role="button"], [role="link"]',
+    const container = draw(vm);
+    expect(screen.getByTestId('landing.screen'), name).toBeTruthy();
+    for (const role of CONTROL_ROLES) {
+      expect(screen.queryAllByRole(role, { name: /\S/ }), `${name}: ${role}`).toHaveLength(
+        screen.queryAllByRole(role).length,
       );
-      expect(interactive.length, name).toBeGreaterThan(0);
-      for (const element of interactive) {
-        const label = element.getAttribute('aria-label') ?? element.textContent;
-        expect(label.trim(), `${name}: a name`).not.toBe('');
-        expect(
-          element.getAttribute('role') ?? element.tagName.toLowerCase(),
-          `${name}: a role`,
-        ).toMatch(/^(a|button|link)$/);
-        expect(element.getAttribute('data-testid'), `${name}: ${label}`).toMatch(
-          /^(landing|public)\.[a-z0-9-]+$/,
-        );
-      }
+    }
+    const interactive = container.querySelectorAll<HTMLElement>(
+      'a, button, [role="button"], [role="link"]',
+    );
+    expect(interactive.length, name).toBeGreaterThan(0);
+    for (const element of interactive) {
+      const label = element.getAttribute('aria-label') ?? element.textContent;
+      expect(label.trim(), `${name}: a name`).not.toBe('');
+      expect(
+        element.getAttribute('role') ?? element.tagName.toLowerCase(),
+        `${name}: a role`,
+      ).toMatch(/^(a|button|link)$/);
+      expect(element.getAttribute('data-testid'), `${name}: ${label}`).toMatch(
+        /^(landing|public)\.[a-z0-9-]+$/,
+      );
     }
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();

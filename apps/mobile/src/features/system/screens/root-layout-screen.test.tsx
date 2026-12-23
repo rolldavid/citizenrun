@@ -146,7 +146,27 @@ function stackBox(probe: HTMLElement): HTMLElement {
   return box;
 }
 
+/** The roles a person works a screen by. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      screen.queryAllByRole(role).length,
+    );
+  }
+}
+
 describe('RootLayoutScreenView', () => {
+  // One case per fixture, so none of them has to draw the whole set inside one time limit.
+  describe('renders every fixture with named controls', () => {
+    it.each(FIXTURE_NAMES)('%s', (name) => {
+      draw(name);
+      expectNamedControls(name);
+    });
+  });
+
   it('has a fixture for every name', () => {
     expect(Object.keys(fixtures).sort()).toEqual([...FIXTURE_NAMES].sort());
   });
