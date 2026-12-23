@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LIMITS } from '../policy/limits.ts';
-import { CreatePostBodySchema } from './posts.ts';
+import { CreatePostBodySchema } from './create-post.ts';
 import { SlideDesignSchema } from './slide.ts';
 import type { SlideBox, SlideDesign } from './slide.ts';
 

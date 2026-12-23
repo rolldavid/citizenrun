@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import { describe, expect, it } from 'vitest';
+import { CreatePostBodySchema } from './create-post.ts';
 import {
-  CreatePostBodySchema,
   LikePostResponseSchema,
   PostMediaSchema,
   PostViewSchema,
