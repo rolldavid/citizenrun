@@ -8,15 +8,19 @@ import {
 import type { SlideBoxLayout } from '@citizenrun/cards/slide';
 import { SLIDE_FONTS, slideTones, slideToneText } from '@citizenrun/shared/slide';
 import type { SlideRatio } from '@citizenrun/shared/slide';
+import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import type { StudioBox } from '@/features/post/view-models/slide-draft';
 import { BareField } from '@/ui/components/bare-field';
+import { motion, useRise } from '@/ui/motion';
 import { fixed, rule, size } from '@/ui/tokens';
 
 const PLACED: ViewStyle = { position: 'absolute' };
+const FILL: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 const FRAME: ViewStyle = {
   position: 'absolute',
   borderStyle: 'dashed',
@@ -84,6 +88,17 @@ export function TypingField({
   onEscape: (() => void) | null;
   testID: string;
 }): JSX.Element {
+  // A box that is new rises into its place (MO-box-add); one that has words is there already.
+  const [stands, setStands] = useState(box.text !== '');
+  const rise = useRise(stands, motion.distance.riseNumber, motion.duration.rise);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setStands(true);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, []);
   const points = unit * scale;
   const width = laid.width * points;
   const height = laid.height * points;
@@ -113,49 +128,51 @@ export function TypingField({
         },
       ]}
     >
-      <View
-        style={[KEY, { left: -edge, top: -edge, right: -edge, bottom: -edge }]}
-        pointerEvents="none"
-      />
-      <View
-        style={[FRAME, { left: -gap, top: -gap, right: -gap, bottom: -gap }]}
-        pointerEvents="none"
-        testID={`${testID}-frame`}
-      />
-      {plate === null ? null : (
+      <Animated.View style={[FILL, rise]}>
         <View
-          style={[
-            PLACED,
-            {
-              width,
-              height,
-              borderRadius: SLIDE.plateRadius * points,
-              backgroundColor: plate,
-            },
-          ]}
+          style={[KEY, { left: -edge, top: -edge, right: -edge, bottom: -edge }]}
           pointerEvents="none"
         />
-      )}
-      <BareField
-        value={box.text}
-        onChange={onChange}
-        placeholder={placeholder}
-        label={label}
-        onEscape={onEscape}
-        color={color}
-        style={{
-          ...FIELD,
-          ...slideFieldFace(box.font),
-          left,
-          top: SLIDE.padding.y * points + slideFieldDrop(box.font) * type,
-          width: room,
-          height: height - 2 * SLIDE.padding.y * points,
-          fontSize: type,
-          lineHeight: line,
-          textAlign: box.align,
-        }}
-        testID={testID}
-      />
+        <View
+          style={[FRAME, { left: -gap, top: -gap, right: -gap, bottom: -gap }]}
+          pointerEvents="none"
+          testID={`${testID}-frame`}
+        />
+        {plate === null ? null : (
+          <View
+            style={[
+              PLACED,
+              {
+                width,
+                height,
+                borderRadius: SLIDE.plateRadius * points,
+                backgroundColor: plate,
+              },
+            ]}
+            pointerEvents="none"
+          />
+        )}
+        <BareField
+          value={box.text}
+          onChange={onChange}
+          placeholder={placeholder}
+          label={label}
+          onEscape={onEscape}
+          color={color}
+          style={{
+            ...FIELD,
+            ...slideFieldFace(box.font),
+            left,
+            top: SLIDE.padding.y * points + slideFieldDrop(box.font) * type,
+            width: room,
+            height: height - 2 * SLIDE.padding.y * points,
+            fontSize: type,
+            lineHeight: line,
+            textAlign: box.align,
+          }}
+          testID={testID}
+        />
+      </Animated.View>
     </View>
   );
 }
