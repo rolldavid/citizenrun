@@ -108,6 +108,12 @@ describe('Louisiana pilot expansion', () => {
         placeholder: false,
       },
       {
+        title: 'West Baton Rouge Parish Governing Authority',
+        type: 'county-commission',
+        district: 'tiger:county:22121',
+        placeholder: true,
+      },
+      {
         title: 'West Baton Rouge Parish Sheriff',
         type: 'sheriff',
         district: 'tiger:county:22121',
@@ -228,8 +234,20 @@ describe('Louisiana pilot expansion', () => {
       }
       const offices = officesOf(run, jurisdiction.source_key);
       expect(offices.length, jurisdiction.name).toBeGreaterThan(0);
-      if (offices.some((office) => office.placeholder)) {
+      if (jurisdiction.kind === 'school_district' || jurisdiction.kind === 'special_district') {
         expect(offices, jurisdiction.name).toHaveLength(1);
+        expect(offices[0]?.placeholder, jurisdiction.name).toBe(true);
+      } else if (
+        jurisdiction.kind === 'city' &&
+        jurisdiction.source_key !== BATON_ROUGE_CITY_PARISH
+      ) {
+        expect(
+          offices.map((office) => [office.office_type_id, office.placeholder]).sort(),
+          jurisdiction.name,
+        ).toEqual([
+          ['city-council', true],
+          ['mayor', true],
+        ]);
       }
     }
     // Special districts (17): the twelve crime prevention, security and development districts of
@@ -242,10 +260,12 @@ describe('Louisiana pilot expansion', () => {
     // Zachary Community and Central Community: boards each unit sets, no general entry.
     expect(placeholderCount(run, 'school_district')).toBe(5);
     // Municipalities (7): Baker, Central, St. George and Zachary cities, Port Allen city, Addis and
-    // Brusly towns: the template writes only the consolidated government's offices.
-    expect(placeholderCount(run, 'city')).toBe(7);
-    expect(placeholderCount(run, 'county')).toBe(0);
-    expect(placeholderCount(run)).toBe(29);
+    // Brusly towns each get a mayor placeholder and a governing-authority placeholder.
+    expect(placeholderCount(run, 'city')).toBe(14);
+    // Parishes (1): West Baton Rouge Parish gets a governing-authority placeholder beside its four
+    // constitutional officers.
+    expect(placeholderCount(run, 'county')).toBe(1);
+    expect(placeholderCount(run)).toBe(37);
   });
 
   it('the published 2026 qualifying dates', () => {
@@ -300,6 +320,9 @@ describe('Louisiana pilot expansion', () => {
     const unknown: Record<string, number> = {
       'ebr-mayor-president': 1,
       'ebr-metropolitan-council': 12,
+      'parish-governing-body': 1,
+      'municipal-mayor': 7,
+      'municipal-governing-body': 7,
       'public-service-commission': 5,
       'supreme-court': 7,
       'district-court-18': 1,
@@ -316,7 +339,7 @@ describe('Louisiana pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(27);
+    expect(run.expand.counts['election_years_unknown']).toBe(42);
     // The four-year parish and statewide offices of the gubernatorial cycle keep 2027 only.
     for (const office of officesOf(run, 'state:LA').filter(
       (o) => o.office_type_id === 'governor' || o.office_type_id === 'state-education-board',

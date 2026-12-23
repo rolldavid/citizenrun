@@ -189,6 +189,7 @@ const NAME_TOKENS: Readonly<Record<string, string>> = {
   mid: 'municipal improvement district',
   fd: 'fire district',
   wd: 'water district',
+  swd: 'water and sewer district',
   hd: 'hospital district',
   phd: 'public hospital district',
   rfa: 'regional fire authority',
@@ -231,6 +232,8 @@ const NAME_TOKENS: Readonly<Record<string, string>> = {
   mgt: 'management',
   hosp: 'hospital',
   hsptl: 'hospital',
+  hosptl: 'hospital',
+  hsp: 'hospital',
   hlth: 'health',
   med: 'medical',
   svcs: 'services',
@@ -259,7 +262,17 @@ const NAME_TOKENS: Readonly<Record<string, string>> = {
   recl: 'reclamation',
   reclam: 'reclamation',
   cem: 'cemetery',
+  cmtry: 'cemetery',
+  cemtry: 'cemetery',
   lib: 'library',
+  libr: 'library',
+  sewr: 'sewer',
+  hbr: 'harbor',
+  isl: 'island',
+  pen: 'peninsula',
+  lk: 'lake',
+  rvr: 'river',
+  cr: 'creek',
   pub: 'public',
   comm: 'commission',
   comn: 'commission',
@@ -462,8 +475,8 @@ export function districtFallbackKey(name: string): string {
     .replace(/\bfire protection(?:\s+district)?\b/g, 'fire district')
     .replace(/\bfire and rescue(?:\s+(?:district|authority))?\b/g, 'fire district')
     .replace(/\bfire rescue(?:\s+(?:district|authority))?\b/g, 'fire district')
-    .replace(/\bsoil and water conservation district\b/g, 'conservation district')
-    .replace(/\bsoil conservation district\b/g, 'conservation district')
+    .replace(/\bsoil(?:\s+and)?\s+water\s+conservation(?:\s+district)?\b/g, 'conservation district')
+    .replace(/\bsoil\s+conservation(?:\s+district)?\b/g, 'conservation district')
     .replace(/\bwater and sanitation\b/g, 'water sanitation')
     .replace(/\bwater and sewer\b/g, 'water sewer')
     .replace(/\bpark and recreation\b/g, 'park recreation')

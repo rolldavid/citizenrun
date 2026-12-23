@@ -10,6 +10,8 @@ import {
 } from '../../bundle/testing/rows.ts';
 import { seatKey, seatLabelOf } from '../../crawlers/parsers/bodies/index.ts';
 import { directoryRow as makeDirectoryRow } from '../../sources/state-local-rosters/types.ts';
+import { MD_MANUAL } from '../../sources/state-local-rosters/md.ts';
+import { NC_NCARD_REGISTERS } from '../../sources/state-local-rosters/nc-ncard-registers.ts';
 import { TX_DALLAS_DEMOCRATIC_CHAIRS } from '../../sources/state-local-rosters/tx-party-batch5.ts';
 import { TX_OCA_ATTORNEYS } from '../../sources/state-local-rosters/tx-oca-attorneys.ts';
 import {
@@ -24,8 +26,11 @@ import {
   canonicalRowOfficerFamily,
   classifyDirectoryRole,
   directoryPlaceKey,
+  effectiveDirectorySeat,
   matchCanonicalRowOfficer,
+  matchCountySeatOffice,
   matchDirectoryUnit,
+  matchPartyOffice,
   matchesCombinedPartyOfficeTitle,
   normalizeExactTitle,
   normalizePartyTitle,
@@ -963,5 +968,574 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     expect(serialized).not.toContain('Private Person Name');
     expect(serialized).not.toContain('Robin Outbound');
     expect(serialized).not.toContain('Avery Mercer');
+  });
+
+  it('resolves party units, county-labeled seats, MD boards/town commissions, RI school departments, WA hospitals/schools, NC NCARD boards, and FL consolidated Duval County', () => {
+    // 1. Party-unit matching with County vs City disambiguation and zero false matches on non-party rows.
+    const partyUnits = [
+      {
+        source_key: 'party:NJ:34039:democratic',
+        kind: 'party' as const,
+        name: 'Union County Democratic Party',
+        state: 'NJ',
+      },
+      {
+        source_key: 'party:MI:26125:republican',
+        kind: 'party' as const,
+        name: 'Oakland County Republican Party',
+        state: 'MI',
+      },
+      {
+        source_key: 'party:MD:24005:democratic',
+        kind: 'party' as const,
+        name: 'Baltimore County Democratic Party',
+        state: 'MD',
+      },
+      {
+        source_key: 'party:MD:24510:democratic',
+        kind: 'party' as const,
+        name: 'Baltimore city Democratic Party',
+        state: 'MD',
+      },
+      {
+        source_key: 'party:MD:24031:democratic',
+        kind: 'party' as const,
+        name: 'Montgomery County Democratic Party',
+        state: 'MD',
+      },
+      { source_key: 'census:340039', kind: 'county' as const, name: 'Union County', state: 'NJ' },
+    ];
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Union County Democratic Party', unit_kind: null },
+        partyUnits,
+      ),
+    ).toBe('party:NJ:34039:democratic');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Oakland County Republican Committee', unit_kind: null },
+        partyUnits,
+      ),
+    ).toBe('party:MI:26125:republican');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Montgomery County Democratic Central Committee', unit_kind: null },
+        partyUnits,
+      ),
+    ).toBe('party:MD:24031:democratic');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Baltimore City Democratic Central Committee', unit_kind: null },
+        partyUnits,
+      ),
+    ).toBe('party:MD:24510:democratic');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Baltimore County Democratic Central Committee', unit_kind: null },
+        partyUnits,
+      ),
+    ).toBe('party:MD:24005:democratic');
+    // Ambiguous bare Baltimore Democratic Party refuses to guess.
+    expect(
+      matchDirectoryUnit({ unit_name: 'Baltimore Democratic Party', unit_kind: null }, partyUnits),
+    ).toBeNull();
+    // Non-party row never resolves to a party unit.
+    expect(matchDirectoryUnit({ unit_name: 'Union County', unit_kind: null }, partyUnits)).toBe(
+      'census:340039',
+    );
+
+    // 2. School departments (RI), historical abbreviations (WA), parenthetical disambiguators (WA), and WA/NC special districts.
+    const schoolAndSpecialUnits = [
+      {
+        source_key: 'census:440101',
+        kind: 'school_district' as const,
+        name: 'Johnston School District',
+        state: 'RI',
+      },
+      {
+        source_key: 'census:530201',
+        kind: 'school_district' as const,
+        name: 'Steilacoom Historical School District 1',
+        state: 'WA',
+      },
+      {
+        source_key: 'census:530202',
+        kind: 'school_district' as const,
+        name: 'East Valley School District (Spokane)',
+        state: 'WA',
+      },
+      {
+        source_key: 'census:530203',
+        kind: 'school_district' as const,
+        name: 'East Valley School District (Yakima)',
+        state: 'WA',
+      },
+      {
+        source_key: 'census:530301',
+        kind: 'special_district' as const,
+        name: 'Prosser Public Hospital District',
+        state: 'WA',
+      },
+      {
+        source_key: 'census:530302',
+        kind: 'special_district' as const,
+        name: 'Kennewick Public Hospital District 1',
+        state: 'WA',
+      },
+      {
+        source_key: 'census:530303',
+        kind: 'special_district' as const,
+        name: 'Mason County Public Hospital District 1',
+        state: 'WA',
+      },
+      {
+        source_key: 'census:530304',
+        kind: 'special_district' as const,
+        name: 'Mason County Public Hospital District 2',
+        state: 'WA',
+      },
+      {
+        source_key: 'census:370401',
+        kind: 'special_district' as const,
+        name: 'Alamance Soil Water Cons Dist',
+        state: 'NC',
+      },
+      {
+        source_key: 'census:120501',
+        kind: 'city' as const,
+        name: 'Jacksonville city',
+        state: 'FL',
+      },
+    ];
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Johnston School Department', unit_kind: 'school_district' },
+        schoolAndSpecialUnits,
+      ),
+    ).toBe('census:440101');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Steilacoom Hist. School District', unit_kind: 'school_district' },
+        schoolAndSpecialUnits,
+      ),
+    ).toBe('census:530201');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'East Valley (Spokane) School District', unit_kind: 'school_district' },
+        schoolAndSpecialUnits,
+      ),
+    ).toBe('census:530202');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Prosser Hosp Dist 1', unit_kind: 'special_district' },
+        schoolAndSpecialUnits,
+      ),
+    ).toBe('census:530301');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Kennewick Hosp Dist', unit_kind: 'special_district' },
+        schoolAndSpecialUnits,
+      ),
+    ).toBe('census:530302');
+    // Ambiguous numbered hospital districts refuse to guess.
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Mason County Hosp Dist', unit_kind: 'special_district' },
+        schoolAndSpecialUnits,
+      ),
+    ).toBeNull();
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Alamance Soil and Water Conservation District',
+          unit_kind: 'special_district',
+        },
+        schoolAndSpecialUnits,
+      ),
+    ).toBe('census:370401');
+    // Consolidated Duval County -> Jacksonville city in FL.
+    expect(
+      matchDirectoryUnit({ unit_name: 'Duval County', unit_kind: 'county' }, schoolAndSpecialUnits),
+    ).toBe('census:120501');
+
+    // 3. Role-word seat sanitization and role-to-seat extraction.
+    expect(
+      effectiveDirectorySeat({
+        seat: 'City Councilor',
+        role: null,
+        office_title: 'City Councilor',
+        body_name: 'City Council',
+      }),
+    ).toBeNull();
+    expect(
+      effectiveDirectorySeat({
+        seat: 'Supervisor',
+        role: null,
+        office_title: 'Supervisor',
+        body_name: 'Board of Supervisors',
+      }),
+    ).toBeNull();
+    expect(
+      effectiveDirectorySeat({
+        seat: 'COUNTY COUNCIL',
+        role: 'Councilmanic Dist. 2',
+        office_title: 'COUNTY COUNCIL',
+        body_name: 'COUNTY COUNCIL',
+      }),
+    ).toBe('Councilmanic Dist. 2');
+    expect(
+      effectiveDirectorySeat({
+        seat: 'Appling County',
+        role: null,
+        office_title: 'Supervisor, Appling County',
+        body_name: 'Board of Supervisors',
+      }),
+    ).toBe('Appling County');
+
+    // 4. TOWN COMMISSION classifies as governing-body member.
+    expect(
+      classifyDirectoryRole({
+        office_title: 'TOWN COMMISSION',
+        body_name: 'TOWN COMMISSION',
+        role: null,
+      }),
+    ).toBe('member');
+
+    // 5. End-to-end placeDirectoryRows across party committees, MD Board of Education (excluding
+    // community colleges), NC NCARD (Register + Commissioners), GA SWCD county seats, and FL
+    // consolidated Duval County / Jacksonville (District 1 + At-Large Group 1 without collision).
+    const ncWakeParty = rowJurisdiction('party:NC:37183:democratic', {
+      state: 'NC',
+      kind: 'party',
+      name: 'Wake County Democratic Party',
+    });
+    const ilCookParty = rowJurisdiction('party:IL:17031:democratic', {
+      state: 'IL',
+      kind: 'party',
+      name: 'Cook County Democratic Party',
+    });
+    const mdCounty = rowJurisdiction('census:240031', {
+      state: 'MD',
+      kind: 'county',
+      name: 'Montgomery County',
+    });
+    const mdSchool = rowJurisdiction('census:240131', {
+      state: 'MD',
+      kind: 'school_district',
+      name: 'Montgomery County Schools',
+      parent_key: mdCounty.source_key,
+    });
+    const mdCollege = rowJurisdiction('census:240231', {
+      state: 'MD',
+      kind: 'school_district',
+      name: 'Montgomery College',
+      parent_key: mdCounty.source_key,
+    });
+    const mdTown = rowJurisdiction('census:240331', {
+      state: 'MD',
+      kind: 'city',
+      name: 'La Plata town',
+    });
+    const ncDurham = rowJurisdiction('census:370063', {
+      state: 'NC',
+      kind: 'county',
+      name: 'Durham County',
+    });
+    const gaAltamaha = rowJurisdiction('census:130901', {
+      state: 'GA',
+      kind: 'special_district',
+      name: 'Altamaha Soil and Water Conservation District',
+    });
+    const gaCobb = rowJurisdiction('census:130902', {
+      state: 'GA',
+      kind: 'special_district',
+      name: 'Cobb County Soil and Water Conservation District',
+    });
+    const flJax = rowJurisdiction('census:120310', {
+      state: 'FL',
+      kind: 'city',
+      name: 'Jacksonville city',
+    });
+
+    const units: BJurisdiction[] = [
+      ncWakeParty,
+      ilCookParty,
+      mdCounty,
+      mdSchool,
+      mdCollege,
+      mdTown,
+      ncDurham,
+      gaAltamaha,
+      gaCobb,
+      flJax,
+    ];
+    const officeRows: BOffice[] = [
+      rowOffice('nc-wake-dem-exec', {
+        jurisdiction_key: ncWakeParty.source_key,
+        office_type_id: 'party-committee',
+        title: 'Wake County Democratic Party County Executive Committee',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('il-cook-dem-ward', {
+        jurisdiction_key: ilCookParty.source_key,
+        office_type_id: 'party-committee',
+        title: 'Cook County Democratic Party Ward or Township Committeeperson',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('md-mont-school-d2', {
+        jurisdiction_key: mdSchool.source_key,
+        office_type_id: 'school-board',
+        title: 'Montgomery County Schools Board of Education, District 2',
+        district_key: 'parent_fallback:census:240131:district-2',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('md-laplata-commission', {
+        jurisdiction_key: mdTown.source_key,
+        office_type_id: 'city-council',
+        title: 'La Plata town Town Commission',
+        seats: 5,
+        placeholder: false,
+      }),
+      rowOffice('nc-durham-rod', {
+        jurisdiction_key: ncDurham.source_key,
+        office_type_id: 'county-row-other',
+        title: 'Durham County Register of Deeds',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('nc-durham-comm', {
+        jurisdiction_key: ncDurham.source_key,
+        office_type_id: 'county-commission',
+        title: 'Durham County Board of Commissioners',
+        seats: 5,
+        placeholder: false,
+      }),
+      rowOffice('ga-altamaha-appling', {
+        jurisdiction_key: gaAltamaha.source_key,
+        office_type_id: 'soil-water-conservation-board',
+        title: 'Altamaha Soil and Water Conservation District Supervisor, Appling County',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('ga-altamaha-bacon', {
+        jurisdiction_key: gaAltamaha.source_key,
+        office_type_id: 'soil-water-conservation-board',
+        title: 'Altamaha Soil and Water Conservation District Supervisor, Bacon County',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('ga-cobb-swcd', {
+        jurisdiction_key: gaCobb.source_key,
+        office_type_id: 'soil-water-conservation-board',
+        title: 'Cobb County Soil and Water Conservation District Supervisors',
+        seats: 3,
+        placeholder: false,
+      }),
+      rowOffice('fl-jax-d1', {
+        jurisdiction_key: flJax.source_key,
+        office_type_id: 'city-council',
+        title: 'Jacksonville city City Council, District 1',
+        district_key: 'parent_fallback:census:120310:district-1',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('fl-jax-at-large', {
+        jurisdiction_key: flJax.source_key,
+        office_type_id: 'city-council',
+        title: 'Jacksonville city City Council, At-Large',
+        seats: 5,
+        placeholder: false,
+      }),
+    ];
+
+    const records = new Map(officeRows.map((o) => [o.slug, o]));
+    const bodyOffices = officeRows.map(bodyOfficeOf);
+
+    // Verify matchPartyOffice guards IL County Party Chair from landing on Ward/Township office.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'County Party Chair',
+        seat: 'Cook County',
+        unitName: ilCookParty.name,
+        unitOffices: bodyOffices.filter((o) => o.jurisdictionKey === ilCookParty.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'no_office' });
+
+    // Verify matchCountySeatOffice directly.
+    expect(
+      matchCountySeatOffice({
+        seat: 'Appling County',
+        unitName: gaAltamaha.name,
+        bodyOffices: bodyOffices.filter((o) => o.jurisdictionKey === gaAltamaha.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'ga-altamaha-appling', seat: 'Appling County' });
+
+    const placed = placeDirectoryRows({
+      units,
+      offices: bodyOffices,
+      records,
+      outcomes: {
+        'nc-democratic-county-chairs': 'ok',
+        'il-democratic-county-chairs': 'ok',
+        [MD_MANUAL.key]: 'ok',
+        [NC_NCARD_REGISTERS.key]: 'ok',
+        'ga-swcc-supervisors': 'ok',
+        'fl-fac-commissioners': 'ok',
+      },
+      rows: [
+        holderFrom({
+          directory: 'nc-democratic-county-chairs',
+          unit: {
+            state: 'NC',
+            name: 'Wake County Democratic Party',
+            kind: null,
+            county: 'Wake County',
+          },
+          officeTitle: 'County Chair',
+          holder: syntheticHolder('Avery Wake', 'Avery', 'Wake'),
+          party: 'democratic',
+          sourceUrl: 'https://ncdp.example.org/county-parties',
+          quote: 'Wake County Democratic Party — County Chair: Avery Wake',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'il-democratic-county-chairs',
+          unit: {
+            state: 'IL',
+            name: 'Cook County Democratic Party',
+            kind: null,
+            county: 'Cook County',
+          },
+          officeTitle: 'County Party Chair',
+          seat: 'Cook County',
+          holder: syntheticHolder('Blake Cook', 'Blake', 'Cook'),
+          party: 'democratic',
+          sourceUrl: 'https://ildems.example.org/chairs',
+          quote: 'Cook County Democratic Party — County Party Chair: Blake Cook',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: MD_MANUAL.key,
+          unit: { state: 'MD', name: 'Montgomery', kind: 'county', county: null },
+          officeTitle: 'BOARD OF EDUCATION',
+          bodyName: 'BOARD OF EDUCATION',
+          role: 'Councilmanic Dist. 2',
+          holder: syntheticHolder('Casey Mont', 'Casey', 'Mont'),
+          sourceUrl: 'https://msa.maryland.gov/msa/mdmanual/36loc/mo/html/moe.html',
+          quote: 'Casey Mont, Councilmanic Dist. 2, 2028',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: MD_MANUAL.key,
+          unit: { state: 'MD', name: 'La Plata', kind: 'municipality', county: 'Charles' },
+          officeTitle: 'TOWN COMMISSION',
+          bodyName: 'TOWN COMMISSION',
+          holder: syntheticHolder('Jordan Plata', 'Jordan', 'Plata'),
+          sourceUrl: 'https://msa.maryland.gov/msa/mdmanual/37mun/laplata/html/l.html',
+          quote: 'Jordan Plata, 2028',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: NC_NCARD_REGISTERS.key,
+          unit: { state: 'NC', name: 'Durham County', kind: 'county', county: null },
+          officeTitle: 'Register of Deeds',
+          holder: syntheticHolder('Morgan Deeds', 'Morgan', 'Deeds'),
+          sourceUrl: 'https://www.ncard.us/find-your-register-of-deeds/durham-county/',
+          quote: 'Durham County | Register of Deeds | Morgan Deeds',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: NC_NCARD_REGISTERS.key,
+          unit: { state: 'NC', name: 'Durham County', kind: 'county', county: null },
+          officeTitle: 'Board of Commissioners',
+          bodyName: 'Board of Commissioners',
+          holder: syntheticHolder('Riley Durham', 'Riley', 'Durham'),
+          sourceUrl: 'https://www.ncard.us/find-your-register-of-deeds/durham-county/',
+          quote: 'Durham County | County Commissioners | Commissioner Riley Durham',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ga-swcc-supervisors',
+          unit: {
+            state: 'GA',
+            name: 'Altamaha Soil and Water Conservation District',
+            kind: 'special_district',
+            county: 'Appling County',
+          },
+          officeTitle: 'Supervisor, Appling County',
+          bodyName: 'Board of Supervisors',
+          seat: 'Appling County',
+          holder: syntheticHolder('Quinn Appling', 'Quinn', 'Appling'),
+          sourceUrl:
+            'https://gaswcc.georgia.gov/soil-water-conservation-districts/who-are-my-swcd-supervisors',
+          quote: 'Altamaha SWCD … Appling County … Quinn Appling',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ga-swcc-supervisors',
+          unit: {
+            state: 'GA',
+            name: 'Cobb County Soil and Water Conservation District',
+            kind: 'special_district',
+            county: 'Cobb County',
+          },
+          officeTitle: 'Supervisor, Cobb County',
+          bodyName: 'Board of Supervisors',
+          seat: 'Cobb County',
+          holder: syntheticHolder('Sam Cobb', 'Sam', 'Cobb'),
+          sourceUrl:
+            'https://gaswcc.georgia.gov/soil-water-conservation-districts/who-are-my-swcd-supervisors',
+          quote: 'Cobb County SWCD … Cobb County … Sam Cobb',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'fl-fac-commissioners',
+          unit: { state: 'FL', name: 'Duval County', kind: 'county', county: null },
+          officeTitle: 'County Council',
+          bodyName: 'County Council',
+          seat: 'District 1',
+          holder: syntheticHolder('Taylor Distone', 'Taylor', 'Distone'),
+          sourceUrl:
+            'https://www.fl-counties.com/wp-content/uploads/2026/02/County-Directory-Feb-24.pdf',
+          quote: 'Duval County | County Council | District 1 | Taylor Distone',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'fl-fac-commissioners',
+          unit: { state: 'FL', name: 'Duval County', kind: 'county', county: null },
+          officeTitle: 'County Council',
+          bodyName: 'County Council',
+          seat: 'At-Large Group 1',
+          holder: syntheticHolder('Jamie Atlarge', 'Jamie', 'Atlarge'),
+          sourceUrl:
+            'https://www.fl-counties.com/wp-content/uploads/2026/02/County-Directory-Feb-24.pdf',
+          quote: 'Duval County | County Council | At-Large Group 1 | Jamie Atlarge',
+          readOn: TODAY,
+        }),
+      ],
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+
+    expect(
+      placed.holdings.map((h) => [h.officeKey, h.name, h.seatLabel, h.rosterParty ?? null]),
+    ).toEqual([
+      ['nc-wake-dem-exec', 'Avery Wake', null, 'democratic'],
+      ['md-mont-school-d2', 'Casey Mont', 'Councilmanic Dist. 2', null],
+      ['md-laplata-commission', 'Jordan Plata', null, null],
+      ['nc-durham-rod', 'Morgan Deeds', null, null],
+      ['nc-durham-comm', 'Riley Durham', null, null],
+      ['ga-altamaha-appling', 'Quinn Appling', 'Appling County', null],
+      ['ga-cobb-swcd', 'Sam Cobb', 'Cobb County', null],
+      ['fl-jax-d1', 'Taylor Distone', 'District 1', null],
+      ['fl-jax-at-large', 'Jamie Atlarge', 'At-Large Group 1', null],
+    ]);
   });
 });

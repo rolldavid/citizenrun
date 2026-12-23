@@ -933,6 +933,43 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: municipal-mayor
+        office_type: mayor
+        applies_to: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_charter
+        track_set: tn_muni_nonpartisan
+        partisan: null
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'The mayor: Shall be the chief executive officer of the municipality and shall preside at meetings of the board; Shall communicate any information needed, and recommend measures the mayor deems expedient to the board;'
+            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'Shall make temporary appointments of any officer or department head as those terms are defined in § 6-1-101, except that of alderman, arising from the absence, sickness or disability of any such officer or department head, and shall report such appointment to the board at its next regular meeting;'
+            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
       - key: municipal-governing-body
         office_type: city-council
         applies_to: null
