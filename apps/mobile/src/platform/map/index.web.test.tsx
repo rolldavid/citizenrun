@@ -40,6 +40,8 @@ const gl = vi.hoisted(() => {
     readonly calls: [string, ...unknown[]][] = [];
     readonly listeners = new Map<string, Listener[]>();
     readonly canvas: HTMLCanvasElement;
+    /** The element the library listens on for the wheel, with the canvas in it. */
+    readonly canvasContainer: HTMLElement;
     /** The style's own layers: the three anchors. */
     readonly order: string[] = ['anchor-fill', 'anchor-line', 'anchor-top'];
     readonly sources = new Set<string>();
@@ -52,7 +54,9 @@ const gl = vi.hoisted(() => {
       if (state.constructorError !== null) throw state.constructorError;
       this.options = options;
       this.canvas = document.createElement('canvas');
-      (options.container as HTMLElement).append(this.canvas);
+      this.canvasContainer = document.createElement('div');
+      this.canvasContainer.append(this.canvas);
+      (options.container as HTMLElement).append(this.canvasContainer);
       state.maps.push(this);
     }
 
@@ -80,6 +84,10 @@ const gl = vi.hoisted(() => {
 
     getCanvas(): HTMLCanvasElement {
       return this.canvas;
+    }
+
+    getCanvasContainer(): HTMLElement {
+      return this.canvasContainer;
     }
 
     getSource(id: string): unknown {
@@ -814,6 +822,43 @@ describe('the web map surface', () => {
     await vi.waitFor(() => {
       expect(container.style.getPropertyValue('--cr-map-attrib-text')).toBe('inherit');
     });
+  });
+
+  it('a trackpad pinch in Safari reaches the library as a wheel event with the control key, and the page keeps its zoom', async () => {
+    const map = await load();
+    const { glMap, unmount } = await mount(map, surfaceProps());
+    const wheels: WheelEvent[] = [];
+    glMap.canvasContainer.addEventListener('wheel', (event) => {
+      wheels.push(event);
+    });
+    const pinch = (type: string, scale: number): Event => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.assign(event, { scale, clientX: 40, clientY: 30 });
+      glMap.canvas.dispatchEvent(event);
+      return event;
+    };
+    expect(pinch('gesturestart', 1).defaultPrevented).toBe(true);
+    expect(pinch('gesturechange', 1.25).defaultPrevented).toBe(true);
+    expect(wheels).toHaveLength(1);
+    expect(wheels[0]?.ctrlKey).toBe(true);
+    expect(wheels[0]?.deltaY).toBeLessThan(0);
+    expect(wheels[0]?.clientX).toBe(40);
+    expect(pinch('gestureend', 1.25).defaultPrevented).toBe(true);
+
+    unmount();
+    expect(pinch('gesturestart', 1).defaultPrevented).toBe(false);
+  });
+
+  it('a passive preview takes no pinch', async () => {
+    const map = await load();
+    const { glMap } = await mount(
+      map,
+      surfaceProps({ attributionButton: false, focusable: false }),
+    );
+    const event = new Event('gesturestart', { bubbles: true, cancelable: true });
+    Object.assign(event, { scale: 1 });
+    glMap.canvas.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
   });
 
   it('unmount removes the map', async () => {

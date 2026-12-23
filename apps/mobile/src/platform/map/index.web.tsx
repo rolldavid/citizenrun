@@ -21,6 +21,7 @@ import { keyCommandFor } from './key-commands';
 import { diffLayers, toStyleLayer } from './layer-diff';
 import type { LayerOp } from './layer-diff';
 import { centrePoint, featureFacts, queryArea } from './query-geometry';
+import { attachPinchZoom } from './pinch-zoom';
 import { layersAttribute, statusAttributes } from './test-attributes';
 import type {
   MapCamera,
@@ -362,6 +363,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
   useEffect(() => {
     let cancelled = false;
     let created: GlMap | null = null;
+    let releasePinch: (() => void) | null = null;
     const t = track.current;
     const report = (status: MapStatus): void => {
       if (!cancelled) announce(status);
@@ -443,6 +445,10 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         report({ kind: 'error', code: 'map.load_failed' });
         return;
       }
+
+      // A trackpad pinch in Safari arrives as gesture events the library does not read: each step
+      // is handed to the library as the wheel event another browser sends, and the page is not zoomed.
+      if (p.focusable) releasePinch = attachPinchZoom(container, map.getCanvasContainer());
 
       const canvas = map.getCanvas();
       if (!p.focusable) {
@@ -558,6 +564,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
 
     return () => {
       cancelled = true;
+      releasePinch?.();
       created?.remove();
       t.attribution?.release();
       t.surface = null;
