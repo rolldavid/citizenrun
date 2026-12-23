@@ -73,7 +73,7 @@ describe('NotFoundScreenView', () => {
     }
   });
 
-  it('has a level 1 title, the body and a link home', () => {
+  it('has a level 1 title, the body and a link to Explore', () => {
     sized(COMPACT);
     const root = draw();
     const titles = screen.getAllByRole('heading', { level: 1 });
@@ -83,10 +83,10 @@ describe('NotFoundScreenView', () => {
     expect(
       within(root).getByText('The link may be old, or the page may have been removed.'),
     ).toBeTruthy();
-    const home = screen.getByTestId('system.not-found-home');
-    expect(home.textContent).toBe('Explore offices');
-    expect(home.getAttribute('role')).toBe('link');
-    expect(home.getAttribute('href')).toBe('/');
+    const explore = screen.getByTestId('system.not-found-explore');
+    expect(explore.textContent).toBe('Explore offices');
+    expect(explore.getAttribute('role')).toBe('link');
+    expect(explore.getAttribute('href')).toBe('/explore');
     // One way on, and nothing else to press.
     expect(root.querySelectorAll('a, button, [role="button"], [role="link"]')).toHaveLength(1);
   });

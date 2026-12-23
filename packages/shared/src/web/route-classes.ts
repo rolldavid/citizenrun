@@ -25,7 +25,11 @@ export const ROUTE_CLASSES: readonly RouteClassRow[] = [
       '/corrections',
     ],
   },
-  { routeClass: 'public', patterns: ['/', '/office/:slug', '/c/:slug', '/u/:handle', '/p/:id'] },
+  // `/explore` is open to a visitor and is not indexed (D-1088).
+  {
+    routeClass: 'public',
+    patterns: ['/', '/explore', '/office/:slug', '/c/:slug', '/u/:handle', '/p/:id'],
+  },
   { routeClass: 'auth', patterns: ['/welcome', '/sign-in'] },
   {
     routeClass: 'onboarding',
@@ -39,7 +43,6 @@ export const ROUTE_CLASSES: readonly RouteClassRow[] = [
   {
     routeClass: 'session',
     patterns: [
-      '/explore',
       '/create',
       '/activity',
       '/profile',

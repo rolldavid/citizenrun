@@ -293,21 +293,24 @@ describe('GET /v1/offices', () => {
     const { auth } = await viewer();
     await expectEnvelope(await list(auth, { limit: '0' }), 'invalid_request');
     await expectEnvelope(await list(auth, { cursor: 'x' }), 'invalid_cursor');
-    await expectEnvelope(await list(null), 'unauthenticated');
+    await expectEnvelope(await list(null, { scope: 'mine' }), 'unauthenticated');
     await expectEnvelope(await list(auth, { state: 'QQ' }), 'invalid_request', {
       state: 'invalid_value',
     });
   });
 
-  it('requires a session', async () => {
-    await expectEnvelope(await list(null), 'unauthenticated');
+  it('a session that is not valid, and a visitor without districts, are 401', async () => {
+    await expectEnvelope(await list(null, { scope: 'mine' }), 'unauthenticated');
     await expectEnvelope(await list({ kind: 'bearer', token: 'A'.repeat(43) }), 'unauthenticated');
   });
 
-  it('logged out answers 401', async () => {
-    await insertOffice(testApp.deps.db);
+  it('a visitor reads the public list (D-1088)', async () => {
+    const office = await insertOffice(testApp.deps.db);
     const response = await list(null, { scope: 'nation' });
-    await expectEnvelope(response, 'unauthenticated');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    const page = OfficeListPageSchema.parse(await response.json());
+    expect(page.items.map((item) => item.id)).toEqual([office.id]);
   });
 
   it('rate-limited', async () => {

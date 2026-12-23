@@ -3,7 +3,12 @@ import { useEffect, useState } from 'react';
 
 import { keepForSignIn } from '@/lib/pending-action';
 import { useSessionPresence } from '@/lib/session-state';
-import { rememberSignUpMethod, setSignUpRequest, useSignUpRequest } from '@/lib/sign-up-request';
+import {
+  rememberSignUpMethod,
+  setSignUpRequest,
+  signUpRequest,
+  useSignUpRequest,
+} from '@/lib/sign-up-request';
 import type { SignUpRequest } from '@/lib/sign-up-request';
 import { auth } from '@/platform/auth';
 import type { ProviderAvailability } from '@/platform/auth';
@@ -61,8 +66,12 @@ function stopAsking(): void {
   setSignUpRequest(null);
 }
 
-/** Keeps the press on the device and opens sign-in, with the way in when one was chosen. */
+/**
+ * Keeps the press on the device and opens sign-in, with the way in when one was chosen. The prompt can
+ * still be pressed while it fades out: only the first press counts.
+ */
 function goToSignIn(request: SignUpRequest, method: SignUpMethod | null): void {
+  if (signUpRequest() !== request) return;
   stopAsking();
   rememberSignUpMethod(method);
   keepForSignIn(request.action, request.back);

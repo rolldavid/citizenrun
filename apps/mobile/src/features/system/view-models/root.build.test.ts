@@ -77,6 +77,7 @@ describe('the suspended screen and banner', () => {
       buildShell({
         path: '/',
         system: first,
+        presence: 'present',
         session,
         me,
         unreadActivity: 0,
@@ -91,6 +92,7 @@ describe('the suspended screen and banner', () => {
     const shell = buildShell({
       path: '/',
       system: after,
+      presence: 'present',
       session,
       me,
       unreadActivity: 0,
@@ -109,6 +111,7 @@ describe('the suspended screen and banner', () => {
       buildShell({
         path: '/',
         system: null,
+        presence: 'present',
         session: guardSessionOf('present', me),
         me,
         unreadActivity: 0,
@@ -141,6 +144,7 @@ describe('the suspended screen and banner', () => {
       const shell = buildShell({
         path,
         system: 'suspended',
+        presence: 'present',
         session: guardSessionOf('present', me),
         me,
         unreadActivity: 0,
@@ -174,6 +178,7 @@ describe('buildShell', () => {
       buildShell({
         path: '/',
         system: null,
+        presence: 'present',
         session: signedIn,
         me: null,
         unreadActivity: 0,
@@ -188,6 +193,7 @@ describe('buildShell', () => {
       buildShell({
         path: '/',
         system: null,
+        presence: 'present',
         session: signedIn,
         me: null,
         unreadActivity: 0,
@@ -198,7 +204,10 @@ describe('buildShell', () => {
       mode: 'app',
       active: 'home',
       unread: { messages: 0, activity: 0 },
-      place: null,
+      viewer: 'account',
+      account: null,
+      page: null,
+      searchKey: true,
       signedIn: true,
       showGetAppBar: false,
       suspended: null,
@@ -207,6 +216,7 @@ describe('buildShell', () => {
       buildShell({
         path: '/',
         system: 'adultsOnly',
+        presence: 'present',
         session: signedIn,
         me: null,
         unreadActivity: 0,
@@ -218,6 +228,7 @@ describe('buildShell', () => {
       buildShell({
         path: '/',
         system: 'update',
+        presence: 'present',
         session: signedIn,
         me: null,
         unreadActivity: 0,
@@ -230,6 +241,7 @@ describe('buildShell', () => {
       buildShell({
         path: '/',
         system: 'agreements',
+        presence: 'present',
         session: signedIn,
         me: null,
         unreadActivity: 0,
@@ -244,6 +256,7 @@ describe('buildShell', () => {
       buildShell({
         path: '/settings',
         system: null,
+        presence: 'present',
         session: signedIn,
         me: null,
         unreadActivity: 0,
@@ -255,6 +268,7 @@ describe('buildShell', () => {
       buildShell({
         path: '/',
         system: null,
+        presence: 'present',
         session: { kind: 'pending' },
         me: null,
         unreadActivity: 0,
@@ -266,6 +280,7 @@ describe('buildShell', () => {
       buildShell({
         path: '/',
         system: null,
+        presence: 'absent',
         session: { kind: 'none' },
         me: null,
         unreadActivity: 0,
@@ -275,67 +290,108 @@ describe('buildShell', () => {
     ).toBe(false);
   });
 
-  it("shows the viewer's place", () => {
-    const me = fixtureMe({
-      location: {
-        ...fixtureMe().location,
-        isSet: true,
-        precision: 'exact',
-        placeName: 'Fixture City',
-        districtCount: 4,
-        officeCount: 38,
-      },
+  const input = {
+    system: null,
+    me: null,
+    unreadActivity: 0,
+    unreadMessages: 0,
+    showGetAppBar: false,
+  } as const;
+  const asVisitor = { ...input, presence: 'absent', session: { kind: 'none' } } as const;
+  const asAccount = { ...input, presence: 'present', session: signedIn } as const;
+
+  it('knows who is here from the session, before Me has loaded', () => {
+    expect(buildShell({ ...asVisitor, path: '/explore' }).viewer).toBe('visitor');
+    expect(buildShell({ ...asAccount, path: '/explore' }).viewer).toBe('account');
+    const pending = { ...input, session: { kind: 'pending' }, path: '/explore' } as const;
+    expect(buildShell({ ...pending, presence: 'present' }).viewer).toBe('account');
+    expect(buildShell({ ...pending, presence: 'unknown' }).viewer).toBe('unknown');
+  });
+
+  it('names the person at the foot of the rail with the small picture', () => {
+    const avatar = {
+      kind: 'image',
+      key: 'large',
+      url: 'https://example.test/large.jpg',
+      width: 512,
+      height: 512,
+      blurhash: null,
+      thumb: { key: 'small', url: 'https://example.test/small.jpg', width: 96, height: 96 },
+      poster: null,
+      durationMs: null,
+    } as const;
+    const me = fixtureMe({ name: 'Carol Wynn', handle: 'carol_wynn', avatar });
+    expect(buildShell({ ...asAccount, path: '/', me }).account).toEqual({
+      name: 'Carol Wynn',
+      handle: 'carol_wynn',
+      image: { key: 'small', url: 'https://example.test/small.jpg' },
     });
+    const large = fixtureMe({ avatar: { ...avatar, thumb: null } });
+    expect(buildShell({ ...asAccount, path: '/', me: large }).account?.image).toEqual({
+      key: 'large',
+      url: 'https://example.test/large.jpg',
+    });
+    const none = fixtureMe({ avatar: null });
+    expect(buildShell({ ...asAccount, path: '/', me: none }).account?.image).toBeNull();
+    expect(buildShell({ ...asAccount, path: '/' }).account).toBeNull();
+  });
+
+  it('the landing page is bare, with the search key once a visitor is known', () => {
+    expect(buildShell({ ...asVisitor, path: '/' })).toMatchObject({
+      mode: 'bare',
+      active: null,
+      searchKey: true,
+    });
+    // Until it is known who is here, `/` may be the landing page: no rail that would then go.
     expect(
-      buildShell({
-        path: '/',
-        system: null,
-        session: signedIn,
-        me,
-        unreadActivity: 0,
-        unreadMessages: 0,
-        showGetAppBar: false,
-      }).place,
-    ).toEqual({
-      name: 'Fixture City',
-      districtCount: 4,
-      officeCount: 38,
+      buildShell({ ...input, path: '/', presence: 'unknown', session: { kind: 'pending' } }),
+    ).toMatchObject({ mode: 'bare', searchKey: false });
+    expect(buildShell({ ...asAccount, path: '/' })).toMatchObject({
+      mode: 'app',
+      active: 'home',
+      searchKey: true,
     });
   });
 
-  it('hides the place without a place name', () => {
-    // A set location with no place name draws no counts.
-    const me = fixtureMe({
-      location: {
-        ...fixtureMe().location,
-        isSet: true,
-        placeName: null,
-        districtCount: 4,
-        officeCount: 38,
-      },
+  it('a visitor is in Explore on every page that is no row of their own', () => {
+    for (const path of ['/explore', '/office/fixture-office', '/u/carol_wynn']) {
+      expect(buildShell({ ...asVisitor, path }), path).toMatchObject({
+        mode: 'app',
+        active: 'explore',
+      });
+    }
+    expect(buildShell({ ...asVisitor, path: '/how-we-count' })).toMatchObject({
+      active: null,
+      page: 'method',
     });
-    expect(
-      buildShell({
-        path: '/',
-        system: null,
-        session: signedIn,
-        me,
-        unreadActivity: 0,
-        unreadMessages: 0,
-        showGetAppBar: false,
-      }).place,
-    ).toBeNull();
-    expect(
-      buildShell({
-        path: '/',
-        system: null,
-        session: signedIn,
-        me: null,
-        unreadActivity: 0,
-        unreadMessages: 0,
-        showGetAppBar: false,
-      }).place,
-    ).toBeNull();
+  });
+
+  it('the settings pages are the Settings row', () => {
+    for (const path of ['/settings', '/settings/appearance']) {
+      expect(buildShell({ ...asAccount, path }).page, path).toBe('settings');
+    }
+    expect(buildShell({ ...asAccount, path: '/profile' }).page).toBeNull();
+  });
+
+  it('a path no route matches keeps the shell and marks no row', () => {
+    for (const who of [asVisitor, asAccount]) {
+      expect(buildShell({ ...who, path: '/no-such-page' })).toMatchObject({
+        mode: 'app',
+        active: null,
+        page: null,
+        searchKey: true,
+      });
+    }
+    expect(buildShell({ ...asAccount, system: 'update', path: '/no-such-page' })).toMatchObject({
+      mode: 'bare',
+      searchKey: false,
+    });
+  });
+
+  it('the search key is off where the shell is bare', () => {
+    for (const path of ['/welcome', '/sign-in']) {
+      expect(buildShell({ ...asVisitor, path }).searchKey, path).toBe(false);
+    }
   });
 
   it('a system screen that replaces the navigator makes every path bare with no active item', () => {
@@ -344,6 +400,7 @@ describe('buildShell', () => {
         const shell = buildShell({
           path,
           system,
+          presence: 'present',
           session: signedIn,
           me: null,
           unreadActivity: 0,
@@ -358,6 +415,7 @@ describe('buildShell', () => {
       buildShell({
         path: '/welcome',
         system: null,
+        presence: 'absent',
         session: { kind: 'none' },
         me: null,
         unreadActivity: 0,
@@ -373,6 +431,7 @@ describe('buildShell', () => {
       buildShell({
         path: '/',
         system: null,
+        presence: 'present',
         session: signedIn,
         me,
         unreadActivity: 7,
@@ -389,6 +448,7 @@ describe('buildShell', () => {
       buildShell({
         path: '/',
         system: null,
+        presence: 'present',
         session: signedIn,
         me,
         unreadActivity: 1000,
@@ -402,6 +462,7 @@ describe('buildShell', () => {
     const shell = buildShell({
       path: '/',
       system: null,
+      presence: 'present',
       session: signedIn,
       me: fixtureMe(),
       unreadActivity: 2,

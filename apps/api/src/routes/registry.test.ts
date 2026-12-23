@@ -33,6 +33,7 @@ const SENSITIVE_PARAMETERS: readonly string[] = [
   'token',
   'pushToken',
   'timezone',
+  'zip',
 ];
 // The route whose `q` is typed address text, which may not travel in its URL, and the one route
 // allowed a `token` parameter (INV-40).

@@ -6,6 +6,7 @@ const IPV6_GROUPS = 8;
 const IPV4_MAX_PART = 255;
 const MAPPED_MARKER = 0xffff;
 const PREFIX_GROUPS = 4; // CTL-07: an IPv6 address is hashed by its /64
+const NETWORK_GROUPS = 3; // D-1093: the /48 a site or a provider hands out
 
 function parseIpv4(text: string): number[] | null {
   const match = IPV4_PATTERN.exec(text);
@@ -58,13 +59,12 @@ function parseIpv6(text: string): number[] | null {
   return [...head, ...zeros, ...tail];
 }
 
-/**
- * The canonical form of a client address: IPv4 as dotted decimal, an IPv4-mapped IPv6 address as
- * its IPv4 form, any other IPv6 address as its /64, and any other text trimmed and lower-cased.
- */
-export function normalizeAddress(addr: string): string {
-  const trimmed = addr.trim();
-  let text = trimmed;
+type ParsedAddress = { kind: 'ipv4'; parts: number[] } | { kind: 'ipv6'; groups: number[] };
+
+// The address in a header value: brackets and a zone dropped, an IPv4-mapped one as its IPv4 form;
+// null for a text that is not an address.
+function parseAddress(addr: string): ParsedAddress | null {
+  let text = addr.trim();
   if (text.startsWith('[') && text.endsWith(']')) {
     text = text.slice(1, -1);
   }
@@ -74,21 +74,44 @@ export function normalizeAddress(addr: string): string {
   }
   const v4 = parseIpv4(text);
   if (v4 !== null) {
-    return v4.join('.');
+    return { kind: 'ipv4', parts: v4 };
   }
   const groups = parseIpv6(text);
-  if (groups !== null) {
-    const isMapped =
-      groups.slice(0, 5).every((group) => group === 0) && groups[5] === MAPPED_MARKER;
-    if (isMapped) {
-      const [high = 0, low = 0] = groups.slice(6);
-      return [high >> 8, high & 0xff, low >> 8, low & 0xff].join('.');
-    }
-    return `${groups
-      .slice(0, PREFIX_GROUPS)
-      .map((group) => group.toString(16))
-      .join(':')}::/64`;
+  if (groups === null) {
+    return null;
   }
-  // A malformed header value is hashed as text and never throws (CTL-07).
-  return trimmed.toLowerCase();
+  const isMapped = groups.slice(0, 5).every((group) => group === 0) && groups[5] === MAPPED_MARKER;
+  if (isMapped) {
+    const [high = 0, low = 0] = groups.slice(6);
+    return { kind: 'ipv4', parts: [high >> 8, high & 0xff, low >> 8, low & 0xff] };
+  }
+  return { kind: 'ipv6', groups };
+}
+
+function prefixText(groups: readonly number[], count: number): string {
+  return groups
+    .slice(0, count)
+    .map((group) => group.toString(16))
+    .join(':');
+}
+
+/**
+ * The canonical form of a client address: IPv4 as dotted decimal, an IPv4-mapped IPv6 address as
+ * its IPv4 form, any other IPv6 address as its /64, and any other text trimmed and lower-cased.
+ */
+export function normalizeAddress(addr: string): string {
+  const parsed = parseAddress(addr);
+  if (parsed === null) {
+    // A malformed header value is hashed as text and never throws (CTL-07).
+    return addr.trim().toLowerCase();
+  }
+  return parsed.kind === 'ipv4'
+    ? parsed.parts.join('.')
+    : `${prefixText(parsed.groups, PREFIX_GROUPS)}::/64`;
+}
+
+/** The /48 an IPv6 address is in, as `a:b:c::/48`; null for IPv4 and for a text that is no address. */
+export function ipv6NetworkOf(addr: string): string | null {
+  const parsed = parseAddress(addr);
+  return parsed?.kind === 'ipv6' ? `${prefixText(parsed.groups, NETWORK_GROUPS)}::/48` : null;
 }

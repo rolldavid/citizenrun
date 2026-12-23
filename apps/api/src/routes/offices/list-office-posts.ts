@@ -43,6 +43,7 @@ export const listOfficePostsRoute = defineRoute({
     'not_found',
     'upgrade_required',
     'rate_limited',
+    'daily_limit_reached',
   ],
 });
 

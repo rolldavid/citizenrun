@@ -1,3 +1,5 @@
+import { VISITOR_PAGE_MAX } from '@citizenrun/shared';
+
 /** One rule of a rate-limit policy (L-rate-limit-memory, L-rate-limit-db). */
 export type RateLimitRule = {
   subject: 'user' | 'ip'; // 'user' rules apply only when a viewer exists
@@ -7,6 +9,20 @@ export type RateLimitRule = {
   store: 'db' | 'memory'; // 'memory' only for anonymous read paths (D-240)
   when?: 'logged_out'; // the rule applies only when the request has no viewer
 };
+
+/**
+ * One budget an hour for each address over every logged-out read of `/v1` (D-1088): room for people
+ * behind one office network, too little to copy the site. The web pages, their preview images, the
+ * sitemaps and the tiles are not in it, so search engines and link previews are not held back.
+ */
+const VISITOR_HOUR = {
+  subject: 'ip',
+  action: 'visitor_hour',
+  limit: 6000,
+  window: '1h',
+  store: 'memory',
+  when: 'logged_out',
+} as const satisfies RateLimitRule;
 
 /** Every rate-limit policy, by name; each route names exactly one. */
 export const RATE_LIMIT_POLICIES = {
@@ -53,6 +69,19 @@ export const RATE_LIMIT_POLICIES = {
     { subject: 'user', action: 'geo_suggest', limit: 30, window: '1m', store: 'db' },
     { subject: 'user', action: 'geo_suggest_day', limit: 150, window: '1d', store: 'db' },
   ],
+  // E-GEO-02
+  'geo.zip': [
+    { subject: 'user', action: 'geo_zip', limit: 30, window: '1m', store: 'db' },
+    {
+      subject: 'ip',
+      action: 'geo_zip',
+      limit: 60,
+      window: '1m',
+      store: 'memory',
+      when: 'logged_out',
+    },
+    VISITOR_HOUR,
+  ],
   'uploads.create': [{ subject: 'user', action: 'uploads', limit: 30, window: '1m', store: 'db' }], // E-UPL-01
   'me.pushToken': [{ subject: 'user', action: 'push_token', limit: 30, window: '1h', store: 'db' }], // E-ME-15
   'me.events': [{ subject: 'user', action: 'app_events', limit: 10, window: '1m', store: 'db' }], // E-ME-17
@@ -82,9 +111,34 @@ export const RATE_LIMIT_POLICIES = {
       store: 'memory',
       when: 'logged_out',
     },
+    VISITOR_HOUR,
   ],
-  explore_list: [{ subject: 'user', action: 'explore', limit: 120, window: '1m', store: 'db' }], // E-EXP-01
-  search: [{ subject: 'user', action: 'search', limit: 60, window: '1m', store: 'db' }], // E-EXP-04
+  // E-EXP-01, E-EXP-02, E-EXP-03, E-EXP-06, E-EXP-07
+  explore_list: [
+    { subject: 'user', action: 'explore', limit: 120, window: '1m', store: 'db' },
+    {
+      subject: 'ip',
+      action: 'explore',
+      limit: 240,
+      window: '1m',
+      store: 'memory',
+      when: 'logged_out',
+    },
+    VISITOR_HOUR,
+  ],
+  // E-EXP-04
+  search: [
+    { subject: 'user', action: 'search', limit: 60, window: '1m', store: 'db' },
+    {
+      subject: 'ip',
+      action: 'search',
+      limit: 120,
+      window: '1m',
+      store: 'memory',
+      when: 'logged_out',
+    },
+    VISITOR_HOUR,
+  ],
   search_click: [{ subject: 'user', action: 'sclick', limit: 60, window: '1m', store: 'db' }], // E-EXP-05
   office_toggle: [{ subject: 'user', action: 'toggle', limit: 120, window: '1m', store: 'db' }], // E-OFF-04 to E-OFF-07
   field_report: [{ subject: 'user', action: 'freport', limit: 5, window: '1m', store: 'db' }], // E-OFF-09; the daily limit is counted from field_reports
@@ -126,6 +180,7 @@ export const RATE_LIMIT_POLICIES = {
       store: 'memory',
       when: 'logged_out',
     },
+    VISITOR_HOUR,
   ],
   'record.read': [
     { subject: 'user', action: 'record_read', limit: 600, window: '1m', store: 'db' },
@@ -137,6 +192,7 @@ export const RATE_LIMIT_POLICIES = {
       store: 'memory',
       when: 'logged_out',
     },
+    VISITOR_HOUR,
   ],
   'record.report': [
     { subject: 'user', action: 'record_report', limit: 5, window: '1m', store: 'db' },
@@ -148,6 +204,7 @@ export const RATE_LIMIT_POLICIES = {
   'social.publicRead': [
     { subject: 'user', action: 'pub_read', limit: 300, window: '1m', store: 'db' },
     { subject: 'ip', action: 'pub_read', limit: 120, window: '1m', store: 'memory' },
+    VISITOR_HOUR,
   ],
   'social.list': [{ subject: 'user', action: 'list', limit: 60, window: '1m', store: 'db' }], // E-USR-03, E-USR-04, E-USR-09
   'follow.write': [{ subject: 'user', action: 'follow', limit: 60, window: '1m', store: 'db' }], // E-USR-05, E-USR-06
@@ -178,3 +235,65 @@ export const RATE_LIMIT_POLICIES = {
 } as const satisfies Readonly<Record<string, readonly RateLimitRule[]>>;
 
 export type RateLimitPolicyName = keyof typeof RATE_LIMIT_POLICIES;
+
+/** What a daily limit counts: rows of lists and search, opened pages, or ZIP codes looked up. */
+export type DailyReadKind = 'list' | 'page' | 'zip';
+
+/**
+ * How much of the civic data one address without an account, and one account, reads in a UTC day
+ * (D-1088). A visitor's numbers leave room for a hundred people behind one school or office
+ * address: about ten screens of a list, or six offices and three candidates, for each of them.
+ * `network` is for all the visitors of one IPv6 /48 together: ten times an address, a thousand
+ * people, since a campus or a phone carrier gives each device a /64 of its own inside it.
+ */
+export const DAILY_READ_LIMITS = {
+  // one unit a row, at least one a request
+  list: { action: 'list_day', visitor: 20_000, network: 200_000, user: 40_000 },
+  // PAGE_READ_UNITS a page, one a part of it
+  page: { action: 'page_day', visitor: 15_000, network: 150_000, user: 30_000 },
+  // one unit a request
+  zip: { action: 'zip_day', visitor: 1_000, network: 10_000, user: 2_000 },
+} as const satisfies Readonly<
+  Record<DailyReadKind, { action: string; visitor: number; network: number; user: number }>
+>;
+
+/**
+ * The allowance of an address and of a /48 for the rest of a day on which visitors as a whole read
+ * far more than usual (D-1096): about fifty screens for each address. An account and a ZIP code
+ * looked up keep theirs.
+ */
+export const HIGH_DAY_READ_LIMITS = {
+  list: { visitor: 1_000, network: 10_000 },
+  page: { visitor: 1_000, network: 10_000 },
+} as const satisfies Readonly<
+  Record<Exclude<DailyReadKind, 'zip'>, { visitor: number; network: number }>
+>;
+
+/** What opening an office, a candidate, a record or a funding summary counts for. */
+export const PAGE_READ_UNITS = 5;
+
+/** The most one visitor's read can count for: what it holds of the allowance until it is answered. */
+export const READ_HOLD_UNITS: Readonly<Record<DailyReadKind, number>> = {
+  list: VISITOR_PAGE_MAX,
+  page: PAGE_READ_UNITS,
+  zip: 1,
+};
+
+const DAILY_READS = {
+  explore_list: 'list',
+  search: 'list',
+  civic_read: 'page',
+  'funding.read': 'page',
+  'record.read': 'page',
+  'social.publicRead': 'page',
+  'geo.zip': 'zip',
+} as const satisfies Readonly<Partial<Record<RateLimitPolicyName, DailyReadKind>>>;
+
+const DAILY_READS_BY_POLICY: ReadonlyMap<string, DailyReadKind> = new Map(
+  Object.entries(DAILY_READS),
+);
+
+/** The daily limit the routes of a policy count in; null for a policy that has none. */
+export function dailyReadsOf(policy: string | null): DailyReadKind | null {
+  return policy === null ? null : (DAILY_READS_BY_POLICY.get(policy) ?? null);
+}
