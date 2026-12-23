@@ -628,7 +628,7 @@ export const size = {
   bioLine: 544, // the widest a profile's bio runs
   signUpDialog: 440,
   popoverMin: 200,
-  accountMenu: 264, // a setting's name and its value on one line
+  accountMenu: 288, // a setting's name and its value on one line
   qrPopover: 240,
   toastMax: 480,
   tooltipMax: 240,
