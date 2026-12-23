@@ -35,7 +35,7 @@ function parseLine(raw: string): Record<string, unknown> {
  * The dependencies of a middleware unit test: the test environment, a fake clock, a capture
  * mailer, a logger whose lines land in `logs`, a fresh drain state, the test key ring, a fake
  * outbound fetch with no routes, the fake sign-in key sets, a seeded random source, and no
- * database, queue, bucket, legal pages or feed model cache. It imports nothing that starts the
+ * database, queue, bucket, legal pages or model caches. It imports nothing that starts the
  * database harness, so unit projects can use it.
  */
 export function createUnitDeps(
@@ -65,6 +65,7 @@ export function createUnitDeps(
     identityKeys: new FakeIdentityProviders(clock).keys,
     documents: noService(),
     modelCache: noService(),
+    searchRerankCache: noService(),
     rng: seededRandom(UNIT_RNG_SEED),
     fontDir: noService(),
     realtime: null,

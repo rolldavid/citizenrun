@@ -17,6 +17,7 @@ import type { RunContext } from '../lib/runner.ts';
 import { readPublished, rowsSha256, sortFilings, writePublished } from '../filings/state-files.ts';
 import type { PublishedFile } from '../filings/state-files.ts';
 import { sha256Hex } from './files.ts';
+import { filingsArtifactKeys, writeArtifact } from './promote-artifact.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
 
 export type FilingsBundleSource = {
@@ -48,6 +49,11 @@ export type PublishResult =
 
 export type FilingsBundleDeps = { readonly writerRevision: number }; // BUNDLE_SCHEMA_REVISION; tests change it
 
+export type PublishFilingsOptions = Partial<FilingsBundleDeps> & {
+  /** The folder a published bundle's promotion artifact is written to; default none. */
+  readonly artifactDir?: string | null;
+};
+
 /** No git checkout to name in the manifest: the publication cannot be made. */
 export class FilingsBundleGitShaError extends Error {
   override readonly name = 'FilingsBundleGitShaError';
@@ -77,15 +83,40 @@ async function freeVersion(ctx: RunContext): Promise<string> {
 }
 
 /**
+ * Writes the promotion artifact of the published filings bundle `version` to `dir`: the folder's
+ * two objects and the month total, complete.
+ */
+export async function writeFilingsArtifact(
+  ctx: RunContext,
+  opts: { readonly version: string; readonly dir: string },
+): Promise<void> {
+  const manifest = await ctx.bucket.getJson(
+    bucketKeys.bundleFile(opts.version, MANIFEST_FILE),
+    BundleManifestSchema,
+  );
+  if (manifest === null) {
+    throw new Error('the published filings bundle has no manifest');
+  }
+  await writeArtifact(ctx, {
+    dir: opts.dir,
+    kind: 'filings',
+    version: opts.version,
+    keys: filingsArtifactKeys(manifest),
+    complete: true,
+  });
+}
+
+/**
  * Publishes one filings-only bundle with every source given, each its complete current list
  * (`snapshot: 'full'`). Refuses, writing nothing, when there is no source, below the revision
  * that carries filings, when the deployed loader is missing or older, or when a row looks like
- * personal data. Throws FilingsBundleGitShaError outside a git checkout.
+ * personal data. Throws FilingsBundleGitShaError outside a git checkout. With `artifactDir` a
+ * published bundle's promotion artifact is written after it.
  */
 export async function publishFilingsBundle(
   ctx: RunContext,
   sources: readonly FilingsBundleSource[],
-  deps?: Partial<FilingsBundleDeps>,
+  deps?: PublishFilingsOptions,
 ): Promise<PublishResult> {
   const writerRevision = deps?.writerRevision ?? BUNDLE_SCHEMA_REVISION;
   const refuse = (reason: Extract<PublishResult, { status: 'refused' }>['reason']) => {
@@ -201,5 +232,9 @@ export async function publishFilingsBundle(
     counts[`${source.source}:${source.state}`] = source.rows.length;
   }
   ctx.log.info('filings.published', { version, rows: counts });
+  const artifactDir = deps?.artifactDir ?? null;
+  if (artifactDir !== null) {
+    await writeFilingsArtifact(ctx, { version, dir: artifactDir });
+  }
   return { status: 'published', version };
 }

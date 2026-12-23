@@ -1,5 +1,5 @@
 import { useRecyclingState } from '@shopify/flash-list';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
@@ -12,11 +12,13 @@ import type {
 
 import { useCarouselJumpAnimated } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useShortcut } from '@/ui/shortcuts';
 import { radius, rule, size, space } from '@/ui/tokens';
 
 import { ActionRow } from './action-row';
 import { CardShell } from './card-shell';
 import { CarouselPagerButtons, useHoverOrFocusWithin } from './carousel-pager';
+import { useListItemFocus } from './list';
 import { SCROLL_SETTLE_MS } from './list-video';
 import { OfficeMeta } from './office-card';
 import type { OfficeCardProps } from './office-card';
@@ -187,6 +189,15 @@ export function SpotlightCarousel({
   // The page that holds the focus, which stays within reach when another page comes into view.
   const [focusedPage, setFocusedPage] = useRecyclingState<number | null>(null, [itemKey]);
   const within = useHoverOrFocusWithin(itemKey);
+  // Whether the focus is on anything the card holds: the arrow keys page it then.
+  const [focusWithin, setFocusWithin] = useRecyclingState(false, [itemKey]);
+  const cellFocus = useListItemFocus();
+  // In a list cell the list holds the focus in one place, and that alone is asked: a control that
+  // leaves the card while it has the focus, as the title page's button does, says nothing of it.
+  const [inCell, setInCell] = useState(false);
+  if (cellFocus !== null && !inCell) {
+    setInCell(true);
+  }
 
   const count = pages.length;
   const index = clampPage(stored, count);
@@ -216,12 +227,6 @@ export function SpotlightCarousel({
     },
     [],
   );
-
-  const page = pages[index];
-  if (page === undefined) {
-    // A set with no page draws nothing.
-    return null;
-  }
 
   const stopTimer = (): void => {
     if (settleTimer.current !== null) {
@@ -278,6 +283,36 @@ export function SpotlightCarousel({
       show(next);
     }
   };
+
+  // Left and Right page the card while its cell has the focus or the focus is inside it, as the
+  // pager buttons do. At either end the key changes nothing.
+  const paged = (cellFocus !== null || (focusWithin && !inCell)) && count > 1;
+  useShortcut(
+    {
+      key: 'ArrowLeft',
+      description: t('ui.carousel.previous'),
+      handler: () => {
+        if (index > 0) move(index - 1);
+      },
+    },
+    paged,
+  );
+  useShortcut(
+    {
+      key: 'ArrowRight',
+      description: t('ui.carousel.next'),
+      handler: () => {
+        if (index < count - 1) move(index + 1);
+      },
+    },
+    paged,
+  );
+
+  const page = pages[index];
+  if (page === undefined) {
+    // A set with no page draws nothing.
+    return null;
+  }
 
   // The buttons stand in the room beside the feed column. The expanded shell always has it; the
   // medium shell has it only where the column is narrower than the room right of the rail.
@@ -338,7 +373,17 @@ export function SpotlightCarousel({
   return (
     // The root hears the pointer. From the medium shell up it is as wide as the card, so a parent
     // that centers the card centers this.
-    <View style={layout.breakpoint === 'compact' ? null : { width }} {...within.rootProps}>
+    <View
+      style={layout.breakpoint === 'compact' ? null : { width }}
+      {...within.rootProps}
+      // Focus that comes to, or leaves, anything the card holds. Nothing a list lays out depends on it.
+      onFocus={() => {
+        setFocusWithin(true, true);
+      }}
+      onBlur={() => {
+        setFocusWithin(false, true);
+      }}
+    >
       <CardShell
         header={{
           leading: <OfficeTile illustration={page.header.illustration} size="md" />,

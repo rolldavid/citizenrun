@@ -4,6 +4,7 @@ import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { NudgeSlot } from '@/features/nudges';
 import { goBack, replaceWith } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
 import { Banner } from '@/ui/components/banner';
@@ -54,6 +55,9 @@ const NOTE: ViewStyle = { paddingTop: space.x3 };
 // The rows start a step under the tabs, inside the list, so the first row's shadow is drawn whole.
 const HEAD: ViewStyle = { paddingTop: space.x3 };
 const UNDER_BANNER: ViewStyle = { paddingBottom: space.x3 };
+// The nudge is a row card over the first conversation, the row gap between them. The gap stands
+// only between what is drawn, so the stack keeps no height while there is no nudge.
+const OVER_ROWS: ViewStyle = { gap: space.x2 };
 const WAITING_ROWS: ViewStyle = { paddingTop: space.x3, gap: space.x2 };
 const STATE: ViewStyle = { paddingTop: space.x4 };
 const STALE: ViewStyle = { paddingTop: space.x2 };
@@ -137,6 +141,13 @@ function ReadyBox({ data, box, variant, refreshing, stale }: ReadyProps): JSX.El
             text={dmsOpen.message ?? t('errors:dms_paused')}
             testID="messages.paused"
           />
+        </View>
+      ) : null}
+      {box === 'inbox' ? (
+        <View style={[cell, OVER_ROWS]}>
+          <NudgeSlot slot="messages_inbox" eligible={true} />
+          {/* Stands for the first row: it takes no room, and the gap falls between the nudge and it. */}
+          <View />
         </View>
       ) : null}
     </View>

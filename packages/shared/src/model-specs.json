@@ -632,6 +632,21 @@
     "filing_matcher": {
       "feature_names": ["name_sim", "same_office", "same_place", "alias_hit", "party_match"],
       "categories": {}
+    },
+    "search_rerank": {
+      "feature_names": [
+        "rules_rank",
+        "office_level",
+        "power_match",
+        "power_relevance",
+        "log10_population",
+        "best_power_score",
+        "result_count",
+        "question"
+      ],
+      "categories": {
+        "office_level": ["local", "county", "state", "federal", "special"]
+      }
     }
   },
   "turnout_share_pct": {

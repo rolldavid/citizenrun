@@ -106,6 +106,7 @@ import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
 import { encodeFileAsync } from './files.ts';
 import { planGeometry } from './geometry.ts';
+import { fullArtifactKeys, writeArtifact } from './promote-artifact.ts';
 import { calendarSnapshots, staleCalendar } from './stage-plan.ts';
 import { baseStates, readInputs } from './inputs.ts';
 import type { BundleInputs } from './inputs.ts';
@@ -379,17 +380,33 @@ export function defaultBundleDeps(): BundleDeps {
   };
 }
 
-async function currentGeometry(ctx: RunContext): Promise<BundleManifest | null> {
-  const pointer = await ctx.bucket.readIndexFile(
-    bucketKeys.pointer('geometry'),
-    BundlePointerSchema,
-  );
+/** The manifest the pointer of `kind` names; null when the pointer or it is absent or invalid. */
+async function currentManifest(
+  ctx: RunContext,
+  kind: 'full' | 'geometry',
+): Promise<BundleManifest | null> {
+  const pointer = await ctx.bucket.readIndexFile(bucketKeys.pointer(kind), BundlePointerSchema);
   if (pointer === null) return null;
   try {
     return await ctx.bucket.getJson(pointer.manifest, BundleManifestSchema);
   } catch {
     return null;
   }
+}
+
+/** The geometry manifest a full bundle names; the writer published or read it in this run. */
+async function geometryManifest(ctx: RunContext, version: string | null): Promise<BundleManifest> {
+  const manifest =
+    version === null
+      ? null
+      : await ctx.bucket.getJson(
+          bucketKeys.bundleFile(version, MANIFEST_FILE),
+          BundleManifestSchema,
+        );
+  if (manifest === null) {
+    throw new Error('the geometry bundle the full bundle names is not in the bucket');
+  }
+  return manifest;
 }
 
 type DatasetEntry = BundleManifest['datasets'][string];
@@ -506,6 +523,10 @@ export async function runBundle(
     readonly kind: 'full' | 'geometry';
     readonly dryRun: boolean;
     readonly states: readonly string[] | 'all';
+    /** The folder a published full bundle's promotion artifact is written to; default none. */
+    readonly artifactDir?: string | null;
+    /** The complete artifact in place of the incremental one; default false. */
+    readonly artifactAll?: boolean;
   },
   deps: BundleDeps,
 ): Promise<BundleRunResult> {
@@ -804,7 +825,7 @@ export async function runBundle(
   };
 
   // 7. Geometry.
-  const current = await currentGeometry(ctx);
+  const current = await currentManifest(ctx, 'geometry');
   const plan = planGeometry(assembled.geometry, assembled.zipCentroids, current);
   let geometryVersion: string | null = current?.version ?? null;
   let geometryWritten = false;
@@ -868,6 +889,7 @@ export async function runBundle(
 
   // 8 and 9. The full bundle's files, ATTRIBUTION.md, coverage, then its manifest.
   const fileRows: Record<string, number> = {};
+  let fullManifest: BundleManifest | null = null;
   if (opts.kind === 'full') {
     const files: BundleManifest['files'] = [];
     for (const name of fullFiles) {
@@ -1164,6 +1186,7 @@ export async function runBundle(
       coverage_path: `../../${bucketKeys.coverage(fullVersion)}`,
       attribution_path: ATTRIBUTION_FILE,
     });
+    fullManifest = manifest;
     if (!opts.dryRun) adviseOnShrink(ctx, accepted, manifest.files);
     await write(
       bucketKeys.bundleFile(fullVersion, ATTRIBUTION_FILE),
@@ -1179,6 +1202,12 @@ export async function runBundle(
       );
     }
   }
+
+  // The published full manifest an incremental artifact is measured against, read before the
+  // pointer moves.
+  const artifactDir = opts.dryRun ? null : (opts.artifactDir ?? null);
+  const previousFull =
+    artifactDir === null || fullManifest === null ? null : await currentManifest(ctx, 'full');
 
   // 10. Pointers last: geometry first, then full.
   if (!opts.dryRun) {
@@ -1222,5 +1251,24 @@ export async function runBundle(
     formAssets: forms.found.length,
     dryRun: opts.dryRun,
   });
+  // The promotion artifact, after everything is published: a failure here fails the run, and the
+  // next run publishes and packs again.
+  if (artifactDir !== null && fullManifest !== null) {
+    const geometry = await geometryManifest(ctx, fullManifest.geometry_version);
+    const { keys, complete } = fullArtifactKeys({
+      manifest: fullManifest,
+      geometry,
+      previous: previousFull,
+      all: opts.artifactAll ?? false,
+    });
+    const written = await writeArtifact(ctx, {
+      dir: artifactDir,
+      kind: 'full',
+      version: fullManifest.version,
+      keys,
+      complete,
+    });
+    ctx.log.info('bundle.artifact', { version: fullManifest.version, complete, ...written });
+  }
   return published;
 }

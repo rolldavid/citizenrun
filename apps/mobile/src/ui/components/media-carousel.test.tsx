@@ -1,12 +1,14 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { cloneElement, createElement, useImperativeHandle } from 'react';
+import { cloneElement, createElement, useEffect, useImperativeHandle } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
 import type * as ReactNative from 'react-native';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { linksFake } from '@/test/platform/links';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
+import { useActiveShortcuts } from '@/ui/shortcuts';
 import { color, rule, size, space } from '@/ui/tokens';
 
 import { MediaCarousel } from './media-carousel';
@@ -214,6 +216,51 @@ function placeOf(button: HTMLElement): HTMLElement {
 
 function counter(props: MediaCarouselProps): HTMLElement {
   return screen.getByTestId(`${props.testID}-counter`);
+}
+
+/** A key as the page reports it, with no modifier and outside a text field. */
+function pressKey(key: string): void {
+  act(() => {
+    linksFake.emitKey({
+      key,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      inTextField: false,
+      preventDefault: () => undefined,
+    });
+  });
+}
+
+/** The keys that are live, as the shortcut list would name them. */
+const live = { keys: [] as string[] };
+
+function LiveKeys(): null {
+  const list = useActiveShortcuts();
+  useEffect(() => {
+    live.keys = list.map((entry) => `${entry.key}: ${entry.description}`);
+  }, [list]);
+  return null;
+}
+
+const ARROWS = ['ArrowLeft: Previous', 'ArrowRight: Next'];
+
+function arrows(): string[] {
+  return live.keys.filter((entry) => entry.startsWith('Arrow'));
+}
+
+/** Draws one carousel beside a probe of the live keys. */
+function drawWithKeys(
+  props: MediaCarouselProps,
+  options: RenderWithProvidersOptions = {},
+): HTMLElement {
+  live.keys = [];
+  return draw(props, options, (carousel) => (
+    <>
+      {carousel}
+      <LiveKeys />
+    </>
+  ));
 }
 
 // The image library is taken in when the first picture is drawn. It loads here before any case,
@@ -658,6 +705,88 @@ describe('MediaCarousel', () => {
         expect(place.style.opacity).toBe(opacity);
       }
     }
+  });
+
+  it('arrows page a focused carousel', () => {
+    setViewport(...EXPANDED);
+    const onIndexChange = vi.fn();
+    drawWithKeys({ ...STATES.three, onIndexChange });
+    act(() => {
+      screen.getByTestId('gallery.media-carousel-three-next').focus();
+    });
+    expect(arrows()).toEqual(ARROWS);
+    page.scrolls = [];
+    // The key does what the pager button does: one page, by the platform's animation.
+    pressKey('ArrowRight');
+    expect(page.scrolls).toEqual([{ x: WIDTH, y: 0, animated: true }]);
+    scroll('onMomentumScrollEnd', WIDTH);
+    expect(counter(STATES.three).textContent).toBe('2 / 3');
+    pressKey('ArrowLeft');
+    expect(page.scrolls.at(-1)).toEqual({ x: 0, y: 0, animated: true });
+    scroll('onMomentumScrollEnd', 0);
+    expect(counter(STATES.three).textContent).toBe('1 / 3');
+    expect(onIndexChange.mock.calls).toEqual([[1], [0]]);
+    // At the first page Left changes nothing.
+    page.scrolls = [];
+    pressKey('ArrowLeft');
+    expect(page.scrolls).toEqual([]);
+    expect(counter(STATES.three).textContent).toBe('1 / 3');
+    expect(onIndexChange).toHaveBeenCalledTimes(2);
+
+    // Under reduced motion the key cuts to the page, and at the last page Right changes nothing.
+    drawWithKeys(STATES.three, { reducedMotion: true });
+    act(() => {
+      screen.getByTestId('gallery.media-carousel-three-next').focus();
+    });
+    pressKey('ArrowRight');
+    expect(counter(STATES.three).textContent).toBe('2 / 3');
+    pressKey('ArrowRight');
+    expect(counter(STATES.three).textContent).toBe('3 / 3');
+    page.scrolls = [];
+    pressKey('ArrowRight');
+    expect(page.scrolls).toEqual([]);
+    expect(counter(STATES.three).textContent).toBe('3 / 3');
+  });
+
+  it('arrows do nothing without focus', () => {
+    setViewport(...EXPANDED);
+    drawWithKeys(STATES.three);
+    expect(arrows()).toEqual([]);
+    page.scrolls = [];
+    pressKey('ArrowRight');
+    expect(page.scrolls).toEqual([]);
+    expect(counter(STATES.three).textContent).toBe('1 / 3');
+    // And none once the focus has left the carousel.
+    const next = screen.getByTestId('gallery.media-carousel-three-next');
+    act(() => {
+      next.focus();
+    });
+    expect(arrows()).toEqual(ARROWS);
+    act(() => {
+      next.blur();
+    });
+    expect(arrows()).toEqual([]);
+    pressKey('ArrowRight');
+    expect(page.scrolls).toEqual([]);
+  });
+
+  it('a single page registers nothing', () => {
+    setViewport(...EXPANDED);
+    // In a card the one photo is a link, which takes the focus.
+    live.keys = [];
+    draw(STATES.one, {}, (carousel) => (
+      <MediaBoxContext value={{ href: '/p/1', onDoubleTap: null, onOpen: null, testID: null }}>
+        {carousel}
+        <LiveKeys />
+      </MediaBoxContext>
+    ));
+    act(() => {
+      screen.getByRole('link', { name: 'Photo by Dana Okafor' }).focus();
+    });
+    expect(arrows()).toEqual([]);
+    page.scrolls = [];
+    pressKey('ArrowRight');
+    expect(page.scrolls).toEqual([]);
   });
 
   it('prefetch', async () => {

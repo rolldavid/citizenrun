@@ -11,7 +11,7 @@ import type { Deps } from '../../deps.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
-import { putPersonReply } from '../../services/records/replies.ts';
+import { putPersonReply, readReplyAhead } from '../../services/records/replies.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
@@ -80,8 +80,9 @@ export function putPersonReplyHandler(deps: Deps): Handler<RouterEnv, string, Pu
       throw new Error('The middleware chain set no viewer.');
     }
     const now = deps.clock.now();
+    const ahead = await readReplyAhead(deps, now);
     const result = await deps.db.transaction((tx) =>
-      putPersonReply(tx, deps, { viewerId: viewer.userId, personId: id, issueId, text, now }),
+      putPersonReply(tx, ahead, { viewerId: viewer.userId, personId: id, issueId, text, now }),
     );
     if (!result.ok) {
       throw new ApiError(result.code);

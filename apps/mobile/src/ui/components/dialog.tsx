@@ -9,7 +9,7 @@ import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
 import { motion, useDialogEnter, useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { useShortcutBlocker } from '@/ui/shortcuts';
+import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
 
@@ -166,7 +166,7 @@ export function DialogFrame({
   const modal = useRef<ComponentRef<typeof Modal>>(null);
   const fade = useFade(shown);
   const enter = useDialogEnter(shown);
-  useShortcutBlocker(open);
+  const layer = useShortcutLayer(open);
 
   if (__DEV__ && actions.length > 3) {
     throw new Error('A dialog has at most three actions');
@@ -178,6 +178,12 @@ export function DialogFrame({
   const heading = large ? null : title;
   const sentence = large ? undefined : body;
   const hasText = heading !== null || sentence !== undefined;
+  // What the dialog holds registers its shortcuts in the dialog's layer.
+  const content = hasContent(children) ? (
+    <ShortcutLayerContext.Provider value={layer}>{children}</ShortcutLayerContext.Provider>
+  ) : (
+    children
+  );
 
   return (
     <>
@@ -222,7 +228,7 @@ export function DialogFrame({
                 </Text>
               </View>
             )}
-            {hasText && hasContent(children) ? <View style={CONTENT}>{children}</View> : children}
+            {hasText && hasContent(children) ? <View style={CONTENT}>{content}</View> : content}
             {large || actions.length === 0 ? null : (
               <View style={ACTIONS}>
                 {ordered(actions).map((action) => (

@@ -14,10 +14,12 @@ import type {
 import { averageColor } from '@/ui/blurhash-color';
 import { motion, useCarouselJumpAnimated, useReducedMotion } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useShortcut } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
 import { CarouselPagerButtons, useHoverOrFocusWithin } from './carousel-pager';
+import { useListItemFocus } from './list';
 import { SCROLL_SETTLE_MS } from './list-video';
 import { MediaBoxContext, MediaImage, MediaTapLayer } from './media-tap-layer';
 import { Text } from './text';
@@ -150,6 +152,14 @@ export function MediaCarousel({
   // or on either button.
   const within = useHoverOrFocusWithin(firstKey);
   const [pageFocused, setPageFocused] = useRecyclingState(false, [firstKey]);
+  // Whether the focus is on anything the carousel holds: the arrow keys page it then.
+  const [focusWithin, setFocusWithin] = useRecyclingState(false, [firstKey]);
+  const cellFocus = useListItemFocus();
+  // In a list cell the list holds the focus in one place, and that alone is asked.
+  const [inCell, setInCell] = useState(false);
+  if (cellFocus !== null && !inCell) {
+    setInCell(true);
+  }
   const latestPage = useRef(page);
   const width = box?.width ?? null;
 
@@ -237,6 +247,30 @@ export function MediaCarousel({
     }
   };
 
+  // Left and Right page the carousel while its cell has the focus or the focus is inside it, as
+  // the pager buttons do. At either end the key changes nothing.
+  const paged = (cellFocus !== null || (focusWithin && !inCell)) && many;
+  useShortcut(
+    {
+      key: 'ArrowLeft',
+      description: t('ui.carousel.previous'),
+      handler: () => {
+        if (page > 0) jump(page - 1);
+      },
+    },
+    paged,
+  );
+  useShortcut(
+    {
+      key: 'ArrowRight',
+      description: t('ui.carousel.next'),
+      handler: () => {
+        if (page < count - 1) jump(page + 1);
+      },
+    },
+    paged,
+  );
+
   const onLayout = (event: LayoutChangeEvent): void => {
     const { width: measured } = event.nativeEvent.layout;
     setBox((before) =>
@@ -255,6 +289,14 @@ export function MediaCarousel({
       testID={testID}
       onLayout={onLayout}
       {...within.rootProps}
+      // Focus that comes to, or leaves, anything the carousel holds. Nothing a list lays out
+      // depends on it.
+      onFocus={() => {
+        setFocusWithin(true, true);
+      }}
+      onBlur={() => {
+        setFocusWithin(false, true);
+      }}
     >
       {many ? (
         <ScrollView

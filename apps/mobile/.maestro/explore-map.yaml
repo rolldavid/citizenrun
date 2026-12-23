@@ -68,6 +68,8 @@ tags:
       id: 'explore.map-status'
       text: 'ready 0'
     timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 6000
 # A tap on the element presses its centre.
 - tapOn:
     id: 'explore.map'

@@ -24,6 +24,7 @@ import {
 import { PostMedia } from './post-media';
 import { PostOverlays, isOverlayOpen, usePostMenu } from './post-menus';
 import type { MenuAnchor } from './post-menus';
+import { PostShortcuts } from './post-shortcuts';
 import { commentItems } from './present-comment';
 import type { CommentItem } from './present-comment';
 import { usePostT, usePresentContext } from './use-post-t';
@@ -149,6 +150,10 @@ export function PostPageBody({ vm, onBack }: { vm: ReadyPost; onBack: () => void
         testID="post.screen"
       >
         <View style={CONTENT} testID="post.content" {...noSnippet()}>
+          <PostShortcuts
+            onToggleLike={data.entry.onToggleLike}
+            enabled={data.state === 'live' && !vm.stale && focused}
+          />
           <List<CommentItem>
             items={items}
             renderItem={renderItem}

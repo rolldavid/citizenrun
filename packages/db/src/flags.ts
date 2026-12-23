@@ -84,9 +84,18 @@ export type FlagReader = {
   clientFlags(): Promise<Readonly<Record<ClientFlagKey, AppFlagState>>>;
   /** True once the first outside upload was recorded (D-556); read only before the one-time update. */
   outsideMediaSeen(): Promise<boolean>;
+  /**
+   * The state rules and switches as they are now, for a transaction to ask: call it before the
+   * transaction opens. A cache reload takes a pool connection of its own, so enough transactions that
+   * each hold one and wait for a reload would wait on each other for ever.
+   */
+  readAhead(): Promise<FlagsAhead>;
   /** Forgets both caches, so the next read loads its table again. */
   invalidate(): void;
 };
+
+/** What `readAhead` read; its answers come from memory and take no connection. */
+export type FlagsAhead = Pick<FlagReader, 'stateRule' | 'isOn'>;
 
 // `store_signal_or_dob` is the earlier name of `store_signal_or_none` (D-897). The table still stores
 // the default under it, because the previous version of the code knows only that name, and it reads as
@@ -189,13 +198,16 @@ export function createFlagReader(db: Db, clock: { now(): Date }): FlagReader {
     return flags;
   });
 
-  const flagOf = async (key: AppFlagKey): Promise<AppFlagState> => {
-    const state = (await appFlags.current()).get(key);
+  const stateIn = (flags: ReadonlyMap<AppFlagKey, AppFlagState>, key: AppFlagKey): AppFlagState => {
+    const state = flags.get(key);
     if (state === undefined) {
       throw new AppFlagMissingError(key);
     }
     return state;
   };
+
+  const flagOf = async (key: AppFlagKey): Promise<AppFlagState> =>
+    stateIn(await appFlags.current(), key);
 
   return {
     stateRule: async (state) => (await stateRules.current()).get(state) ?? null,
@@ -216,6 +228,17 @@ export function createFlagReader(db: Db, clock: { now(): Date }): FlagReader {
       return Object.fromEntries(entries) as Record<ClientFlagKey, AppFlagState>;
     },
     outsideMediaSeen: async () => (await flagOf('outside_media_seen')).enabled,
+    readAhead: async () => {
+      const [rules, flags] = await Promise.all([stateRules.current(), appFlags.current()]);
+      return {
+        stateRule: (state) => Promise.resolve(rules.get(state) ?? null),
+        // A missing row rejects, as it does on the reader itself.
+        isOn: (key) =>
+          new Promise((resolve) => {
+            resolve(stateIn(flags, key).enabled);
+          }),
+      };
+    },
     invalidate: () => {
       stateRules.invalidate();
       appFlags.invalidate();

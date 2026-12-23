@@ -1,10 +1,13 @@
 /// <reference lib="dom" />
 import { OfficeListPageSchema, parseFeedCursor } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { apiDelete, apiHeaders } from './helpers/api.ts';
+import { closeAppBar } from './helpers/app-bar.ts';
+import { t } from './helpers/catalog.ts';
 import { freezeClock } from './helpers/clock.ts';
 import {
   asideFollowId,
@@ -21,6 +24,7 @@ import {
 } from './helpers/feed.ts';
 import type { OfficeSuggestion } from './helpers/feed.ts';
 import { memberFor } from './helpers/messages.ts';
+import { nudge, precedes } from './helpers/nudges.ts';
 import { signedInState } from './helpers/session.ts';
 import { shot } from './helpers/shot.ts';
 
@@ -29,7 +33,9 @@ const viewer = {
   email: 'seed_user_01@example.test',
   address: '198.51.100.1',
 };
-const { feed } = SELECTORS;
+const { appbar, explore, feed, post, shortcuts } = SELECTORS;
+/** On a desktop the first journey signs in a second member and draws the right column twice. */
+const JOURNEY_TIMEOUT_MS = 90_000;
 test.use({
   extraHTTPHeaders: { 'x-real-ip': viewer.address },
   storageState: async ({ browser, baseURL }, use) => {
@@ -48,6 +54,7 @@ function anyCase(text: string): RegExp {
 }
 
 test('the feed pages, likes, hides and explains', async ({ page, browser }, info) => {
+  test.setTimeout(JOURNEY_TIMEOUT_MS);
   await freezeClock(page);
   const reload = async () => {
     // A mutation can refetch the outgoing document's feed just before reload.
@@ -198,7 +205,10 @@ test('the feed pages, likes, hides and explains', async ({ page, browser }, info
     );
     const people = nextSuggestions(page);
     await page.reload();
-    await expect(page.getByTestId(feed.rightColumn)).toBeVisible();
+    const column = page.getByTestId(feed.rightColumn);
+    await expect(column).toBeVisible();
+    await expect(page.getByTestId(appbar.close)).toBeVisible();
+    await closeAppBar(page);
     const answer = await deadlines;
     expect(answer.ok()).toBe(true);
     // A row is drawn for a user, an office, or a person who is not only on a roster.
@@ -219,7 +229,17 @@ test('the feed pages, likes, hides and explains', async ({ page, browser }, info
       await expect(ledger).toBeVisible();
       for (const office of items) await expect(ledger).toContainText(office.title);
     }
+    // The get-app card is the column's last module, under whichever of the two are drawn.
+    const card = nudge(page, 'right_rail');
+    await expect(card).toBeVisible();
+    await expect(
+      column.locator(':scope > :last-child').getByTestId(SELECTORS.nudge.rightRail),
+    ).toHaveCount(1);
+    for (const above of [ledger, page.getByTestId(feed.asidePeople)]) {
+      if ((await above.count()) > 0) expect(await precedes(above, card)).toBe(true);
+    }
     await expectNoA11yViolations(page);
+    await shot(page, 'feed-right-column');
 
     // The seed gives seed_user_42 an office suggestion among its first three.
     const m = await memberFor(browser, 'seed_user_42');
@@ -325,4 +345,138 @@ test('the feed pages, likes, hides and explains', async ({ page, browser }, info
   await expect(repostCard.first().getByTestId(feed.itemNote.id('note'))).toHaveCount(0);
   await expectNoA11yViolations(page);
   await shot(page, 'feed-repost-collapse');
+});
+
+/** The id C-List gives each item's focusable cell. */
+const LIST_CELL = `${feed.list}-cell`;
+/** The most presses of J that look for an item of a kind. */
+const KEY_PRESSES_MAX = 20;
+/** How far a focused item's top may stand from the top of the list's viewport: a rounding. */
+const TOP_PX = 1;
+
+/** The item J or K has put the focus on, waited for: its cell, at the top of the list. */
+async function focusedCell(page: Page): Promise<Locator> {
+  const cell = page.locator(`[data-testid="${LIST_CELL}"]:focus`);
+  await expect(cell).toHaveCount(1);
+  await expect
+    .poll(async () => {
+      const [list, item] = [
+        await page.getByTestId(feed.list).boundingBox(),
+        await cell.boundingBox(),
+      ];
+      return list === null || item === null ? Infinity : Math.abs(item.y - list.y);
+    })
+    .toBeLessThanOrEqual(TOP_PX);
+  return cell;
+}
+
+/** Presses J until the focused item holds the control; answers the control. */
+async function moveTo(page: Page, control: string): Promise<Locator> {
+  for (let press = 0; press < KEY_PRESSES_MAX; press += 1) {
+    await page.keyboard.press('j');
+    const inside = (await focusedCell(page)).getByTestId(control);
+    if ((await inside.count()) > 0) return inside;
+  }
+  throw new Error(`No item in ${String(KEY_PRESSES_MAX)} presses of J holds ${control}`);
+}
+
+/** Presses the key and waits until the toggle has changed its state. */
+async function toggles(page: Page, key: string, control: Locator): Promise<void> {
+  const before = await control.getAttribute('aria-pressed');
+  expect(before, 'the control says whether it is on').toMatch(/^(true|false)$/);
+  await page.keyboard.press(key);
+  await expect(control).toHaveAttribute('aria-pressed', before === 'true' ? 'false' : 'true');
+}
+
+test('keyboard moves through the feed', async ({ page }, info) => {
+  // The keys are a wide window's: a phone project has no keyboard to press.
+  if (!info.project.name.startsWith('desktop')) return;
+  test.setTimeout(JOURNEY_TIMEOUT_MS);
+  await freezeClock(page);
+  await page.goto('/');
+  await expect(page.getByTestId(feed.item).first()).toBeVisible();
+  await expect(page.getByTestId(appbar.close)).toBeVisible();
+  await closeAppBar(page);
+
+  // J takes the first item, then the next; K goes back.
+  await page.keyboard.press('j');
+  const first = await (await focusedCell(page)).elementHandle();
+  const isFirst = () => page.evaluate((element) => document.activeElement === element, first);
+  expect(await isFirst()).toBe(true);
+  await page.keyboard.press('j');
+  await expect.poll(isFirst).toBe(false);
+  await focusedCell(page);
+  await page.keyboard.press('k');
+  await expect.poll(isFirst).toBe(true);
+  await focusedCell(page);
+  await expectNoA11yViolations(page);
+
+  // L likes a post, B bookmarks an office, on the item that has the focus.
+  await toggles(page, 'l', await moveTo(page, feed.itemLike));
+  await toggles(page, 'b', await moveTo(page, feed.itemBookmark.id('bookmark')));
+  await expectNoA11yViolations(page);
+
+  // ? lists the keys that are live, itself first, then the way to search; Escape gives focus back.
+  const cell = await (await focusedCell(page)).elementHandle();
+  await page.keyboard.press('?');
+  const dialog = page.getByTestId(shortcuts.dialog);
+  await expect(dialog).toBeVisible();
+  const rows = dialog.getByTestId(shortcuts.dialogRow);
+  await expect(rows.nth(0)).toContainText(t('common:ui.shortcuts.list'));
+  await expect(rows.nth(0)).toContainText('?');
+  await expect(rows.nth(1)).toContainText(t('common:ui.shortcuts.search'));
+  await expect(rows.nth(1)).toContainText('/');
+  await expect(rows.filter({ hasText: t('common:ui.shortcuts.nextItem') })).toContainText('J');
+  await expectNoA11yViolations(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate((element) => document.activeElement === element, cell))
+    .toBe(true);
+
+  // Enter opens the item: an office, or the person a filing is about.
+  await page.keyboard.press('Enter');
+  await expect.poll(() => new URL(page.url()).pathname).toMatch(/^\/(office|c)\//);
+  await expectNoA11yViolations(page);
+  await page.goBack();
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/');
+
+  // A post opens as a dialog over Home, where L is the post's own key and waits for an open menu.
+  await page.goto('/');
+  await expect(page.getByTestId(feed.item).first()).toBeVisible();
+  await moveTo(page, feed.itemLike);
+  await page.keyboard.press('Enter');
+  await expect.poll(() => new URL(page.url()).pathname).toMatch(/^\/p\//);
+  const open = page.getByRole('dialog').filter({ has: page.getByTestId(post.like) });
+  const like = open.getByTestId(post.like);
+  await expect(like).toBeVisible();
+  await toggles(page, 'l', like);
+  await expectNoA11yViolations(page);
+  const liked = (await like.getAttribute('aria-pressed')) ?? '';
+  await page.getByTestId(post.menuButton).click();
+  await expect(page.getByTestId(post.menu)).toBeVisible();
+  await page.keyboard.press('l');
+  await expect(page.getByTestId(post.menu)).toBeVisible();
+  await expect(like).toHaveAttribute('aria-pressed', liked);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId(post.menu)).toHaveCount(0);
+  await expect(like).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(open).toHaveCount(0);
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/');
+
+  // / opens Explore with its search in focus; Escape clears what is typed, then leaves the field.
+  await page.keyboard.press('/');
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/explore');
+  const search = page.getByTestId(explore.searchField);
+  await expect(search).toBeFocused();
+  await page.keyboard.type('a');
+  await expect(search).toHaveValue('a');
+  await page.keyboard.press('Escape');
+  await expect(search).toHaveValue('');
+  if (await search.evaluate((element) => element === document.activeElement)) {
+    await page.keyboard.press('Escape');
+  }
+  await expect(search).not.toBeFocused();
+  await expectNoA11yViolations(page);
 });

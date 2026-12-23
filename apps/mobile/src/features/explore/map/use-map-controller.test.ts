@@ -1,17 +1,30 @@
 import { lngLatToMercator } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { LngLatBounds } from '@/platform/map';
+import type { LngLatBounds, MapCamera } from '@/platform/map';
 
 import type { ColorSlot, MapLevel } from './layers';
 import type { MapViewerDistrict, MapViewport, OutlineInput } from './office-map.types';
 import {
+  SAME_CAMERA_DEGREE_EPSILON,
+  SAME_CAMERA_ZOOM_EPSILON,
   TODAY_TICK_MS,
   VIEWPORT_THROTTLE_MS,
   colorModeFor,
   createMapControllerCore,
+  firstOpenReduce,
+  firstOpenShows,
+  firstOpenStart,
+  sameCamera,
 } from './use-map-controller';
-import type { ControllerInput, ControllerSnapshot, MapControllerCore } from './use-map-controller';
+import type {
+  ControllerInput,
+  ControllerSnapshot,
+  FirstOpenEvent,
+  FirstOpenPhase,
+  FirstOpenState,
+  MapControllerCore,
+} from './use-map-controller';
 
 // The motion entry loads Reanimated, which a test without a DOM cannot import. The core reads only
 // the duration tokens; the hook is not rendered here.
@@ -53,6 +66,8 @@ function input(change: Partial<ControllerInput> = {}): ControllerInput {
     reducedMotion: false,
     clusterBelowZoom: 13,
     youLabel: 'You',
+    firstOpenSequence: false,
+    homeBounds: null,
     ...change,
   };
 }
@@ -490,6 +505,376 @@ describe('MAP-controller', () => {
     core.cameraIdle({ bounds: [-80, 35, -78, 36], zoom: 13, area: 'lower48' }, () => undefined);
     expect(vi.getTimerCount()).toBeGreaterThan(0);
     core.dispose();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+/** The camera a fixture map opens on: the whole region. */
+const C0: MapCamera = { center: [-98.5, 39.5], zoom: 3, bounds: [-124.9, 24.4, -66.9, 49.4] };
+/** A fixture camera over the fixture home area. */
+const C1: MapCamera = { center: [-78.9, 35.97], zoom: 11, bounds: [-79.1, 35.8, -78.7, 36.1] };
+
+describe('MAP-first-open-sequence, the reducer', () => {
+  const waiting = firstOpenStart(true);
+  const flying = firstOpenReduce(waiting, { type: 'flightStarted', start: C0 });
+  const districts = firstOpenReduce(flying, { type: 'watchdog' });
+  const EVENTS: readonly FirstOpenEvent[] = [
+    { type: 'flightStarted', start: C0 },
+    { type: 'otherMove' },
+    { type: 'idle', camera: C1 },
+    { type: 'watchdog' },
+    { type: 'pinsDue' },
+    { type: 'finishNow' },
+    { type: 'jumped' },
+  ];
+
+  it('the sequence starts waiting only when it runs', () => {
+    expect(firstOpenStart(true).phase).toBe('waiting');
+    expect(firstOpenStart(false).phase).toBe('off');
+    expect(firstOpenStart(true)).toEqual({
+      phase: 'waiting',
+      start: null,
+      replaced: false,
+      jumpOnReady: false,
+    });
+  });
+
+  it('an idle before the flight changes nothing', () => {
+    expect(firstOpenReduce(waiting, { type: 'idle', camera: C1 })).toBe(waiting);
+    expect(firstOpenReduce(waiting, { type: 'watchdog' })).toBe(waiting);
+    expect(firstOpenReduce(waiting, { type: 'pinsDue' })).toBe(waiting);
+  });
+
+  it('the flight starts when the sequence fits the home area', () => {
+    expect(flying).toEqual({ phase: 'flying', start: C0, replaced: false, jumpOnReady: false });
+  });
+
+  it('an idle at the starting camera does not end the flight', () => {
+    expect(sameCamera(C0, C0)).toBe(true);
+    expect(SAME_CAMERA_ZOOM_EPSILON).toBe(0.01);
+    expect(SAME_CAMERA_DEGREE_EPSILON).toBe(0.000001);
+    const near: MapCamera = { ...C0, zoom: C0.zoom + 0.009 };
+    expect(firstOpenReduce(flying, { type: 'idle', camera: near })).toBe(flying);
+    expect(firstOpenReduce(flying, { type: 'idle', camera: C0 }).phase).toBe('flying');
+  });
+
+  it('an idle elsewhere ends the flight', () => {
+    const zoomed: MapCamera = { ...C0, zoom: C0.zoom + 0.011 };
+    expect(firstOpenReduce(flying, { type: 'idle', camera: zoomed }).phase).toBe('districts');
+    const east: MapCamera = { ...C0, center: [C0.center[0] + 0.000002, C0.center[1]] };
+    expect(firstOpenReduce(flying, { type: 'idle', camera: east }).phase).toBe('districts');
+    const north: MapCamera = { ...C0, center: [C0.center[0], C0.center[1] + 0.000002] };
+    expect(firstOpenReduce(flying, { type: 'idle', camera: north }).phase).toBe('districts');
+  });
+
+  it('the watchdog ends the flight', () => {
+    expect(districts.phase).toBe('districts');
+  });
+
+  it('another camera move replaces the flight', () => {
+    const replaced = firstOpenReduce(flying, { type: 'otherMove' });
+    expect(replaced.phase).toBe('flying');
+    expect(replaced.replaced).toBe(true);
+    // The other move may end where the flight began: its idle counts all the same.
+    expect(firstOpenReduce(replaced, { type: 'idle', camera: C0 }).phase).toBe('districts');
+  });
+
+  it('another camera move before ready leaves no flight of the sequence’s own', () => {
+    const moved = firstOpenReduce(waiting, { type: 'otherMove' });
+    expect(moved).toEqual({ phase: 'flying', start: null, replaced: true, jumpOnReady: false });
+    expect(firstOpenReduce(moved, { type: 'flightStarted', start: C0 })).toBe(moved);
+  });
+
+  it('pins are due after the districts', () => {
+    expect(firstOpenReduce(districts, { type: 'pinsDue' }).phase).toBe('done');
+    expect(firstOpenReduce(flying, { type: 'pinsDue' })).toBe(flying);
+  });
+
+  it('finishing early always ends at done', () => {
+    const fromWaiting = firstOpenReduce(waiting, { type: 'finishNow' });
+    const fromFlying = firstOpenReduce(flying, { type: 'finishNow' });
+    const fromDistricts = firstOpenReduce(districts, { type: 'finishNow' });
+    expect([fromWaiting.phase, fromFlying.phase, fromDistricts.phase]).toEqual([
+      'done',
+      'done',
+      'done',
+    ]);
+    expect(fromWaiting.jumpOnReady).toBe(true);
+    expect(fromFlying.jumpOnReady).toBe(false);
+    expect(fromDistricts.jumpOnReady).toBe(false);
+    const jumped = firstOpenReduce(fromWaiting, { type: 'jumped' });
+    expect(jumped.phase).toBe('done');
+    expect(jumped.jumpOnReady).toBe(false);
+  });
+
+  it('off ignores every event', () => {
+    const off = firstOpenStart(false);
+    for (const event of EVENTS) expect(firstOpenReduce(off, event)).toBe(off);
+  });
+
+  it('done ignores everything but the jump it asked for', () => {
+    const done: FirstOpenState = firstOpenReduce(districts, { type: 'pinsDue' });
+    for (const event of EVENTS) expect(firstOpenReduce(done, event)).toBe(done);
+  });
+
+  it('what each phase shows', () => {
+    const shows = (phase: FirstOpenPhase) => firstOpenShows(phase);
+    expect(shows('waiting')).toEqual({ level: false, pins: false, viewer: false });
+    expect(shows('flying')).toEqual({ level: false, pins: false, viewer: false });
+    expect(shows('districts')).toEqual({ level: true, pins: false, viewer: true });
+    expect(shows('done')).toEqual({ level: true, pins: true, viewer: true });
+    expect(shows('off')).toEqual({ level: true, pins: true, viewer: true });
+  });
+});
+
+describe('MAP-first-open-sequence, the core', () => {
+  const HOME: LngLatBounds = [-79.0, 35.9, -78.8, 36.05];
+  const VIEWER: readonly MapViewerDistrict[] = [
+    viewer(101, 'local', [-79.0, 35.9, -78.8, 36.05], true),
+    viewer(102, 'local', [-78.95, 35.95, -78.9, 36.0], true),
+    viewer(103, 'local', [-79.2, 35.8, -78.7, 36.1], false),
+    viewer(104, 'county', [-79.1, 35.85, -78.7, 36.25], true),
+  ];
+
+  /** The input of a map asked for its first open; a later update passes the same with a change. */
+  function firstOpen(change: Partial<ControllerInput> = {}): ControllerInput {
+    return input({
+      level: 'local',
+      viewerDistricts: VIEWER,
+      firstOpenSequence: true,
+      homeBounds: HOME,
+      ...change,
+    });
+  }
+
+  function open(change: Partial<ControllerInput> = {}): MapControllerCore {
+    const core = createMapControllerCore(firstOpen(change), clock);
+    cores.push(core);
+    return core;
+  }
+
+  function stateOf(core: MapControllerCore) {
+    return core.getSnapshot().layerState;
+  }
+
+  function phaseOf(core: MapControllerCore): FirstOpenPhase {
+    return core.getSnapshot().firstOpen.phase;
+  }
+
+  function youFeatures(snapshot: ControllerSnapshot) {
+    return snapshot.overlay.features.filter((feature) => feature.properties['kind'] === 'you');
+  }
+
+  it('first open: the layers start with nothing drawn', () => {
+    const core = open();
+    expect(phaseOf(core)).toBe('waiting');
+    expect(levelsOf(core)).toEqual({
+      federal: { visible: false, shown: false },
+      state: { visible: false, shown: false },
+      local: { visible: true, shown: false },
+      county: { visible: false, shown: false },
+    });
+    expect(stateOf(core).pinsShown).toBe(false);
+    expect(stateOf(core).viewerTileIds).toEqual({ federal: [], state: [], local: [], county: [] });
+    expect(youFeatures(core.getSnapshot())).toEqual([]);
+  });
+
+  it('first open: districts at the idle, pins one crossfade later', () => {
+    const core = open();
+    core.flightStarted(C0);
+    expect(phaseOf(core)).toBe('flying');
+    expect(levelsOf(core).local.shown).toBe(false);
+    const seen = record(core);
+
+    expect(core.idle(C1)).toBe(true);
+    // One publish shows the level and cuts the viewer's outline and tag in with it.
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.layerState.levels.local).toEqual({ visible: true, shown: true });
+    expect(seen[0]?.layerState.viewerTileIds.local).toEqual([101, 102]);
+    expect(seen[0] === undefined ? [] : youFeatures(seen[0])).toHaveLength(1);
+    expect(seen[0]?.layerState.pinsShown).toBe(false);
+    expect(seen[0]?.firstOpen.phase).toBe('districts');
+
+    vi.advanceTimersByTime(299);
+    expect(stateOf(core).pinsShown).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(stateOf(core).pinsShown).toBe(true);
+    expect(phaseOf(core)).toBe('done');
+    expect(levelsOf(core).local).toEqual({ visible: true, shown: true });
+  });
+
+  it('first open: idles count only once the flight has ended', () => {
+    const core = open();
+    // Before the flight the map stands on the region's box.
+    expect(core.idle(C0)).toBe(false);
+    expect(phaseOf(core)).toBe('waiting');
+    core.flightStarted(C0);
+    // The stale idle of the opening camera.
+    expect(core.idle({ ...C0, zoom: C0.zoom + 0.009 })).toBe(false);
+    expect(phaseOf(core)).toBe('flying');
+    expect(core.idle(C1)).toBe(true);
+    expect(core.idle(C0)).toBe(true);
+  });
+
+  it('first open: the watchdog runs the last steps when no idle comes', () => {
+    const core = open();
+    core.flightStarted(C0);
+    vi.advanceTimersByTime(1499);
+    expect(levelsOf(core).local.shown).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(levelsOf(core).local.shown).toBe(true);
+    expect(stateOf(core).viewerTileIds.local).toEqual([101, 102]);
+    expect(stateOf(core).pinsShown).toBe(false);
+    vi.advanceTimersByTime(299);
+    expect(stateOf(core).pinsShown).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(stateOf(core).pinsShown).toBe(true);
+  });
+
+  it('first open: an idle clears the watchdog', () => {
+    const core = open();
+    core.flightStarted(C0);
+    vi.advanceTimersByTime(1000);
+    core.idle(C1);
+    vi.advanceTimersByTime(300);
+    expect(phaseOf(core)).toBe('done');
+    const seen = record(core);
+    vi.advanceTimersByTime(1500);
+    expect(seen).toEqual([]);
+  });
+
+  it('first open: a move before ready is also bounded by the watchdog', () => {
+    const core = open();
+    core.otherMove();
+    expect(phaseOf(core)).toBe('flying');
+    vi.advanceTimersByTime(1499);
+    expect(levelsOf(core).local.shown).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(levelsOf(core).local.shown).toBe(true);
+  });
+
+  it('first open: a level switch during the flight swaps the visible level without a crossfade', () => {
+    const core = open();
+    core.flightStarted(C0);
+    const timers = vi.getTimerCount();
+    const seen = record(core);
+    core.update(firstOpen({ level: 'county' }));
+    expect(seen).toHaveLength(1);
+    expect(levelsOf(core).local).toEqual({ visible: false, shown: false });
+    expect(levelsOf(core).county).toEqual({ visible: true, shown: false });
+    // No frame and no crossfade timer were started.
+    expect(vi.getTimerCount()).toBe(timers);
+    vi.advanceTimersByTime(400);
+    expect(seen).toHaveLength(1);
+
+    core.idle(C1);
+    expect(levelsOf(core).county).toEqual({ visible: true, shown: true });
+    expect(visibleLevels(core)).toEqual(['county']);
+    expect(stateOf(core).viewerTileIds.county).toEqual([104]);
+    expect(stateOf(core).viewerTileIds.local).toEqual([]);
+  });
+
+  it('first open: a level switch after the districts crossfades as usual', () => {
+    const core = open();
+    core.flightStarted(C0);
+    core.idle(C1);
+    core.update(firstOpen({ level: 'county' }));
+    expect(levelsOf(core).county).toEqual({ visible: true, shown: false });
+    expect(levelsOf(core).local).toEqual({ visible: true, shown: true });
+    vi.advanceTimersByTime(0);
+    expect(levelsOf(core).county.shown).toBe(true);
+    expect(levelsOf(core).local).toEqual({ visible: true, shown: false });
+    vi.advanceTimersByTime(300);
+    expect(visibleLevels(core)).toEqual(['county']);
+    expect(stateOf(core).pinsShown).toBe(true);
+  });
+
+  it('first open: losing focus finishes the sequence', () => {
+    const core = open();
+    core.flightStarted(C0);
+    core.update(firstOpen({ focused: false }));
+    expect(phaseOf(core)).toBe('done');
+    expect(core.getSnapshot().firstOpen.jumpOnReady).toBe(false);
+    expect(levelsOf(core).local).toEqual({ visible: true, shown: true });
+    expect(stateOf(core).pinsShown).toBe(true);
+    expect(stateOf(core).viewerTileIds.local).toEqual([101, 102]);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('first open: losing focus before ready asks for a jump to the home area', () => {
+    const core = open();
+    core.update(firstOpen({ focused: false }));
+    expect(core.getSnapshot().firstOpen).toEqual({ phase: 'done', jumpOnReady: true });
+    expect(levelsOf(core).local.shown).toBe(true);
+    // Until the jump the map still stands on the region's box.
+    expect(core.idle(C0)).toBe(false);
+    core.jumped();
+    expect(core.getSnapshot().firstOpen).toEqual({ phase: 'done', jumpOnReady: false });
+    expect(core.idle(C1)).toBe(true);
+  });
+
+  it('first open: reduced motion turned on finishes the sequence', () => {
+    const core = open();
+    core.flightStarted(C0);
+    core.update(firstOpen({ reducedMotion: true }));
+    expect(phaseOf(core)).toBe('done');
+    expect(core.getSnapshot().surfaceKey).toBe('reduced');
+    expect(levelsOf(core).local.shown).toBe(true);
+    expect(stateOf(core).pinsShown).toBe(true);
+  });
+
+  it('first open does not run under reduced motion', () => {
+    const core = open({ reducedMotion: true });
+    expect(phaseOf(core)).toBe('off');
+    expect(levelsOf(core).local).toEqual({ visible: true, shown: true });
+    expect(stateOf(core).pinsShown).toBe(true);
+    expect(stateOf(core).viewerTileIds.local).toEqual([101, 102]);
+  });
+
+  it('first open does not run without a home area', () => {
+    const core = open({ homeBounds: null });
+    expect(phaseOf(core)).toBe('off');
+    expect(levelsOf(core).local.shown).toBe(true);
+    expect(stateOf(core).pinsShown).toBe(true);
+  });
+
+  it('first open does not run when it is not asked for', () => {
+    const core = open({ firstOpenSequence: false });
+    expect(phaseOf(core)).toBe('off');
+    expect(levelsOf(core).local.shown).toBe(true);
+    expect(stateOf(core).pinsShown).toBe(true);
+    // Without the sequence every idle is a viewport.
+    expect(core.idle(C0)).toBe(true);
+  });
+
+  it('only the value at the first run counts', () => {
+    const core = open();
+    core.flightStarted(C0);
+    core.update(firstOpen({ firstOpenSequence: false }));
+    expect(phaseOf(core)).toBe('flying');
+    expect(levelsOf(core).local.shown).toBe(false);
+    core.idle(C1);
+    expect(phaseOf(core)).toBe('districts');
+    vi.advanceTimersByTime(300);
+    expect(phaseOf(core)).toBe('done');
+
+    // And a core made without it never starts one.
+    const plain = open({ firstOpenSequence: false });
+    plain.update(firstOpen());
+    expect(phaseOf(plain)).toBe('off');
+  });
+
+  it('disposing clears the sequence’s timers', () => {
+    const flying = open();
+    flying.flightStarted(C0);
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    flying.dispose();
+    expect(vi.getTimerCount()).toBe(0);
+
+    const drawn = open();
+    drawn.flightStarted(C0);
+    drawn.idle(C1);
+    drawn.dispose();
     expect(vi.getTimerCount()).toBe(0);
   });
 });

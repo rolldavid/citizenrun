@@ -323,6 +323,7 @@ async function settleAndApply(
   facts: PassFacts | null,
   now: Date,
 ): Promise<Applied> {
+  const decide = await decideContextOf(ctx);
   return ctx.db.transaction(async (tx) => {
     await settleAiSpend(tx, spendId, settlementOf(result, now));
     if (subject.target === 'post_media') {
@@ -359,7 +360,7 @@ async function settleAndApply(
     }
     await resolveOpenHolds(tx, subject.flagTarget, 'image', now);
     if (subject.target === 'post_media') {
-      await decidePost(tx, subject.postId, decideContextOf(ctx));
+      await decidePost(tx, subject.postId, decide);
       if (subject.uploadId !== null) {
         await ctx.enqueue(
           'uploads.cleanup',

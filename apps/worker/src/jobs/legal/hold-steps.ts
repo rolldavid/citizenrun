@@ -9,6 +9,7 @@ import {
   authIdentities,
   comments,
   legalHolds,
+  plainIdentity,
   postMedia,
   posts,
   readMessageForLegalHold,
@@ -526,10 +527,14 @@ async function snapshotOf(
         : {
             id: user.id,
             handle: user.handle,
-            email: user.email,
+            // Held by J-account.delete when the account was deleted under a child-safety report.
+            email: user.email === null ? null : plainIdentity(user.id, user.email),
             created_at: user.createdAt.toISOString(),
           },
-    identities,
+    identities: identities.map(({ provider, subject }) => ({
+      provider,
+      subject: userId === null ? subject : plainIdentity(userId, subject),
+    })),
     uploads: held.map((upload) => ({
       id: upload.id,
       key: upload.key,

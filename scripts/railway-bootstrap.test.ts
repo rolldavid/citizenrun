@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
+import type { KeyObject } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -284,13 +285,12 @@ beforeAll(async () => {
     generateKeyPairSync('rsa', { modulusLength: bits }).publicKey.export({
       type: 'spki',
       format: 'pem',
-    }) as string; // spki with format pem is a string
+    });
   publicKey4096 = join(keyFolder, 'backup-fixture-4096.pub.pem');
   publicKey2048 = join(keyFolder, 'backup-fixture-2048.pub.pem');
   await writeFile(publicKey4096, pem(4096));
   await writeFile(publicKey2048, pem(2048));
-  const pkcs8 = (key: ReturnType<typeof generateKeyPairSync>['privateKey']): string =>
-    key.export({ type: 'pkcs8', format: 'pem' }) as string; // pkcs8 with format pem is a string
+  const pkcs8 = (key: KeyObject): string => key.export({ type: 'pkcs8', format: 'pem' });
   appleKeyText = pkcs8(generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey);
   appleKeyFile = join(keyFolder, 'AuthKey_fixture.p8');
   await writeFile(appleKeyFile, appleKeyText);
