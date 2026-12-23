@@ -18,6 +18,7 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import type * as ListModule from '@/ui/components/list';
 import { useScreenTop } from '@/ui/components/screen';
 import { motion } from '@/ui/motion';
+import { size } from '@/ui/tokens';
 import { heroKeyFor, HeroTransitionProvider } from '@/ui/transition';
 
 import type { Row } from '../components/feed-items';
@@ -592,6 +593,25 @@ describe('HomeScreenView, at each width', () => {
     // Each module waits under its own header, and no person is drawn yet.
     expect(within(column).queryAllByRole('link')).toHaveLength(0);
     expect(within(column).getAllByRole('progressbar').length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("stands an item's menu at its card's right edge", () => {
+    // On a short desktop window a card is narrower than its column, and starts at the column's left.
+    draw(homeNewFilingMenu, DESKTOP);
+    // The card and its open menu share an id: the card is the one a link stands in.
+    const card = screen
+      .getAllByTestId('feed.item')
+      .find((each) => within(each).queryByTestId('feed.item-box') !== null);
+    if (card === undefined) throw new Error('the card is not drawn');
+    const inset = Number.parseFloat(screen.getByTestId('feed.item-menu-anchor').style.right);
+    expect(inset).toBeGreaterThan(0);
+    expect(Number.parseFloat(card.style.width) + inset).toBeCloseTo(size.feedColumn, 3);
+
+    // At a tablet's width the card fills the column, and on a phone the menu is a sheet.
+    for (const viewport of [TABLET, COMPACT]) {
+      draw(homeNewFilingMenu, viewport);
+      expect(screen.getByTestId('feed.item-menu-anchor').style.right).toBe('0px');
+    }
   });
 
   it('keeps the right column beside the feed while the first page loads', () => {
