@@ -41,11 +41,12 @@ function mockContext(
 describe('Minneapolis Mayor and City Council adapter', () => {
   it('maps exact template titles for Mayor and Wards 1-13', () => {
     expect(mnMinneapolisTitle('Minneapolis', 'Mayor', null)).toBe('Minneapolis Mayor');
+    expect(mnMinneapolisTitle('Minneapolis city', 'Mayor', null)).toBe('Minneapolis city Mayor');
     expect(mnMinneapolisTitle('Minneapolis', 'Council Member', 'Ward 1')).toBe(
       'Minneapolis Council Member, Ward 1',
     );
     expect(mnMinneapolisTitle('Minneapolis city', 'Council Member', 'Ward 13')).toBe(
-      'Minneapolis Council Member, Ward 13',
+      'Minneapolis city Council Member, Ward 13',
     );
     expect(mnMinneapolisTitle('Minneapolis', 'Council Member', 'Ward 14')).toBeNull();
     expect(mnMinneapolisTitle('St. Paul', 'Mayor', null)).toBeNull();

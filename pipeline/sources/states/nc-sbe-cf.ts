@@ -30,6 +30,7 @@ import {
   NO_CATEGORY,
   countColumnReadable,
   organisationProposal,
+  safeOrganisationName,
   textColumnReadable,
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
@@ -533,7 +534,7 @@ export function parseNcExport(
     }
     let organisationName: string | null = null;
     if (category === 'organisation' || category === 'party_caucus') {
-      organisationName = optional(record, col.name);
+      organisationName = safeOrganisationName(optional(record, col.name));
     }
     rows.push({
       filerId,

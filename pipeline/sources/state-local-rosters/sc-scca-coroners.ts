@@ -110,7 +110,9 @@ export function parseScSccaCoronersHtml(
       if (countyName === null) {
         const cm = COUNTY_HEADING_RE.exec(headingText);
         if (cm?.[1] !== undefined) {
-          countyName = `${words(cm[1])} County`;
+          const rawCounty = words(cm[1]);
+          const canonical = /^Williamburg$/iu.test(rawCounty) ? 'Williamsburg' : rawCounty;
+          countyName = `${canonical} County`;
           const href = $(block).find('a[href]').first().attr('href');
           officePage = validCoronerPage(href);
           continue;

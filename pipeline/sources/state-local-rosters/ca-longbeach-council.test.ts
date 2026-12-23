@@ -62,6 +62,9 @@ describe('Long Beach elected officials adapter', () => {
 
   it('maps citywide titles to canonical Long Beach template titles', () => {
     expect(caLongBeachOfficeTitle('Long Beach', 'Mayor')).toBe('Mayor of Long Beach');
+    expect(caLongBeachOfficeTitle('Long Beach city', 'City Attorney')).toBe(
+      'Long Beach City Attorney',
+    );
     expect(caLongBeachOfficeTitle('Long Beach', 'City Prosecutor')).toBe(
       'Long Beach City Prosecutor',
     );

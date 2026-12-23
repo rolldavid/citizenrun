@@ -340,6 +340,34 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Each county is governed by a board of commissioners whose size and election structure are
+      # set by local act (G.S. 153A-34); counties without an explicit entry take this placeholder.
+      - key: county-board-of-commissioners
+        office_type: county-commission
+        applies_to: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: nc_state_general
+        track_set: nc_partisan
+        partisan: null
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: city
     kind: city
     unit_type_codes: null

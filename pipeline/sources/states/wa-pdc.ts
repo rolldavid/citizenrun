@@ -24,6 +24,7 @@ import {
   IndividualSums,
   NO_CATEGORY,
   organisationProposal,
+  safeOrganisationName,
   textColumnReadable,
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
@@ -219,6 +220,7 @@ export const IE_SELECT = [
   'sponsor_name',
   'candidate_committee_id',
   'candidate_filer_id',
+  'candidate_office_type',
   'portion_of_amount',
   'for_or_against',
 ] as const;
@@ -438,6 +440,37 @@ export const WA_IE_OFFICE_TYPES: readonly string[] = [
   'Judicial',
   'Local',
 ];
+
+export type WaOfficeGroup = 'Legislative' | 'Statewide' | 'Judicial' | 'Local';
+
+const JUDICIAL_OFFICES: ReadonlySet<string> = new Set([
+  'STATE SUPREME COURT JUSTICE',
+  'APPEALS COURT JUDGE',
+  'DISTRICT COURT JUDGE',
+  'MUNICIPAL COURT JUDGE',
+  'SUPERIOR COURT JUDGE',
+]);
+
+/** The IE office-type group a campaign's `office` text belongs to; null when unrecognised. */
+export function waOfficeGroupOf(officeText: string | null): WaOfficeGroup | null {
+  if (officeText === null) {
+    return null;
+  }
+  const upper = officeText.trim().toUpperCase();
+  if (waPdcProfile.chamberOf(officeText) !== null) {
+    return 'Legislative';
+  }
+  if (JUDICIAL_OFFICES.has(upper)) {
+    return 'Judicial';
+  }
+  if ((waPdcProfile.statewideOfficeOf?.(officeText) ?? null) !== null) {
+    return 'Statewide';
+  }
+  if (isLocalOffice(officeText)) {
+    return 'Local';
+  }
+  return null;
+}
 
 /** PDC's abbreviations in a jurisdiction's name, as whole words, and the words they stand for. */
 const JURISDICTION_WORDS: Readonly<Record<string, string>> = {
@@ -801,7 +834,10 @@ function wins(a: FilerGroup, b: FilerGroup): boolean {
  */
 export function parseFilerRows(rows: readonly unknown[]): {
   filers: StateFiler[];
-  pdcIds: ReadonlyMap<string, { pdcFilerId: string; electionYear: number }>;
+  pdcIds: ReadonlyMap<
+    string,
+    { pdcFilerId: string; electionYear: number; officeGroup: WaOfficeGroup | null }
+  >;
   variants: number;
   dropped: number;
   uncovered: number;
@@ -865,12 +901,16 @@ export function parseFilerRows(rows: readonly unknown[]): {
       return false;
     })
     .sort((a, b) => byteOrder(a.filer.filerId, b.filer.filerId));
-  const pdcIds = new Map<string, { pdcFilerId: string; electionYear: number }>();
+  const pdcIds = new Map<
+    string,
+    { pdcFilerId: string; electionYear: number; officeGroup: WaOfficeGroup | null }
+  >();
   for (const group of ordered) {
     if (group.pdcFilerId !== null && group.filer.electionYear !== null) {
       pdcIds.set(group.filer.filerId, {
         pdcFilerId: group.pdcFilerId,
         electionYear: group.filer.electionYear,
+        officeGroup: waOfficeGroupOf(group.filer.officeText),
       });
     }
   }
@@ -957,7 +997,7 @@ export function parseContributionPage(
     }
     const contributorClass = classOf(row);
     if (isOrganisationRow(row)) {
-      const organisationName = text(row, 'contributor_name');
+      const organisationName = safeOrganisationName(text(row, 'contributor_name'));
       named.push({
         filerId,
         reportId,
@@ -1057,6 +1097,7 @@ export function parseSpendingRows(
     committeeId: string | null;
     pdcFilerId: string | null;
     electionYear: number;
+    officeType?: string | null;
   }) => string | null,
 ): { spending: StateSpendingRow[]; dropped: Record<string, number> } {
   const spending: StateSpendingRow[] = [];
@@ -1077,6 +1118,7 @@ export function parseSpendingRows(
       committeeId: text(row, 'candidate_committee_id'),
       pdcFilerId: text(row, 'candidate_filer_id'),
       electionYear,
+      officeType: text(row, 'candidate_office_type'),
     });
     if (filerId === null) {
       bump(dropped, 'ie_unjoined');
@@ -1120,23 +1162,28 @@ export function parseSpendingRows(
 
 /**
  * The campaign of a spending row: its candidate committee id when the row has one, otherwise the
- * one committee whose PDC filer id and election year equal the row's; none, or two, is null.
+ * one committee whose PDC filer id, election year and (when both carry one) office group equal
+ * the row's; none, or two, is null.
  */
 export function spendingCampaignOf(
-  pdcIds: ReadonlyMap<string, { pdcFilerId: string; electionYear: number }>,
+  pdcIds: ReadonlyMap<
+    string,
+    { pdcFilerId: string; electionYear: number; officeGroup?: WaOfficeGroup | null }
+  >,
 ): (row: {
   committeeId: string | null;
   pdcFilerId: string | null;
   electionYear: number;
+  officeType?: string | null;
 }) => string | null {
-  const byFiler = new Map<string, string[]>();
-  for (const [committeeId, { pdcFilerId, electionYear }] of pdcIds) {
+  const byFiler = new Map<string, { committeeId: string; officeGroup: WaOfficeGroup | null }[]>();
+  for (const [committeeId, { pdcFilerId, electionYear, officeGroup = null }] of pdcIds) {
     const key = `${pdcFilerId}|${String(electionYear)}`;
     const list = byFiler.get(key);
     if (list === undefined) {
-      byFiler.set(key, [committeeId]);
+      byFiler.set(key, [{ committeeId, officeGroup }]);
     } else {
-      list.push(committeeId);
+      list.push({ committeeId, officeGroup });
     }
   }
   return (row) => {
@@ -1146,8 +1193,16 @@ export function spendingCampaignOf(
     if (row.pdcFilerId === null) {
       return null;
     }
-    const found = byFiler.get(`${row.pdcFilerId}|${String(row.electionYear)}`) ?? [];
-    return found.length === 1 ? (found[0] ?? null) : null;
+    const candidates = byFiler.get(`${row.pdcFilerId}|${String(row.electionYear)}`) ?? [];
+    const wantGroup = row.officeType?.trim().toUpperCase() ?? null;
+    const found =
+      wantGroup === null || wantGroup === ''
+        ? candidates
+        : candidates.filter(
+            (candidate) =>
+              candidate.officeGroup === null || candidate.officeGroup.toUpperCase() === wantGroup,
+          );
+    return found.length === 1 ? (found[0]?.committeeId ?? null) : null;
   };
 }
 
@@ -1409,7 +1464,10 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
   let positionColumn: string | null = null;
   let fieldsChecked: Promise<void> | null = null;
   let expenditureFieldsChecked: Promise<void> | null = null;
-  let pdcIds: ReadonlyMap<string, { pdcFilerId: string; electionYear: number }> | null = null;
+  let pdcIds: ReadonlyMap<
+    string,
+    { pdcFilerId: string; electionYear: number; officeGroup: WaOfficeGroup | null }
+  > | null = null;
   let today: string | null = null;
   const editions: Record<string, string | null | undefined> = {};
   const dropped: Record<string, number> = {};
