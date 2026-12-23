@@ -1,7 +1,8 @@
 // The API budgets' measuring tool (TEST-perf-api):
-//   tsx scripts/perf/api.ts --base-url <url> --out <file> [--address] [--budgets <ids>] [--note <text>]
-//     [--email <address>]
-//   tsx scripts/perf/api.ts --base-url <url> --out-dir <dir> [--prefix <text>] [--address]
+//   tsx scripts/perf/api.ts --base-url <url> --out-dir <dir> [--prefix <text>] [--budgets <ids>]
+//     [--email <address>] [--note <text>]
+//   tsx scripts/perf/api.ts --base-url <url> --address (--out <file> | --out-dir <dir> [--prefix <text>])
+//     [--email <address>] [--note <text>]
 //   tsx scripts/perf/api.ts --base-url <url> --funding --people-file <file> --out <file> [--note <text>]
 //   tsx scripts/perf/api.ts --base-url <url> --records --people-file <file> --out <file> [--note <text>]
 //   tsx scripts/perf/api.ts --base-url <url> --feed-arm rules|model [--models-version <v>]
@@ -23,7 +24,8 @@
 // Its output lines are `perf.<event>` with key=value fields.
 // It signs in an allow-listed measurement account through the review sign-in with PERF_REVIEW_CODE
 // from the environment (TC-32), through the shared helper of perf-account.ts, takes each sample
-// from the Server-Timing header (TC-31) and writes one record per budget. A record holds
+// from the Server-Timing header (TC-31) and writes one record per budget. On the local stand-in each
+// account sends its own client address (D-708). A record holds
 // durations, counts, labels and notes only; it names no account. Importing this file runs nothing.
 import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
@@ -72,17 +74,20 @@ const FUNDING_PASSES = 2;
 
 /** The budgets of a coordinate run, in the order a run measures them. */
 export const COORDINATE_BUDGETS: readonly ApiBudgetId[] = [
+  'BUD-api-feed',
   'BUD-api-lookup',
   'BUD-api-office',
   'BUD-api-explore',
 ];
-const DIRECTORY_BUDGETS: readonly ApiBudgetId[] = ['BUD-api-feed', ...COORDINATE_BUDGETS];
 
 export type PerfApiArgs = {
   baseUrl: string;
+  /** `--out <file>`: a run of one budget only, so never a coordinate run. */
   out: string | null;
+  /** `--out-dir <dir>`: one file per budget measured, named by recordPathFor. */
   outDir: string | null;
   prefix: string;
+  /** `--address`: measure BUD-api-address-lookup only. */
   address: boolean;
   budgets: readonly ApiBudgetId[];
   notes: readonly string[];
@@ -130,7 +135,6 @@ const LOCAL_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1']);
 /** A bad argument; its message names the flag and never repeats a value. */
 export class PerfArgsError extends Error {}
 
-const BUDGET_TOKEN = '{budget}';
 const NOTE_MAX = 200;
 const VALUE_FLAGS: ReadonlySet<string> = new Set([
   '--base-url',
@@ -398,7 +402,10 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
   if (address && budgetList !== undefined) {
     throw new PerfArgsError('--budgets is not allowed with --address');
   }
-  const available = outDir === undefined ? COORDINATE_BUDGETS : DIRECTORY_BUDGETS;
+  const oneBudget = address || funding || records || feedArm !== null || searchModel !== null;
+  if (out !== undefined && !oneBudget) {
+    throw new PerfArgsError('--out is allowed only with --address; give --out-dir instead');
+  }
   let budgets: readonly ApiBudgetId[];
   if (funding || records) {
     budgets = ['PC12C-39'];
@@ -409,12 +416,12 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
   } else if (searchModel !== null) {
     budgets = ['BUD-api-explore'];
   } else if (budgetList === undefined) {
-    budgets = available;
+    budgets = COORDINATE_BUDGETS;
   } else {
     const ids = budgetList.split(',');
-    budgets = available.filter((id) => ids.includes(id));
+    budgets = COORDINATE_BUDGETS.filter((id) => ids.includes(id));
     if (budgets.length !== ids.length) {
-      throw new PerfArgsError(`--budgets takes distinct ids of ${available.join(', ')}`);
+      throw new PerfArgsError(`--budgets takes distinct ids of ${COORDINATE_BUDGETS.join(', ')}`);
     }
   }
 
@@ -423,9 +430,6 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
   }
   if (out !== undefined && !out.endsWith('.json')) {
     throw new PerfArgsError('--out must end in .json');
-  }
-  if (out !== undefined && budgets.length > 1 && !out.includes(BUDGET_TOKEN)) {
-    throw new PerfArgsError(`--out must hold ${BUDGET_TOKEN} when a run measures several budgets`);
   }
 
   return {
@@ -575,13 +579,31 @@ export function recordsSchedule(ids: readonly string[]): PerfRequest[] {
   }));
 }
 
-/** A prefixed file in the output directory, or the supplied path with its budget token resolved. */
+/** A prefixed file in the output directory, or the supplied path of a one-budget run. */
 export function recordPathFor(args: PerfApiArgs, budget: ApiBudgetId): string {
   if (args.outDir !== null) {
     return join(args.outDir, `${args.prefix}${budget}.json`);
   }
   if (args.out === null) throw new PerfArgsError('one of --out and --out-dir is required');
-  return args.out.replace(BUDGET_TOKEN, budget);
+  return args.out;
+}
+
+/**
+ * The account's own client address on the local stand-in (D-708): 192.0.2.101 for perf_01 and
+ * 192.0.2.NN for load_NN, of the documentation range of RFC 5737, so no two accounts share the
+ * sign-up and code-send limits of an address.
+ */
+export function clientAddressFor(email: string): string {
+  if (!PERF_ACCOUNT_PATTERN.test(email)) {
+    throw new PerfArgsError('--email is not a measurement account');
+  }
+  const load = /^load_([0-9]{2})@/.exec(email)?.[1];
+  return `192.0.2.${String(load === undefined ? 101 : Number(load))}`;
+}
+
+/** The address a run's requests name: the account's own locally, none on a deployed host. */
+function clientAddressOf(args: PerfApiArgs): string | null {
+  return environmentOf(args.baseUrl) === 'local' ? clientAddressFor(args.email) : null;
 }
 
 /** The `app` entry of a Server-Timing header, in milliseconds; throws when absent. */
@@ -823,6 +845,8 @@ export type PerfDeps = {
   env: Readonly<Record<string, string | undefined>>;
   writeFile: (path: string, text: string) => Promise<void>;
   print: (line: string) => void;
+  /** Prints an argument error on standard error; `print` when absent. */
+  printError?: (line: string) => void;
   gitSha: () => string;
   device: (environment: 'local' | 'staging') => DeviceInfo;
   /** The database, store and queue of a feed-arm or search-model run or of --list-data-models. */
@@ -920,10 +944,13 @@ class Client {
 
   private readonly baseUrl: string;
   private readonly deps: PerfDeps;
+  private readonly clientAddress: string | null;
 
-  constructor(baseUrl: string, deps: PerfDeps) {
+  /** `clientAddress` is sent as x-real-ip on every request; null sends none. */
+  constructor(baseUrl: string, deps: PerfDeps, clientAddress: string | null) {
     this.baseUrl = baseUrl;
     this.deps = deps;
+    this.clientAddress = clientAddress;
   }
 
   signedIn(token: string): void {
@@ -953,6 +980,9 @@ class Client {
       await this.pace(options.pace);
     }
     const headers: Record<string, string> = { 'X-OS-Client': PERF_CLIENT, ...options.headers };
+    if (this.clientAddress !== null) {
+      headers['x-real-ip'] = this.clientAddress;
+    }
     if (this.token !== null) {
       headers.Authorization = `Bearer ${this.token}`;
     }
@@ -1324,7 +1354,7 @@ async function runPeople(args: PerfApiArgs, deps: PerfDeps, run: PeopleRun): Pro
     notes: args.notes,
     ...run.meta,
   };
-  const client = new Client(args.baseUrl, deps);
+  const client = new Client(args.baseUrl, deps, null);
   const budget: ApiBudgetId = 'PC12C-39';
   deps.print(`perf:api: measuring ${budget} over ${String(personIds.length)} people`);
   let samples: number[];
@@ -2057,7 +2087,7 @@ async function runFeedArm(args: PerfApiArgs, arm: FeedArm, deps: PerfDeps): Prom
     device: deps.device(environment),
     notes: args.notes,
   };
-  const client = new Client(args.baseUrl, deps);
+  const client = new Client(args.baseUrl, deps, clientAddressOf(args));
   if (!(await signInForRun(client, args.email, code, deps))) return EXIT_SIGN_IN;
 
   let me: { id: string; personalize: boolean };
@@ -2390,7 +2420,7 @@ async function runSearchModel(
     return EXIT_FAILED;
   };
 
-  const client = new Client(args.baseUrl, deps);
+  const client = new Client(args.baseUrl, deps, clientAddressOf(args));
   if (!(await signInForRun(client, args.email, code, deps))) return EXIT_SIGN_IN;
   let meId: string;
   try {
@@ -2620,7 +2650,7 @@ export async function main(argv: readonly string[], deps: PerfDeps): Promise<num
     args = parsePerfApiArgs(argv);
   } catch (error) {
     if (error instanceof PerfArgsError) {
-      deps.print(`perf:api: ${error.message}`);
+      (deps.printError ?? deps.print)(`perf:api: ${error.message}`);
       return EXIT_ARGS;
     }
     throw error;
@@ -2654,7 +2684,7 @@ export async function main(argv: readonly string[], deps: PerfDeps): Promise<num
     device: deps.device(environment),
     notes: args.notes,
   };
-  const client = new Client(args.baseUrl, deps);
+  const client = new Client(args.baseUrl, deps, clientAddressOf(args));
 
   try {
     const token = await signIn(apiCallOf(client), args.email, code, 'ios');
@@ -2686,10 +2716,8 @@ export async function main(argv: readonly string[], deps: PerfDeps): Promise<num
   }
   try {
     // Feed reads require completed onboarding. Skipping location here saves all 20 updates.
-    const onboarding = args.budgets.includes('BUD-api-feed')
-      ? await ensureOnboarded(apiCallOf(client), { point: null })
-      : null;
-    if (!args.address && !onboarding?.stepsTaken.includes('set-issues')) {
+    const onboarding = await ensureOnboarded(apiCallOf(client), { point: null });
+    if (!args.address && !onboarding.stepsTaken.includes('set-issues')) {
       await setIssues(client);
     }
     if (args.budgets.includes('BUD-api-feed') || args.budgets.includes('BUD-api-lookup')) {
@@ -2757,6 +2785,9 @@ if (entry !== undefined && realpathSync(entry) === fileURLToPath(import.meta.url
     writeFile: writeRecordFile,
     print: (line) => {
       console.log(line);
+    },
+    printError: (line) => {
+      console.error(line);
     },
     gitSha: () => execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
     device: deviceFor,
