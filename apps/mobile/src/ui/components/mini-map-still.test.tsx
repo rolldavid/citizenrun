@@ -391,3 +391,17 @@ it('keeps the credit outside the target and only shows it with a live map', () =
   expect(button.getAttribute('aria-label')).toMatch(/^Map with Fixture Wren County highlighted/);
   expect(screen.getByText('Source links').closest('[role=button]')).toBeNull();
 });
+
+it('shows the credit with a live map on a card that opens nothing', () => {
+  const props = {
+    ...STATES.exact,
+    map: <span>Preview</span>,
+    credit: <span>Source links</span>,
+  };
+  draw({ ...props, mapReady: false });
+  expect(screen.queryByText('Source links')).toBeNull();
+  const card = draw({ ...props, mapReady: true });
+  expect(screen.queryByRole('button')).toBeNull();
+  // Beside the card, never inside the box that carries its id.
+  expect(card.contains(screen.getByText('Source links'))).toBe(false);
+});
