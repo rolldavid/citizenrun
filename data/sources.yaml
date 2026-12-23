@@ -7156,7 +7156,7 @@
         checked_on: 2026-12-23,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-23 }
-  notes: "Robots, sos.tn.gov checked 2026-12-23: /elections/results is allowed (standard Drupal robots.txt disallows only /admin/, /search, /user/, etc.). Terms read 2026-12-23 at /web-and-social-media-policies: standard state privacy and accessibility notices with no restriction on public records reuse. The results page links certified Results by Precinct .xlsx workbooks from 2016 through 2026 on sos-prod.tnsosgovfiles.com, sos-tn-gov-files.tnsosfiles.com and sos-tn-gov-files.s3.amazonaws.com (200 OK verified on 2026-12-23 for 2026 General, 2026 Primary, 2024 General, 2024 Primary, 2024 Pres Primary, 2022 General and 2020 General). Election-night reading: no terms allow live returns collection, so it is read the morning after."
+  notes: 'Robots, sos.tn.gov checked 2026-12-23: /elections/results is allowed (standard Drupal robots.txt disallows only /admin/, /search, /user/, etc.). Terms read 2026-12-23 at /web-and-social-media-policies: standard state privacy and accessibility notices with no restriction on public records reuse. The results page links certified Results by Precinct .xlsx workbooks from 2016 through 2026 on sos-prod.tnsosgovfiles.com, sos-tn-gov-files.tnsosfiles.com and sos-tn-gov-files.s3.amazonaws.com (200 OK verified on 2026-12-23 for 2026 General, 2026 Primary, 2024 General, 2024 Primary, 2024 Pres Primary, 2022 General and 2020 General). Election-night reading: no terms allow live returns collection, so it is read the morning after.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -38385,7 +38385,7 @@
         checked_on: 2026-12-22,
       }
   hosts: [sunshine.voteidaho.gov, api-sunshine.voteidaho.gov]
-  notes: "Verified live on 2026-12-22. robots.txt answered 404 on api-sunshine.voteidaho.gov and returned the SPA shell with no rules on sunshine.voteidaho.gov. The adapter reads the public Sunshine JSON API with plain HTTP POST requests and no browser: PublicFilerDetails/GetCandidateDetails (2,082 registered candidates with filerEntityID, filerName, office, cityDistrict and jurisdiction), PublicFiledReportAndDownload/GetDataDownloadDetails (available years 2020 through 2026 for TCON Contributions and Loans), and ExportData/GetExportPublicDownloadData (streaming each yearly CSV directly; 311,467 total rows across 2020 to 2026 including 92,524 in 2026). search_page: https://sunshine.voteidaho.gov/public/cf/downloads; hosts: sunshine.voteidaho.gov and api-sunshine.voteidaho.gov."
+  notes: 'Verified live on 2026-12-22. robots.txt answered 404 on api-sunshine.voteidaho.gov and returned the SPA shell with no rules on sunshine.voteidaho.gov. The adapter reads the public Sunshine JSON API with plain HTTP POST requests and no browser: PublicFilerDetails/GetCandidateDetails (2,082 registered candidates with filerEntityID, filerName, office, cityDistrict and jurisdiction), PublicFiledReportAndDownload/GetDataDownloadDetails (available years 2020 through 2026 for TCON Contributions and Loans), and ExportData/GetExportPublicDownloadData (streaming each yearly CSV directly; 311,467 total rows across 2020 to 2026 including 92,524 in 2026). search_page: https://sunshine.voteidaho.gov/public/cf/downloads; hosts: sunshine.voteidaho.gov and api-sunshine.voteidaho.gov.'
   fetch_class: dataset
   cadence: daily
   schedule:
@@ -38854,7 +38854,7 @@
         checked_on: 2026-12-22,
       }
   hosts: [cfrs.wvsos.gov, wv-cfs-prd-cfrs-sws2jwpi.s3.us-gov-east-1.amazonaws.com]
-  notes: "Verified live on 2026-12-22. robots.txt answered 404 on cfrs.wvsos.gov. The CFRS web application is backed by a public JSON service read directly with plain HTTP POST requests and no browser: /api/Public-Service/Committee/getPublicCandidatesCommitteeDataList (3,091 registered candidates and committees with entityId, candidateName, office and district) and /api/Public-Service/AccessReport/getDataDownloadDataList (yearly Contributions CSV files for 2016 through 2026), resolving each file ID via /api/Public-Service/AccessReport/getDataDownloadfile/<id> to a signed CSV on the agency storage bucket wv-cfs-prd-cfrs-sws2jwpi.s3.us-gov-east-1.amazonaws.com (424,543 total rows across 2017 to 2026 including 29,127 in 2026). search_page: https://cfrs.wvsos.gov/public/home; hosts: cfrs.wvsos.gov and the agency storage bucket."
+  notes: 'Verified live on 2026-12-22. robots.txt answered 404 on cfrs.wvsos.gov. The CFRS web application is backed by a public JSON service read directly with plain HTTP POST requests and no browser: /api/Public-Service/Committee/getPublicCandidatesCommitteeDataList (3,091 registered candidates and committees with entityId, candidateName, office and district) and /api/Public-Service/AccessReport/getDataDownloadDataList (yearly Contributions CSV files for 2016 through 2026), resolving each file ID via /api/Public-Service/AccessReport/getDataDownloadfile/<id> to a signed CSV on the agency storage bucket wv-cfs-prd-cfrs-sws2jwpi.s3.us-gov-east-1.amazonaws.com (424,543 total rows across 2017 to 2026 including 29,127 in 2026). search_page: https://cfrs.wvsos.gov/public/home; hosts: cfrs.wvsos.gov and the agency storage bucket.'
   fetch_class: dataset
   cadence: daily
   schedule:
@@ -39097,7 +39097,7 @@
         checked_on: 2026-12-22,
       }
   hosts: [www.njelecefilesearch.com, njelecefilestorage1.blob.core.windows.net]
-  notes: "Verified live on 2026-12-22. robots.txt answered 404 on www.njelecefilesearch.com (the separate ELEC public search host, distinct from www.elec.nj.gov which uses Incapsula). Plain HTTP POST requests to /api/VWEntity/DownloadDataCSV and /api/VWContributionDetail/DownlodDataCSV return signed CSV download URLs on njelecefilestorage1.blob.core.windows.net. Querying per election year (2018 through 2026) and per state office code (Governor, Lieutenant Governor, State Senate, State Assembly) yielded 2,000 state candidate entity rows and 156,509 contribution rows with real office and legislative district labels. search_page: https://www.njelecefilesearch.com/SearchContributionToEntity; hosts: www.njelecefilesearch.com and njelecefilestorage1.blob.core.windows.net."
+  notes: 'Verified live on 2026-12-22. robots.txt answered 404 on www.njelecefilesearch.com (the separate ELEC public search host, distinct from www.elec.nj.gov which uses Incapsula). Plain HTTP POST requests to /api/VWEntity/DownloadDataCSV and /api/VWContributionDetail/DownlodDataCSV return signed CSV download URLs on njelecefilestorage1.blob.core.windows.net. Querying per election year (2018 through 2026) and per state office code (Governor, Lieutenant Governor, State Senate, State Assembly) yielded 2,000 state candidate entity rows and 156,509 contribution rows with real office and legislative district labels. search_page: https://www.njelecefilesearch.com/SearchContributionToEntity; hosts: www.njelecefilesearch.com and njelecefilestorage1.blob.core.windows.net.'
   fetch_class: dataset
   cadence: daily
   schedule:
@@ -49517,5 +49517,428 @@
       }
   fetch_class: adapter
   notes: 'Verified 2026-12-23: robots.txt on data.oregon.gov answered 200 and allows /resource/6x9d-idz4.json. Single Socrata JSON query selecting only Main public library special districts and validated official websites; phones, emails, and street addresses are never fetched.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-union-democratic-committee
+  kind: crawl_host
+  name: 'Union County Democratic County Committee (2023-2027)'
+  publisher: 'Union County Clerk'
+  url: https://unioncountyvotes.com/elected-officials/
+  terms_url: https://unioncountyvotes.com/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official Union County Clerk public listing of elected Democratic County Committee members (2023-2027 term). No terms of use restricting automated collection of public office facts; privacy policy covers visitor data only.'
+  licence_spdx: null
+  attribution: 'Union County Clerk, unioncountyvotes.com'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NJ
+  hosts: [unioncountyvotes.com]
+  robots_decisions:
+    - {
+        url: 'https://unioncountyvotes.com/elected-officials/',
+        decision: allowed,
+        rule: 'Crawl-delay: 30',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Official Union County Clerk Democratic County Committee PDF (June 2023 to June 2027). Reads only municipality, ward, district, and member name; drops street addresses, cities, ZIPs, gender, and vacant rows at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-union-republican-committee
+  kind: crawl_host
+  name: 'Union County Republican County Committee (2026-2030)'
+  publisher: 'Union County Clerk'
+  url: https://unioncountyvotes.com/elected-officials/
+  terms_url: https://unioncountyvotes.com/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official Union County Clerk public listing of elected Republican County Committee members (2026-2030 term). No terms of use restricting automated collection of public office facts; privacy policy covers visitor data only.'
+  licence_spdx: null
+  attribution: 'Union County Clerk, unioncountyvotes.com'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NJ
+  hosts: [unioncountyvotes.com]
+  robots_decisions:
+    - {
+        url: 'https://unioncountyvotes.com/elected-officials/',
+        decision: allowed,
+        rule: 'Crawl-delay: 30',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Official Union County Clerk Republican County Committee PDF (June 2026 to June 2030). Reads only municipality, ward, district, and member name; drops street addresses, cities, ZIPs, gender, and vacant rows at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: md-manual-democratic-central-committees
+  kind: crawl_host
+  name: 'Maryland Manual On-Line - Democratic Local Central Committees'
+  publisher: 'Maryland State Archives'
+  url: https://msa.maryland.gov/msa/mdmanual/40party/html/deml.html
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Maryland State Archives publication listing elected county and Baltimore City Democratic Central Committee members (Md. Code, Election Law Title 4, 2026-2030 terms). robots.txt returns 404 (all allowed) and no terms restrict public-record facts.'
+  licence_spdx: null
+  attribution: 'Maryland State Archives, msa.maryland.gov'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MD
+  hosts: [msa.maryland.gov]
+  robots_decisions:
+    - {
+        url: 'https://msa.maryland.gov/msa/mdmanual/40party/html/deml.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Sitting Democratic Central Committee members (Terms expire 2030) across 19 Maryland counties and Baltimore City not covered by single-county adapters (excludes Anne Arundel, Carroll, Frederick, Montgomery, Worcester). Drops addresses, phones, emails, and non-member staff at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: md-manual-republican-central-committees
+  kind: crawl_host
+  name: 'Maryland Manual On-Line - Republican Local Central Committees'
+  publisher: 'Maryland State Archives'
+  url: https://msa.maryland.gov/msa/mdmanual/40party/html/repl.html
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Maryland State Archives publication listing elected county and Baltimore City Republican Central Committee members (Md. Code, Election Law Title 4, 2026-2030 terms). robots.txt returns 404 (all allowed) and no terms restrict public-record facts.'
+  licence_spdx: null
+  attribution: 'Maryland State Archives, msa.maryland.gov'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MD
+  hosts: [msa.maryland.gov]
+  robots_decisions:
+    - {
+        url: 'https://msa.maryland.gov/msa/mdmanual/40party/html/repl.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Sitting Republican Central Committee members (Terms expire 2030) across 19 Maryland counties and Baltimore City not covered by single-county adapters (excludes Anne Arundel, Baltimore County, Calvert, Carroll, Frederick). Drops addresses, phones, emails, and non-member staff at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-washtenaw-democratic-delegates
+  kind: crawl_host
+  name: 'Washtenaw County Democratic Precinct Delegates Elected August 4, 2026'
+  publisher: 'Washtenaw County Clerk / Register of Deeds'
+  url: https://www.washtenaw.org/election-results
+  terms_url: https://www.washtenaw.org/4390
+  terms_read_on: 2026-12-23
+  basis: 'Official certified election record of Democratic Precinct Delegates elected August 4, 2026 under MCL 168.623a. Standard county copyright notice; public office facts only with attribution.'
+  licence_spdx: null
+  attribution: 'Washtenaw County Clerk / Register of Deeds, washtenaw.org'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [www.washtenaw.org, content.civicplus.com]
+  robots_decisions:
+    - {
+        url: 'https://www.washtenaw.org/election-results',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://content.civicplus.com/api/assets/mi-washtenawcounty/',
+        decision: allowed,
+        rule: 'Allow: /api/assets/*',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Official certified PDF of Washtenaw County Democratic Precinct Delegates elected August 4, 2026. Reads only jurisdiction, ward, precinct, and delegate name; drops mailing addresses, cities, and ZIPs at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-washtenaw-republican-delegates
+  kind: crawl_host
+  name: 'Washtenaw County Republican Precinct Delegates Elected August 4, 2026'
+  publisher: 'Washtenaw County Clerk / Register of Deeds'
+  url: https://www.washtenaw.org/election-results
+  terms_url: https://www.washtenaw.org/4390
+  terms_read_on: 2026-12-23
+  basis: 'Official certified election record of Republican Precinct Delegates elected August 4, 2026 under MCL 168.623a. Standard county copyright notice; public office facts only with attribution.'
+  licence_spdx: null
+  attribution: 'Washtenaw County Clerk / Register of Deeds, washtenaw.org'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [www.washtenaw.org, content.civicplus.com]
+  robots_decisions:
+    - {
+        url: 'https://www.washtenaw.org/election-results',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://content.civicplus.com/api/assets/mi-washtenawcounty/',
+        decision: allowed,
+        rule: 'Allow: /api/assets/*',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Official certified PDF of Washtenaw County Republican Precinct Delegates elected August 4, 2026. Reads only jurisdiction, ward, precinct, and delegate name; drops mailing addresses, cities, and ZIPs at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-clinton-democratic-delegates
+  kind: crawl_host
+  name: 'Clinton County Democratic Precinct Delegates Elected August 4, 2026'
+  publisher: 'Clinton County Clerk'
+  url: https://www.clinton-county.org/1165/Precinct-Delegates
+  terms_url: https://www.clinton-county.org/site/copyright
+  terms_read_on: 2026-12-23
+  basis: 'Official Clinton County Clerk election record of Democratic Precinct Delegates elected August 4, 2026 under MCL 168.623a. Standard CivicPlus copyright notice; public office facts only with attribution.'
+  licence_spdx: null
+  attribution: 'Clinton County Clerk, clinton-county.org'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [www.clinton-county.org]
+  robots_decisions:
+    - {
+        url: 'https://www.clinton-county.org/1165/Precinct-Delegates',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Official Clinton County Clerk XLSX workbook (Elected Delegates sheet) of Democratic Precinct Delegates elected August 4, 2026. Omits At-Large ex-officio candidate sheet and drops address, city, state, and ZIP columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-grand-traverse-democratic-delegates
+  kind: crawl_host
+  name: 'Grand Traverse County Democratic Precinct Delegates Elected August 4, 2026'
+  publisher: 'Grand Traverse County Clerk'
+  url: https://www.gtcountymi.gov/256/Elections
+  terms_url: https://www.gtcountymi.gov/site/copyright
+  terms_read_on: 2026-12-23
+  basis: 'Official Grand Traverse County Clerk Certificate of Democratic Delegates Elected August 4, 2026 under MCL 168.623a. Standard CivicPlus copyright notice; public office facts only with attribution.'
+  licence_spdx: null
+  attribution: 'Grand Traverse County Clerk, gtcountymi.gov'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [www.gtcountymi.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.gtcountymi.gov/256/Elections',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Official Grand Traverse County Clerk Certificate of Democratic Delegates Elected 2026 PDF. Reads only precinct header and delegate name; drops address column at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-denton-democratic-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs - Denton County Democratic Party'
+  publisher: 'Denton County Democratic Party'
+  url: https://www.dentondemocrats.org/precinct-chairs
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public directory of sitting Denton County Democratic precinct chairs published by the county party (Tex. Elec. Code ch. 171). robots.txt allows /precinct-chairs and no terms of use restrict public office facts.'
+  licence_spdx: null
+  attribution: 'Denton County Democratic Party, dentondemocrats.org'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TX
+  hosts: [www.dentondemocrats.org, docs.google.com]
+  robots_decisions:
+    - {
+        url: 'https://www.dentondemocrats.org/precinct-chairs',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Published Google Sheets CSV linked from the Denton County Democratic Party precinct chairs page. Reads only precinct number and chair name, validates 4-digit precinct codes against Denton County (48121) VTD inventory, and drops vacant rows and all contact columns at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-williamson-democratic-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs - Williamson County Democratic Party'
+  publisher: 'Williamson County Democratic Party'
+  url: https://wilcodems.org/precinct-chairs-and-officers
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public directory of sitting Williamson County Democratic precinct chairs published by the county party (Tex. Elec. Code ch. 171). robots.txt allows all paths and no terms of use restrict public office facts.'
+  licence_spdx: null
+  attribution: 'Williamson County Democratic Party, wilcodems.org'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TX
+  hosts: [wilcodems.org]
+  robots_decisions:
+    - {
+        url: 'https://wilcodems.org/precinct-chairs-and-officers',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'HTML table directory of sitting Williamson County Democratic precinct chairs. Reads only precinct number and chair name; skips Vacant rows, strips all email links and contact fields at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-occa-clerks
+  kind: crawl_host
+  name: 'Ohio Clerk of Courts Association Directory (Clerks of the Court of Common Pleas)'
+  publisher: 'Ohio Clerk of Courts Association'
+  url: https://www.occaohio.com/ohio-county-clerks.html
+  terms_url: https://www.occaohio.com/privacy-policy.html
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of Ohio Clerks of the Court of Common Pleas (ORC § 2303.01) published by the Ohio Clerk of Courts Association. Privacy policy states no restriction on automated reading or reuse of published public clerk directory listings.'
+  licence_spdx: null
+  attribution: 'Ohio Clerk of Courts Association'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OH
+  hosts: [www.occaohio.com]
+  robots_decisions:
+    - {
+        url: 'https://www.occaohio.com/ohio-county-clerks.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.occaohio.com explicitly allows / for all user agents (disallowing only /occamembers/ and /rsvp/). Reads county name, clerk name, and validated clerk website across Ohio non-charter counties (excluding Cuyahoga appointed clerk); addresses, phones, and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-ctap-treasurers
+  kind: crawl_host
+  name: "County Treasurers' Association of Pennsylvania County Officials Directory"
+  publisher: "County Treasurers' Association of Pennsylvania"
+  url: https://pacountytreasurers.org/county-officials
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: "Public statewide directory of Pennsylvania County Treasurers (Pa. Const. art. IX, § 4) published by the County Treasurers' Association of Pennsylvania. No restrictive terms of use or privacy policy are published on pacountytreasurers.org."
+  licence_spdx: null
+  attribution: "County Treasurers' Association of Pennsylvania"
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [pacountytreasurers.org]
+  robots_decisions:
+    - {
+        url: 'https://pacountytreasurers.org/county-officials',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on pacountytreasurers.org answered 404 (every path allowed). Retains strictly entries explicitly titled Elected County Treasurer or Elected Treasurer along with term-expiration year and official county website; appointed home-rule directors, acting officials, addresses, phones, faxes, and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-pacd-conservation-websites
+  kind: crawl_host
+  name: 'Pennsylvania Association of Conservation Districts Official Websites'
+  publisher: 'Pennsylvania Association of Conservation Districts'
+  url: https://pacd.org/?page_id=59
+  terms_url: https://pacd.org/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of Pennsylvania county conservation district websites published by the Pennsylvania Association of Conservation Districts. Privacy policy states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Pennsylvania Association of Conservation Districts'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [pacd.org]
+  robots_decisions:
+    - { url: 'https://pacd.org/?page_id=59', decision: allowed, rule: null, checked_on: 2026-12-23 }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on pacd.org answered 200 with no Disallow rules. Extracts only Pennsylvania conservation district names and validated official website URLs; District Manager staff names, addresses, phones, faxes, and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-daasny-district-attorneys
+  kind: crawl_host
+  name: 'District Attorneys Association of the State of New York Directory'
+  publisher: 'District Attorneys Association of the State of New York'
+  url: https://www.daasny.com/?page_id=184
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of all 62 elected New York County District Attorneys (N.Y. Const. art. XIII, § 13(a)) published by the District Attorneys Association of the State of New York. No restrictive terms of use or privacy policy are published on www.daasny.com.'
+  licence_spdx: null
+  attribution: 'District Attorneys Association of the State of New York'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NY
+  hosts: [www.daasny.com]
+  robots_decisions:
+    - {
+        url: 'https://www.daasny.com/?page_id=184',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.daasny.com answered 404 (every path allowed). Reads only county heading and sitting District Attorney name across all 62 New York counties (mapping the five NYC boroughs to New York city); skips Acting/Interim/Vacant entries and drops addresses, phones, faxes, and emails at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-isaca-auditors
+  kind: crawl_host
+  name: 'Iowa State Association of County Auditors Directory'
+  publisher: 'Iowa State Association of County Auditors'
+  url: https://www.iowaauditors.org/find/directory/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of all 99 elected Iowa County Auditors (Iowa Code § 39.17) published by the Iowa State Association of County Auditors. No restrictive terms of use or privacy policy are published on www.iowaauditors.org.'
+  licence_spdx: null
+  attribution: 'Iowa State Association of County Auditors'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IA
+  hosts: [www.iowaauditors.org]
+  robots_decisions:
+    - {
+        url: 'https://www.iowaauditors.org/find/directory/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.iowaauditors.org answered 404 (every path allowed). Reads only county heading, sitting auditor name, and party affiliation icon across all 99 Iowa counties; courthouse addresses and phone numbers are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-cctpta-treasurers
+  kind: crawl_host
+  name: 'Colorado County Treasurers and Public Trustees Association Roster'
+  publisher: 'Colorado County Treasurers and Public Trustees Association'
+  url: https://cctpta.org/member-roster/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of elected Colorado County Treasurers (Colo. Const. art. XIV, § 8) published by the Colorado County Treasurers and Public Trustees Association. No restrictive terms of use or privacy policy are published on cctpta.org.'
+  licence_spdx: null
+  attribution: 'Colorado County Treasurers and Public Trustees Association'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [cctpta.org]
+  robots_decisions:
+    - {
+        url: 'https://cctpta.org/member-roster/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on cctpta.org answered 200 with empty Disallow. Reads county treasurer heading, sitting treasurer name, and validated county website across Colorado non-consolidated counties (excluding appointed Denver and Broomfield charter treasurers); addresses, phones, faxes, and emails are dropped at parse.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

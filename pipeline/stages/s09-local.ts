@@ -1804,6 +1804,63 @@ import {
   OR_OPENDATA_LIBRARY_DISTRICTS,
   readOrLibraryDistricts,
 } from '../sources/state-local-rosters/or-library-websites.ts';
+import {
+  NJ_UNION_DEMOCRATIC_COMMITTEE,
+  NJ_UNION_REPUBLICAN_COMMITTEE,
+  readNjUnionDemocraticCommittee,
+  readNjUnionRepublicanCommittee,
+} from '../sources/state-local-rosters/nj-party-batch3.ts';
+import {
+  MD_MANUAL_DEMOCRATIC_CENTRAL_COMMITTEES,
+  MD_MANUAL_REPUBLICAN_CENTRAL_COMMITTEES,
+  readMdManualDemocraticCentralCommittees,
+  readMdManualRepublicanCentralCommittees,
+} from '../sources/state-local-rosters/md-party-batch4.ts';
+import {
+  MI_WASHTENAW_DEMOCRATIC_DELEGATES,
+  MI_WASHTENAW_REPUBLICAN_DELEGATES,
+  MI_CLINTON_DEMOCRATIC_DELEGATES,
+  MI_GRAND_TRAVERSE_DEMOCRATIC_DELEGATES,
+  readMiWashtenawDemocraticDelegates,
+  readMiWashtenawRepublicanDelegates,
+  readMiClintonDemocraticDelegates,
+  readMiGrandTraverseDemocraticDelegates,
+} from '../sources/state-local-rosters/mi-party-batch1.ts';
+import {
+  TX_DENTON_DEMOCRATIC_CHAIRS,
+  TX_WILLIAMSON_DEMOCRATIC_CHAIRS,
+  readTxDentonDemocraticChairs,
+  readTxWilliamsonDemocraticChairs,
+} from '../sources/state-local-rosters/tx-party-batch7.ts';
+import {
+  OH_OCCA_CLERKS,
+  ohOccaClerkTitle,
+  readOhOccaClerks,
+} from '../sources/state-local-rosters/oh-occa-clerks.ts';
+import {
+  PA_CTAP_TREASURERS,
+  paCtapTreasurerTitle,
+  readPaCtapTreasurers,
+} from '../sources/state-local-rosters/pa-ctap-treasurers.ts';
+import {
+  PA_PACD_CONSERVATION_WEBSITES,
+  readPaPacdConservationWebsites,
+} from '../sources/state-local-rosters/pa-pacd-conservation-websites.ts';
+import {
+  NY_DAASNY_DISTRICT_ATTORNEYS,
+  nyDaasnyDistrictAttorneyTitle,
+  readNyDaasnyDistrictAttorneys,
+} from '../sources/state-local-rosters/ny-daasny-district-attorneys.ts';
+import {
+  IA_ISACA_AUDITORS,
+  iaIsacaAuditorTitle,
+  readIaIsacaAuditors,
+} from '../sources/state-local-rosters/ia-isaca-auditors.ts';
+import {
+  CO_CCTPTA_TREASURERS,
+  coCctptaTreasurerTitle,
+  readCoCctptaTreasurers,
+} from '../sources/state-local-rosters/co-cctpta-treasurers.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
@@ -2893,6 +2950,11 @@ const exactTitles = new Map<
   [OK_OKC_COUNCIL.key, okOkcTitle],
   [CA_BOE_OFFICERS.key, caBoeOfficerTitle],
   [TX_HARRIS_OFFICIALS.key, txHarrisOfficialTitle],
+  [OH_OCCA_CLERKS.key, ohOccaClerkTitle],
+  [PA_CTAP_TREASURERS.key, paCtapTreasurerTitle],
+  [NY_DAASNY_DISTRICT_ATTORNEYS.key, nyDaasnyDistrictAttorneyTitle],
+  [IA_ISACA_AUDITORS.key, iaIsacaAuditorTitle],
+  [CO_CCTPTA_TREASURERS.key, coCctptaTreasurerTitle],
   [KY_KACO_OFFICIALS.key, kyKacoOfficialTitle],
   [NC_NCARD_REGISTERS.key, ncNcardRegisterTitle],
   [NV_NACO_OFFICIALS.key, nvNacoOfficialTitle],
@@ -3179,7 +3241,8 @@ export function placeDirectoryRows(input: {
     (row) =>
       row.directory.startsWith('ia-') &&
       row.directory !== IA_LOCAL_WEBSITES.key &&
-      row.directory !== IA_ICAA_ATTORNEYS.key,
+      row.directory !== IA_ICAA_ATTORNEYS.key &&
+      row.directory !== IA_ISACA_AUDITORS.key,
   )
     ? iowaSeats(input)
     : null;
@@ -3379,7 +3442,8 @@ export function placeDirectoryRows(input: {
         wiTownBook(row.directory) ||
         (row.directory.startsWith('ia-') &&
           row.directory !== IA_LOCAL_WEBSITES.key &&
-          row.directory !== IA_ICAA_ATTORNEYS.key) ||
+          row.directory !== IA_ICAA_ATTORNEYS.key &&
+          row.directory !== IA_ISACA_AUDITORS.key) ||
         row.directory.startsWith('sc-masc-') ||
         row.directory === NJ_DCA ||
         isSiteKey(row.directory) ||
@@ -6523,6 +6587,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CO_APPELLATE_JUDGES.key, readCoAppellateJudges],
     [CO_DOLA_WEBSITES.key, readCoDolaWebsites],
     [CO_DENVER_COUNCIL.key, readDenverCouncil],
+    [CO_CCTPTA_TREASURERS.key, readCoCctptaTreasurers],
     [CO_AURORA_COUNCIL.key, readAuroraCouncil],
     [CO_CCCA_CLERKS.key, (ctx) => readCoCccaClerks(ctx)],
     [CO_CCI_COMMISSIONERS.key, (ctx) => readCoCciCommissioners(ctx)],
@@ -6596,6 +6661,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [IA_APPELLATE_JUDGES.key, readIaAppellateJudges],
     [IA_IDALS_SWCD_WEBSITES.key, readIaSwcdWebsites],
     [IA_ICAA_ATTORNEYS.key, readIaIcaaAttorneys],
+    [IA_ISACA_AUDITORS.key, readIaIsacaAuditors],
   ],
   LA: [
     ...laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
@@ -6610,6 +6676,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   MD: [
     [MD_MANUAL.key, (ctx) => readMarylandManual(ctx)],
     [MD_CARROLL_PARTY.key, readCarrollParty],
+    [MD_MANUAL_DEMOCRATIC_CENTRAL_COMMITTEES.key, readMdManualDemocraticCentralCommittees],
+    [MD_MANUAL_REPUBLICAN_CENTRAL_COMMITTEES.key, readMdManualRepublicanCentralCommittees],
     [MD_MONTGOMERY_COUNCIL.key, readMontgomeryCouncil],
     [MD_FREDERICK_PARTY.key, readFrederickParty],
     [MD_ANNE_ARUNDEL_PARTY.key, readAnneArundelParty],
@@ -6623,6 +6691,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   MI: [
     [MI_SOS.key, () => Promise.resolve(readMichiganSos())],
     [MI_MAC_COUNTY_WEBSITES.key, readMiMacCountyWebsites],
+    [MI_WASHTENAW_DEMOCRATIC_DELEGATES.key, readMiWashtenawDemocraticDelegates],
+    [MI_WASHTENAW_REPUBLICAN_DELEGATES.key, readMiWashtenawRepublicanDelegates],
+    [MI_CLINTON_DEMOCRATIC_DELEGATES.key, readMiClintonDemocraticDelegates],
+    [MI_GRAND_TRAVERSE_DEMOCRATIC_DELEGATES.key, readMiGrandTraverseDemocraticDelegates],
     [MI_PAAM_PROSECUTORS.key, readMiPaamProsecutors],
   ],
   MN: [
@@ -6698,6 +6770,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NY_PUBLIC_AUTHORITIES_WEBSITES.key, readNyAuthoritiesWebsites],
     [NYC_COUNCIL.key, readNycCouncil],
     [NYC_POLICYMAKERS.key, readNycPolicymakers],
+    [NY_DAASNY_DISTRICT_ATTORNEYS.key, readNyDaasnyDistrictAttorneys],
     [NY_MONROE_LEGISLATURE.key, readMonroeLegislature],
     [NY_NYSSA_SHERIFFS.key, readNyNyssaSheriffs],
   ],
@@ -6705,6 +6778,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NJ_DCA, readNjMayors],
     [NJ_DOS_COUNTY_CLERKS.key, readNjCountyClerks],
     [SUSSEX_COMMITTEE.key, readSussex],
+    [NJ_UNION_DEMOCRATIC_COMMITTEE.key, readNjUnionDemocraticCommittee],
+    [NJ_UNION_REPUBLICAN_COMMITTEE.key, readNjUnionRepublicanCommittee],
     [NJ_MORRIS_DEMOCRATIC_COMMITTEE.key, readMorrisDemocraticCommittee],
     [NJ_MORRIS_REPUBLICAN_COMMITTEE.key, readMorrisRepublicanCommittee],
     [NJ_ATLANTIC_DEMOCRATIC_COMMITTEE.key, readAtlanticDemocraticCommittee],
@@ -6740,6 +6815,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [OH_SUPREME_COURT.key, readOhSupremeCourt],
     [OH_SOS_BOARDS.key, (ctx) => readOhioBoards(ctx)],
     [OH_AG_SHERIFFS.key, readOhAgSheriffs],
+    [OH_OCCA_CLERKS.key, readOhOccaClerks],
     [OH_CLEVELAND_COUNCIL.key, readClevelandCouncil],
     [OH_CINCINNATI_COUNCIL.key, (ctx) => readCincinnatiCouncil(ctx)],
     [OH_COLUMBUS_COUNCIL.key, readOhColumbusCouncil],
@@ -6797,6 +6873,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [PA_COUNTY_WEBSITES.key, (ctx) => readPennsylvaniaCountyWebsites(ctx)],
     [PA_PITTSBURGH_COUNCIL.key, readPittsburghCouncil],
     [PA_PHILADELPHIA_COUNCIL.key, readPaPhiladelphiaCouncil],
+    [PA_CTAP_TREASURERS.key, readPaCtapTreasurers],
+    [PA_PACD_CONSERVATION_WEBSITES.key, readPaPacdConservationWebsites],
     [PA_LANCASTER_REPUBLICAN_COMMITTEE.key, readLancasterRepublicanCommittee],
     [PA_CHESTER_DEMOCRATIC_STATE_COMMITTEE.key, readChesterDemocraticStateCommittee],
     [PA_PDAA_ATTORNEYS.key, readPaPdaaAttorneys],
@@ -6855,6 +6933,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_MCLENNAN_REPUBLICAN_CHAIRS.key, readMcLennanParty],
     [TX_BASTROP_REPUBLICAN_CHAIRS.key, readBastropParty],
     [TX_COMAL_DEMOCRATIC_CHAIRS.key, readComalParty],
+    [TX_DENTON_DEMOCRATIC_CHAIRS.key, readTxDentonDemocraticChairs],
+    [TX_WILLIAMSON_DEMOCRATIC_CHAIRS.key, readTxWilliamsonDemocraticChairs],
     [TX_BEXAR_REPUBLICAN_CHAIRS.key, readBexarGopParty],
     [TX_BRAZOS_REPUBLICAN_CHAIRS.key, readBrazosGopParty],
     [TX_SMITH_REPUBLICAN_CHAIRS.key, readSmithGopParty],
