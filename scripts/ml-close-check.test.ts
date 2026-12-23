@@ -27,6 +27,7 @@ import {
   readState,
   readyVersions,
   sameJson,
+  setProbeHandle,
   standInTarget,
   writeState,
 } from './ml-close-check.ts';
@@ -395,6 +396,44 @@ describe('feed phases', () => {
     expect(() => {
       checkProbeAccount({ id: other, personalize: true });
     }).not.toThrow();
+  });
+});
+
+describe('the probe handle', () => {
+  const ACCOUNT = 'load_41@example.test';
+  /** A handle route that answers 409 with `code` for the first `refusals` handles, then 200. */
+  function route(refusals: number, code: string) {
+    const tried: string[] = [];
+    const put = (handle: string) => {
+      tried.push(handle);
+      return Promise.resolve(
+        tried.length <= refusals ? { status: 409, code } : { status: 200, code: 'none' },
+      );
+    };
+    return { tried, put };
+  }
+
+  it('uses the local part when it is free', async () => {
+    const { tried, put } = route(0, '');
+    await setProbeHandle(ACCOUNT, put);
+    expect(tried).toEqual(['load_41']);
+  });
+
+  it('goes on to a numbered handle when one is held or taken', async () => {
+    for (const code of ['handle_reserved', 'handle_taken']) {
+      const { tried, put } = route(2, code);
+      await setProbeHandle(ACCOUNT, put);
+      expect(tried).toEqual(['load_41', 'load_41_2', 'load_41_3']);
+    }
+  });
+
+  it('stops on another conflict and after six handles', async () => {
+    const other = route(9, 'conflict');
+    await expect(setProbeHandle(ACCOUNT, other.put)).rejects.toThrow();
+    expect(other.tried).toHaveLength(1);
+    const held = route(9, 'handle_reserved');
+    await expect(setProbeHandle(ACCOUNT, held.put)).rejects.toThrow();
+    expect(held.tried).toHaveLength(6);
   });
 });
 

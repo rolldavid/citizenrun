@@ -620,6 +620,29 @@ export function checkProbeAccount(me: { id: string; personalize: boolean }): voi
   }
 }
 
+const HANDLE_TRIES = 6;
+
+/** Gives the probe account a handle: its local part, or that with a number when it is held or taken. */
+export async function setProbeHandle(
+  account: string,
+  put: (handle: string) => Promise<{ status: number; code: string }>,
+): Promise<void> {
+  const local = account.slice(0, account.indexOf('@'));
+  let code = '';
+  // A deleted account's handle stays held after the account is gone (E-ME-08).
+  for (let attempt = 1; attempt <= HANDLE_TRIES; attempt += 1) {
+    const answer = await put(attempt === 1 ? local : `${local}_${String(attempt)}`);
+    if (answer.status !== 409) {
+      return;
+    }
+    ({ code } = answer);
+    if (code !== 'handle_reserved' && code !== 'handle_taken') {
+      break;
+    }
+  }
+  throw new CloseFailure('onboarding', 'no_handle', EXIT.failed, { code });
+}
+
 export type ProbeResult = { probe: string; officeHits: number; searchId: string | null };
 
 /** The failures of one round of search probes (L-search-log-rules, L-search-rerank). */
@@ -1340,9 +1363,9 @@ async function onboardingAct(probe: Probe, step: string, account: string): Promi
       await probe('POST', '/v1/me/onboarding/skip', { body: { step: 'photo' } });
       return;
     case 'handle':
-      await probe('PUT', '/v1/me/handle', {
-        body: { handle: account.slice(0, account.indexOf('@')) },
-      });
+      await setProbeHandle(account, (handle) =>
+        probe('PUT', '/v1/me/handle', { body: { handle }, allow: [409] }),
+      );
       return;
     case 'issues':
       await probe('PUT', '/v1/me/issues', {
