@@ -1,12 +1,16 @@
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import {
+  AiMonthTotalSchema,
   BFilingSchema,
   BundleManifestSchema,
   BundlePointerSchema,
   LoaderInfoSchema,
 } from '@citizenrun/shared';
 import type { BFiling } from '@citizenrun/shared';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { buildFilingRows } from '../filings/run.ts';
@@ -16,6 +20,7 @@ import { filingsRunContext, fixtureParsedFiling } from '../testing/filings.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
 import { publishFilingsBundle } from './filings-bundle.ts';
 import type { FilingsBundleSource } from './filings-bundle.ts';
+import { PROMOTE_FILE, PromoteArtifactSchema } from './promote-artifact.ts';
 
 const NOW = '2027-05-04T09:29:00.000Z';
 const VERSION = '20270504T092900Z-filings';
@@ -364,5 +369,67 @@ describe('publishFilingsBundle', () => {
     });
     expect(await published(bucket)).toEqual([]);
     expect(await keys(bucket, 'pipeline-state/')).toEqual([]);
+  });
+});
+
+describe('the promotion artifact of a filings bundle', () => {
+  const dirs: string[] = [];
+
+  afterAll(async () => {
+    await Promise.all(dirs.map((dir) => rm(dir, { recursive: true, force: true })));
+  });
+
+  async function artifactFolder(): Promise<string> {
+    const dir = await mkdtemp(join(tmpdir(), 'filings-artifact-'));
+    dirs.push(dir);
+    return dir;
+  }
+
+  it('a published filings bundle writes a complete artifact', async () => {
+    const bucket = await bucketWithLoader(3);
+    const total = bucketKeys.aiLedgerTotal('2027-05');
+    await bucket.putJson(
+      total,
+      {
+        month: '2027-05',
+        settled_micro_usd: 1200,
+        reserved_micro_usd: 0,
+        updated_at: '2027-05-04T08:00:00.000Z',
+      },
+      AiMonthTotalSchema,
+    );
+    const artifactDir = await artifactFolder();
+    await publishFilingsBundle(
+      filingsRunContext({ bucket, now: NOW }),
+      [source('ZZ', 'zz-alpha', ['Alpha One'])],
+      { ...R3, artifactDir },
+    );
+    const artifact = PromoteArtifactSchema.parse(
+      JSON.parse(await readFile(join(artifactDir, PROMOTE_FILE), 'utf8')) as unknown,
+    );
+    expect(artifact).toMatchObject({ kind: 'filings', version: VERSION, complete: true });
+    expect(artifact.files.map((file) => file.key)).toEqual([
+      total,
+      `bundles/${VERSION}/filings.ndjson.gz`,
+      `bundles/${VERSION}/manifest.json`,
+    ]);
+    for (const { key } of artifact.files) {
+      expect(await readFile(join(artifactDir, key))).toEqual(
+        Buffer.from((await bucket.getBytes(key)) ?? []),
+      );
+    }
+  });
+
+  it('nothing published, no artifact', async () => {
+    const bucket = await bucketWithLoader(2);
+    const artifactDir = await artifactFolder();
+    for (const sources of [[], [source('ZZ', 'zz-alpha', ['Alpha One'])]]) {
+      const result = await publishFilingsBundle(filingsRunContext({ bucket, now: NOW }), sources, {
+        ...R3,
+        artifactDir,
+      });
+      expect(result.status).toBe('refused');
+    }
+    expect(await readdir(artifactDir)).toEqual([]);
   });
 });

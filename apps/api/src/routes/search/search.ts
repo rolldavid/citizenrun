@@ -58,6 +58,7 @@ export function searchHandler(deps: Deps): Handler<RouterEnv, string, SearchInpu
         keyRing: deps.keyRing,
         ctx: civicReadContextOf(deps),
         synonyms: (now) => synonymsFor(deps, deps.db, now),
+        rerank: deps.searchRerankCache,
       },
       {
         viewerId: viewer.userId,

@@ -20,11 +20,14 @@ import {
   isHoldout,
   linearPredict,
   linearRaw,
+  looksLikeAddress,
+  normalizeQuery,
   recomputeEase,
 } from '@citizenrun/shared';
 import type {
   EaseWeights,
   LinearModelFile,
+  OfficeLevel,
   ScoringElection,
   VotesModelSlot,
 } from '@citizenrun/shared';
@@ -43,6 +46,7 @@ import {
   ProofDataUsageError,
   ProofGuardError,
   REPLAY_PAIRS,
+  SEARCH_PROOF_QUESTIONS,
   VOTES_PROOF_ELECTIONS,
   VOTES_PROOF_SEED,
   armMatches,
@@ -56,6 +60,7 @@ import {
   trainerBase,
   votesOfficeCount,
   changeTime,
+  checkSearchPool,
   addDays,
   chooseProbes,
   compareOutcome,
@@ -65,6 +70,7 @@ import {
   easeStableWindow,
   expectedActive,
   expectedGateCounts,
+  expectedItems,
   expectedMatcherGate,
   feedScaleRow,
   isOutsideRoot,
@@ -73,6 +79,7 @@ import {
   mulberry32,
   parityReport,
   parseProofDataArgs,
+  parseSearchProofState,
   planEaseProof,
   planReplayWorld,
   proofCandidate,
@@ -85,6 +92,9 @@ import {
   proofSnapshot,
   proofUserRows,
   rankerVersionString,
+  searchProofCounts,
+  searchProofQuery,
+  searchProofRow,
   snapshotUserOrdinal,
 } from './ml-proof-data.ts';
 import type {
@@ -94,6 +104,9 @@ import type {
   ProofNameParts,
   ReplayOutcome,
   ProofOffice,
+  ProofSearchItem,
+  SearchProofPool,
+  SearchProofRow,
 } from './ml-proof-data.ts';
 
 const NOW = new Date('2027-03-16T12:00:00.000Z');
@@ -1628,5 +1641,282 @@ describe('the filing matcher proof', () => {
       'ml-proof.matcher_pair phase=model row=4 decision=queue reasons=name_similar_in_jurisdiction+conflict_on_exact_match',
     );
     expect(() => proofLine('matcher_pair', { person: 'John Smith' })).toThrow(RangeError);
+  });
+});
+
+/** A pool of fixture ids: 6 powers with 10 holders each at relevance 1 to 3, and 300 other offices. */
+function searchPool(prefix: string): SearchProofPool {
+  const levelCycle: readonly OfficeLevel[] = ['local', 'county', 'state', 'federal', 'special'];
+  const powers = Array.from({ length: 6 }, (_, i) => `${prefix}-power-${String(i)}`);
+  const holders = new Map<string, readonly string[]>();
+  const relevance = new Map<string, number>();
+  const held: string[] = [];
+  for (const power of powers) {
+    const ids = Array.from({ length: 10 }, (_, i) => `${power}-holder-${String(i)}`);
+    holders.set(power, ids);
+    ids.forEach((id, i) => relevance.set(`${id}|${power}`, 1 + (i % 3)));
+    held.push(...ids);
+  }
+  const others = Array.from(
+    { length: 300 },
+    (_, i) => `${prefix}-other-${String(i).padStart(3, '0')}`,
+  );
+  const levels = new Map(
+    [...held, ...others].map((id, i) => [id, levelCycle[i % 5] ?? 'local'] as const),
+  );
+  return { powers, holders, relevance, levels, others };
+}
+
+describe('the search re-rank proof', () => {
+  const now = new Date('2027-03-06T12:00:00.000Z');
+  const pool = searchPool('fixture');
+  const version = '20270306-abcdef0';
+  const statePath = join(tmpdir(), 'ml-proof-search', 'state.json');
+  const sessionsDir = join(tmpdir(), 'ml-proof-search', 'sessions');
+  const count = 1500;
+  const rows: SearchProofRow[] = Array.from({ length: count }, (_, i) =>
+    searchProofRow(i, pool, now),
+  );
+  /** The largest relevance the shown office has over the row's logged powers. */
+  const relevanceOf = (row: SearchProofRow, id: string): number =>
+    Math.max(...row.powerScores.map((s) => pool.relevance.get(`${id}|${s.power_id}`) ?? 0));
+
+  it('parses the search modes', () => {
+    expect(parseProofDataArgs(['--search'])).toEqual({
+      mode: 'search',
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    for (const phase of ['baseline', 'active', 'deactivated']) {
+      expect(
+        parseProofDataArgs([
+          '--search-proof',
+          '--phase',
+          phase,
+          '--version',
+          version,
+          '--state',
+          statePath,
+          '--sessions',
+          sessionsDir,
+        ]),
+      ).toEqual({
+        mode: 'search-proof',
+        phase,
+        version,
+        statePath,
+        sessionsDir,
+        baseUrl: DEFAULT_BASE_URL,
+      });
+    }
+    expect(
+      parseProofDataArgs(['--parity', '--versions', version, '--names', 'search_rerank']),
+    ).toEqual({
+      mode: 'parity',
+      versions: [version],
+      names: ['search_rerank'],
+      baseUrl: DEFAULT_BASE_URL,
+    });
+  });
+
+  it('refuses bad search arguments', () => {
+    const proof = (options: Record<string, string>): string[] => [
+      '--search-proof',
+      ...Object.entries({
+        '--phase': 'baseline',
+        '--version': version,
+        '--state': statePath,
+        '--sessions': sessionsDir,
+        ...options,
+      }).flatMap(([flag, value]) => (value === '' ? [] : [flag, value])),
+    ];
+    const cases: { argv: string[]; message: string }[] = [
+      { argv: proof({ '--version': '' }), message: '--version is required' },
+      { argv: proof({ '--phase': '' }), message: '--phase is required' },
+      { argv: proof({ '--state': '' }), message: '--state is required' },
+      { argv: proof({ '--sessions': '' }), message: '--sessions is required' },
+      { argv: proof({ '--phase': 'both' }), message: '--phase must be' },
+      { argv: proof({ '--version': '2027-03-06' }), message: '--version must be' },
+      { argv: proof({ '--state': join(repoRoot(), 's') }), message: '--state must be' },
+      { argv: proof({ '--sessions': join(repoRoot(), 'p') }), message: '--sessions must be' },
+      {
+        argv: ['--parity', '--versions', version, '--names', 'search_rerank,feed_engage'],
+        message: '--names must be',
+      },
+      { argv: ['--search', '--version', version], message: '--version is not an option' },
+      { argv: ['--search-gate'], message: '--search-gate is not a flag' },
+      { argv: ['--search', '--session-file', '/tmp/s'], message: '--session-file is not a flag' },
+    ];
+    for (const entry of cases) {
+      expect(usageMessage(entry.argv)).toContain(entry.message);
+    }
+  });
+
+  it('the proof queries', () => {
+    expect([searchProofQuery(0), searchProofQuery(1), searchProofQuery(59)]).toEqual([
+      'who proof search topic 01',
+      'proof search topic 02',
+      'proof search topic 60',
+    ]);
+    for (let q = 0; q < 60; q += 1) {
+      expect(normalizeQuery(searchProofQuery(q))).toBe(searchProofQuery(q));
+      expect(looksLikeAddress(searchProofQuery(q))).toBe(false);
+    }
+  });
+
+  it('rows are a function of their index', () => {
+    const reversed = Array.from({ length: count }, (_, i) =>
+      searchProofRow(count - 1 - i, pool, now),
+    ).reverse();
+    expect(reversed).toEqual(rows);
+  });
+
+  it('every query is seen 25 times', () => {
+    const seen = new Map<string, number>();
+    for (const row of rows) {
+      seen.set(row.query, (seen.get(row.query) ?? 0) + 1);
+    }
+    expect(seen.size).toBe(60);
+    expect([...new Set(seen.values())]).toEqual([25]);
+    expect(
+      rows.every(
+        (row) =>
+          row.resultOfficeIds.length >= 12 &&
+          row.resultOfficeIds.length <= 20 &&
+          new Set(row.resultOfficeIds).size === row.resultOfficeIds.length &&
+          (row.clickedOfficeId === null || row.resultOfficeIds.includes(row.clickedOfficeId)),
+      ),
+    ).toBe(true);
+    for (const row of rows) {
+      const scores = row.powerScores.map((s) => s.score);
+      expect(scores.length === 1 || scores.length === 2).toBe(true);
+      expect(scores).toEqual([...scores].sort((a, b) => b - a));
+      expect(scores.map((score) => Number(score.toFixed(4)))).toEqual(scores);
+    }
+    expect(new Set(rows.map((row) => row.powerScores.length))).toEqual(new Set([1, 2]));
+  });
+
+  it('enough clicks', () => {
+    const clicked = rows.filter((row) => row.clickedOfficeId !== null).length;
+    expect(searchProofCounts(pool, now)).toEqual({ rows: count, clicked });
+    expect(clicked).toBeGreaterThanOrEqual(1200);
+    expect(searchProofCounts(searchPool('second'), now)).toEqual({ rows: count, clicked });
+  });
+
+  it('clicks follow relevance', () => {
+    let shown = 0;
+    let shownDeciding = 0;
+    let clicks = 0;
+    let clicksDeciding = 0;
+    let reciprocal = 0;
+    for (const row of rows) {
+      if (row.clickedOfficeId === null) {
+        continue;
+      }
+      clicks += 1;
+      clicksDeciding += relevanceOf(row, row.clickedOfficeId) === 3 ? 1 : 0;
+      reciprocal += 1 / (row.resultOfficeIds.indexOf(row.clickedOfficeId) + 1);
+      shown += row.resultOfficeIds.length;
+      shownDeciding += row.resultOfficeIds.filter((id) => relevanceOf(row, id) === 3).length;
+    }
+    expect(clicksDeciding / clicks).toBeGreaterThan((2 * shownDeciding) / shown);
+    expect(reciprocal / clicks).toBeLessThan(0.35);
+  });
+
+  it('rows stay inside retention', () => {
+    for (const row of rows) {
+      const age = now.getTime() - row.createdAt.getTime();
+      expect(age >= DAY && age <= 61 * DAY).toBe(true);
+    }
+  });
+
+  it('a pool that is too small', () => {
+    expect(checkSearchPool({ ...pool, powers: pool.powers.slice(0, 2) })).toBe('too_few_powers');
+    expect(checkSearchPool({ ...pool, others: pool.others.slice(0, 39) })).toBe('too_few_offices');
+    expect(checkSearchPool(pool)).toBe('ok');
+  });
+
+  it('expected items', () => {
+    type Item = ProofSearchItem & { powerId: string | null };
+    const office = (id: string, via: 'power' | 'name'): Item => ({
+      kind: 'office',
+      id,
+      via,
+      powerId: via === 'power' ? `power-of-${id}` : null,
+    });
+    const o1 = office('o1', 'power');
+    const o2 = office('o2', 'power');
+    const o3 = office('o3', 'power');
+    const o4 = office('o4', 'name');
+    const o5 = office('o5', 'name');
+    const person: Item = { kind: 'person', id: 'P1', via: null, powerId: null };
+    const user: Item = { kind: 'user', id: 'U1', via: null, powerId: null };
+    const scores = new Map([
+      ['o1', 0.1],
+      ['o2', 0.9],
+      ['o3', 0.5],
+      ['o4', 0.2],
+      ['o5', 0.8],
+    ]);
+    const input = [o1, o2, o3, person, o4, o5, user];
+    expect(expectedItems(input, scores, new Set(['o3']))).toEqual([
+      o3,
+      o2,
+      o1,
+      person,
+      o5,
+      o4,
+      user,
+    ]);
+    expect(input).toEqual([o1, o2, o3, person, o4, o5, user]);
+    expect(expectedItems([o4, o5, person, o1, o2], scores, new Set())).toEqual([
+      o5,
+      o4,
+      person,
+      o2,
+      o1,
+    ]);
+  });
+
+  it("the proof questions are the fixture's", () => {
+    const text = readFileSync(
+      join(repoRoot(), 'apps/api/src/services/search/__fixtures__/questions.fixtures.ts'),
+      'utf8',
+    );
+    const places = SEARCH_PROOF_QUESTIONS.map((question) => text.indexOf(question));
+    expect(places).toHaveLength(47);
+    expect(places.every((place, i) => place > (places[i - 1] ?? 0))).toBe(true);
+  });
+
+  it('the state file is read back whole or not at all', () => {
+    const state = {
+      format: 'search-proof-state-v1',
+      utcDate: '2027-03-06',
+      version,
+      probes: [
+        {
+          question: 'a fixture question',
+          holdout: true,
+          items: [{ kind: 'office', id: 'o1', via: 'power' }],
+          row: {
+            powerScores: [{ power_id: 'fixture-power', score: 0.5 }],
+            resultOfficeIds: ['o1'],
+            resultCount: 1,
+          },
+        },
+      ],
+    };
+    expect(parseSearchProofState(JSON.stringify(state))).toEqual(state);
+    expect(parseSearchProofState(JSON.stringify({ ...state, probes: [] }))).toBeNull();
+    expect(parseSearchProofState(JSON.stringify({ ...state, format: 'other' }))).toBeNull();
+    expect(parseSearchProofState('not json')).toBeNull();
+  });
+
+  it('search lines carry no private value', () => {
+    expect(proofLine('search_phase', { name: 'active', probes: 10, reranked: 8 })).toBe(
+      'ml-proof.search_phase name=active probes=10 reranked=8',
+    );
+    expect(() => proofLine('search_phase', { name: 'who sets my electric rates' })).toThrow(
+      RangeError,
+    );
   });
 });

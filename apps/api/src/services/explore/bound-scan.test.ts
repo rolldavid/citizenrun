@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boundHolds, compareRanked, isAfterCursor } from './bound-scan.ts';
+import { boundHolds, compareRanked, floorOf, isAfterCursor } from './bound-scan.ts';
 import type { ScanRow } from './bound-scan.ts';
 
 // Fixture ids in byte order.
@@ -43,6 +43,16 @@ describe('isAfterCursor', () => {
   it('keeps every row with no cursor', () => {
     expect(isAfterCursor({ id: A, key: null }, null)).toBe(true);
     expect(isAfterCursor({ id: A, key: 3 }, null)).toBe(true);
+  });
+});
+
+describe('floorOf', () => {
+  it('is the (limit + 1)th key, and null with fewer rows or a null key', () => {
+    const found = rows([C, 30], [A, 50], [B, 40]);
+    expect(floorOf(found, 1)).toBe(40);
+    expect(floorOf(found, 2)).toBe(30);
+    expect(floorOf(found, 3)).toBeNull();
+    expect(floorOf(rows([A, 50], [B, null]), 1)).toBeNull();
   });
 });
 

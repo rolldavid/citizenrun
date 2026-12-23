@@ -260,9 +260,8 @@ async function processUnfinished(
 // A medium already finished by an earlier run: the decision, and the original of a passed photo
 // whose delete a crash cut off.
 async function finishDone(ctx: JobContext, target: PostMediaTarget): Promise<void> {
-  await ctx.db.transaction((tx) =>
-    decidePost(tx, target.post.id, decideContextOf(ctx, target.upload?.platform)),
-  );
+  const decide = await decideContextOf(ctx, target.upload?.platform);
+  await ctx.db.transaction((tx) => decidePost(tx, target.post.id, decide));
   const { upload } = target;
   if (
     upload !== null &&

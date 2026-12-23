@@ -126,13 +126,15 @@ export async function getFeed(
   platform: Platform,
 ): Promise<FeedPage> {
   const now = deps.clock.now();
-  const flags = flagsOf(deps);
+  // Read before any transaction opens: a read inside one takes a second pool connection, and enough
+  // feeds at once then wait on each other for ever.
+  const featuresOn = await flagsOf(deps).isOn('feed_features_on');
   const run: Run = {
     viewer: { id: viewer.userId },
     limit: query.limit,
     now,
     platform,
-    feedDeps: { modelCache: deps.modelCache, isFlagOn: (key) => flags.isOn(key) },
+    feedDeps: { modelCache: deps.modelCache, isFlagOn: () => Promise.resolve(featuresOn) },
     civic: feedReadContextOf(deps),
     deps,
   };

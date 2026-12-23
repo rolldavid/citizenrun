@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   SEED_FACT_QUERIES,
   UsageError,
+  createApiRestarter,
   ensureClassifierFiles,
   makeReviewCode,
   parseStackArgs,
@@ -14,6 +18,9 @@ import {
   stackServerUrl,
   stackStoreEndpoint,
   seedFactScript,
+  standInPidFile,
+  stopWithin,
+  writePidFile,
 } from './e2e-stack.ts';
 import type { SeedFactKey, SeedFactQuery } from './e2e-stack.ts';
 
@@ -389,5 +396,130 @@ describe('the seed facts', () => {
     expect(script).toContain('prepare seed_fact as select');
     expect(script).toContain("execute seed_fact(:'p1', :'p2');");
     expect(seedFactScript('select 1', 0)).toContain('execute seed_fact;');
+  });
+});
+
+/** A promise and the function that settles it. */
+function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
+  let resolve: (value: T) => void = () => undefined;
+  const promise = new Promise<T>((settle) => {
+    resolve = settle;
+  });
+  return { promise, resolve };
+}
+
+/** Fakes of a restart's three steps that record what they were asked, in order. */
+function fakeRestart(waitReady: () => Promise<boolean>) {
+  const calls: string[] = [];
+  const printed: string[] = [];
+  const restarter = createApiRestarter({
+    stopApi: () => {
+      calls.push('stopApi');
+      return Promise.resolve();
+    },
+    startApi: () => {
+      calls.push('startApi');
+      return Promise.resolve();
+    },
+    waitReady: () => {
+      calls.push('waitReady');
+      return waitReady();
+    },
+    print: (line) => printed.push(line),
+  });
+  return { calls, printed, restarter };
+}
+
+describe("the stand-in's api restart", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('the pid file lives in the temporary folder', () => {
+    expect(standInPidFile()).toBe(join(tmpdir(), 'citizenrun-standin.pid'));
+  });
+
+  it('the pid file holds the process id alone, for this user only', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'e2e-stack-'));
+    try {
+      const file = join(folder, 'stand-in.pid');
+      writeFileSync(file, 'left over from an earlier run', { mode: 0o644 });
+      writePidFile(file);
+      expect(readFileSync(file, 'utf8')).toBe(String(process.pid));
+      expect(statSync(file).mode & 0o777).toBe(0o600);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
+  it('a restart stops the api, starts it again and waits', async () => {
+    const { calls, printed, restarter } = fakeRestart(() => Promise.resolve(true));
+    expect(await restarter.restart()).toBe('restarted');
+    expect(calls).toEqual(['stopApi', 'startApi', 'waitReady']);
+    expect(printed).toEqual(['e2e-stack: api restart started', 'e2e-stack: api restart done']);
+  });
+
+  it('a second signal during a restart is ignored', async () => {
+    const ready = deferred<boolean>();
+    const { calls, printed, restarter } = fakeRestart(() => ready.promise);
+    const first = restarter.restart();
+    expect(await restarter.restart()).toBe('already_restarting');
+    ready.resolve(true);
+    expect(await first).toBe('restarted');
+    expect(calls.filter((call) => call === 'startApi')).toHaveLength(1);
+    expect(printed).toHaveLength(2);
+    // Once it is done, the next signal restarts again.
+    expect(await restarter.restart()).toBe('restarted');
+  });
+
+  it('a restart that never becomes ready fails', async () => {
+    const { printed, restarter } = fakeRestart(() => Promise.resolve(false));
+    expect(await restarter.restart()).toBe('failed');
+    expect(printed).toEqual(['e2e-stack: api restart started']);
+  });
+
+  it('kills a child that has not drained in time, and only then', async () => {
+    vi.useFakeTimers();
+    const signals: unknown[] = [];
+    const exit = deferred<null>();
+    const stopped = stopWithin(
+      {
+        child: {
+          exitCode: null,
+          signalCode: null,
+          kill: (signal) => {
+            signals.push(signal);
+            if (signal === 'SIGKILL') {
+              exit.resolve(null);
+            }
+            return true;
+          },
+        },
+        exited: exit.promise,
+      },
+      45_000,
+    );
+    await vi.advanceTimersByTimeAsync(44_999);
+    expect(signals).toEqual(['SIGTERM']);
+    await vi.advanceTimersByTimeAsync(1);
+    await stopped;
+    expect(signals).toEqual(['SIGTERM', 'SIGKILL']);
+  });
+
+  it('sends no kill to a child that drained', async () => {
+    vi.useFakeTimers();
+    const signals: unknown[] = [];
+    const exit = deferred<null>();
+    const kill = (signal: unknown): boolean => {
+      signals.push(signal);
+      exit.resolve(null);
+      return true;
+    };
+    await stopWithin(
+      { child: { exitCode: null, signalCode: null, kill }, exited: exit.promise },
+      45_000,
+    );
+    await vi.advanceTimersByTimeAsync(45_000);
+    expect(signals).toEqual(['SIGTERM']);
   });
 });
