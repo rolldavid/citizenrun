@@ -338,9 +338,9 @@ describe('rate-limit policies', () => {
 describe('the daily limits on reading', () => {
   it('hold their numbers, an account above a visitor', () => {
     expect(DAILY_READ_LIMITS).toEqual({
-      list: { action: 'list_day', visitor: 20_000, user: 40_000 },
-      page: { action: 'page_day', visitor: 15_000, user: 30_000 },
-      zip: { action: 'zip_day', visitor: 1_000, user: 2_000 },
+      list: { action: 'list_day', visitor: 20_000, network: 200_000, user: 40_000 },
+      page: { action: 'page_day', visitor: 15_000, network: 150_000, user: 30_000 },
+      zip: { action: 'zip_day', visitor: 1_000, network: 10_000, user: 2_000 },
     });
   });
 

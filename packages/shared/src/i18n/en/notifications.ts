@@ -317,6 +317,13 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] Push credentials rejected',
       body: "The push service rejected the app's credentials. Check the APNs key and the FCM key in EAS.",
     },
+    visitorReadingHigh: {
+      subject: '[{{appName}} {{env}}] Visitors are reading far more than usual',
+      bodyList:
+        'Visitors without an account have been sent {{value}} rows of lists and search results today (UTC). A usual day is {{usual}}, and this alert is sent past {{threshold}}. Someone may be copying the data from many addresses, or something may have become popular.',
+      bodyPage:
+        'Visitors without an account have opened {{value}} units of office, candidate and record pages today (UTC); one page is 5 units. A usual day is {{usual}}, and this alert is sent past {{threshold}}. Someone may be copying the data from many addresses, or something may have become popular.',
+    },
     legalHoldExpiring: {
       subject: '[{{appName}} {{env}}] A legal hold reached its end date',
       body: 'Legal hold {{holdId}} reached its 365-day end date. Decide in the admin legal screen whether to destroy it.',

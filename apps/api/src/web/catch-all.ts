@@ -2,7 +2,7 @@ import type { Context, Env, MiddlewareHandler } from 'hono';
 import { brandVariant, createI18n, landingPageMeta, routeClassOf } from '@citizenrun/shared';
 import { PAGE_READ_UNITS } from '../config/rate-limits.ts';
 import type { Deps } from '../deps.ts';
-import { spendDailyReads } from '../middleware/daily-reads.ts';
+import { readerOf, spendDailyReads } from '../middleware/daily-reads.ts';
 import { isV1Path } from '../middleware/route-meta.ts';
 import {
   SESSION_TOKEN_PATTERN,
@@ -176,7 +176,7 @@ async function dailyLimitShell(
 ): Promise<Response | null> {
   const result = await spendDailyReads(
     deps,
-    { userId: viewer?.userId ?? null, addrHash: c.get('addrHash') },
+    readerOf(c, viewer),
     'page',
     PAGE_READ_UNITS,
     deps.clock.now(),

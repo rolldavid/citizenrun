@@ -4,6 +4,7 @@ import { DAILY_READ_LIMITS, dailyReadsOf } from '../config/rate-limits.ts';
 import type { DailyReadKind } from '../config/rate-limits.ts';
 import type { Deps } from '../deps.ts';
 import type { ApiEnv as RouterEnv } from '../router.ts';
+import { visitorTotalsOf } from '../services/usage/visitor-reading.ts';
 import {
   addrKey,
   countWindow,
@@ -14,11 +15,11 @@ import {
 } from './rate-limit-store.ts';
 import type { RouteMetaIndex } from './route-meta.ts';
 
-// The daily limits on reading the civic data (D-1088), for each address without an account and for
-// each account. The day's count is in `rate_limits`, so every replica and a restarted one share it.
-// A replica adds to it a hundred units at a time and counts between in memory: no read writes to
-// the database (D-240), and most people never cause a write. Only how much was read is kept, never
-// what was read.
+// The daily limits on reading the civic data (D-1093), for each address without an account, for each
+// IPv6 network of such addresses, and for each account. The day's count is in `rate_limits`, so every
+// replica and a restarted one share it. A replica adds to it a hundred units at a time and counts
+// between in memory, so few reads write to the database and most people never cause one (D-240,
+// D-1093). Only how much was read is kept, never what was read.
 
 /** The units a replica counts in memory before it adds them to the shared count. */
 export const DAILY_FLUSH_UNITS = 100;
@@ -30,13 +31,26 @@ const NO_ADDRESS = 'none';
 
 type Entry = { windowStart: number; shared: number; pending: number };
 
-/** Who is reading: the account, or the hash of the address when there is none. */
-export type Reader = { userId: string | null; addrHash: string | null };
+/** Who is reading: the account, or the hashes of the address and its IPv6 network when there is none. */
+export type Reader = { userId: string | null; addrHash: string | null; networkHash: string | null };
+type Subject = { key: string; limit: number };
 type SpendResult = { ok: true } | { ok: false; retryAfterSeconds: number };
 
 type DailyMeter = {
   spend(reader: Reader, kind: DailyReadKind, units: number, now: Date): Promise<SpendResult>;
 };
+
+// What one read counts against: the account alone, or the address and the /48 it is in.
+function subjectsOf(reader: Reader, kind: DailyReadKind): Subject[] {
+  const { action, visitor, network, user } = DAILY_READ_LIMITS[kind];
+  if (reader.userId !== null) {
+    return [{ key: userKey(reader.userId, action, WINDOW), limit: user }];
+  }
+  const address = { key: addrKey(reader.addrHash ?? NO_ADDRESS, action, WINDOW), limit: visitor };
+  return reader.networkHash === null
+    ? [address]
+    : [address, { key: addrKey(reader.networkHash, `network_${action}`, WINDOW), limit: network }];
+}
 
 /** One replica's meter over the shared counts. */
 export function createDailyMeter(
@@ -88,19 +102,21 @@ export function createDailyMeter(
 
   return {
     async spend(reader, kind, units, now) {
-      const limits = DAILY_READ_LIMITS[kind];
-      const key =
-        reader.userId === null
-          ? addrKey(reader.addrHash ?? NO_ADDRESS, limits.action, WINDOW)
-          : userKey(reader.userId, limits.action, WINDOW);
-      const limit = reader.userId === null ? limits.visitor : limits.user;
-      const entry = await entryOf(key, now);
-      if (entry.shared + entry.pending >= limit) {
+      const counted: { key: string; entry: Entry; limit: number }[] = [];
+      for (const { key, limit } of subjectsOf(reader, kind)) {
+        counted.push({ key, limit, entry: await entryOf(key, now) });
+      }
+      // Every subject has room, or nothing is counted.
+      if (counted.some(({ entry, limit }) => entry.shared + entry.pending >= limit)) {
         return { ok: false, retryAfterSeconds: retryAfterSeconds(WINDOW, now) };
       }
-      entry.pending += units;
-      if (entry.pending >= DAILY_FLUSH_UNITS) {
-        await flush(key, entry, now);
+      for (const { entry } of counted) {
+        entry.pending += units;
+      }
+      for (const { key, entry } of counted) {
+        if (entry.pending >= DAILY_FLUSH_UNITS) {
+          await flush(key, entry, now);
+        }
       }
       return { ok: true };
     },
@@ -110,11 +126,21 @@ export function createDailyMeter(
 // One meter per dependencies object (each app, each replica), made on first use.
 const meterByDeps = new WeakMap<Deps, DailyMeter>();
 
+/** The reader of a request: its viewer, or its address. */
+export function readerOf(c: Context<RouterEnv>, viewer: { userId: string } | null): Reader {
+  return {
+    userId: viewer?.userId ?? null,
+    addrHash: c.get('addrHash'),
+    networkHash: c.get('networkHash'),
+  };
+}
+
 /**
- * Counts `units` of a day's reading for the account, or for the address when there is none, and
- * says whether the day's limit was already reached. A refused read counts nothing.
+ * Counts `units` of a day's reading for the account, or for the address and its IPv6 network when
+ * there is none, and says whether a limit was already reached. A refused read counts nothing. What a
+ * visitor reads also goes into the day's totals, which the owner is told of when they are unusual.
  */
-export function spendDailyReads(
+export async function spendDailyReads(
   deps: Deps,
   reader: Reader,
   kind: DailyReadKind,
@@ -126,7 +152,11 @@ export function spendDailyReads(
     meter = createDailyMeter(deps.db);
     meterByDeps.set(deps, meter);
   }
-  return meter.spend(reader, kind, units, now);
+  const result = await meter.spend(reader, kind, units, now);
+  if (result.ok && reader.userId === null && kind !== 'zip') {
+    await visitorTotalsOf(deps).add(kind, units, now);
+  }
+  return result;
 }
 
 /** Tells the daily limit how much this answer holds: the rows of a list, or the weight of a page. */
@@ -146,10 +176,7 @@ export function dailyReads(deps: Deps, index: RouteMetaIndex): MiddlewareHandler
       await next();
       return;
     }
-    const reader: Reader = {
-      userId: c.get('viewer')?.userId ?? null,
-      addrHash: c.get('addrHash'),
-    };
+    const reader = readerOf(c, c.get('viewer'));
     const now = deps.clock.now();
     const result = await spendDailyReads(deps, reader, kind, 1, now);
     if (!result.ok) {

@@ -9,6 +9,7 @@ declare module 'hono' {
   interface ContextVariableMap {
     requestId: string;
     addrHash: string | null;
+    networkHash: string | null; // of the /48 an IPv6 address is in; null for IPv4
     client: { value: ClientValue; raw: string } | null;
     errorCode: string | null;
     retryAfterSeconds: number | null;
@@ -27,6 +28,7 @@ export function requestVariables(deps: Deps): MiddlewareHandler<RouterEnv> {
   return async (c, next) => {
     c.set('respondMode', deps.env.strictResponses ? 'strict' : 'strip');
     c.set('addrHash', null);
+    c.set('networkHash', null);
     c.set('client', null);
     c.set('errorCode', null);
     c.set('retryAfterSeconds', null);

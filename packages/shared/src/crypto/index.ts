@@ -1,4 +1,5 @@
 // L-keys (CTL-07). Server only: imported by the API, the worker and scripts.
+export { ipv6NetworkOf } from './address.ts';
 export { loadKeyRing } from './keys.ts';
 export type { DerivedKey, KeyLabel, KeyRing } from './keys.ts';
 export { keyedHash, keyedHashCandidates, safeEqualHex, sha256Hex } from './hashes.ts';

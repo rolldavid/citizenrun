@@ -16,7 +16,7 @@ import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { DAILY_FLUSH_UNITS, createDailyMeter } from './daily-reads.ts';
 import { addrKey, readWindow, userKey, windowStart } from './rate-limit-store.ts';
-import { addressHashOf } from './rate-limit.ts';
+import { addressHashOf, networkHashOf } from './rate-limit.ts';
 
 // The daily limits on reading the civic data (D-1088).
 
@@ -30,6 +30,11 @@ type Action = 'list_day' | 'page_day' | 'zip_day';
 function addressKeyOf(testApp: TestApp, ip: string, action: Action): string {
   const now = testApp.deps.clock.now();
   return addrKey(addressHashOf(testApp.deps.keyRing, ip, now), action, '1d');
+}
+
+function networkKeyOf(testApp: TestApp, ip: string, action: Action): string {
+  const hash = networkHashOf(testApp.deps.keyRing, ip, testApp.deps.clock.now());
+  return addrKey(hash ?? 'no-network', `network_${action}`, '1d');
 }
 
 /** Sets the day's shared count of a key, as the other replicas would have left it. */
@@ -158,6 +163,72 @@ describe('the daily limits of a visitor', () => {
   });
 });
 
+describe('the daily limits of an IPv6 network', () => {
+  const NEAR = '2001:db8:7:1::1';
+  const NEAR_TOO = '2001:db8:7:ffff::1'; // another /64 of the same /48
+  const FAR = '2001:db8:8:1::1';
+
+  it('every address of a /48 shares its limit, ten times that of one address', async () => {
+    const testApp = await createTestApp();
+    for (const limits of Object.values(DAILY_READ_LIMITS)) {
+      expect(limits.network).toBe(limits.visitor * 10);
+    }
+    const key = networkKeyOf(testApp, NEAR, 'list_day');
+    expect(networkKeyOf(testApp, NEAR_TOO, 'list_day')).toBe(key);
+    await setCount(testApp, key, DAILY_READ_LIMITS.list.network);
+    for (const ip of [NEAR, NEAR_TOO]) {
+      const res = await testApp.request.get('/v1/offices', { ip });
+      expect(res.status, ip).toBe(429);
+      expect(await res.json()).toMatchObject({ error: { code: 'daily_limit_reached' } });
+    }
+    expect((await testApp.request.get('/v1/offices', { ip: FAR })).status).toBe(200);
+    // An account in the network has its own limit.
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'bearer');
+    expect((await testApp.request.get('/v1/offices', { ip: NEAR, auth })).status).toBe(200);
+  });
+
+  it('one address of a /48 is still held to its own limit, and leaves room for the others', async () => {
+    const testApp = await createTestApp();
+    const key = addressKeyOf(testApp, NEAR, 'list_day');
+    await setCount(testApp, key, DAILY_READ_LIMITS.list.visitor);
+    expect((await testApp.request.get('/v1/offices', { ip: NEAR })).status).toBe(429);
+    expect((await testApp.request.get('/v1/offices', { ip: NEAR_TOO })).status).toBe(200);
+  });
+
+  it('a public page counts against the /48 too', async () => {
+    const testApp = await createTestApp();
+    await officeWithSlug(testApp, 'a-network-office');
+    const key = networkKeyOf(testApp, NEAR, 'page_day');
+    await setCount(testApp, key, DAILY_READ_LIMITS.page.network);
+    const get = (ip: string) =>
+      testApp.request.get('/office/a-network-office', { ip, client: null });
+    expect((await get(NEAR_TOO)).status).toBe(429);
+    expect((await get(FAR)).status).toBe(200);
+  });
+
+  it('is counted from its addresses together, under a key without the network', async () => {
+    const testApp = await createTestApp();
+    for (let read = 0; read < DAILY_FLUSH_UNITS; read += 1) {
+      const ip = read % 2 === 0 ? NEAR : NEAR_TOO;
+      await testApp.request.get('/v1/offices/no-such-office', { ip });
+    }
+    // Neither address has reached its first write; the two together have.
+    expect(await countOf(testApp, networkKeyOf(testApp, NEAR, 'page_day'))).toBe(DAILY_FLUSH_UNITS);
+    expect(await countOf(testApp, addressKeyOf(testApp, NEAR, 'page_day'))).toBe(0);
+    const rows = await testApp.deps.db.select({ key: rateLimits.key }).from(rateLimits);
+    expect(rows.map((row) => row.key).join(' ')).not.toContain('2001:db8');
+  });
+
+  it('an IPv4 address has none', async () => {
+    const testApp = await createTestApp();
+    const now = testApp.deps.clock.now();
+    for (const ip of [IP, `::ffff:${IP}`, 'unknown']) {
+      expect(networkHashOf(testApp.deps.keyRing, ip, now), ip).toBeNull();
+    }
+  });
+});
+
 describe('the daily limits of an account', () => {
   it('are their own and higher, and do not touch the address', async () => {
     const testApp = await createTestApp();
@@ -216,7 +287,7 @@ describe('the public pages', () => {
 
 describe('the meter', () => {
   const NOW = new Date('2027-03-10T12:00:00.000Z');
-  const READER = { userId: null, addrHash: 'fixture-hash' };
+  const READER = { userId: null, addrHash: 'fixture-hash', networkHash: null };
   const KEY = addrKey('fixture-hash', 'zip_day', '1d');
   const LIMIT = DAILY_READ_LIMITS.zip.visitor;
 
@@ -242,7 +313,8 @@ describe('the meter', () => {
     const { db } = (await createTestApp()).deps;
     const meter = createDailyMeter(db, 2);
     for (const addrHash of ['full-a', 'full-b', 'full-c', 'full-a']) {
-      expect(await meter.spend({ userId: null, addrHash }, 'zip', 1, NOW)).toEqual({ ok: true });
+      const reader = { userId: null, addrHash, networkHash: null };
+      expect(await meter.spend(reader, 'zip', 1, NOW)).toEqual({ ok: true });
     }
   });
 });

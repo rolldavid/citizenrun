@@ -6,6 +6,7 @@ import {
   encryptRefreshToken,
   exportGroupId,
   exportGroupKey,
+  ipv6NetworkOf,
   keyedHash,
   keyedHashCandidates,
   loadKeyRing,
@@ -362,6 +363,21 @@ describe('keyed hashes and addresses', () => {
     expect(hash('::ffff:203.0.113.7')).toBe(hash('203.0.113.7'));
     expect(hash('[::ffff:cb00:7107]')).toBe(hash('203.0.113.7'));
     expect(hash(' 203.000.113.007 ')).toBe(hash('203.0.113.7'));
+  });
+
+  it('the /48 of an IPv6 address hashes on its own, by the UTC day', () => {
+    expect(ipv6NetworkOf('2001:0db8:0001:0002:ffff::9')).toBe('2001:db8:1::/48');
+    expect(ipv6NetworkOf('[2001:DB8:1:ffff::7%eth0]')).toBe('2001:db8:1::/48');
+    expect(ipv6NetworkOf('2001:db8:2:2::1')).toBe('2001:db8:2::/48');
+    for (const addr of ['203.0.113.7', '::ffff:203.0.113.7', 'not-an-ip', '1:2:3', '']) {
+      expect(ipv6NetworkOf(addr), addr).toBeNull();
+    }
+    const network = '2001:db8:1::/48';
+    const hash = keyedHash(ring, { kind: 'network', network, now: NOW });
+    expect(hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(hash).not.toBe(keyedHash(ring, { kind: 'addr', addr: '2001:db8:1::', now: NOW }));
+    const nextDay = new Date(NOW.getTime() + 86_400_000);
+    expect(keyedHash(ring, { kind: 'network', network, now: nextDay })).not.toBe(hash);
   });
 
   it('an unparseable address still hashes', () => {

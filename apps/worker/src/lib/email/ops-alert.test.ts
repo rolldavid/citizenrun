@@ -159,6 +159,24 @@ describe('renderOpsAlert', () => {
     expect(rendered.text.startsWith('21 items of moderation were stuck or overdue.')).toBe(true);
   });
 
+  it('the visitor reading alert says what was counted, with counts only', () => {
+    const values = { value: 250_000, usual: 40_000, threshold: 200_000 };
+    const email = (reading: 'list' | 'page') =>
+      renderOpsAlert(
+        { kind: 'visitor_reading_high', values: { ...values, reading }, env: 'ci' },
+        t,
+      );
+    expect(email('list').subject).toBe(
+      `[${BRAND.displayName} ci] Visitors are reading far more than usual`,
+    );
+    expect(email('list').text).toContain('250,000 rows of lists and search results');
+    expect(email('page').text).toContain('250,000 units of office, candidate and record pages');
+    for (const reading of ['list', 'page'] as const) {
+      expect(email(reading).text).toContain('A usual day is 40,000');
+      expect(email(reading).text).toContain('past 200,000');
+    }
+  });
+
   it('a null value reads not known yet', () => {
     const rendered = renderOpsAlert(
       { kind: 'dump_stale', values: { hoursSinceNewest: null }, env: 'ci' },

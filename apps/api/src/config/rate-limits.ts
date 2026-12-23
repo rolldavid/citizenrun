@@ -241,13 +241,18 @@ export type DailyReadKind = 'list' | 'page' | 'zip';
  * How much of the civic data one address without an account, and one account, reads in a UTC day
  * (D-1088). A visitor's numbers leave room for a hundred people behind one school or office
  * address: about ten screens of a list, or six offices and three candidates, for each of them.
+ * `network` is for all the visitors of one IPv6 /48 together: ten times an address, a thousand
+ * people, since a campus or a phone carrier gives each device a /64 of its own inside it.
  */
 export const DAILY_READ_LIMITS = {
-  list: { action: 'list_day', visitor: 20_000, user: 40_000 }, // one unit a row, at least one a request
-  page: { action: 'page_day', visitor: 15_000, user: 30_000 }, // PAGE_READ_UNITS a page, one a part of it
-  zip: { action: 'zip_day', visitor: 1_000, user: 2_000 }, // one unit a request
+  // one unit a row, at least one a request
+  list: { action: 'list_day', visitor: 20_000, network: 200_000, user: 40_000 },
+  // PAGE_READ_UNITS a page, one a part of it
+  page: { action: 'page_day', visitor: 15_000, network: 150_000, user: 30_000 },
+  // one unit a request
+  zip: { action: 'zip_day', visitor: 1_000, network: 10_000, user: 2_000 },
 } as const satisfies Readonly<
-  Record<DailyReadKind, { action: string; visitor: number; user: number }>
+  Record<DailyReadKind, { action: string; visitor: number; network: number; user: number }>
 >;
 
 /** What opening an office, a candidate, a record or a funding summary counts for. */
