@@ -72,8 +72,11 @@ const STEM: ViewStyle = {
   borderRightWidth: rule.hairline,
 };
 
-/** What a pointer shows over each handle, before the box is turned. */
-const CURSOR = {
+/**
+ * What a pointer shows over each handle, before the box is turned. They are web styles that only the
+ * generated Expo types know, so a build without those takes them as they are.
+ */
+const CURSOR: Readonly<Record<HandleName, object>> = {
   nw: { cursor: 'nwse-resize' },
   se: { cursor: 'nwse-resize' },
   ne: { cursor: 'nesw-resize' },
@@ -81,7 +84,7 @@ const CURSOR = {
   w: { cursor: 'ew-resize' },
   e: { cursor: 'ew-resize' },
   turn: { cursor: 'grab' },
-} as Readonly<Record<HandleName, ViewStyle>>;
+};
 
 function Knob({ name }: { name: HandleName }): JSX.Element {
   switch (name) {
