@@ -138,6 +138,7 @@ import { RecordCoverage } from '@/ui/components/record-coverage';
 import { RecordFooters } from '@/ui/components/record-footers';
 import { RecordPointer } from '@/ui/components/record-pointer';
 import { CompositionLine } from '@/ui/components/composition-line';
+import { PageDots } from '@/ui/components/page-dots';
 import { TopicMoneyLine } from '@/ui/components/topic-money-line';
 import { ReplyEditor } from '@/ui/components/reply-editor';
 import { ReplyBlock } from '@/ui/components/reply-block';
@@ -153,6 +154,7 @@ import { Select } from '@/ui/components/select';
 import { SharedItemCard } from '@/ui/components/shared-item-card';
 import { Sheet } from '@/ui/components/sheet';
 import { Skeleton } from '@/ui/components/skeleton';
+import { Slider } from '@/ui/components/slider';
 import { SourceLink } from '@/ui/components/source-link';
 import { SpotlightCarousel } from '@/ui/components/spotlight-carousel';
 import { SourcesSheet } from '@/ui/components/sources-sheet';
@@ -376,6 +378,7 @@ import * as recordCoverageFixtures from '@/ui/components/record-coverage.fixture
 import * as recordFootersFixtures from '@/ui/components/record-footers.fixtures';
 import * as recordPointerFixtures from '@/ui/components/record-pointer.fixtures';
 import * as compositionLineFixtures from '@/ui/components/composition-line.fixtures';
+import * as pageDotsFixtures from '@/ui/components/page-dots.fixtures';
 import * as topicMoneyLineFixtures from '@/ui/components/topic-money-line.fixtures';
 import * as replyEditorFixtures from '@/ui/components/reply-editor.fixtures';
 import * as replyBlockFixtures from '@/ui/components/reply-block.fixtures';
@@ -391,6 +394,7 @@ import * as selectFixtures from '@/ui/components/select.fixtures';
 import * as sharedItemCardFixtures from '@/ui/components/shared-item-card.fixtures';
 import * as sheetFixtures from '@/ui/components/sheet.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
+import * as sliderFixtures from '@/ui/components/slider.fixtures';
 import * as sourceLinkFixtures from '@/ui/components/source-link.fixtures';
 import * as spotlightCarouselFixtures from '@/ui/components/spotlight-carousel.fixtures';
 import * as sourcesSheetFixtures from '@/ui/components/sources-sheet.fixtures';
@@ -1690,6 +1694,7 @@ const IN_RESULTS_COLUMN: ReadonlySet<string> = new Set([
   'threeColumns',
   'loadingNarrow',
   'photosThree',
+  'photosMarked',
   'photosTwo',
   'photosExpanded',
   'mixedNarrow',
@@ -2772,6 +2777,8 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   )),
   section('C-DropZone', 'drop-zone', 'wide', DropZone, dropZoneFixtures, () => DROP_FRAME),
   section('C-MediaStrip', 'media-strip', 'wide', MediaStrip, mediaStripFixtures),
+  section('C-Slider', 'slider', 'narrow', Slider, sliderFixtures),
+  section('C-PageDots', 'page-dots', 'narrow', PageDots, pageDotsFixtures),
   section(
     'C-AttachmentPreview',
     'attachment-preview',
