@@ -15,7 +15,8 @@ export const WEB_SLIDE_FONT_FILES: readonly string[] = SLIDE_FONT_FILES.map(
 );
 
 /**
- * Copies `files` (the four faces of the interface unless given) from `sourceDir` into `targetDir`, creating it and overwriting what
+ * Copies `files` (the four faces of the interface unless given) from `sourceDir` into `targetDir`,
+ * creating it and overwriting what
  * is there. Returns the names of the files missing from `sourceDir`; nothing is copied when any is.
  */
 export function copyWebFonts(

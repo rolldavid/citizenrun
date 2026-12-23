@@ -12,6 +12,7 @@ import { queryClientFake } from './query-client';
 import { restoreKeyFake } from './restore-key';
 import { sessionFake } from './session';
 import { shareFake } from './share';
+import { slideImageFake } from './slide-image';
 import { storageFake } from './storage';
 import { uploadFake } from './upload';
 import { videoFake } from './video';
@@ -29,6 +30,7 @@ export function resetPlatformFakes(): void {
   authFake.reset();
   pdfFake.reset();
   videoFake.reset();
+  slideImageFake.reset();
   storageFake.reset();
   linksFake.reset();
   ageAssuranceFake.reset();
