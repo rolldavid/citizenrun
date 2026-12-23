@@ -764,6 +764,16 @@ describe('Screen', () => {
     }
   });
 
+  it('the scroll area has the name common:ui.screen.scroll and the role group', () => {
+    setViewport(...COMPACT);
+    drawState('screenAppBar');
+    const area = scrollOf(STATES.screenAppBar.testID);
+    // A Tab stop says what it is: a screen reader would announce nothing for a bare stop.
+    expect(area.getAttribute('tabindex')).toBe('0');
+    expect(area.getAttribute('role')).toBe('group');
+    expect(area.getAttribute('aria-label')).toBe('Scrolling page');
+  });
+
   it('scrolls in one direction, in one container, and lets a child that scrolls fill it', () => {
     setViewport(...COMPACT);
     const root = drawState('screenAppBar');

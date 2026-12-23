@@ -233,11 +233,8 @@ export function FactTile({
     );
   }
   const named = t('ui.factRow.label', { label, value: drawn ?? t('notKnownYet') });
-  // A tile that opens its footing is read whole: the value, then the caption under it.
-  const said =
-    proof === null || caption === null
-      ? named
-      : t('ui.factTile.withCaption', { name: named, caption });
+  // A tile that is pressed is read whole, as it is drawn: the value, then the caption under it.
+  const said = caption === null ? named : t('ui.factTile.withCaption', { name: named, caption });
   // The screen's own sheet where it gives a press; else the tile's.
   const ownsSheet = proof !== null && onPress === undefined;
   const open =
