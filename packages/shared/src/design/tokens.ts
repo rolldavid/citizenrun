@@ -534,6 +534,8 @@ export const size = {
   officeTile: { sm: 28, md: 36, lg: 48 },
   officeGlyph: { sm: 17, md: 22, lg: 29 }, // 60% of the tile, rounded
   issueTile: 28,
+  levelMark: { row: 20, heading: 28 }, // the tint tile of a level mark in a row and in a group heading
+  levelGlyph: { row: 14, heading: 20 },
   icon: { small: 16, medium: 20, standard: 24 },
   iconStroke: 1.8, // interface icons: round caps and joins
   postTabBlock: { width: 44, height: 36 }, // the Post item in the tab bar
@@ -598,6 +600,7 @@ export const size = {
   actionCard: 320,
   exploreResults: 488,
   filterPanel: 280,
+  mapPanel: 360, // the place panel over the side of the wide map
   messagesList: 360,
   longForm: 640,
   dialogMax: 480,
@@ -687,6 +690,24 @@ export const mapStyle = {
   legendMinWidth: 184,
   legendBar: 12,
   noticeMaxWidth: 280,
+  // A level's line stands on a casing this much wider than itself.
+  levelCasingExtra: 2.5,
+  // Local lines are solid at this width under the zoom where their dots can be read.
+  localLineFar: 1,
+  localDotsFromZoom: 11,
+  precinctLine: 1,
+  precinctDash: 2,
+  precinctGap: 2,
+  labelStateSize: 13,
+  labelStateTracking: 0.08,
+  labelSelectedSize: 14,
+  // Under this map width the level control shows the chosen level's word alone, and the key stands apart.
+  levelWordsFrom: 480,
+  // Under this map width the wide-map button is its icon alone.
+  wideButtonWordsFrom: 700,
+  keySwatch: { width: 28, height: 10 },
+  keySampleHeight: 3,
+  panelTop: 64,
 } as const;
 
 /** The eleven glyph families of the office drawings. */
