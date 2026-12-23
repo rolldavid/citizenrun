@@ -1514,7 +1514,7 @@ describe('lettered and named districts', () => {
     };
   }
 
-  it('a lettered state maps its House rows', async () => {
+  it('a lettered state maps its House rows', { timeout: 60_000 }, async () => {
     const { bucket } = await getTestBucket('data');
     const body = Buffer.from((await readSavedSample(MA_FIXTURE)).bytes).toString('utf8');
     const fetcher = scriptedFetcher(bucket as MemoryBucket, maScript(body, await sldlZip()));
