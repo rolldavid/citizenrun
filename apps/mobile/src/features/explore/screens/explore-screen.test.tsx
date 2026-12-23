@@ -899,12 +899,12 @@ describe('ExploreScreenView', () => {
           expect(nativeWords(grid)).toContain('Fixture Candidate Lee');
           expect(nativeWords(grid)).toContain('Fixture Candidate Ortiz');
         } else {
-          // The thumbnail says that someone filed, in the canvas, under a link named by the
-          // filing's alt text.
+          // The thumbnail names the candidate in the canvas, under a link named by the filing's
+          // alt text.
           expect(links.map(nameOf)).toEqual(candidateAltTexts(vm));
           expect(nativeWords(grid)).not.toContain('Fixture Candidate');
           const words = [...grid.querySelectorAll('svg text')].map((text) => text.textContent);
-          expect(words.join(' ')).toContain('Someone filed for');
+          expect(words.join(' ')).toContain('Fixture Candidate Lee');
         }
       }
     }

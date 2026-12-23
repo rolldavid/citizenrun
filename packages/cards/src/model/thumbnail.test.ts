@@ -11,10 +11,12 @@ import { DEADLINE_FIXTURES } from '../__fixtures__/deadline.fixtures.ts';
 import { HEADLINE_FIXTURES } from '../__fixtures__/headline.fixtures.ts';
 import { POSTER_FIXTURES } from '../__fixtures__/poster.fixtures.ts';
 import {
+  CANDIDATE_THUMBNAIL_FIXTURES,
   KIND_THUMBNAIL_FIXTURES,
   THUMBNAIL_FIXTURES,
   THUMBNAIL_NOW,
 } from '../__fixtures__/thumbnail.fixtures.ts';
+import { CANVAS } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
 import { measureText, setStrictGlyphs } from '../layout-text.ts';
 import { deadlineOn, t } from '../regions/testing/support.ts';
@@ -36,11 +38,15 @@ import type { RunAgainstData } from './run-against.ts';
 import { buildSleeperModel } from './sleeper-win.ts';
 import {
   buildOfficeThumb,
-  THUMB_LINE_STYLE,
-  THUMB_LINE_WIDTH,
+  DATE_WIDTH,
+  figureSize,
+  figureWordsWidth,
   thumbFitProblems,
+  TILE_MEASURE,
+  TILE_WORDS,
 } from './thumbnail.ts';
 import type { OfficeThumbModel } from './thumbnail.ts';
+import { buildCandidateThumb } from './thumbnail-candidate.ts';
 import {
   buildDeadlineThumb,
   buildPosterThumb,
@@ -72,11 +78,11 @@ const NO_PAY = {
   payAmountCents: null,
   payPeriod: null,
 } as const;
-/** No pay and no votes on record. */
-const NO_PAY_NO_VOTES = { ...NO_PAY, votesToWin: null, votesEstimated: null } as const;
 /** Nothing a thumbnail could count. */
 const NOTHING_KNOWN: Partial<OfficeSummary> = {
-  ...NO_PAY_NO_VOTES,
+  ...NO_PAY,
+  votesToWin: null,
+  votesEstimated: null,
   filingDeadline: null,
   filingStatus: 'dates_not_known',
   fieldMeta: {},
@@ -112,34 +118,35 @@ describe('buildOfficeThumb', () => {
     expect(thumbOf(THUMBNAIL_FIXTURES.known)).toEqual({
       kind: 'office',
       issueId: 'property-taxes',
+      picture: { kind: 'drawing', illustrationId: 'county-treasurer' },
+      tint: 'tintViolet',
+      date: { text: '12 days · Nov 27', soon: false },
       title: 'County Treasurer',
-      illustrationId: 'county-treasurer',
-      big: { kind: 'figure', value: '$52,900', aboutWord: null, caption: 'a year' },
-      lastLine: '12 days · Fri, Nov 27',
+      level: 'county',
+      place: 'Fixture Wren County, ZZ',
+      figure: { before: null, value: '$52,900', after: 'a year' },
     });
   });
 
   it('noDeadline', () => {
-    const model = thumbOf(THUMBNAIL_FIXTURES.noDeadline);
-    expect(model).toMatchObject({
+    expect(thumbOf(THUMBNAIL_FIXTURES.noDeadline)).toMatchObject({
       issueId: 'wages-workers',
+      picture: { kind: 'drawing', illustrationId: 'city-council' },
+      date: null,
       title: 'City Council, Ward 3',
-      illustrationId: 'city-council',
-      big: { kind: 'figure', value: '$18,400', aboutWord: null, caption: 'a year' },
-      lastLine: 'Fixture Alder, ZZ',
+      place: 'Fixture Alder, ZZ',
+      figure: { before: null, value: '$18,400', after: 'a year' },
     });
   });
 
-  it('estimate', () => {
+  it('the estimated votes to win take the figure when the pay is not known', () => {
     const model = thumbOf(THUMBNAIL_FIXTURES.estimate);
-    expect(model.issueId).toBe('water-land');
-    expect(model.big).toEqual({
-      kind: 'figure',
-      value: '2,100',
-      aboutWord: 'about',
-      caption: 'votes to win',
-    });
-    expect(model.lastLine).toBe('5 days · Fri, Nov 20');
+    expect(model.figure).toEqual({ before: 'about', value: '2,100', after: 'votes to win' });
+    expect(model.date).toEqual({ text: '5 days · Nov 20', soon: true });
+    // Votes known exactly have no estimate word.
+    expect(
+      thumbOf(dataWith({ ...NO_PAY, votesToWin: 2100, votesEstimated: false })).figure,
+    ).toEqual({ before: null, value: '2,100', after: 'votes to win' });
   });
 
   it('the lead issue', () => {
@@ -151,168 +158,138 @@ describe('buildOfficeThumb', () => {
     expect(thumbOf(dataWith({ headlineIssueId: null, issues: [] })).issueId).toBeNull();
   });
 
-  it('days as the big number', () => {
-    const twelve = thumbOf(dataWith(NO_PAY_NO_VOTES));
-    expect(twelve.big).toEqual({
-      kind: 'figure',
-      value: '12',
-      aboutWord: null,
-      caption: 'days to file',
+  it('its own drawing, else its district, else the drawing its type is lent', () => {
+    const { outline } = THUMBNAIL_FIXTURES.farDeadline.office;
+    expect(outline).not.toBeNull();
+    // A type with a drawing of its own keeps it, outline or not.
+    expect(thumbOf(dataWith({ outline })).picture).toEqual({
+      kind: 'drawing',
+      illustrationId: 'county-treasurer',
     });
-    expect(twelve.lastLine).toBe('12 days · Fri, Nov 27');
+    expect(thumbOf(THUMBNAIL_FIXTURES.farDeadline).picture).toEqual({ kind: 'district', outline });
+    // With no outline, or with one the canvas would not draw, the drawing it is lent stands.
+    const lent = { officeTypeId: 'state-house', level: 'state' } as const;
+    for (const each of [null, { svg: 'M0 0 <script>', bbox: [0, 0, 1, 1] as const }]) {
+      const model = thumbOf(
+        dataWith({ ...lent, outline: each === null ? null : { ...each, bbox: [0, 0, 1, 1] } }),
+      );
+      expect(model.picture.kind).toBe('drawing');
+    }
+    // A type this build does not know is drawn as every canvas draws it.
+    expect(thumbOf(dataWith({ officeTypeId: 'not-a-type' })).picture.kind).toBe('drawing');
+  });
 
-    const tomorrow = thumbOf(
-      dataWith({ ...NO_PAY_NO_VOTES, filingDeadline: deadlineOn('2026-11-16') }),
-    );
-    expect(tomorrow.big).toEqual({
-      kind: 'figure',
-      value: '1',
-      aboutWord: null,
-      caption: 'day to file',
-    });
-    expect(tomorrow.lastLine).toBe('1 day · Mon, Nov 16');
+  it('the date is the count with its day, coral in the last seven days', () => {
+    const dateOn = (date: string): OfficeThumbModel['date'] =>
+      thumbOf(dataWith({ filingDeadline: deadlineOn(date) })).date;
+    expect(dateOn('2026-11-15')).toEqual({ text: '0 days · Nov 15', soon: true });
+    expect(dateOn('2026-11-16')).toEqual({ text: '1 day · Nov 16', soon: true });
+    expect(dateOn('2026-11-22')).toEqual({ text: '7 days · Nov 22', soon: true });
+    expect(dateOn('2026-11-23')).toEqual({ text: '8 days · Nov 23', soon: false });
+    // From 330 days the day could be this year's or the next one's, so the year is said,
+    // and the date with its year leaves the count no room.
+    expect(dateOn('2027-10-10')?.text).toBe('329 days · Oct 10');
+    expect(dateOn('2027-10-11')?.text).toBe('Oct 11, 2027');
+    // Past a year a count says nothing: the month and its year, alone.
+    expect(dateOn('2027-11-15')?.text).toBe('Nov 15, 2027');
+    expect(dateOn('2027-11-16')).toEqual({ text: 'Nov 2027', soon: false });
+    expect(thumbOf(THUMBNAIL_FIXTURES.farDeadline).date).toEqual({ text: 'Aug 2029', soon: false });
   });
 
   it('the day count is the jurisdiction’s, not the clock’s', () => {
     // At 06:00 UTC on the 16th it is still the 15th in the fixtures' zone.
     const late: CardContext = { locale: 'en', now: new Date('2026-11-16T06:00:00.000Z') };
-    expect(buildOfficeThumb(THUMBNAIL_FIXTURES.known, t, late).lastLine).toBe(
-      '12 days · Fri, Nov 27',
-    );
-    // A deadline today still counts: zero days, with its date.
-    expect(thumbOf(dataWith({ filingDeadline: deadlineOn('2026-11-15') })).lastLine).toBe(
-      '0 days · Sun, Nov 15',
-    );
+    expect(buildOfficeThumb(THUMBNAIL_FIXTURES.known, t, late).date?.text).toBe('12 days · Nov 27');
   });
 
-  it('unpaid', () => {
-    const model = thumbOf(
-      dataWith({ payKind: 'none', payAnnualCents: null, payAmountCents: null, payPeriod: null }),
-    );
-    expect(model.big).toMatchObject({ kind: 'figure', value: '$0', caption: 'unpaid' });
-  });
-
-  it('a daily rate keeps its unit', () => {
-    const daily = thumbOf(
-      dataWith({
-        payKind: 'stipend',
-        payAnnualCents: null,
-        payAmountCents: 12000,
-        payPeriod: 'day',
-        fieldMeta: { payAmountCents: PROOF.high },
-      }),
-    );
-    expect(daily.big).toMatchObject({ value: '$120', caption: 'per day served' });
-  });
-
-  it('per meeting and per month', () => {
-    const perMeeting = thumbOf(
-      dataWith({
-        payKind: 'per_meeting',
-        payAnnualCents: null,
-        payAmountCents: 15000,
-        payPeriod: 'meeting',
-        fieldMeta: { payAmountCents: PROOF.high },
-      }),
-    );
-    // The amount as stated: never multiplied into a yearly figure.
-    expect(perMeeting.big).toEqual({
-      kind: 'figure',
-      value: '$150',
-      aboutWord: null,
-      caption: 'per meeting',
-    });
-    const perMonth = thumbOf(
-      dataWith({
-        payKind: 'stipend',
-        payAnnualCents: null,
-        payAmountCents: 15000,
-        payPeriod: 'month',
-        fieldMeta: { payAmountCents: PROOF.high },
-      }),
-    );
-    expect(perMonth.big).toMatchObject({ value: '$150', caption: 'a month' });
-  });
-
-  it('nothing known', () => {
-    const model = thumbOf(dataWith(NOTHING_KNOWN));
-    expect(model.big).toEqual({ kind: 'unknown', phrase: 'not known yet', caption: 'pay' });
-    expect(model.lastLine).toBe('Fixture Wren County, ZZ');
-  });
-
-  it('compact only when too wide', () => {
-    const wide = thumbOf(
-      dataWith({ payAnnualCents: 125000000, fieldMeta: { payAnnualCents: PROOF.low } }),
-    );
-    expect(wide.big).toMatchObject({ kind: 'figure', value: '$1.3M', aboutWord: 'about' });
-    const whole = thumbOf(
-      dataWith({ payAnnualCents: 13100000, fieldMeta: { payAnnualCents: PROOF.high } }),
-    );
-    expect(whole.big).toMatchObject({ kind: 'figure', value: '$131,000', aboutWord: null });
-    expect(thumbFitProblems(wide)).toEqual([]);
-    expect(thumbFitProblems(whole)).toEqual([]);
-  });
-
-  it('a far deadline carries its year', () => {
-    // 400 days after the fixtures' day.
-    const far = thumbOf(dataWith({ filingDeadline: deadlineOn('2027-12-20') }));
-    expect(far.lastLine).toBe('400 days · Dec 20, 2027');
-    // One day short of the year form, the weekday stays.
-    const near = thumbOf(dataWith({ filingDeadline: deadlineOn('2027-10-10') }));
-    expect(near.lastLine).toBe('329 days · Sun, Oct 10');
-    const first = thumbOf(dataWith({ filingDeadline: deadlineOn('2027-10-11') }));
-    expect(first.lastLine).toBe('330 days · Oct 11, 2027');
-  });
-
-  it('the date alone when the line is too wide', () => {
+  it('the date alone when the count does not fit with it', () => {
     const wide: TFunction = (key, vars) =>
       key === 'cards:thumb.daysDate' ? 'x'.repeat(30) : t(key, vars);
-    expect(measureText('x'.repeat(30), THUMB_LINE_STYLE)).toBeGreaterThan(THUMB_LINE_WIDTH);
+    expect(measureText('x'.repeat(30), TILE_WORDS)).toBeGreaterThan(DATE_WIDTH);
     const model = thumbOf(THUMBNAIL_FIXTURES.known, wide);
-    expect(model.lastLine).toBe('Fri, Nov 27');
+    expect(model.date?.text).toBe('Nov 27');
     // Falling back to the date is the rule working, not a problem.
     expect(thumbFitProblems(model)).toEqual([]);
   });
 
-  it('a past or closed deadline gives the place', () => {
-    const past = thumbOf(dataWith({ filingDeadline: deadlineOn('2026-11-14') }));
-    expect(past.lastLine).toBe('Fixture Wren County, ZZ');
-    const closed = thumbOf(dataWith({ filingDeadline: null, filingStatus: 'closed' }));
-    expect(closed.lastLine).toBe('Fixture Wren County, ZZ');
+  it('a past, closed or unknown deadline has no date', () => {
+    expect(thumbOf(dataWith({ filingDeadline: deadlineOn('2026-11-14') })).date).toBeNull();
+    expect(thumbOf(dataWith({ filingDeadline: null, filingStatus: 'closed' })).date).toBeNull();
     // Closed is closed, whatever the date says: the last day is closed after its closing hour.
-    const closedToday = thumbOf(dataWith({ filingStatus: 'closed' }));
-    expect(closedToday.lastLine).toBe('Fixture Wren County, ZZ');
-    const noElection = thumbOf(dataWith({ filingDeadline: null, filingStatus: 'no_election' }));
-    expect(noElection.lastLine).toBe('Fixture Wren County, ZZ');
-    // With pay and votes unknown too, a closed deadline is never the figure.
-    expect(thumbOf(dataWith({ ...NO_PAY_NO_VOTES, filingStatus: 'closed' })).big.kind).toBe(
-      'unknown',
-    );
+    expect(thumbOf(dataWith({ filingStatus: 'closed' })).date).toBeNull();
+    expect(
+      thumbOf(dataWith({ filingDeadline: null, filingStatus: 'no_election' })).date,
+    ).toBeNull();
   });
 
-  it('the place of a state stands alone, and a long place is cut', () => {
-    const state = thumbOf(
-      dataWith({
-        filingDeadline: null,
-        filingStatus: 'dates_not_known',
-        jurisdiction: { ...FIXTURE_OFFICE.jurisdiction, name: 'Fixture State', kind: 'state' },
-      }),
+  it('unpaid is said in a word', () => {
+    expect(thumbOf(THUMBNAIL_FIXTURES.unpaid).figure).toEqual({
+      before: null,
+      value: 'Unpaid',
+      after: null,
+    });
+  });
+
+  it('a rate keeps its unit and is never multiplied into a year', () => {
+    const paid = (payPeriod: 'day' | 'meeting' | 'month'): unknown =>
+      thumbOf(
+        dataWith({
+          payKind: payPeriod === 'meeting' ? 'per_meeting' : 'stipend',
+          payAnnualCents: null,
+          payAmountCents: 15000,
+          payPeriod,
+          fieldMeta: { payAmountCents: PROOF.high },
+        }),
+      ).figure;
+    expect(paid('day')).toEqual({ before: null, value: '$150', after: 'per day served' });
+    expect(paid('meeting')).toEqual({ before: null, value: '$150', after: 'per meeting' });
+    expect(paid('month')).toEqual({ before: null, value: '$150', after: 'a month' });
+  });
+
+  it('nothing known is left off, never said', () => {
+    const model = thumbOf(THUMBNAIL_FIXTURES.nothingKnown);
+    expect(model).toMatchObject({ issueId: null, date: null, figure: null });
+    expect(model.place).toBe('Fixture Wren County, ZZ');
+    expect(thumbOf(dataWith(NOTHING_KNOWN)).figure).toBeNull();
+  });
+
+  it('compact only when too wide for its line', () => {
+    const wide = thumbOf(
+      dataWith({ payAnnualCents: 123456789000, fieldMeta: { payAnnualCents: PROOF.low } }),
     );
-    expect(state.lastLine).toBe('Fixture State');
-    const long = thumbOf(
-      dataWith({
-        filingDeadline: null,
-        filingStatus: 'dates_not_known',
-        jurisdiction: {
-          ...FIXTURE_OFFICE.jurisdiction,
-          name: 'Fixture Upper Tamarack Valley Conservation District',
-        },
-      }),
+    expect(wide.figure).toMatchObject({ before: 'about', value: '$1.2B' });
+    const whole = thumbOf(
+      dataWith({ payAnnualCents: 13100000, fieldMeta: { payAnnualCents: PROOF.high } }),
     );
-    expect(long.lastLine.endsWith('…')).toBe(true);
-    expect(measureText(long.lastLine, THUMB_LINE_STYLE)).toBeLessThanOrEqual(THUMB_LINE_WIDTH);
-    // A place cut on the last line is data, and no problem.
-    expect(thumbFitProblems(long)).toEqual([]);
+    expect(whole.figure).toMatchObject({ before: null, value: '$131,000' });
+    expect(thumbOf(THUMBNAIL_FIXTURES.largeFigure).figure?.value).toBe('1.2M');
+    const tiny = thumbOf(dataWith({ ...NO_PAY, votesToWin: 1, votesEstimated: false }));
+    expect(tiny.figure?.value).toBe('1');
+    for (const model of [wide, whole, tiny]) {
+      expect(thumbFitProblems(model)).toEqual([]);
+    }
+  });
+
+  it('the figure stands on one line with its words', () => {
+    for (const [name, data] of Object.entries(THUMBNAIL_FIXTURES)) {
+      const { figure } = thumbOf(data);
+      if (figure === null) {
+        continue;
+      }
+      const size = figureSize(figure);
+      expect(size, name).toBeLessThanOrEqual(CANVAS.type.gridTile.figure.max);
+      expect(size, name).toBeGreaterThanOrEqual(CANVAS.type.gridTile.figure.min);
+      const width = measureText(figure.value, { face: 'bold', size });
+      expect(width + figureWordsWidth(figure), name).toBeLessThanOrEqual(TILE_MEASURE);
+    }
+  });
+
+  it('the place of a state stands alone, and with nothing to draw the level stands in', () => {
+    expect(thumbOf(THUMBNAIL_FIXTURES.farDeadline).place).toBe('Fixture State');
+    const unnamed = thumbOf(
+      dataWith({ jurisdiction: { ...FIXTURE_OFFICE.jurisdiction, name: '' } }),
+    );
+    expect(unnamed.place).toBe('County office');
   });
 
   it('title like the run-against card', () => {
@@ -331,33 +308,30 @@ describe('buildOfficeThumb', () => {
     expect(thumbOf(unknownType).title).toBe('County office');
   });
 
-  it('same choice as the run-against card', () => {
+  it('the same figure as the run-against card', () => {
     const cases: readonly RunAgainstData[] = [
-      ...Object.values(THUMBNAIL_FIXTURES),
-      RUN_AGAINST_FIXTURES.allUnknown,
+      THUMBNAIL_FIXTURES.known,
+      THUMBNAIL_FIXTURES.noDeadline,
+      THUMBNAIL_FIXTURES.estimate,
       RUN_AGAINST_FIXTURES.lowConfidence,
     ];
-    let figures = 0;
     for (const data of cases) {
-      const thumb = thumbOf(data).big;
-      const card = buildRunAgainstModel(data, t, ctx, NO_PHOTO_OPTIONS).big;
-      expect(thumb.kind, data.office.id).toBe(card.kind);
-      if (thumb.kind !== 'figure' || card.kind !== 'figure') {
-        continue;
+      const { figure } = thumbOf(data);
+      const { big } = buildRunAgainstModel(data, t, ctx, NO_PHOTO_OPTIONS);
+      if (figure === null || big.kind !== 'figure') {
+        throw new Error('Both canvases have a figure.');
       }
-      expect(thumb.aboutWord, data.office.id).toBe(card.aboutWord);
-      // The figure in full, as each fixture's first known number is written.
+      expect(figure.before, data.office.id).toBe(big.aboutWord);
+      expect(figure.value, data.office.id).toBe(big.value);
       const pay = officePay(data.office);
-      const full =
+      expect(figure.value, data.office.id).toBe(
         pay === null
           ? countText(data.office.votesToWin ?? Number.NaN, ctx)
-          : moneyText(pay.cents, ctx);
-      expect(thumb.value, data.office.id).toBe(full);
-      expect(card.value, data.office.id).toBe(full);
-      figures += 1;
+          : moneyText(pay.cents, ctx),
+      );
     }
-    expect(figures).toBe(4);
-    expect(thumbOf(RUN_AGAINST_FIXTURES.lowConfidence).big).toMatchObject({ aboutWord: 'about' });
+    // Where the card says that nothing is known, the thumbnail says nothing.
+    expect(thumbOf(RUN_AGAINST_FIXTURES.allUnknown).figure).toBeNull();
     // The fixtures of the card are built at the same instant as the thumbnail's.
     expect(FIXTURE_CTX.now.getTime()).toBe(THUMBNAIL_NOW.getTime());
   });
@@ -368,9 +342,10 @@ describe('buildOfficeThumb', () => {
     }
     // The day comes from ctx.now alone: a later instant gives a smaller count.
     const later: CardContext = { locale: 'en', now: new Date('2026-11-20T17:00:00.000Z') };
-    expect(buildOfficeThumb(THUMBNAIL_FIXTURES.known, t, later).lastLine).toBe(
-      '7 days · Fri, Nov 27',
-    );
+    expect(buildOfficeThumb(THUMBNAIL_FIXTURES.known, t, later).date).toEqual({
+      text: '7 days · Nov 27',
+      soon: true,
+    });
   });
 
   it('no line leaves its slot', () => {
@@ -385,39 +360,18 @@ describe('buildOfficeThumb', () => {
     expect(
       thumbFitProblems({
         ...base,
-        big: { kind: 'figure', value: '$1,250,000', aboutWord: null, caption: 'a year' },
-      }),
-    ).toEqual(['big number "$1,250,000" does not fit the measure']);
-    expect(
-      thumbFitProblems({
-        ...base,
-        big: { kind: 'figure', value: '12', aboutWord: 'roughly', caption: 'days to file today' },
+        date: { text: '12 days · Friday, November 27', soon: false },
+        figure: { before: 'about', value: '$1,250,000,000', after: 'votes to win' },
       }),
     ).toEqual([
-      'estimate word "roughly" is over 6 characters',
-      'caption "days to file today" is over 14 characters',
-    ]);
-    expect(
-      thumbFitProblems({
-        ...base,
-        big: { kind: 'figure', value: '12', aboutWord: null, caption: 'WWWWWWWWWWWWWW' },
-      }),
-    ).toEqual(['caption "WWWWWWWWWWWWWW" does not fit the measure']);
-    expect(
-      thumbFitProblems({
-        ...base,
-        big: { kind: 'unknown', phrase: 'not known yet at all, anywhere', caption: 'pay' },
-      }),
-    ).toEqual(['unknown phrase "not known yet at all, anywhere" does not fit the measure']);
-    expect(thumbFitProblems({ ...base, lastLine: '12 days · Friday, November 27' })).toEqual([
-      'thumbnail line "12 days · Friday, November 27" does not fit its pill',
+      'thumbnail date "12 days · Friday, November 27" does not fit its pill',
+      'thumbnail figure "$1,250,000,000" does not fit with its words',
     ]);
   });
 
-  it('thumbnail captions fit', () => {
+  it('every word after a figure leaves the figure its room', () => {
     const cards = createI18n().getResourceBundle('en', 'cards') as {
       thumb: Record<string, string>;
-      run: Record<string, string>;
     };
     const captions = Object.entries(cards.thumb).filter(([key]) => key.startsWith('caption'));
     expect(captions.map(([key]) => key)).toEqual([
@@ -425,14 +379,14 @@ describe('buildOfficeThumb', () => {
       'captionMonth',
       'captionMeeting',
       'captionDay',
-      'captionUnpaid',
       'captionVotes',
-      'captionDays_one',
-      'captionDays_other',
     ]);
-    for (const [key, value] of [...captions, ['captionPayOnly', cards.run.captionPayOnly ?? '']]) {
-      expect(Array.from(value ?? '').length, key).toBeGreaterThan(0);
-      expect(Array.from(value ?? '').length, key).toBeLessThanOrEqual(14);
+    for (const [key, after] of captions) {
+      // The widest figure each unit is written with, after the estimate word.
+      const value = { captionYear: '$999.9K', captionMonth: '$99,999', captionVotes: '99.9M' }[key];
+      const figure = { before: t('common:about'), value: value ?? '$999', after };
+      const width = measureText(figure.value, { face: 'bold', size: figureSize(figure) });
+      expect(width + figureWordsWidth(figure), key).toBeLessThanOrEqual(TILE_MEASURE);
     }
   });
 
@@ -440,12 +394,59 @@ describe('buildOfficeThumb', () => {
     const cards = createI18n().getResourceBundle('en', 'cards') as {
       thumb: Record<string, string>;
     };
-    // Every string of a thumbnail is set in SemiBold, around the values a builder puts in it.
     for (const [key, value] of Object.entries(cards.thumb)) {
       const bare = value.replace(/\{\{[^}]*\}\}/g, '');
-      expect(canDraw(bare, 'medium'), key).toBe(true);
+      const face = key === 'unpaid' ? 'bold' : key === 'candidate' ? 'label' : 'medium';
+      expect(canDraw(face === 'label' ? bare.toLocaleUpperCase('en-US') : bare, face), key).toBe(
+        true,
+      );
     }
     expect(Object.keys(cards.thumb)).toHaveLength(11);
+  });
+});
+
+describe('buildCandidateThumb', () => {
+  const candidateOf = (
+    name: keyof typeof CANDIDATE_THUMBNAIL_FIXTURES,
+  ): ReturnType<typeof buildCandidateThumb> =>
+    buildCandidateThumb(CANDIDATE_THUMBNAIL_FIXTURES[name], t);
+
+  it('a photo, the status, the name and the office with its place', () => {
+    expect(candidateOf('candidatePhoto')).toEqual({
+      kind: 'candidate',
+      photoHref: 'https://media.fixture.test/photo.jpg',
+      initials: 'FO',
+      tag: 'Filed',
+      name: 'Fixture Dana Okafor',
+      line: 'City Council, Ward 3 · Fixture Alder',
+      word: 'Candidate',
+    });
+  });
+
+  it('initials without a photo, and no tag for a status that is no filing', () => {
+    expect(candidateOf('candidateInitials')).toMatchObject({
+      photoHref: null,
+      initials: 'FM',
+      tag: 'On ballot',
+    });
+    expect(candidateOf('candidateLongName')).toMatchObject({ initials: 'FJ', tag: null });
+    const { office, candidacy } = CANDIDATE_THUMBNAIL_FIXTURES.candidateInitials;
+    const named = (name: string): string =>
+      buildCandidateThumb(
+        { office, candidacy: { ...candidacy, person: { ...candidacy.person, name } } },
+        t,
+      ).initials;
+    // One word gives one letter, and a letter the faces draw folded is folded here too.
+    expect(named('Fixture')).toBe('F');
+    expect(named('émile ōta')).toHaveLength(2);
+  });
+
+  it('the office alone when its place cannot be named', () => {
+    const { office, candidacy } = CANDIDATE_THUMBNAIL_FIXTURES.candidateInitials;
+    const unnamed = { ...office, jurisdiction: { ...office.jurisdiction, name: '' } };
+    expect(buildCandidateThumb({ office: unnamed, candidacy }, t).line).toBe(
+      'City Council, Ward 3',
+    );
   });
 });
 

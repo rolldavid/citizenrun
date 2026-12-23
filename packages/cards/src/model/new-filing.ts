@@ -20,7 +20,7 @@ import { deadlineAltSentence } from './run-against.ts';
  * The tag beside the name, by the candidacy's status; null for a status that is no filing: a
  * committee alone, a withdrawal or a disqualification.
  */
-function tagOf(status: CandidacyView['status'], t: TFunction): string | null {
+export function filingTag(status: CandidacyView['status'], t: TFunction): string | null {
   switch (status) {
     case 'filed':
       return t('cards:filing.tagFiled');
@@ -79,7 +79,7 @@ export function buildNewFilingModel(
   ctx: CardContext,
 ): HeadlineModel | null {
   const { office, candidacy, filedCount } = data;
-  const tag = tagOf(candidacy.status, t);
+  const tag = filingTag(candidacy.status, t);
   if (tag === null) {
     return null;
   }

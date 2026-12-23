@@ -24,6 +24,7 @@ export const COLORS: CanvasColors = {
   rule: 'c-rule',
   ruleSoft: 'c-rule-soft',
   track: 'c-track',
+  well: 'c-well',
   brand: 'c-brand',
   onBrand: 'c-on-brand',
   brandText: 'c-brand-text',
@@ -53,6 +54,13 @@ export const COLORS: CanvasColors = {
       colorLight: 'c-issue-color-light',
       tintLight: 'c-issue-tint-light',
     },
+  },
+  level: {
+    federal: { color: 'c-federal', tint: 'c-federal-tint' },
+    state: { color: 'c-state', tint: 'c-state-tint' },
+    county: { color: 'c-county', tint: 'c-county-tint' },
+    local: { color: 'c-local', tint: 'c-local-tint' },
+    special: { color: 'c-special', tint: 'c-special-tint' },
   },
 };
 

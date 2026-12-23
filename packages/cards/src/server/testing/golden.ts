@@ -131,13 +131,17 @@ const PAINT_ATTRIBUTES = ['fill', 'stroke', 'stop-color'];
 const REFERENCE = /^url\(#([^)]+)\)$/;
 
 function canvasColorValues(colors: CanvasColors): Set<string> {
-  const { theme: _theme, issue: issues, ...core } = colors;
+  const { theme: _theme, issue: issues, level: levels, ...core } = colors;
   const values = new Set<string>(Object.values(core));
   for (const value of Object.values(issues)) {
     values.add(value.color);
     values.add(value.tint);
     values.add(value.colorLight);
     values.add(value.tintLight);
+  }
+  for (const value of Object.values(levels)) {
+    values.add(value.color);
+    values.add(value.tint);
   }
   return values;
 }

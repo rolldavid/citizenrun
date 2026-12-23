@@ -68,6 +68,7 @@ export * from './schemas/admin-actions.ts';
 export * from './http/mutator.ts';
 export * from './design/tokens.ts';
 export * from './design/issues.ts';
+export * from './design/levels.ts';
 export * from './design/type.ts';
 export * from './design/motion.ts';
 export * from './design/contrast.ts';

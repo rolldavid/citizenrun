@@ -1,4 +1,4 @@
-import { color, glow, gradient, issue } from '@citizenrun/shared';
+import { color, glow, gradient, issue, LEVEL_IDS } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { CANVAS, GLOW_CLEAR, glowClear } from './canvas.ts';
 import { artRoles, canvasColorsFrom } from './colors.ts';
@@ -16,6 +16,7 @@ const TOKEN_KEYS = [
   'rule',
   'ruleSoft',
   'track',
+  'well',
   'brand',
   'onBrand',
   'brandText',
@@ -46,7 +47,7 @@ describe('canvasColorsFrom', () => {
     'every key of the %s colors comes from the tokens of its theme',
     (theme, colors, tokens) => {
       expect(Object.keys(colors).sort()).toEqual(
-        [...TOKEN_KEYS, 'theme', 'issue', 'lightText', 'lightTextSecondary'].sort(),
+        [...TOKEN_KEYS, 'theme', 'issue', 'level', 'lightText', 'lightTextSecondary'].sort(),
       );
       expect(colors.theme).toBe(theme);
       for (const key of TOKEN_KEYS) {
@@ -55,6 +56,7 @@ describe('canvasColorsFrom', () => {
       expect(colors.lightText).toBe(color.light.text);
       expect(colors.lightTextSecondary).toBe(color.light.textSecondary);
       expect(Object.keys(colors.issue).sort()).toEqual(Object.keys(issue).sort());
+      expect(Object.keys(colors.level).sort()).toEqual([...LEVEL_IDS].sort());
     },
   );
 
