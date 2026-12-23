@@ -85,6 +85,7 @@ const STATE_NAMES = [
   'disputed',
   'stale',
   'withProof',
+  'lead',
 ] as const;
 
 const ALL: Readonly<Record<StateName, FactTileProps>> = STATES;
@@ -157,8 +158,12 @@ describe('FactTile', () => {
           expect(within(box).getByText('not known yet'), name).toBeDefined();
           expect(box.textContent, name).not.toContain('—');
         } else {
-          const drawn = props.value.about ? `about ${props.value.text}` : props.value.text;
-          const value = within(box).getByText(drawn);
+          const value = within(box).getByText(props.value.text);
+          expect(value.textContent, name).toBe(
+            props.value.about
+              ? `about ${props.value.text}`
+              : `${props.qualifier === 'upTo' ? 'up to ' : ''}${props.value.text}`,
+          );
           expect(value.style.color, name).toBe(written(color[theme].text));
           expect(value.style.opacity, name).toBe('');
           const role =
@@ -187,7 +192,7 @@ describe('FactTile', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the sixteen states', () => {
+  it('the fixtures hold the seventeen states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(PREVIEW).toEqual({ hovered: { hovered: true } });
     expect(GROUND).toEqual({});
@@ -341,7 +346,24 @@ describe('FactTile', () => {
     expect(within(unknown.box).queryByText('up to')).toBeNull();
     // The other qualifier reads as an estimate does.
     const about = draw({ ...STATES.plain, qualifier: 'about' });
-    expect(within(about.box).getByText('about 4 years')).toBeDefined();
+    expect(within(about.box).getByText('4 years').textContent).toBe('about 4 years');
+    expect(within(about.box).getByText('about').style.fontSize).toBe(
+      `${String(typography.bodyStrong.style.fontSize ?? 0)}px`,
+    );
+  });
+
+  it('a lead tile keeps half a row at large text and draws every value large', () => {
+    for (const scale of [1, 1.3]) {
+      const { slot, box } = draw(STATES.lead, { textScale: scale });
+      const where = `at ${String(scale)}`;
+      expect(slot.style.flexBasis, where).toBe('40%');
+      const value = within(box).getByText('4 years');
+      expect(parseFloat(value.style.fontSize), where).toBeCloseTo(
+        (typography.numeralTitle.style.fontSize ?? 0) * scale,
+      );
+    }
+    // A plain tile of the same fact takes a whole row there.
+    expect(draw(STATES.plain, { textScale: 1.3 }).slot.style.flexBasis).toBe('100%');
   });
 
   it('a derived, a disputed and a stale tile say so in one caption that wraps', () => {
