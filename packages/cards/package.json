@@ -13,7 +13,9 @@
     "./shell": "./src/shell.ts",
     "./server": "./src/server/index.ts",
     "./hello": "./src/templates/hello-card.tsx",
-    "./assets/fonts/*": "./assets/fonts/*"
+    "./slide": "./src/slide/index.ts",
+    "./assets/fonts/*": "./assets/fonts/*",
+    "./assets/slide-fonts/*": "./assets/slide-fonts/*"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

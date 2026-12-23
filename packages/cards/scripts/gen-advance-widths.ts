@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { create } from 'fontkit';
-import { FONT_FILES } from '@citizenrun/shared';
+import { FONT_FILES, SLIDE_FONT_FILES } from '@citizenrun/shared';
 import type { FaceMetrics, FontMetrics } from '../src/layout-text.ts';
 
 // CARD-font-metrics (D-272): reads the four committed TTF files and writes the advance-width table
@@ -12,6 +12,8 @@ import type { FaceMetrics, FontMetrics } from '../src/layout-text.ts';
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const FONT_FOLDER = 'assets/fonts';
 const OUTPUT = 'src/font-metrics.json';
+const SLIDE_FONT_FOLDER = 'assets/slide-fonts';
+const SLIDE_OUTPUT = 'src/slide/font-metrics.json';
 
 function isMissing(error: unknown): boolean {
   return error instanceof Error && 'code' in error && error.code === 'ENOENT';
@@ -59,15 +61,21 @@ export async function buildFontMetrics(fontDir: string): Promise<FontMetrics> {
   };
 }
 
+/** The table of the faces only slides use, kept apart so that no card loads it. */
+export async function buildSlideFontMetrics(fontDir: string): Promise<Record<string, FaceMetrics>> {
+  const metrics: Record<string, FaceMetrics> = {};
+  for (const name of SLIDE_FONT_FILES) {
+    metrics[name] = await faceMetrics(fontDir, name);
+  }
+  return metrics;
+}
+
 /** The table as the committed file holds it: two-space JSON and one line feed. */
-export function fontMetricsText(metrics: FontMetrics): string {
+export function fontMetricsText(metrics: Readonly<Record<string, FaceMetrics>>): string {
   return `${JSON.stringify(metrics, null, 2)}\n`;
 }
 
-/** Writes src/font-metrics.json under packageRoot; returns true when the file changed. */
-export async function writeFontMetrics(packageRoot: string): Promise<boolean> {
-  const text = fontMetricsText(await buildFontMetrics(join(packageRoot, FONT_FOLDER)));
-  const path = join(packageRoot, OUTPUT);
+async function writeWhenChanged(path: string, text: string): Promise<boolean> {
   try {
     if ((await readFile(path, 'utf8')) === text) return false;
   } catch (error) {
@@ -75,6 +83,19 @@ export async function writeFontMetrics(packageRoot: string): Promise<boolean> {
   }
   await writeFile(path, text);
   return true;
+}
+
+/** Writes both width tables under packageRoot; returns true when a file changed. */
+export async function writeFontMetrics(packageRoot: string): Promise<boolean> {
+  const cards = await writeWhenChanged(
+    join(packageRoot, OUTPUT),
+    fontMetricsText(await buildFontMetrics(join(packageRoot, FONT_FOLDER))),
+  );
+  const slides = await writeWhenChanged(
+    join(packageRoot, SLIDE_OUTPUT),
+    fontMetricsText(await buildSlideFontMetrics(join(packageRoot, SLIDE_FONT_FOLDER))),
+  );
+  return cards || slides;
 }
 
 if (process.argv[1] !== undefined && resolve(process.argv[1]) === SCRIPT_PATH) {

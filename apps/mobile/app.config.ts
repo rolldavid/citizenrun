@@ -58,6 +58,15 @@ const FONT_NAMES = [
   'PlusJakartaSans-ExtraBold',
 ] as const;
 
+// The faces a person may set a slide in, by their SLIDE_FONT_FILES names (D-1084).
+const SLIDE_FONT_NAMES = [
+  'InstrumentSerif-Regular',
+  'Anton-Regular',
+  'ZillaSlab-Bold',
+  'SpaceMono-Bold',
+  'CaveatBrush-Regular',
+] as const;
+
 // The link paths a variant's host opens in the app (D-166).
 const LINK_PATH_PREFIXES = [
   '/explore',
@@ -342,7 +351,14 @@ export function buildConfig(input: BuildInput): ExpoConfig {
       ],
       [
         'expo-font',
-        { fonts: FONT_NAMES.map((name) => `../../packages/cards/assets/fonts/${name}.ttf`) },
+        {
+          fonts: [
+            ...FONT_NAMES.map((name) => `../../packages/cards/assets/fonts/${name}.ttf`),
+            ...SLIDE_FONT_NAMES.map(
+              (name) => `../../packages/cards/assets/slide-fonts/${name}.ttf`,
+            ),
+          ],
+        },
       ],
       ['expo-localization', { supportedLocales: { ios: ['en'], android: ['en'] } }],
       ['expo-secure-store', { faceIDPermission: false, configureAndroidBackup: true }],
