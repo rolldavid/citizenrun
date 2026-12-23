@@ -103,6 +103,14 @@
   totals_as_filed: false
   state_site_url: https://webapp.iecdb.iowa.gov/publicReports/searchable-database
   statewide: true
+- scope: ID
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [sunshine.voteidaho.gov, api-sunshine.voteidaho.gov]
+  totals_as_filed: false
+  state_site_url: https://sunshine.voteidaho.gov/public/cf/downloads
+  statewide: true
 - scope: KS
   topic_lines_live: false
   window_rule: two_year_dated
@@ -143,6 +151,14 @@
   totals_as_filed: false
   state_site_url: https://cfrs.sos.nd.gov/public/home
   statewide: true
+- scope: NJ
+  topic_lines_live: false
+  window_rule: latest_campaign
+  topics_matched_on: null
+  official_hosts: [www.njelecefilesearch.com, njelecefilestorage1.blob.core.windows.net]
+  totals_as_filed: false
+  state_site_url: https://www.njelecefilesearch.com/SearchContributionToEntity
+  statewide: true
 - scope: PA
   topic_lines_live: false
   window_rule: two_year_dated
@@ -174,6 +190,14 @@
   official_hosts: [campaignfinance.wi.gov]
   totals_as_filed: false
   state_site_url: https://campaignfinance.wi.gov/browse-data/transactions
+  statewide: true
+- scope: WV
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [cfrs.wvsos.gov, wv-cfs-prd-cfrs-sws2jwpi.s3.us-gov-east-1.amazonaws.com]
+  totals_as_filed: false
+  state_site_url: https://cfrs.wvsos.gov/public/home
   statewide: true
 - scope: WY
   topic_lines_live: false

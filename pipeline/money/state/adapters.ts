@@ -11,6 +11,7 @@ import { coTracerEntry } from '../../sources/states/co-tracer.ts';
 import { dcOcfEntry } from '../../sources/states/dc-ocf.ts';
 import { hiCscEntry } from '../../sources/states/hi-csc.ts';
 import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
+import { idSosEntry } from '../../sources/states/id-sos.ts';
 import { ksSosEntry } from '../../sources/states/ks-sos.ts';
 import { kyKrefEntry } from '../../sources/states/ky-kref.ts';
 import { laEthicsEntry } from '../../sources/states/la-ethics.ts';
@@ -18,6 +19,7 @@ import { maOcpfEntry } from '../../sources/states/ma-ocpf.ts';
 import { mnCfbEntry } from '../../sources/states/mn-cfb.ts';
 import { ncSbeCfEntry } from '../../sources/states/nc-sbe-cf.ts';
 import { ndSosEntry } from '../../sources/states/nd-sos.ts';
+import { njElecEntry } from '../../sources/states/nj-elec.ts';
 import { nyBoeEntry } from '../../sources/states/ny-boe.ts';
 import { nyNyccfbEntry } from '../../sources/states/ny-nyccfb.ts';
 import { paDosEntry } from '../../sources/states/pa-dos.ts';
@@ -27,6 +29,7 @@ import { vaElectEntry } from '../../sources/states/va-elect.ts';
 import { vtSosEntry } from '../../sources/states/vt-sos.ts';
 import { waPdcEntry } from '../../sources/states/wa-pdc.ts';
 import { wiEthicsEntry } from '../../sources/states/wi-ethics.ts';
+import { wvSosEntry } from '../../sources/states/wv-sos.ts';
 import { wySosEntry } from '../../sources/states/wy-sos.ts';
 import { austinCfEntry } from '../city-portals.ts';
 import { LOCAL_SCOPE_PATTERN } from './local.ts';
@@ -111,16 +114,19 @@ export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [
   dcOcfEntry,
   hiCscEntry,
   iaEcdbEntry,
+  idSosEntry,
   ksSosEntry,
   kyKrefEntry,
   maOcpfEntry,
   mnCfbEntry,
   ndSosEntry,
+  njElecEntry,
   nyBoeEntry,
   paDosEntry,
   utLtgovEntry,
   vtSosEntry,
   wiEthicsEntry,
+  wvSosEntry,
   wySosEntry,
   caLaethicsEntry,
   caSfethicsEntry,

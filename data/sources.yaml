@@ -38347,18 +38347,16 @@
   hosts: [peachfile.ethics.ga.gov]
   notes: "No adapter (D-1059): PeachFile's Download Bulk Data control never opened a page in the pipeline's browser, and PeachFile holds records from 2026 only. Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt answers the app's HTML page (no rules). PeachFile (200, a script app; the landing route ends /login but every public control is shown without signing in) offers Browse All Data: Candidate Information, Non-Candidate Committee Information, Contribution Information, Expenditure Information, Loans Received, Filed Disclosure Reports, Local Filings and Download Bulk Data. Pressing Download Bulk Data did not open its page in the pipeline's browser in this check, so the files and their headers were not seen. A notice on the page says records before 2026-01-01 are searched at https://ethics.ga.gov/records-search-all/ (the earlier system), so PeachFile alone covers 2026 onward. search_page: https://peachfile.ethics.ga.gov/; hosts: peachfile.ethics.ga.gov."
 - id: id-sos-cf
-  kind: adapter
+  kind: dataset
   name: 'Idaho Sunshine bulk data: contributions and loans by transaction year'
   publisher: 'Idaho Secretary of State'
   url: https://sunshine.voteidaho.gov/public/cf/downloads
-  adapter: none
-  reason: not_reachable
   terms_url: https://sunshine.voteidaho.gov/public/cf/downloads
   terms_read_on: 2026-12-20
   basis: 'Public campaign finance records the Secretary of State offers on the Sunshine bulk data page "for in-depth campaign finance research"; the portal links no terms of use and says the public may use its search features without logging in (read 2026-12-20).'
   licence_spdx: null
   attribution: 'Idaho Secretary of State'
-  robots_checked_on: 2026-12-20
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: ID
   robots_decisions:
@@ -38366,10 +38364,34 @@
         url: 'https://sunshine.voteidaho.gov/public/cf/downloads',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-20,
+        checked_on: 2026-12-22,
       }
-  hosts: [sunshine.voteidaho.gov]
-  notes: "No adapter (D-1059): in the pipeline's browser a Cloudflare beacon request holds the host's slot until the app's script chunk times out, and the bulk files come from POST requests with JSON bodies to api-sunshine.voteidaho.gov, a host this entry does not list. Read through the fetcher host lock and the pipeline's browser on 2026-12-20. voteidaho.gov/campaign-finance-portal says all campaign finance at every level has been reported through the Sunshine portal since 2020 and links https://sunshine.voteidaho.gov (the current system; the older https://sunshine.sos.idaho.gov showed 'Database last updated: 08/16/2026' and is not used). robots.txt answers the app's HTML page (no rules). The Download Bulk Data page (200) lists Contributions and Loans and Expenditures as a CSV per transaction year 2020 to 2026 ('based on the transaction date'), extracted as of 12/20/2026 08:59 PM; a year is downloaded by pressing its control, with a Data Key. The 2026 contributions file's first line was read in memory and the stream closed (fields). Contributor Type is the class as filed; Contributor Company Name for organisations; no employer or occupation; Election Type and Election Year; Amended; Report Name. No office column: the portal's candidate searches (2026 Legislative Candidates, 2026 Statewide Candidates) give office and district. search_page: this URL; hosts: sunshine.voteidaho.gov. Calendar: id-finance-calendar."
+    - {
+        url: 'https://api-sunshine.voteidaho.gov/api/PublicFilerDetails/GetCandidateDetails',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://api-sunshine.voteidaho.gov/api/PublicFiledReportAndDownload/GetDataDownloadDetails',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://api-sunshine.voteidaho.gov/api/ExportData/GetExportPublicDownloadData',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  hosts: [sunshine.voteidaho.gov, api-sunshine.voteidaho.gov]
+  notes: "Verified live on 2026-12-22. robots.txt answered 404 on api-sunshine.voteidaho.gov and returned the SPA shell with no rules on sunshine.voteidaho.gov. The adapter reads the public Sunshine JSON API with plain HTTP POST requests and no browser: PublicFilerDetails/GetCandidateDetails (2,082 registered candidates with filerEntityID, filerName, office, cityDistrict and jurisdiction), PublicFiledReportAndDownload/GetDataDownloadDetails (available years 2020 through 2026 for TCON Contributions and Loans), and ExportData/GetExportPublicDownloadData (streaming each yearly CSV directly; 311,467 total rows across 2020 to 2026 including 92,524 in 2026). search_page: https://sunshine.voteidaho.gov/public/cf/downloads; hosts: sunshine.voteidaho.gov and api-sunshine.voteidaho.gov."
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml.",
+    }
   fields:
     - Filing Entity ID
     - Filing Entity Name
@@ -38800,18 +38822,16 @@
     - Report Name
     - Report Filed Date
 - id: wv-sos-cf
-  kind: adapter
-  name: 'West Virginia Campaign Finance Reporting System public pages'
+  kind: dataset
+  name: 'West Virginia Campaign Finance Reporting System: contributions and data download'
   publisher: 'West Virginia Secretary of State'
   url: https://cfrs.wvsos.gov/public/home
-  adapter: none
-  reason: not_reachable
   terms_url: https://cfrs.wvsos.gov/public/home
   terms_read_on: 2026-12-20
   basis: 'Public campaign finance reports the Secretary of State offers to every visitor; no terms of use are linked from the system (read 2026-12-20; the wv.gov legal notices were read as allowing use on 2026-11-29).'
   licence_spdx: null
   attribution: 'West Virginia Secretary of State'
-  robots_checked_on: 2026-12-20
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: WV
   robots_decisions:
@@ -38819,10 +38839,50 @@
         url: 'https://cfrs.wvsos.gov/public/home',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-20,
+        checked_on: 2026-12-22,
       }
-  hosts: [cfrs.wvsos.gov]
-  notes: "No adapter: no module was built. In the pipeline's browser the CFRS public pages drew only their header, so no control, file or column was seen. Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt answered 404. The shell (200, a script app; https://cfrs.wvsos.gov/ goes to /public/home) is the same system as North Dakota's CFRS, whose public pages link Contributions (/public/trackfinance?tab=CON) and Data Download (/public/accessreports?tab=datadownload). In this check West Virginia's home and its Data Download address drew only the header ('Sign-in', 'Contact us at:') in the pipeline's browser, so no control, file or column was seen; the adapter's capture confirms whether the public pages render before any module is built. search_page: this URL; hosts: cfrs.wvsos.gov. Calendar: wv-finance-calendar."
+    - {
+        url: 'https://cfrs.wvsos.gov/api/Public-Service/Committee/getPublicCandidatesCommitteeDataList',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://cfrs.wvsos.gov/api/Public-Service/AccessReport/getDataDownloadDataList',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  hosts: [cfrs.wvsos.gov, wv-cfs-prd-cfrs-sws2jwpi.s3.us-gov-east-1.amazonaws.com]
+  notes: "Verified live on 2026-12-22. robots.txt answered 404 on cfrs.wvsos.gov. The CFRS web application is backed by a public JSON service read directly with plain HTTP POST requests and no browser: /api/Public-Service/Committee/getPublicCandidatesCommitteeDataList (3,091 registered candidates and committees with entityId, candidateName, office and district) and /api/Public-Service/AccessReport/getDataDownloadDataList (yearly Contributions CSV files for 2016 through 2026), resolving each file ID via /api/Public-Service/AccessReport/getDataDownloadfile/<id> to a signed CSV on the agency storage bucket wv-cfs-prd-cfrs-sws2jwpi.s3.us-gov-east-1.amazonaws.com (424,543 total rows across 2017 to 2026 including 29,127 in 2026). search_page: https://cfrs.wvsos.gov/public/home; hosts: cfrs.wvsos.gov and the agency storage bucket."
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml.",
+    }
+  fields:
+    - RegistrantID
+    - CommitteeName
+    - CandidateName
+    - TransactionType
+    - TransactionCategory
+    - TransactionDate
+    - TransactionAmount
+    - ContributorPayeeType
+    - ContributorPayeeName
+    - ContributorAddress
+    - EmployerName
+    - FiledDate
+    - responseData.totalRecords
+    - responseData.data[].id
+    - responseData.data[].dataType
+    - responseData.data[].year
+    - responseData.data[].entityId
+    - responseData.data[].candidateName
+    - responseData.data[].office
+    - responseData.data[].district
+    - responseData.fileUrl
 - id: wi-ethics-cf
   kind: dataset
   name: 'Wisconsin Sunshine browse data: transactions (download results)'
@@ -39005,22 +39065,61 @@
   hosts: [cfs.sos.nh.gov]
   notes: "refused on 2026-12-20: https://cfs.sos.nh.gov/ answered the honest browser 403 'Access Denied' with an Akamai reference (edgesuite), as it challenged the honest browser on 2026-12-10 (nh-cfs). Not requested again (D-087). The system offers yearly downloads (nh-cfs records a receipts export with contributor type, occupation and employer). Recorded as adapter none rather than link_only because the register row nh-cfs reads the same host on the owner's machine (browser-local) and a link_only host is refused for every row. New Hampshire waits for the owner's browser-local run (OI-local-fetches)."
 - id: nj-elec-cf
-  kind: adapter
-  name: 'New Jersey Election Law Enforcement Commission campaign finance'
+  kind: dataset
+  name: 'New Jersey Election Law Enforcement Commission campaign finance search extracts'
   publisher: 'New Jersey Election Law Enforcement Commission'
-  url: https://www.elec.nj.gov/
-  adapter: none
-  reason: blocked
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public records; terms not read: the host challenged the pipeline.'
+  url: https://www.njelecefilesearch.com/SearchContributionToEntity
+  terms_url: https://www.nj.gov/nj/legal.shtml
+  terms_read_on: 2026-12-22
+  basis: 'Public campaign finance records published through the official New Jersey ELEC public search portal; Section F of the NJ.gov Legal Statement & Disclaimers permits anyone to view, copy or distribute State information without obligation unless restricted.'
   licence_spdx: null
   attribution: 'New Jersey Election Law Enforcement Commission'
-  robots_checked_on: 2026-12-20
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: NJ
-  hosts: [www.elec.nj.gov]
-  notes: 'refused on 2026-12-20: the honest browser met a challenge that reloaded the page in a loop (Incapsula) on https://www.elec.nj.gov/, and the plain client got a page loading _Incapsula_Resource the same day (state money survey). Not requested again (D-087). New Jersey elects its legislature in odd years (Senate terms 2-4-4, data/templates/nj/statewide.yaml), so a future adapter would use election_cycle_by_chamber. Recorded as adapter none rather than link_only because the register row nj-elec-nj-gov reads the same host and a link_only host is refused for every row. New Jersey waits for an owner save (OI-local-fetches).'
+  robots_decisions:
+    - {
+        url: 'https://www.njelecefilesearch.com/SearchContributionToEntity',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.njelecefilesearch.com/api/VWEntity/DownloadDataCSV',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.njelecefilesearch.com/api/VWContributionDetail/DownlodDataCSV',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  hosts: [www.njelecefilesearch.com, njelecefilestorage1.blob.core.windows.net]
+  notes: "Verified live on 2026-12-22. robots.txt answered 404 on www.njelecefilesearch.com (the separate ELEC public search host, distinct from www.elec.nj.gov which uses Incapsula). Plain HTTP POST requests to /api/VWEntity/DownloadDataCSV and /api/VWContributionDetail/DownlodDataCSV return signed CSV download URLs on njelecefilestorage1.blob.core.windows.net. Querying per election year (2018 through 2026) and per state office code (Governor, Lieutenant Governor, State Senate, State Assembly) yielded 2,000 state candidate entity rows and 156,509 contribution rows with real office and legislative district labels. search_page: https://www.njelecefilesearch.com/SearchContributionToEntity; hosts: www.njelecefilesearch.com and njelecefilestorage1.blob.core.windows.net."
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml.",
+    }
+  fields:
+    - IsIndividual
+    - FirstName
+    - MI
+    - LastName
+    - Suffix
+    - NonIndName
+    - EmpName
+    - OccupationName
+    - ContributorType
+    - ContributionType
+    - ContributionDate
+    - ContributionAmount
+    - EntityName
+    - Location
+    - ElectionYear
 - id: nm-sos-cf
   kind: dataset
   name: 'New Mexico Campaign Finance Information System'
