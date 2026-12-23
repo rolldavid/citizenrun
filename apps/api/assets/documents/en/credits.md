@@ -109,9 +109,12 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
 - Arizona Secretary of State: https://seethemoney.az.gov/
 - Arkansas Secretary of State: https://ethics-disclosures.sos.arkansas.gov/
+- Connecticut State Elections Enforcement Commission: https://seec.ct.gov/
+- Georgia Government Transparency and Campaign Finance Commission: https://peachfile.ethics.ga.gov/
 - Idaho Secretary of State: https://sunshine.voteidaho.gov/
 - Kansas Secretary of State: https://www.kssos.org/
 - Kentucky Registry of Election Finance: https://secure.kentucky.gov/
+- Maryland State Board of Elections: https://campaignfinance.maryland.gov/
 - North Dakota Secretary of State: https://cfrs.sos.nd.gov/
 - Utah Lieutenant Governor: https://disclosures.utah.gov/
 - Vermont Secretary of State: https://campaignfinance.vermont.gov/
@@ -231,9 +234,12 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Iowa Ethics and Campaign Disclosure Board](https://data.iowa.gov/)
 - [Arizona Secretary of State](https://seethemoney.az.gov/)
 - [Arkansas Secretary of State](https://ethics-disclosures.sos.arkansas.gov/)
+- [Connecticut State Elections Enforcement Commission](https://seec.ct.gov/)
+- [Georgia Government Transparency and Campaign Finance Commission](https://peachfile.ethics.ga.gov/)
 - [Idaho Secretary of State](https://sunshine.voteidaho.gov/)
 - [Kansas Secretary of State](https://www.kssos.org/)
 - [Kentucky Registry of Election Finance](https://secure.kentucky.gov/)
+- [Maryland State Board of Elections](https://campaignfinance.maryland.gov/)
 - [North Dakota Secretary of State](https://cfrs.sos.nd.gov/)
 - [Utah Lieutenant Governor](https://disclosures.utah.gov/)
 - [Vermont Secretary of State](https://campaignfinance.vermont.gov/)
@@ -311,8 +317,11 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Iowa Ethics and Campaign Disclosure Board](https://data.iowa.gov/)
 - [Arizona Secretary of State](https://seethemoney.az.gov/)
 - [Arkansas Secretary of State](https://ethics-disclosures.sos.arkansas.gov/)
+- [Connecticut State Elections Enforcement Commission](https://seec.ct.gov/)
+- [Georgia Government Transparency and Campaign Finance Commission](https://peachfile.ethics.ga.gov/)
 - [Idaho Secretary of State](https://sunshine.voteidaho.gov/)
 - [Kentucky Registry of Election Finance](https://secure.kentucky.gov/)
+- [Maryland State Board of Elections](https://campaignfinance.maryland.gov/)
 - [North Dakota Secretary of State](https://cfrs.sos.nd.gov/)
 - [Utah Lieutenant Governor](https://disclosures.utah.gov/)
 - [Vermont Secretary of State](https://campaignfinance.vermont.gov/)

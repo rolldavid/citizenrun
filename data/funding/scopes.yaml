@@ -76,6 +76,14 @@
   official_hosts: [tracer.sos.colorado.gov]
   totals_as_filed: false
   state_site_url: https://tracer.sos.colorado.gov/PublicSite/Search.aspx
+- scope: CT
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [seec.ct.gov]
+  totals_as_filed: false
+  state_site_url: https://seec.ct.gov/Portal/eCRIS/CurPreYears
+  statewide: true
 - scope: DC
   topic_lines_live: false
   window_rule: latest_campaign
@@ -85,6 +93,14 @@
   state_site_url: https://efiling.ocf.dc.gov/ContributionExpenditure
   local:
     jurisdictions: [census:124214]
+- scope: GA
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [peachfile.ethics.ga.gov, api-peachfile.ethics.ga.gov]
+  totals_as_filed: false
+  state_site_url: https://peachfile.ethics.ga.gov/
+  statewide: true
 - scope: HI
   topic_lines_live: false
   window_rule: two_year_dated
@@ -134,6 +150,14 @@
   official_hosts: [ocpf2.blob.core.windows.net, www.ocpf.us]
   totals_as_filed: false
   state_site_url: https://www.ocpf.us/Reports/SearchItems
+  statewide: true
+- scope: MD
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [campaignfinance.maryland.gov, api-campaignfinance.maryland.gov]
+  totals_as_filed: false
+  state_site_url: https://campaignfinance.maryland.gov/
   statewide: true
 - scope: MN
   topic_lines_live: false

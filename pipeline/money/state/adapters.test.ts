@@ -21,7 +21,9 @@ import { caCalaccessEntry } from '../../sources/states/ca-calaccess.ts';
 import { caLaethicsEntry } from '../../sources/states/ca-laethics.ts';
 import { caSfethicsEntry } from '../../sources/states/ca-sfethics.ts';
 import { coTracerEntry } from '../../sources/states/co-tracer.ts';
+import { ctSeecEntry } from '../../sources/states/ct-seec.ts';
 import { dcOcfEntry } from '../../sources/states/dc-ocf.ts';
+import { gaEthicsEntry } from '../../sources/states/ga-ethics.ts';
 import { hiCscEntry } from '../../sources/states/hi-csc.ts';
 import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
 import { idSosEntry } from '../../sources/states/id-sos.ts';
@@ -29,6 +31,7 @@ import { ksSosEntry } from '../../sources/states/ks-sos.ts';
 import { kyKrefEntry } from '../../sources/states/ky-kref.ts';
 import { laEthicsEntry, laReportUrl } from '../../sources/states/la-ethics.ts';
 import { maOcpfEntry } from '../../sources/states/ma-ocpf.ts';
+import { mdSbeEntry } from '../../sources/states/md-sbe.ts';
 import { mnCfbEntry } from '../../sources/states/mn-cfb.ts';
 import { ncFilerPageUrl, ncSbeCfEntry } from '../../sources/states/nc-sbe-cf.ts';
 import { ndSosEntry } from '../../sources/states/nd-sos.ts';
@@ -79,9 +82,6 @@ const STATES_AWAITING_ADAPTER: readonly string[] = [];
  */
 const NOT_READ_ENTRIES: Readonly<Record<string, { state: string; reason: string }>> = {
   'ak-apoc-cf': { state: 'AK', reason: 'blocked' },
-  'ct-seec-cf': { state: 'CT', reason: 'not_reachable' },
-  'ga-ethics-cf': { state: 'GA', reason: 'not_reachable' },
-  'md-sbe-cf': { state: 'MD', reason: 'not_reachable' },
   'mt-copp-cf': { state: 'MT', reason: 'no_list' },
   'or-sos-cf': { state: 'OR', reason: 'not_reachable' },
   'tn-ref-cf': { state: 'TN', reason: 'rendered_table' },
@@ -99,13 +99,16 @@ const LANE = [
   'AZ',
   'CA',
   'CO',
+  'CT',
   'DC',
+  'GA',
   'HI',
   'IA',
   'ID',
   'KS',
   'KY',
   'MA',
+  'MD',
   'MN',
   'ND',
   'NJ',
@@ -131,13 +134,10 @@ type RegisteredScope = (typeof SCOPES)[number];
 const NO_ADAPTER = [
   'AK',
   'AL',
-  'CT',
   'DE',
   'FL',
-  'GA',
   'IL',
   'IN',
-  'MD',
   'ME',
   'MI',
   'MO',
@@ -167,13 +167,16 @@ const RULE_OF: Readonly<Record<RegisteredScope, StateWindowRule>> = {
   AZ: 'two_year_dated',
   CA: 'two_year_dated',
   CO: 'two_year_dated',
+  CT: 'two_year_dated',
   DC: 'latest_campaign',
+  GA: 'two_year_dated',
   HI: 'two_year_dated',
   IA: 'two_year_dated',
   ID: 'two_year_dated',
   KS: 'two_year_dated',
   KY: 'two_year_dated',
   MA: 'two_year_dated',
+  MD: 'two_year_dated',
   MN: 'two_year_dated',
   ND: 'two_year_dated',
   NJ: 'latest_campaign',
@@ -196,13 +199,16 @@ const LANE_ENTRIES: readonly StateAdapterEntry[] = [
   azSosEntry,
   caCalaccessEntry,
   coTracerEntry,
+  ctSeecEntry,
   dcOcfEntry,
+  gaEthicsEntry,
   hiCscEntry,
   iaEcdbEntry,
   idSosEntry,
   ksSosEntry,
   kyKrefEntry,
   maOcpfEntry,
+  mdSbeEntry,
   mnCfbEntry,
   ndSosEntry,
   njElecEntry,
@@ -315,13 +321,16 @@ describe('the state funding registry', () => {
       'az-sos',
       'ca-calaccess',
       'co-tracer',
+      'ct-seec',
       'dc-ocf',
+      'ga-ethics',
       'hi-csc',
       'ia-ecdb',
       'id-sos',
       'ks-sos',
       'ky-kref',
       'ma-ocpf',
+      'md-sbe',
       'mn-cfb',
       'nd-sos',
       'nj-elec',

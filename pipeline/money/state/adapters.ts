@@ -8,7 +8,9 @@ import { caCalaccessEntry } from '../../sources/states/ca-calaccess.ts';
 import { caLaethicsEntry } from '../../sources/states/ca-laethics.ts';
 import { caSfethicsEntry } from '../../sources/states/ca-sfethics.ts';
 import { coTracerEntry } from '../../sources/states/co-tracer.ts';
+import { ctSeecEntry } from '../../sources/states/ct-seec.ts';
 import { dcOcfEntry } from '../../sources/states/dc-ocf.ts';
+import { gaEthicsEntry } from '../../sources/states/ga-ethics.ts';
 import { hiCscEntry } from '../../sources/states/hi-csc.ts';
 import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
 import { idSosEntry } from '../../sources/states/id-sos.ts';
@@ -16,6 +18,7 @@ import { ksSosEntry } from '../../sources/states/ks-sos.ts';
 import { kyKrefEntry } from '../../sources/states/ky-kref.ts';
 import { laEthicsEntry } from '../../sources/states/la-ethics.ts';
 import { maOcpfEntry } from '../../sources/states/ma-ocpf.ts';
+import { mdSbeEntry } from '../../sources/states/md-sbe.ts';
 import { mnCfbEntry } from '../../sources/states/mn-cfb.ts';
 import { ncSbeCfEntry } from '../../sources/states/nc-sbe-cf.ts';
 import { ndSosEntry } from '../../sources/states/nd-sos.ts';
@@ -111,13 +114,16 @@ export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [
   azSosEntry,
   caCalaccessEntry,
   coTracerEntry,
+  ctSeecEntry,
   dcOcfEntry,
+  gaEthicsEntry,
   hiCscEntry,
   iaEcdbEntry,
   idSosEntry,
   ksSosEntry,
   kyKrefEntry,
   maOcpfEntry,
+  mdSbeEntry,
   mnCfbEntry,
   ndSosEntry,
   njElecEntry,

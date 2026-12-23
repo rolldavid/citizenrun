@@ -38296,42 +38296,66 @@
     - Report Name
     - Amended
 - id: ct-seec-cf
-  kind: adapter
-  name: 'Connecticut eCRIS receipt search export'
+  kind: dataset
+  name: 'Connecticut eCRIS bulk data downloads: candidate and exploratory committee receipts'
   publisher: 'Connecticut State Elections Enforcement Commission'
-  url: https://seec.ct.gov/eCrisReporting/SearchingContribution.aspx
-  adapter: none
-  reason: not_reachable
+  url: https://seec.ct.gov/Portal/eCRIS/CurPreYears
   terms_url: https://portal.ct.gov/policies/disclaimer
   terms_read_on: 2026-12-20
-  basis: 'Public reports of the State Elections Enforcement Commission, which the eCRIS search page says the public may "search, browse and download"; the CT.gov disclaimer (read 2026-12-20) limits only the reproduction of the State arms, seal and tourism material.'
+  basis: 'Public reports of the State Elections Enforcement Commission, published for public download on eCRIS; the CT.gov disclaimer (read 2026-12-20) limits only the reproduction of the State arms, seal and tourism material.'
   licence_spdx: null
   attribution: 'Connecticut State Elections Enforcement Commission'
-  robots_checked_on: 2026-12-20
+  robots_checked_on: 2026-12-23
   ci_status: unknown
   state: CT
   robots_decisions:
     - {
-        url: 'https://seec.ct.gov/eCrisReporting/SearchingContribution.aspx',
+        url: 'https://seec.ct.gov/Portal/eCRIS/CurPreYears',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-20,
+        checked_on: 2026-12-23,
       }
   hosts: [seec.ct.gov]
-  notes: "No adapter (D-1059): in the pipeline's browser eCRIS's WebForms scripts fail, and the Receipt Search's export needs a native form submit that the pipeline's form session cannot make; the export's header carries no committee id and no candidate name. Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt answered 404. The eCRIS Search page https://seec.ct.gov/Portal/eCRIS/eCrisSearch (200) offers Document/Filing, Committee History, Disbursement, Receipt, Independent Expenditure, Organization Expenditure and Summary Totals searches. The Receipt Search (200, WebForms) has Export, Search and Clear controls; Type of Receipt as filed (Itemized Contributions from Individuals, Contributions from Other Committees, In Kind Contributions, Personal Funds of Candidate, Loans Received, Total Contributions From Small Contributors, Public Grant Funds Received, transfers from business and union treasuries and others); contributor name, city and state; Office Sought (General Assembly, statewide offices, municipal offices). The Summary Totals Search (https://seec.ct.gov/eCrisReporting/SearchingSummaryTotals.aspx, 200) exports each committee's report totals with amended history (the second source). The directory path /ecrisreporting/ answers 403 (directory listing only). search_page: https://seec.ct.gov/Portal/eCRIS/eCrisSearch; hosts: seec.ct.gov."
+  notes: "Verified via plain HTTP on 2026-12-23: robots.txt answered 404. The eCRIS current and previous years downloads page (https://seec.ct.gov/Portal/eCRIS/CurPreYears, 200) links yearly bulk CSV and XLSX exports of candidate and exploratory committee receipts (Receipts<yyyy>ElectionYearCandidateExploratoryCommittees.csv/.xlsx), each carrying Committee ID, Candidate First/Last Name, Office Sought, District, Receipt Type, Employer, Occupation, zip, Transaction Date, File To State, Amount, Receipt State and Report ID. Read directly with plain HTTP streaming and no browser."
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml.",
+    }
+  fields:
+    - Committee
+    - Contributor Name
+    - District
+    - Office Sought
+    - Employer
+    - Receipt Type
+    - Committee Type
+    - Transaction Date
+    - File To State
+    - Amount
+    - Receipt State
+    - Occupation
+    - ElectionYear
+    - zip
+    - Report Name
+    - Committee ID
+    - Contributor First Name
+    - Contributor Last Name
+    - Candidate First Name
+    - Candidate Last Name
+    - Report ID
 - id: ga-ethics-cf
-  kind: adapter
-  name: 'Georgia PeachFile campaign finance data (bulk data and contribution search)'
+  kind: dataset
+  name: 'Georgia PeachFile campaign finance bulk data: candidate registrations and contributions'
   publisher: 'Georgia Government Transparency and Campaign Finance Commission'
   url: https://peachfile.ethics.ga.gov/
-  adapter: none
-  reason: not_reachable
   terms_url: https://ethics.ga.gov/privacy-security/
   terms_read_on: 2026-12-20
   basis: 'Public campaign finance records the Commission offers to every visitor through PeachFile; its privacy and security page (read 2026-12-20) states what a visit collects and places no limit on reading or reuse.'
   licence_spdx: null
   attribution: 'Georgia Government Transparency and Campaign Finance Commission'
-  robots_checked_on: 2026-12-20
+  robots_checked_on: 2026-12-23
   ci_status: unknown
   state: GA
   robots_decisions:
@@ -38339,10 +38363,48 @@
         url: 'https://peachfile.ethics.ga.gov/',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-20,
+        checked_on: 2026-12-23,
       }
-  hosts: [peachfile.ethics.ga.gov]
-  notes: "No adapter (D-1059): PeachFile's Download Bulk Data control never opened a page in the pipeline's browser, and PeachFile holds records from 2026 only. Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt answers the app's HTML page (no rules). PeachFile (200, a script app; the landing route ends /login but every public control is shown without signing in) offers Browse All Data: Candidate Information, Non-Candidate Committee Information, Contribution Information, Expenditure Information, Loans Received, Filed Disclosure Reports, Local Filings and Download Bulk Data. Pressing Download Bulk Data did not open its page in the pipeline's browser in this check, so the files and their headers were not seen. A notice on the page says records before 2026-01-01 are searched at https://ethics.ga.gov/records-search-all/ (the earlier system), so PeachFile alone covers 2026 onward. search_page: https://peachfile.ethics.ga.gov/; hosts: peachfile.ethics.ga.gov."
+    - {
+        url: 'https://api-peachfile.ethics.ga.gov/api/PublicFilerDetails/GetCandidateDetails',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://api-peachfile.ethics.ga.gov/api/ExportPublicData/GetExportPublicDownloadData',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  hosts: [peachfile.ethics.ga.gov, api-peachfile.ethics.ga.gov]
+  notes: "Verified via plain HTTP on 2026-12-23: robots.txt answered HTML on peachfile.ethics.ga.gov and 401 (4xx, no rules) on api-peachfile.ethics.ga.gov. The public REST API serves paginated candidate registrations (POST /api/PublicFilerDetails/GetCandidateDetails with filerEntityId, candidateFirstName, candidateLastName, office and districtName), available filing years (POST /api/PublicFiledReportAndDownload/GetDataDownloadDetails), and yearly CSV exports of contributions, loans and interest (POST /api/ExportPublicData/GetExportPublicDownloadData with Type=CSV and TransactionTypeCode=TCON). Read directly with plain HTTP streaming and no browser."
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml.",
+    }
+  fields:
+    - Filing Entity ID
+    - Filing Entity Name
+    - Campaign Committee Name
+    - Registration Type
+    - Transaction Id
+    - Transaction Type
+    - Transaction Sub Type
+    - Contributor Type
+    - Contributor Last Name
+    - Contributor First Name
+    - Contributor Address Zip Code
+    - Contributor/Person Responsible for Loan Occupation
+    - Contributor/Person Responsible for Loan Employer
+    - Transaction Date
+    - Transaction Amount
+    - Election Year
+    - Amended
+    - Disclosure Report Name
+    - Report Filed Date
 - id: id-sos-cf
   kind: dataset
   name: 'Idaho Sunshine bulk data: contributions and loans by transaction year'
@@ -38516,18 +38578,16 @@
     - Receipt Date
     - Statement Type
 - id: md-sbe-cf
-  kind: adapter
-  name: 'Maryland Campaign Reporting Information System (MDCRIS) contributions and bulk data'
+  kind: dataset
+  name: 'Maryland Campaign Reporting Information System (MDCRIS) bulk data: state committees and contributions'
   publisher: 'Maryland State Board of Elections'
   url: https://campaignfinance.maryland.gov/
-  adapter: none
-  reason: not_reachable
   terms_url: https://elections.maryland.gov/privacy.html
   terms_read_on: 2026-12-20
   basis: "Public campaign finance records the State Board of Elections offers to every visitor through MDCRIS; the Board's web site privacy policy (read 2026-12-20) describes what a visit collects and places no limit on reading or reuse."
   licence_spdx: null
   attribution: 'Maryland State Board of Elections'
-  robots_checked_on: 2026-12-20
+  robots_checked_on: 2026-12-23
   ci_status: unknown
   state: MD
   robots_decisions:
@@ -38535,10 +38595,42 @@
         url: 'https://campaignfinance.maryland.gov/',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-20,
+        checked_on: 2026-12-23,
       }
-  hosts: [campaignfinance.maryland.gov]
-  notes: "No adapter: no module was built. MDCRIS's Download Bulk Data page did not open in the pipeline's browser, and the site says data past 2019 is given on request only. Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt answers the app's HTML page (no rules). MDCRIS (200, a script app behind Cloudflare's bot script, which did not challenge the honest browser) offers Committees, Contributions, Expenditures, Filed Reports, Loans Information, Outstanding Obligations and Download Bulk Data ('Access raw campaign finance data for research and reporting'); charts filter by Office Sought, Jurisdiction and Election Cycle (2023-2026). Pressing Download Bulk Data did not open its page in the pipeline's browser in this check, so its files and headers were not seen. A notice dated 15 May 2026 reads: 'Data is available up to 2019. If you are looking for data beyond 2019, please click here to submit a request to the Maryland SBE.' Whether the bulk data holds 2018 onward is for the adapter's capture to confirm. search_page: https://campaignfinance.maryland.gov/; hosts: campaignfinance.maryland.gov. Calendar: md-finance-calendar."
+    - {
+        url: 'https://api-campaignfinance.maryland.gov/api/PublicGrid/GetCommitteeList',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://api-campaignfinance.maryland.gov/api/ExportPublicData/GetExportPublicDownloadData',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  hosts: [campaignfinance.maryland.gov, api-campaignfinance.maryland.gov]
+  notes: "Verified via plain HTTP on 2026-12-23: robots.txt answered HTML on campaignfinance.maryland.gov and 401 (4xx, no rules) on api-campaignfinance.maryland.gov. The public REST API serves paginated Maryland State candidate committees (POST /api/PublicGrid/GetCommitteeList with jurisdictionId=189 and committeeTypeCode=CC), available filing years 2019 onward (POST /api/PublicHomeScreen/GetAdditionalYears), and yearly CSV exports of contributions and loans (POST /api/ExportPublicData/GetExportPublicDownloadData with Type=CSV and TransactionTypeCode=TCON). Read directly with plain HTTP streaming and no browser."
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml.",
+    }
+  fields:
+    - Filing Entity Id
+    - Committee Name
+    - Committee Type
+    - Contributor Type
+    - Contributor Company Name
+    - Contributor Last Name
+    - Contributor First Name
+    - Contributor ZipCode
+    - Transaction Type
+    - Transaction Date
+    - Transaction Amount
+    - Coordinated In-Kind
+    - Report Name
 - id: ms-sos-cf
   kind: adapter
   name: 'Mississippi campaign finance public search (Export to Excel)'
