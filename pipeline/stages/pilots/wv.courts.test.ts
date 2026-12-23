@@ -490,10 +490,17 @@ describe('West Virginia statute pass, court', () => {
     expect(powersOf(STATE_KEY, 'Justice of the Supreme Court of Appeals of West Virginia')).toEqual(
       [['bail-and-sentencing', 2, BAIL_REVIEW, 'https://code.wvlegislature.gov/62-1C-1/']],
     );
-    // § 51-11-4: civil and agency appeals only; no power of the list, and the type has no default.
+    // § 51-11-4(b)(1): appellate jurisdiction over all circuit court civil final judgments.
     expect(
       powersOf(STATE_KEY, 'Judge of the Intermediate Court of Appeals of West Virginia'),
-    ).toEqual([]);
+    ).toEqual([
+      [
+        'housing-court',
+        1,
+        'Final judgments or orders of a circuit court in all civil cases, including, but not limited to, those in which there is a request for legal or equitable relief, entered after June 30, 2022',
+        'https://code.wvlegislature.gov/51-11-4/',
+      ],
+    ]);
   });
 
   it('defaults are replaced only where the statute speaks', () => {

@@ -134,7 +134,7 @@ describe('AK statewide part', () => {
         declaration?.opensOn,
         declaration?.withdrawalDeadline?.value,
         declaration?.fee?.value,
-        declaration?.signatures,
+        declaration?.signatures?.value,
         declaration?.alternatives,
       ]).toEqual([
         '2026-06-01',
@@ -142,7 +142,7 @@ describe('AK statewide part', () => {
         null,
         '2026-06-27',
         { kind: 'fixed', cents: 3_000 },
-        null,
+        { kind: 'none' },
         [],
       ]);
       expect(declaration?.closesOn.citation).toEqual(AK_JUNE_FIRST);

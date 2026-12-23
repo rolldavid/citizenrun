@@ -28,33 +28,47 @@ import { resolveOffice as resolveAr } from './contest-maps/ar.ts';
 import { resolveOffice as resolveAz } from './contest-maps/az.ts';
 import { resolveOffice as resolveCa } from './contest-maps/ca.ts';
 import { resolveOffice as resolveCo } from './contest-maps/co.ts';
+import { resolveOffice as resolveCt } from './contest-maps/ct.ts';
 import { resolveOffice as resolveDc } from './contest-maps/dc.ts';
 import { resolveOffice as resolveDe } from './contest-maps/de.ts';
+import { resolveOffice as resolveFl } from './contest-maps/fl.ts';
+import { resolveOffice as resolveGa } from './contest-maps/ga.ts';
 import { resolveOffice as resolveHi } from './contest-maps/hi.ts';
 import { resolveOffice as resolveIa } from './contest-maps/ia.ts';
 import { resolveOffice as resolveId } from './contest-maps/id.ts';
+import { resolveOffice as resolveIl } from './contest-maps/il.ts';
+import { resolveOffice as resolveIn } from './contest-maps/in.ts';
 import { resolveOffice as resolveKs } from './contest-maps/ks.ts';
+import { resolveOffice as resolveKy } from './contest-maps/ky.ts';
 import { resolveOffice as resolveLa } from './contest-maps/la.ts';
+import { resolveOffice as resolveMa } from './contest-maps/ma.ts';
+import { resolveOffice as resolveMd } from './contest-maps/md.ts';
 import { resolveOffice as resolveMe } from './contest-maps/me.ts';
 import { resolveOffice as resolveMi } from './contest-maps/mi.ts';
-import { resolveOffice as resolveMd } from './contest-maps/md.ts';
 import { resolveOffice as resolveMn } from './contest-maps/mn.ts';
 import { resolveOffice as resolveMo } from './contest-maps/mo.ts';
+import { resolveOffice as resolveMs } from './contest-maps/ms.ts';
 import { resolveOffice as resolveMt } from './contest-maps/mt.ts';
 import { resolveNcBoardPrimary } from './contest-maps/nc.ts';
 import { resolveOffice as resolveNd } from './contest-maps/nd.ts';
 import { resolveOffice as resolveNe } from './contest-maps/ne.ts';
 import { resolveOffice as resolveNh } from './contest-maps/nh.ts';
+import { resolveOffice as resolveNj } from './contest-maps/nj.ts';
 import { resolveOffice as resolveNm } from './contest-maps/nm.ts';
 import { resolveOffice as resolveNv } from './contest-maps/nv.ts';
 import { resolveOffice as resolveNy } from './contest-maps/ny.ts';
 import { resolveOffice as resolveOh } from './contest-maps/oh.ts';
 import { resolveOffice as resolveOk } from './contest-maps/ok.ts';
+import { resolveOffice as resolveOr } from './contest-maps/or.ts';
+import { resolveOffice as resolvePa } from './contest-maps/pa.ts';
 import { resolveOffice as resolveSc } from './contest-maps/sc.ts';
+import { resolveOffice as resolveSd } from './contest-maps/sd.ts';
 import { resolveOffice as resolveTn } from './contest-maps/tn.ts';
 import { resolveOffice as resolveTx } from './contest-maps/tx.ts';
+import { resolveOffice as resolveUt } from './contest-maps/ut.ts';
 import { resolveOffice as resolveVt } from './contest-maps/vt.ts';
 import { resolveOffice as resolveWi } from './contest-maps/wi.ts';
+import { resolveOffice as resolveWv } from './contest-maps/wv.ts';
 import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
 import { resolveCaCounty } from './ca-county.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
@@ -97,7 +111,7 @@ const MARYLAND_BALLOTS = new Map<
   ['md-sbe-results-np', { kind: 'primary', party: null }],
 ]);
 
-const CONTEST_MAPS: Readonly<
+export const CONTEST_MAPS: Readonly<
   Partial<Record<ResultsState, (row: AllowedFilingRow, parse: ParseContext) => string | null>>
 > = {
   AK: resolveAk,
@@ -106,34 +120,50 @@ const CONTEST_MAPS: Readonly<
   AZ: resolveAz,
   CA: resolveCa,
   CO: resolveCo,
+  CT: resolveCt,
   DC: resolveDc,
   DE: resolveDe,
+  FL: resolveFl,
+  GA: resolveGa,
   HI: resolveHi,
   IA: resolveIa,
   ID: resolveId,
+  IL: resolveIl,
+  IN: resolveIn,
   KS: resolveKs,
+  KY: resolveKy,
   LA: resolveLa,
+  MA: resolveMa,
   MD: resolveMd,
   ME: resolveMe,
+  MI: resolveMi,
   MN: resolveMn,
   MO: resolveMo,
+  MS: resolveMs,
   MT: resolveMt,
   NC: resolveNc,
   ND: resolveNd,
   NE: resolveNe,
   NH: resolveNh,
+  NJ: resolveNj,
   NM: resolveNm,
   NV: resolveNv,
   NY: resolveNy,
   OH: resolveOh,
+  OK: resolveOk,
+  OR: resolveOr,
+  PA: resolvePa,
   RI: resolveRi,
   SC: resolveSc,
+  SD: resolveSd,
   TN: resolveTn,
   TX: resolveTx,
+  UT: resolveUt,
   VA: resolveVa,
   VT: resolveVt,
   WA: resolveWa,
   WI: resolveWi,
+  WV: resolveWv,
   WY: resolveWy,
 };
 

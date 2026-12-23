@@ -620,3 +620,23 @@ it('the card follows the registry', async () => {
   const narrow = mount();
   expect(narrow.data().aside).toBeNull();
 });
+
+// The landing page's Home stays mounted under the sign-in flow and turns into this Home once the
+// visitor signs in; E-FEED-01 refuses an account mid-onboarding, and sign-up ends by returning to it.
+it('asks for no feed while sign-up is unfinished, and for the first page once it ends', async () => {
+  writeMeToCache(queryClient.get(), fixtureMe({ onboardingStep: 'location' }));
+  stub.use([{ method: 'GET', path: '/v1/feed', reply: json(200, page) }]);
+  const hook = renderHookWithClient(() => useHomeViewModel());
+  await act(async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+  expect(reads()).toHaveLength(0);
+  act(() => {
+    writeMeToCache(hook.client, fixtureMe({ onboardingStep: 'done' }));
+  });
+  await waitFor(() => {
+    expect(hook.result.current.status).toBe('ready');
+  });
+  expect(reads().map((r) => r.query)).toEqual([{}]);
+});

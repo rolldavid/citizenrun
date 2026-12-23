@@ -440,23 +440,34 @@ describe('California statute pass, municipal', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // Los Angeles and Long Beach mayors keep the national defaults for the type, unquoted.
-    for (const [jurisdiction, title] of [
-      [LOS_ANGELES, 'Mayor of Los Angeles'],
-      [LONG_BEACH, 'Mayor of Long Beach'],
-    ] as const) {
-      const office = mergedOffice(jurisdiction, title);
-      expect(
-        merged.expand.officePowers
-          .filter((p) => p.office_key === office.slug)
-          .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
-        title,
-      ).toEqual([
-        ['public-employee-bargaining', 2, null, null, 'low'],
-        ['rent-tenant-rules', 3, null, null, 'low'],
-        ['zoning-land-use', 3, null, null, 'low'],
-      ]);
-    }
+    // Los Angeles's mayor keeps the national defaults for the type, unquoted.
+    const laMayor = mergedOffice(LOS_ANGELES, 'Mayor of Los Angeles');
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === laMayor.slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
+      'Mayor of Los Angeles',
+    ).toEqual([
+      ['public-employee-bargaining', 2, null, null, 'low'],
+      ['rent-tenant-rules', 3, null, null, 'low'],
+      ['zoning-land-use', 3, null, null, 'low'],
+    ]);
+    // Long Beach's mayor carries the quoted appointment power from the city's officials page.
+    const lbMayor = mergedOffice(LONG_BEACH, 'Mayor of Long Beach');
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === lbMayor.slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
+      'Mayor of Long Beach',
+    ).toEqual([
+      [
+        'public-employee-bargaining',
+        2,
+        'The mayor and city council, the legislative branch of city government, are responsible for appointing two officials, the city manager and the city clerk.',
+        'https://www.longbeach.gov/officials/',
+        'low',
+      ],
+    ]);
     // Sacramento's mayor sits on the City Council and carries quoted council powers.
     const sacMayor = mergedOffice(SACRAMENTO, 'Mayor of Sacramento');
     expect(

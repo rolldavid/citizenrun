@@ -45,8 +45,7 @@ import { ToastHost } from '@/ui/components/toast';
 import { FontsProvider } from '@/ui/fonts';
 import { useNavigatorTheme } from '@/ui/shells/navigator-theme';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { ShortcutListDialog } from '@/ui/shortcut-list-dialog';
-import { ShortcutProvider, useDefaultShortcut } from '@/ui/shortcuts';
+import { ShortcutProvider, useDefaultShortcut, useShortcutList } from '@/ui/shortcuts';
 import { ThemeProvider } from '@/ui/theme';
 import { HeroTransitionProvider } from '@/ui/transition';
 
@@ -56,6 +55,12 @@ void SplashScreen.preventAutoHideAsync();
 // SCR-create's dialog loads on demand, so nothing of the post feature enters the entry chunk (D-164).
 const CreateDialog = lazy(() =>
   import('@/features/post').then((m) => ({ default: m.CreateDialog })),
+);
+
+// The list `?` opens loads the first time it is asked for, so its rows stay off every route's first
+// load (D-1076).
+const ShortcutListDialog = lazy(() =>
+  import('@/ui/shortcut-list-dialog').then((m) => ({ default: m.ShortcutListDialog })),
 );
 
 export default function RootLayout() {
@@ -130,7 +135,7 @@ export default function RootLayout() {
                     </RootLayoutScreenView>
                   </ToastHost>
                 </HeroTransitionProvider>
-                <ShortcutListDialog />
+                <ShortcutListSlot />
               </ShortcutProvider>
             </FontsProvider>
           </ThemeProvider>
@@ -164,6 +169,16 @@ export function SearchShortcutDefault({
     enabled,
   );
   return null;
+}
+
+/** The shortcut list's place: nothing until `?` is pressed, then the dialog once its code is here. */
+export function ShortcutListSlot() {
+  const { entries } = useShortcutList();
+  return entries === null ? null : (
+    <Suspense fallback={null}>
+      <ShortcutListDialog />
+    </Suspense>
+  );
 }
 
 /** Turns the guard's redirects on. It reads the query cache and the router, so it stands inside both. */

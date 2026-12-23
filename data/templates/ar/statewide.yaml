@@ -55,7 +55,7 @@ statewide:
       - power: 'state-legislation'
         relevance: 2
         source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
-        quote: 'Every bill which shall have passed both houses of the General Assembly, shall be presented to the Governor; if he approve it, he shall sign it; but if he shall not approve it, he shall return it, with his objections, to the house in which it originated;'
+        quote: 'Every bill which shall have passed both houses of the General Assembly, shall be presented to the Governor; if he approve it, he shall sign it; but if he shall not approve it, he shall return it, with his objections, to the house in which it originated'
         citation: 'Ark. Const. art. 6, § 15'
     pay: null
     pay_range: null
@@ -135,7 +135,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
       citation: 'Ark. Code § 7-7-203(c)(1)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'He shall be President of the Senate, but shall have only a casting vote therein in case of a tie vote.'
+        citation: 'Ark. Const. amend. 6, § 5'
     pay: null
     pay_range: null
     benefits: null
@@ -214,7 +219,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
       citation: 'Ark. Code § 7-7-203(c)(1)'
-    powers: []
+    powers:
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'Whenever the Attorney General has reason to believe that a person or entity is engaging, has engaged, or is about to engage in any act or practice declared unlawful by § 7-1-103 or § 7-1-104, the Attorney General may bring an action in the name of the state against that person or entity.'
+        citation: 'Ark. Code § 7-4-306(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -299,6 +309,11 @@ statewide:
         source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
         quote: 'The Secretary of State shall determine the sufficiency of the signatures submitted within 30 days of filing.'
         citation: 'Ark. Code §§ 7-1-101, 7-3-108, 7-7-205'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: '(b) The Secretary of State shall serve as the Chair of the State Board of Election Commissioners and the Secretary of the State Board of Election Commissioners.'
+        citation: 'Ark. Code § 7-4-101(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -613,7 +628,12 @@ statewide:
     schedule: 'ar_pension_board'
     track_set: 'ar_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2001%2FPublic%2FACT151.pdf'
+        quote: '(b) Trustees shall develop an investment policy.'
+        citation: 'Ark. Code § 24-2-613(b), as enacted by Act 151 of 2001'
     pay: null
     pay_range: null
     benefits: null
@@ -650,7 +670,12 @@ statewide:
     schedule: 'ar_pension_board'
     track_set: 'ar_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2001%2FPublic%2FACT151.pdf'
+        quote: '(b) Trustees shall develop an investment policy.'
+        citation: 'Ark. Code § 24-2-613(b), as enacted by Act 151 of 2001'
     pay: null
     pay_range: null
     benefits: null
@@ -687,7 +712,12 @@ statewide:
     schedule: 'ar_pension_board'
     track_set: 'ar_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2001%2FPublic%2FACT151.pdf'
+        quote: '(b) Trustees shall develop an investment policy.'
+        citation: 'Ark. Code § 24-2-613(b), as enacted by Act 151 of 2001'
     pay: null
     pay_range: null
     benefits: null
@@ -764,9 +794,9 @@ legislature:
     track_set: 'ar_party'
     powers:
       - power: 'state-legislation'
-        relevance: 2
+        relevance: 3
         source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
-        quote: 'The legislative power of the people of this State shall be vested in a General Assembly, which shall consist of the Senate and House of Representatives,'
+        quote: 'The legislative power of the people of this State shall be vested in a General Assembly, which shall consist of the Senate and House of Representatives'
         citation: 'Ark. Const. art. 5, § 1'
       - power: 'state-health-law'
         relevance: 2
@@ -834,9 +864,9 @@ legislature:
     track_set: 'ar_party'
     powers:
       - power: 'state-legislation'
-        relevance: 2
+        relevance: 3
         source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
-        quote: 'The legislative power of the people of this State shall be vested in a General Assembly, which shall consist of the Senate and House of Representatives,'
+        quote: 'The legislative power of the people of this State shall be vested in a General Assembly, which shall consist of the Senate and House of Representatives'
         citation: 'Ark. Const. art. 5, § 1'
       - power: 'state-health-law'
         relevance: 2

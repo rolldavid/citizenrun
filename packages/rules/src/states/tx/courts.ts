@@ -70,6 +70,18 @@ const PRIMARY_FILED_WITH = code(
   '(a) An application for a place on the general primary election ballot must be filed with: (1) the state chair, for an office filled by voters of more than one county; or',
   '2013-06-14',
 );
+const PRIMARY_WITHDRAWAL = code(
+  '172',
+  '172.052(a)',
+  'A candidate for nomination may not withdraw from the general primary election after the first day after the date of the regular filing deadline for the general primary election.',
+  '2015-09-01',
+);
+const GENERAL_WITHDRAWAL = code(
+  '145',
+  '145.032',
+  'A candidate may not withdraw from the general election after the 74th day before election day.',
+  '2005-09-01',
+);
 
 // --- the fees of § 172.024(a), as amended effective 2023-09-01 (H.B. 4559) ---
 
@@ -335,7 +347,7 @@ function partyPrimaryTrack(
     signatures: petitionWithFee(office.templateKey, contest.date),
     alternatives: petitionInLieu(office.templateKey),
     whereToFile: { value: 'the state chair', citation: PRIMARY_FILED_WITH },
-    withdrawalDeadline: null,
+    withdrawalDeadline: { value: addDays(deadline, 1), citation: PRIMARY_WITHDRAWAL },
   };
 }
 
@@ -377,7 +389,10 @@ function independentTrack(
       : count(500, INDEPENDENT_SIGNATURES_DISTRICT),
     alternatives: [],
     whereToFile: { value: 'the secretary of state', citation: INDEPENDENT_FILED_WITH },
-    withdrawalDeadline: null,
+    withdrawalDeadline: {
+      value: daysBefore(contest.date, 74),
+      citation: GENERAL_WITHDRAWAL,
+    },
   };
 }
 

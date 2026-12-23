@@ -252,8 +252,8 @@ describe('Missouri party part', () => {
       value: 'County or city election authority',
       citation: ELECTION_AUTHORITY,
     });
-    expect([track?.signatures, track?.petitionDue, track?.withdrawalDeadline]).toEqual([
-      null,
+    expect([track?.signatures?.value, track?.petitionDue, track?.withdrawalDeadline]).toEqual([
+      { kind: 'none' },
       null,
       null,
     ]);
@@ -321,7 +321,11 @@ describe('Missouri party part', () => {
         expect(writeIn?.closesOn).toEqual({ value: friday, citation: WRITE_IN_DEADLINE });
         expect(weekdayOf(friday)).toBe(5);
         expect(writeIn?.closesTime?.value).toBe('17:00');
-        expect([writeIn?.opensOn, writeIn?.fee, writeIn?.signatures]).toEqual([null, null, null]);
+        expect([writeIn?.opensOn, writeIn?.fee, writeIn?.signatures?.value]).toEqual([
+          null,
+          null,
+          { kind: 'none' },
+        ]);
       }
     });
   });

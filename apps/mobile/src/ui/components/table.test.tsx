@@ -23,6 +23,8 @@ const STATE_NAMES = ['results', 'unknown', 'about', 'empty', 'wide', 'pressable'
 const ALL: Readonly<Record<StateName, TableProps>> = STATES;
 
 const COMPACT = [360, 740] as const;
+const MEDIUM = [820, 1180] as const;
+const EXPANDED = [1440, 900] as const;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const CAPTION = 'Past results for Fixture Wren County Treasurer';
 const UNKNOWN = 'not known yet';
@@ -296,6 +298,45 @@ describe('Table', () => {
     const winner = within(aligned).getByText('Luis Marrero');
     expect(winner.style.textAlign).toBe('right');
     expect(winner.style.fontVariantNumeric).toBe('');
+  });
+
+  it('cuts a cell at one line, and with larger text wraps it and lets the row grow', () => {
+    const cells = ['2023 general', '2019 general', 'about 2,100'];
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      const plain = draw(STATES.about);
+      for (const words of cells) {
+        const drawn = within(plain).getByText(words);
+        expect(window.getComputedStyle(drawn).whiteSpace, words).toBe('nowrap');
+      }
+      const large = draw(STATES.about, { textScale: 1.3 });
+      for (const words of cells) {
+        const drawn = within(large).getByText(words);
+        expect(window.getComputedStyle(drawn).whiteSpace, words).not.toBe('nowrap');
+      }
+      // The row is no fixed height: it grows with a cell of two lines.
+      for (const row of within(large).getAllByRole('row')) {
+        expect(row.style.height).toBe('');
+        expect(row.style.maxHeight).toBe('');
+        expect(row.style.minHeight).toBe(`${String(size.listRowCompact)}px`);
+      }
+      // A column the caller keeps on one line stays cut at any text size.
+      const kept = draw(
+        {
+          ...STATES.about,
+          columns: STATES.about.columns.map((column) =>
+            column.id === 'year' ? { ...column, singleLine: true } : column,
+          ),
+        },
+        { textScale: 1.3 },
+      );
+      expect(window.getComputedStyle(within(kept).getByText('2023 general')).whiteSpace).toBe(
+        'nowrap',
+      );
+      expect(window.getComputedStyle(within(kept).getByText('about 2,100')).whiteSpace).not.toBe(
+        'nowrap',
+      );
+    }
   });
 
   it('unknown and about cells', () => {

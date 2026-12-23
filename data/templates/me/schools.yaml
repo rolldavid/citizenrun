@@ -180,7 +180,17 @@ government_types:
         schedule: 'me_school_unit'
         track_set: 'me_school_local'
         partisan: null
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1651.html'
+            quote: 'Determine the representation of each municipality on the district school committee.'
+            citation: '20-A M.R.S. 1651(2)(C)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1702.html'
+            quote: 'The district board of trustees may borrow funds to pay for: A. Current operational expenditures of the community school district in an amount not to exceed the gross budget approved by the voters at the annual meeting.'
+            citation: '20-A M.R.S. 1702(1)(A)'
         pay: null
         pay_range: null
         benefits: null

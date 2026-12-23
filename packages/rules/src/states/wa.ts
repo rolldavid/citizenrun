@@ -430,7 +430,7 @@ function filingWeekTrack(office: OfficeRef, contest: ContestRef): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: fee(office, opensOn, closesOn),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, FILING_WEEK_RULE),
     alternatives: [],
     whereToFile: filedWithSecretary(office)
       ? computed('the secretary of state', FILE_WITH_SECRETARY)

@@ -1,0 +1,9 @@
+# DATA-funding-state-donors
+state: TX-AUS
+reviewed_on: 2026-12-22
+donors:
+  - key: state:TX-AUS:bearbacker-pac
+    name: Bearbacker PAC
+    spellings:
+      - Bearbacker PAC
+    decided_on: 2026-12-22

@@ -100,7 +100,12 @@ async function scored(
     electionRow(PRIMARY_ID, '2026-06-02', 'primary', primaryElects, '2026-03-06'),
     electionRow(GENERAL_ID, '2026-11-03', 'general', false, null),
   ]);
-  const batch = await loadScoringBatch(tx, { afterId: null, limit: 10, now: NOW });
+  const batch = await loadScoringBatch(tx, {
+    afterId: null,
+    limit: 10,
+    now: NOW,
+    votesModels: null,
+  });
   const entry = batch.inputs.get(OFFICE_ID);
   if (entry === undefined) {
     throw new Error('No entry for the office.');

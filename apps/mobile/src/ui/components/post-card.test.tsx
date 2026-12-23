@@ -42,6 +42,8 @@ vi.mock('react-native-gesture-handler', () => ({
     createElement('div', { 'data-gesture-root': '' }, props.children),
   GestureDetector: (props: { children: ReactNode }): ReactElement =>
     createElement('div', null, props.children),
+  ScrollView: (props: { children: ReactNode }): ReactElement =>
+    createElement('div', null, props.children),
   useTapGesture: (): object => ({}),
 }));
 

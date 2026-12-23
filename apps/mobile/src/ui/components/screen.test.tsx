@@ -926,6 +926,20 @@ describe('Screen', () => {
     expect(root.style.paddingBottom).toBe('');
   });
 
+  it("the footer specimen stands in the screen's column on a wide window", () => {
+    for (const viewport of [MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      const root = drawState('withFooter');
+      const save = within(root).getByTestId('gallery.screen-save');
+      // Under the scroll area, in a box as wide as the column and in the middle with it: its
+      // button never runs the width of the window.
+      expect(scrollOf(STATES.withFooter.testID).contains(save), String(viewport[0])).toBe(false);
+      const box = save.closest<HTMLElement>(`[style*="max-width: ${String(size.feedColumn)}px"]`);
+      expect(box?.style.width, String(viewport[0])).toBe('100%');
+      expect(box?.style.alignSelf, String(viewport[0])).toBe('center');
+    }
+  });
+
   it('keeps the footer under the content and reports the height it covers', () => {
     setViewport(...COMPACT);
     const state = STATES.withFooter;

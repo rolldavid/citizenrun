@@ -153,7 +153,7 @@ describe('OR school and education rules', () => {
     expect(filer?.closesTime?.citation.citation).toBe('ORS 246.021(1)');
     expect(filer?.whereToFile?.citation.citation).toBe('ORS 255.005(5)');
     // The petition's lesser of 25 electors and 10 percent states no single count: not known yet.
-    expect(filer?.signatures).toBeNull();
+    expect(filer?.signatures?.value).toEqual({ kind: 'none' });
     // Before ORS 260.034 there is no incumbent track.
     expect(Object.keys(tracks)).toEqual(['nonpartisan']);
   });

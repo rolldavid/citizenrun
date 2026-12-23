@@ -650,8 +650,8 @@ describe('Georgia statute pass, county', () => {
 
   it('defaults are replaced only where the statute speaks', async () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
-    // No section read grants the tax commissioner a power an id names, so the entry gives none
-    // and the national default stands, unquoted.
+    // The tax commissioner carries quoted statutory levy and waiver powers under O.C.G.A. Title 48,
+    // replacing the unquoted national default.
     for (const [r, key, title] of [
       [merged, GORDON_COUNTY, 'Gordon County Tax Commissioner'],
       [merged, CLAYTON_COUNTY, 'Clayton County Tax Commissioner'],
@@ -661,30 +661,51 @@ describe('Georgia statute pass, county', () => {
         'Athens-Clarke County unified government Tax Commissioner',
       ],
     ] as const) {
-      expect(entryIn(r, key, title).powers, title).toEqual([]);
+      expect(
+        entryIn(r, key, title).powers.map((p) => [p.power, p.relevance]),
+        title,
+      ).toEqual([
+        ['property-tax-levy', 1],
+        ['public-fund-investment', 1],
+      ]);
       const found = powerRowsIn(r, key, title);
       expect(
         found.map((row) => [row.power_id, row.relevance]),
         title,
-      ).toEqual([['public-fund-investment', 2]]);
+      ).toEqual([
+        ['property-tax-levy', 1],
+        ['public-fund-investment', 1],
+      ]);
       expect(
-        found.every((row) => row.quote === null && row.source_url === null),
+        found.every((row) => row.quote !== null && row.source_url !== null),
         title,
       ).toBe(true);
     }
-    // The clerk of the superior court, the coroner and the surveyor are county row offices, and
-    // DeKalb's chief executive officer a county executive: no national default and no section read
-    // that grants a power an id names, so they have no rows.
+    // The coroner and the surveyor are county row offices with no national default and no section
+    // read that grants a power an id names, so they have no rows; the clerk of superior court
+    // administers boards of equalization (O.C.G.A. § 48-5-311) and DeKalb's CEO exercises
+    // executive-budget authority (O.C.G.A. § 36-81-4).
     expect(defaults.get('county-row-other')).toBeUndefined();
     expect(defaults.get('county-executive')).toBeUndefined();
     for (const [key, title] of [
-      [GORDON_COUNTY, 'Gordon County Clerk of Superior Court'],
       [GORDON_COUNTY, 'Gordon County Coroner'],
       [CLAYTON_COUNTY, 'Clayton County Surveyor'],
-      [DEKALB_COUNTY, 'DeKalb County Chief Executive Officer'],
     ] as const) {
       expect(entryIn(merged, key, title).powers, title).toEqual([]);
       expect(powerRowsIn(merged, key, title), title).toEqual([]);
+    }
+    for (const [key, title, expected] of [
+      [GORDON_COUNTY, 'Gordon County Clerk of Superior Court', [['assessment-appeals', 2]]],
+      [DEKALB_COUNTY, 'DeKalb County Chief Executive Officer', [['police-jail-budget', 2]]],
+    ] as const) {
+      expect(
+        entryIn(merged, key, title).powers.map((p) => [p.power, p.relevance]),
+        title,
+      ).toEqual(expected);
+      expect(
+        powerRowsIn(merged, key, title).map((row) => [row.power_id, row.relevance]),
+        title,
+      ).toEqual(expected);
     }
     // The governing authority's defaults that no section read grants are not carried beside the
     // statute's.

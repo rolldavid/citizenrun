@@ -65,10 +65,11 @@ import { MapNotice, noticeKindFor } from './controls/map-notice';
 import { NearMeButton } from './controls/near-me-button';
 import { SelectedPinMarker, useSelectedPinMotion } from './controls/selected-pin-marker';
 import { ZoomButtons } from './controls/zoom-buttons';
-import { boundsAtMaxZoom, firstOpenFlight, initialBounds } from './home-bounds';
+import { firstOpenFlight, openingView } from './home-bounds';
+import type { OpeningView } from './home-bounds';
 import { SOURCE_ORDER, buildLayers, interactiveLayerIds } from './layers';
 import type { MapColorMode, MapLayerDeps, MapLevel } from './layers';
-import { ATTRIBUTION_FULL_FROM, AUTO_MAX_ZOOM, MAX_ZOOM, MIN_ZOOM } from './map-constants';
+import { ATTRIBUTION_FULL_FROM, MAX_ZOOM, MIN_ZOOM } from './map-constants';
 import type { MapSelection, MapViewport, OfficeMapProps } from './office-map.types';
 import {
   buildNeighbourRing,
@@ -214,6 +215,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     onSelectionChange,
     onNearMe,
     onViewportChange,
+    onCameraRequestEnd,
     onStateChange,
     onRetry,
   } = props;
@@ -229,6 +231,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const applied = useRef<{ level: MapLevel; ids: readonly number[] }>({ level, ids: [] });
   const hovered = useRef<number | null>(null);
   const lastSeq = useRef<number | null>(null);
+  // The camera request in flight: acted on, and no camera move has ended since.
+  const openRequest = useRef<number | null>(null);
   const pendingJump = useRef<{ area: MapArea; target: RegionTarget } | null>(null);
   const seen = useRef({ level, selection });
   // How many camera moves have ended: a view read before a move ended is not put over that move's.
@@ -244,8 +248,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const [legend, setLegend] = useState({ width: 0, height: 0 });
   const [camera, setCamera] = useState<{ zoom: number; bounds: LngLatBounds } | null>(null);
   // MAP-first-open-sequence: where the last camera move that counted ended. A surface mounted again
-  // after the sequence has started opens there.
-  const [settled, setSettled] = useState<LngLatBounds | null>(null);
+  // opens there.
+  const [settled, setSettled] = useState<{ zoom: number; bounds: LngLatBounds } | null>(null);
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
   // The surface that has shown a style: camera moves wait for it, because a map that is still
   // loading its library takes none.
@@ -558,13 +562,22 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     }
   };
 
+  /** A request whose move has ended is over: a map mounted later opens where it was left instead. */
+  const endCameraRequest = (): void => {
+    const seq = openRequest.current;
+    if (seq === null) return;
+    openRequest.current = null;
+    onCameraRequestEnd(seq);
+  };
+
   const onCameraIdle = (next: MapCamera): void => {
     // MAP-first-open-sequence: an idle before the flight, or the stale one of the opening camera,
     // is not a viewport.
     if (!firstOpen.idle(next)) return;
     moves.current += 1;
     setCamera({ zoom: next.zoom, bounds: next.bounds });
-    setSettled(next.bounds);
+    setSettled({ zoom: next.zoom, bounds: next.bounds });
+    endCameraRequest();
     core.cameraIdle({ bounds: next.bounds, zoom: next.zoom, area }, onViewportChange);
   };
 
@@ -687,6 +700,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   useEffect(() => {
     if (cameraRequest === null || !live || cameraRequest.seq === lastSeq.current) return;
     lastSeq.current = cameraRequest.seq;
+    openRequest.current = cameraRequest.seq;
     runDecision(decideCameraRequest(cameraRequest, area, coverage.areas));
   });
 
@@ -734,18 +748,15 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const statusLine = `${status.kind} ${String(status.kind === 'ready' ? status.styleErrors : 0)}`;
 
   /**
-   * MAP-first-open: where a surface is created. Without the sequence, on the session's view or the
-   * home area. With it, on the region's box until the flight; a surface mounted again after that
-   * opens on the last settled view, else on the home area, never on the region's box again.
+   * MAP-first-open: where a surface is created. With the sequence, on the region's box until the
+   * flight. Otherwise on the view the map was left at, by this map or by the one before it in the
+   * session, else on the home area, never on the region's box again.
    */
-  const openingBounds = (mapSize: { width: number; height: number }): LngLatBounds => {
-    if (firstOpen.phase === 'waiting') return REGIONS[area].fit;
-    if (firstOpen.phase !== 'off' && settled !== null) return settled;
-    if (firstOpen.phase !== 'off' && home !== null) {
-      return boundsAtMaxZoom(home, mapSize, padding, AUTO_MAX_ZOOM);
-    }
-    return initialBounds({ session: sessionViewport, home, area, size: mapSize, padding });
-  };
+  const opening = (mapSize: { width: number; height: number }): OpeningView =>
+    firstOpen.phase === 'waiting'
+      ? { bounds: REGIONS[area].fit, padding }
+      : openingView({ last: settled ?? sessionViewport, home, area, size: mapSize, padding });
+  const opened = size === null ? null : opening(size);
 
   return (
     <View
@@ -764,15 +775,15 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     >
       {obscured ? <head.CoveredView target={root} /> : null}
       <View style={COVER} accessibilityHint={hint}>
-        {size === null ? null : (
+        {size === null || opened === null ? null : (
           <map.Surface
             key={surfaceKey}
             styleUrl={`${meta.styles[theme.name]}?v=${meta.tileVersion}`}
             sources={sources}
             geojsonSources={geojsonSources}
             layers={layers}
-            initialBounds={openingBounds(size)}
-            initialPadding={padding}
+            initialBounds={opened.bounds}
+            initialPadding={opened.padding}
             maxBounds={regionMaxBounds(area)}
             minZoom={MIN_ZOOM}
             maxZoom={MAX_ZOOM}

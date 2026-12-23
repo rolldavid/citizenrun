@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { LngLatBounds } from '@/platform/map';
 import { motion } from '@/ui/motion';
 
-import { boundsAtMaxZoom, firstOpenFlight, homeBounds, initialBounds } from './home-bounds';
+import { boundsAtMaxZoom, firstOpenFlight, homeBounds, openingView, sameView } from './home-bounds';
 import { AUTO_MAX_ZOOM } from './map-constants';
 import type { MapViewerDistrict, OutlineInput } from './office-map.types';
 
@@ -179,17 +179,55 @@ describe('boundsAtMaxZoom', () => {
   });
 });
 
-describe('initialBounds', () => {
-  it('initial bounds', () => {
+describe('openingView', () => {
+  const PADDING = { top: 68, right: 12, bottom: 200, left: 12 };
+
+  it('opens on the home area, else on the region, inside the padding', () => {
     const home = boxOf(LOCAL_A);
-    const session = { bounds: [-79, 35, -78, 36] as const, zoom: 9, area: 'lower48' as const };
-    const base = { home, area: 'lower48' as const, size: PHONE, padding: ZERO };
-    expect(initialBounds({ ...base, session })).toBe(session.bounds);
-    expect(initialBounds({ ...base, session: null })).toEqual(
-      boundsAtMaxZoom(home, PHONE, ZERO, 12),
-    );
-    expect(initialBounds({ ...base, session: null, home: null, area: 'hawaii' })).toBe(
-      REGIONS.hawaii.fit,
-    );
+    const base = { last: null, area: 'lower48' as const, size: PHONE, padding: PADDING };
+    expect(openingView({ ...base, home })).toEqual({
+      bounds: boundsAtMaxZoom(home, PHONE, PADDING, 12),
+      padding: PADDING,
+    });
+    const region = openingView({ ...base, home: null, area: 'hawaii' });
+    expect(region.bounds).toBe(REGIONS.hawaii.fit);
+    expect(region.padding).toBe(PADDING);
+  });
+
+  it('opens again on the same centre and zoom, whatever the controls cover', () => {
+    // Zoom 9 in a map of 390 by 844, written out in EPSG:3857 metres.
+    const metres = 40_075_016.68557849 / (512 * 2 ** 9);
+    const [cx, cy] = lngLatToMercator([-78.64, 35.78]);
+    const viewOf = (size: { width: number; height: number }): LngLatBounds =>
+      mercatorBoundsToLngLat([
+        cx - (size.width / 2) * metres,
+        cy - (size.height / 2) * metres,
+        cx + (size.width / 2) * metres,
+        cy + (size.height / 2) * metres,
+      ]);
+    const last = { bounds: viewOf(PHONE), zoom: 9 };
+    // A shorter map, as under a browser's address bar, and one turned on its side keep the zoom too.
+    for (const size of [PHONE, { width: 390, height: 700 }, { width: 844, height: 390 }]) {
+      const view = openingView({
+        last,
+        home: boxOf(LOCAL_A),
+        area: 'lower48',
+        size,
+        padding: PADDING,
+      });
+      expect(view.padding).toEqual(ZERO);
+      viewOf(size).forEach((edge, index) => {
+        expect(view.bounds[index]).toBeCloseTo(edge, 9);
+      });
+      expect(fittedZoom(view.bounds, size)).toBeCloseTo(9, 9);
+    }
+    expect(sameView(last, { width: 0, height: 0 })).toEqual({ bounds: last.bounds, padding: ZERO });
+  });
+
+  it('keeps a view across the antimeridian in one piece', () => {
+    const view = sameView({ bounds: [170, 50, -170, 60], zoom: 5 }, PHONE);
+    expect((view.bounds[0] + view.bounds[2]) / 2).toBeCloseTo(180, 9);
+    expect(view.bounds[0]).toBeLessThan(view.bounds[2]);
+    expect(fittedZoom(view.bounds, PHONE)).toBeCloseTo(5, 9);
   });
 });

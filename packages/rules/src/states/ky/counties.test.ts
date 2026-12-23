@@ -311,9 +311,16 @@ describe('Kentucky counties family rules', () => {
       independent.closesOn.value,
       independent.petitionOpens?.value,
       independent.petitionDue?.value,
-      independent.fee,
+      independent.fee?.value,
       independent.signatures,
-    ]).toEqual(['2033-11-09', '2034-04-03', '2033-11-09', '2034-06-06', null, null]);
+    ]).toEqual([
+      '2033-11-09',
+      '2034-04-03',
+      '2033-11-09',
+      '2034-06-06',
+      { kind: 'fixed', cents: 5000 },
+      null,
+    ]);
   });
 
   it('a petition due on a legal holiday moves to the next day', () => {

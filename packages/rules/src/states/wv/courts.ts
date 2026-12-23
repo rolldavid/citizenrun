@@ -440,6 +440,7 @@ function certificate(office: OfficeRef, election: IsoDate, holidays: StateHolida
     closesOn: computed(closes, rule.window),
     closesTime: computed('23:59', isMagistrate(office) ? rule.hourCounty : rule.hourSos),
     fee: computed({ kind: 'percent_of_annual_pay', percent: 1 }, feeCitation(office)),
+    signatures: computed<SignatureRule>({ kind: 'none' }, rule.window),
     whereToFile: whereToFile(office, rule),
     withdrawalDeadline: dayOrNext(thirdTuesday, rule.withdrawal, holidays),
   });

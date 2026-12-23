@@ -44,7 +44,14 @@ describe('data/owner-saves.yaml', () => {
       [
         'hi',
         'hi-election-results-media',
-        ['hi-media-2024-primary.txt', 'hi-media-2024-general.txt', 'hi-media-2026-primary.txt'],
+        [
+          'hi-media-2018-general.txt',
+          'hi-media-2020-general.txt',
+          'hi-media-2022-general.txt',
+          'hi-media-2024-primary.txt',
+          'hi-media-2024-general.txt',
+          'hi-media-2026-primary.txt',
+        ],
       ],
       [
         'md',
@@ -68,7 +75,7 @@ describe('data/owner-saves.yaml', () => {
           folder,
           seed: { kind: 'none' },
           consumer: null,
-          closed: false,
+          closed: true,
         });
         expect(matchSave(folder === 'md' ? 'la' : 'md', name, items), name).toBeNull();
       }
@@ -82,7 +89,7 @@ describe('data/owner-saves.yaml', () => {
       ['la', 'Election Results (06-27-2026).xlsm'],
       ['la', 'Election Results (06-27-2026) (1).xlsx'],
       ['hi', 'media.txt'],
-      ['hi', 'hi-media-2022-primary.txt'],
+      ['hi', 'hi-media-2016-primary.txt'],
       ['hi', 'hi-media-2024-special.txt'],
       ['md', 'GP22_AllPrecincts.csv'],
       ['md', 'GG22_AllPrecinctsDemocratic.csv'],

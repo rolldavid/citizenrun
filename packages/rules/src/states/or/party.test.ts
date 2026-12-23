@@ -230,7 +230,7 @@ describe('Oregon party part', () => {
             citation: WHERE_TO_FILE,
           });
           expect(declaration?.fee).toEqual({ value: { kind: 'none' }, citation: NO_FEE });
-          expect(declaration?.signatures).toBeNull();
+          expect(declaration?.signatures?.value).toEqual({ kind: 'none' });
           // 248.019(1): the declaration of write-in candidacy by 8 p.m. on the date of the election.
           expect(writeIn?.track).toBe('write_in');
           expect(writeIn?.opensOn).toBeNull();

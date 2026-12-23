@@ -298,8 +298,33 @@ const NEW_HOPE_COUNCIL = 'https://www.newhopemn.gov/city_hall/city_council';
 const MERGED = join(repoRoot(), 'data', 'templates', 'mn');
 
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
-  // 412.221, subd. 16: the mayor appoints the hospital board with the council's consent.
-  'city-mayor': [['public-hospital-governance', 1]],
+  // 412.191, subd. 1 makes the mayor a voting member of the council in every statutory city,
+  // alongside 412.221, subd. 16 (hospital board appointments).
+  'city-mayor': [
+    ['public-hospital-governance', 1],
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['tax-abatements', 3],
+    ['water-supply-rates', 3],
+    ['property-tax-levy', 3],
+    ['local-transport-funding', 2],
+    ['public-employee-bargaining', 2],
+    ['poll-worker-appointments', 3],
+    ['election-administration', 2],
+    ['public-fund-investment', 2],
+  ],
+  'city-council': [
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['tax-abatements', 3],
+    ['water-supply-rates', 3],
+    ['property-tax-levy', 3],
+    ['local-transport-funding', 2],
+    ['public-employee-bargaining', 2],
+    ['poll-worker-appointments', 3],
+    ['election-administration', 2],
+    ['public-fund-investment', 2],
+  ],
   // The charter's executive mayor: the veto, public safety, bargaining and treasury.
   'minneapolis-mayor': [
     ['zoning-land-use', 2],
@@ -324,6 +349,29 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
     ['zoning-land-use', 2],
     ['property-tax-levy', 2],
     ['police-jail-budget', 2],
+  ],
+  'st-paul-council': [
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['tax-abatements', 3],
+    ['water-supply-rates', 3],
+    ['local-transport-funding', 2],
+    ['public-employee-bargaining', 2],
+    ['poll-worker-appointments', 3],
+    ['election-administration', 2],
+    ['public-fund-investment', 2],
+  ],
+  'new-hope-mayor': [
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['tax-abatements', 3],
+    ['water-supply-rates', 3],
+    ['property-tax-levy', 3],
+    ['local-transport-funding', 2],
+    ['public-employee-bargaining', 2],
+    ['poll-worker-appointments', 3],
+    ['election-administration', 2],
+    ['public-fund-investment', 2],
   ],
   'new-hope-council': [
     ['zoning-land-use', 3],
@@ -435,10 +483,10 @@ describe('Minnesota statute pass, municipal', () => {
       }
     }
     expect(found).toEqual(STATUTE_POWERS);
-    // A placeholder office gets no power rows (PIPE-expand), so the councils each city sizes carry
-    // none.
-    expect(entry('city-council').powers).toEqual([]);
-    expect(entry('st-paul-council').powers).toEqual([]);
+    // Placeholder council entries carry statewide statutory powers on the template entry, while
+    // expanded placeholder offices receive no power rows until sized.
+    expect(entry('city-council').powers).toHaveLength(10);
+    expect(entry('st-paul-council').powers).toHaveLength(9);
 
     // The expanded offices carry the entry's quoted rows in place of the national defaults.
     const cases: [string, string, string][] = [
@@ -446,6 +494,7 @@ describe('Minnesota statute pass, municipal', () => {
       [MAPLE_PLAIN, 'Maple Plain city Mayor', 'city-mayor'],
       [MINNEAPOLIS, 'Minneapolis city Mayor', 'minneapolis-mayor'],
       [ST_PAUL, 'St. Paul city Mayor', 'st-paul-mayor'],
+      [NEW_HOPE, 'New Hope city Mayor', 'new-hope-mayor'],
       [NEW_HOPE, 'New Hope city Council', 'new-hope-council'],
       [WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors', 'town-supervisors'],
       [WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk', 'town-clerk'],
@@ -464,13 +513,25 @@ describe('Minnesota statute pass, municipal', () => {
       expect(powerRows(MINNEAPOLIS, title), title).toEqual(entryRows('minneapolis-council'));
     }
     // The quotes the expansion carries are the statute's own words.
-    expect(powerRows(FALCON_HEIGHTS, 'Falcon Heights city Mayor')).toEqual([
-      [
-        'public-hospital-governance',
-        1,
-        'The board shall consist of five members, each appointed by the mayor with the consent of the council for a term of five years.',
-        `${REVISOR}412.221`,
-      ],
+    expect(
+      powerRows(FALCON_HEIGHTS, 'Falcon Heights city Mayor').find(
+        ([power]) => power === 'public-hospital-governance',
+      ),
+    ).toEqual([
+      'public-hospital-governance',
+      1,
+      'The board shall consist of five members, each appointed by the mayor with the consent of the council for a term of five years.',
+      `${REVISOR}412.221`,
+    ]);
+    expect(
+      powerRows(FALCON_HEIGHTS, 'Falcon Heights city Mayor').find(
+        ([power]) => power === 'property-tax-levy',
+      ),
+    ).toEqual([
+      'property-tax-levy',
+      3,
+      'The council shall make its annual tax levy by resolution.',
+      `${REVISOR}412.251`,
     ]);
     expect(
       powerRows(WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors').find(
@@ -488,14 +549,10 @@ describe('Minnesota statute pass, municipal', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // New Hope's mayor: its page names no power of the mayor's own, so the entry has none and the
-    // office keeps the mayor's national defaults (data/relevance-defaults.yaml) with no quote.
-    expect(entry('new-hope-mayor').powers).toEqual([]);
-    expect(powerRows(NEW_HOPE, 'New Hope city Mayor')).toEqual([
-      ['public-employee-bargaining', 2, null, null],
-      ['rent-tenant-rules', 3, null, null],
-      ['zoning-land-use', 3, null, null],
-    ]);
+    // New Hope's mayor sits on and shares the same authority as the City Council, so the office
+    // carries the council's quoted powers in place of the unquoted national defaults.
+    expect(entry('new-hope-mayor').powers).toHaveLength(10);
+    expect(powerRows(NEW_HOPE, 'New Hope city Mayor')).toEqual(entryRows('new-hope-mayor'));
   });
 
   it('terms start as the law says', () => {

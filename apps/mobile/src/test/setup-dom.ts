@@ -46,6 +46,7 @@ vi.mock('expo-router', async () => {
     useRouter: () => routerModule.router,
     useIsFocused: useTestIsFocused,
     useNavigation: useTestNavigation,
+    usePathname: (): string => routerModule.usePathname(),
     useFocusEffect: (effect: Parameters<typeof routerModule.useFocusEffect>[0]): void => {
       routerModule.useFocusEffect(effect);
     },

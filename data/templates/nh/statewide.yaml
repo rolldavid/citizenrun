@@ -138,6 +138,17 @@ legislature:
       quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
       citation: 'RSA 653:1, III'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 0
+      source_url: 'https://gc.nh.gov/orientation/documents/handbooks/New%20Legislator%20Orientation%20Manual.pdf'
+      quote: 'The General Court meets to organize on the first Wednesday of December in each even numbered year, as required by our State Constitution. At the organizational session all members are sworn in by the Governor, in the presence of the Executive Council. Your term of office as a legislator officially begins when you are sworn in on Organization Day and runs until 12:01 a.m. on the first Wednesday in December, two years later.'
+      citation: 'N.H. Const. pt. II, art. 3 (New Hampshire General Court, New Legislator Orientation Manual, p. 2)'
     partisan:
       value: true
       source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
@@ -338,6 +349,17 @@ legislature:
       quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
       citation: 'RSA 653:1, IV'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 0
+      source_url: 'https://gc.nh.gov/orientation/documents/handbooks/New%20Legislator%20Orientation%20Manual.pdf'
+      quote: 'The General Court meets to organize on the first Wednesday of December in each even numbered year, as required by our State Constitution. At the organizational session all members are sworn in by the Governor, in the presence of the Executive Council. Your term of office as a legislator officially begins when you are sworn in on Organization Day and runs until 12:01 a.m. on the first Wednesday in December, two years later.'
+      citation: 'N.H. Const. pt. II, art. 3 (New Hampshire General Court, New Legislator Orientation Manual, p. 2)'
     partisan:
       value: true
       source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'

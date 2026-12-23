@@ -451,6 +451,7 @@ function partyPrimary(office: OfficeRef, primary: IsoDate): TrackOut {
     opensOn: { value: addDays(primary, -QUALIFYING_OPENS_BEFORE_PRIMARY), citation: QUALIFYING },
     closesTime: { value: NOON, citation: QUALIFYING },
     fee: feeOf(office),
+    signatures: { value: { kind: 'none' }, citation: QUALIFYING },
     alternatives: pauperPetition(office, PAUPER_PETITION_PRIMARY, PAUPER_PETITION_PRIMARY_OTHER),
     whereToFile: { value: 'The state capitol', citation: QUALIFY_AT_CAPITOL },
   };
@@ -487,6 +488,7 @@ function writeIn(general: IsoDate): TrackOut {
       citation: WRITE_IN,
     }),
     opensOn: { value: `${String(year)}-01-01`, citation: WRITE_IN },
+    signatures: { value: { kind: 'none' }, citation: WRITE_IN },
     whereToFile: { value: 'Secretary of State', citation: WRITE_IN_WITH_SECRETARY },
   };
 }

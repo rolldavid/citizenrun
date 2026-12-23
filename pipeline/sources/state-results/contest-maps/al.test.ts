@@ -414,5 +414,70 @@ describe('Alabama results contest map', () => {
     expect(mk('STATE BOARD OF EDUCATION MEMBER DISTRICT 5 (REP)')).toBe('al-sboe-5');
     expect(mk('GOVERNOR (REP)')).toBe('al-governor');
     expect(mk('SUPERINTENDENT, BIBB COUNTY BOARD OF EDUCATION', 'Bibb')).toBe('al-bibb-supt');
+
+    // `FOR ` prefixes, `PLACE NO. 1` on single-judge courts, and county row fallback offices.
+    const withCountyRows: ParseContext = {
+      ...withSupt,
+      offices: [
+        ...withSupt.offices,
+        {
+          slug: 'al-circuit-19',
+          title: 'Circuit Judge, 19th Judicial Circuit',
+          jurisdictionKey: 'state:AL',
+          districtKey: 'state:AL',
+          officeTypeId: 'trial-judge',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'al-st-clair-sheriff',
+          title: 'St. Clair County Sheriff',
+          jurisdictionKey: 'census:010115',
+          districtKey: 'tiger:county:01115',
+          officeTypeId: 'sheriff',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'al-autauga-circuit-clerk',
+          title: 'Autauga County Circuit Clerk',
+          jurisdictionKey: 'census:100001',
+          districtKey: 'tiger:county:01001',
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    const mkRow = (office_text: string, jurisdiction_text: string | null = null) =>
+      resolveOffice(
+        {
+          name: 'Synthetic Candidate',
+          first_name: null,
+          middle_name: null,
+          last_name: null,
+          suffix: null,
+          office_text,
+          district_text: null,
+          jurisdiction_text,
+          party: 'republican',
+          filed_on: null,
+          status: 'filed',
+          election_date: '2024-11-05',
+          source_url: URL_OF,
+        },
+        withCountyRows,
+      );
+    expect(mkRow('FOR MEMBER, STATE BOARD OF EDUCATION, DISTRICT NO. 5')).toBe('al-sboe-5');
+    expect(mkRow('CIRCUIT COURT JUDGE, 2ND JUDICIAL CIRCUIT, PLACE NO. 1')).toBe('al-circuit-2');
+    // Multi-judge 19th Judicial Circuit must never collapse Place 1 onto the 3-seat office.
+    expect(mkRow('CIRCUIT COURT JUDGE, 19TH JUDICIAL CIRCUIT, PLACE 1')).toBeNull();
+    expect(mkRow('DISTRICT JUDGE, AUTAUGA COUNTY, PLACE 1', 'Autauga')).toBe(
+      'al-autauga-district-judge',
+    );
+    expect(mkRow('SHERIFF, ST CLAIR COUNTY', 'St. Clair')).toBe('al-st-clair-sheriff');
+    expect(mkRow('AUTAUGA COUNTY CIRCUIT CLERK', 'Autauga')).toBe('al-autauga-circuit-clerk');
+    // Wrong reporting county must stay null.
+    expect(mkRow('AUTAUGA COUNTY CIRCUIT CLERK', 'Baldwin')).toBeNull();
   });
 });

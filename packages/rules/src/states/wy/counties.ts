@@ -248,7 +248,7 @@ function partyPrimary(ctx: FilingContext): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: fee(COUNTY_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, WINDOW),
     alternatives: [],
     whereToFile: computed(COUNTY_CLERK, WHERE_TO_FILE),
     // 22-5-220 lets a candidate withdraw before the primary and fixes no day of its own.

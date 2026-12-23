@@ -217,6 +217,7 @@ describe('SC school and education rules', () => {
       minimumCents: 10_000,
     });
     expect(track?.fee?.citation.citation).toBe('S.C. Code § 7-11-15(B)');
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
   });
 
   it('a petition candidate files for the general', () => {
@@ -227,6 +228,8 @@ describe('SC school and education rules', () => {
     });
     expect(track?.track).toBe('independent');
     expect(track?.closesOn.value).toBe('2026-07-15');
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
+    expect(track?.fee?.citation.sourceUrl).toBe('https://scvotes.gov/candidates/');
     expect(track?.signatures?.value).toEqual({ kind: 'percent_of_registered', percent: 5 });
     expect(track?.signatures?.citation.quote).toContain('ten thousand');
     expect(track?.closesOn.citation.citation).toBe('S.C. Code § 7-13-351');
@@ -245,7 +248,7 @@ describe('SC school and education rules', () => {
     expect(track?.closesOn.value).toBe('2032-08-16');
     expect(track?.closesTime?.value).toBe('12:00');
     expect(track?.opensOn).toBeNull();
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.fee).toBeNull();
     expect(track?.withdrawalDeadline?.value).toBe('2032-10-03');
     expect(track?.withdrawalDeadline?.citation.citation).toBe('S.C. Code § 7-13-390');

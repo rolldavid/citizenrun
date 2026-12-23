@@ -17,6 +17,7 @@ import { useShortcut } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
+import { useLargerText } from './crowded-beside';
 import { GroupCard } from './group-card';
 import { Pressable } from './pressable';
 import { Tag } from './tag';
@@ -148,10 +149,11 @@ function wordsOf(value: DisplayValue, about: (value: string) => string): string 
  * C-Table: results history and every admin table. One card with eyebrow column heads and no lines,
  * every other row on the ground of the page, numbers right-aligned in fixed-width digits, and the unknown tag where a value is not
  * known. When the columns do not fit, the table scrolls sideways inside its own box and its
- * first column stays. A row that opens something is one target; Up and Down move focus between
- * such rows, and the focused row shows a bar at its left edge. In a table that scrolls sideways
- * and has no such row, the row of column heads is a stop for the keyboard, whose arrow keys then
- * bring every column into view; the focus ring stands round the card.
+ * first column stays. A cell is one line, cut at its column's edge; with larger text its words
+ * wrap and the row grows, so no value is cut. A row that opens something is one target; Up and
+ * Down move focus between such rows, and the focused row shows a bar at its left edge. In a table
+ * that scrolls sideways and has no such row, the row of column heads is a stop for the keyboard,
+ * whose arrow keys then bring every column into view; the focus ring stands round the card.
  *
  * With `keyboard`, J and K move the row focus from anywhere on the screen, and the screen is told
  * which row has it. Enter stays the focused row's own press.
@@ -176,6 +178,8 @@ export function Table({
   const [headFocused, setHeadFocused] = useState(false);
   const required = columns.reduce((width, column) => width + (column.width ?? NARROWEST), 0);
   const stacked = reflow && rows.length > 0 && boxWidth > 0 && boxWidth < required;
+  // A column keeps its width at any text size, so larger text needs a second line in it.
+  const larger = useLargerText();
 
   // The sideways offset moves the first column back by as much, on the UI thread (DS-motion).
   const offset = useSharedValue(0);
@@ -325,7 +329,7 @@ export function Table({
     ) : (
       <Text
         role="body"
-        {...(stacked && !column.singleLine ? {} : { numberOfLines: 1 })}
+        {...((stacked || larger) && !column.singleLine ? {} : { numberOfLines: 1 })}
         tabular={column.numeric === true}
         align={!stacked && endAligned(column) ? 'end' : 'start'}
       >

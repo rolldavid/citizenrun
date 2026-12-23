@@ -213,7 +213,8 @@ describe('Georgia municipal family', () => {
     ]);
     expect(qualifying?.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 3 });
     expect(qualifying?.fee?.citation.citation).toBe('O.C.G.A. § 21-2-131(a)(1)(A)');
-    expect([qualifying?.signatures, qualifying?.withdrawalDeadline]).toEqual([null, null]);
+    expect(qualifying?.signatures?.value).toEqual({ kind: 'none' });
+    expect(qualifying?.withdrawalDeadline).toBeNull();
     // Hand-worked: the third Monday in August and the Friday after it.
     expect(qualifyingPeriod(2027)).toEqual({ opens: '2027-08-16', closes: '2027-08-20' });
     expect(qualifyingPeriod(2029)).toEqual({ opens: '2029-08-20', closes: '2029-08-24' });

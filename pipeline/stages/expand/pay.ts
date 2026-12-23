@@ -26,6 +26,7 @@ import { CO_PREVIOUS_COUNTIES, maximumInForce, payInForce } from '../../pay/appr
 import { NE_COURTS, nebraskaSalary } from '../../pay/nebraska-salary.ts';
 import { verifiedServiceSchedule, type VerifiedSchedule } from '../../pay/service-schedule.ts';
 import { WA_ADJUSTMENT, serviceCheck } from '../../pay/washington-service.ts';
+import { miStateBoardCheck } from '../../pay/michigan-service.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from '../../pay/ohio-judicial.ts';
 import { loadStatutePayFile } from '../../pay/data-files.ts';
 import type { StatutePayFile } from '../../pay/data-files.ts';
@@ -718,7 +719,9 @@ export function officePay(input: OfficePayInput): OfficePay {
         continue;
       let mark = row.grounded.pay;
       if (row.pay.period === 'day' || row.pay.source_url === WA_ADJUSTMENT) {
-        const checked = serviceCheck(row, office, now.toISOString().slice(0, 10));
+        const day = now.toISOString().slice(0, 10);
+        const checked =
+          row.state === 'MI' ? miStateBoardCheck(row, office, day) : serviceCheck(row, office, day);
         // A separately reported rate, including zero, needs its own resolution.
         if (!checked || !mark || payItems.length || register.some((r) => r.pay !== null)) continue;
         mark = { ...mark, checked_at: checked };

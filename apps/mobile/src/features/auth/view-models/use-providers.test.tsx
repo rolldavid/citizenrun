@@ -1,3 +1,4 @@
+import { NONCE_TTL_MS } from '@citizenrun/shared';
 import type { NonceResult } from '@citizenrun/shared';
 import { act, render, waitFor } from '@testing-library/react';
 import { useEffect } from 'react';
@@ -202,7 +203,9 @@ describe('useProviders', () => {
   it('asks for a new nonce when the old one expires', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     vi.setSystemTime(T0);
-    const expiries = [new Date(T0 + 60_000).toISOString(), new Date(T0 + 660_000).toISOString()];
+    const expiries = [T0 + NONCE_TTL_MS, T0 + 2 * NONCE_TTL_MS].map((at) =>
+      new Date(at).toISOString(),
+    );
     stub.use([
       {
         method: 'POST',
@@ -217,7 +220,7 @@ describe('useProviders', () => {
     const node = view.getByTestId('apple');
 
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(59_999);
+      await vi.advanceTimersByTimeAsync(NONCE_TTL_MS - 1);
     });
     expect(nonceRequests()).toHaveLength(1);
     await act(async () => {
@@ -235,6 +238,49 @@ describe('useProviders', () => {
       { op: 'mount', provider: 'apple', nonceHash: 'hash-1', state: 'state-1' },
       { op: 'mount', provider: 'apple', nonceHash: 'hash-2', state: 'state-2' },
     ]);
+  });
+
+  it.each([
+    ['24 days ahead of', 24 * 24 * 3_600_000],
+    ['five seconds short of a nonce ahead of', NONCE_TTL_MS - 5_000],
+    ['an hour behind', -3_600_000],
+    // Longer than a timer can wait, which fires it at once.
+    ['30 days behind', -30 * 24 * 3_600_000],
+  ])('asks once per nonce life when the device clock is %s the server', async (_name, skewMs) => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    vi.setSystemTime(T0 + skewMs);
+    stub.use([
+      {
+        method: 'POST',
+        path: '/v1/auth/nonce',
+        reply: (_request, index) =>
+          json(
+            200,
+            nonceResult(index + 1, new Date(Date.now() - skewMs + NONCE_TTL_MS).toISOString()),
+          ),
+      },
+    ]);
+    render(<Harness intent="sign_in" />);
+    await settle();
+    for (let second = 0; second < 10; second += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1_000);
+      });
+      await settle();
+    }
+    expect(nonceRequests()).toHaveLength(1);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(NONCE_TTL_MS - 10_001);
+    });
+    await settle();
+    expect(nonceRequests()).toHaveLength(1);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    await settle();
+    expect(nonceRequests()).toHaveLength(2);
+    expect(lastAppleProps()).toMatchObject({ nonceHash: 'hash-2', disabled: false });
   });
 
   it('posts an Apple token with the raw nonce', async () => {

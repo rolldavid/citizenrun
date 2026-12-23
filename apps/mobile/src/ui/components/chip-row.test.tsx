@@ -607,6 +607,54 @@ describe('ChipRow', () => {
     expect(screen.getByRole('button', { name: 'More' })).toBeDefined();
   });
 
+  it('ends in the More chip at medium and expanded', () => {
+    const name = STATES.myIssues.moreLabel;
+    for (const viewport of [
+      [820, 1180],
+      [1440, 900],
+    ] as const) {
+      drawState('myIssues', viewport);
+      fit('gallery.chip-row-my-issues', 700);
+      const more = screen.getByRole('button', { name });
+      const radios = within(screen.getByRole('radiogroup')).getAllByRole('radio');
+      expect(radios, String(viewport[0])).toHaveLength(4);
+      for (const radio of radios) {
+        expect(
+          radio.compareDocumentPosition(more) & Node.DOCUMENT_POSITION_FOLLOWING,
+          String(viewport[0]),
+        ).not.toBe(0);
+      }
+    }
+    // A phone scrolls the row and has no More chip.
+    drawState('myIssues', [390, 844]);
+    expect(screen.getAllByRole('radio')).toHaveLength(CHIPS.length);
+    expect(screen.queryByRole('button', { name })).toBeNull();
+  });
+
+  it('the chips it measures never widen what the row stands in', () => {
+    for (const viewport of [
+      [820, 1180],
+      [1440, 900],
+    ] as const) {
+      drawState('myIssues', viewport);
+      const unseen = screen
+        .getByTestId('gallery.chip-row-my-issues-measure-mine')
+        .closest<HTMLElement>('[aria-hidden="true"]');
+      // The row of measured chips is as wide as all of them. The box it stands in is the row's
+      // own size and cuts it there, so no page scrolls sideways to reach a chip nobody sees.
+      const box = window.getComputedStyle(unseen?.parentElement ?? document.body);
+      expect(box.position, String(viewport[0])).toBe('absolute');
+      expect([box.top, box.right, box.bottom, box.left], String(viewport[0])).toEqual([
+        '0px',
+        '0px',
+        '0px',
+        '0px',
+      ]);
+      expect([box.overflowX, box.overflowY], String(viewport[0])).toEqual(['hidden', 'hidden']);
+      expect(box.pointerEvents, String(viewport[0])).toBe('none');
+    }
+  });
+
   it('the More chip holds the selection', () => {
     const onSelect = vi.fn();
     drawHeld('foreign-wars', EXPANDED, onSelect);

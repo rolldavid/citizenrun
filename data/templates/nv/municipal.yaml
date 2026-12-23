@@ -1414,7 +1414,12 @@ government_types:
           source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
           quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
           citation: 'NRS 293.195(1)'
-        powers: []
+        powers:
+          - power: charging-decisions
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-007.html'
+            quote: 'The Attorney General and every city attorney, district attorney and the deputies and assistants of each, hired or elected to prosecute persons charged with the violation of any ordinance or any law of this State'
+            citation: 'NRS 7.105(1)(a); Reno City Charter § 3.060'
         pay:
           local: true
         pay_range: null

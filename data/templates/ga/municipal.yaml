@@ -38,7 +38,12 @@ government_types:
         schedule: ga_muni_general
         track_set: ga_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'Nothing in this Code section shall preclude the utilization of an executive budget, under which an elected or appointed official, authorized by charter or local law and acting as the chief executive of the governmental unit, exercises the initial budgetary policy-making function, while another individual, designated as provided in this Code section as budget officer, exercises the administrative functions of budgetary preparation and control.'
+            citation: 'O.C.G.A. § 36-81-4 (release 86, 2022)'
         pay: null
         pay_range: null
         benefits: null
@@ -523,40 +528,45 @@ government_types:
           arrangement: 'at_large'
           count:
             value: 1
-            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-            quote: 'shall take office on the first day of January immediately following the date of the election, and shall have a term of office of four years and until a successor is elected and qualified. The Mayor shall be elected on a county-wide basis by the electors of the entire county.'
+            source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+            quote: 'shall take office on the first day of January immediately following the date of the election, and shall have a term of office of four (4) years and until a successor is elected and qualified. The Mayor shall be elected on a County-wide basis by the electors of the entire County.'
             citation: 'Augusta-Richmond County Code, Charter § 1-29(c)'
           district_count: null
           label_pattern: null
         body_size:
           value: 11
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'The board shall consist of a Mayor and ten commissioners.'
           citation: 'Augusta-Richmond County Code, Charter § 1-27'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'shall take office on the first day of January immediately following the date of the election, and shall have a term of office of four years and until a successor is elected and qualified. The Mayor shall be elected on a county-wide basis by the electors of the entire county.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'shall take office on the first day of January immediately following the date of the election, and shall have a term of office of four (4) years and until a successor is elected and qualified. The Mayor shall be elected on a County-wide basis by the electors of the entire County.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(c)'
         term_limit_terms:
           value: 2
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: "No person who has served two consecutive full four-year terms of office as Mayor shall again be eligible to hold office as Mayor until after the expiration of four years from the conclusion of that person's last term of office as Mayor."
           citation: 'Augusta-Richmond County Code, Charter § 1-28(e)'
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'shall take office on the first day of January immediately following the date of the election, and shall have a term of office of four years and until a successor is elected and qualified. The Mayor shall be elected on a county-wide basis by the electors of the entire county.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'shall take office on the first day of January immediately following the date of the election, and shall have a term of office of four (4) years and until a successor is elected and qualified. The Mayor shall be elected on a County-wide basis by the electors of the entire County.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(c)'
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
           value: false
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'Nothing in this Code section shall preclude the utilization of an executive budget, under which an elected or appointed official, authorized by charter or local law and acting as the chief executive of the governmental unit, exercises the initial budgetary policy-making function, while another individual, designated as provided in this Code section as budget officer, exercises the administrative functions of budgetary preparation and control.'
+            citation: 'O.C.G.A. § 36-81-4 (release 86, 2022)'
         pay: null
         pay_range: null
         benefits: null
@@ -577,36 +587,36 @@ government_types:
           count: null
           district_count:
             value: 1
-            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
             quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
             citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
           label_pattern: 'District 1'
         body_size:
           value: 11
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'The board shall consist of a Mayor and ten commissioners.'
           citation: 'Augusta-Richmond County Code, Charter § 1-27'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         term_limit_terms:
           value: 2
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'No person who has served more than three-fourths of a second consecutive full term of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of the last full term of office to which such person was elected as Commissioner.'
           citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
           value: false
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
         powers:
@@ -665,36 +675,36 @@ government_types:
           count: null
           district_count:
             value: 1
-            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
             quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
             citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
           label_pattern: 'District 2'
         body_size:
           value: 11
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'The board shall consist of a Mayor and ten commissioners.'
           citation: 'Augusta-Richmond County Code, Charter § 1-27'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         term_limit_terms:
           value: 2
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'No person who has served more than three-fourths of a second consecutive full term of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of the last full term of office to which such person was elected as Commissioner.'
           citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
           value: false
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
         powers:
@@ -753,36 +763,36 @@ government_types:
           count: null
           district_count:
             value: 1
-            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
             quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
             citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
           label_pattern: 'District 3'
         body_size:
           value: 11
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'The board shall consist of a Mayor and ten commissioners.'
           citation: 'Augusta-Richmond County Code, Charter § 1-27'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         term_limit_terms:
           value: 2
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'No person who has served more than three-fourths of a second consecutive full term of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of the last full term of office to which such person was elected as Commissioner.'
           citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
           value: false
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
         powers:
@@ -841,36 +851,36 @@ government_types:
           count: null
           district_count:
             value: 1
-            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
             quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
             citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
           label_pattern: 'District 4'
         body_size:
           value: 11
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'The board shall consist of a Mayor and ten commissioners.'
           citation: 'Augusta-Richmond County Code, Charter § 1-27'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         term_limit_terms:
           value: 2
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'No person who has served more than three-fourths of a second consecutive full term of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of the last full term of office to which such person was elected as Commissioner.'
           citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
           value: false
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
         powers:
@@ -929,36 +939,36 @@ government_types:
           count: null
           district_count:
             value: 1
-            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
             quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
             citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
           label_pattern: 'District 5'
         body_size:
           value: 11
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'The board shall consist of a Mayor and ten commissioners.'
           citation: 'Augusta-Richmond County Code, Charter § 1-27'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         term_limit_terms:
           value: 2
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'No person who has served more than three-fourths of a second consecutive full term of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of the last full term of office to which such person was elected as Commissioner.'
           citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
           value: false
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
         powers:
@@ -1017,36 +1027,36 @@ government_types:
           count: null
           district_count:
             value: 1
-            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
             quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
             citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
           label_pattern: 'District 6'
         body_size:
           value: 11
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'The board shall consist of a Mayor and ten commissioners.'
           citation: 'Augusta-Richmond County Code, Charter § 1-27'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         term_limit_terms:
           value: 2
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'No person who has served more than three-fourths of a second consecutive full term of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of the last full term of office to which such person was elected as Commissioner.'
           citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
           value: false
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
         powers:
@@ -1105,36 +1115,36 @@ government_types:
           count: null
           district_count:
             value: 1
-            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
             quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
             citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
           label_pattern: 'District 7'
         body_size:
           value: 11
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'The board shall consist of a Mayor and ten commissioners.'
           citation: 'Augusta-Richmond County Code, Charter § 1-27'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         term_limit_terms:
           value: 2
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'No person who has served more than three-fourths of a second consecutive full term of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of the last full term of office to which such person was elected as Commissioner.'
           citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
           value: false
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
         powers:
@@ -1193,36 +1203,36 @@ government_types:
           count: null
           district_count:
             value: 1
-            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
             quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
             citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
           label_pattern: 'District 8'
         body_size:
           value: 11
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'The board shall consist of a Mayor and ten commissioners.'
           citation: 'Augusta-Richmond County Code, Charter § 1-27'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         term_limit_terms:
           value: 2
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'No person who has served more than three-fourths of a second consecutive full term of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of the last full term of office to which such person was elected as Commissioner.'
           citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
           value: false
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
         powers:
@@ -1281,36 +1291,36 @@ government_types:
           count: null
           district_count:
             value: 1
-            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
             quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
             citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
           label_pattern: 'District 9'
         body_size:
           value: 11
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'The board shall consist of a Mayor and ten commissioners.'
           citation: 'Augusta-Richmond County Code, Charter § 1-27'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         term_limit_terms:
           value: 2
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'No person who has served more than three-fourths of a second consecutive full term of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of the last full term of office to which such person was elected as Commissioner.'
           citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
           value: false
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
         powers:
@@ -1369,36 +1379,36 @@ government_types:
           count: null
           district_count:
             value: 1
-            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
             quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
             citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
           label_pattern: 'District 10'
         body_size:
           value: 11
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'The board shall consist of a Mayor and ten commissioners.'
           citation: 'Augusta-Richmond County Code, Charter § 1-27'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         term_limit_terms:
           value: 2
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'No person who has served more than three-fourths of a second consecutive full term of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of the last full term of office to which such person was elected as Commissioner.'
           citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
-          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four (4) years and until their respective successors are elected and qualified.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
           value: false
-          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
         powers:

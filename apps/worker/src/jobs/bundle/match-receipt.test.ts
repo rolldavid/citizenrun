@@ -4,7 +4,13 @@ import type { JobContext } from '../../context.ts';
 import { recordMatchReceipt } from './match-receipt.ts';
 
 const match = { known: 1, matched: 0, created: 0, queued: 0, gone: 0, results_closed: 0 };
-const result: MatchResult = { status: 'matched', holds: [], failedGates: [], match };
+const result: MatchResult = {
+  status: 'matched',
+  holds: [],
+  failedGates: [],
+  match,
+  matcher: { status: 'none', version: null, reason: null },
+};
 
 it('does not retry a committed match or log private errors if the count query fails', async () => {
   const execute = vi.fn().mockRejectedValue(new Error('private database details'));

@@ -111,6 +111,8 @@ export const KS_25_206 = `${REVISOR}/ch25/025_002_0006.html`;
 export const KS_25_208 = `${REVISOR}/ch25/025_002_0008.html`;
 export const KS_25_303 = `${REVISOR}/ch25/025_003_0003.html`;
 export const KS_25_305 = `${REVISOR}/ch25/025_003_0005.html`;
+export const KS_25_306A = `${REVISOR}/ch25/025_003_0006a.html`;
+export const KS_25_306B = `${REVISOR}/ch25/025_003_0006b.html`;
 export const KS_25_3205 = `${REVISOR}/ch25/025_032_0005.html`;
 export const KS_25_3206 = `${REVISOR}/ch25/025_032_0006.html`;
 
@@ -123,6 +125,17 @@ function cite(
 ): Citation {
   return { citation, sourceUrl, quote, validFrom, validTo };
 }
+
+const PRIMARY_WITHDRAWAL = cite(
+  'K.S.A. 25-306a',
+  KS_25_306A,
+  'filed with the secretary of state in the case of national and state offices or with the county election officer in the case of county and township offices not later than 12:00 noon, on the day fixed for the deadline for filing of a petition for nomination or the declaration of intent to become a candidate in accordance with K.S.A. 25-205, and amendments thereto.',
+);
+const NOMINATION_WITHDRAWAL = cite(
+  'K.S.A. 25-306b(a)',
+  KS_25_306B,
+  'Except as provided by this section, no person who has been nominated by any means for any national, state, county or township office may be withdrawn from nomination after the day of the primary election.',
+);
 
 const PRIMARY = cite(
   'K.S.A. 25-203',
@@ -388,7 +401,7 @@ function partyTrack(office: OfficeRef, year: number, holidays: StateHolidays): T
     closesOn,
     closesTime: noon(closesOn.citation),
     fee: feeOf(office.officeTypeId),
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: closesOn.citation },
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',
@@ -396,6 +409,7 @@ function partyTrack(office: OfficeRef, year: number, holidays: StateHolidays): T
       },
     ],
     whereToFile: { value: 'Secretary of State', citation: WHERE_TO_FILE },
+    withdrawalDeadline: { value: closesOn.value, citation: PRIMARY_WITHDRAWAL },
   };
 }
 
@@ -413,6 +427,7 @@ function independentTrack(office: OfficeRef, year: number): TrackOut {
     signatures,
     alternatives: [],
     whereToFile: { value: 'Secretary of State', citation: WHERE_TO_FILE },
+    withdrawalDeadline: { value: addDays(closesOn.value, 1), citation: NOMINATION_WITHDRAWAL },
   };
 }
 
@@ -442,7 +457,7 @@ function writeInTrack(office: OfficeRef, c: ContestRef): TrackOut | null {
     closesOn: { value: daysBefore(c.date, FOURTH_MONDAY_BEFORE), citation },
     closesTime: noon(citation),
     fee: null,
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation },
     alternatives: [],
     whereToFile: { value: 'Secretary of State', citation },
   };
