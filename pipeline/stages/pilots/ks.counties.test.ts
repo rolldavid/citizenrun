@@ -655,8 +655,11 @@ describe('Kansas statute pass, county', () => {
     expect(defaults.get('county-row-other')).toBeUndefined();
     expect(mergedEntry('register-of-deeds').powers).toEqual([]);
     expect(powersOf(WALLACE, 'Wallace County Register of Deeds')).toEqual([]);
-    // Greeley's board of supervisors is a placeholder entry: its office takes no powers.
-    expect(mergedEntry('greeley-county-supervisors').powers).toEqual([]);
+    // Greeley's board of supervisors is a placeholder entry: it carries the statewide county board
+    // powers on the template entry, while its expanded placeholder office takes no power rows.
+    expect(mergedEntry('greeley-county-supervisors').powers).toEqual(
+      mergedEntry('county-commissioners').powers,
+    );
     expect(powersOf(GREELEY, 'Greeley County Board of Supervisors')).toEqual([]);
   });
 

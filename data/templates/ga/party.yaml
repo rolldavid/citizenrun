@@ -54,8 +54,14 @@ party_committee:
         source_url: https://dlg.usg.edu/record/dlg_ggpd_y-ga-bl407-b2001-bv-p1/fulltext.text
         quote: Each political party shall establish and maintain a state executive committee exercising state-wide jurisdiction and control over party affairs and a county executive committee in each county in which it holds a primary, exercising county-wide jurisdiction and control over party affairs.
         citation: O.C.G.A. § 21-2-111(a)
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://dlg.usg.edu/record/dlg_ggpd_y-ga-bl407-b2001-bv-p1/fulltext.text'
+          quote: 'a county executive committee in each county in which it holds a primary, exercising county-wide jurisdiction and control over party affairs'
+          citation: 'O.C.G.A. § 21-2-111(a)'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       # Title 21 states no qualification for a county executive committee member: § 21-2-111(d) reaches

@@ -58,7 +58,8 @@ party_committee:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-710'
           quote: 'Candidates for elective offices may be nominated at such conventions pursuant to section 32-627 or 32-721. Such nominations shall be certified to the Secretary of State by the chairperson and secretary of the convention.'
           citation: 'Neb. Rev. Stat. § 32-710'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       # A delegate files no candidate form, so the voters 32-707(2) names stand in place of the

@@ -89,12 +89,15 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Washington Secretary of State: https://results.vote.wa.gov/
 - Louisiana Secretary of State: https://voterportal.sos.la.gov/
 - Virginia Department of Elections: https://historical.elections.virginia.gov/
+- Pennsylvania Department of State: https://www.pa.gov/
+- Oregon Secretary of State: https://records.sos.state.or.us/
 - Arkansas Secretary of State: https://arkansas.tally-enr.com/
 - Idaho county election clerks, Secretary of State and Office of Information Technology Services: https://the-idaho-map-open-data-idaho.hub.arcgis.com/
 - Idaho Secretary of State: https://voteidaho.gov/
 - North Dakota Secretary of State: https://results.sos.nd.gov/
 - North Dakota Secretary of State: https://resultsnd.sos.nd.gov/
 - South Carolina State Election Commission: https://www.enr-scvotes.org/
+- Vermont Secretary of State: https://electionarchive.vermont.gov/
 - Texas Legislative Council, Capitol Data Portal, Comprehensive Election Datasets, CC BY: https://data.capitol.texas.gov/
 - Local governments' meeting and vote records, through the Granicus Legistar Web API: https://webapi.legistar.com/
 - The unitedstates project, images: https://unitedstates.github.io/
@@ -178,3 +181,6 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - San Francisco Ethics Commission: https://data.sf.gov/
 - San Francisco Ethics Commission: https://data.sf.gov/
 - Office of Campaign Finance: https://maps2.dcgis.dc.gov/
+- West Virginia State Tax Division: https://tax.wv.gov/
+- City of Bloomington: https://data.bloomington.in.gov/
+- City of Baton Rouge and Parish of East Baton Rouge: https://data.brla.gov/

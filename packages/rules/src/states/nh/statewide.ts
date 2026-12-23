@@ -446,7 +446,8 @@ const FIVE_PM = '17:00';
 function track(
   kind: TrackKind,
   closesOn: Computed<IsoDate>,
-  rest: Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
+  rest: Pick<TrackOut, 'fee' | 'signatures' | 'whereToFile'> &
+    Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
 ): TrackOut {
   return {
     track: kind,
@@ -455,10 +456,7 @@ function track(
     closesTime: computed(FIVE_PM, END_OF_DAY),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
     ...rest,
   };

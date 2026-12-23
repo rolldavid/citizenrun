@@ -564,12 +564,27 @@ describe('Maryland statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // No id covers an orphans' court's probate jurisdiction (Estates and Trusts § 2-102), so the
-    // trial judge's national defaults stand, unquoted.
-    expect(powersOf(CARROLL, "Judge of the Orphans' Court for Carroll County")).toEqual([
-      { power_id: 'bail-and-sentencing', relevance: 3, quote: null, source_url: null },
-      { power_id: 'housing-court', relevance: 2, quote: null, source_url: null },
-    ]);
+    // Each orphans' court carries its statutory equity/contempt (Estates and Trusts § 2-103) and
+    // probate administration (§ 2-102(a)(1)) powers, replacing the trial-judge national defaults.
+    const orphansPowers = [
+      {
+        power_id: 'bail-and-sentencing',
+        relevance: 1,
+        quote:
+          'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.',
+        source_url: `${STATUTE}?article=get&section=2-103&enactments=false`,
+      },
+      {
+        power_id: 'public-fund-investment',
+        relevance: 1,
+        quote:
+          'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent',
+        source_url: `${STATUTE}?article=get&section=2-102&enactments=false`,
+      },
+    ];
+    expect(powersOf(CARROLL, "Judge of the Orphans' Court for Carroll County")).toEqual(
+      orphansPowers,
+    );
     // Both appellate courts carry appellate review under Md. Code, Cts. & Jud. Proc. §§ 12-201
     // and 12-308.
     expect(
@@ -587,7 +602,13 @@ describe('Maryland statute pass, court', () => {
     for (const entry of mergedCourtEntries().filter(
       (e) => !e.key.startsWith('circuit-judge-') && e.office_type !== 'state-appellate-judge',
     )) {
-      expect(entry.powers, entry.key).toEqual([]);
+      expect(
+        entry.powers.map((p) => [p.power, p.relevance, p.citation]),
+        entry.key,
+      ).toEqual([
+        ['bail-and-sentencing', 1, 'Md. Code, Estates and Trusts § 2-103'],
+        ['public-fund-investment', 1, 'Md. Code, Estates and Trusts § 2-102(a)(1)'],
+      ]);
     }
   });
 

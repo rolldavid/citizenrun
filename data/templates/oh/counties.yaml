@@ -438,7 +438,17 @@ government_types:
           source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
           quote: 'for the purpose of nominating persons as candidates of political parties'
           citation: 'R.C. 3513.01(A)'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-317.05'
+            quote: "The county recorder may appoint deputies to aid in the performance of the county recorder's duties. Such an appointment or removal shall be in writing and filed with the county treasurer."
+            citation: 'R.C. 317.05'
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-317.13'
+            quote: 'the county recorder shall record in the official records, in legible handwriting, typewriting, or printing, or by any authorized photographic or electronic process, all deeds, mortgages, plats, or other instruments of writing that are required or authorized by the Revised Code to be recorded and that are presented to the county recorder for that purpose.'
+            citation: 'R.C. 317.13(A)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -498,7 +508,12 @@ government_types:
           source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
           quote: 'for the purpose of nominating persons as candidates of political parties'
           citation: 'R.C. 3513.01(A)'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-2303.05'
+            quote: 'The clerk of the court of common pleas may appoint one or more deputies. Such appointment or appointments shall be endorsed by the clerk and entered on the journal of the court.'
+            citation: 'R.C. 2303.05'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -628,7 +643,12 @@ government_types:
           source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
           quote: 'for the purpose of nominating persons as candidates of political parties'
           citation: 'R.C. 3513.01(A)'
-        powers: []
+        powers:
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-313.13'
+            quote: 'The coroner, any deputy coroner, an investigator appointed pursuant to section 313.05 of the Revised Code, or any other person the coroner designates as having the authority to act under this section may go to the dead body and take charge of it.'
+            citation: 'R.C. 313.13(A)'
         pay:
           local: true
         pay_range: null

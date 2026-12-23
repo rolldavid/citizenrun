@@ -530,18 +530,39 @@ describe('Alabama statute pass, statewide', () => {
     expect(powerRows('Governor of Alabama').find((r) => r[0] === 'state-legislation')?.[3]).toMatch(
       /^Every bill which shall have passed both houses of the legislature/,
     );
-    // The Secretary of State and the Public Service Commission have no `powers` of their own, so
-    // they keep their types' national defaults, with no quote.
+    // The Secretary of State has no `powers` of its own, so it keeps its type's national defaults,
+    // with no quote.
     expect(mergedEntry('secretary-of-state').powers).toEqual([]);
     expect(powerRows('Secretary of State of Alabama')).toEqual([
       ['election-administration', 3, null, null],
       ['election-rules-enforcement', 3, null, null],
     ]);
-    expect(mergedEntry('public-service-commission-president').powers).toEqual([]);
+    // The Public Service Commission carries its HB 475 rate-freeze and resource-planning rows,
+    // replacing its type's national defaults (so `large-load-contracts` is not carried).
+    expect(
+      mergedEntry('public-service-commission-president').powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.citation,
+        p.source_url,
+      ]),
+    ).toEqual([
+      ['utility-rates', 3, 'Ala. Code § 37-1-81.1(a) (2026RS HB 475 Enrolled)', ACT_2026],
+      ['utility-resource-plans', 2, 'Ala. Code § 37-1-81.2 (2026RS HB 475 Enrolled)', ACT_2026],
+    ]);
     expect(powerRows('President, Public Service Commission')).toEqual([
-      ['large-load-contracts', 3, null, null],
-      ['utility-rates', 3, null, null],
-      ['utility-resource-plans', 3, null, null],
+      [
+        'utility-rates',
+        3,
+        ACT_2026,
+        'The retail base rates established and in place on October 1, 2026 for each utility that is regulated by the commission and that provides retail electric service may not be increased before January 1, 2029.',
+      ],
+      [
+        'utility-resource-plans',
+        2,
+        ACT_2026,
+        'The commissioners and staff of the commission shall convene at least one public meeting per calendar year with utility representatives to provide information to the public on cost trends, reliability, resilience, general infrastructure investment plans, economic development impacts, security of the power grid, national trends in energy production, and other regulatory issues',
+      ],
     ]);
     // The Treasurer's default `pension-investment` is not carried: the list replaces the defaults.
     expect(powerRows('State Treasurer of Alabama').map((r) => r[0])).toEqual([

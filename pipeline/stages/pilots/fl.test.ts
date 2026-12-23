@@ -694,7 +694,7 @@ describe('Florida statute pass, merged', () => {
     return powersOf(name, key, title).map((r) => [r[0], r[1], r[3]]);
   }
 
-  it('statewide: the Chief Financial Officer invests the Treasury, the Lieutenant Governor has none', () => {
+  it('statewide: the Chief Financial Officer invests the Treasury, the Lieutenant Governor assists the Governor', () => {
     // s. 17.57(1)(b) at 3; the State Board of Administration (s. 215.44(1)), the land trustees
     // (s. 253.51), the Department of Revenue (s. 195.002(1)), each 2 as one member; the Financial
     // Services Commission appoints the insurance regulator (s. 20.121(3)), 1.
@@ -709,8 +709,16 @@ describe('Florida statute pass, merged', () => {
     expect(cfo[3]?.[2]).toBe(
       'The Chief Financial Officer, or other parties with the permission of the Chief Financial Officer, shall deposit the money of the state or any money in the State Treasury in such qualified public depositories of the state as will offer satisfactory collateral security for such deposits, pursuant to chapter 280. It is the duty of the Chief Financial Officer, consistent with the cash requirements of the state, to keep such money fully invested or deposited as provided herein in order that the state may realize maximum earnings and benefits.',
     );
-    // Art. IV, s. 2 assigns only the duties the Governor gives; the type has no default.
-    expect(powersOf('statewide', STATE, 'Lieutenant Governor of Florida')).toEqual([]);
+    // Art. IV, s. 2: performs duties pertaining to the office of governor assigned by the governor
+    // or prescribed by law (state-legislation at relevance 1).
+    expect(powersOf('statewide', STATE, 'Lieutenant Governor of Florida')).toEqual([
+      [
+        'state-legislation',
+        1,
+        'There shall be a lieutenant governor, who shall perform such duties pertaining to the office of governor as shall be assigned by the governor, except when otherwise provided by law, and such other duties as may be prescribed by law.',
+        'https://www.flsenate.gov/Laws/Constitution#A4S02',
+      ],
+    ]);
   });
 
   it("counties: the sheriff keeps the peace, the mayor's veto, the clerk has none", () => {

@@ -75,7 +75,8 @@ party_committee:
         quote: 'Any political party other than a minor political party may by rule provide for the membership of its state or county executive committee to be elected for 4-year terms at the primary election in each year a presidential election is held.'
         citation: 's. 103.091(4), F.S.'
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:
@@ -148,7 +149,8 @@ party_committee:
         quote: 'Any political party other than a minor political party may by rule provide for the membership of its state or county executive committee to be elected for 4-year terms at the primary election in each year a presidential election is held.'
         citation: 's. 103.091(4), F.S.'
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

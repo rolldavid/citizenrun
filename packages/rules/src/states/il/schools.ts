@@ -124,7 +124,8 @@ function track(
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    // Petition-only filing; Illinois charges no statutory filing fee.
+    fee: computed({ kind: 'none' }, closesOn.citation),
     signatures: null,
     alternatives: [],
     whereToFile,

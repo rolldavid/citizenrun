@@ -275,7 +275,7 @@ const isWard = (office: OfficeRef): boolean => office.schedule === DC_COUNCIL_WA
 function track(
   kind: TrackKind,
   closesOn: Computed<IsoDate>,
-  rest: Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
+  rest: Pick<TrackOut, 'signatures'> & Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
 ): TrackOut {
   return {
     track: kind,
@@ -284,8 +284,8 @@ function track(
     closesTime: computed(FIVE_PM, FILED_BY_HOUR),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    // Petition-only filing; the District charges no filing fee.
+    fee: computed({ kind: 'none' }, closesOn.citation),
     alternatives: [],
     whereToFile: computed(BOARD, closesOn.citation),
     withdrawalDeadline: null,

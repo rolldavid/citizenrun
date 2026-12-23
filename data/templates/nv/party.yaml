@@ -50,8 +50,14 @@ party_committee:
         source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
         quote: 'As used in this section, “precinct meeting” means a meeting of the state or central committee of a major political party held to elect delegates and alternates for a state or county convention of a major political party.'
         citation: NRS 293.168(2)
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+          quote: 'As used in this section, “precinct meeting” means a meeting of the state or central committee of a major political party held to elect delegates and alternates for a state or county convention of a major political party.'
+          citation: 'NRS 293.168(2)'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility: []
@@ -83,8 +89,14 @@ party_committee:
         source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
         quote: '“Central committee” means the county or the state authority of a major political party.'
         citation: NRS 293.033
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+          quote: 'Except as otherwise provided in NRS 293.166, a vacancy occurring in a major or minor political party nomination for a partisan office may be filled by a candidate designated by the party central committee of the county or State, as the case may be'
+          citation: 'NRS 293.165(1)'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility: []

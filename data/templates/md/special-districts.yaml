@@ -128,7 +128,8 @@ special_districts:
             source_url: 'https://friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf'
             quote: 'shall deposit all funds coming into his hands, as such, in whatever depositary or depositaries as directed by the majority vote of the village council'
             citation: 'Montgomery County Code § 66-12'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -219,7 +220,8 @@ special_districts:
             source_url: 'https://drummondmd.gov/wp-content/uploads/2024/10/montgomerycounty-md-1.pdf'
             quote: 'shall deposit all funds coming into his hands, as such, in depositary or depositaries as may be designated by the majority vote of the said committee'
             citation: 'Montgomery County Code § 65-11'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

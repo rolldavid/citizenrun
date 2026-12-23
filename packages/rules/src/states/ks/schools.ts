@@ -444,7 +444,10 @@ const WRITE_IN_DEADLINE = cite(
 );
 const WRITE_IN_WHERE = computed('the Secretary of State', WRITE_IN_DEADLINE);
 
-function emptyTrack(track: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  track: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track,
     opensOn: null,
@@ -452,10 +455,7 @@ function emptyTrack(track: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }

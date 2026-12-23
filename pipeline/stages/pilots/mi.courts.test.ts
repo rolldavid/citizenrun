@@ -382,6 +382,9 @@ describe('Michigan statute pass, court', () => {
   ];
   const PROBATE: PowerRow[] = [['election-administration', 2, `${MCL}168-23`, 'MCL 168.23(1)']];
   const APPEALS_POWERS: PowerRow[] = [['assessment-appeals', 2, `${MCL}205-753`, 'MCL 205.753(1)']];
+  const SUPREME_POWERS: PowerRow[] = [
+    ['bail-and-sentencing', 2, `${MCL}Article-VI-4`, 'Mich. Const. art. VI, § 4'],
+  ];
 
   const byPower = (a: readonly unknown[], b: readonly unknown[]) =>
     String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
@@ -395,6 +398,7 @@ describe('Michigan statute pass, court', () => {
       ['probate-judge-wayne', PROBATE],
       ['probate-judge-district-6', PROBATE],
       ['court-of-appeals-judge-district-3', APPEALS_POWERS],
+      ['supreme-court-justice', SUPREME_POWERS],
     ];
     for (const [key, list] of cases) {
       expect(
@@ -438,7 +442,7 @@ describe('Michigan statute pass, court', () => {
     expectAll('district-judge-', 34, DISTRICT);
     expectAll('probate-judge-', 77, PROBATE);
     expectAll('court-of-appeals-judge-', 3, APPEALS_POWERS);
-    expectAll('supreme-court-justice', 1, []);
+    expectAll('supreme-court-justice', 1, SUPREME_POWERS);
   });
 
   it('defaults are replaced only where the statute speaks', async () => {
@@ -448,9 +452,27 @@ describe('Michigan statute pass, court', () => {
       ['housing-court', 2],
     ]);
     expect(defaults.get('state-appellate-judge')).toBeUndefined();
-    // The Supreme Court's entry gives no powers and its type has no default: no rows.
-    expect(entry('supreme-court-justice').powers).toEqual([]);
-    expect(powersOf('supreme-court-justice')).toEqual([]);
+    // The Supreme Court's type has no national default, and its entry carries the constitution's
+    // general superintending control over all courts (Mich. Const. art. VI, § 4).
+    const supremeQuote =
+      'The supreme court shall have general superintending control over all courts; power to issue, hear and determine prerogative and remedial writs; and appellate jurisdiction as provided by rules of the supreme court.';
+    expect(entry('supreme-court-justice').powers).toEqual([
+      {
+        power: 'bail-and-sentencing',
+        relevance: 2,
+        source_url: `${MCL}Article-VI-4`,
+        quote: supremeQuote,
+        citation: 'Mich. Const. art. VI, § 4',
+      },
+    ]);
+    expect(
+      powersOf('supreme-court-justice').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+        p.quote,
+      ]),
+    ).toEqual([['bail-and-sentencing', 2, `${MCL}Article-VI-4`, supremeQuote]]);
     // A probate court's list replaces both trial-judge defaults: it decides no criminal case and no
     // eviction (MCL 600.841).
     for (const key of ['probate-judge-berrien', 'probate-judge-kent', 'probate-judge-wayne']) {

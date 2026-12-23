@@ -350,7 +350,10 @@ const WRITE_IN_VERSIONS: readonly Versioned<WriteInRule>[] = [
   { validFrom: WRITE_IN_2025_FROM, validTo: null, rule: { citation: WRITE_IN_2025, roll: 'last' } },
 ];
 
-function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -358,10 +361,7 @@ function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -373,6 +373,9 @@ function declarationTrack(contest: ContestRef, holidays: StateHolidays): TrackOu
     ...emptyTrack('nonpartisan', window.closesOn),
     opensOn: window.opensOn,
     closesTime: window.closesTime,
+    // Municipal ordinance sets filing fee and nomination petition rules.
+    fee: null,
+    signatures: null,
     whereToFile: window.whereToFile,
   };
 }
@@ -393,6 +396,7 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
   return {
     ...emptyTrack('write_in', computed(closesOn, closesCitation)),
     closesTime: computed('17:00', citation),
+    fee: null,
     signatures: computed({ kind: 'none' }, citation),
     whereToFile: computed('the appropriate filing officer', citation),
   };

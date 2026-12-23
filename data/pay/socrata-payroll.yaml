@@ -36,3 +36,33 @@ datasets:
       - { position: 'Circuit Clerk', office_type_id: county-clerk, title_contains: 'circuit' }
       - { position: 'County Treasurer', office_type_id: county-treasurer, title_contains: null }
       - { position: 'Coroner', office_type_id: county-row-other, title_contains: 'coroner' }
+
+  - id: socrata-pay-databloomingtoningov-fcnf-g862
+    domain: data.bloomington.in.gov
+    dataset_id: fcnf-g862
+    jurisdiction_key: 'census:211708'
+    title_column: title
+    amount_column: compensation
+    rate_kind: paid
+    period: year
+    year_column: asofdate
+    year_column_kind: date
+    year_values: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    positions:
+      - { position: 'Mayor', office_type_id: mayor, title_contains: null }
+      - { position: 'Council Member', office_type_id: city-council, title_contains: null }
+      - { position: 'City Clerk', office_type_id: city-officer, title_contains: 'clerk' }
+
+  - id: socrata-pay-databrlagov-g9vh-zeiw
+    domain: data.brla.gov
+    dataset_id: g9vh-zeiw
+    jurisdiction_key: 'census:166054'
+    title_column: job_title
+    amount_column: base_pay
+    rate_kind: rate
+    period: year
+    year_column: year
+    year_values: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+    positions:
+      - { position: 'MAYOR-PRESIDENT', office_type_id: mayor, title_contains: null }
+      - { position: 'COUNCIL MEMBER', office_type_id: city-council, title_contains: null }

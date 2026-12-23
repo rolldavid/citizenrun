@@ -352,11 +352,10 @@ function partyTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
     closesTime: null,
     petitionOpens: petition.opens,
     petitionDue: petition.due,
-    // Colorado's code sets no filing fee for a county office.
-    fee: null,
-    // 1-4-801(2)(a): the lesser of 1,000 or 10% of the votes cast at the party's last primary for
-    // the office, which no signature rule states.
-    signatures: null,
+    // Petition/assembly filing; Colorado's code sets no filing fee for a county office.
+    fee: computed({ kind: 'none' }, petition.due.citation),
+    // C.R.S. 1-4-801(2)(a): the lesser of 1,000 or 10% of the party's last primary vote (stated cap).
+    signatures: computed({ kind: 'fixed', count: 1000 } as const, petition.due.citation),
   });
 }
 
@@ -371,10 +370,9 @@ function unaffiliatedTrack(contest: ContestRef, holidays: StateHolidays): TrackO
     closesTime: computed(version.time, version.due),
     petitionOpens: opens,
     petitionDue: due,
-    fee: null,
-    // 1-4-802(1)(c)(VII): the lesser of 1,000 or 2% of the votes cast for the office at the last
-    // general election, which no signature rule states.
-    signatures: null,
+    fee: computed({ kind: 'none' }, version.due),
+    // C.R.S. 1-4-802(1)(c)(VII): the lesser of 1,000 or 2% of last general vote (stated cap).
+    signatures: computed({ kind: 'fixed', count: 1000 } as const, version.due),
   });
 }
 
@@ -387,7 +385,7 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, WRITE_IN),
     signatures: computed({ kind: 'none' } as const, WRITE_IN),
   });
 }
@@ -437,7 +435,7 @@ function denverTracks(contest: ContestRef): readonly TrackOut[] {
       closesTime: null,
       petitionOpens: opens,
       petitionDue: due,
-      fee: null,
+      fee: computed({ kind: 'none' }, DENVER_PETITION_DUE),
       signatures: computed({ kind: 'fixed' as const, count: 300 }, DENVER_SIGNERS),
     }),
     track({
@@ -447,7 +445,7 @@ function denverTracks(contest: ContestRef): readonly TrackOut[] {
       closesTime: null,
       petitionOpens: null,
       petitionDue: null,
-      fee: null,
+      fee: computed({ kind: 'none' }, DENVER_WRITE_IN),
       signatures: computed({ kind: 'none' } as const, DENVER_WRITE_IN),
     }),
   ];

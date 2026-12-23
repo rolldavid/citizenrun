@@ -518,7 +518,8 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
             quote: 'In each college district, the board may call an election within the college district for the purpose of authorizing that board to levy taxes on all taxable property within the district to be used for current operations, maintenance and capital improvements of the college district.'
             citation: 'NMSA 1978, § 21-2A-5(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -588,7 +589,8 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
             quote: 'In each college district, the board may call an election within the college district for the purpose of authorizing that board to levy taxes on all taxable property within the district to be used for current operations, maintenance and capital improvements of the college district.'
             citation: 'NMSA 1978, § 21-2A-5(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -663,7 +665,8 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
             quote: 'In each college district, the board may call an election within the college district for the purpose of authorizing that board to levy taxes on all taxable property within the district to be used for current operations, maintenance and capital improvements of the college district.'
             citation: 'NMSA 1978, § 21-2A-5(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -738,7 +741,8 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
             quote: 'In each college district, the board may call an election within the college district for the purpose of authorizing that board to levy taxes on all taxable property within the district to be used for current operations, maintenance and capital improvements of the college district.'
             citation: 'NMSA 1978, § 21-2A-5(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

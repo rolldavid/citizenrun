@@ -102,6 +102,7 @@ const suite: StateSuiteInput = {
     'monongaliacountyclerk.com',
     'putnamcountywv.gov',
     'code.wvlegislature.gov',
+    'tax.wv.gov',
   ],
   partisanOfficeTypes: [...new Set(COUNTY_OFFICES.map((office) => office.officeTypeId))],
   partyPrimaryExempt: false,
@@ -395,7 +396,7 @@ describe('West Virginia counties family rules', () => {
     ]);
   });
 
-  it('county pay follows the class schedule, and no county class is known yet', () => {
+  it('county pay follows the § 7-7-4 class schedule using 2026 WV Tax Division valuations', () => {
     // § 7-7-4(2) and (4): the July 1, 2026 schedule from fiscal 2027, the 2022 schedule before.
     expect(wvClassSalary('county-commission', 1, 2027)?.dollars).toBe(47812);
     expect(wvClassSalary('county-commission', 10, 2025)?.dollars).toBe(24394);
@@ -409,7 +410,38 @@ describe('West Virginia counties family rules', () => {
     expect(wvClassSalary('surveyor', 1, 2026)).toBeNull();
     expect(wvClassSalary('county-commission', 1, 2021)).toBeNull();
     expect(wvCountiesPart.countyPay).toBeDefined();
-    expect(rules.countyPay({ office: office(COMMISSION, 'pay'), year: 2026 })).toBeNull();
+    // 2026 valuations apply from FY 2026-2027 (July 1, 2026) onward, not retroactively.
+    expect(
+      rules.countyPay({
+        office: { ...office(COMMISSION, 'kanawha'), countyGeoid: '54039' },
+        year: 2026,
+      })?.value,
+    ).toEqual({ amountCents: 4781200, period: 'year' });
+    expect(
+      rules.countyPay({
+        office: { ...office(SHERIFF, 'barbour'), countyGeoid: '54001' },
+        year: 2026,
+      })?.value,
+    ).toEqual({ amountCents: 5835200, period: 'year' });
+    expect(
+      rules.countyPay({
+        office: { ...office(COMMISSION, 'clay'), countyGeoid: '54015' },
+        year: 2026,
+      })?.value,
+    ).toEqual({ amountCents: 3244400, period: 'year' });
+    // Pre-2026 years do not project 2026 valuations backward; unknown GEOID returns null.
+    expect(
+      rules.countyPay({
+        office: { ...office(COMMISSION, 'kanawha-2025'), countyGeoid: '54039' },
+        year: 2025,
+      }),
+    ).toBeNull();
+    expect(
+      rules.countyPay({
+        office: { ...office(COMMISSION, 'unknown'), countyGeoid: '54999' },
+        year: 2026,
+      }),
+    ).toBeNull();
   });
 
   it('answers only its own ids and years', () => {

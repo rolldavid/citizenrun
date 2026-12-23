@@ -466,9 +466,9 @@ describe('Nevada statute pass, school', () => {
     ] as const) {
       expect(payColumns(key, title), title).toEqual(['salary', 75000, 'month', null, null]);
     }
-    // NRS 386.320(1), (2) pay $250 or $400 a month by the county's population, which a
-    // placeholder office does not take (PIPE-expand step 2).
-    expect(entries.get('school-board-placeholder')?.pay).toBeNull();
+    // NRS 386.320(1), (2) pay $250 or $400 a month by the county's population, marked local on the
+    // placeholder entry and omitted from the expanded placeholder office (PIPE-expand step 2).
+    expect(entries.get('school-board-placeholder')?.pay).toEqual({ local: true });
     expect(payColumns(ESMERALDA, 'Esmeralda County School District Board of Trustees')).toEqual([
       null,
       null,

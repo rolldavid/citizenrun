@@ -391,9 +391,10 @@ describe('South Carolina statute pass, school', () => {
     ]);
   });
 
-  it('school pay reflects statewide statutory schedule while local trustees stay null', () => {
+  it('school pay reflects statewide statutory schedule while local trustees mark local pay', () => {
     // State Superintendent of Education carries the 2026 Filing Fee Schedule salary ($214,000);
-    // no section or act read fixes or caps local trustee pay.
+    // local trustee entries mark local pay ({ local: true }), leaving expanded numeric pay
+    // columns null.
     for (const [key, title] of STATUTE_OFFICES) {
       const office = mergedOffice(title);
       if (key === 'state-superintendent-of-education') {
@@ -408,7 +409,7 @@ describe('South Carolina statute pass, school', () => {
           title,
         ).toEqual(['salary', 21400000, 21400000, null, null]);
       } else {
-        expect(mergedEntry(key).pay, key).toBeNull();
+        expect(mergedEntry(key).pay, key).toEqual({ local: true });
         expect(
           [
             office.pay_kind,

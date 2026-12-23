@@ -174,7 +174,7 @@ describe('Arizona party family', () => {
         'az_party_primary',
         'az_party_precinct_committee',
         true,
-        null,
+        { local: true },
         true,
       ],
     ]);

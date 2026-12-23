@@ -63,7 +63,8 @@ government_types:
             source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os62.pdf'
             quote: 'The membership of the review committee shall consist of the following: a representative of the governing body who shall serve as chairperson; a representative of the planning commission having jurisdiction over the proposed district; a representative designated by each taxing jurisdiction within the proposed district whose ad valorem taxes might be impacted according to the plan;'
             citation: '62 O.S. § 855(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -167,7 +168,8 @@ government_types:
             source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os62.pdf'
             quote: 'The membership of the review committee shall consist of the following: a representative of the governing body who shall serve as chairperson; a representative of the planning commission having jurisdiction over the proposed district; a representative designated by each taxing jurisdiction within the proposed district whose ad valorem taxes might be impacted according to the plan;'
             citation: '62 O.S. § 855(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -254,7 +256,8 @@ government_types:
             source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os62.pdf'
             quote: 'The membership of the review committee shall consist of the following: a representative of the governing body who shall serve as chairperson; a representative of the planning commission having jurisdiction over the proposed district; a representative designated by each taxing jurisdiction within the proposed district whose ad valorem taxes might be impacted according to the plan;'
             citation: '62 O.S. § 855(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

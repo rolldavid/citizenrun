@@ -311,7 +311,10 @@ const PETITION_CLOSING_HOUR = cite(
   '2021-06-17',
 );
 
-function emptyTrack(kind: TrackOut['track'], closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  kind: TrackOut['track'],
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -319,10 +322,9 @@ function emptyTrack(kind: TrackOut['track'], closesOn: Computed<IsoDate>): Track
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    // Petition-only filing; the Illinois Election Code charges no filing fee.
+    fee: computed({ kind: 'none' }, closesOn.citation),
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }

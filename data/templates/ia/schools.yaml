@@ -293,7 +293,8 @@ government_types:
             source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
             quote: 'Set the salary of the area superintendent. In setting the salary, the board shall consider the salaries of administrators of educational institutions in the merged area and the enrollment of the community college.'
             citation: 'Iowa Code § 260C.14(8)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

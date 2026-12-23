@@ -438,7 +438,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.flsenate.gov/Laws/Constitution#A5S04'
+        quote: 'District courts of appeal shall have jurisdiction to hear appeals, that may be taken as a matter of right, from final judgments or orders of trial courts, including those entered on review of administrative action, not directly appealable to the supreme court or a circuit court.'
+        citation: 'Art. V, s. 4(b)(1), Fla. Const.'
     pay: &district-appeal-salary
       kind: 'salary'
       amount_cents: 22331800
@@ -518,7 +523,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.flsenate.gov/Laws/Constitution#A5S04'
+        quote: 'District courts of appeal shall have jurisdiction to hear appeals, that may be taken as a matter of right, from final judgments or orders of trial courts, including those entered on review of administrative action, not directly appealable to the supreme court or a circuit court.'
+        citation: 'Art. V, s. 4(b)(1), Fla. Const.'
     pay: *district-appeal-salary
     pay_range: null
     benefits: null
@@ -592,7 +602,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.flsenate.gov/Laws/Constitution#A5S04'
+        quote: 'District courts of appeal shall have jurisdiction to hear appeals, that may be taken as a matter of right, from final judgments or orders of trial courts, including those entered on review of administrative action, not directly appealable to the supreme court or a circuit court.'
+        citation: 'Art. V, s. 4(b)(1), Fla. Const.'
     pay: *district-appeal-salary
     pay_range: null
     benefits: null
@@ -666,7 +681,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.flsenate.gov/Laws/Constitution#A5S04'
+        quote: 'District courts of appeal shall have jurisdiction to hear appeals, that may be taken as a matter of right, from final judgments or orders of trial courts, including those entered on review of administrative action, not directly appealable to the supreme court or a circuit court.'
+        citation: 'Art. V, s. 4(b)(1), Fla. Const.'
     pay: *district-appeal-salary
     pay_range: null
     benefits: null
@@ -740,7 +760,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.flsenate.gov/Laws/Constitution#A5S04'
+        quote: 'District courts of appeal shall have jurisdiction to hear appeals, that may be taken as a matter of right, from final judgments or orders of trial courts, including those entered on review of administrative action, not directly appealable to the supreme court or a circuit court.'
+        citation: 'Art. V, s. 4(b)(1), Fla. Const.'
     pay: *district-appeal-salary
     pay_range: null
     benefits: null
@@ -814,7 +839,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.flsenate.gov/Laws/Constitution#A5S04'
+        quote: 'District courts of appeal shall have jurisdiction to hear appeals, that may be taken as a matter of right, from final judgments or orders of trial courts, including those entered on review of administrative action, not directly appealable to the supreme court or a circuit court.'
+        citation: 'Art. V, s. 4(b)(1), Fla. Const.'
     pay: *district-appeal-salary
     pay_range: null
     benefits: null

@@ -554,11 +554,12 @@ describe('Wyoming statute pass, school', () => {
       },
       null,
     ]);
-    // Chapter 18 states no pay and no cap for a college trustee: not known yet.
+    // Chapter 18 sets no statewide salary or cap for a college trustee: pay is marked local, with
+    // no range.
     expect([
       mergedEntry('community-college-board').pay,
       mergedEntry('community-college-board').pay_range,
-    ]).toEqual([null, null]);
+    ]).toEqual([{ local: true }, null]);
     // A college board's office carries no pay figure and no maximum; a school board's placeholder
     // office carries no act-on value at all (PIPE-expand step 2).
     for (const [unit, title] of [

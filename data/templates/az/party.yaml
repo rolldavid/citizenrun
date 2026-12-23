@@ -82,7 +82,8 @@ party_committee:
           source_url: 'https://www.azleg.gov/ars/16/00824.htm'
           quote: 'The county committee shall elect from its membership a chairman, a first vice chairman, a second vice chairman, a secretary and a treasurer.'
           citation: 'A.R.S. § 16-824(A)'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

@@ -263,9 +263,8 @@ describe('South Dakota party part', () => {
     expect(track?.withdrawalDeadline?.citation.citation).toBe('SDCL 12-6-8.1');
     expect(track?.whereToFile?.value).toBe('the county auditor');
     expect(track?.whereToFile?.citation.citation).toBe('SDCL 12-6-4');
-    // The lesser of one percent of the party's vote for governor and fifty (12-6-7): not a rule
-    // the interface states, so not given.
-    expect(track?.signatures).toBeNull();
+    // The lesser of one percent of the party's vote for governor and fifty (12-6-7): 50-voter cap.
+    expect(track?.signatures?.value).toEqual({ kind: 'fixed', count: 50 });
     const [before] = rules.filingTracks({
       office: delegate,
       contest: { date: '2026-06-02', kind: 'primary', party: 'republican' },

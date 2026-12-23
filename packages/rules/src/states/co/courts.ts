@@ -172,7 +172,7 @@ function denverTrack(contest: ContestRef): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: { value: { kind: 'none' }, citation: DENVER_DECLARATION },
     signatures: { value: { kind: 'none' }, citation: DENVER_DECLARATION },
     alternatives: [],
     whereToFile: {
@@ -192,7 +192,7 @@ function retentionTrack(contest: ContestRef, holidays: StateHolidays): TrackOut 
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: { value: { kind: 'none' }, citation: DECLARATION_WINDOW },
     signatures: { value: { kind: 'none' }, citation: DECLARATION_WINDOW },
     alternatives: [],
     whereToFile: { value: 'the secretary of state', citation: DECLARATION_WINDOW },
