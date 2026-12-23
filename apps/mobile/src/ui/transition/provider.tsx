@@ -29,6 +29,7 @@ import type { HeroTimeline } from '@/ui/motion';
 import { z } from '@/ui/tokens';
 
 import { HERO_VIEW_TRANSITION_NAME } from './constants';
+import { intersectsWindow } from './geometry';
 import { HeroOverlayView } from './overlay';
 import { createHeroStore, sourceToReturnTo } from './store';
 import type { HeroEffect, HeroEvent, HeroRecord, HeroState, WindowSize } from './store';
@@ -105,6 +106,8 @@ function createHeroRuntime(
   const waits = new Map<number, ReturnType<typeof setTimeout>>();
   /** The timers of the View Transitions under way. */
   const updateTimers = new Set<ReturnType<typeof setTimeout>>();
+  /** The frame each way back waits for before it asks its source where it stands again, by record id. */
+  const sourceFrames = new Map<number, ReturnType<typeof requestAnimationFrame>>();
   const pathnameWatchers = new Set<(pathname: string) => void>();
   const hosts: object[] = [];
   const hostListeners = new Set<() => void>();
@@ -177,6 +180,29 @@ function createHeroRuntime(
     });
   }
 
+  function isInWindow(frame: Frame | null): boolean {
+    return frame !== null && intersectsWindow(frame, env.window);
+  }
+
+  function clearSourceFrame(recordId: number): void {
+    const frame = sourceFrames.get(recordId);
+    if (frame === undefined) return;
+    cancelAnimationFrame(frame);
+    sourceFrames.delete(recordId);
+  }
+
+  /** Runs on the next frame, in place of whatever the record had waiting for one. */
+  function onNextSourceFrame(recordId: number, run: () => void): void {
+    clearSourceFrame(recordId);
+    sourceFrames.set(
+      recordId,
+      requestAnimationFrame(() => {
+        sourceFrames.delete(recordId);
+        run();
+      }),
+    );
+  }
+
   function measureSource(recordId: number): void {
     const record = recordOf(recordId);
     if (record === undefined) return;
@@ -185,6 +211,15 @@ function createHeroRuntime(
       if (phase === 'measuring') {
         dispatch({ type: 'sourceMeasured', recordId, frame, window: env.window });
       } else if (phase === 'returning') {
+        // A list that comes back into view may put itself where it was scrolled to a frame after
+        // it is shown (MO-tab-restore). While the wait lasts, a source that is not in the window
+        // yet is asked again on the next frame; when the wait ends, the overlay gives up.
+        if (!isInWindow(frame) && waits.has(recordId)) {
+          onNextSourceFrame(recordId, () => {
+            measureSource(recordId);
+          });
+          return;
+        }
         dispatch({ type: 'sourceRemeasured', recordId, frame, window: env.window });
       }
     });
@@ -514,6 +549,9 @@ function createHeroRuntime(
         clearTimeout(timer);
       }
       updateTimers.clear();
+      for (const recordId of [...sourceFrames.keys()]) {
+        clearSourceFrame(recordId);
+      }
     },
     timeline,
     overlayOpacity,

@@ -36,6 +36,19 @@ function subscribeToNothing(): () => void {
   return () => undefined;
 }
 
+/** The targets mounted under each provider, counted by key. */
+const mountedTargets = new WeakMap<HeroRuntime, Map<string, number>>();
+
+/** Counts a target that mounted (1) or left (-1), and answers how many of the key are mounted. */
+function countTargets(runtime: HeroRuntime, heroKey: string, change: 1 | -1 | 0): number {
+  const counts = mountedTargets.get(runtime) ?? new Map<string, number>();
+  mountedTargets.set(runtime, counts);
+  const count = Math.max(0, (counts.get(heroKey) ?? 0) + change);
+  if (count === 0) counts.delete(heroKey);
+  else counts.set(heroKey, count);
+  return count;
+}
+
 function RegisteredTarget(
   props: HeroTargetProps & { runtime: HeroRuntime; heroKey: string },
 ): JSX.Element {
@@ -76,12 +89,25 @@ function RegisteredTarget(
 
   useLayoutEffect(() => {
     live.current = true;
+    countTargets(runtime, heroKey, 1);
     return () => {
       live.current = false;
       lastReady.current = null;
-      runtime.dispatch({ type: 'targetGone', heroKey });
+      countTargets(runtime, heroKey, -1);
     };
   }, [runtime, heroKey]);
+
+  // Said after the commit that took the target away, once every target of that commit has mounted:
+  // a page that draws one target while it loads and another once it is ready changes them in one
+  // commit, and the key keeps its transition through the change.
+  useEffect(
+    () => () => {
+      if (countTargets(runtime, heroKey, 0) === 0) {
+        runtime.dispatch({ type: 'targetGone', heroKey });
+      }
+    },
+    [runtime, heroKey],
+  );
 
   // On mount and whenever `ready` changes, without waiting for a layout event.
   useLayoutEffect(() => {

@@ -31,18 +31,11 @@ export type HeroTransitionProviderProps = {
   children: ReactNode;
 };
 
-/** The press event a source accepts; on the web it carries the modifier keys and the mouse button. */
-export type HeroPressEvent =
-  | {
-      nativeEvent?: {
-        metaKey?: boolean;
-        ctrlKey?: boolean;
-        shiftKey?: boolean;
-        altKey?: boolean;
-        button?: number;
-      };
-    }
-  | undefined;
+/**
+ * The press event a source accepts: the one a press target hands its handler. A phone's carries a
+ * touch; the web's is a click, whose native event holds the modifier keys and the mouse button.
+ */
+export type HeroPressEvent = { nativeEvent?: object } | undefined;
 
 export type HeroSourceBinding = {
   /** False: draw the content as before and navigate as before. */

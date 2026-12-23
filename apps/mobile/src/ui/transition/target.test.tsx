@@ -276,6 +276,60 @@ describe('HeroTarget', () => {
     expect(runtime().getState().targets).toEqual({});
   });
 
+  it('a target that takes the place of another in one commit keeps the transition', () => {
+    const view = render(<Provider />);
+    pressCard();
+    // The page arrives with the hero it draws while it loads.
+    view.rerender(
+      <Provider pathname={OFFICE}>
+        <Target key="loading" ready={false} />
+      </Provider>,
+    );
+    placeAt('fixture.hero', HERO);
+    settle();
+    act(() => {
+      runtime().dispatch({ type: 'landed', recordId: 1, finished: true });
+    });
+    expect(runtime().getState().records).toMatchObject([{ phase: 'holding' }]);
+
+    // The office answers: the loading hero leaves and the real one mounts, as another view.
+    const real = { ...HERO, height: 420 };
+    view.rerender(
+      <Provider pathname={OFFICE}>
+        <Target key="ready" ready={true} />
+      </Provider>,
+    );
+    // Nothing was told that the page lost its target, so the transition is neither given up...
+    expect(runtime().getState().records).toMatchObject([{ id: 1, phase: 'holding' }]);
+    expect(release).not.toHaveBeenCalled();
+    placeAt('fixture.hero', real);
+    settle();
+    // ...and it lands on the hero that took the place, where a back can fly from.
+    expect(runtime().getState().targets).toEqual({
+      [OFFICE]: { kind: 'cardToPage', frame: real, ready: true },
+    });
+    expect(runtime().getState().records).toMatchObject([
+      { id: 1, phase: 'landed', reversible: true },
+    ]);
+    expect(byTestId('fixture.hero').style.opacity).toBe('');
+    expect(release).not.toHaveBeenCalled();
+
+    // A landed page changes its hero the same way and keeps its record.
+    view.rerender(
+      <Provider pathname={OFFICE}>
+        <Target key="again" ready={true} />
+      </Provider>,
+    );
+    placeAt('fixture.hero', real);
+    settle();
+    expect(runtime().getState().records).toMatchObject([{ id: 1, phase: 'landed' }]);
+
+    // The page itself leaving is still told, once nothing took the target's place.
+    view.rerender(<Provider pathname={OFFICE} />);
+    expect(runtime().getState().targets).toEqual({});
+    expect(runtime().getState().records).toEqual([]);
+  });
+
   it('with a null key the target is a plain view that registers nothing', () => {
     render(
       <Provider>

@@ -499,6 +499,12 @@ function reduceTargetRegistered(
     };
   }
 
+  // The target the overlay holds on is ready: itself, or the one that took its place in the page.
+  const holding = newestOf(state, heroKey, (record) => record.phase === 'holding');
+  if (holding !== undefined && event.ready) {
+    return { state: land(state, holding, effects), effects };
+  }
+
   return { state, effects };
 }
 

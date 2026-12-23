@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { hapticsFake } from '@/test/platform/haptics';
 import { setViewport } from '@/test/render';
-import { ReducedMotionOverride } from '@/ui/motion';
+import { motion, ReducedMotionOverride } from '@/ui/motion';
 import type * as Motion from '@/ui/motion';
 import { z } from '@/ui/tokens';
 
@@ -648,6 +648,69 @@ describe('HeroTransitionProvider', () => {
     expect(release).not.toHaveBeenCalled();
     // The page never faded out: the overlay took it back.
     expect(pageFades().filter((fade) => fade.to === 0)).toEqual([]);
+  });
+
+  it('back waits a frame for a list that is still putting itself back', () => {
+    const view = render(<Harness />);
+    toLanded(view);
+    pressBack();
+    settle();
+    expect(onBack).toHaveBeenCalledTimes(1);
+
+    // The router is back on the feed, and the list has not scrolled back to where it was yet: the
+    // card stands far below the window. Nothing is given up on it.
+    view.rerender(<Harness />);
+    placeAt('fixture.card-hero', { ...CARD, y: 6200 });
+    settle();
+    expect(callsOf('flight')).toHaveLength(1);
+    expect(overlayFades()).toHaveLength(1);
+    expect(runtime().getState().records).toMatchObject([{ phase: 'returning' }]);
+    expect(runtime().getState().overlay).toMatchObject({ direction: 'reverse', phase: 'waiting' });
+
+    // A frame later the list is where it was: the overlay flies back to the card there.
+    placeAt('fixture.card-hero', CARD);
+    act(() => {
+      vi.advanceTimersByTime(17);
+    });
+    settle();
+    const flight = last(callsOf('flight'));
+    expect(flight).toMatchObject({ move: 'cardToPage', direction: 'reverse' });
+    expect(runtime().getState().overlay).toMatchObject({ box: CARD, phase: 'flying' });
+    expect(byTestId('fixture.card-hero').style.opacity).toBe('0');
+    act(() => {
+      flight.onLanded(true);
+    });
+    expect(byTestId('fixture.card-hero').style.opacity).toBe('');
+    expect(runtime().getState().records).toEqual([]);
+  });
+
+  it('back gives up on a source that stays out of the window, when the wait ends', () => {
+    const view = render(<Harness />);
+    toLanded(view);
+    pressBack();
+    settle();
+    view.rerender(<Harness />);
+    placeAt('fixture.card-hero', { ...CARD, y: 6200 });
+    settle();
+    // Asked again frame after frame, the card is never in the window.
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.cardToPage - 20);
+    });
+    expect(runtime().getState().records).toMatchObject([{ phase: 'returning' }]);
+    expect(overlayFades()).toHaveLength(1);
+    act(() => {
+      vi.advanceTimersByTime(40);
+    });
+    // The wait ended: the overlay fades where it is, nothing flies, and nothing is asked again.
+    expect(runtime().getState().records).toEqual([]);
+    expect(overlayFades()).toHaveLength(2);
+    expect(callsOf('flight')).toHaveLength(1);
+    placeAt('fixture.card-hero', CARD);
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(callsOf('flight')).toHaveLength(1);
+    expect(byTestId('fixture.card-hero').style.opacity).toBe('');
   });
 
   it('back fades when the source is gone', () => {

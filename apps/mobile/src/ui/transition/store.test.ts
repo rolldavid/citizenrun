@@ -227,10 +227,42 @@ describe('heroReducer', () => {
       target(OFFICE, HERO, true),
       { type: 'targetReady', heroKey: OFFICE },
     ]);
-    expect(effects).toEqual([[], [{ kind: 'fadeOverlay' }]]);
+    // The registration that says the target is ready lands the overlay; the report after it finds
+    // nothing left to land.
+    expect(effects).toEqual([[{ kind: 'fadeOverlay' }], []]);
     expect(ready.hiddenTargets).toEqual([]);
     expect(ready.overlay?.phase).toBe('leaving');
     expect(ready.records[0]).toMatchObject({ phase: 'landed', reversible: true });
+  });
+
+  it('a ready target that takes the place of the one held on lands the overlay', () => {
+    const { state: flying } = play(EMPTY, [
+      ...TO_WAITING,
+      { type: 'pathname', pathname: OFFICE },
+      target(OFFICE, HERO, false),
+    ]);
+    const held = heroReducer(flying, { type: 'landed', recordId: 1, finished: true }).state;
+    expect(held.records[0]?.phase).toBe('holding');
+
+    // The page drew its loading hero, then the hero itself: another view, which was never "not
+    // ready" and so never reports that it turned ready. Its registration is all that says so.
+    const taller: Frame = { ...HERO, height: 420 };
+    const landed = heroReducer(held, target(OFFICE, taller, true));
+    expect(landed.effects).toEqual([{ kind: 'fadeOverlay' }]);
+    expect(landed.state.targets[OFFICE]).toEqual({
+      kind: 'cardToPage',
+      frame: taller,
+      ready: true,
+    });
+    expect(landed.state.hiddenTargets).toEqual([]);
+    expect(landed.state.overlay?.phase).toBe('leaving');
+    expect(landed.state.records[0]).toMatchObject({ phase: 'landed', reversible: true });
+
+    // One that is still not ready changes nothing but what is known of the target.
+    const waiting = heroReducer(held, target(OFFICE, taller, false));
+    expect(waiting.effects).toEqual([]);
+    expect(waiting.state.records[0]?.phase).toBe('holding');
+    expect(waiting.state.hiddenTargets).toEqual([OFFICE]);
   });
 
   it('a redirect aborts', () => {

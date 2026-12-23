@@ -4,6 +4,7 @@ import type { JSX, ReactNode, Ref } from 'react';
 import { Pressable as NativePressable, View } from 'react-native';
 import type {
   AccessibilityActionEvent,
+  GestureResponderEvent,
   Insets,
   KeyDownEvent,
   ViewInstance,
@@ -20,7 +21,11 @@ import { useTheme } from '@/ui/theme';
 import { gesture, radius, size } from '@/ui/tokens';
 
 export type PressableProps = {
-  onPress?: () => void;
+  /**
+   * Called with the press event. With `href`, a handler that calls `event.preventDefault()` keeps
+   * the link from being followed.
+   */
+  onPress?: (event: GestureResponderEvent) => void;
   onLongPress?: () => void;
   /** An in-app path, or with `external` an outside https:// URL: renders a link, an anchor on the web. */
   href?: string;
@@ -202,7 +207,8 @@ function toggledState(
  * paints pressedBg, or both; a pointer paints hoverBg where asked; focus draws the ring. A control
  * that waits (`state.busy`) is inactive: it says it is disabled and busy, takes no press and follows
  * no link, and keeps its place in the Tab order and the focus it was pressed with (D-971). A
- * C-Pressable never holds another.
+ * handler is given the press event, and a link whose handler prevents the event's default is not
+ * followed. A C-Pressable never holds another.
  */
 export function Pressable({
   onPress,
@@ -271,14 +277,16 @@ export function Pressable({
   const fills = feedback === 'fill' || feedback === 'moveAndFill';
   const moves = feedback === 'move' || feedback === 'moveAndFill';
 
-  const press = (): void => {
+  // The haptic, then the caller's handler with the event itself: the router's link reads the same
+  // event after it, and follows nothing once the handler has prevented its default.
+  const press = (event: GestureResponderEvent): void => {
     if (busy) {
       return;
     }
     if (haptic !== undefined) {
       playHaptic(haptic);
     }
-    onPress?.();
+    onPress?.(event);
   };
 
   // Android removes the default click action when a group leaves this option out of Tab order.
@@ -287,7 +295,8 @@ export function Pressable({
       ? {
           accessibilityActions: [{ name: 'activate' }],
           onAccessibilityAction: (event: AccessibilityActionEvent): void => {
-            if (event.nativeEvent.actionName === 'activate') press();
+            if (event.nativeEvent.actionName !== 'activate') return;
+            press(event as unknown as GestureResponderEvent); // an action is the press of a screen reader: it carries no touch, and the types name none for it
           },
         }
       : {};

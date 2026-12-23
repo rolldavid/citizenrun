@@ -214,6 +214,12 @@ describe('useHeroSource', () => {
     });
     expect(answers.at(-1)).toBe(true);
     expect(runtime().getState().records).toHaveLength(1);
+
+    // A phone's press carries a touch, which says nothing of a key or a button: it is taken too.
+    act(() => {
+      answers.push(binding().open({ nativeEvent: { pageX: 12, pageY: 340, touches: [] } }));
+    });
+    expect(answers.at(-1)).toBe(true);
   });
 
   it("the scope's testID goes on the wrapper", () => {

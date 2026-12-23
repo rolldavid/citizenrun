@@ -33,9 +33,18 @@ export function HeroSourceScope(props: { testID: string; children: ReactNode }):
   return <ScopeContext.Provider value={props.testID}>{props.children}</ScopeContext.Provider>;
 }
 
+/** What a click says of the keys held and the button pressed; a touch says none of it. */
+type PressModifiers = {
+  metaKey?: unknown;
+  ctrlKey?: unknown;
+  shiftKey?: unknown;
+  altKey?: unknown;
+  button?: unknown;
+};
+
 /** True when the press belongs to the link itself: a new tab, a new window, a download. */
 function isModifiedPress(event: HeroPressEvent): boolean {
-  const native = event?.nativeEvent;
+  const native: PressModifiers | undefined = event?.nativeEvent;
   if (native === undefined) return false;
   return (
     native.metaKey === true ||
