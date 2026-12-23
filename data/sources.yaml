@@ -8499,7 +8499,7 @@
   list_format: csv_export
   notes: "Adapter class form_driven, every county, city, school board and conservation district office: the ASP.NET page's Excel spreadsheet of All Candidates export, pressed with nothing chosen in the fetch layer's browser session, answers a legacy Excel workbook (BIFF8), which the adapter reads and stores as one CSV body. The page has no election selector and the export no election column: a row's election follows from its party and Date filed. Columns: County, Last Name, First Name, Middle Name, Suffix, Party, Office, Office Description, District, Date filed, PO Address, PO City, PO State, PO Zip, EMail, Unexpired, Withdrawn, Disqualified, Deceased. Personal-data columns: PO Address, PO City, PO State, PO Zip, EMail, kept in the raw body and never parsed. Updated as filings are received, with a significant lag, as the page says. Emptied after the 2026 general (copies of 2026-12-04 and 2026-12-09 hold no row). Class (b). robots.txt 404."
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
   mode: browser
   mode_reason: postback_export
   mode_checked_on: 2026-12-09
@@ -11287,7 +11287,7 @@
   list_format: csv_export
   notes: "Adapter class form_driven, the offices filed with the Secretary of State (statewide, Congress, General Assembly, Commonwealth's attorneys, judges): each option of the election selector (2027 Primary Election on 2026-12-14) whose year is this year or the next is chosen in the fetch layer's browser session and the Excel spreadsheet of All Candidates export pressed; each export is a legacy Excel workbook (BIFF8), combined into one CSV body with its option's label, from which each row's election comes. Columns: Last Name, First Name, Middle Name, Suffix, Party, Office, District, Division, Running Mate, POBox Addr., POBox City, POBox State, POBox Zip code, Email, Date filed, Unexpired, Withdrawn, Disqualified. Personal-data columns: POBox Addr., POBox City, POBox State, POBox Zip code, Email, kept in the raw body and never parsed; Running Mate is not read. Class (b). robots.txt 404."
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
   mode: browser
   mode_reason: postback_export
   mode_checked_on: 2026-12-09
@@ -11635,7 +11635,7 @@
   ci_status: unknown
   notes: "A PDF file per election, linked from the year's Election Year Information page. Covers U.S. Senate candidates of the primary election. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: robots.txt 200; the Election Year Information page 200."
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: nj-sos-primary-us-house
   kind: crawl_host
@@ -11651,7 +11651,7 @@
   ci_status: unknown
   notes: "A PDF file per election, linked from the year's Election Year Information page. Covers U.S. House of Representatives candidates of the primary election. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: robots.txt 200; the Election Year Information page 200."
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: nj-sos-general-us-senate
   kind: crawl_host
@@ -11667,7 +11667,7 @@
   ci_status: unknown
   notes: "A PDF file per election, linked from the year's Election Year Information page. Covers U.S. Senate candidates of the general election. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: robots.txt 200; the Election Year Information page 200."
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: nj-sos-general-us-house
   kind: crawl_host
@@ -11683,7 +11683,7 @@
   ci_status: unknown
   notes: "A PDF file per election, linked from the year's Election Year Information page; the file name may carry a date. Covers U.S. House of Representatives candidates of the general election. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: robots.txt 200; the Election Year Information page 200."
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: nj-dca-mayors
   kind: crawl_host
@@ -12988,7 +12988,7 @@
   notes: 'robots.txt (User-agent * Disallow /) is read and recorded but no longer limits a request (D-982). Read through the fetcher on 2026-12-05: the home page, the Privacy Notice, the campaign disclosure page and its Downloadable Campaign Disclosure Data page answered 200 with no challenge. The home page holds a hidden link to /zInformationFolder/InformationForCrawlers.aspx, an empty page, which no entry watches.'
   hosts: [elections.il.gov, www.elections.il.gov]
   cadence: daily
-  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
+  schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
 
 - id: lda-gov
   kind: crawl_host
