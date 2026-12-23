@@ -1,5 +1,6 @@
 import { Children, isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
+import { EMAIL_MARK_CIRCLES } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { Path, Svg } from '@citizenrun/cards/primitives';
 import {
@@ -60,6 +61,12 @@ describe('the mark', () => {
     ]);
     expect(MARK_SMALL.size).toBe(64);
     expect(MARK_SMALL.disc).toBe(64);
+  });
+
+  it('is the drawing an email writes as round boxes', () => {
+    expect(circlesOf(MARK_SMALL.d)).toEqual(
+      EMAIL_MARK_CIRCLES.map((each) => ({ cx: 32, ...each })),
+    );
   });
 
   it('keeps every circle inside the one before it, and the whole inside its box', () => {

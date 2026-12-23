@@ -1,6 +1,7 @@
 // Plain CSS for the web shell, for the pages the server writes and for email (DS-css). Every color,
 // gradient, shadow, size and family is read from the token modules, so these strings cannot drift
 // from the app. Lint rule citizenrun/tokens-only is off in this file; it still states no color of its own.
+import { EMAIL_MARK_STYLES } from './email-mark.ts';
 import { motion } from './motion.ts';
 import {
   breakpoints,
@@ -401,9 +402,10 @@ const EMAIL_SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Ari
 /**
  * The inline style values of the one email layout. Email clients load no web font and no
  * stylesheet, so each value is a complete declaration list: ink on white with one cobalt button,
- * no image, no gradient and no Run red.
+ * no image, no gradient and no Run red. The lockup at its top is email-mark.ts's.
  */
 export const EMAIL_STYLES = {
+  ...EMAIL_MARK_STYLES,
   body: `margin:0;padding:0;background:${fixed.emailBg};color:${fixed.ink};font-family:${EMAIL_SANS};font-size:16px;line-height:24px`,
   container: 'max-width:480px;margin:0 auto;padding:32px 16px',
   heading: 'margin:0 0 16px;font-size:20px;line-height:28px;font-weight:700',
