@@ -2,6 +2,7 @@ import type { JSX } from 'react';
 import { assertNever } from '@citizenrun/shared';
 import { G, Image, Path, Rect, Svg, svgRootProps } from '@citizenrun/cards/primitives';
 import { EmptyChairSvg } from '../art/empty-chair.tsx';
+import { MARK, MARK_SMALL, MarkOn } from '../brand/mark.ts';
 import { WORDMARK } from '../brand/wordmark.ts';
 import { CANVAS, round1 } from '../canvas.ts';
 import { artRoles } from '../colors.ts';
@@ -14,7 +15,8 @@ import { RunAgainstBody } from './run-against.tsx';
 
 // CARD-preview-frame (D-274, PC7A-29): the 1200 by 630 link preview. A 4:5 box at the left holds
 // the office's canvas, the empty chair, a post's image or the brand's ground; at the right stand
-// the wordmark, the title, one quiet line, the deal or the caption, the link and the caution line.
+// the mark and the wordmark, the title, one quiet line, the deal or the caption, the link and the
+// caution line.
 // It draws in the colors it is given; its caller always gives the light theme's.
 
 export type PreviewFrameCanvasProps = {
@@ -39,18 +41,29 @@ function wordmarkScale(capHeight: number): number {
   return Math.round((capHeight / WORDMARK.height) * SCALE_DECIMALS) / SCALE_DECIMALS;
 }
 
-const WORDMARK_SCALE = wordmarkScale(CANVAS.type.preview.wordmarkCap);
+const WORDMARK_CAP = CANVAS.type.preview.wordmarkCap;
+const WORDMARK_SCALE = wordmarkScale(WORDMARK_CAP);
 
-/** The wordmark on the brand's ground: at a shared image's cap height, centred in the left box. */
-const HERO_WORDMARK_CAP = CANVAS.type.share.wordmarkCap;
-const HERO_WORDMARK_SCALE = wordmarkScale(HERO_WORDMARK_CAP);
-const HERO_WORDMARK_X = round1((BOX.width - WORDMARK.width * HERO_WORDMARK_SCALE) / 2);
-const HERO_WORDMARK_TOP = round1((BOX.height - HERO_WORDMARK_CAP) / 2);
+/**
+ * The mark beside the wordmark: one and a half cap heights, centred on the capitals, with the
+ * wordmark 0.4 of a cap height to its right. A preview is shown at a fraction of its size, so this
+ * is the small drawing.
+ */
+const NAME_MARK = {
+  size: WORDMARK_CAP * 1.5,
+  rise: (WORDMARK_CAP * 1.5 - WORDMARK_CAP) / 2,
+  advance: WORDMARK_CAP * 1.5 + WORDMARK_CAP * 0.4,
+} as const;
+
+/** The mark on the brand's ground: its disc half as wide as the left box, centred in it. */
+const HERO_MARK_SIZE = round1(((BOX.width / 2) * MARK.size) / MARK.disc);
+const HERO_MARK_X = round1((BOX.width - HERO_MARK_SIZE) / 2);
+const HERO_MARK_Y = round1((BOX.height - HERO_MARK_SIZE) / 2);
 
 /**
  * The brand's ground in the left box: a poster's ground, the flat stand-in of the featured
  * gradient under the coral glow in its top right corner, drawn whole at the box's scale, with the
- * wordmark over it.
+ * mark over it, alone.
  */
 function HeroBox(props: { colors: CanvasColors }): JSX.Element {
   const { colors } = props;
@@ -77,11 +90,13 @@ function HeroBox(props: { colors: CanvasColors }): JSX.Element {
           fill={paintOf(glowId)}
         />
       </G>
-      <G
-        transform={`translate(${String(HERO_WORDMARK_X)} ${String(HERO_WORDMARK_TOP)}) scale(${String(HERO_WORDMARK_SCALE)})`}
-      >
-        <Path d={WORDMARK.d} fill={colors.onHero} />
-      </G>
+      <MarkOn
+        outline={MARK}
+        x={HERO_MARK_X}
+        y={HERO_MARK_Y}
+        size={HERO_MARK_SIZE}
+        fill={colors.onHero}
+      />
     </>
   );
 }
@@ -151,8 +166,15 @@ export function PreviewFrameCanvas(props: PreviewFrameCanvasProps): JSX.Element 
     >
       <Rect x={0} y={0} width={FRAME.width} height={FRAME.height} fill={colors.bg} />
       <LeftBox left={model.left} colors={colors} />
+      <MarkOn
+        outline={MARK_SMALL}
+        x={x}
+        y={wordmarkTop - NAME_MARK.rise}
+        size={NAME_MARK.size}
+        fill={colors.text}
+      />
       <G
-        transform={`translate(${String(x)} ${String(wordmarkTop)}) scale(${String(WORDMARK_SCALE)})`}
+        transform={`translate(${String(x + NAME_MARK.advance)} ${String(wordmarkTop)}) scale(${String(WORDMARK_SCALE)})`}
       >
         <Path d={WORDMARK.d} fill={colors.text} />
       </G>
