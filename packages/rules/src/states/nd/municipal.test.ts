@@ -162,7 +162,7 @@ describe('North Dakota municipal family rules', () => {
     expect(track?.whereToFile?.value).toBe('the city auditor');
     // 10 percent of the last vote with a cap of 300 signers has no SignatureRule; no fee is set.
     expect(track?.signatures).toBeNull();
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
     // 2030: the election on June 11; its sixty-fourth day before is Monday, April 8, and January 1
     // is a Tuesday, so filing opens on Wednesday, January 2.
     const [later] = tracksOf(BISMARCK_COMMISSION, {

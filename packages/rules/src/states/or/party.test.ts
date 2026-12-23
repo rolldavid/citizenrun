@@ -236,7 +236,7 @@ describe('Oregon party part', () => {
           expect(writeIn?.opensOn).toBeNull();
           expect(writeIn?.closesOn).toEqual({ value: dates[0], citation: WRITE_IN_DEADLINE });
           expect(writeIn?.closesTime?.value).toBe('20:00');
-          expect(writeIn?.fee).toBeNull();
+          expect(writeIn?.fee).toEqual({ value: { kind: 'none' }, citation: NO_FEE });
         }
       }
     });

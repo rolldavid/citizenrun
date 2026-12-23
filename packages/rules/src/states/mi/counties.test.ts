@@ -205,7 +205,7 @@ describe('MI counties part', () => {
     const [qualifying] = rules.filingTracks({ office: sheriff, contest: GENERAL_2024 });
     // MCL 168.544f's qualifying column for 1,000,000 to 1,999,999 people: 6,000 to 12,000.
     expect(qualifying?.signatures?.value).toEqual({ kind: 'range', min: 6_000, max: 12_000 });
-    expect(qualifying?.fee).toBeNull();
+    expect(qualifying?.fee?.value).toEqual({ kind: 'none' });
     // A county of 886,175 (Macomb) takes the row below 1,000,000: 3,000 to 6,000.
     const [macomb] = rules.filingTracks({
       office: office(MACOMB_EXECUTIVE),

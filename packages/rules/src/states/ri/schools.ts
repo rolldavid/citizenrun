@@ -309,8 +309,8 @@ function declarationTrack(kind: TrackKind, contest: ContestRef, holidays: StateH
     closesTime: computed(FOUR_PM_TIME, FOUR_PM),
     petitionOpens,
     petitionDue: papersDue,
-    // No section of chapter 17-14 read charges a filing fee.
-    fee: null,
+    // Declaration and nomination papers only; chapter 17-14 charges no filing fee.
+    fee: computed({ kind: 'none' }, DECLARATION_PERIOD),
     // Generic district entries do not establish a city or a seat-specific count.
     signatures: null,
     alternatives: [],

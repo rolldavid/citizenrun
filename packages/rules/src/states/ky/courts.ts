@@ -306,6 +306,12 @@ const FEE = cite(
   "two hundred dollars ($200) for a candidate for Commonwealth's attorney, the General Assembly, or the District Court, Circuit Court, Court of Appeals, or Supreme Court",
   '2015-01-01',
 );
+const WRITE_IN_FEE = cite(
+  'KRS 118.255(1)',
+  `${STATUTE}43797`,
+  "and fifty dollars ($50) for a write-in candidate for office, to be paid by the candidate, or the candidate's representative, when the notification and declaration and petition or declaration of intent is filed.",
+  '2015-01-01',
+);
 /** The first Wednesday after the first Monday in November of `year`. */
 export function novemberFilingOpens(year: number): IsoDate {
   return firstWeekdayAfter(nthWeekdayOfMonth(year, 11, MONDAY, 1), WEDNESDAY);
@@ -443,14 +449,12 @@ function writeInTrack(general: IsoDate): TrackOut {
     closesTime: computed(FOUR_PM, text.hour),
     petitionOpens: null,
     petitionDue: null,
-    // KRS 117.265(2): "with the Secretary of State or county clerk, depending on the office being
-    // sought"; no read section says which for a judge, so the place is not known yet, and the fee
-    // with it: KRS 118.255(1) sets fifty dollars at the Secretary of State and KRS 64.012 another
-    // at the county clerk.
-    fee: null,
+    // Judicial candidates file with the Secretary of State (KRS 118A.060); write-in fee is $50
+    // (KRS 118.255(1)).
+    fee: computed({ kind: 'fixed', cents: 5000 }, WRITE_IN_FEE),
     signatures: computed({ kind: 'none' }, text.opens),
     alternatives: [],
-    whereToFile: null,
+    whereToFile: computed('the Secretary of State', WRITE_IN_FEE),
     withdrawalDeadline: null,
   };
 }

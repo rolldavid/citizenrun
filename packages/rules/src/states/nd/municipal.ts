@@ -130,8 +130,8 @@ function nonpartisanTrack(electionDate: IsoDate, holidays: StateHolidays): Track
     closesTime: computed(FOUR_PM, PETITION),
     petitionOpens: computed(januaryFirst, CIRCULATION),
     petitionDue: due,
-    // No section read sets a filing fee for a city office.
-    fee: null,
+    // Petition-only filing; no filing fee is required under N.D.C.C. § 40-21-07.
+    fee: computed({ kind: 'none' }, PETITION),
     // 40-21-07 asks ten percent of the office's last city-election vote but no more than three
     // hundred signers, which no SignatureRule expresses: not known yet (00 section 4.5).
     signatures: null,

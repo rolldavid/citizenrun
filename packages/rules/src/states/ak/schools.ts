@@ -143,7 +143,7 @@ function track(
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, whereToFile.citation),
     signatures: computed({ kind: 'none' }, whereToFile.citation),
     alternatives: [],
     whereToFile,

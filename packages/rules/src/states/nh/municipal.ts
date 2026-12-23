@@ -264,7 +264,7 @@ function townBallotTrack(election: IsoDate): TrackOut {
     closesTime: computed(FIVE_PM, END_OF_DAY),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, DECLARATION),
     signatures: computed({ kind: 'none' }, DECLARATION),
     alternatives: [],
     whereToFile: computed('the town clerk', DECLARATION),
