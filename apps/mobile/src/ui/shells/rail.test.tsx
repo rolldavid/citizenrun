@@ -265,9 +265,9 @@ describe('Rail', () => {
     };
     /** The box that holds the count over the row's end. */
     const badgeBox = (): HTMLElement => {
-      const box = screen.getByTestId(MESSAGES_BADGE).closest<HTMLElement>(
-        '[style*="position: absolute"]',
-      );
+      const box = screen
+        .getByTestId(MESSAGES_BADGE)
+        .closest<HTMLElement>('[style*="position: absolute"]');
       if (box === null) {
         throw new Error('the count stands in no box');
       }
