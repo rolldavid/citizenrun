@@ -54,6 +54,9 @@ const ROOT: ViewStyle = { width: '100%', aspectRatio: BOX_RATIO, overflow: 'visi
 const FILL: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 // Typed by what it holds: the same box is the style of a view and of an image.
 const COVER = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
+// Where a square photo stands in the box: its whole width, at the middle of its height.
+const SQUARE_HOLD: ViewStyle = { ...FILL, justifyContent: 'center' };
+const SQUARE_PLACE: ViewStyle = { width: '100%', aspectRatio: 1 };
 const COUNTER: ViewStyle = {
   position: 'absolute',
   top: size.mediaControlInset,
@@ -77,7 +80,8 @@ function clampPage(page: number, count: number): number {
 
 /**
  * One page: the photo over its own flat color, inside the box's press target. A 4:5 photo fills the
- * box; a square one stands whole at its middle, with the ground above and below it.
+ * box; a square one stands whole at its middle, with the well above and below it. The flat color is
+ * the photo's own, so it waits only where the photo will stand and never frames it.
  */
 function Page({
   item,
@@ -93,15 +97,21 @@ function Page({
 }): JSX.Element {
   const theme = useTheme();
   const reduced = useReducedMotion();
-  const ground = averageColor(item.blurhash) ?? theme.color.well;
+  const flat = averageColor(item.blurhash) ?? theme.color.well;
+  const square = isSquare(item);
   return (
-    <View style={[box ?? FILL, { backgroundColor: ground }]}>
+    <View style={[box ?? FILL, { backgroundColor: square ? theme.color.well : flat }]}>
       <MediaTapLayer label={item.alt} testID={testID} onFocusChange={onFocusChange}>
+        {square ? (
+          <View style={SQUARE_HOLD} pointerEvents="none">
+            <View style={[SQUARE_PLACE, { backgroundColor: flat }]} testID={`${testID}-place`} />
+          </View>
+        ) : null}
         <Suspense fallback={null}>
           <MediaImage
             source={{ uri: item.url }}
             recyclingKey={item.key}
-            contentFit={isSquare(item) ? 'contain' : 'cover'}
+            contentFit={square ? 'contain' : 'cover'}
             // MO-loading: the photo fades in over its flat color, and under reduced motion too.
             transition={reduced ? motion.duration.fade : motion.duration.photoFade}
             accessible={true}

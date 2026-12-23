@@ -1,7 +1,8 @@
-import type { FlagState, PersonSummary } from '@citizenrun/shared';
+import type { FlagState, OfficeSummary, PersonSummary } from '@citizenrun/shared';
 
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 
 import type {
@@ -234,6 +235,93 @@ export const createTagPickerEmpty = details({
 export const createTagLimit = details({
   tags: FIVE_TAGS,
   tagPicker: { status: 'ready', results: RESULTS, onQueryChange: noop, onToggle: noop },
+}) satisfies CreateViewModel;
+
+/** An office's facts when no source gives any of them. */
+const UNKNOWN_FACTS = {
+  completeness: null,
+  partisan: null,
+  payAnnualCents: null,
+  payKind: null,
+  payAmountCents: null,
+  payPeriod: null,
+  paySort: { cents: null, basis: null },
+  hoursPerWeek: null,
+  fitsDayJob: null,
+  fullTime: null,
+  filingFeeCents: null,
+  ease: null,
+  easeConfidence: null,
+  impact: null,
+  opportunity: null,
+  overall: null,
+  nextElection: null,
+  filingDeadline: null,
+  filingStatus: 'dates_not_known',
+  headlineIssueId: null,
+  issues: [],
+  openSeat: null,
+  lastResult: null,
+  fieldMeta: {},
+} satisfies Partial<OfficeSummary>;
+
+// The picker's rows for offices nobody has any fact of.
+export const createAllUnknown = details({
+  tagPicker: {
+    status: 'ready',
+    results: PEOPLE_RESULTS.map((result) =>
+      result.kind === 'office'
+        ? { ...result, office: { ...result.office, ...UNKNOWN_FACTS } }
+        : result,
+    ),
+    onQueryChange: noop,
+    onToggle: noop,
+  },
+}) satisfies CreateViewModel;
+
+/** The office with its name, its places and its known pay at their longest. */
+function longOffice(office: OfficeSummary): OfficeSummary {
+  return {
+    ...office,
+    title: LONG_TEXT.officeTitle,
+    jurisdiction: { ...office.jurisdiction, name: LONG_TEXT.placeName },
+    district: { ...office.district, name: LONG_TEXT.placeName },
+    payAnnualCents: LONG_NUMBERS.moneyCents,
+    payAmountCents: LONG_NUMBERS.moneyCents,
+  };
+}
+
+const LONG_RESULTS: readonly TagResult[] = PEOPLE_RESULTS.map((result) => {
+  switch (result.kind) {
+    case 'office':
+      return { kind: 'office', office: longOffice(result.office) };
+    case 'person':
+      return { kind: 'person', person: { ...result.person, name: LONG_TEXT.personName } };
+    case 'user':
+      return {
+        kind: 'user',
+        user: { ...result.user, name: LONG_TEXT.personName, handle: LONG_TEXT.handle },
+      };
+  }
+});
+
+const LONG_TAGS: readonly ChosenTag[] = [
+  { id: TREASURER.id, kind: 'office', label: LONG_TEXT.officeTitle },
+  { id: LEE.id, kind: 'person', label: LONG_TEXT.personName },
+  { id: BELL.id, kind: 'user', label: `@${LONG_TEXT.handle}` },
+];
+
+// The picker, where the names are drawn, over the details stage with a long caption.
+export const createLongText = details({
+  draftCaption: LONG_TEXT.caption,
+  tags: LONG_TAGS,
+  tagPicker: { status: 'ready', results: LONG_RESULTS, onQueryChange: noop, onToggle: noop },
+}) satisfies CreateViewModel;
+
+// The same post with the picker closed: the caption in its field.
+export const createDetailsLongCaption = details({
+  draftCaption: LONG_TEXT.caption,
+  tags: LONG_TAGS,
 }) satisfies CreateViewModel;
 
 // The switch's message is fixture text.

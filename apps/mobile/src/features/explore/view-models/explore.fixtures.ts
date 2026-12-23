@@ -12,6 +12,7 @@ import type {
 } from '@citizenrun/shared';
 
 import { FIXTURE_USER_ID, noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 import {
   FIXTURE_BELL_ID,
   FIXTURE_CRUZ_PERSON_ID,
@@ -614,6 +615,84 @@ export const exploreFiltersOpen = ready({
 export const exploreAllUnknown = ready({
   ...GRID_DATA,
   grid: { ...GRID_DATA.grid, items: cellsOf(ALL_UNKNOWN) },
+}) satisfies ExploreViewModel;
+
+// exploreGrid with every name, caption and figure at its longest.
+
+/** A figure at its longest where the office has one; a value not known stays not known. */
+function longFigure(value: number | null, long: number): number | null {
+  return value === null ? null : long;
+}
+
+/** The office with every name and figure a card draws of it at its longest. */
+function longOffice(office: OfficeSummary): OfficeSummary {
+  return {
+    ...office,
+    title: LONG_TEXT.officeTitle,
+    jurisdiction: { ...office.jurisdiction, name: LONG_TEXT.placeName },
+    district: { ...office.district, name: LONG_TEXT.placeName },
+    payAnnualCents: longFigure(office.payAnnualCents, LONG_NUMBERS.moneyCents),
+    payAmountCents: longFigure(office.payAmountCents, LONG_NUMBERS.moneyCents),
+    payMaxCents: longFigure(office.payMaxCents, LONG_NUMBERS.moneyCents),
+    payMaxAnnualCents: longFigure(office.payMaxAnnualCents, LONG_NUMBERS.moneyCents),
+    paySort: {
+      ...office.paySort,
+      cents: longFigure(office.paySort.cents, LONG_NUMBERS.moneyCents),
+    },
+    filingFeeCents: longFigure(office.filingFeeCents, LONG_NUMBERS.moneyCents),
+    costToRunCents: longFigure(office.costToRunCents, LONG_NUMBERS.moneyCents),
+    votesToWin: longFigure(office.votesToWin, LONG_NUMBERS.votes),
+    votesLow: longFigure(office.votesLow, LONG_NUMBERS.votes),
+    votesHigh: longFigure(office.votesHigh, LONG_NUMBERS.votes),
+  };
+}
+
+/** The user with a name and a handle at their limits. */
+function longUser(user: UserSummary): UserSummary {
+  return { ...user, name: LONG_TEXT.personName, handle: LONG_TEXT.handle };
+}
+
+/** The post with its author, caption and counts at their longest. */
+function longPost(value: PostView): PostView {
+  return {
+    ...value,
+    author: longUser(value.author),
+    caption: LONG_TEXT.caption,
+    counts: {
+      likes: LONG_NUMBERS.count,
+      comments: LONG_NUMBERS.count,
+      reposts: LONG_NUMBERS.count,
+    },
+  };
+}
+
+function longCandidate(cell: CandidateCell): CandidateCell {
+  const { candidacy } = cell;
+  return {
+    ...cell,
+    office: longOffice(cell.office),
+    candidacy: {
+      ...candidacy,
+      person: { ...candidacy.person, name: LONG_TEXT.personName },
+      office: {
+        ...candidacy.office,
+        title: LONG_TEXT.officeTitle,
+        jurisdictionName: LONG_TEXT.placeName,
+      },
+    },
+  };
+}
+
+export const exploreLongText = ready({
+  ...GRID_DATA,
+  grid: {
+    ...GRID_DATA.grid,
+    items: mixed(
+      FIXTURE_EXPLORE_OFFICES.map(longOffice),
+      GRID_POSTS.map(longPost),
+      CANDIDATES.map(longCandidate),
+    ),
+  },
 }) satisfies ExploreViewModel;
 
 export const exploreError = {

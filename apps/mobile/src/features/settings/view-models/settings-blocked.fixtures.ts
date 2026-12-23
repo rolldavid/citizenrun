@@ -1,6 +1,7 @@
 import type { BlockedUserView } from '@citizenrun/shared';
 
 import { noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 import {
   FIXTURE_AMES_ID,
   FIXTURE_BELL_ID,
@@ -70,6 +71,16 @@ function readyWith(items: Row[]): Ready {
 
 export const blockedList = readyWith(rows()) satisfies SettingsBlockedViewModel;
 
+export const blockedLongText = readyWith(
+  rows().map((row) => ({
+    ...row,
+    view: {
+      ...row.view,
+      user: { ...row.view.user, name: LONG_TEXT.personName, handle: LONG_TEXT.handle },
+    },
+  })),
+) satisfies SettingsBlockedViewModel;
+
 export const blockedEmpty = readyWith([]) satisfies SettingsBlockedViewModel;
 
 export const blockedUnblocking = readyWith(rows(1)) satisfies SettingsBlockedViewModel;
@@ -85,4 +96,9 @@ export const blockedError = {
 export const blockedOffline = {
   status: 'offline',
   onRetry: noop,
+} satisfies SettingsBlockedViewModel;
+
+export const blockedStale = {
+  ...readyWith(rows()),
+  stale: true,
 } satisfies SettingsBlockedViewModel;

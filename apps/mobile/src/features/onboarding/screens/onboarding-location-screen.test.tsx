@@ -61,6 +61,7 @@ const NAMES = [
   'locationFailed',
   'locationSuggestionsLoading',
   'locationSuggestions',
+  'locationLongText',
   'locationSuggestionsNone',
   'locationSending',
   'locationNeedStreet',

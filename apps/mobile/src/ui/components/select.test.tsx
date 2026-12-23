@@ -651,6 +651,31 @@ describe('Select', () => {
     expect(scroller instanceof HTMLElement ? scroller.style.padding : null).toBe('');
   });
 
+  it('the open control names the list it opens', () => {
+    for (const width of [EXPANDED, COMPACT]) {
+      setViewport(...width);
+      const control = draw({ value: 'pay' });
+      // Closed, it opened nothing.
+      expect(control.getAttribute('aria-controls')).toBeNull();
+      fireEvent.click(control);
+      expect(control.getAttribute('aria-expanded')).toBe('true');
+      // Open, a combobox points at its list: the view that holds every row.
+      const id = control.getAttribute('aria-controls');
+      expect(id).not.toBeNull();
+      const list = document.getElementById(id ?? '');
+      expect(list).not.toBeNull();
+      const rows = screen.getAllByRole(width === COMPACT ? 'radio' : 'option');
+      expect(rows.length).toBeGreaterThan(1);
+      for (const each of rows) {
+        expect(list?.contains(each)).toBe(true);
+      }
+      fireEvent.keyDown(document, { key: 'Escape' });
+      fireEvent.keyUp(document, { key: 'Escape' });
+      leave();
+      expect(control.getAttribute('aria-controls')).toBeNull();
+    }
+  });
+
   it('only the row with the focus is in the Tab order', () => {
     fireEvent.click(draw({ value: 'name' }));
     const stops = (): (string | null)[] =>

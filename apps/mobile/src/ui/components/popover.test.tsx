@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
-import { color, gutter, radius, size, space, z } from '@/ui/tokens';
+import { color, gutter, radius, rule, size, space, z } from '@/ui/tokens';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { Popover } from './popover';
@@ -574,5 +574,66 @@ describe('Popover', () => {
     expect(rest.childElementCount).toBe(0);
     expect(rest.style.outlineWidth).toBe('0px');
     expect(words.lastElementChild).toBe(rest);
+  });
+
+  it('a popover that holds no control keeps Tab on itself, with the focus ring', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const surface = draw(STATES.padded, MIDDLE, { theme });
+      const rest = document.activeElement;
+      if (!(rest instanceof HTMLElement) || !surface.contains(rest)) {
+        throw new Error('the focus is not in the popover');
+      }
+      expect(surface.style.outlineStyle, theme).toBe('');
+      // Tab finds no control to go to: the popover itself takes the focus, as a named dialog.
+      fireEvent.keyDown(rest, { key: 'Tab' });
+      expect(document.activeElement, theme).toBe(surface);
+      expect(surface.getAttribute('role'), theme).toBe('dialog');
+      expect(surface.getAttribute('aria-label'), theme).toBe(STATES.padded.label);
+      expect(surface.style.outlineStyle, theme).toBe('solid');
+      expect(surface.style.outlineWidth, theme).toBe(`${String(rule.focus)}px`);
+      expect(surface.style.outlineColor, theme).toBe(written(color[theme].focusRing));
+      // The ring takes nothing from the surface: its corners stay a card's.
+      expect(surface.style.borderRadius, theme).toBe(`${String(radius.card)}px`);
+      // Tab again stays there, and never reaches the backdrop.
+      fireEvent.keyDown(surface, { key: 'Tab' });
+      expect(document.activeElement, theme).toBe(surface);
+    }
+  });
+
+  it('a focus given to the box that scrolls the rows goes on to the first row', async () => {
+    const surface = draw(STATES.belowStart);
+    const rows = within(surface).getAllByRole('button');
+    const scroller = surface.firstElementChild;
+    if (!(scroller instanceof HTMLElement) || !scroller.contains(rows[0] ?? null)) {
+      throw new Error('the popover has no box that scrolls its rows');
+    }
+    act(() => {
+      rows[rows.length - 1]?.focus();
+    });
+    // A browser lets a script focus a box that scrolls: it is no stop, and has no name or ring.
+    await act(async () => {
+      fireEvent.focusIn(scroller);
+      await Promise.resolve();
+    });
+    expect(document.activeElement).toBe(rows[0]);
+    // A row the keys moved the focus to keeps it.
+    await act(async () => {
+      rows[1]?.focus();
+      await Promise.resolve();
+    });
+    expect(document.activeElement).toBe(rows[1]);
+  });
+
+  it('the backdrop hands on a focus it is given', async () => {
+    const surface = draw(STATES.belowStart);
+    const backdrop = screen.getByTestId(`${STATES.belowStart.testID}-backdrop`);
+    // The window gives a focus it wraps to the last view that takes one, which is the backdrop.
+    await act(async () => {
+      backdrop.focus();
+      await Promise.resolve();
+    });
+    expect(document.activeElement).not.toBe(backdrop);
+    const rows = within(surface).getAllByRole('button');
+    expect(document.activeElement).toBe(rows[rows.length - 1]);
   });
 });

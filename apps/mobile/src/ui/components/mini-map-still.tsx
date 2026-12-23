@@ -164,7 +164,13 @@ export function MiniMapStill({
   );
 
   if (press === null) {
-    return <View testID={testID}>{rowOn(null)}</View>;
+    // A live map carries its credit whether or not the card opens anything.
+    return (
+      <View style={{ gap: space.x2 }}>
+        <View testID={testID}>{rowOn(null)}</View>
+        {drawn ? credit : null}
+      </View>
+    );
   }
   // The name starts with the words the row shows, in the order it draws them, then says what a
   // press does (D-874). A line that ends a sentence is not given a second full stop.
