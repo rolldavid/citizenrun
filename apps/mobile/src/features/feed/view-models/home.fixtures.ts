@@ -14,6 +14,7 @@ import type {
 import type { PostUploadViewModel, RepostFlow } from '@/features/post';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { FIXTURE_USER_ID, noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 import {
   FIXTURE_AMES_ID,
   FIXTURE_BELL_ID,
@@ -817,6 +818,130 @@ export const homePostStates = withOwnPost('processing') satisfies HomeViewModel;
 export const homeAllUnknown = kindFirst(
   runAgainstItem(ALL_UNKNOWN, DISTRICT, null, null),
 ) satisfies HomeViewModel;
+
+// homeFeed with every name, place, handle, caption and figure at its longest.
+
+/** A figure at its longest where the office has one; a value not known stays not known. */
+function longFigure(value: number | null, long: number): number | null {
+  return value === null ? null : long;
+}
+
+/** The office with every name and figure a card draws of it at its longest. */
+function longOffice(office: OfficeSummary): OfficeSummary {
+  return {
+    ...office,
+    title: LONG_TEXT.officeTitle,
+    jurisdiction: { ...office.jurisdiction, name: LONG_TEXT.placeName },
+    district: { ...office.district, name: LONG_TEXT.placeName },
+    payAnnualCents: longFigure(office.payAnnualCents, LONG_NUMBERS.moneyCents),
+    payAmountCents: longFigure(office.payAmountCents, LONG_NUMBERS.moneyCents),
+    payMaxCents: longFigure(office.payMaxCents, LONG_NUMBERS.moneyCents),
+    payMaxAnnualCents: longFigure(office.payMaxAnnualCents, LONG_NUMBERS.moneyCents),
+    paySort: {
+      ...office.paySort,
+      cents: longFigure(office.paySort.cents, LONG_NUMBERS.moneyCents),
+    },
+    filingFeeCents: longFigure(office.filingFeeCents, LONG_NUMBERS.moneyCents),
+    costToRunCents: longFigure(office.costToRunCents, LONG_NUMBERS.moneyCents),
+    votesToWin: longFigure(office.votesToWin, LONG_NUMBERS.votes),
+    votesLow: longFigure(office.votesLow, LONG_NUMBERS.votes),
+    votesHigh: longFigure(office.votesHigh, LONG_NUMBERS.votes),
+  };
+}
+
+/** The user with a name and a handle at their limits. */
+function longUser(user: UserSummary): UserSummary {
+  return { ...user, name: LONG_TEXT.personName, handle: LONG_TEXT.handle };
+}
+
+/** The post with its author, caption and counts at their longest. */
+function longPost(value: PostView): PostView {
+  return {
+    ...value,
+    author: longUser(value.author),
+    caption: LONG_TEXT.caption,
+    counts: {
+      likes: LONG_NUMBERS.count,
+      comments: LONG_NUMBERS.count,
+      reposts: LONG_NUMBERS.count,
+    },
+    tags: value.tags.map((tag) => ({
+      ...tag,
+      label: LONG_TEXT.handle,
+      handle: LONG_TEXT.handle,
+    })),
+    sharedOffice: value.sharedOffice === null ? null : longOffice(value.sharedOffice),
+  };
+}
+
+function longPerson(who: PersonSummary): PersonSummary {
+  return { ...who, name: LONG_TEXT.personName };
+}
+
+function longResult(outcome: ResultView): ResultView {
+  return {
+    ...outcome,
+    totalVotes: longFigure(outcome.totalVotes, LONG_NUMBERS.votes),
+    winnerVotes: longFigure(outcome.winnerVotes, LONG_NUMBERS.votes),
+    marginVotes: longFigure(outcome.marginVotes, LONG_NUMBERS.votes),
+  };
+}
+
+/** The item with the names in its reason at their longest. */
+function withLongReason<T extends FeedItem>(item: T): T {
+  const { params } = item.reason;
+  return {
+    ...item,
+    reason: {
+      ...item.reason,
+      params: {
+        ...params,
+        name: params.name === null ? null : LONG_TEXT.personName,
+        office: params.office === null ? null : LONG_TEXT.officeTitle,
+        place: params.place === null ? null : LONG_TEXT.placeName,
+      },
+    },
+  };
+}
+
+const LONG_ITEMS: readonly FeedItem[] = [
+  postItem(longPost(PHOTO_POST), followsUser(LONG_TEXT.personName)),
+  runAgainstItem(longOffice(TREASURER), DISTRICT, longPerson(person(1)), longResult(result(1))),
+  postItem(longPost(TAGGING_POST), followsUser(LONG_TEXT.personName)),
+  deadlineItem(1, longOffice(CLERK), '2026-11-24'),
+  issueSpotlightItem('property-taxes', [COMMISSION, ASSESSOR, WATER, SCHOOL].map(longOffice)),
+  sleeperWinItem(
+    longOffice(SHERIFF),
+    longResult(
+      result(2, { totalVotes: 3900, winnerVotes: 3900, marginVotes: null, contested: false }),
+    ),
+  ),
+  repostItem(1, longPost(REPOSTED_POST), [EVANS, FORD, GRAY].map(longUser)),
+  officeShareItem(longPost(SHARE_POST)),
+  newFilingItem(1, longOffice(SOIL), longPerson(person(3))),
+].map(withLongReason);
+
+export const homeLongText = ready({
+  ...dataOf(LONG_ITEMS),
+  unreadMessages: LONG_NUMBERS.count,
+  aside: {
+    ...ASIDE,
+    deadlines: DEADLINE_OFFICES.map((each) => ({
+      office: longOffice(each),
+      href: `/office/${each.slug}`,
+    })),
+    suggestions: suggestionEntriesFor(
+      [
+        userSuggestion(longUser(BELL), 'co_follow'),
+        userSuggestion(longUser(EVANS), 'posts_in_district'),
+        personSuggestion(longPerson(person(2)), 'candidate_in_district'),
+      ],
+      NO_BLOCKS,
+      BINDERS,
+      null,
+    ),
+  },
+}) satisfies HomeViewModel;
 
 export const homeWhyOpen = feedWith({
   why: {

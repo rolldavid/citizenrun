@@ -3524,6 +3524,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'home-home-long-text',
+    path: '/dev/screens/home/homeLongText',
+    auth: 'none',
+  },
+  {
     id: 'home-home-why-open',
     path: '/dev/screens/home/homeWhyOpen',
     auth: 'none',
@@ -4107,6 +4112,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/office-slug-run/runPlanClaimApproved',
     auth: 'none',
   },
+  {
+    id: 'office-slug-run-run-plan-long-text',
+    path: '/dev/screens/office-slug-run/runPlanLongText',
+    auth: 'none',
+  },
   // The officeholder page, in the app's shell with no item lit.
   { id: 'c-slug-person-loading', path: '/dev/screens/c-slug/personLoading', auth: 'none' },
   { id: 'c-slug-person-error', path: '/dev/screens/c-slug/personError', auth: 'none' },
@@ -4140,6 +4150,11 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'c-slug-person-retired', path: '/dev/screens/c-slug/personRetired', auth: 'none' },
   { id: 'c-slug-person-all-unknown', path: '/dev/screens/c-slug/personAllUnknown', auth: 'none' },
   { id: 'c-slug-person-long-name', path: '/dev/screens/c-slug/personLongName', auth: 'none' },
+  {
+    id: 'c-slug-person-long-text',
+    path: '/dev/screens/c-slug/personLongText',
+    auth: 'none',
+  },
   {
     id: 'c-slug-person-text-scale',
     path: '/dev/screens/c-slug/personTextScale?textScale=1.3',
@@ -4306,6 +4321,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'profile-own-profile-long-text',
     path: '/dev/screens/profile/ownProfileLongText',
+    auth: 'none',
+  },
+  {
+    id: 'profile-own-profile-all-unknown',
+    path: '/dev/screens/profile/ownProfileAllUnknown',
     auth: 'none',
   },
   // The settings screens, in the app's shell with Profile active. A sheet or a dialog is captured
@@ -6368,6 +6388,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'explore-explore-long-text',
+    path: '/dev/screens/explore/exploreLongText',
+    auth: 'none',
+  },
+  {
     id: 'explore-explore-error',
     path: '/dev/screens/explore/exploreError',
     auth: 'none',
@@ -6472,8 +6497,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: reauthCodeAtRest,
   },
   {
-    id: 'home-home-feed-x130',
-    path: '/dev/screens/home/homeFeed?textScale=1.3',
+    id: 'home-home-long-text-x130',
+    path: '/dev/screens/home/homeLongText?textScale=1.3',
     auth: 'none',
   },
   {
@@ -6603,8 +6628,38 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'c-slug-person-long-name-x130',
-    path: '/dev/screens/c-slug/personLongName?textScale=1.3',
+    id: 'c-slug-person-long-text-x130',
+    path: '/dev/screens/c-slug/personLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'landing-landing-long-text-x130',
+    path: '/dev/screens/landing/landingLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'nudges-nudge-after-run-x130',
+    path: '/dev/screens/nudges/nudgeAfterRun?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-long-text-x130',
+    path: '/dev/screens/explore/exploreLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-long-text-x130',
+    path: '/dev/screens/office-slug-run/runPlanLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'u-handle-user-long-text-x130',
+    path: '/dev/screens/u-handle/userLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'dev-safety-report-choosing-post-x130',
+    path: '/dev/screens/dev-safety/reportChoosingPost?textScale=1.3',
     auth: 'none',
   },
   {
@@ -6896,6 +6951,11 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'u-handle-user-loading', path: '/dev/screens/u-handle/userLoading', auth: 'none' },
   { id: 'u-handle-user-default', path: '/dev/screens/u-handle/userDefault', auth: 'none' },
   { id: 'u-handle-user-running', path: '/dev/screens/u-handle/userRunning', auth: 'none' },
+  {
+    id: 'u-handle-user-all-unknown',
+    path: '/dev/screens/u-handle/userAllUnknown',
+    auth: 'none',
+  },
   { id: 'u-handle-user-own', path: '/dev/screens/u-handle/userOwn', auth: 'none' },
   { id: 'u-handle-user-blocked', path: '/dev/screens/u-handle/userBlocked', auth: 'none' },
   { id: 'u-handle-user-no-posts', path: '/dev/screens/u-handle/userNoPosts', auth: 'none' },
@@ -7710,6 +7770,16 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'landing-landing-no-sample', path: '/dev/screens/landing/landingNoSample', auth: 'none' },
   { id: 'landing-landing-no-stores', path: '/dev/screens/landing/landingNoStores', auth: 'none' },
   { id: 'landing-landing-next', path: '/dev/screens/landing/landingNext', auth: 'none' },
+  {
+    id: 'landing-landing-all-unknown',
+    path: '/dev/screens/landing/landingAllUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'landing-landing-long-text',
+    path: '/dev/screens/landing/landingLongText',
+    auth: 'none',
+  },
   {
     id: 'landing-landing-fonts-pending',
     path: '/dev/screens/landing/landingFontsPending',
