@@ -18,11 +18,11 @@ import {
 } from './tiles-layers.ts';
 
 describe('the tile layer table', () => {
-  it("zoom gates are D-204's, with districts-state from zoom 7", () => {
+  it("zoom gates are D-204's, with districts-state from zoom 3", () => {
     expect(TILE_LAYER_ZOOMS).toEqual({
       offices: { minzoom: 3, maxzoom: 14 },
       'districts-federal': { minzoom: 3, maxzoom: 12 },
-      'districts-state': { minzoom: 7, maxzoom: 12 },
+      'districts-state': { minzoom: 3, maxzoom: 12 },
       'districts-county': { minzoom: 5, maxzoom: 12 },
       'districts-local': { minzoom: 8, maxzoom: 12 },
       mask: { minzoom: 3, maxzoom: 10 },
@@ -39,8 +39,7 @@ describe('the tile layer table', () => {
     expect(layerShowsZoom('offices', 15)).toBe(false);
     expect(layerShowsZoom('offices', 2)).toBe(false);
     expect(layerShowsZoom('districts-federal', 3)).toBe(true);
-    expect(layerShowsZoom('districts-state', 6)).toBe(false);
-    expect(layerShowsZoom('districts-state', 7)).toBe(true);
+    expect(layerShowsZoom('districts-state', 3)).toBe(true);
     expect(layerShowsZoom('districts-county', 5)).toBe(true);
     expect(layerShowsZoom('districts-county', 12)).toBe(true);
     expect(layerShowsZoom('districts-county', 13)).toBe(false);
@@ -62,7 +61,7 @@ describe('the tile layer table', () => {
   });
 
   it('bands', () => {
-    expect([3, 4, 5, 7, 8, 10, 11, 12, 13].map(districtBandForZoom)).toEqual([
+    expect([3, 4, 5, 7, 8, 10, 11, 12, 13].map((z) => districtBandForZoom(z))).toEqual([
       0,
       0,
       1,
@@ -74,6 +73,8 @@ describe('the tile layer table', () => {
       null,
     ]);
     expect(districtBandForZoom(2)).toBeNull();
+    // The states have no band 0; their outline at zooms 3 and 4 is made from band 1.
+    expect([3, 4, 7, 8].map((z) => districtBandForZoom(z, 'state'))).toEqual([1, 1, 1, 2]);
     expect([3, 7, 8, 10, 11].map(maskBandForZoom)).toEqual([1, 1, 2, 2, null]);
     expect(maskBandForZoom(2)).toBeNull();
   });

@@ -13,6 +13,7 @@ import {
   officeTileSql,
   refreshDistrictLabels,
   refreshDistrictOfficeCounts,
+  refreshPlaceLabels,
   refreshSpecialShapes,
   selectCoveredDistrictTiles,
   selectCoveredLabelTiles,
@@ -26,7 +27,7 @@ import {
   tileVersionFromId,
   tileVersionPrefix,
 } from '@citizenrun/db';
-import type { DistrictLevel, TileLayer } from '@citizenrun/db';
+import type { CensusPlace, DistrictLevel, TileLayer } from '@citizenrun/db';
 import {
   MAP_LEGEND,
   coverageAreas,
@@ -46,6 +47,7 @@ import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { createBuildStats } from './build-stats.ts';
 import type { BuildStats } from './build-stats.ts';
+import { censusPlaces } from './census-places.ts';
 import { coveredMaskTiles, layersAtZoom } from './prewarm-plan.ts';
 
 // J-tiles.prewarm (D-055, D-204 rules 6 to 8, D-480, D-548): builds every covered tile of the
@@ -61,6 +63,8 @@ export type TilesPrewarmOptions = {
   zooms?: readonly number[];
   /** Replaces a tile's build statement (tests); by default the builder its tile route uses. */
   buildSql?: (layer: TileLayer, z: number, tile: { x: number; y: number }) => SQL;
+  /** Replaces the places with no government of their own (tests). */
+  places?: readonly CensusPlace[];
 };
 
 // Tiles between two heartbeats (J-tiles.prewarm step 2).
@@ -131,7 +135,7 @@ async function coveredTiles(
     return selectCoveredSpecialTiles(ctx.db, { z, precinct: layer === 'precincts' });
   }
   const level = DISTRICT_LEVEL_OF[layer];
-  const band = districtBandForZoom(z);
+  const band = districtBandForZoom(z, level);
   if (level === undefined || band === null) {
     throw new RangeError('A district layer needs a level and a band.');
   }
@@ -158,7 +162,7 @@ function tileStatement(layer: TileLayer, z: number, tile: TileAt, inputs: RunInp
     return specialTileSql({ z, x, y, precinct: layer === 'precincts', issues: inputs.issues });
   }
   const level = DISTRICT_LEVEL_OF[layer];
-  const band = districtBandForZoom(z);
+  const band = districtBandForZoom(z, level);
   if (level === undefined || band === null) {
     throw new RangeError('A district layer needs a level and a band.');
   }
@@ -239,8 +243,11 @@ async function refreshDerived(
   version: string,
   issues: readonly string[],
   states: readonly string[],
+  places: readonly CensusPlace[],
 ): Promise<void> {
   await refreshDistrictLabels(ctx.db);
+  await ctx.touch();
+  await refreshPlaceLabels(ctx.db, places);
   await ctx.touch();
   await dropGoneSpecialShapes(ctx.db);
   while ((await refreshSpecialShapes(ctx.db, SHAPES_PER_STATEMENT)) > 0) {
@@ -329,7 +336,7 @@ export function createTilesPrewarmJob(
       const { id, version } = await startVersion(ctx);
       const issues = await selectTileIssueIds(ctx.db);
       const states = await selectCoveredStates(ctx.db);
-      await refreshDerived(ctx, version, issues, states);
+      await refreshDerived(ctx, version, issues, states, options.places ?? censusPlaces());
       const areas = coverageAreas(states);
       const inputs: RunInputs = {
         version,

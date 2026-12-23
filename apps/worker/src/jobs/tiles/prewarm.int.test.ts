@@ -119,9 +119,7 @@ function expectedKeys(version: string, world: TileWorld): string[] {
     if (z >= 5) {
       boxes('districts-county', [TILE_WORLD_BOXES.county], z);
     }
-    if (z >= 7) {
-      boxes('districts-state', [TILE_WORLD_BOXES.state, GUAM_BOX], z);
-    }
+    boxes('districts-state', [TILE_WORLD_BOXES.state, GUAM_BOX], z);
     if (z >= 8) {
       boxes(
         'districts-local',
@@ -247,6 +245,18 @@ describe('J-tiles.prewarm', () => {
       expect(keys.profiles.length).toBeGreaterThan(0);
     },
   );
+
+  it('takes in the names of places with no government', { timeout: RUN_TIMEOUT_MS }, async () => {
+    const [lng, lat] = GUAM_LABEL;
+    const place = { state: 'GU', name: 'Fixture Village', lng, lat, population: 30_000 };
+    const job = createTilesPrewarmJob({ zooms: [8], places: [{ ...place, geoid: '6600001' }] });
+    expect((await runJob(job, SCORE)).outcome).toBe('completed');
+    const rows = await getTestDb().execute(sql`select geoid, name from place_labels`, 'objects');
+    expect(rows).toEqual([{ geoid: '6600001', name: 'Fixture Village' }]);
+    const { version } = await currentVersion();
+    const object = await readObject(key(version, 'labels', tileOf(GUAM_LABEL, 8)));
+    expect(gunzipSync(object.bytes).toString('utf8')).toContain('Fixture Village');
+  });
 
   it('stores gzip with the immutable header', { timeout: RUN_TIMEOUT_MS }, async () => {
     expect((await runJob(tilesPrewarmJob, SCORE)).outcome).toBe('completed');

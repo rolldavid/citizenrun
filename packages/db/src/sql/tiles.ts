@@ -14,6 +14,7 @@ import type { LegendThresholds, MapLegend, TileMetricKey } from '@citizenrun/sha
 import type { Db, Tx } from '../client.ts';
 import { districtKindSql } from './map-derived.ts';
 import {
+  STATE_CHAMBERS_MIN_ZOOM,
   TILE_LAYER_ZOOMS,
   TILE_PLACE_MIN_ZOOM,
   UNDRAWN_DISTRICT_KEY_PREFIX,
@@ -36,6 +37,7 @@ export type DistrictTileParams = TileParamsBase & {
 export type OfficeTileParams = TileParamsBase & { issues: readonly string[]; legend: MapLegend };
 /** `precinct` chooses the voting precincts, else the other special districts. */
 export type SpecialTileParams = TileParamsBase & { precinct: boolean; issues: readonly string[] };
+export type StateOutlineTileParams = TileParamsBase & { issues: readonly string[] };
 /** `version` is the tile version whose stored union is read; `states` serve a version that has none. */
 export type MaskTileParams = TileParamsBase & {
   band: 1 | 2;
@@ -225,12 +227,15 @@ order by g.area desc, g.tile_id`;
 }
 
 /**
- * One district tile as MVT bytes in column `mvt`, layer `districts`, feature ids `tile_id`. With no
+ * One district tile as MVT bytes in column `mvt`, layer `districts`, feature ids `tile_id`; below
+ * STATE_CHAMBERS_MIN_ZOOM the state level is the state outlines, whatever its band. With no
  * feature `mvt` is null or zero bytes, and the caller answers the empty tile.
  */
 export function districtTileSql(p: DistrictTileParams): SQL {
   // st_asmvt aggregates in the order of its subquery, which keeps the largest-first order.
-  return sql`select st_asmvt(f, 'districts', 4096, 'geom', 'tile_id') as mvt from (${districtTileFeatures(p)}) f`;
+  const outline = p.level === 'state' && p.z < STATE_CHAMBERS_MIN_ZOOM;
+  const features = outline ? stateOutlineTileFeatures(p) : districtTileFeatures(p);
+  return sql`select st_asmvt(f, 'districts', 4096, 'geom', 'tile_id') as mvt from (${features}) f`;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -430,29 +435,24 @@ export function officeTileSql(p: OfficeTileParams): SQL {
 // The side in screen pixels of the smallest special district drawn before the last zoom.
 const SPECIAL_MIN_PIXELS = 3;
 const TILE_PIXELS = 512;
+// How far a state's outline may move from its boundary, in screen pixels.
+const OUTLINE_TOLERANCE_PIXELS = 0.5;
 
-/** The feature rows of one special-district or precinct tile: as a district tile's, without the score keys. */
-export function specialTileFeatures(p: SpecialTileParams): SQL {
+/**
+ * The feature rows of a tile of shapes that were never colored by score: as a district tile's,
+ * without the score keys. `shapes` yields (id, tile_id, name, st, kind, area, geom) from `b`.
+ */
+function unscoredFeatures(p: TileParamsBase & { issues: readonly string[] }, shapes: SQL): SQL {
   assertIssueIds(p.issues);
   const perIssue = p.issues.map((issue) => {
     const k = sql`${issue}::text`;
     return sql`nullif(count(*) filter (where oi.issue_id = ${k}), 0)::int as ${alias(countKey(issue))}`;
   });
-  // A shape too small to see waits for the zoom that shows it; the last zoom draws every one.
-  const side = (SPECIAL_MIN_PIXELS * WEB_MERCATOR_WORLD_M) / 2 ** p.z / TILE_PIXELS;
-  const smallest = p.z >= TILE_LAYER_ZOOMS['districts-special'].maxzoom ? 0 : side * side;
   const env = sql`st_tileenvelope(${p.z}::int, ${p.x}::int, ${p.y}::int`;
   return sql`with b as (
   select ${env}) as env, ${env}, margin => 64.0 / 4096) as env_m
 ), g as (
-  -- index: special_shapes_special / special_shapes_precinct for the && on s.geom
-  select d.id, d.tile_id, d.name, j.state::text as st, ${districtKindSql(sql`d`)} as kind,
-         st_area(s.geom) as area, st_asmvtgeom(s.geom, b.env, 4096, 64, true) as geom
-  from b
-  join special_shapes s on ${p.precinct ? sql`s.precinct` : sql`not s.precinct`} and s.geom && b.env_m
-    and st_area(s.geom) >= ${smallest}::float8
-  join districts d on d.id = s.district_id and d.retired_at is null and ${drawnDistrict(sql`d`)}
-  join jurisdictions j on j.id = d.jurisdiction_id
+  ${shapes}
 ), a as (
   -- index: offices_district
   select g.id, count(*)::int as n from g
@@ -482,30 +482,83 @@ where g.geom is not null
 order by g.area desc, g.tile_id`;
 }
 
+/** The feature rows of one special-district or precinct tile. */
+export function specialTileFeatures(p: SpecialTileParams): SQL {
+  // A shape too small to see waits for the zoom that shows it; the last zoom draws every one.
+  const side = (SPECIAL_MIN_PIXELS * WEB_MERCATOR_WORLD_M) / 2 ** p.z / TILE_PIXELS;
+  const smallest = p.z >= TILE_LAYER_ZOOMS['districts-special'].maxzoom ? 0 : side * side;
+  return unscoredFeatures(
+    p,
+    sql`-- index: special_shapes_special / special_shapes_precinct for the && on s.geom
+  select d.id, d.tile_id, d.name, j.state::text as st, ${districtKindSql(sql`d`)} as kind,
+         st_area(s.geom) as area, st_asmvtgeom(s.geom, b.env, 4096, 64, true) as geom
+  from b
+  join special_shapes s on ${p.precinct ? sql`s.precinct` : sql`not s.precinct`} and s.geom && b.env_m
+    and st_area(s.geom) >= ${smallest}::float8
+  join districts d on d.id = s.district_id and d.retired_at is null and ${drawnDistrict(sql`d`)}
+  join jurisdictions j on j.id = d.jurisdiction_id`,
+  );
+}
+
 /** One special-district tile (layer `districts`) or precinct tile (layer `precincts`) as MVT bytes in column `mvt`. */
 export function specialTileSql(p: SpecialTileParams): SQL {
   const layer = p.precinct ? 'precincts' : 'districts';
   return sql`select st_asmvt(f, ${layer}::text, 4096, 'geom', 'tile_id') as mvt from (${specialTileFeatures(p)}) f`;
 }
 
-/** The feature rows of one label tile: each name whose point is in the tile, once, the largest place first. */
+/**
+ * The feature rows of one tile of state outlines, for the zooms before the legislative districts
+ * (D-1095): the states alone, from the coarsest display band a state has, with detail finer than a
+ * drawn line taken away.
+ */
+export function stateOutlineTileFeatures(p: StateOutlineTileParams): SQL {
+  const tolerance = (OUTLINE_TOLERANCE_PIXELS * WEB_MERCATOR_WORLD_M) / 2 ** p.z / TILE_PIXELS;
+  return unscoredFeatures(
+    p,
+    sql`-- index: district_display_band1 for the && on dd.geom
+  select d.id, d.tile_id, d.name, j.state::text as st, 'state'::text as kind,
+         st_area(dd.geom) as area,
+         st_asmvtgeom(st_simplify(dd.geom, ${tolerance}::float8), b.env, 4096, 64, true) as geom
+  from b
+  join district_display dd on dd.zoom_band = 1 and dd.level = 'state' and dd.geom && b.env_m
+  join districts d on d.id = dd.district_id and d.retired_at is null
+    and starts_with(d.source_key, 'tiger:state:')
+  join jurisdictions j on j.id = d.jurisdiction_id`,
+  );
+}
+
+/**
+ * The feature rows of one label tile: each name whose point is in the tile, once, the largest place
+ * first. A place with no government of its own is a name alone: no id, no district and no level (D-1095).
+ */
 export function labelTileFeatures(p: TileParamsBase): SQL {
   const { z, x, y } = p;
   const size = WEB_MERCATOR_WORLD_M / 2 ** z;
-  return sql`with b as (select st_tileenvelope(${z}::int, ${x}::int, ${y}::int) as env)
-select d.tile_id,
+  // A point on a tile's edge is in one tile only.
+  const inTile = sql`floor((st_x(l.point) + ${WEB_MERCATOR_HALF_M}::float8) / ${size}::float8)::int = ${x}::int
+    and floor((${WEB_MERCATOR_HALF_M}::float8 - st_y(l.point)) / ${size}::float8)::int = ${y}::int`;
+  return sql`with b as (select st_tileenvelope(${z}::int, ${x}::int, ${y}::int) as env), n as (
+  -- index: district_labels_point
+  select d.tile_id, l.name, l.level, l.kind, l.state::text as st, l.rank,
+         l.district_id::text as district_id, l.point
+  from b
+  join district_labels l on l.point && b.env and l.min_zoom <= ${z}::int
+  join districts d on d.id = l.district_id and d.retired_at is null
+  where ${inTile}
+  union all
+  -- index: place_labels_point
+  select null, l.name, null, 'place', null, l.rank, null, l.point
+  from b
+  join place_labels l on l.point && b.env and l.min_zoom <= ${z}::int
+  where ${inTile}
+)
+select n.tile_id,
        -- A map draws no label at 4096, the far edge, and the next tile does not hold this one.
        st_makepoint(least(st_x(g.at), 4095), least(st_y(g.at), 4095)) as geom,
-       l.name, l.level, l.kind, l.state::text as st, l.rank, l.district_id::text as district_id
-from b
--- index: district_labels_point
-join district_labels l on l.point && b.env and l.min_zoom <= ${z}::int
-join districts d on d.id = l.district_id and d.retired_at is null
-cross join lateral (select st_asmvtgeom(l.point, b.env, 4096, 0, true) as at) g
--- A point on a tile's edge is in one tile only.
-where floor((st_x(l.point) + ${WEB_MERCATOR_HALF_M}::float8) / ${size}::float8)::int = ${x}::int
-  and floor((${WEB_MERCATOR_HALF_M}::float8 - st_y(l.point)) / ${size}::float8)::int = ${y}::int
-order by l.rank, d.tile_id`;
+       n.name, n.level, n.kind, n.st, n.rank, n.district_id
+from b cross join n
+cross join lateral (select st_asmvtgeom(n.point, b.env, 4096, 0, true) as at) g
+order by n.rank, n.tile_id, n.name`;
 }
 
 /** One label tile as MVT bytes in column `mvt`, layer `labels`, feature ids `tile_id`. */
