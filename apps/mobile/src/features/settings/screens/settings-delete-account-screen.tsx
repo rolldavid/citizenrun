@@ -75,6 +75,7 @@ export function SettingsDeleteAccountScreenView({
                   t('settings:delete.keptRecords'),
                   t('settings:delete.keptBan'),
                   t('settings:delete.keptBackups'),
+                  t('settings:delete.keptTrash'),
                 ],
               },
               {
