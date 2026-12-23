@@ -50,7 +50,7 @@ const FIGURE: ViewStyle = { marginBottom: space.x2 };
 const SIDE_LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
 const GIVES_WAY: ViewStyle = { flexShrink: 1 };
 // The small button keeps its own width, under the sentences.
-const CONTROL: ViewStyle = { marginTop: space.x1, alignItems: 'flex-start' };
+const CONTROL: ViewStyle = { marginTop: space.x1, marginLeft: -space.x2, alignItems: 'flex-start' };
 
 /**
  * What the side line draws: one line of caption text. Its target reaches past that, above and below,

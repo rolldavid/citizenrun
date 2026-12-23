@@ -42,7 +42,7 @@ export type RecordTopicProps = {
 
 const PARTS: ViewStyle = { marginTop: space.x2, gap: space.x3 };
 // The small button keeps its own width.
-const CONTROL: ViewStyle = { alignItems: 'flex-start' };
+const CONTROL: ViewStyle = { marginLeft: -space.x2, alignItems: 'flex-start' };
 const UNDER_RULE: ViewStyle = { marginTop: space.x4 };
 
 /**

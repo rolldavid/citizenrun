@@ -29,7 +29,8 @@ const CARD: ViewStyle = {
 };
 const HEAD: ViewStyle = {
   flexDirection: 'row',
-  alignItems: 'flex-start',
+  // The name's first line stands on the figure's baseline, however many lines it takes.
+  alignItems: 'baseline',
   justifyContent: 'space-between',
   gap: space.x3,
 };

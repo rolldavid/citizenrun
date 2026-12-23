@@ -56,7 +56,7 @@ const PRESSABLE = '[role="button"], [role="link"], a, button';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 const OFFLINE = 'Needs a connection';
-const BODY_LINE = typography.body.style.lineHeight ?? 0;
+const CAPTION_LINE = typography.caption.style.lineHeight ?? 0;
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
 function written(value: string): string {
@@ -285,7 +285,9 @@ describe('RecordTopic', () => {
         }
         if (fixture.moneyLine !== null) {
           const line = screen.getByTestId(fixture.moneyLine.testID);
-          expect(targetHeight(line, BODY_LINE), `${name} line`).toBeGreaterThanOrEqual(size.target);
+          expect(targetHeight(line, CAPTION_LINE), `${name} line`).toBeGreaterThanOrEqual(
+            size.target,
+          );
         }
       }
     }

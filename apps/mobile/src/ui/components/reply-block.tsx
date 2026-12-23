@@ -22,7 +22,7 @@ export type ReplyBlockProps = {
 
 const UNDER: ViewStyle = { marginTop: space.x1 };
 // The small button keeps its own width, under the reply.
-const CONTROL: ViewStyle = { marginTop: space.x1, alignItems: 'flex-start' };
+const CONTROL: ViewStyle = { marginTop: space.x1, marginLeft: -space.x2, alignItems: 'flex-start' };
 const LINE_BREAK = '\n';
 
 /**
