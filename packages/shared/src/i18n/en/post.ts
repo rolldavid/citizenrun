@@ -21,9 +21,6 @@ export const post = {
     discard: 'Discard',
     dropTitle: 'Drag photos or a video here',
     dropHelper: 'Up to 10 photos, or one video up to 60 seconds.',
-    stripItem: 'Photo {{index}} of {{count}}',
-    stripRemove: 'Remove photo {{index}}',
-    stripAdd: 'Add photos',
   },
   studio: {
     startTitle: 'Share photos or a video',

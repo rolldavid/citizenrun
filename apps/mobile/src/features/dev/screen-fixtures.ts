@@ -34,8 +34,8 @@ import { correctionsFixtures, howWeCountFixtures } from '@/features/method/fixtu
 import { NudgesSpecimenScreenView, nudgesFixtures } from '@/features/nudges/fixtures';
 import { officeFixtures } from '@/features/office/fixtures';
 import { OfficeScreenView } from '@/features/office/preview';
-import { CreateScreenView, PostScreenView } from '@/features/post';
-import { createFixtures, postFixtures } from '@/features/post/fixtures';
+import { PostScreenView } from '@/features/post';
+import { createFixtures, CreateStillView, postFixtures } from '@/features/post/fixtures';
 import {
   OnboardingHandleScreenView,
   OnboardingIssuesScreenView,
@@ -504,8 +504,8 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     mode: 'app',
     active: null,
   }),
-  // SCR-create at compact is the Post tab's screen; its dialog fixtures draw it over the app.
-  create: defineScreen(CreateScreenView, createFixtures, { mode: 'app', active: 'post' }),
+  // SCR-create at compact is the Post tab's screen; from medium up it is a dialog over the app.
+  create: defineScreen(CreateStillView, createFixtures, { mode: 'app', active: 'post' }),
   // A post and a user's profile are pushed pages: no navigation item lit on a direct load.
   'p-id': defineScreen(PostScreenView, postFixtures, { mode: 'app', active: null }),
   'u-handle': defineScreen(UserProfileScreenView, userProfileFixtures, {

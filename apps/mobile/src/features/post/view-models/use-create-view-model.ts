@@ -433,6 +433,10 @@ export function useCreateViewModel(input: {
     });
   }, [releasePrepared, send]);
 
+  const author = useMemo(
+    () => (me === null ? null : { name: me.name, handle: me.handle, avatar: me.avatar }),
+    [me],
+  );
   const { studio, edit, readyForNext } = usePostStudio({
     state,
     live,
@@ -444,6 +448,7 @@ export function useCreateViewModel(input: {
     mayChoose,
     nextId,
     onAddPhotos: addMore,
+    author,
   });
   const onNext = useCallback(() => {
     if (live.current.stage === 'crop' && readyForNext()) prepareSlides();

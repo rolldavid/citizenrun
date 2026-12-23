@@ -2,11 +2,9 @@ import type { TFunction } from '@citizenrun/shared';
 
 import type {
   CreateFailure,
-  CreateMediaItem,
   CreateViewModel,
   TagResult,
 } from '@/features/post/view-models/create.types';
-import type { MediaStripProps } from '@/ui/components/media-strip';
 import type { TagPickerProps } from '@/ui/components/tag-picker';
 import { officeRowLine } from '@/ui/present/office-row-parts';
 import { uploadFailureText } from '@/ui/present/upload-failure';
@@ -85,7 +83,7 @@ export function presentFailure(
   };
 }
 
-/** The "Choose" button of the pick stage: its label says why when it cannot be pressed. */
+/** The "Choose" button of the first stage: its label says why when it cannot be pressed. */
 export function presentChoose(
   vm: Pick<CreateViewModel, 'flags' | 'picking'>,
   t: TFunction,
@@ -108,50 +106,6 @@ export function presentPost(
     return { label: t('post:create.uploadBusy'), disabled: true };
   }
   return { label: t('post:create.post'), disabled: false };
-}
-
-/** The strip's cells: each photo named by its place among the photos chosen. */
-export function presentStrip(
-  media: readonly CreateMediaItem[],
-  selectedId: string,
-  t: TFunction,
-): Pick<MediaStripProps, 'items' | 'addLabel' | 'removeLabel'> {
-  const count = media.length;
-  const selected = Math.max(
-    0,
-    media.findIndex((item) => item.id === selectedId),
-  );
-  return {
-    items: media.map((item, index) => ({
-      id: item.id,
-      uri: item.previewUri,
-      label: t('post:create.stripItem', { index: index + 1, count }),
-    })),
-    addLabel: t('post:create.stripAdd'),
-    removeLabel: t('post:create.stripRemove', { index: selected + 1 }),
-  };
-}
-
-/**
- * The photo the cropper shows: the one chosen while it is still among the photos, else the one
- * that took its place (the next, or the previous when the last was removed), else the first.
- */
-export function selectedMedia(
-  media: readonly CreateMediaItem[],
-  chosen: { id: string; index: number } | null,
-): { id: string; index: number } | null {
-  if (media.length === 0) {
-    return null;
-  }
-  if (chosen !== null) {
-    const index = media.findIndex((item) => item.id === chosen.id);
-    if (index >= 0) {
-      return { id: chosen.id, index };
-    }
-  }
-  const index = Math.min(chosen?.index ?? 0, media.length - 1);
-  const item = media[index];
-  return item === undefined ? null : { id: item.id, index };
 }
 
 /** What the tag row says at its end: how many tags are chosen, or nothing. */

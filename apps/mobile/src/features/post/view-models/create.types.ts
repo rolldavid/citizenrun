@@ -1,4 +1,10 @@
-import type { FlagState, OfficeSummary, PersonSummary, UserSummary } from '@citizenrun/shared';
+import type {
+  FlagState,
+  Media,
+  OfficeSummary,
+  PersonSummary,
+  UserSummary,
+} from '@citizenrun/shared';
 import type {
   SlideBackgroundId,
   SlideBox,
@@ -115,6 +121,7 @@ export type StudioSlide =
  * the shape set through `onRatioChange`, by the slide's id. Nothing changes a slide while `preparing`.
  */
 export type PostStudio = {
+  author: { name: string | null; handle: string | null; avatar: Media | null } | null; // null until Me has loaded
   stage: 'start' | 'edit' | 'details';
   kind: 'slides' | 'video';
   slides: readonly StudioSlide[]; // the first is the post's preview image
@@ -128,7 +135,7 @@ export type PostStudio = {
   canAddBox: boolean; // a slide is in view and holds fewer than 8 boxes
   canAddSlide: boolean; // fewer than 10 slides, and no video
   textCount: { count: number; max: number } | null; // the selected box's, from 320 characters
-  undo: { kind: 'box'; onUndo: () => void } | null;
+  undo: { kind: 'box'; id: string; onUndo: () => void } | null; // id: the box that was removed
   notice: StudioNotice | null; // emptySlide speaks of the slide in view
   onDismissUndo: () => void; // when the toast goes
   onDismissNotice: () => void;

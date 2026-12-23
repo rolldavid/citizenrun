@@ -3,3 +3,4 @@
 // bundle (D-1053).
 export * as createFixtures from './view-models/create.fixtures';
 export * as postFixtures from './view-models/post.fixtures';
+export { CreateStillView } from './screens/create-still-view.fixtures';

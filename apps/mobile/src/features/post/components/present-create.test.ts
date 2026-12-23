@@ -11,9 +11,7 @@ import {
   presentChoose,
   presentFailure,
   presentPost,
-  presentStrip,
   presentTagResult,
-  selectedMedia,
   tagRowValue,
 } from './present-create';
 
@@ -32,7 +30,7 @@ const ALL_OPEN = { postingOpen: OPEN, uploadsOpen: OPEN, webVideoOpen: OPEN };
 const PHONE = { capture: true, drop: false };
 const WEB = { capture: false, drop: true };
 
-function failed(failure: CreateFailure, base: CreateViewModel = fixtures.createPick) {
+function failed(failure: CreateFailure, base: CreateViewModel = fixtures.createStart) {
   return presentFailure({ ...base, failure }, t);
 }
 
@@ -83,7 +81,7 @@ describe('the paused banner', () => {
 
 describe('presentFailure', () => {
   it('nothing failed, nothing said', () => {
-    expect(presentFailure(fixtures.createPick, t)).toBeNull();
+    expect(presentFailure(fixtures.createStart, t)).toBeNull();
   });
 
   it('a blocked permission opens settings and a denied camera is asked for again', () => {
@@ -145,7 +143,7 @@ describe('presentFailure', () => {
 
 describe('the stage buttons', () => {
   it('choose is busy while a pick is under way', () => {
-    expect(presentChoose(fixtures.createPick, t)).toEqual({
+    expect(presentChoose(fixtures.createStart, t)).toEqual({
       label: 'Choose photos or a video',
       disabled: false,
       busy: false,
@@ -169,48 +167,6 @@ describe('the stage buttons', () => {
     expect(presentPost(fixtures.createUploadBusy, t)).toEqual({
       label: 'Finish or discard the post being sent',
       disabled: true,
-    });
-  });
-});
-
-describe('the strip', () => {
-  const media = fixtures.createCropMany.media;
-
-  it('names each photo by its place and the remove button by the selected one', () => {
-    const second = media[1]?.id ?? '';
-    const strip = presentStrip(media, second, t);
-    expect(strip.items.map((item) => item.label)).toEqual([
-      'Photo 1 of 4',
-      'Photo 2 of 4',
-      'Photo 3 of 4',
-      'Photo 4 of 4',
-    ]);
-    expect(strip.items.map((item) => item.id)).toEqual(media.map((item) => item.id));
-    expect(strip.items[0]?.uri).toBe(media[0]?.previewUri);
-    expect(strip.removeLabel).toBe('Remove photo 2');
-    expect(strip.addLabel).toBe('Add photos');
-  });
-
-  it('the first photo is selected on entry', () => {
-    expect(selectedMedia(media, null)).toEqual({ id: media[0]?.id, index: 0 });
-    expect(selectedMedia([], null)).toBeNull();
-  });
-
-  it('a chosen photo stays selected wherever it stands', () => {
-    const third = media[2]?.id ?? '';
-    expect(selectedMedia(media, { id: third, index: 2 })).toEqual({ id: third, index: 2 });
-    // The first was removed: the chosen photo moved up one place.
-    expect(selectedMedia(media.slice(1), { id: third, index: 2 })).toEqual({ id: third, index: 1 });
-  });
-
-  it('after a removal the next photo is selected, else the one before', () => {
-    const third = media[2]?.id ?? '';
-    const without = media.filter((item) => item.id !== third);
-    expect(selectedMedia(without, { id: third, index: 2 })).toEqual({ id: media[3]?.id, index: 2 });
-    const last = media[3]?.id ?? '';
-    expect(selectedMedia(media.slice(0, 3), { id: last, index: 3 })).toEqual({
-      id: media[2]?.id,
-      index: 2,
     });
   });
 });
