@@ -2005,9 +2005,9 @@ function mapSheetSection(): GallerySection {
 }
 
 /**
- * One state of C-FilterSheet. An open one is an overlay on a phone and a tablet, so it waits behind
- * the button that opens it, and closes through `onClose`, or as Explore closes it once the filters
- * are applied; a closed one draws nothing.
+ * One state of C-FilterSheet. An open one is an overlay, so it waits behind the button that opens
+ * it, which is its anchor, and closes through `onClose`, or as Explore closes it once the filters are
+ * applied; a closed one draws nothing.
  */
 function FilterSheetSpecimen({
   state,
@@ -2016,6 +2016,7 @@ function FilterSheetSpecimen({
   state: string;
   fixture: FilterSheetProps;
 }): JSX.Element {
+  const anchor = useRef<HostInstance>(null);
   const [open, setOpen] = useState(false);
   if (!fixture.open) {
     return <FilterSheet {...fixture} />;
@@ -2025,15 +2026,17 @@ function FilterSheetSpecimen({
   };
   return (
     <>
-      <Button
-        variant="secondary"
-        label={`Open ${state}`}
-        testID={`gallery.open-filter-sheet-${kebab(state)}`}
-        onPress={() => {
-          setOpen(true);
-        }}
-      />
-      <FilterSheet {...fixture} open={open} onClose={close} onApply={close} />
+      <View ref={anchor} style={ANCHOR_END}>
+        <Button
+          variant="secondary"
+          label={`Open ${state}`}
+          testID={`gallery.open-filter-sheet-${kebab(state)}`}
+          onPress={() => {
+            setOpen(true);
+          }}
+        />
+      </View>
+      <FilterSheet {...fixture} anchor={anchor} open={open} onClose={close} onApply={close} />
     </>
   );
 }
