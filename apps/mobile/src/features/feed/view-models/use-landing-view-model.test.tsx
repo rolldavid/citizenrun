@@ -7,6 +7,7 @@ import { getI18n } from '@/lib/i18n';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetPublicPageDataForTests } from '@/lib/public-page-data';
 import { setSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { clearVisitorZip, setVisitorZip, useVisitorZip } from '@/lib/visitor-zip';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { links } from '@/platform/links';
@@ -75,6 +76,7 @@ beforeEach(() => {
   resetNavigationState();
   markNavigationReady();
   clearVisitorZip();
+  setSessionPresence('absent'); // the landing's reader is a visitor
   setSignUpRequest(null);
   linksFake.appPromotionSupported = true;
   linksFake.scriptPublicPageData(LANDING_PAGE);
@@ -83,6 +85,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  resetSessionPresence();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });

@@ -1,12 +1,12 @@
 import { runAgainstAltText } from '@citizenrun/cards';
 import type { RunAgainstModel } from '@citizenrun/cards';
-import { createI18n } from '@citizenrun/shared';
+import { createI18n, sentenceRuns } from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 
-import { presentLandingCard, presentPromise, runsOf } from './landing-present';
+import { presentLandingCard, presentPromise } from './landing-present';
 
 // The presenter's closing text is pure and lives in C-DeadlineLine's file. The parts that draw the
 // line load modules only a page or a phone can, and this project has neither.
@@ -40,14 +40,14 @@ function said(overrides: Partial<OfficeSummary>): string {
     .join('');
 }
 
-describe('runsOf', () => {
+describe('sentenceRuns', () => {
   it('splits a sentence at its tags and keeps every word', () => {
-    expect(runsOf('Get paid <n>$1</n> a year.')).toEqual([
+    expect(sentenceRuns('Get paid <n>$1</n> a year.')).toEqual([
       { text: 'Get paid ', tag: null },
       { text: '$1', tag: 'n' },
       { text: ' a year.', tag: null },
     ]);
-    expect(runsOf('No tag, and 2 < 3.')).toEqual([{ text: 'No tag, and 2 < 3.', tag: null }]);
+    expect(sentenceRuns('No tag, and 2 < 3.')).toEqual([{ text: 'No tag, and 2 < 3.', tag: null }]);
   });
 });
 

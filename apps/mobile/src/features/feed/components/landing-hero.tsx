@@ -1,3 +1,5 @@
+import { sentenceRuns } from '@citizenrun/shared';
+import type { SentenceRun } from '@citizenrun/shared';
 import { useLayoutEffect, useMemo } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,8 +22,7 @@ import { LandingCard, LandingCardSkeleton } from './landing-card';
 import { LandingHeader } from './landing-header';
 import type { LandingLayout } from './landing-layout';
 import { useLandingText } from './landing-parts';
-import { presentPromise, runsOf } from './landing-present';
-import type { Run } from './landing-present';
+import { presentPromise } from './landing-present';
 
 // A row, so the surface in it is as tall as the room it is given.
 const GROUND: ViewStyle = { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row' };
@@ -35,7 +36,13 @@ const TITLE_ROLE = {
 } as const;
 
 /** The sentence with its figures in bold. */
-function Sentence({ runs, compact }: { runs: readonly Run[]; compact: boolean }): JSX.Element {
+function Sentence({
+  runs,
+  compact,
+}: {
+  runs: readonly SentenceRun[];
+  compact: boolean;
+}): JSX.Element {
   const plain = compact ? 'leadCompact' : 'lead';
   const strong = compact ? 'leadCompactStrong' : 'leadStrong';
   return (
@@ -76,7 +83,7 @@ function ZipForm({ zip }: { zip: LandingZip }): JSX.Element {
         testID="landing.zip"
       />
       <Text role="label" tone="onHeroSecondary">
-        {runsOf(t('feed:landing.noAccount')).map((run, index) =>
+        {sentenceRuns(t('feed:landing.noAccount')).map((run, index) =>
           run.tag === null ? (
             run.text
           ) : (

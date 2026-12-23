@@ -4,6 +4,7 @@ import {
   DOCUMENT_PAGE_CSS,
   EMAIL_STYLES,
   FONT_FACE_CSS,
+  LANDING_HERO_CSS,
   NO_SCROLLBAR_CSS,
   PUBLIC_HERO_CSS,
   SHELL_CSS,
@@ -349,6 +350,7 @@ describe('server CSS from tokens', () => {
       tokensCss(),
       DOCUMENT_PAGE_CSS,
       PUBLIC_HERO_CSS,
+      LANDING_HERO_CSS,
       ...Object.values(EMAIL_STYLES),
     ];
     let seen = 0;
@@ -419,6 +421,21 @@ describe('server CSS from tokens', () => {
     }
     // The rules name colors only through the custom properties.
     expect(publicHeroRules()).not.toMatch(/#[0-9A-Fa-f]{3,8}\b|rgba?\(|hsla?\(/);
+  });
+
+  it('LANDING_HERO_CSS sets the headline as the app does and hands over as the other heroes do', () => {
+    expect(LANDING_HERO_CSS.startsWith(tokensCss())).toBe(true);
+    const rules = LANDING_HERO_CSS.slice(tokensCss().length + 1);
+    expect(rules).toContain(
+      '.os-landing__title{font:700 36px/40px var(--font-sans);letter-spacing:-0.025em}',
+    );
+    expect(rules).toContain(
+      '.os-landing__title{font:700 56px/60px var(--font-sans);letter-spacing:-0.03em}',
+    );
+    // The words stand beside the card from 696: twice the narrowest card, the gap and the sides.
+    expect(rules).toContain('@media (min-width:696px)');
+    const handOver = publicHeroRules().split('\n').slice(-4);
+    expect(rules.split('\n').slice(-4)).toEqual(handOver);
   });
 
   it('PUBLIC_HERO_CSS starts with the token properties', () => {

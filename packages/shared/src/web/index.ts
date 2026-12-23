@@ -34,3 +34,5 @@ export {
   parseAndroidCertFingerprints,
 } from './app-links.ts';
 export type { AppleLinkComponent } from './app-links.ts';
+export { landingPromise, sentenceRuns } from './landing-promise.ts';
+export type { IssueNamer, LandingPromise, SentenceRun } from './landing-promise.ts';

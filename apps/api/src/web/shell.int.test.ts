@@ -17,6 +17,7 @@ import {
 import type { OfficeRow } from '@citizenrun/db';
 import {
   DOCUMENT_PAGE_CSS,
+  LANDING_HERO_CSS,
   PUBLIC_HERO_CSS,
   PublicPageDataSchema,
   STATE_CODES,
@@ -910,8 +911,12 @@ describe('the landing page and the public pages', () => {
     expect(html).toContain(
       '<meta property="og:image:alt" content="See the offices you could run for.">',
     );
-    expect(html).not.toContain('os-hero');
+    // The first view is written into the page, with its own stylesheet and no picture.
+    expect(html).toContain('<div id="os-hero" class="os-landing">');
+    expect(html).toContain('<h1 class="os-landing__title">See the offices you could run for.</h1>');
+    expect(html).toContain(`<style>${LANDING_HERO_CSS}</style>`);
     expect(html).not.toContain(PUBLIC_HERO_CSS);
+    expect(html).not.toMatch(/<div id="os-hero"[\s\S]*<img /);
     expect(html).not.toContain('test_marker_handle');
 
     const sample = landingOffices(html);

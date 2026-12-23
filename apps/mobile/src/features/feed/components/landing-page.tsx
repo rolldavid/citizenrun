@@ -1,5 +1,6 @@
 import { landingPageMeta } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
+import { useLayoutEffect } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -66,6 +67,12 @@ export function LandingPageView({ vm }: { vm: LandingViewModel }): JSX.Element {
 export function LandingPage({ next }: { next: string | null }): JSX.Element {
   const { t } = useTranslation('common');
   const vm = useLandingViewModel(next);
+  const { onReady } = vm.publicPage;
+  // The words are drawn from the first commit, so the server's view of them leaves before the
+  // browser paints and both change in one frame (PM-links-handoff).
+  useLayoutEffect(() => {
+    onReady();
+  }, [onReady]);
   // The title the server writes for `/`; the title's address and image are no part of it.
   const { title } = landingPageMeta({
     // The typed t accepts catalog keys only; the builder passes each key as a plain string.

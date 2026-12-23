@@ -1,0 +1,51 @@
+import type { OfficeSummary } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import { officeDetailFixture } from './__fixtures__/details.ts';
+import { pageTranslator } from './context.ts';
+import type { PageContext } from './context.ts';
+import { landingHero } from './landing-hero.ts';
+
+const APP = 'Fixture & App';
+const CTX: PageContext = {
+  t: pageTranslator(APP),
+  appName: APP,
+  origin: 'https://app.example.test',
+  appStoreId: null,
+};
+const OFFICE: OfficeSummary = {
+  ...officeDetailFixture,
+  title: 'County <Treasurer>',
+  payKind: 'salary',
+  payAnnualCents: 8_400_000,
+  votesToWin: 11_900,
+};
+
+describe('landingHero', () => {
+  it('writes the headline and the sentence about the featured office, escaped', () => {
+    const html = landingHero(OFFICE, CTX);
+    expect(html.match(/<h1 /g)).toHaveLength(1);
+    expect(html).toContain('<h1 class="os-landing__title">See the offices you could run for.</h1>');
+    expect(html).toContain('<strong>$84,000</strong>');
+    expect(html).toContain('<strong>11,900</strong>');
+    expect(html).toContain('County &lt;Treasurer&gt;');
+    expect(html).toContain('aria-label="Fixture &amp; App"');
+    expect(html).not.toMatch(/<img|<script|style=/);
+  });
+
+  it('offers the ways in as links that work before the app starts', () => {
+    const html = landingHero(OFFICE, CTX);
+    const links = [...html.matchAll(/<a [^>]*href="([^"]+)">([^<]+)<\/a>/g)];
+    expect(links.map(([, href, label]) => [href, label])).toEqual([
+      ['/sign-in', 'Log in'],
+      ['/sign-in', 'Sign up'],
+      ['/explore', 'Explore'],
+    ]);
+  });
+
+  it('with no office it says what the product shows and leaves no room for a card', () => {
+    const html = landingHero(null, CTX);
+    expect(html).toContain('class="os-landing os-landing--alone"');
+    expect(html).not.toContain('os-landing__source');
+    expect(html).not.toContain('<strong>');
+  });
+});
