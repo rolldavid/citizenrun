@@ -12,7 +12,7 @@ import {
   RESTORE_KEY_RP_ID,
   SESSION_ABSOLUTE_MAX_MS,
 } from '@citizenrun/shared';
-import type { CreateRestoreKeyBody, RestoreSessionBody } from '@citizenrun/shared';
+import type { CreateRestoreKeyBody, Logger, RestoreSessionBody } from '@citizenrun/shared';
 import { and, eq, gt } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
@@ -78,26 +78,43 @@ async function checked<T>(check: () => T | Promise<T>): Promise<T> {
   }
 }
 
-// A credential made over another challenge is a nonce problem, not a dead key.
-async function requireChallenge(clientDataJSON: string, rawNonce: string): Promise<void> {
-  const clientData = await checked(() => decodeClientDataJSON(clientDataJSON));
-  if (clientData.challenge !== rawNonce) {
+// The origin the credential names, not yet accepted. A credential made over another challenge is a nonce
+// problem, not a dead key.
+async function claimedOrigin(clientDataJSON: string, rawNonce: string): Promise<string> {
+  const { challenge, origin } = await checked(() => decodeClientDataJSON(clientDataJSON));
+  if (challenge !== rawNonce) {
     throw new ApiError('nonce_invalid');
+  }
+  if (typeof origin !== 'string') {
+    throw new ApiError('identity_token_invalid');
+  }
+  return origin;
+}
+
+// Runs only once everything else about the credential is proven, so a forged one never gets this far.
+// An origin outside the list then points at a wrong ANDROID_CERT_FINGERPRINTS: the answer is the one of
+// an unset list, on which the app keeps its key, and the log says so without naming the origin.
+function requireAcceptedOrigin(config: RestoreKeyConfig, origin: string, log: Logger): void {
+  if (!config.origins.includes(origin)) {
+    log.warn('auth.restore_origin_not_accepted');
+    throw new ApiError('provider_not_configured');
   }
 }
 
 /**
  * The id and public key of a newly made key: `webauthn.create` over the nonce, for the relying party,
  * from an accepted app signature, ES256 and with no attestation. User verification is not asked for:
- * no one touches the phone. Throws `nonce_invalid` or `identity_token_invalid`.
+ * no one touches the phone. Throws `nonce_invalid`, `identity_token_invalid`, or
+ * `provider_not_configured` when only the app signature is not an accepted one.
  */
 export async function verifyNewRestoreKey(
   config: RestoreKeyConfig,
   credential: CreateRestoreKeyBody['credential'],
   rawNonce: string,
+  log: Logger,
 ): Promise<{ credentialId: string; publicKey: Uint8Array }> {
   const { id, type, response } = credential;
-  await requireChallenge(response.clientDataJSON, rawNonce);
+  const origin = await claimedOrigin(response.clientDataJSON, rawNonce);
   const result = await checked(() => {
     // Every other format carries certificates, whose revocation lists the library would fetch from an
     // address the client chose. A restore key is made with no attestation.
@@ -108,7 +125,7 @@ export async function verifyNewRestoreKey(
     return verifyRegistrationResponse({
       response: { id, rawId: id, type, response, clientExtensionResults: {} },
       expectedChallenge: rawNonce,
-      expectedOrigin: config.origins,
+      expectedOrigin: origin,
       expectedRPID: config.rpId,
       requireUserVerification: false,
       supportedAlgorithmIDs: [COSEALG.ES256],
@@ -117,26 +134,29 @@ export async function verifyNewRestoreKey(
   if (!result.verified || result.registrationInfo.credential.id !== id) {
     throw new ApiError('identity_token_invalid');
   }
+  requireAcceptedOrigin(config, origin, log);
   return { credentialId: id, publicKey: result.registrationInfo.credential.publicKey };
 }
 
 /**
  * Checks a restore key's signature with its stored public key: `webauthn.get` over the nonce, for the
- * relying party, from an accepted app signature. Throws `nonce_invalid` or `identity_token_invalid`.
+ * relying party, from an accepted app signature. Throws `nonce_invalid`, `identity_token_invalid`, or
+ * `provider_not_configured` when the signature holds and only the app signature is not an accepted one.
  */
 export async function verifyRestoreSignature(
   config: RestoreKeyConfig,
   credential: RestoreSessionBody['credential'],
   rawNonce: string,
   publicKey: Uint8Array,
+  log: Logger,
 ): Promise<void> {
   const { id, type, response } = credential;
-  await requireChallenge(response.clientDataJSON, rawNonce);
+  const origin = await claimedOrigin(response.clientDataJSON, rawNonce);
   const { verified } = await checked(() =>
     verifyAuthenticationResponse({
       response: { id, rawId: id, type, response, clientExtensionResults: {} },
       expectedChallenge: rawNonce,
-      expectedOrigin: config.origins,
+      expectedOrigin: origin,
       expectedRPID: config.rpId,
       credential: { id, publicKey: new Uint8Array(publicKey), counter: NO_COUNTER },
       requireUserVerification: false,
@@ -145,6 +165,7 @@ export async function verifyRestoreSignature(
   if (!verified) {
     throw new ApiError('identity_token_invalid');
   }
+  requireAcceptedOrigin(config, origin, log);
 }
 
 /**
@@ -163,7 +184,7 @@ export async function createRestoreKey(
     input.platform,
     input.viewer.platform,
   ]);
-  const key = await verifyNewRestoreKey(config, credential, nonce);
+  const key = await verifyNewRestoreKey(config, credential, nonce, deps.logger);
 
   await deps.db.transaction(async (tx) => {
     if (!(await consumeNonce(tx, secretHash))) {
@@ -222,7 +243,7 @@ export async function restoreSession(
   if (key === undefined) {
     throw new ApiError('identity_token_invalid');
   }
-  await verifyRestoreSignature(config, credential, nonce, key.publicKey);
+  await verifyRestoreSignature(config, credential, nonce, key.publicKey, deps.logger);
 
   const session = await deps.db.transaction(async (tx) => {
     if (!(await consumeNonce(tx, secretHash))) {

@@ -1,4 +1,8 @@
-import { CreateRestoreKeyBodySchema, RestoreSessionBodySchema } from '@citizenrun/shared';
+import {
+  CreateRestoreKeyBodySchema,
+  RestoreSessionBodySchema,
+  createLogger,
+} from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { apkOrigin } from '../../testing/fakes/restore-key.ts';
 import { verifyNewRestoreKey, verifyRestoreSignature } from './restore.ts';
@@ -16,6 +20,8 @@ const PLAY_SERVICES: RestoreKeyConfig = {
   ],
 };
 const ID = 'y1Dou1FVMIyVb3qioaixP3K4-Fdfhq49Qkx4HHEWlFM';
+
+const log = createLogger({ service: 'api', level: 'error', sink: () => undefined });
 
 const CREATED = {
   nonce: 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8',
@@ -58,22 +64,22 @@ describe('the answers of Play services', () => {
   it('pass the schemas and the checks of both routes', async () => {
     const created = CreateRestoreKeyBodySchema.parse(CREATED);
     const signed = RestoreSessionBodySchema.parse(SIGNED);
-    const key = await verifyNewRestoreKey(PLAY_SERVICES, created.credential, created.nonce);
+    const key = await verifyNewRestoreKey(PLAY_SERVICES, created.credential, created.nonce, log);
     expect(key.credentialId).toBe(ID);
     await expect(
-      verifyRestoreSignature(PLAY_SERVICES, signed.credential, signed.nonce, key.publicKey),
+      verifyRestoreSignature(PLAY_SERVICES, signed.credential, signed.nonce, key.publicKey, log),
     ).resolves.toBeUndefined();
   });
 
   it('are refused for another relying party or another certificate', async () => {
     const { credential, nonce } = CreateRestoreKeyBodySchema.parse(CREATED);
-    for (const config of [
-      { ...PLAY_SERVICES, rpId: 'example.test' },
-      { ...PLAY_SERVICES, origins: [apkOrigin('A1'.repeat(32))] },
-    ]) {
-      await expect(verifyNewRestoreKey(config, credential, nonce)).rejects.toMatchObject({
-        code: 'identity_token_invalid',
-      });
-    }
+    const otherParty = { ...PLAY_SERVICES, rpId: 'example.test' };
+    await expect(verifyNewRestoreKey(otherParty, credential, nonce, log)).rejects.toMatchObject({
+      code: 'identity_token_invalid',
+    });
+    const otherApp = { ...PLAY_SERVICES, origins: [apkOrigin('A1'.repeat(32))] };
+    await expect(verifyNewRestoreKey(otherApp, credential, nonce, log)).rejects.toMatchObject({
+      code: 'provider_not_configured',
+    });
   });
 });

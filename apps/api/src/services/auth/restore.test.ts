@@ -1,13 +1,12 @@
-import { ApiError, BRAND, RESTORE_KEY_RP_ID } from '@citizenrun/shared';
+import { ApiError, BRAND, RESTORE_KEY_RP_ID, createLogger } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { randomToken } from '@citizenrun/shared/crypto';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { testApiEnv } from '../../testing/env.ts';
 import {
   FIXTURE_CERT_FINGERPRINT,
   FIXTURE_UPLOAD_FINGERPRINT,
   FakeRestoreKey,
-  apkOrigin,
 } from '../../testing/fakes/restore-key.ts';
 import type { RestoreKeyTweaks } from '../../testing/fakes/restore-key.ts';
 import { restoreKeyConfig, verifyNewRestoreKey, verifyRestoreSignature } from './restore.ts';
@@ -26,6 +25,21 @@ function config(): RestoreKeyConfig {
     throw new Error('The fixture certificate did not configure restore keys.');
   }
   return made;
+}
+
+let logged: string[] = [];
+const log = createLogger({ service: 'api', level: 'debug', sink: (line) => logged.push(line) });
+
+beforeEach(() => {
+  logged = [];
+});
+
+/** One warning naming no origin, key or nonce: the logger's own fields and the event. */
+function expectOriginWarning(): void {
+  expect(logged).toHaveLength(1);
+  const line = JSON.parse(logged[0] ?? '') as Record<string, unknown>; // written by the logger above
+  expect(line).toMatchObject({ level: 'warn', event: 'auth.restore_origin_not_accepted' });
+  expect(Object.keys(line).sort()).toEqual(['event', 'level', 'service', 'time']);
 }
 
 async function codeOf(attempt: Promise<unknown>): Promise<ErrorCode | 'accepted'> {
@@ -67,16 +81,16 @@ describe('a new restore key', () => {
   async function outcome(tweaks: RestoreKeyTweaks): Promise<ErrorCode | 'accepted'> {
     const nonce = randomToken();
     const credential = new FakeRestoreKey().create(nonce, tweaks);
-    return codeOf(verifyNewRestoreKey(config(), credential, nonce));
+    return codeOf(verifyNewRestoreKey(config(), credential, nonce, log));
   }
 
   it('gives its id and a public key that checks its signatures', async () => {
     const key = new FakeRestoreKey();
     const nonce = randomToken();
-    const made = await verifyNewRestoreKey(config(), key.create(nonce), nonce);
+    const made = await verifyNewRestoreKey(config(), key.create(nonce), nonce, log);
     expect(made.credentialId).toBe(key.id);
     const next = randomToken();
-    await verifyRestoreSignature(config(), key.get(next), next, made.publicKey);
+    await verifyRestoreSignature(config(), key.get(next), next, made.publicKey, log);
   });
 
   it('is accepted with user verification and without backup eligibility', async () => {
@@ -85,21 +99,26 @@ describe('a new restore key', () => {
   });
 
   it.each<[string, RestoreKeyTweaks, ErrorCode]>([
-    ['another app signature', { origin: OTHER_ORIGIN }, 'identity_token_invalid'],
-    ['a web origin', { origin: 'https://app.example.test' }, 'identity_token_invalid'],
     ['another relying party', { rpId: 'example.test' }, 'identity_token_invalid'],
     ['a signature in place of a creation', { type: 'webauthn.get' }, 'identity_token_invalid'],
     ['another algorithm', { alg: RS256 }, 'identity_token_invalid'],
     ['no user presence', { flags: 0 }, 'identity_token_invalid'],
     ['another challenge', { challenge: randomToken() }, 'nonce_invalid'],
-  ])('is refused with %s', async (_name, tweaks, code) => {
+  ])('is refused with %s, from an accepted app signature or not', async (_name, tweaks, code) => {
     expect(await outcome(tweaks)).toBe(code);
+    expect(await outcome({ ...tweaks, origin: OTHER_ORIGIN })).toBe(code);
+    expect(logged).toEqual([]);
+  });
+
+  it('answers as unconfigured, with one warning, when only the app signature is not accepted', async () => {
+    expect(await outcome({ origin: OTHER_ORIGIN })).toBe('provider_not_configured');
+    expectOriginWarning();
   });
 
   it('is refused under an id that is not the one it was made with', async () => {
     const nonce = randomToken();
     const credential = { ...new FakeRestoreKey().create(nonce), id: new FakeRestoreKey().id };
-    expect(await codeOf(verifyNewRestoreKey(config(), credential, nonce))).toBe(
+    expect(await codeOf(verifyNewRestoreKey(config(), credential, nonce, log))).toBe(
       'identity_token_invalid',
     );
   });
@@ -111,9 +130,9 @@ describe('a new restore key', () => {
       { ...credential.response, clientDataJSON: 'AAAA' },
       { ...credential.response, attestationObject: 'AAAA' },
     ]) {
-      expect(await codeOf(verifyNewRestoreKey(config(), { ...credential, response }, nonce))).toBe(
-        'identity_token_invalid',
-      );
+      expect(
+        await codeOf(verifyNewRestoreKey(config(), { ...credential, response }, nonce, log)),
+      ).toBe('identity_token_invalid');
     }
   });
 
@@ -132,26 +151,44 @@ describe('a restore signature', () => {
   async function outcome(tweaks: RestoreKeyTweaks): Promise<ErrorCode | 'accepted'> {
     const key = new FakeRestoreKey();
     const first = randomToken();
-    const { publicKey } = await verifyNewRestoreKey(config(), key.create(first), first);
+    const { publicKey } = await verifyNewRestoreKey(config(), key.create(first), first, log);
     const nonce = randomToken();
-    return codeOf(verifyRestoreSignature(config(), key.get(nonce, tweaks), nonce, publicKey));
+    return codeOf(verifyRestoreSignature(config(), key.get(nonce, tweaks), nonce, publicKey, log));
   }
 
-  it('is accepted from the app and refused from one signed with a certificate not set', async () => {
+  it('is accepted from the app', async () => {
     expect(await outcome({})).toBe('accepted');
-    expect(await outcome({ origin: apkOrigin(FIXTURE_UPLOAD_FINGERPRINT) })).toBe(
+    expect(logged).toEqual([]);
+  });
+
+  it('is refused when the origin was changed after it was signed', async () => {
+    const key = new FakeRestoreKey();
+    const first = randomToken();
+    const { publicKey } = await verifyNewRestoreKey(config(), key.create(first), first, log);
+    const nonce = randomToken();
+    const signed = key.get(nonce);
+    const { clientDataJSON } = key.get(nonce, { origin: OTHER_ORIGIN }).response;
+    const forged = { ...signed, response: { ...signed.response, clientDataJSON } };
+    expect(await codeOf(verifyRestoreSignature(config(), forged, nonce, publicKey, log))).toBe(
       'identity_token_invalid',
     );
+    expect(logged).toEqual([]);
   });
 
   it.each<[string, RestoreKeyTweaks, ErrorCode]>([
-    ['another app signature', { origin: OTHER_ORIGIN }, 'identity_token_invalid'],
     ['another relying party', { rpId: 'example.test' }, 'identity_token_invalid'],
     ['a creation in place of a signature', { type: 'webauthn.create' }, 'identity_token_invalid'],
     ['another key', { signer: new FakeRestoreKey() }, 'identity_token_invalid'],
     ['no user presence', { flags: 0 }, 'identity_token_invalid'],
     ['another challenge', { challenge: randomToken() }, 'nonce_invalid'],
-  ])('is refused with %s', async (_name, tweaks, code) => {
+  ])('is refused with %s, from an accepted app signature or not', async (_name, tweaks, code) => {
     expect(await outcome(tweaks)).toBe(code);
+    expect(await outcome({ ...tweaks, origin: OTHER_ORIGIN })).toBe(code);
+    expect(logged).toEqual([]);
+  });
+
+  it('answers as unconfigured, with one warning, when only the app signature is not accepted', async () => {
+    expect(await outcome({ origin: OTHER_ORIGIN })).toBe('provider_not_configured');
+    expectOriginWarning();
   });
 });

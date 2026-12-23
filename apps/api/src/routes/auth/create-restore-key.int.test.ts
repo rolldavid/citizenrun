@@ -119,7 +119,6 @@ describe('POST /v1/auth/restore-key', () => {
   });
 
   it.each<[string, RestoreKeyTweaks]>([
-    ['another app signature', { origin: `android:apk-key-hash:${'A'.repeat(43)}` }],
     ['another relying party', { rpId: 'example.test' }],
     ['a signature in place of a creation', { type: 'webauthn.get' }],
     ['another algorithm', { alg: -257 }],
@@ -131,6 +130,21 @@ describe('POST /v1/auth/restore-key', () => {
       'identity_token_invalid',
     );
     expect(await storedKeys()).toEqual([]);
+  });
+
+  it('an app signature that is not accepted answers 503 and is logged once', async () => {
+    const { auth } = await phoneSession();
+    const nonce = await restoreNonce(testApp);
+    const tweaks = { origin: `android:apk-key-hash:${'A'.repeat(43)}` };
+    await expectError(
+      await sendRestoreKey(testApp, auth, new FakeRestoreKey(), { nonce, tweaks }),
+      'provider_not_configured',
+    );
+    expect(await storedKeys()).toEqual([]);
+    expect(await nonceUsed(nonce)).toBe(false);
+    expect(
+      testApp.logs.filter((line) => line.parsed['event'] === 'auth.restore_origin_not_accepted'),
+    ).toHaveLength(1);
   });
 
   it('a nonce works once, within its time, for the key made over it', async () => {

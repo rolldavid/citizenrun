@@ -16,7 +16,7 @@ import { createSession, deleteAllSessions, deleteSession } from '../../services/
 import type { TestApp } from '../../testing/app.ts';
 import { insertIdentity } from '../../testing/factories.ts';
 import { FakeIdentityProviders } from '../../testing/fakes/identity.ts';
-import { FakeRestoreKey } from '../../testing/fakes/restore-key.ts';
+import { FIXTURE_UPLOAD_FINGERPRINT, FakeRestoreKey } from '../../testing/fakes/restore-key.ts';
 import type { RestoreKeyTweaks } from '../../testing/fakes/restore-key.ts';
 import { duringChange, withWritesHeld } from '../../testing/held-writes.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
@@ -186,13 +186,13 @@ describe('POST /v1/auth/restore', () => {
   });
 
   it.each<[string, RestoreKeyTweaks, ErrorCode]>([
-    [
-      'another app signature',
-      { origin: `android:apk-key-hash:${'A'.repeat(43)}` },
-      'identity_token_invalid',
-    ],
     ['another relying party', { rpId: 'example.test' }, 'identity_token_invalid'],
     ['another key', { signer: new FakeRestoreKey() }, 'identity_token_invalid'],
+    [
+      'another key from another app',
+      { signer: new FakeRestoreKey(), origin: `android:apk-key-hash:${'A'.repeat(43)}` },
+      'identity_token_invalid',
+    ],
     ['a creation in place of a signature', { type: 'webauthn.create' }, 'identity_token_invalid'],
     ['another challenge', { challenge: 'A'.repeat(43) }, 'nonce_invalid'],
   ])('%s is refused and the nonce stays usable', async (_name, tweaks, code) => {
@@ -200,6 +200,26 @@ describe('POST /v1/auth/restore', () => {
     const nonce = await restoreNonce(testApp);
     await expectError(await sendRestore(testApp, phone.key, { nonce, tweaks }), code);
     expect(await sessionsOf(phone.userId)).toHaveLength(1);
+    await expectRestored(await sendRestore(testApp, phone.key, { nonce }));
+  });
+
+  it('a good key under a wrong certificate setting answers 503, signs nobody in and works once it is right', async () => {
+    const phone = await signedInPhone(testApp);
+    const wrong = await createRestoreKeyApp({
+      env: { ANDROID_CERT_FINGERPRINTS: FIXTURE_UPLOAD_FINGERPRINT },
+    });
+    const nonce = await restoreNonce(wrong);
+    await expectError(await sendRestore(wrong, phone.key, { nonce }), 'provider_not_configured');
+    expect(await sessionsOf(phone.userId)).toHaveLength(1);
+    expect(await testApp.deps.db.$count(restoreCredentials)).toBe(1);
+    const warnings = wrong.logs.filter(
+      (line) => line.parsed['event'] === 'auth.restore_origin_not_accepted',
+    );
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]?.parsed['level']).toBe('warn');
+    // A key that was never stored is refused for good whatever the setting is.
+    await expectError(await sendRestore(wrong, new FakeRestoreKey()), 'identity_token_invalid');
+
     await expectRestored(await sendRestore(testApp, phone.key, { nonce }));
   });
 

@@ -1382,7 +1382,7 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       });
       const body = { nonce: nonce.nonce, credential };
       const response = await sendSignedIn(testApp, RESTORE_KEY, body, { client: ANDROID }, auth);
-      await expectEnvelope(response, 'identity_token_invalid');
+      await expectEnvelope(response, 'provider_not_configured');
       const secrets = [credential.id, ...Object.values(credential.response), nonce.nonce];
       return { testApp, response, secrets: [...secrets, nonce.nonceHash, auth.token] };
     },
@@ -1421,7 +1421,7 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       const credential = key.get(nonce.nonce, { origin: `android:apk-key-hash:${marker()}` });
       const body = { nonce: nonce.nonce, credential };
       const response = await post(testApp, RESTORE, body, { client: ANDROID });
-      await expectEnvelope(response, 'identity_token_invalid');
+      await expectEnvelope(response, 'provider_not_configured');
       const secrets = [key.id, ...Object.values(credential.response)];
       return { testApp, response, secrets: [...secrets, nonce.nonce, nonce.nonceHash] };
     },
