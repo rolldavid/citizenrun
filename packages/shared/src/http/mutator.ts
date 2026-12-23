@@ -88,8 +88,10 @@ async function errorPartsOf(response: Response): Promise<ErrorParts> {
 /**
  * The generated client's one mutator. Sends `X-OS-Client`, the session credentials and the
  * bearer value, returns the parsed JSON of a 2xx response and throws `ApiError` for any other
- * status. A network failure is rethrown unchanged. It never logs. `url` is a path that starts with
- * exactly one `/`; anything else is refused before a request is made.
+ * status. A request with an `Authorization` of its own keeps it: it speaks for another session than
+ * the app's (D-1081), so its 401 is not reported as the end of the app's. A network failure is
+ * rethrown unchanged. It never logs. `url` is a path that starts with exactly one `/`; anything else
+ * is refused before a request is made.
  */
 export async function apiFetch<T>(url: string, init: RequestInit): Promise<T> {
   const config = clientConfig;
@@ -104,8 +106,9 @@ export async function apiFetch<T>(url: string, init: RequestInit): Promise<T> {
   headers.set('X-OS-Client', config.clientHeader);
   headers.set(DAY_PAY_HEADER, 'day');
   headers.set('Accept', 'application/json');
+  const isOwnSession = !headers.has('Authorization');
   const authorization = config.getAuthorization();
-  if (authorization !== null) {
+  if (isOwnSession && authorization !== null) {
     headers.set('Authorization', authorization);
   }
 
@@ -129,7 +132,7 @@ export async function apiFetch<T>(url: string, init: RequestInit): Promise<T> {
   }
 
   const { code, fields } = await errorPartsOf(response);
-  if (response.status === 401) {
+  if (response.status === 401 && isOwnSession) {
     config.onUnauthorized();
   }
   if (response.status === 426) {

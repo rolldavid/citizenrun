@@ -1,3 +1,4 @@
+import { configureApiClient } from '@citizenrun/shared';
 import type * as shared from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,7 +8,13 @@ import { queryClient } from '@/platform/query-client';
 import { restoreKey } from '@/platform/restore-key';
 import { session } from '@/platform/session';
 import { PlatformError } from '@/platform/shared';
-import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import {
+  apiError,
+  configureTestApiClient,
+  installApiStub,
+  json,
+  TEST_API_ORIGIN,
+} from '@/test/api-stub';
 import type { ApiStub, StubReply, StubRoute } from '@/test/api-stub';
 import { restoreKeyFake } from '@/test/platform/restore-key';
 import { sessionFake } from '@/test/platform/session';
@@ -40,6 +47,7 @@ const NONCE = 'n'.repeat(43);
 const NONCE_PATH = '/v1/auth/nonce';
 const RESTORE_PATH = '/v1/auth/restore';
 const KEY_PATH = '/v1/auth/restore-key';
+const LOGOUT_PATH = '/v1/auth/logout';
 
 /** What the server reads of each response, and beside it what it never needs. */
 const ASSERTION = {
@@ -97,6 +105,14 @@ function route(path: string, reply: StubRoute['reply']): StubRoute {
 
 function requests(): string[] {
   return stub.requests.map((request) => request.path);
+}
+
+/** The Authorization value of the last request to `path`. */
+function authorizationOf(path: string): string | null {
+  const sent = vi
+    .mocked(fetch)
+    .mock.calls.filter(([input]) => input === `${TEST_API_ORIGIN}${path}`);
+  return new Headers(sent.at(-1)?.[1]?.headers).get('Authorization');
 }
 
 function ops(): string[] {
@@ -296,6 +312,66 @@ describe('restoreSession', () => {
     expect(sessionFake.calls).toEqual([]);
   });
 
+  it('ends a session that is answered after the 8 seconds, and no other', async () => {
+    const onUnauthorized = vi.fn();
+    let current: string | null = null;
+    configureApiClient({
+      origin: TEST_API_ORIGIN,
+      clientHeader: 'android/1.0.0',
+      getAuthorization: () => current,
+      credentials: 'omit',
+      onUnauthorized,
+      onUpgradeRequired: vi.fn(),
+    });
+    stub.use([
+      route(NONCE_PATH, NONCE_ANSWER),
+      route(LOGOUT_PATH, apiError(401, 'unauthenticated')),
+    ]);
+    const late = held<Response>();
+    const stubbed = vi.mocked(fetch).getMockImplementation();
+    vi.mocked(fetch).mockImplementation((input, init) =>
+      input === `${TEST_API_ORIGIN}${RESTORE_PATH}`
+        ? late.promise
+        : (stubbed?.(input, init) ?? Promise.reject(new Error('no stub'))),
+    );
+
+    await expect(run()).resolves.toBe(false);
+    expect(requests()).toEqual([NONCE_PATH]);
+
+    // The person has signed in by hand meanwhile.
+    current = 'Bearer current';
+    late.release(Response.json(RESTORED));
+    await settle();
+
+    expect(requests()).toEqual([NONCE_PATH, LOGOUT_PATH]);
+    expect(authorizationOf(LOGOUT_PATH)).toBe(`Bearer ${'r'.repeat(43)}`);
+    // Even refused, it says nothing about the session in use.
+    expect(onUnauthorized).not.toHaveBeenCalled();
+    expect(sessionFake.calls).toEqual([]);
+    expect(readMeFromCache(queryClient.get())).toBeNull();
+    expect(ops()).not.toContain('clear');
+  });
+
+  it('ends the session whose token cannot be stored and does not wait for it', async () => {
+    vi.spyOn(session, 'adopt').mockRejectedValueOnce(
+      new PlatformError('session', 'session.store_failed'),
+    );
+    stub.use([
+      route(NONCE_PATH, NONCE_ANSWER),
+      route(RESTORE_PATH, json(200, RESTORED)),
+      route(LOGOUT_PATH, { kind: 'hang' }),
+    ]);
+    await expect(restoreSession()).resolves.toBe(false);
+    expect(requests()).toEqual([NONCE_PATH, RESTORE_PATH, LOGOUT_PATH]);
+    expect(authorizationOf(LOGOUT_PATH)).toBe(`Bearer ${'r'.repeat(43)}`);
+  });
+
+  it('ends no session it signs in to', async () => {
+    await expect(restoreSession()).resolves.toBe(true);
+    await settle();
+    expect(requests()).not.toContain(LOGOUT_PATH);
+  });
+
   it('stays signed out when the token cannot be stored', async () => {
     vi.spyOn(session, 'adopt').mockRejectedValueOnce(
       new PlatformError('session', 'session.store_failed'),
@@ -376,7 +452,7 @@ describe('renewRestoreKey', () => {
     const issued = renewRestoreKey();
     setSessionPresence('absent');
     await issued;
-    expect(ops()).toEqual(['setRegistered']);
+    expect(ops()).toEqual(['setRegistered', 'setGivenUp']);
     expect(requests()).toEqual([NONCE_PATH]);
   });
 
@@ -426,6 +502,100 @@ describe('renewRestoreKey', () => {
     stub.use([route(NONCE_PATH, { kind: 'network_error' })]);
     await renewRestoreKey();
     expect(restoreKey.isRegistered()).toBe(false);
+  });
+});
+
+describe('a session that never gets a key', () => {
+  const FINAL: readonly [string, () => void, string[]][] = [
+    [
+      'too old for one',
+      () => {
+        stub.use([
+          route(NONCE_PATH, NONCE_ANSWER),
+          route(KEY_PATH, apiError(403, 'recent_sign_in_required')),
+        ]);
+      },
+      [NONCE_PATH, KEY_PATH],
+    ],
+    [
+      'on a phone that makes none',
+      () => {
+        restoreKeyFake.scriptCreate({ kind: 'unsupported' });
+      },
+      [NONCE_PATH],
+    ],
+  ];
+
+  beforeEach(() => {
+    setSessionPresence('present');
+  });
+
+  it.each(FINAL)('%s: later cold starts ask nothing', async (_name, script, sent) => {
+    script();
+    await ensureRestoreKey();
+    expect(requests()).toEqual(sent);
+    expect(restoreKey.isGivenUp()).toBe(true);
+    expect(restoreKey.isRegistered()).toBe(false);
+    // Nothing else happens: the session goes on.
+    expect(getSessionPresence()).toBe('present');
+    expect(sessionFake.calls).toEqual([]);
+
+    const calls = ops().length;
+    resetRestoreKeyAttempt(); // a new process
+    await ensureRestoreKey();
+    expect(requests()).toEqual(sent);
+    expect(ops()).toHaveLength(calls);
+  });
+
+  it.each(FINAL)('%s: the next sign-in tries again', async (_name, script) => {
+    script();
+    await renewRestoreKey();
+    expect(restoreKey.isGivenUp()).toBe(true);
+
+    restoreKeyFake.scriptCreate(CREATED);
+    stub.use([route(NONCE_PATH, NONCE_ANSWER), route(KEY_PATH, NO_CONTENT)]);
+    await renewRestoreKey();
+    expect(restoreKey.isGivenUp()).toBe(false);
+    expect(restoreKey.isRegistered()).toBe(true);
+  });
+
+  it.each(RETRYABLE.filter(([, reply]) => reply.kind !== 'hang'))(
+    'after %s the next cold start asks again, until the 24 hours are over',
+    async (_name, reply) => {
+      stub.use([route(NONCE_PATH, NONCE_ANSWER), route(KEY_PATH, reply)]);
+      await ensureRestoreKey();
+      expect(restoreKey.isGivenUp()).toBe(false);
+
+      stub.use([
+        route(NONCE_PATH, NONCE_ANSWER),
+        route(KEY_PATH, apiError(403, 'recent_sign_in_required')),
+      ]);
+      resetRestoreKeyAttempt();
+      await ensureRestoreKey();
+      expect(requests()).toEqual([NONCE_PATH, KEY_PATH, NONCE_PATH, KEY_PATH]);
+
+      resetRestoreKeyAttempt();
+      await ensureRestoreKey();
+      expect(requests()).toHaveLength(4);
+    },
+  );
+
+  it('another refusal of the request is not final', async () => {
+    stub.use([route(NONCE_PATH, NONCE_ANSWER), route(KEY_PATH, apiError(403, 'origin_rejected'))]);
+    await ensureRestoreKey();
+    expect(restoreKey.isGivenUp()).toBe(false);
+  });
+
+  it('an answer for the session before this one marks nothing', async () => {
+    const created = held<{ kind: 'unsupported' }>();
+    vi.spyOn(restoreKey, 'create').mockReturnValueOnce(created.promise);
+    const older = renewRestoreKey();
+    await settle();
+    await renewRestoreKey();
+    created.release({ kind: 'unsupported' });
+    await older;
+    expect(restoreKey.isGivenUp()).toBe(false);
+    expect(restoreKey.isRegistered()).toBe(true);
   });
 });
 

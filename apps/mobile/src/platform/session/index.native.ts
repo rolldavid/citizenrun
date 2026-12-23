@@ -146,7 +146,9 @@ async function adopt(info: { token: string | null; expiresAt: string }): Promise
   if (!TOKEN_PATTERN.test(next)) {
     throw new PlatformError('session', 'session.store_failed');
   }
-  restoreKey.setRegistered(false); // the server holds a key for the session before this one, if any
+  // Both marks are about the session before this one.
+  restoreKey.setRegistered(false);
+  restoreKey.setGivenUp(false);
   try {
     await SecureStore.setItemAsync(TOKEN_KEY, next, STORE_OPTIONS);
   } catch {

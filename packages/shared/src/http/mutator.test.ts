@@ -191,6 +191,18 @@ describe('apiFetch', () => {
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps a request's own bearer value and never reports its 401", async () => {
+    const onUnauthorized = vi.fn();
+    configureApiClient(config({ getAuthorization: () => 'Bearer current', onUnauthorized }));
+
+    const calls = fakeFetch({ status: 401, body: envelope('unauthenticated') });
+    await rejection(
+      apiFetch('/v1/auth/logout', { method: 'POST', headers: { Authorization: 'Bearer other' } }),
+    );
+    expect(headersOf(calls[0]).get('Authorization')).toBe('Bearer other');
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
   it('maps an unreadable error body to internal', async () => {
     fakeFetch({
       status: 502,

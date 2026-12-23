@@ -50,4 +50,8 @@ export interface RestoreKey {
   setRegistered(registered: boolean): void;
   /** Whether a clear has started and not finished. */
   isClearPending(): boolean;
+  /** Whether this session never gets a key (D-1081), so no later start asks again. */
+  isGivenUp(): boolean;
+  /** true once the server or the phone answered for good; false when a new session is adopted. */
+  setGivenUp(givenUp: boolean): void;
 }

@@ -21,6 +21,8 @@ type NativeRestoreCredentials = {
   isRegistered(): boolean;
   setRegistered(registered: boolean): void;
   isClearPending(): boolean;
+  isGivenUp(): boolean;
+  setGivenUp(givenUp: boolean): void;
 };
 
 type Unavailable = { kind: 'unsupported' } | { kind: 'failed'; code: RestoreKeyErrorCode };
@@ -143,6 +145,20 @@ export const restoreKey: RestoreKey = {
       return usable?.isClearPending() ?? false;
     } catch {
       return true; // unknown: never restore
+    }
+  },
+  isGivenUp: () => {
+    try {
+      return usable?.isGivenUp() ?? false;
+    } catch {
+      return false;
+    }
+  },
+  setGivenUp: (givenUp) => {
+    try {
+      usable?.setGivenUp(givenUp);
+    } catch {
+      // the mark keeps its old value
     }
   },
 };

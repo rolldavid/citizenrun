@@ -659,17 +659,20 @@ describe('session tokens', () => {
     expect(secure.deleteItemAsync).toHaveBeenCalledTimes(1);
   });
 
-  it('adopt drops the mark of the key before the token changes', async () => {
+  it('adopt drops the marks of the key before the token changes', async () => {
     const phone = await load('native');
     restoreKey.setRegistered(true);
+    restoreKey.setGivenUp(true);
     const setRegistered = vi.spyOn(restoreKey, 'setRegistered');
 
     // no new session, no new key
     await phone.session.adopt({ token: null, expiresAt: EXPIRES_AT });
     expect(restoreKey.isRegistered()).toBe(true);
+    expect(restoreKey.isGivenUp()).toBe(true);
 
     await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });
     expect(setRegistered.mock.calls).toEqual([[false]]);
+    expect(restoreKey.isGivenUp()).toBe(false);
     expect(callOrder(setRegistered)).toBeLessThan(callOrder(secure.setItemAsync));
   });
 

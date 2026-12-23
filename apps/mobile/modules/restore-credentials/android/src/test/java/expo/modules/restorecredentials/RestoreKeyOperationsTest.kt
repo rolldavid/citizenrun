@@ -192,6 +192,14 @@ class RestoreKeyOperationsTest {
   }
 
   @Test
+  fun `the given up mark lasts until it is dropped`() {
+    markers.givenUp = true
+    assertTrue(RestoreKeyMarkers(folder.root).givenUp)
+    markers.givenUp = false
+    assertFalse(RestoreKeyMarkers(folder.root).givenUp)
+  }
+
+  @Test
   fun `the marks can be set in a folder that is gone without an error`() {
     val lost = RestoreKeyMarkers(folder.root.resolve("missing"))
     lost.registered = true

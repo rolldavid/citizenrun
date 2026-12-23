@@ -11,6 +11,8 @@ export const restoreKey: RestoreKey = {
   isRegistered: () => false,
   setRegistered: () => undefined,
   isClearPending: () => false,
+  isGivenUp: () => false,
+  setGivenUp: () => undefined,
 };
 
 export type * from './types';

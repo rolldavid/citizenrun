@@ -38,5 +38,9 @@ class RestoreCredentialsModule : Module() {
     Function("setRegistered") { registered: Boolean -> markers.registered = registered }
 
     Function("isClearPending") { markers.clearPending }
+
+    Function("isGivenUp") { markers.givenUp }
+
+    Function("setGivenUp") { givenUp: Boolean -> markers.givenUp = givenUp }
   }
 }

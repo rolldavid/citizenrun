@@ -11,7 +11,8 @@ export type RestoreKeyFakeCall =
   | { op: 'create' }
   | { op: 'get' }
   | { op: 'clear' }
-  | { op: 'setRegistered'; registered: boolean };
+  | { op: 'setRegistered'; registered: boolean }
+  | { op: 'setGivenUp'; givenUp: boolean };
 
 const CREATED: RestoreKeyCreateOutcome = {
   kind: 'created',
@@ -27,6 +28,7 @@ type State = {
   clear: RestoreKeyClearOutcome;
   registered: boolean;
   clearPending: boolean;
+  givenUp: boolean;
 };
 
 function defaults(): State {
@@ -38,6 +40,7 @@ function defaults(): State {
     clear: { kind: 'cleared' },
     registered: false,
     clearPending: false,
+    givenUp: false,
   };
 }
 
@@ -75,6 +78,11 @@ export const restoreKey: RestoreKey = {
     state.registered = registered;
   },
   isClearPending: () => state.clearPending,
+  isGivenUp: () => state.givenUp,
+  setGivenUp: (givenUp) => {
+    calls.push({ op: 'setGivenUp', givenUp });
+    state.givenUp = givenUp;
+  },
 };
 
 /** Never records a challenge or a response. */

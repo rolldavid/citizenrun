@@ -17,6 +17,8 @@ const lib = vi.hoisted(() => {
     isRegistered: vi.fn<() => boolean>(),
     setRegistered: vi.fn<(registered: boolean) => void>(),
     isClearPending: vi.fn<() => boolean>(),
+    isGivenUp: vi.fn<() => boolean>(),
+    setGivenUp: vi.fn<(givenUp: boolean) => void>(),
   };
   const state: { linked: boolean; names: string[]; fill: number | null } = {
     linked: true,
@@ -184,6 +186,10 @@ describe('restore key on Android', () => {
     expect(restoreKey.isClearPending()).toBe(false);
     restoreKey.setRegistered(true);
     expect(lib.module.setRegistered).toHaveBeenCalledExactlyOnceWith(true);
+    lib.module.isGivenUp.mockReturnValue(true);
+    expect(restoreKey.isGivenUp()).toBe(true);
+    restoreKey.setGivenUp(true);
+    expect(lib.module.setGivenUp).toHaveBeenCalledExactlyOnceWith(true);
   });
 
   it('marks that cannot be read block a restore and throw nothing', async () => {
@@ -194,10 +200,14 @@ describe('restore key on Android', () => {
     lib.module.isRegistered.mockImplementation(broken);
     lib.module.isClearPending.mockImplementation(broken);
     lib.module.setRegistered.mockImplementation(broken);
+    lib.module.isGivenUp.mockImplementation(broken);
+    lib.module.setGivenUp.mockImplementation(broken);
     expect(restoreKey.isRegistered()).toBe(false);
     expect(restoreKey.isClearPending()).toBe(true);
+    expect(restoreKey.isGivenUp()).toBe(false);
     expect(() => {
       restoreKey.setRegistered(true);
+      restoreKey.setGivenUp(true);
     }).not.toThrow();
   });
 });
@@ -214,7 +224,9 @@ describe('restore key where there is none', () => {
     restoreKey.setRegistered(true);
     expect(restoreKey.isRegistered()).toBe(false);
     expect(restoreKey.isClearPending()).toBe(false);
-    for (const method of ['create', 'get', 'clear', 'setRegistered'] as const) {
+    restoreKey.setGivenUp(true);
+    expect(restoreKey.isGivenUp()).toBe(false);
+    for (const method of ['create', 'get', 'clear', 'setRegistered', 'setGivenUp'] as const) {
       expect(lib.module[method]).not.toHaveBeenCalled();
     }
   }

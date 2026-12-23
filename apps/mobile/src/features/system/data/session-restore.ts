@@ -33,8 +33,9 @@ export async function renewRestoreKey(): Promise<void> {
   lastAttempt?.abort();
   const attempt = new AbortController();
   lastAttempt = attempt;
-  // The attempt just stopped may have set the mark after the new session was adopted.
+  // The attempt just stopped may have set a mark after the new session was adopted.
   restoreKey.setRegistered(false);
+  restoreKey.setGivenUp(false);
   const stopListening = subscribeSessionPresence(() => {
     attempt.abort();
   });
@@ -43,10 +44,14 @@ export async function renewRestoreKey(): Promise<void> {
   stopListening();
 }
 
-/** At start-up: makes the key of a session that has none, unless this process has tried. Never rejects. */
+/**
+ * At start-up: makes the key of a session that has none, unless this process has tried or the session
+ * never gets one (D-1081). Never rejects.
+ */
 export async function ensureRestoreKey(): Promise<void> {
   if (!restoreKey.supported || lastAttempt !== null) return;
   if (getSessionPresence() !== 'present' || restoreKey.isRegistered()) return;
+  if (restoreKey.isGivenUp()) return;
   await renewRestoreKey();
 }
 
