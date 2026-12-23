@@ -1,14 +1,22 @@
 // The uncached tile budget's measuring tool (TEST-perf-tiles, BUD-tile-uncached, D-100):
 //   tsx scripts/perf/tiles.ts --base-url <url> --out <file> [--version <v>] [--prewarm-log <file>]
+//     [--require-fresh-version]
+//   tsx scripts/perf/tiles.ts --base-url http://localhost:8080 --new-version [--admin-url <url>]
 // Zooms 9 to 14 are measured over HTTP as the server time of 200 tiles never requested for the
 // version, one at a time; zooms 3 to 8 are read from J-tiles.prewarm's done line (D-710). A record
-// holds durations, sizes, tile numbers, counts and labels only. Importing this file runs nothing.
+// holds durations, sizes, tile numbers, counts and labels only.
+// On the local stand-in only, --require-fresh-version refuses a version that already has a cached
+// tile at zoom 9 or above, and --new-version samples nothing: it reloads the newest loaded full
+// bundle on the local admin server (E-ADM-03, D-801) and waits for the new tile version.
+// Exit codes: 0 done, 2 arguments or a run that cannot measure, 3 a version already sampled, 4 a
+// reload with no new version within 3 hours. Importing this file runs nothing.
 import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { arch, cpus, platform } from 'node:os';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ListObjectsV2Command } from '@aws-sdk/client-s3';
 import { TILE_LAYERS, TILE_VERSION_PATTERN } from '@citizenrun/db';
 import type { TileLayer } from '@citizenrun/db';
 import {
@@ -19,15 +27,31 @@ import {
   tilesInBox,
 } from '@citizenrun/shared';
 import type { LngLat, MapArea, TileXY } from '@citizenrun/shared';
+import { createS3Client } from '@citizenrun/shared/storage';
 import { z } from 'zod';
-import { nearestRankP95 as nearestRank, serverTimingMs } from './api.ts';
+import { repoRoot } from '../lib/repo-root.ts';
+import {
+  PerfArgsError,
+  STANDIN_BASE_URL,
+  nearestRankP95 as nearestRank,
+  serverTimingMs,
+} from './api.ts';
+import { PerfAccountError, signIn } from './perf-account.ts';
+import type { ApiCall } from './perf-account.ts';
 import { PERF_POINTS } from './points.ts';
 
 export type TilesArgs = {
   baseUrl: string;
-  out: string;
+  /** Null only with `--new-version`, which writes no record. */
+  out: string | null;
   version: string | null;
   prewarmLog: string | null;
+  /** `--require-fresh-version`: exit 3 when the version already has a tile at zoom 9 or above. */
+  requireFreshVersion: boolean;
+  /** `--new-version`: reload the newest full bundle, wait for its tile version and exit. */
+  newVersion: boolean;
+  /** `--admin-url <url>`: the admin server of a `--new-version` run. */
+  adminUrl: string;
 };
 
 export type ZoomBand = 0 | 1 | 2 | 3 | 'p';
@@ -67,20 +91,46 @@ export const TILE_PERF_POINTS: readonly LngLat[] = PERF_POINTS.map((point): LngL
 ]);
 
 /** A bad argument; its message names the flag and never repeats a value. */
-export class TilesArgsError extends Error {}
+export class TilesArgsError extends PerfArgsError {}
+
+/** The admin stack attached to the stand-in's database (D-801), the only one a run may call. */
+export const STANDIN_ADMIN_URL = 'http://localhost:8070';
 
 const VALUE_FLAGS: ReadonlySet<string> = new Set([
   '--base-url',
   '--out',
   '--version',
   '--prewarm-log',
+  '--admin-url',
 ]);
+const SWITCH_FLAGS: ReadonlySet<string> = new Set(['--require-fresh-version', '--new-version']);
 
-/** Parses the run's arguments: --base-url and --out are required, --version and --prewarm-log optional. */
+/** PerfArgsError unless the URL is exactly the local stand-in's, http://localhost:8080. */
+export function assertLocalBaseUrl(url: string): void {
+  if (url !== STANDIN_BASE_URL) {
+    throw new TilesArgsError(
+      `--base-url must be ${STANDIN_BASE_URL} with --require-fresh-version or --new-version`,
+    );
+  }
+}
+
+/**
+ * Parses the run's arguments: --base-url and --out are required, --version, --prewarm-log and
+ * --require-fresh-version optional; --new-version is a mode of its own that takes only --base-url
+ * and --admin-url.
+ */
 export function parseTilesArgs(argv: readonly string[]): TilesArgs {
   const values = new Map<string, string>();
+  const switches = new Set<string>();
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i] ?? '';
+    if (SWITCH_FLAGS.has(arg)) {
+      if (switches.has(arg)) {
+        throw new TilesArgsError(`${arg} is given twice`);
+      }
+      switches.add(arg);
+      continue;
+    }
     if (!VALUE_FLAGS.has(arg)) {
       const name = arg.startsWith('--')
         ? (arg.split('=')[0] ?? arg)
@@ -99,6 +149,34 @@ export function parseTilesArgs(argv: readonly string[]): TilesArgs {
   }
   const baseUrl = values.get('--base-url');
   const out = values.get('--out');
+  const requireFreshVersion = switches.has('--require-fresh-version');
+  const adminUrl = values.get('--admin-url');
+  if (switches.has('--new-version')) {
+    for (const flag of ['--out', '--version', '--prewarm-log', '--require-fresh-version']) {
+      if (values.has(flag) || switches.has(flag)) {
+        throw new TilesArgsError(`${flag} is not allowed with --new-version`);
+      }
+    }
+    if (baseUrl === undefined) {
+      throw new TilesArgsError('--base-url is required');
+    }
+    assertLocalBaseUrl(baseUrl);
+    if (adminUrl !== undefined && adminUrl !== STANDIN_ADMIN_URL) {
+      throw new TilesArgsError(`--admin-url must be ${STANDIN_ADMIN_URL}`);
+    }
+    return {
+      baseUrl,
+      out: null,
+      version: null,
+      prewarmLog: null,
+      requireFreshVersion: false,
+      newVersion: true,
+      adminUrl: STANDIN_ADMIN_URL,
+    };
+  }
+  if (adminUrl !== undefined) {
+    throw new TilesArgsError('--admin-url is allowed only with --new-version');
+  }
   if (baseUrl === undefined && out === undefined) {
     throw new TilesArgsError('--base-url and --out are required');
   }
@@ -124,11 +202,17 @@ export function parseTilesArgs(argv: readonly string[]): TilesArgs {
   if (version !== null && !TILE_VERSION_PATTERN.test(version)) {
     throw new TilesArgsError('--version is not a tile version');
   }
+  if (requireFreshVersion) {
+    assertLocalBaseUrl(baseUrl);
+  }
   return {
     baseUrl: baseUrl.replace(/\/+$/, ''),
     out,
     version,
     prewarmLog: values.get('--prewarm-log') ?? null,
+    requireFreshVersion,
+    newVersion: false,
+    adminUrl: STANDIN_ADMIN_URL,
   };
 }
 
@@ -572,6 +656,14 @@ export function tilePath(version: string, layer: TileLayer, tile: TileXY): strin
   return `/tiles/${version}/${layerPath}/${String(tile.z)}/${String(tile.x)}/${String(tile.y)}.mvt`;
 }
 
+const TILE_KEY = /^tiles\/[^/]+\/[^/]+\/([0-9]{1,2})\/[0-9]+\/[0-9]+$/;
+
+/** The zoom of a stored tile's key, `tiles/<version>/<layer>/<z>/<x>/<y>`; null for any other key. */
+export function tileZoomOf(key: string): number | null {
+  const zoom = TILE_KEY.exec(key)?.[1];
+  return zoom === undefined ? null : Number(zoom);
+}
+
 export type TilesDeps = {
   fetch: typeof fetch;
   readText: (path: string) => Promise<string | null>;
@@ -580,11 +672,21 @@ export type TilesDeps = {
   gitSha: () => string;
   device: (environment: Environment) => string;
   now: () => Date;
+  sleep: (ms: number) => Promise<void>;
+  nowMs: () => number;
+  /** The keys of the stand-in's media bucket under a prefix. */
+  mediaKeys: (prefix: string) => AsyncIterable<string>;
+  /** The app's version, for the admin server's client header. */
+  appVersion: () => Promise<string>;
 };
 
 const EXIT_DONE = 0;
 const EXIT_TOOL = 2;
 const EXIT_STALE = 3;
+const EXIT_NO_NEW_VERSION = 4;
+
+/** The lowest zoom the run samples over HTTP. */
+const LOWEST_HTTP_ZOOM = 9;
 
 /** The run stopped; its message names a route pattern or a count, never a tile. */
 class RunError extends Error {}
@@ -620,7 +722,7 @@ async function getJson(
 }
 
 async function resolveVersion(deps: TilesDeps, args: TilesArgs): Promise<string> {
-  if (args.version !== null) {
+  if (args.version !== null && !args.requireFreshVersion) {
     return args.version;
   }
   const meta = await getJson(deps, args.baseUrl, '/v1/map/meta');
@@ -631,7 +733,23 @@ async function resolveVersion(deps: TilesDeps, args: TilesArgs): Promise<string>
   if (!TILE_VERSION_PATTERN.test(version)) {
     throw new RunError('GET /v1/map/meta answered a tileVersion that is not a version');
   }
+  if (args.version !== null && args.version !== version) {
+    throw new RunError('--version is not the current tile version');
+  }
   return version;
+}
+
+/** Whether the media bucket already holds a tile of the version at a zoom the run samples. */
+async function hasSampledZoom(deps: TilesDeps, version: string): Promise<boolean> {
+  try {
+    for await (const key of deps.mediaKeys(`tiles/${version}/`)) {
+      if ((tileZoomOf(key) ?? 0) >= LOWEST_HTTP_ZOOM) return true;
+    }
+  } catch {
+    // The store's own error may name its endpoint or key.
+    throw new RunError('the media bucket could not be listed');
+  }
+  return false;
 }
 
 async function isStale(deps: TilesDeps, out: string, version: string): Promise<boolean> {
@@ -694,7 +812,157 @@ async function requestTile(
   };
 }
 
-/** Runs the measurement; 0 once the record is written (pass or miss), 2 when the tool cannot measure, 3 for a stale run. */
+// The account whose sign-in reaches the admin routes; the stand-in names it in ADMIN_EMAILS.
+const ADMIN_EMAIL = 'admin@example.test';
+const VERIFY_PATH = '/v1/auth/email/verify';
+const MAILBOX_WAIT_MS = 15_000;
+const MAILBOX_POLL_MS = 500;
+const VERSION_POLL_MS = 30_000;
+const VERSION_WAIT_MS = 3 * 60 * 60_000;
+
+/** One web client of an origin: its headers on every request, and its cookies held in memory. */
+function browserCall(deps: TilesDeps, origin: string, client: string): ApiCall {
+  const cookies = new Map<string, string>();
+  return async (method, path, body) => {
+    const headers: Record<string, string> = { 'X-OS-Client': client, Origin: origin };
+    if (cookies.size > 0) {
+      headers.Cookie = [...cookies].map(([name, value]) => `${name}=${value}`).join('; ');
+    }
+    if (body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+    }
+    let response: Response;
+    let text: string;
+    try {
+      response = await deps.fetch(`${origin}${path}`, {
+        method,
+        headers,
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        redirect: 'manual',
+      });
+      text = await response.text();
+    } catch {
+      throw new RunError(`${method} request to ${origin} failed: no answer`);
+    }
+    for (const line of response.headers.getSetCookie()) {
+      const pair = line.split(';')[0] ?? '';
+      const at = pair.indexOf('=');
+      if (at > 0) cookies.set(pair.slice(0, at).trim(), pair.slice(at + 1).trim());
+    }
+    let parsed: unknown = null;
+    try {
+      parsed = text === '' ? null : JSON.parse(text);
+    } catch {
+      parsed = null;
+    }
+    return { status: response.status, body: parsed };
+  };
+}
+
+/** The newest sign-in code the server's development mailbox holds for the admin (E-AUTH-11). */
+async function mailboxCode(deps: TilesDeps, call: ApiCall): Promise<string> {
+  const until = deps.nowMs() + MAILBOX_WAIT_MS;
+  for (;;) {
+    const answer = await call('POST', '/v1/dev/mailbox', { to: ADMIN_EMAIL });
+    const code = field(answer.body, 'code');
+    if (answer.status === 200 && typeof code === 'string') {
+      return code;
+    }
+    if (answer.status !== 404 || deps.nowMs() >= until) {
+      throw new PerfAccountError(`POST /v1/dev/mailbox answered ${String(answer.status)}`);
+    }
+    await deps.sleep(MAILBOX_POLL_MS);
+  }
+}
+
+/**
+ * The shared sign-in with a mailed code: the code exists only once the start request has answered,
+ * so it is read from the mailbox at the first verify request and put into each one.
+ */
+async function signInAsAdmin(deps: TilesDeps, call: ApiCall, server: string): Promise<void> {
+  let code: string | null = null;
+  const withCode: ApiCall = async (method, path, body) => {
+    if (path !== VERIFY_PATH) return call(method, path, body);
+    code ??= await mailboxCode(deps, call);
+    return call(method, path, { ...(body as Record<string, unknown>), code });
+  };
+  try {
+    await signIn(withCode, ADMIN_EMAIL, '', 'web');
+  } catch (error) {
+    if (error instanceof PerfAccountError) {
+      throw new RunError(`${server}: ${error.message}`);
+    }
+    throw error;
+  }
+}
+
+function errorCodeOf(body: unknown): string {
+  const code = field(field(body, 'error'), 'code');
+  return typeof code === 'string' ? code : 'no_error_code';
+}
+
+/** The stand-in's current tile version, `none` before the first; null when it did not answer one. */
+async function currentVersion(call: ApiCall): Promise<string | null> {
+  const meta = await call('GET', '/v1/map/meta');
+  const version = field(meta.body, 'tileVersion');
+  return meta.status === 200 && typeof version === 'string' ? version : null;
+}
+
+/** Reloads the newest loaded full bundle (E-ADM-01, E-ADM-03) and waits for its tile version. */
+async function makeNewVersion(deps: TilesDeps, args: TilesArgs): Promise<number> {
+  const standIn = browserCall(deps, args.baseUrl, PERF_TILE_CLIENT);
+  const admin = browserCall(deps, args.adminUrl, `web/${await deps.appVersion()}`);
+  const before = await currentVersion(standIn);
+  if (before === null) {
+    throw new RunError('GET /v1/map/meta answered no tileVersion');
+  }
+  // The admin server signs in an existing account only, so the public sign-in makes it first.
+  await signInAsAdmin(deps, standIn, 'the stand-in');
+  await signInAsAdmin(deps, admin, 'the admin server');
+
+  const bundles = await admin('GET', '/v1/admin/bundles?kind=full&status=loaded&limit=1');
+  if (bundles.status !== 200) {
+    throw new RunError(
+      `GET /v1/admin/bundles answered ${String(bundles.status)} ${errorCodeOf(bundles.body)}`,
+    );
+  }
+  const items = field(bundles.body, 'items');
+  const bundleId = Array.isArray(items) ? field(items[0], 'id') : undefined;
+  if (typeof bundleId !== 'string') {
+    throw new RunError('the stand-in has no loaded full bundle');
+  }
+  const reload = await admin(
+    'POST',
+    `/v1/admin/bundles/${encodeURIComponent(bundleId)}/reload`,
+    {},
+  );
+  if (reload.status !== 202) {
+    throw new RunError(
+      `POST /v1/admin/bundles/:id/reload answered ${String(reload.status)} ${errorCodeOf(reload.body)}`,
+    );
+  }
+  deps.print(`old tile version ${before}`);
+
+  const until = deps.nowMs() + VERSION_WAIT_MS;
+  while (deps.nowMs() < until) {
+    await deps.sleep(VERSION_POLL_MS);
+    let version: string | null = null;
+    try {
+      version = await currentVersion(standIn);
+    } catch (error) {
+      // One poll without an answer is no verdict on a reload that takes an hour or more.
+      if (!(error instanceof RunError)) throw error;
+    }
+    if (version !== null && version !== before && TILE_VERSION_PATTERN.test(version)) {
+      deps.print(`new tile version ${version}`);
+      return EXIT_DONE;
+    }
+  }
+  deps.print('perf:tiles: no new tile version within 3 hours');
+  return EXIT_NO_NEW_VERSION;
+}
+
+/** Runs the measurement or `--new-version`; 0 once the record is written (pass or miss) or the version is new, 2 when the tool cannot measure, 3 for a version already sampled, 4 when no new version came. */
 export async function main(argv: readonly string[], deps: TilesDeps): Promise<number> {
   let args: TilesArgs;
   try {
@@ -703,16 +971,24 @@ export async function main(argv: readonly string[], deps: TilesDeps): Promise<nu
     if (error instanceof TilesArgsError) {
       deps.print(`perf:tiles: ${error.message}`);
       deps.print(
-        'usage: tsx scripts/perf/tiles.ts --base-url <url> --out <file> [--version <v>] [--prewarm-log <file>]',
+        'usage: tsx scripts/perf/tiles.ts --base-url <url> --out <file> [--version <v>] [--prewarm-log <file>] [--require-fresh-version], or --base-url <url> --new-version [--admin-url <url>]',
       );
       return EXIT_TOOL;
     }
     throw error;
   }
+  const { out } = args;
   try {
+    if (args.newVersion || out === null) {
+      return await makeNewVersion(deps, args);
+    }
     const version = await resolveVersion(deps, args);
-    if (await isStale(deps, args.out, version)) {
+    if (await isStale(deps, out, version)) {
       deps.print('tiles for this version were already requested; make a new version first');
+      return EXIT_STALE;
+    }
+    if (args.requireFreshVersion && (await hasSampledZoom(deps, version))) {
+      deps.print('current tile version already has tiles at zoom 9 or above');
       return EXIT_STALE;
     }
     const areas = await readAreas(deps, args.baseUrl);
@@ -777,7 +1053,7 @@ export async function main(argv: readonly string[], deps: TilesDeps): Promise<nu
       prewarm,
       notes,
     });
-    await deps.writeText(args.out, `${JSON.stringify(record, null, 2)}\n`);
+    await deps.writeText(out, `${JSON.stringify(record, null, 2)}\n`);
     for (const line of summaryLines(record)) {
       deps.print(line);
     }
@@ -788,6 +1064,42 @@ export async function main(argv: readonly string[], deps: TilesDeps): Promise<nu
       return EXIT_TOOL;
     }
     throw error;
+  }
+}
+
+const STANDIN_MEDIA_BUCKET = 'standin-media';
+
+/** The environment's value, else the compose store's public one. */
+function mediaSetting(name: string, fallback: string): string {
+  const value = process.env[name];
+  return value === undefined || value === '' ? fallback : value;
+}
+
+async function* listMediaKeys(prefix: string): AsyncGenerator<string> {
+  const client = createS3Client({
+    endpoint: mediaSetting('MEDIA_ENDPOINT', 'http://localhost:8333'),
+    region: mediaSetting('MEDIA_REGION', 'us-east-1'),
+    accessKeyId: mediaSetting('MEDIA_ACCESS_KEY_ID', 'osdev'),
+    secretAccessKey: mediaSetting('MEDIA_SECRET_ACCESS_KEY', 'osdev-secret-key'),
+    forcePathStyle: mediaSetting('S3_FORCE_PATH_STYLE', 'true') === 'true',
+  });
+  try {
+    let token: string | undefined;
+    do {
+      const page = await client.send(
+        new ListObjectsV2Command({
+          Bucket: STANDIN_MEDIA_BUCKET,
+          Prefix: prefix,
+          ContinuationToken: token,
+        }),
+      );
+      for (const object of page.Contents ?? []) {
+        if (object.Key !== undefined) yield object.Key;
+      }
+      token = page.IsTruncated === true ? page.NextContinuationToken : undefined;
+    } while (token !== undefined);
+  } finally {
+    client.destroy();
   }
 }
 
@@ -812,6 +1124,18 @@ if (entry !== undefined && realpathSync(entry) === fileURLToPath(import.meta.url
     gitSha: () => execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
     device: deviceFor,
     now: () => new Date(),
+    sleep: (ms) =>
+      new Promise((resolve) => {
+        setTimeout(resolve, ms);
+      }),
+    nowMs: () => performance.now(),
+    mediaKeys: listMediaKeys,
+    appVersion: async () =>
+      z
+        .object({ version: z.string() })
+        .parse(
+          JSON.parse(await readFile(join(repoRoot(), 'apps', 'mobile', 'package.json'), 'utf8')),
+        ).version,
   };
   process.exitCode = await main(process.argv.slice(2), deps);
 }
