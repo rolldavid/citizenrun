@@ -1269,4 +1269,43 @@ describe('Dataverse catalog bucket cache and outage fallback', () => {
     expect(recovered.status).toBe('ok');
     expect(stale.fetcher.requests.map((r) => r.url)).toEqual([DATAVERSE_SEARCH_URL]);
   });
+
+  it('falls back to an already-stored bucket edition when Dataverse is blocked and no catalog cache exists', async () => {
+    const body = await savedText('medsl-2022-ut-local-excerpt.csv');
+    const md5 = createHash('md5').update(body).digest('hex');
+    const meta = await savedMetadata(2022);
+    for (const { dataFile } of meta.data.latestVersion.files) {
+      if (dataFile.filename === '2022-nd-local-precinct-general.tab') dataFile.md5 = md5;
+    }
+    const doi = RELEASE_DOIS[2022];
+    const first = scriptedRun((url) => {
+      if (url === DATAVERSE_SEARCH_URL) {
+        return json({
+          status: 'OK',
+          data: {
+            items: [{ name: 'Precinct-Level Returns 2022 by Individual State', global_id: doi }],
+          },
+        });
+      }
+      if (url === `${DATAVERSE}/api/datasets/:persistentId/?persistentId=${doi}`) {
+        return json({ status: 'OK', ...meta });
+      }
+      return url.startsWith(`${DATAVERSE}/api/access/datafile/`)
+        ? { kind: 'body', contentType: 'text/csv', body }
+        : undefined;
+    });
+    const initial = await loadMedslYear(first.ctx, 2022, 'ND');
+    expect(initial.status).toBe('ok');
+    // Remove the catalog cache so only the stored dataset edition remains in the bucket.
+    await first.bucket.delete(['datasets/medsl-dataverse-catalog.json']);
+
+    const blocked = scriptedRun(() => ({ kind: 'disallowed', reason: 'blocked_host' }));
+    const blockedCtx = { ...blocked.ctx, bucket: first.bucket };
+    const recovered = await loadMedslYear(blockedCtx, 2022, 'ND');
+    expect(recovered.status).toBe('ok');
+    if (recovered.status === 'ok' && initial.status === 'ok') {
+      expect(recovered.edition).toBe(initial.edition);
+      expect(recovered.datasetId).toBe('medsl-precinct-2022');
+    }
+  });
 });

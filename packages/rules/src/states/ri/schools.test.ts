@@ -222,7 +222,7 @@ describe('RI school and education part', () => {
     const party = byKind(tracksOf(TOWN, primary('2024-09-10')), 'party_primary');
     expect(party.petitionOpens).toBeNull();
     expect(party.signatures).toBeNull();
-    expect(party.fee).toBeNull();
+    expect(party.fee?.value).toEqual({ kind: 'none' });
   });
 
   it('the Newport committee alone takes the statutory 100-signature requirement', () => {

@@ -767,15 +767,20 @@ describe('New Mexico statute pass, court', () => {
         p.quote !== null,
       ]),
     ).toEqual([['bail-and-sentencing', 2, true]]);
-    // The probate judge's estates jurisdiction (art. VI, § 23) has no id, so the entry gives no
-    // powers and the trial judge's national defaults stand, unquoted.
+    // Probate judges carry their cited constitutional power in place of trial-judge defaults.
     for (const [key, title] of [
       [BERNALILLO, 'Bernalillo County Probate Judge'],
       [LEA, 'Lea County Probate Judge'],
     ] as const) {
       expect(powersOf(key, title), title).toEqual([
-        { power_id: 'bail-and-sentencing', relevance: 3, quote: null, source_url: null },
-        { power_id: 'housing-court', relevance: 2, quote: null, source_url: null },
+        {
+          power_id: 'public-fund-investment',
+          relevance: 1,
+          quote:
+            "A probate court is hereby established for each county, which shall be a court of record, and, until otherwise provided by law, shall have the same jurisdiction as heretofore exercised by the probate courts of New Mexico and shall also have jurisdiction to determine heirship with respect to real property in all proceedings for the administration of decedents' estates.",
+          source_url:
+            'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf',
+        },
       ]);
     }
   });

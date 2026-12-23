@@ -6,7 +6,7 @@ import type { DimensionValue, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { elevationStyle } from '@/ui/elevation';
-import { usePulse } from '@/ui/motion';
+import { usePulse, useScreenFocused } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
@@ -90,7 +90,8 @@ export function Skeleton({
 }: SkeletonProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
-  const pulse = usePulse(true);
+  // MO-loading: the pulse stops while another screen covers this one.
+  const pulse = usePulse(useScreenFocused());
   const ground = { backgroundColor: theme.color.skeleton };
 
   const block = (style: ViewStyle, key?: number): JSX.Element => (

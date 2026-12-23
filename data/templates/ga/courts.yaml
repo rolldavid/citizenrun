@@ -7191,7 +7191,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -7265,7 +7266,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -7339,7 +7341,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -7413,7 +7416,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -7487,7 +7491,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -7561,7 +7566,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -7635,7 +7641,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -7709,7 +7716,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -7783,7 +7791,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -7857,7 +7866,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -7931,7 +7941,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -8005,7 +8016,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -8079,7 +8091,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -8153,7 +8166,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -8227,7 +8241,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -8301,7 +8316,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -8375,7 +8391,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -8449,7 +8466,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -8523,7 +8541,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -8727,7 +8746,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -8801,7 +8821,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -8875,7 +8896,8 @@ government_types:
             source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf'
             quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: 'O.C.G.A. § 15-7-4(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

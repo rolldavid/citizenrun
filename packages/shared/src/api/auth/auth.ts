@@ -14,12 +14,14 @@ import type {
   AppleHandoffBody,
   AppleNotificationBody,
   CreateAuthNonceBody,
+  CreateRestoreKeyBody,
   EmailStartResult,
   ErrorEnvelope,
   LogoutAllBody,
   LogoutBody,
   NonceResult,
   ReceiveAppleNotificationResponse,
+  RestoreSessionBody,
   SessionInfo,
   SignInWithAppleBody,
   SignInWithGoogleBody,
@@ -875,4 +877,162 @@ export const useCreateAuthNonce = <TError = ErrorType<ErrorEnvelope>, TContext =
   TContext
 > => {
   return useMutation(getCreateAuthNonceMutationOptions(options), queryClient);
+};
+export const getRestoreSessionUrl = () => {
+  return `/v1/auth/restore`;
+};
+
+export const restoreSession = async (
+  restoreSessionBody: RestoreSessionBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<SessionInfo> => {
+  return apiFetch<SessionInfo>(getRestoreSessionUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(restoreSessionBody),
+  });
+};
+
+export const getRestoreSessionMutationKey = () => ['restoreSession'] as const;
+
+export const getRestoreSessionMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof restoreSession>>,
+    TError,
+    RestoreSessionMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof restoreSession>>,
+  TError,
+  RestoreSessionMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRestoreSessionMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof restoreSession>>,
+    RestoreSessionMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return restoreSession(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RestoreSessionMutationResult = NonNullable<Awaited<ReturnType<typeof restoreSession>>>;
+export type RestoreSessionMutationBody = RestoreSessionBody;
+export type RestoreSessionMutationError = ErrorType<ErrorEnvelope>;
+export type RestoreSessionMutationVariables = { data: RestoreSessionBody };
+
+export const useRestoreSession = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof restoreSession>>,
+      TError,
+      RestoreSessionMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof restoreSession>>,
+  TError,
+  RestoreSessionMutationVariables,
+  TContext
+> => {
+  return useMutation(getRestoreSessionMutationOptions(options), queryClient);
+};
+export const getCreateRestoreKeyUrl = () => {
+  return `/v1/auth/restore-key`;
+};
+
+export const createRestoreKey = async (
+  createRestoreKeyBody: CreateRestoreKeyBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getCreateRestoreKeyUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(createRestoreKeyBody),
+  });
+};
+
+export const getCreateRestoreKeyMutationKey = () => ['createRestoreKey'] as const;
+
+export const getCreateRestoreKeyMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createRestoreKey>>,
+    TError,
+    CreateRestoreKeyMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createRestoreKey>>,
+  TError,
+  CreateRestoreKeyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateRestoreKeyMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createRestoreKey>>,
+    CreateRestoreKeyMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createRestoreKey(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateRestoreKeyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createRestoreKey>>
+>;
+export type CreateRestoreKeyMutationBody = CreateRestoreKeyBody;
+export type CreateRestoreKeyMutationError = ErrorType<ErrorEnvelope>;
+export type CreateRestoreKeyMutationVariables = { data: CreateRestoreKeyBody };
+
+export const useCreateRestoreKey = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createRestoreKey>>,
+      TError,
+      CreateRestoreKeyMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createRestoreKey>>,
+  TError,
+  CreateRestoreKeyMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateRestoreKeyMutationOptions(options), queryClient);
 };

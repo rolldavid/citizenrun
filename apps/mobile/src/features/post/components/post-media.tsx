@@ -88,7 +88,7 @@ function useAfter(from: boolean, wait: number): boolean {
  * the 4:5 box a grid cell's photo grows into. The box is ready once it stands where it stays and,
  * where the post took the place of its loading box, once its media has faded in. A video shows
  * its poster while a photo may still be flying to the box, and its player mounts once the photo
- * has landed (D-177). A post that is not live shows its state in the box, and nothing lands there.
+ * has landed and its copy has gone (D-177). A post that is not live shows its state in the box, and nothing lands there.
  */
 export function PostMediaBox({
   data,
@@ -97,8 +97,9 @@ export function PostMediaBox({
   settled = true,
 }: PostMediaBoxProps): JSX.Element {
   // A photo that grew into the box has landed the length of MO-grid-to-post after the box stood
-  // where it stays. The box cannot tell whether a photo is on its way, so every box waits.
-  const landed = useAfter(settled, motion.duration.gridToPost);
+  // where it stays, and its copy has left the box a fade later. The box cannot tell whether a
+  // photo is on its way, so every box waits.
+  const landed = useAfter(settled, motion.duration.gridToPost + motion.duration.fade);
   // The media fades in over its flat color when it is first drawn (MO-loading). Where the post
   // arrived after its loading box, a photo may be standing on that box: the box holds it until the
   // fade is over, so the photo never gives way to the flat color. A post that was there when its

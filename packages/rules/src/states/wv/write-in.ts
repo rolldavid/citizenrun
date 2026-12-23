@@ -12,13 +12,12 @@ export function writeInRecipient(
   value: 'Secretary of State' | 'the clerk of the county commission',
   recipient: Citation,
 ): Computed<string> | null {
-  if (election < WV_REVIEWED) return null;
+  if (election < recipient.validFrom) return null;
   return {
     value,
     citation: {
       ...recipient,
-      citation: recipient.citation + ', as directed by § 3-6-4a(b)',
-      validFrom: WV_REVIEWED,
+      citation: recipient.citation + ', as directed by W. Va. Code § 3-6-4a(b)',
     },
   };
 }

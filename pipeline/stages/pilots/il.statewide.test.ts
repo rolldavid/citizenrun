@@ -503,9 +503,33 @@ describe('Illinois statute pass, statewide', () => {
       merged.expand.officePowers
         .filter((p) => p.office_key === sers)
         .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
-    ).toEqual([['pension-investment', 3, null, null, 'low']]);
-    expect(entry('lieutenant-governor').powers).toEqual([]);
-    expect(powerRows('Lieutenant Governor of Illinois')).toEqual([]);
+    ).toEqual([
+      [
+        'pension-investment',
+        3,
+        "To establish rules and regulations and formulate policy for proper operation of the system and the transaction of its business; to prescribe rules for the determination of the value of maintenance, board, lodging, laundry, and other allowances to employees in lieu of money; to maintain a separate account on each member's contribution, and submit a statement of account to each member annually.",
+        'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K14-135.03.htm',
+        'low',
+      ],
+    ]);
+    expect(entry('lieutenant-governor').powers).toEqual([
+      {
+        power: 'state-legislation',
+        relevance: 1,
+        citation: 'Ill. Const. art. V, § 14',
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm',
+        quote:
+          'The Lieutenant Governor shall perform the duties and exercise the powers in the Executive Branch that may be delegated to him by the Governor and that may be prescribed by law.',
+      },
+    ]);
+    expect(powerRows('Lieutenant Governor of Illinois')).toEqual([
+      [
+        'state-legislation',
+        1,
+        'https://ilga.gov/commission/lrb/con5.htm',
+        'The Lieutenant Governor shall perform the duties and exercise the powers in the Executive Branch that may be delegated to him by the Governor and that may be prescribed by law.',
+      ],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

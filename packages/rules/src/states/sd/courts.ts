@@ -5,6 +5,7 @@
 // State to be placed on the retention ballot. No write-in vote is counted (SDCL 12-20-21.2), and a
 // judicial candidate is nominated only under chapter 12-9 (SDCL 12-9-1), so neither the write-in nor
 // the independent track exists.
+import { SD_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -321,7 +322,7 @@ function emptyTrack(track: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: { value: { kind: 'none' }, citation: SD_NO_FEE },
     signatures: null,
     alternatives: [],
     whereToFile: null,

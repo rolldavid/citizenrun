@@ -265,6 +265,22 @@ describe('Menu', () => {
     expect(within(surface).queryByRole('button', { name: 'Close' })).toBeNull();
   });
 
+  it('does not fix the height of its text, and keeps room round a label that wraps', () => {
+    for (const at of [COMPACT, MEDIUM, EXPANDED]) {
+      draw(STATES.otherPost, at);
+      for (const row of rows()) {
+        const box = boxOf(row);
+        // As high as a target at least, and as much higher as its label needs.
+        expect(box.style.height).toBe('');
+        expect(box.style.maxHeight).toBe('');
+        expect(parseFloat(box.style.minHeight)).toBeGreaterThanOrEqual(size.listRowCompact);
+        // Two lines of a label never touch the rows above and below.
+        expect(box.style.paddingTop).toBe(`${String(space.x2)}px`);
+        expect(box.style.paddingBottom).toBe(`${String(space.x2)}px`);
+      }
+    }
+  });
+
   it('a closed menu draws nothing', () => {
     for (const at of [COMPACT, EXPANDED]) {
       cleanup();

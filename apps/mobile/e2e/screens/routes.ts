@@ -132,6 +132,18 @@ function typeHandle(value: string): (page: Page) => Promise<void> {
   return (page) => typeInto(page, 'onboarding.handle-field', value);
 }
 
+/**
+ * Types the start of an address into a location screen's field and waits for the button that finds
+ * the districts of a typed address. The button is drawn only while the field holds three characters
+ * or more, and what is typed is the screen's own state, which no fixture holds.
+ */
+function typeAddress(field: string, find: string): (page: Page) => Promise<void> {
+  return async (page) => {
+    await typeInto(page, field, '100 Fixture Street');
+    await expect(page.getByTestId(find)).toBeVisible();
+  };
+}
+
 /** The longest handle the field takes, which is the one its line about length stands under. */
 const LONGEST_HANDLE = 'test_fixture_handles';
 
@@ -3191,6 +3203,7 @@ export const SCREENS: ScreenEntry[] = [
     id: 'onboarding-location-location-suggestions-none',
     path: '/dev/screens/onboarding-location/locationSuggestionsNone',
     auth: 'none',
+    prepare: typeAddress('onboarding.location-address', 'onboarding.location-find'),
   },
   {
     id: 'onboarding-location-location-sending',
@@ -4851,6 +4864,7 @@ export const SCREENS: ScreenEntry[] = [
     id: 'settings-location-location-suggestions-none',
     path: '/dev/screens/settings-location/locationSuggestionsNone',
     auth: 'none',
+    prepare: typeAddress('settings.location-address', 'settings.location-find'),
   },
   {
     id: 'settings-location-location-sending',
@@ -4921,6 +4935,12 @@ export const SCREENS: ScreenEntry[] = [
     id: 'settings-location-settings-location-long-text',
     path: '/dev/screens/settings-location/settingsLocationLongText',
     auth: 'none',
+  },
+  {
+    id: 'settings-location-remove-dialog',
+    path: '/dev/screens/settings-location/settingsLocationSet',
+    auth: 'none',
+    prepare: openSettingsDialog('settings.location-remove', 'settings.location-remove-dialog'),
   },
   {
     id: 'settings-location-settings-location-remove-sending',

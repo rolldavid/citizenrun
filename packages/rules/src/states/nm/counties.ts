@@ -40,7 +40,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
-import { PETITION_OFFICE_NO_FEE } from './statewide.ts';
+import { PETITION_OFFICE_NO_FEE, PRIMARY_WRITE_IN_PETITION } from './statewide.ts';
 
 export const NM_COUNTY_ROW = 'nm_county_row';
 export const NM_COUNTY_COMMISSION = 'nm_county_commission';
@@ -449,15 +449,21 @@ function partyTrack(office: OfficeRef, contest: ContestRef): TrackOut {
 function primaryWriteInTrack(contest: ContestRef): TrackOut {
   const year = Number(contest.date.slice(0, 4));
   const day = computed(nthWeekdayOfMonth(year, 3, TUESDAY, 3), DA_WRITE_IN_PRIMARY);
+  const after2023 = contest.date >= CH_39_FROM;
   return {
     track: 'write_in',
     opensOn: day,
     closesOn: day,
     closesTime: computed(FIVE_PM, DA_WRITE_IN_PRIMARY),
     petitionOpens: null,
-    petitionDue: null,
-    fee: null,
-    signatures: null,
+    petitionDue: after2023 ? day : null,
+    fee: after2023 ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
+    signatures: after2023
+      ? computed(
+          { kind: 'percent_of_votes', percent: 3, base: 'last_governor' },
+          PRIMARY_WRITE_IN_PETITION,
+        )
+      : null,
     alternatives: [],
     whereToFile: computed(COUNTY_CLERK, FILING_OFFICER),
     withdrawalDeadline: computed(nthWeekdayOfMonth(year, 4, TUESDAY, 1), WITHDRAWAL),

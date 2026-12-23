@@ -292,7 +292,7 @@ describe('Mississippi counties fragment', () => {
       'Hinds County Election Commissioner, District 4',
     );
     const commission = electionsOf(run, commissioner.slug).find((e) => e.kind === 'general');
-    expect(tracksOf(run, commission?.source_key ?? '').map((t) => t.fee_cents)).toEqual([null]);
+    expect(tracksOf(run, commission?.source_key ?? '').map((t) => t.fee_cents)).toEqual([0]);
     // The 2023 Candidate Qualifying Guide's qualifications, each office's own rows.
     const coroner = officeByTitle(ISSAQUENA_COUNTY, 'Issaquena County Coroner');
     expect(coroner.eligibility?.map((e) => [e.kind, e.value])).toEqual(

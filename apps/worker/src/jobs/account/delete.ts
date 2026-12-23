@@ -21,6 +21,7 @@ import {
 } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { BRAND, HANDLE_HOLD_DAYS, createI18n } from '@citizenrun/shared';
+import type { JobPayload } from '@citizenrun/shared';
 import { decryptRefreshToken, keyedHash } from '@citizenrun/shared/crypto';
 import {
   avatarUserPrefix,
@@ -41,6 +42,7 @@ import { PermanentJobError, RetryableJobError, errorClassOf } from '../types.ts'
 import type { JobDefinition } from '../types.ts';
 import { appleRevokeConfig, revokeAppleToken } from './apple-revoke.ts';
 import { enqueueNextRun } from './next-run.ts';
+import { removedItems } from './removed-items.ts';
 import {
   REPORT_HOLD_CHECK_SECONDS,
   deleteAllButHold,
@@ -234,28 +236,61 @@ async function alreadyEmptied(ctx: JobContext, userId: string): Promise<boolean>
   return row?.emptied === true;
 }
 
-// True while J-legal.hold has a queued or running job on the user or their content: its snapshot
-// reads the account and its copies read the objects, so nothing is deleted under it.
+// True while J-legal.hold has a queued or running job on anything this deletion removes, the user's
+// or another person's: its snapshot reads the account and the text and its copies read the objects,
+// so nothing is deleted under it.
 async function legalHoldRunning(ctx: JobContext, userId: string): Promise<boolean> {
-  // index: posts_author, comments_author, messages_sender; the queue holds a few jobs
+  // The queue holds a few of these jobs, and with none the items are not read.
   const [row] = await ctx.db.execute<{ running: boolean }>(
     sql`select exists (
           select 1 from pgboss.job j
           where j.name = 'legal.hold' and j.state in ('created', 'retry', 'active')
-            and (j.data ->> 'targetId')::uuid in (
-              select ${userId}::uuid
-              union all
-              select id from posts where author_id = ${userId}::uuid
-              union all
-              select pm.id from post_media pm join posts p on p.id = pm.post_id
-              where p.author_id = ${userId}::uuid
-              union all
-              select id from comments where author_id = ${userId}::uuid
-              union all
-              select id from messages where sender_id = ${userId}::uuid)) as running`,
+            and (j.data ->> 'targetId')::uuid in ${removedItems(userId)}) as running`,
     'objects',
   );
   return row?.running === true;
+}
+
+// Step 0's wait: true, with the next look queued, while a legal hold is being made. The wait ends
+// with the hold's job, which is retried twice and then fails for good.
+async function waitsForLegalHold(
+  ctx: JobContext,
+  payload: JobPayload<'account.delete'>,
+): Promise<boolean> {
+  if (!(await legalHoldRunning(ctx, payload.userId))) {
+    return false;
+  }
+  await ctx.db.transaction((tx) => enqueueNextRun(ctx, tx, payload, LEGAL_HOLD_WAIT_SECONDS));
+  ctx.log.info('account.delete.waiting', { reason: 'legal_hold' });
+  return true;
+}
+
+type RunSkipped = { skipped: 'gone' | 'finished_elsewhere' };
+
+// The first statement of the last transaction: one run of an account at a time. Two can overlap (a
+// restarted one and the one it replaces), and the second would lower the counters again from the
+// rows it read before the first deleted them. Only deletion runs take this lock and nothing is
+// locked before it, so it adds no lock order to the reports, posts and accounts. Returns why the
+// run stops here: the row is gone, or another run emptied the account since this one looked. A run
+// that keeps nothing goes on in the second case, since what that run kept has to go too.
+async function lockLastStep(
+  tx: Tx,
+  payload: JobPayload<'account.delete'>,
+  emptiedBefore: boolean,
+): Promise<RunSkipped | null> {
+  const { userId, skipDeferral } = payload;
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtextextended('account_delete:' || ${userId}::text, 0))`,
+  );
+  // A statement of its own, so it sees what the run before it committed. index: users_pkey
+  const [row] = await tx.execute<{ emptied: boolean }>(
+    sql`select ${emptiedUser()} as emptied from users u where u.id = ${userId}::uuid`,
+    'objects',
+  );
+  if (row === undefined) {
+    return { skipped: 'gone' };
+  }
+  return row.emptied && !emptiedBefore && !skipDeferral ? { skipped: 'finished_elsewhere' } : null;
 }
 
 // Step 3: lowers other people's counters for the rows about to cascade; each
@@ -725,8 +760,13 @@ async function banIdentities(ctx: JobContext, userId: string, user: DeletingUser
 }
 
 // Step 8, after the replay entry: the confirmation to the former address (D-351). No cap counter
-// is written: the user's `u:` keys are already gone and the user goes next.
-async function sendConfirmation(ctx: JobContext, user: DeletingUser): Promise<void> {
+// is written: the user's `u:` keys are already gone and the user goes next. The idempotency key is
+// the account's, not the job's, so two runs of one deletion send one email.
+async function sendConfirmation(
+  ctx: JobContext,
+  userId: string,
+  user: DeletingUser,
+): Promise<void> {
   if (user.email === null || user.emailStatus !== 'ok') {
     return;
   }
@@ -737,9 +777,10 @@ async function sendConfirmation(ctx: JobContext, user: DeletingUser): Promise<vo
     translatorFor(user.locale),
   );
   try {
-    await ctx.mailer.sendEmail(
-      toEmailMessage(rendered, { to: user.email, jobId: ctx.job.id, contacts }),
-    );
+    await ctx.mailer.sendEmail({
+      ...toEmailMessage(rendered, { to: user.email, jobId: ctx.job.id, contacts }),
+      idempotencyKey: `account-deleted:${keyedHash(ctx.keys, { kind: 'user', userId })}`,
+    });
   } catch (error) {
     if (error instanceof PermanentJobError) {
       // A refused confirmation never keeps an account.
@@ -762,25 +803,31 @@ async function finishWithHold(
   userId: string,
   requestedAt: Date | null,
   hold: ReportHold,
+  emptiedBefore: boolean,
   counts: DeletionCounts,
 ): Promise<void> {
+  const payload = { userId, skipDeferral: false };
   const now = ctx.now();
   const startAfter = Math.max(
     1,
     Math.min(REPORT_HOLD_CHECK_SECONDS, holdSecondsLeft(requestedAt, now)),
   );
   const counted = await ctx.db.transaction(async (tx) => {
+    const stopped = await lockLastStep(tx, payload, emptiedBefore);
+    if (stopped !== null) {
+      return stopped;
+    }
     // Before lowerCounters, which locks other people's posts.
     await lockHoldReports(tx, hold);
     const lowered = await lowerCounters(tx, userId);
     if (!(await deleteAllButHold(tx, userId, hold, now))) {
-      return null;
+      return { skipped: 'gone' } as const;
     }
-    await enqueueNextRun(ctx, tx, { userId, skipDeferral: false }, startAfter);
+    await enqueueNextRun(ctx, tx, payload, startAfter);
     return lowered;
   });
-  if (counted === null) {
-    ctx.log.info('account.delete.skipped', { reason: 'gone' });
+  if ('skipped' in counted) {
+    ctx.log.info('account.delete.skipped', { reason: counted.skipped });
     return;
   }
   ctx.log.info('account.delete.held', {
@@ -824,21 +871,21 @@ export const accountDelete: JobDefinition<'account.delete'> = {
     }
     await checkpoint(ctx);
 
-    // The wait ends with the hold's job, which is retried twice and then fails for good.
-    if (await legalHoldRunning(ctx, userId)) {
-      await ctx.db.transaction((tx) =>
-        enqueueNextRun(ctx, tx, { userId, skipDeferral }, LEGAL_HOLD_WAIT_SECONDS),
-      );
-      ctx.log.info('account.delete.waiting', { reason: 'legal_hold' });
+    if (await waitsForLegalHold(ctx, payload)) {
       return;
     }
 
     const apple = await revokeApple(ctx, userId);
     await checkpoint(ctx);
 
+    const emptied = await alreadyEmptied(ctx, userId);
     // An under-13 account keeps nothing (D-492).
     const hold = skipDeferral ? null : await reportHoldOf(ctx, userId, user.deletionRequestedAt);
-    const emptied = await alreadyEmptied(ctx, userId);
+    // Again after the reports are read: a hold asked for before its report was dismissed is queued
+    // by the time that report no longer keeps anything.
+    if (await waitsForLegalHold(ctx, payload)) {
+      return;
+    }
 
     const rows = await deleteUnreferencedRows(ctx, userId, user.email, hold);
     await checkpoint(ctx);
@@ -866,7 +913,7 @@ export const accountDelete: JobDefinition<'account.delete'> = {
         at: ctx.job.createdOn.toISOString(),
       });
     }
-    await sendConfirmation(ctx, user);
+    await sendConfirmation(ctx, userId, user);
     await checkpoint(ctx);
 
     const counts: DeletionCounts = {
@@ -891,16 +938,24 @@ export const accountDelete: JobDefinition<'account.delete'> = {
       banned,
     };
     if (hold !== null) {
-      await finishWithHold(ctx, userId, user.deletionRequestedAt, hold, counts);
+      await finishWithHold(ctx, userId, user.deletionRequestedAt, hold, emptied, counts);
       return;
     }
 
     // Step 3 runs before the cascades of step 9, in their transaction.
     const counted = await ctx.db.transaction(async (tx) => {
+      const stopped = await lockLastStep(tx, payload, emptied);
+      if (stopped !== null) {
+        return stopped;
+      }
       const lowered = await lowerCounters(tx, userId);
       await tx.delete(users).where(eq(users.id, userId));
       return lowered;
     });
+    if ('skipped' in counted) {
+      ctx.log.info('account.delete.skipped', { reason: counted.skipped });
+      return;
+    }
 
     ctx.log.info('account.deleted', {
       ...counts,

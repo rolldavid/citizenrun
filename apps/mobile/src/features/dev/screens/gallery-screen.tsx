@@ -534,7 +534,8 @@ function shellsSection(): GallerySection {
     states: [...specimens.keys()],
     preview: {},
     ground: {},
-    frame: () => SHELL_FRAME,
+    // The expanded layout holds the labeled rail, which ends in its foot.
+    frame: (state) => (state.startsWith('expanded') ? RAIL_FRAME : SHELL_FRAME),
     render: (state) => specimens.get(state)?.() ?? null,
   };
 }

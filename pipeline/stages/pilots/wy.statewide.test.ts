@@ -289,7 +289,7 @@ describe('WY statewide family', () => {
     );
     const tracks = tracksOf(run, election?.source_key ?? '');
     expect(tracks.map((t) => [t.track, t.opens_on, t.closes_on, t.closes_time])).toEqual([
-      ['party_primary', '2026-05-14', '2026-05-29', null],
+      ['party_primary', '2026-05-14', '2026-05-29', '17:00'],
     ]);
   });
 

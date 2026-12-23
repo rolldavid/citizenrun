@@ -674,7 +674,27 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm'
+            quote: 'To the end that adequate light, pure air, and safety from fire and other dangers may be secured, that the taxable value of land and buildings throughout the municipality may be conserved, that congestion in the public streets may be lessened or avoided, that the hazards to persons and damage to property resulting from the accumulation or runoff of storm or flood waters may be lessened or avoided, and that the public health, safety, comfort, morals, and welfare may otherwise be promoted, and to insure and facilitate the preservation of sites, areas, and structures of historical, architectural and aesthetic importance; the corporate authorities in each municipality have the following powers:'
+            citation: '65 ILCS 5/11-13-1'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm'
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: 'building-energy-codes'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm'
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-1.htm'
+            quote: 'The corporate authorities of each municipality may pass and enforce all necessary police ordinances.'
+            citation: '65 ILCS 5/11-1-1'
         pay: null
         pay_range: null
         benefits: null
@@ -2227,7 +2247,27 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm'
+            quote: 'To the end that adequate light, pure air, and safety from fire and other dangers may be secured, that the taxable value of land and buildings throughout the municipality may be conserved, that congestion in the public streets may be lessened or avoided, that the hazards to persons and damage to property resulting from the accumulation or runoff of storm or flood waters may be lessened or avoided, and that the public health, safety, comfort, morals, and welfare may otherwise be promoted, and to insure and facilitate the preservation of sites, areas, and structures of historical, architectural and aesthetic importance; the corporate authorities in each municipality have the following powers:'
+            citation: '65 ILCS 5/11-13-1'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm'
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: 'building-energy-codes'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm'
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-1.htm'
+            quote: 'The corporate authorities of each municipality may pass and enforce all necessary police ordinances.'
+            citation: '65 ILCS 5/11-1-1'
         pay: null
         pay_range: null
         benefits: null

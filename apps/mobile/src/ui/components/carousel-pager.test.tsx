@@ -9,6 +9,7 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { size, space } from '@/ui/tokens';
 
 import { CarouselPagerButtons, useHoverOrFocusWithin } from './carousel-pager';
+import { ListSideRoomProvider } from './list-side-room';
 import { Pressable } from './pressable';
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
@@ -156,6 +157,35 @@ describe('CarouselPagerButtons', () => {
     draw({ count: 1 });
     expect(screen.queryByTestId(PREVIOUS)).toBeNull();
     expect(screen.queryByTestId(NEXT)).toBeNull();
+  });
+
+  it('asks the list it stands in for the room of its buttons', () => {
+    const asked: number[] = [];
+    const inList = (props: ProbeProps): void => {
+      cleanup();
+      asked.length = 0;
+      renderWithProviders(
+        <ListSideRoomProvider
+          onAsk={(room) => {
+            asked.push(room);
+          }}
+        >
+          <Probe {...props} />
+        </ListSideRoomProvider>,
+      );
+    };
+    // A button, the gap between it and the box, and the reach of its press target past its edge.
+    inList({});
+    expect(asked).toEqual([size.buttonSmall + space.x2 + (size.target - size.buttonSmall) / 2]);
+    // Never more than the gap a feed column keeps beside itself.
+    expect(asked[0]).toBeLessThanOrEqual(size.columnGap);
+    // One page has no buttons, and a carousel drawn without them asks for nothing.
+    inList({ count: 1 });
+    expect(asked).toEqual([]);
+    inList({ buttons: false });
+    expect(asked).toEqual([]);
+    // Outside a list there is no one to ask.
+    expect(() => draw({})).not.toThrow();
   });
 
   it('each button asks for the page beside the one in view, and is off at its end', () => {

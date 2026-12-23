@@ -288,8 +288,8 @@ describe('Kentucky courts part', () => {
         track?.opensOn?.value,
         track?.closesOn.value,
         track?.closesTime?.value,
-        track?.fee,
-        track?.whereToFile,
+        track?.fee?.value,
+        track?.whereToFile?.value,
       ];
     };
     // The State Board's calendars: "Friday 10/28 4:00 PM Last day to file a declaration of intent
@@ -300,24 +300,24 @@ describe('Kentucky courts part', () => {
       '2021-11-03',
       '2022-10-28',
       '16:00',
-      null,
-      null,
+      { kind: 'fixed', cents: 5000 },
+      'the Secretary of State',
     ]);
     expect(writeIn(supremeFifth, '2024-11-05')).toEqual([
       'write_in',
       '2023-11-08',
       '2024-10-25',
       '16:00',
-      null,
-      null,
+      { kind: 'fixed', cents: 5000 },
+      'the Secretary of State',
     ]);
     expect(writeIn(district, '2026-11-03')).toEqual([
       'write_in',
       '2025-11-05',
       '2026-08-24',
       '16:00',
-      null,
-      null,
+      { kind: 'fixed', cents: 5000 },
+      'the Secretary of State',
     ]);
     // KRS 118.215(1)(c) in a presidential year: the Monday after the Friday following the first
     // Tuesday in September (2028: Tuesday September 5, Friday the 8th, Monday the 11th).

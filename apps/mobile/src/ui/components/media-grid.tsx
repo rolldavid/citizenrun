@@ -6,12 +6,14 @@ import Animated from 'react-native-reanimated';
 
 import { averageColor } from '@/ui/blurhash-color';
 import { motion, usePressMotion, useReducedMotion } from '@/ui/motion';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, space } from '@/ui/tokens';
 import { HeroSourceView, useHeroSource } from '@/ui/transition';
 
 import { List } from './list';
 import type { ListProps } from './list';
+import { ListEdgeRoom } from './list-side-room';
 import { mediaGridLayout } from './media-grid-layout';
 import { Pressable } from './pressable';
 import { SharedItemCard } from './shared-item-card';
@@ -63,6 +65,8 @@ type GridItem = { type: 'canvas' | 'row'; cell: CanvasCell } | { type: 'photo'; 
 const LOADING_ROWS = 3;
 /** 4:5, the shape of every cell. */
 const CELL_RATIO = 4 / 5;
+/** The room a focus ring takes outside the control it is drawn round. */
+const RING_ROOM = rule.focus + rule.focusGap;
 
 const ROOT: ViewStyle = { flex: 1, alignSelf: 'stretch' };
 const SKELETON_CELLS: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap' };
@@ -311,8 +315,14 @@ export function MediaGrid({
   restoreKey,
   testID,
 }: MediaGridProps): JSX.Element {
+  const layout = useBreakpoint();
   const [width, setWidth] = useState<number | null>(null);
   const gap = gapName === 'pip' ? space.pip : space.x2;
+  // The grid's list is flush with the column's edges and cuts what leaves it: the ring round a
+  // control of the header, or round a cell, at either edge. Beside a column there is the gutter
+  // to draw it in, so the list keeps a ring's room at each side; a phone's grid runs to the
+  // window's edges, where there is none.
+  const ringRoom = layout.breakpoint === 'compact' ? 0 : RING_ROOM;
   const onLayout = (event: LayoutChangeEvent): void => {
     const measured = event.nativeEvent.layout.width;
     // A grid hidden under a pushed screen measures nothing: it keeps its width, so it comes back
@@ -348,43 +358,45 @@ export function MediaGrid({
   return (
     <View style={ROOT} testID={testID} onLayout={onLayout}>
       <View style={bleed}>
-        <List<GridItem>
-          items={items}
-          keyOf={(item) => item.cell.id}
-          typeOf={(item) => item.type}
-          columns={columns}
-          spanOf={(item) => (item.type === 'row' ? columns : 1)}
-          separator="none"
-          loadingShape={rows ? 'row' : 'cell'}
-          status={status}
-          renderItem={(item) => (
-            <View style={slot}>
-              {item.type === 'photo' ? (
-                <PhotoCellView
-                  cell={item.cell}
-                  width={cellWidth}
-                  testID={`${testID}-${item.cell.id}`}
-                />
-              ) : item.type === 'row' ? (
-                <SharedItemCard {...item.cell.row} testID={`${testID}-${item.cell.id}`} />
-              ) : (
-                <CanvasCellView
-                  cell={item.cell}
-                  width={cellWidth}
-                  testID={`${testID}-${item.cell.id}`}
-                />
-              )}
-            </View>
-          )}
-          {...(empty === undefined ? {} : { empty })}
-          {...(header === undefined ? {} : { header })}
-          {...(onEndReached === undefined ? {} : { onEndReached })}
-          {...(onRetryMore === undefined ? {} : { onRetryMore })}
-          {...(onRefresh === undefined ? {} : { onRefresh })}
-          {...(refreshing === undefined ? {} : { refreshing })}
-          {...(restoreKey === undefined ? {} : { restoreKey })}
-          testID={`${testID}-list`}
-        />
+        <ListEdgeRoom room={ringRoom}>
+          <List<GridItem>
+            items={items}
+            keyOf={(item) => item.cell.id}
+            typeOf={(item) => item.type}
+            columns={columns}
+            spanOf={(item) => (item.type === 'row' ? columns : 1)}
+            separator="none"
+            loadingShape={rows ? 'row' : 'cell'}
+            status={status}
+            renderItem={(item) => (
+              <View style={slot}>
+                {item.type === 'photo' ? (
+                  <PhotoCellView
+                    cell={item.cell}
+                    width={cellWidth}
+                    testID={`${testID}-${item.cell.id}`}
+                  />
+                ) : item.type === 'row' ? (
+                  <SharedItemCard {...item.cell.row} testID={`${testID}-${item.cell.id}`} />
+                ) : (
+                  <CanvasCellView
+                    cell={item.cell}
+                    width={cellWidth}
+                    testID={`${testID}-${item.cell.id}`}
+                  />
+                )}
+              </View>
+            )}
+            {...(empty === undefined ? {} : { empty })}
+            {...(header === undefined ? {} : { header })}
+            {...(onEndReached === undefined ? {} : { onEndReached })}
+            {...(onRetryMore === undefined ? {} : { onRetryMore })}
+            {...(onRefresh === undefined ? {} : { onRefresh })}
+            {...(refreshing === undefined ? {} : { refreshing })}
+            {...(restoreKey === undefined ? {} : { restoreKey })}
+            testID={`${testID}-list`}
+          />
+        </ListEdgeRoom>
       </View>
     </View>
   );

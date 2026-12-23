@@ -439,10 +439,26 @@ describe('West Virginia statute pass, county', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The surveyor's entry has no powers, and its type (county-row-other) has no national default.
-    expect(countyEntry('surveyor').powers).toEqual([]);
+    // The surveyor's type (county-row-other) has no national default, and the entry carries its
+    // cited W. Va. Code § 37-12-2 court-ordered land survey power.
+    expect(countyEntry('surveyor').powers).toEqual([
+      {
+        power: 'zoning-land-use',
+        relevance: 1,
+        citation: 'W. Va. Code § 37-12-2',
+        source_url: 'https://code.wvlegislature.gov/37-12-2/',
+        quote:
+          'Every surveyor shall promptly and faithfully execute any order of survey made by any court, of lands lying in his county, and make due return of a true plat and certificate thereof;',
+      },
+    ]);
     expect(defaults.get('county-row-other')).toBeUndefined();
-    expect(powersOf(mergedOffice(WIRT, 'Wirt County Surveyor').slug)).toEqual([]);
+    expect(
+      powersOf(mergedOffice(WIRT, 'Wirt County Surveyor').slug).map((r) => [
+        r.power_id,
+        r.relevance,
+        r.source_url,
+      ]),
+    ).toEqual([['zoning-land-use', 1, 'https://code.wvlegislature.gov/37-12-2/']]);
     // A commission's defaults that no section read grants are not carried.
     const commission = powersOf(mergedOffice(MONONGALIA, 'Monongalia County Commission').slug);
     const carried = new Set(commission.map((r) => r.power_id));

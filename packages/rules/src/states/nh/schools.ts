@@ -145,7 +145,7 @@ function declarationTracks(
       closesTime: computed('17:00', END_OF_DAY),
       petitionOpens: null,
       petitionDue: null,
-      fee: null,
+      fee: computed({ kind: 'none' }, SCHOOL_FILING),
       signatures: computed({ kind: 'none' }, SCHOOL_FILING),
       alternatives: [],
       whereToFile: computed('the school district clerk', SCHOOL_FILING),

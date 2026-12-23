@@ -61,7 +61,12 @@ party_committee:
         source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0011/HRS_0011-0061.htm
         quote: A political party shall be an association of voters united for the purpose of promoting a common political end or carrying out a particular line of political policy and which maintains a general organization throughout the State, including a regularly constituted central committee and county committees in each county other than Kalawao.
         citation: HRS § 11-61(a)
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0011/HRS_0011-0118.htm'
+          quote: 'In case of death, withdrawal, or disqualification of any party candidate, the vacancy so caused may be filled by the party.'
+          citation: 'HRS § 11-118(a)'
       pay: null
       pay_range: null
       benefits: null

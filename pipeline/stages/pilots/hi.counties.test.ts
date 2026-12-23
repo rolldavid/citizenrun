@@ -593,20 +593,38 @@ describe('Hawaii statute pass, county', () => {
 
   it('defaults are replaced only where the statute speaks', async () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
-    // The County of Hawaii's prosecuting attorney has no statute powers (its charter's host
-    // refused every request), so the type's national defaults apply, at low with no quote.
+    // The County of Hawaii's prosecuting attorney carries its cited statewide charging powers
+    // (HRS §§ 46-1.5(17), 28-2.5(b)) in place of unquoted defaults.
     const prosecutor = 'Hawaii County Prosecuting Attorney';
-    expect(entryOf(HAWAII, prosecutor).powers).toEqual([]);
+    expect(entryOf(HAWAII, prosecutor).powers).toEqual([
+      {
+        power: 'charging-decisions',
+        relevance: 3,
+        citation: 'HRS § 46-1.5(17)',
+        source_url:
+          'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm',
+        quote:
+          'Each county shall have the power to provide by charter for the prosecution of all offenses and to prosecute for offenses against the laws of the State under the authority of the attorney general of the State;',
+      },
+      {
+        power: 'charging-decisions',
+        relevance: 3,
+        citation: 'HRS § 28-2.5(b)',
+        source_url:
+          'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0028/HRS_0028-0002_0005.htm',
+        quote:
+          'The attorney general, when conducting a civil, administrative, or criminal investigation, or the county prosecuting attorneys, when conducting a criminal investigation in their respective jurisdictions, may, subject to the privileges enjoyed by all witnesses in this State, subpoena witnesses, examine them under oath, and require the production of any books, papers, documents, or other objects designated therein',
+      },
+    ]);
     const rows = powerRows(HAWAII, prosecutor);
-    expect(rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url, r.confidence])).toEqual(
-      [...(defaults.get('district-attorney') ?? [])].map(([power, relevance]) => [
-        power,
-        relevance,
-        null,
-        null,
+    expect(rows.map((r) => [r.power_id, r.relevance, r.source_url, r.confidence])).toEqual([
+      [
+        'charging-decisions',
+        3,
+        'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm',
         'low',
-      ]),
-    );
+      ],
+    ]);
     expect(rows.map((r) => r.power_id)).toEqual(['charging-decisions']);
     // A council default no statute or charter read grants is not kept beside the statute rows.
     expect([...(defaults.get('county-commission')?.keys() ?? [])]).toEqual(

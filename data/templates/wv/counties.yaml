@@ -831,7 +831,12 @@ government_types:
           source_url: 'https://code.wvlegislature.gov/3-5-4/'
           quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
           citation: 'W. Va. Code § 3-5-4(a)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://code.wvlegislature.gov/37-12-2/'
+            quote: 'Every surveyor shall promptly and faithfully execute any order of survey made by any court, of lands lying in his county, and make due return of a true plat and certificate thereof;'
+            citation: 'W. Va. Code § 37-12-2'
         pay:
           kind: 'none'
           amount_cents: 0

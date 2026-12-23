@@ -17,8 +17,10 @@ import { radius } from '@/ui/tokens';
 
 import * as fixtures from '../view-models/inbox.fixtures';
 import type { InboxReady, InboxViewModel } from '../view-models/inbox.types';
+import * as threadFixtures from '../view-models/thread.fixtures';
 
 import { InboxScreenView, RequestsScreenView } from './inbox-screen';
+import { MessagesSplitPreview } from './thread-screen-preview';
 
 /** The two methods of the library's list that the screen's list calls. */
 type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
@@ -132,6 +134,7 @@ const REQUESTS_NAMES = Object.keys(FIXTURES).filter((name) => name.startsWith('r
 /** Under an hour after the fixtures' newest message, so every age is a fixed one. */
 const NOW = new Date('2026-11-16T17:00:00.000Z');
 const COMPACT = [390, 844] as const;
+const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PRESSABLE = '[role="button"], [role="link"], [role="tab"], a, input';
@@ -619,6 +622,40 @@ describe('InboxScreenView and RequestsScreenView', () => {
       null,
       null,
     ]);
+  });
+
+  it('draws the list and the thread as two panes at expanded', () => {
+    drawView(
+      <MessagesSplitPreview vm={fixture('inboxExpanded')} thread={threadFixtures.threadActive} />,
+      EXPANDED,
+    );
+    const list = screen.getByTestId('messages.inbox');
+    const thread = screen.getByTestId('messages.thread');
+    expect(list.compareDocumentPosition(thread) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    // The list stands in its own pane and the thread outside it.
+    const pane = screen.getByTestId('messages.list-pane');
+    expect(pane.contains(list)).toBe(true);
+    expect(pane.contains(thread)).toBe(false);
+    // A tablet draws one column: the list alone, and no thread beside it.
+    drawView(
+      <MessagesSplitPreview vm={fixture('inboxExpanded')} thread={threadFixtures.threadActive} />,
+      MEDIUM,
+    );
+    expect(screen.getByTestId('messages.inbox')).toBeTruthy();
+    expect(screen.queryByTestId('messages.list-pane')).toBeNull();
+    expect(screen.queryByTestId('messages.thread')).toBeNull();
+  });
+
+  it('opens the picker as a dialog at medium', () => {
+    draw('inboxPicker', MEDIUM);
+    const dialog = screen.getByRole('dialog', { name: 'New message' });
+    expect(within(dialog).getByTestId('messages.picker-search')).toBeTruthy();
+    // A dialog has no grabber: that belongs to the phone's sheet.
+    expect(screen.queryByTestId('messages.picker-grabber')).toBeNull();
+    expect(within(dialog).queryByRole('button', { name: 'Close' })).toBeNull();
+    // On a phone the same picker is the sheet, with its grabber.
+    draw('inboxPicker', COMPACT);
+    expect(screen.getByTestId('messages.picker-grabber')).toBeTruthy();
   });
 
   it('the list pane says when it is out of date', () => {

@@ -6,6 +6,7 @@
 // or the clerk of the board at least 29 days before the election (N.J.S.A. 40A:14-71(a)): always a
 // Friday from January 17 to 23, which no holiday reaches, so the day never moves.
 import { SATURDAY, daysBefore, nthWeekdayOfMonth } from '../../dates.ts';
+import { NJ_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -96,7 +97,7 @@ function fireTracks(contestRef: ContestRef): readonly TrackOut[] {
       closesTime: null,
       petitionOpens: null,
       petitionDue: due,
-      fee: null,
+      fee: computed({ kind: 'none' }, NJ_NO_FEE),
       signatures: computed<SignatureRule>({ kind: 'fixed', count: SIGNERS }, PETITION),
       alternatives: [],
       whereToFile: computed(WHERE_TO_FILE, ADDRESSED),

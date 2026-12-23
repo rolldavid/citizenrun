@@ -489,6 +489,7 @@ function independent(office: OfficeRef, contest: ContestRef, holidays: StateHoli
       roll(mayFirst, 'next_business_day', holidays(year)),
       editionOf(PETITION_DUE, year),
     ),
+    fee: computed({ kind: 'none' }, notice),
     signatures,
     whereToFile: computed(SECRETARY, signatures.citation),
   };

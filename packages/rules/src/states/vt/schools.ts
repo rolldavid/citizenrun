@@ -134,7 +134,7 @@ function australianTracks(contest: ContestRef): readonly TrackOut[] {
       closesTime: computed('17:00', PETITION),
       petitionOpens: null,
       petitionDue: computed(deadline, PETITION),
-      fee: null,
+      fee: computed({ kind: 'none' }, PETITION),
       // "The lesser of" 30 and one percent: the stated number, with the whole sentence quoted.
       signatures: computed({ kind: 'fixed', count: 30 }, SIGNATURES),
       alternatives: [],
@@ -157,7 +157,7 @@ function rutlandTracks(contest: ContestRef): readonly TrackOut[] {
       closesTime: computed('17:00', RUTLAND_NOMINATION),
       petitionOpens: null,
       petitionDue: computed(deadline, RUTLAND_NOMINATION),
-      fee: null,
+      fee: computed({ kind: 'none' }, RUTLAND_NOMINATION),
       signatures: computed({ kind: 'fixed', count: 35 }, RUTLAND_NOMINATION),
       alternatives: [],
       whereToFile: computed('the City Clerk', RUTLAND_NOMINATION),

@@ -448,6 +448,63 @@ describe('seat placement', () => {
     });
   });
 
+  it('places numbered at-large positions on a single multi-seat at-large office while refusing district guesses and ambiguity', () => {
+    const councilAtLarge = office('zz-al-council', CITY, 'city-council', 'Fixture City Council', 7);
+    const singleSeat = office('zz-one-seat', CITY, 'city-council', 'Fixture Single Seat', 1);
+    for (const seat of ['Position 1', 'Pos. 2', 'Seat A', 'Place 3', 'Post 4', 'Group 5']) {
+      expect(placeMember({ role: 'member', seat }, [councilAtLarge], [councilAtLarge])).toEqual({
+        slug: 'zz-al-council',
+        seat,
+      });
+    }
+    // Geographic ward/district seats must not guess onto a generic unlabeled at-large office.
+    expect(
+      placeMember({ role: 'member', seat: 'Ward 3' }, [councilAtLarge], [councilAtLarge]),
+    ).toEqual({ listed: 'seat_unknown' });
+    expect(
+      placeMember({ role: 'member', seat: 'District 3' }, [councilAtLarge], [councilAtLarge]),
+    ).toEqual({ listed: 'seat_unknown' });
+    // Single-seat and multi-office bodies still refuse unmatched numbered positions.
+    expect(placeMember({ role: 'member', seat: 'Position 2' }, [singleSeat], [singleSeat])).toEqual(
+      { listed: 'seat_unknown' },
+    );
+    expect(
+      placeMember(
+        { role: 'member', seat: 'Position 9' },
+        [...byDistrict, atLarge],
+        [...byDistrict, atLarge],
+      ),
+    ).toEqual({ listed: 'seat_unknown' });
+    // Numbered jurisdiction names (`School District 1`, `Fire Protection District 2`) are not seat labels.
+    const sd1 = office('zz-sd-1', SCHOOLS, 'school-board', 'Seattle School District 1 Director', 5);
+    expect(sd1.jurisdictionDistrictLabel).toBe(true);
+    expect(placeMember({ role: 'member', seat: null }, [sd1], [sd1])).toEqual({
+      slug: 'zz-sd-1',
+      seat: null,
+    });
+    const fpd2 = office(
+      'zz-fpd-2',
+      WATER,
+      'fire-district-board',
+      'King County Fire Protection District 2 Commissioner',
+      3,
+    );
+    expect(fpd2.jurisdictionDistrictLabel).toBe(true);
+    expect(placeMember({ role: 'member', seat: 'Position 2' }, [fpd2], [fpd2])).toEqual({
+      slug: 'zz-fpd-2',
+      seat: 'Position 2',
+    });
+    expect(
+      office(
+        'zz-pud-d2',
+        WATER,
+        'public-power-board',
+        'Snohomish County Public Utility District 1 Commissioner, District 2',
+        1,
+      ).label,
+    ).toBe('District 2');
+  });
+
   it('lists every member placed on an office beyond its seats', () => {
     const page = stored(
       'https://www.fixturecity.example.gov/council',

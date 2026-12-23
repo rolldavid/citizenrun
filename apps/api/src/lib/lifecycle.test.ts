@@ -1,6 +1,8 @@
+import { Agent, createServer, request } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { createLogger } from '@citizenrun/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { API_HARD_STOP_MS, createLifecycle, drainServer } from './lifecycle.ts';
+import { API_HARD_STOP_MS, createLifecycle, drainServer, outlastProxy } from './lifecycle.ts';
 import type { DrainableServer } from './lifecycle.ts';
 
 function capture(): { raw: string[]; logger: ReturnType<typeof createLogger> } {
@@ -109,5 +111,46 @@ describe('lifecycle', () => {
     hooks.hardStop?.();
     hooks.fire?.();
     await expect(draining).resolves.toBeUndefined();
+  });
+
+  it('idle connections outlast the 60 seconds the proxy keeps them', () => {
+    const server = createServer();
+    outlastProxy(server);
+    expect(server.keepAliveTimeout).toBeGreaterThan(60_000);
+    expect(server.headersTimeout).toBeGreaterThan(server.keepAliveTimeout);
+  });
+
+  it('a request that ends during the drain does not hold its connection open', async () => {
+    const log = capture();
+    const open: { finish?: () => void } = {};
+    const server = createServer((_req, res) => {
+      open.finish = () => {
+        res.end('done');
+      };
+    });
+    outlastProxy(server);
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', resolve);
+    });
+    const agent = new Agent({ keepAlive: true });
+    const { port } = server.address() as AddressInfo; // a TCP listener has a port
+    const answered = new Promise<void>((resolve, reject) => {
+      request({ host: '127.0.0.1', port, agent }, (res) => {
+        res.resume();
+        res.on('end', resolve);
+      })
+        .on('error', reject)
+        .end();
+    });
+    await vi.waitFor(() => {
+      expect(open.finish).toBeDefined();
+    });
+    const draining = drainServer(server, { hardStopMs: 3_000, logger: log.logger });
+    open.finish?.();
+    await answered;
+    await draining;
+    agent.destroy();
+    // The drain ended by itself, not at the hard stop.
+    expect(log.raw).toEqual([]);
   });
 });

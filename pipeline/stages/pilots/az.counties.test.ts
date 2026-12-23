@@ -475,9 +475,11 @@ describe('Arizona statute pass, county', () => {
     expect(rowsOf(GREENLEE_COUNTY, 'Greenlee County Assessor')).toEqual([
       ['property-assessment', 3, URL.assessor],
     ]);
-    // The clerk of the superior court is a county-row-other office with no national default and
-    // no statute power of the list: no rows.
-    expect(powersOf(MARICOPA_COUNTY, 'Maricopa County Clerk of the Superior Court')).toEqual([]);
+    // The clerk of the superior court is a county-row-other office with no national default; it
+    // carries its cited A.R.S. § 12-286 trust-fund investment power.
+    expect(rowsOf(MARICOPA_COUNTY, 'Maricopa County Clerk of the Superior Court')).toEqual([
+      ['public-fund-investment', 2, 'https://www.azleg.gov/ars/12/00286.htm'],
+    ]);
     // A placeholder board has no powers until its size is read (PIPE-expand step 2).
     expect(powersOf(COCHISE_COUNTY, 'Cochise County Board of Supervisors')).toEqual([]);
   });

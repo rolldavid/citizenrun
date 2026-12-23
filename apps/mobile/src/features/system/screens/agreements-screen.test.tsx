@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/system/view-models/agreements.fixtures';
 import type { AgreementsViewModel } from '@/features/system/view-models/agreements.types';
+import { getI18n } from '@/lib/i18n';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 
@@ -260,5 +261,19 @@ describe('AgreementsScreenView', () => {
         .getAllByRole('link')
         .map((link) => link.getAttribute('data-testid')),
     ).toEqual(['system.agreements-privacy', 'system.agreements-delete']);
+  });
+
+  it('is a dialog at medium and expanded', () => {
+    const t = getI18n().t;
+    for (const [width, height] of [[820, 1180], EXPANDED] as const) {
+      setViewport(width, height);
+      draw(fixtures.agreementsTerms);
+      const dialog = screen.getByRole('dialog', { name: t('system:agreements.title') });
+      expect(within(dialog).getByTestId('system.agreements-agree'), String(width)).toBeDefined();
+      // The dialog's frame has no grabber and nothing else that closes it.
+      expect(screen.queryByLabelText(t('common:ui.sheet.close')), String(width)).toBeNull();
+      expect(screen.queryByTestId(`${SHEET}-grabber`), String(width)).toBeNull();
+    }
+    setViewport(...COMPACT);
   });
 });

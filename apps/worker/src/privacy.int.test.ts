@@ -1892,6 +1892,14 @@ async function replayLogPaths(): Promise<void> {
   const payloads = [
     { kind: 'user_suspended', targetId: user.id, adminActionId: action.id, reason: 'legal' },
     { kind: 'post_removed', targetId: post.id, adminActionId: action.id, reason: null },
+    // A store signal under 13.
+    {
+      kind: 'user_suspended',
+      targetId: user.id,
+      adminActionId: null,
+      reason: 'under_18',
+      under13: true,
+    },
   ] as const;
 
   // Retry: the replay object cannot be written.
@@ -1907,7 +1915,7 @@ async function replayLogPaths(): Promise<void> {
     expect((await runJob(replayLogJob, payload, { clock })).outcome).toBe('completed');
   }
   const keys = await listTestKeys('backups', 'replay/moderation/');
-  expect(keys.length).toBeGreaterThanOrEqual(2);
+  expect(keys.length).toBeGreaterThanOrEqual(3);
   for (const key of keys) {
     const bytes = (await getTestObject('backups', key)) ?? new Uint8Array();
     const text = Buffer.from(bytes).toString('utf8');

@@ -46,7 +46,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures: NJ_SPECIAL_DISTRICTS_FIXTURES,
   declaredRules,
-  officialHosts: ['www.nj.gov'],
+  officialHosts: ['www.nj.gov', 'dspace.njstatelib.org'],
   // No section read makes a fire district election partisan; none is passed.
   partisanOfficeTypes: [],
   partyPrimaryExempt: false,
@@ -127,7 +127,7 @@ describe('NJ special-district rules', () => {
     expect(track?.closesTime).toBeNull();
     expect(track?.petitionDue?.value).toBe('2028-01-21');
     expect(track?.petitionDue?.citation.citation).toBe('N.J.S.A. 40A:14-71(a)');
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.signatures?.value).toEqual({ kind: 'fixed', count: 10 });
     expect(track?.whereToFile?.value).toBe(
       'the municipal clerk or the clerk of the board of fire commissioners',

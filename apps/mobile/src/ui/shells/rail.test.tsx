@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { hapticsFake } from '@/test/platform/haptics';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, radius, size, space } from '@/ui/tokens';
+import { InteractionPreview } from '@/ui/components/pressable';
+import { color, radius, rule, size, space } from '@/ui/tokens';
 
 import { Rail } from './rail';
 import type { RailProps } from './rail';
@@ -41,6 +42,12 @@ const STATE_NAMES = [
   'labeledActivityActive',
   'iconsMessagesOverflow',
   'labeledMessagesOverflow',
+  'labeledHovered',
+  'labeledPressed',
+  'labeledFocused',
+  'iconsHovered',
+  'iconsPressed',
+  'iconsFocused',
 ] as const;
 
 /** The id of the count on the Messages item. */
@@ -70,6 +77,24 @@ function draw(element: ReactElement, options: RenderWithProvidersOptions = {}): 
 function drawState(state: StateName, options: RenderWithProvidersOptions = {}): HTMLElement {
   draw(<Rail {...STATES[state]} />, options);
   return screen.getByTestId('shell.rail');
+}
+
+/** Renders a state in the interaction state its preview forces, as the gallery does. */
+function drawPreview(state: StateName, options: RenderWithProvidersOptions = {}): HTMLElement {
+  draw(
+    <InteractionPreview state={PREVIEW[state] ?? {}}>
+      <Rail {...STATES[state]} />
+    </InteractionPreview>,
+    options,
+  );
+  return screen.getByTestId('shell.rail');
+}
+
+/** Every color an item paints behind its icon and its word: its own and those of the boxes in it. */
+function groundsOf(target: HTMLElement): string[] {
+  return [target, ...target.querySelectorAll<HTMLElement>('*')]
+    .map((part) => part.style.backgroundColor)
+    .filter((ground) => ground !== '');
 }
 
 function drawRail(
@@ -164,7 +189,7 @@ describe('Rail', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the thirteen states', () => {
+  it('the fixtures hold the nineteen states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(STATES.iconsHome).toMatchObject({ variant: 'icons', active: 'home', place: null });
     expect(STATES.iconsUnread.unread).toEqual({ messages: 3, activity: 12 });
@@ -207,8 +232,120 @@ describe('Rail', () => {
       variant: 'labeled',
       unread: { messages: 100, activity: 0 },
     });
-    expect(PREVIEW).toEqual({});
+    for (const form of ['labeled', 'icons'] as const) {
+      for (const forced of ['Hovered', 'Pressed', 'Focused'] as const) {
+        // The home rail with nothing unread: only the forced state differs.
+        expect(STATES[`${form}${forced}`], `${form}${forced}`).toMatchObject({
+          variant: form,
+          active: 'home',
+          unread: { messages: 0, activity: 0 },
+          place: null,
+        });
+      }
+    }
+    expect(PREVIEW).toEqual({
+      labeledHovered: { hovered: true },
+      labeledPressed: { pressed: true },
+      labeledFocused: { focused: true },
+      iconsHovered: { hovered: true },
+      iconsPressed: { pressed: true },
+      iconsFocused: { focused: true },
+    });
     expect(GROUND).toEqual({});
+  });
+
+  it('a labeled row keeps its word on one line beside a count', () => {
+    /** The row the item draws: the box with the row's height. */
+    const rowOf = (target: HTMLElement): HTMLElement => {
+      const row = target.querySelector<HTMLElement>('[style*="min-height"]');
+      if (row === null) {
+        throw new Error('the item draws no row');
+      }
+      return row;
+    };
+    /** The box that holds the count over the row's end. */
+    const badgeBox = (): HTMLElement => {
+      const box = screen
+        .getByTestId(MESSAGES_BADGE)
+        .closest<HTMLElement>('[style*="position: absolute"]');
+      if (box === null) {
+        throw new Error('the count stands in no box');
+      }
+      return box;
+    };
+
+    for (const textScale of [1, 1.3]) {
+      drawState('labeledMessagesOverflow', { textScale });
+      for (const name of ITEMS) {
+        // The word is never broken inside itself: one line, cut at the row's end.
+        const word = within(item(name)).getByText(NAMES[ITEMS.indexOf(name)] ?? '');
+        const drawn = window.getComputedStyle(word);
+        expect(drawn.whiteSpace, `${name} ${String(textScale)}`).toBe('nowrap');
+        expect(drawn.textOverflow, `${name} ${String(textScale)}`).toBe('ellipsis');
+      }
+    }
+
+    // At the type roles' own size the count keeps its usual place.
+    drawState('labeledMessagesOverflow');
+    expect(badgeBox().style.right).toBe(`${String(space.x3)}px`);
+    expect(rowOf(item('messages')).style.paddingRight).toBe(`${String(space.x3)}px`);
+
+    // At a larger size the count goes to the row's edge, so the word has the room it left.
+    drawState('labeledMessagesOverflow', { textScale: 1.3 });
+    expect(badgeBox().style.right).toBe(`${String(space.x1)}px`);
+    expect(rowOf(item('messages')).style.paddingRight).toBe(`${String(space.x1)}px`);
+    // A row with no count is spaced as ever.
+    expect(rowOf(item('explore')).style.paddingRight).toBe(`${String(space.x3)}px`);
+  });
+
+  it('renders the hovered state', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const state of ['labeledHovered', 'iconsHovered'] as const) {
+        drawPreview(state, { theme });
+        const name = `${state} ${theme}`;
+        // Under a pointer an item takes the hover ground; the active one keeps its soft blue over it.
+        expect(groundsOf(item('explore')), name).toContain(written(color[theme].hoverBg));
+        expect(groundsOf(item('home')), name).toContain(written(color[theme].tintBlue));
+        expect(groundsOf(item('explore')), name).not.toContain(written(color[theme].tintBlue));
+      }
+    }
+  });
+
+  it('renders the pressed state', () => {
+    const transforms = (target: HTMLElement): string[] =>
+      [target, ...target.querySelectorAll<HTMLElement>('*')].map((part) => part.style.transform);
+    for (const state of ['labeledPressed', 'iconsPressed'] as const) {
+      // The press moves the item's content.
+      drawPreview(state);
+      expect(transforms(item('explore')), state).toContain(MOVED);
+      // With reduced motion the press is the ground alone: nothing moves.
+      drawPreview(state, { reducedMotion: true });
+      expect(groundsOf(item('explore')), state).toContain(written(color.light.pressedBg));
+      for (const transform of transforms(item('explore'))) {
+        expect(AT_REST, state).toContain(transform);
+      }
+    }
+    // The labeled row takes the pressed ground with the move as well.
+    drawPreview('labeledPressed');
+    expect(groundsOf(item('explore'))).toContain(written(color.light.pressedBg));
+  });
+
+  it('renders the focused state', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const state of ['labeledFocused', 'iconsFocused'] as const) {
+        drawPreview(state, { theme });
+        for (const name of ITEMS) {
+          const target = item(name);
+          const at = `${state} ${theme} ${name}`;
+          // The one ring of the app, around the row or the square and following its corners.
+          expect(target.style.outlineStyle, at).toBe('solid');
+          expect(target.style.outlineWidth, at).toBe(`${String(rule.focus)}px`);
+          expect(target.style.outlineColor, at).toBe(written(color[theme].focusRing));
+          expect(target.style.outlineOffset, at).toBe(`${String(rule.focusGap)}px`);
+          expect(target.style.borderRadius, at).toBe(`${String(radius.control)}px`);
+        }
+      }
+    }
   });
 
   it('lists the mark and six items in order', () => {

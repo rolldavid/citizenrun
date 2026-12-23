@@ -147,7 +147,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // Unmounting can start a fade; on the fake clock it ends with the test, not after the page is gone.
+  // Unmounting can start a fade: on the real clock it would outlive the test environment.
   cleanup();
   vi.useRealTimers();
   vi.restoreAllMocks();

@@ -1,5 +1,6 @@
 import type { Me } from '@citizenrun/shared';
 
+import type { ReauthViewModel } from '@/features/auth';
 import { fixtureMe, noop } from '@/lib/view-models/__fixtures__/common';
 import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 
@@ -19,6 +20,19 @@ const EMAIL_IDLE: AddEmail['email'] = {
 
 const CLOSED: AddEmail = { stage: 'closed', email: EMAIL_IDLE, code: null };
 
+const REAUTH_CLOSED = {
+  open: false,
+  methods: ['apple'],
+  emailStatus: 'idle',
+  onSendCode: noop,
+  onClose: noop,
+  providersBusy: false,
+  appleButton: null,
+  googleButton: null,
+  notice: null,
+  code: null,
+} satisfies ReauthViewModel;
+
 const LOGOUT_ALL_IDLE: LogoutAll = { status: 'idle', errorCode: null };
 
 function noEmail(): Me {
@@ -35,6 +49,7 @@ function readyWith(
     data: {
       me,
       addEmail,
+      reauth: REAUTH_CLOSED,
       logoutAll,
       onOpenAddEmail: noop,
       onCloseAddEmail: noop,

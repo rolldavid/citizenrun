@@ -406,19 +406,38 @@ describe('Arizona statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // No section read gives the Lieutenant Governor or the Mine Inspector a power an id names, and
-    // their type (statewide-executive-other) has no national default, so they have no power rows.
-    for (const [title, key] of [
-      ['Lieutenant Governor of Arizona', 'lieutenant-governor'],
-      ['Arizona State Mine Inspector', 'state-mine-inspector'],
-    ] as const) {
-      expect(entry(key).powers, key).toEqual([]);
-      const slug = slugOf(title);
-      expect(
-        merged.expand.officePowers.filter((p) => p.office_key === slug),
-        key,
-      ).toEqual([]);
-    }
+    // Lieutenant Governor and State Mine Inspector have no national defaults; each carries its
+    // cited constitutional or statutory powers.
+    expect(entry('lieutenant-governor').powers).toEqual([
+      {
+        power: 'state-legislation',
+        relevance: 1,
+        citation: 'Ariz. Const. art. V, § 6(A)',
+        source_url: 'https://www.azleg.gov/const/5/6.htm',
+        quote:
+          "In the event of the death of the governor, or the governor's resignation, removal from office or permanent disability to discharge the duties of the office, the lieutenant governor shall succeed to the office of governor until a successor shall be elected and shall qualify.",
+      },
+    ]);
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slugOf('Lieutenant Governor of Arizona'))
+        .map((p) => [p.power_id, p.relevance, p.source_url]),
+    ).toEqual([['state-legislation', 1, 'https://www.azleg.gov/const/5/6.htm']]);
+    expect(
+      entry('state-mine-inspector').powers.map((p) => [p.power, p.relevance, p.citation]),
+    ).toEqual([
+      ['labor-law-enforcement', 3, 'A.R.S. § 27-124(A)'],
+      ['labor-law-enforcement', 3, 'A.R.S. § 27-307(A)'],
+      ['soil-water-conservation', 2, 'A.R.S. § 27-902(A)'],
+    ]);
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slugOf('Arizona State Mine Inspector'))
+        .map((p) => [p.power_id, p.relevance, p.source_url]),
+    ).toEqual([
+      ['labor-law-enforcement', 3, 'https://www.azleg.gov/ars/27/00124.htm'],
+      ['soil-water-conservation', 2, 'https://www.azleg.gov/ars/27/00902.htm'],
+    ]);
     // Both chambers carry their constitutional lawmaking powers with quotes.
     expect(
       merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),

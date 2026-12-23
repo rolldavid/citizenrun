@@ -408,13 +408,27 @@ describe('Idaho statute pass, county', () => {
       3,
       URL.budget,
     ]);
-    // A county-row-other office has no national default and no statute power: no rows.
+    // A county-row-other office (coroner) has no national default and carries its cited statutory
+    // powers (Idaho Code §§ 31-2806, 19-4301).
     for (const key of [ADA, CLARK, KOOTENAI]) {
       const coroner = officesOf(merged, key).filter((o) => o.office_type_id === 'county-row-other');
       expect(coroner).toHaveLength(1);
-      expect(merged.expand.officePowers.filter((p) => p.office_key === coroner[0]?.slug)).toEqual(
-        [],
-      );
+      expect(
+        merged.expand.officePowers
+          .filter((p) => p.office_key === coroner[0]?.slug)
+          .map((p) => [p.power_id, p.relevance, p.source_url]),
+      ).toEqual([
+        [
+          'jail-and-patrol',
+          1,
+          'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH28/SECT31-2806/',
+        ],
+        [
+          'public-health-programs',
+          1,
+          'https://legislature.idaho.gov/statutesrules/idstat/Title19/T19CH43/SECT19-4301/',
+        ],
+      ]);
     }
   });
 

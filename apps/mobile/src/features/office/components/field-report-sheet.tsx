@@ -16,7 +16,7 @@ import { space } from '@/ui/tokens';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { errorSentence, reportFieldLabel } from './present-office';
-import { useSheetScroll } from './sheet-scroll';
+import { SHEET_SCROLL_CONTENT, useSheetScroll } from './sheet-scroll';
 
 export type FieldReportSheetProps = {
   open: boolean;
@@ -135,7 +135,12 @@ export function FieldReportSheet({
           />
         </View>
       ) : (
-        <ScrollView style={scroller} keyboardShouldPersistTaps="handled" onFocus={passFocusOn}>
+        <ScrollView
+          style={scroller}
+          contentContainerStyle={SHEET_SCROLL_CONTENT}
+          keyboardShouldPersistTaps="handled"
+          onFocus={passFocusOn}
+        >
           <View style={FORM}>
             <RadioGroup
               label={t('office:report.field')}

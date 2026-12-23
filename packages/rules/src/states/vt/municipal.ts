@@ -243,7 +243,7 @@ function petitionTrack(petition: Petition, election: IsoDate): TrackOut {
     closesTime: computed(FIVE_PM, petition.deadline),
     petitionOpens: null,
     petitionDue: computed(due, petition.deadline),
-    fee: null,
+    fee: computed({ kind: 'none' }, petition.deadline),
     signatures: petition.signatures,
     alternatives: [],
     whereToFile: petition.whereToFile,

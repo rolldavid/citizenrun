@@ -329,6 +329,7 @@ function unaffiliated(office: OfficeRef, year: number, holidays: StateHolidays):
     closesTime: moved ? computed(HALF_PAST_FOUR, DE_COMPUTATION_OF_TIME) : null,
     petitionOpens: computed(`${String(year)}-01-01`, PETITION_CIRCULATION),
     petitionDue: computed(last, citation),
+    fee: computed({ kind: 'none' }, UNAFFILIATED_DAY),
     signatures: computed({ kind: 'percent_of_registered', percent: 1 }, UNAFFILIATED_SIGNATURES),
     whereToFile: computed(
       isDistrict(office)
@@ -345,6 +346,7 @@ function writeIn(office: OfficeRef, contest: ContestRef, holidays: StateHolidays
   const last = roll(`${String(year)}-09-20`, 'next_business_day', holidays(year));
   return track('write_in', computed(last, WRITE_IN_DAY), {
     closesTime: computed(HALF_PAST_FOUR, WRITE_IN_DAY),
+    fee: computed({ kind: 'none' }, WRITE_IN_DAY),
     signatures: computed({ kind: 'none' }, WRITE_IN_DAY),
     whereToFile: computed(
       isDistrict(office)

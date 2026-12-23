@@ -73,16 +73,15 @@ export function txTarrantOfficeTitle(
   if (officeTitle === 'County Commissioner' && seat !== null && /^Precinct\s+[1-4]$/u.test(seat)) {
     return `Tarrant County Commissioner, ${seat}`;
   }
-  const singleSeatTitles: ReadonlySet<string> = new Set([
-    'County Judge',
-    'County Clerk',
-    'District Clerk',
-    'Criminal District Attorney',
-    'Sheriff',
-    'Tax Assessor-Collector',
-  ]);
-  if (singleSeatTitles.has(officeTitle)) return `Tarrant County ${officeTitle}`;
-  return null;
+  const singleSeatTitles: Readonly<Record<string, string>> = {
+    'County Judge': 'Tarrant County Judge',
+    'County Clerk': 'Tarrant County Clerk',
+    'District Clerk': 'Tarrant County District Clerk',
+    'Criminal District Attorney': 'Tarrant County Criminal District Attorney',
+    Sheriff: 'Tarrant County Sheriff',
+    'Tax Assessor-Collector': 'Tarrant County Tax Assessor-Collector',
+  };
+  return singleSeatTitles[officeTitle] ?? null;
 }
 
 /** Parses Tarrant County Commissioners Court & countywide elected officials links from HTML. */

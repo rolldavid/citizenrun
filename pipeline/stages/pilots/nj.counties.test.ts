@@ -632,17 +632,26 @@ describe('New Jersey statute pass, county', () => {
     expect(defaults.get('county-clerk')?.has('election-rules-enforcement')).toBe(true);
     const clerk = powerRows(mergedOffice(BERGEN, 'Bergen County Clerk').slug);
     expect(clerk.map((r) => r.power_id)).toEqual(['election-administration']);
-    // The surrogate and the register of deeds are county row offices: no national default and no
-    // power id for probate or recording, so no rows.
+    // The surrogate is a county row office with no national default and no cited power; the register
+    // of deeds carries its Realty Transfer Fee recording duty (N.J.S.A. 46:15-7).
     expect(defaults.get('county-row-other')).toBeUndefined();
-    for (const [unit, title] of [
-      [WARREN, 'Warren County Surrogate'],
-      [ESSEX, 'Essex County Registrar of Deeds'],
-    ] as const) {
-      const slug = mergedOffice(unit, title).slug;
-      expect(entryOf(slug).powers, title).toEqual([]);
-      expect(powerRows(slug), title).toEqual([]);
-    }
+    const surrogateSlug = mergedOffice(WARREN, 'Warren County Surrogate').slug;
+    expect(entryOf(surrogateSlug).powers, 'Warren County Surrogate').toEqual([]);
+    expect(powerRows(surrogateSlug), 'Warren County Surrogate').toEqual([]);
+    const registrarSlug = mergedOffice(ESSEX, 'Essex County Registrar of Deeds').slug;
+    expect(entryOf(registrarSlug).powers).toEqual([
+      {
+        power: 'property-tax-levy',
+        relevance: 1,
+        citation: 'N.J. Division of Taxation, Realty Transfer Fee FAQs (N.J.S.A. 46:15-7)',
+        source_url: 'https://www.nj.gov/treasury/taxation/lpt/rtffaqs.shtml',
+        quote:
+          'The county recording officer refuses to record the deed without payment of the RTF. The county recording officer is correct. A Realty Transfer Fee must be paid on the remaining balance of the mortgage if the mortgage is not cancelled.',
+      },
+    ]);
+    expect(powerRows(registrarSlug).map((r) => [r.power_id, r.relevance, r.source_url])).toEqual([
+      ['property-tax-levy', 1, 'https://www.nj.gov/treasury/taxation/lpt/rtffaqs.shtml'],
+    ]);
   });
 
   it('terms start as the law says', () => {

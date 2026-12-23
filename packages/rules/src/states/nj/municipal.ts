@@ -9,6 +9,7 @@
 // November date (40:45-7.1) is a local exception (D-330). A body whose election day each unit sets
 // gets no contest here.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
+import { NJ_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -359,7 +360,7 @@ function partyTrack(office: OfficeRef, contest: ContestRef, holidays: StateHolid
     closesTime: computed(FOUR_PM, PRIMARY_PETITION_DUE),
     petitionOpens: null,
     petitionDue: due,
-    fee: null,
+    fee: computed({ kind: 'none' }, NJ_NO_FEE),
     signatures: tieredSigners(office, contest.date, PRIMARY_TIERS, PRIMARY_SIGNERS),
     alternatives: [],
     whereToFile: computed('the municipal clerk', PRIMARY_PETITION_WHERE),
@@ -382,7 +383,7 @@ function directTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
     closesTime: computed(FOUR_PM, DIRECT_PETITION_DUE),
     petitionOpens: null,
     petitionDue: due,
-    fee: null,
+    fee: computed({ kind: 'none' }, NJ_NO_FEE),
     // Five percent of the vote for the General Assembly at the last election in the municipality,
     // and no more than 250 (19:13-5): no signature rule expresses that base.
     signatures: null,
@@ -416,7 +417,7 @@ function nonpartisanTrack(office: OfficeRef, contest: ContestRef): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: due,
-    fee: null,
+    fee: computed({ kind: 'none' }, NJ_NO_FEE),
     signatures: tieredSigners(office, contest.date, NONPARTISAN_TIERS, NONPARTISAN_SIGNERS),
     alternatives: [],
     whereToFile: computed('the municipal clerk', citation),

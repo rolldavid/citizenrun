@@ -352,7 +352,7 @@ function certificate(ctx: FilingContext, track: TrackKind, incumbent: boolean): 
     closesTime: FIVE_PM,
     petitionOpens: null,
     petitionDue: computed(closes, closing),
-    fee: null,
+    fee: computed({ kind: 'none' }, CERTIFICATE),
     signatures: null,
     alternatives: [],
     whereToFile: computed('the Secretary of State', CERTIFICATE_WITH_SECRETARY),

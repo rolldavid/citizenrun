@@ -5,6 +5,8 @@ export const CHALLENGE_MARKER_KINDS = [
   'cloudflare',
   'incapsula',
   'akamai',
+  'datadome',
+  'perimeterx',
   'reload_loop',
   'forbidden_first',
 ] as const;
@@ -106,6 +108,8 @@ export const STRIKE_MARKERS: ReadonlySet<ChallengeMarker> = new Set<ChallengeMar
   'cloudflare',
   'incapsula',
   'akamai',
+  'datadome',
+  'perimeterx',
   'reload_loop',
 ]);
 
@@ -137,4 +141,167 @@ export function isRateLimitAnswer(
  */
 export function isChallenge(status: number, bodyText: string): boolean {
   return classifyChallenge({ status, bodyHead: bodyText }) !== null;
+}
+
+export type ExpectedPayloadKind = 'pdf' | 'zip' | 'xlsx' | 'json' | 'csv' | 'html' | 'any';
+
+export type SoftBlockVendor = 'cloudflare' | 'akamai' | 'incapsula' | 'datadome' | 'perimeterx';
+
+export type DisguisedBlockVendor = SoftBlockVendor | 'html_mismatch' | 'magic_mismatch';
+
+export type DisguisedBlockResult = {
+  readonly vendor: DisguisedBlockVendor;
+  readonly reason: string;
+};
+
+const PDF_MAGIC = Buffer.from('%PDF-', 'ascii');
+const PDF_MAGIC_WINDOW = 1024;
+const HTML_HEAD_RE = /^(?:<!doctype\s+html\b|<html\b|<head\b|<body\b|<title\b|<meta\b|<script\b)/iu;
+
+function hasPdfMagic(bytes: Uint8Array): boolean {
+  const limit = Math.min(bytes.byteLength, PDF_MAGIC_WINDOW);
+  return Buffer.from(bytes.subarray(0, limit)).indexOf(PDF_MAGIC) !== -1;
+}
+
+function hasZipMagic(bytes: Uint8Array): boolean {
+  if (bytes.byteLength < 4) return false;
+  const b0 = bytes[0];
+  const b1 = bytes[1];
+  const b2 = bytes[2];
+  const b3 = bytes[3];
+  return (
+    b0 === 0x50 && b1 === 0x4b && ((b2 === 0x03 && b3 === 0x04) || (b2 === 0x05 && b3 === 0x06))
+  );
+}
+
+function looksLikeHtml(trimmedHead: string): boolean {
+  return HTML_HEAD_RE.test(trimmedHead);
+}
+
+function detectVendorSoftBlock(head: string, htmlDocument: boolean): DisguisedBlockResult | null {
+  if (head.includes('_Incapsula_Resource') || head.includes('Incapsula incident ID')) {
+    return { vendor: 'incapsula', reason: 'incapsula_interstitial' };
+  }
+  if (
+    head.includes('cf-chl') ||
+    head.includes('challenge-platform') ||
+    head.includes('_cf_chl_opt') ||
+    head.includes('Attention Required! | Cloudflare') ||
+    (htmlDocument &&
+      (head.includes('Just a moment...') ||
+        head.includes('Enable JavaScript and cookies to continue')))
+  ) {
+    return { vendor: 'cloudflare', reason: 'cloudflare_challenge' };
+  }
+  if (
+    (head.includes('Access Denied') && head.includes('Reference #')) ||
+    head.includes('errors.edgesuite.net')
+  ) {
+    return { vendor: 'akamai', reason: 'akamai_access_denied' };
+  }
+  if (
+    head.includes('geo.captcha-delivery.com') ||
+    head.includes('captcha-delivery.com') ||
+    (htmlDocument &&
+      (head.includes('datadome.co') ||
+        (head.includes('DataDome') &&
+          (head.includes('captcha') ||
+            head.includes('Please enable JS') ||
+            head.includes('blocked')))))
+  ) {
+    return { vendor: 'datadome', reason: 'datadome_captcha' };
+  }
+  if (
+    head.includes('px-captcha') ||
+    head.includes('_pxAppId') ||
+    head.includes('perimeterx.net') ||
+    (htmlDocument &&
+      head.includes('Access to this page has been denied') &&
+      (head.includes('PerimeterX') || head.includes('HUMAN')))
+  ) {
+    return { vendor: 'perimeterx', reason: 'perimeterx_block' };
+  }
+  return null;
+}
+
+/**
+ * Inspects response bytes for disguised HTTP 200 bot-challenge pages (Cloudflare, Akamai,
+ * Imperva/Incapsula, DataDome, PerimeterX) and magic-byte or HTML mismatches against the expected
+ * payload format (`pdf`, `zip`, `xlsx`, `json`, `csv`). Returns null when the payload looks valid.
+ */
+export function detectDisguisedBlockPage(
+  bytes: Uint8Array,
+  expectedKind: ExpectedPayloadKind = 'any',
+): DisguisedBlockResult | null {
+  if (expectedKind === 'pdf' && hasPdfMagic(bytes)) {
+    return null;
+  }
+  if ((expectedKind === 'zip' || expectedKind === 'xlsx') && hasZipMagic(bytes)) {
+    return null;
+  }
+
+  const head = Buffer.from(bytes.subarray(0, CHALLENGE_SCAN_CHARS)).toString('utf8');
+  const trimmed = head.replace(/^\uFEFF/u, '').trimStart();
+  const isHtml = looksLikeHtml(trimmed);
+
+  if (expectedKind === 'json') {
+    if (!isHtml && (trimmed.startsWith('{') || trimmed.startsWith('['))) {
+      if (bytes.byteLength <= CHALLENGE_SCAN_CHARS) {
+        try {
+          JSON.parse(trimmed);
+          return null;
+        } catch {
+          // Malformed JSON falls through to soft-block detection.
+        }
+      } else {
+        return null;
+      }
+    }
+    const vendor = detectVendorSoftBlock(head, isHtml);
+    if (vendor !== null) return vendor;
+    if (isHtml) {
+      return { vendor: 'html_mismatch', reason: 'html_returned_for_json' };
+    }
+    return null;
+  }
+
+  if (expectedKind === 'csv') {
+    const vendor = detectVendorSoftBlock(head, isHtml);
+    if (vendor !== null) return vendor;
+    if (isHtml) {
+      return { vendor: 'html_mismatch', reason: 'html_returned_for_csv' };
+    }
+    return null;
+  }
+
+  if (expectedKind === 'pdf') {
+    const vendor = detectVendorSoftBlock(head, isHtml);
+    if (vendor !== null) return vendor;
+    if (isHtml) {
+      return { vendor: 'html_mismatch', reason: 'html_returned_for_pdf' };
+    }
+    return { vendor: 'magic_mismatch', reason: 'missing_pdf_magic' };
+  }
+
+  if (expectedKind === 'zip' || expectedKind === 'xlsx') {
+    const vendor = detectVendorSoftBlock(head, isHtml);
+    if (vendor !== null) return vendor;
+    if (isHtml) {
+      return { vendor: 'html_mismatch', reason: `html_returned_for_${expectedKind}` };
+    }
+    return { vendor: 'magic_mismatch', reason: 'missing_zip_magic' };
+  }
+
+  return detectVendorSoftBlock(head, isHtml);
+}
+
+/** True when a disguised block result identifies a confirmed anti-bot vendor interstitial. */
+export function isSoftBlockVendor(vendor: DisguisedBlockVendor): vendor is SoftBlockVendor {
+  return (
+    vendor === 'cloudflare' ||
+    vendor === 'akamai' ||
+    vendor === 'incapsula' ||
+    vendor === 'datadome' ||
+    vendor === 'perimeterx'
+  );
 }

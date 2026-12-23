@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { motion } from '@/ui/motion';
+import { motion, ScreenFocusScope } from '@/ui/motion';
 import { color, opacity, radius, size, space } from '@/ui/tokens';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
@@ -285,6 +285,46 @@ describe('Skeleton', () => {
       expect(part.style.opacity).toBe('');
       expect(part.style.animationName).toBe('');
     }
+  });
+
+  it('stops pulsing while another screen covers its screen, and pulses again in front', () => {
+    vi.useFakeTimers();
+    cleanup();
+    const view = renderWithProviders(
+      <ScreenFocusScope focused={false}>
+        <Skeleton {...STATES.card} />
+      </ScreenFocusScope>,
+    );
+    const { wrapper } = parts(view.container);
+    /** The lowest the group gets over two beats of the pulse. */
+    const lowest = (): number => {
+      const seen = new Set<number>();
+      for (let elapsed = 0; elapsed < motion.duration.pulse * 2; elapsed += 100) {
+        act(() => {
+          vi.advanceTimersByTime(100);
+        });
+        seen.add(Number(wrapper.style.opacity === '' ? '1' : wrapper.style.opacity));
+      }
+      return Math.min(...seen);
+    };
+    // Covered: the group stands still at full strength.
+    expect(lowest()).toBe(1);
+    // In front again: it is back on the pulse.
+    view.rerender(
+      <ScreenFocusScope focused={true}>
+        <Skeleton {...STATES.card} />
+      </ScreenFocusScope>,
+    );
+    const low = lowest();
+    expect(low).toBeLessThan(1);
+    expect(low).toBeGreaterThanOrEqual(opacity.skeletonLow - 0.001);
+    // Covered once more: it stops where it stands and is drawn whole.
+    view.rerender(
+      <ScreenFocusScope focused={false}>
+        <Skeleton {...STATES.card} />
+      </ScreenFocusScope>,
+    );
+    expect(lowest()).toBe(1);
   });
 
   it('respects reduced motion', () => {

@@ -17,11 +17,9 @@ import {
   resolveRemovalAvatar,
   resolveRemovalTarget,
 } from '../../services/removals/removal-target.ts';
-import {
-  createSupportItemRequest,
-  supportKindsShown,
-} from '../../services/records/support-report.ts';
-import type { SupportKind } from '../../services/records/support-report.ts';
+import { resolveRecordContext } from '../../services/records/context.ts';
+import { createSupportItemRequest, supportKindsOf } from '../../services/records/support-report.ts';
+import type { SupportContext, SupportKind } from '../../services/records/support-report.ts';
 import { escapeHtml } from '../escape.ts';
 import type { TFunction } from './load.ts';
 import { renderSupportItemFields, renderSupportItemKinds } from './support-items.ts';
@@ -527,6 +525,7 @@ async function earlierNumber(
 async function submitSupportItem(
   tx: Tx,
   deps: Deps,
+  record: SupportContext,
   kind: SupportKind,
   fields: Trimmed,
   values: FormValues,
@@ -535,6 +534,7 @@ async function submitSupportItem(
   const result = await createSupportItemRequest(
     tx,
     deps,
+    record,
     {
       kind,
       fullName: fields.fullName,
@@ -649,8 +649,15 @@ export async function submitPublicForm(
     return { kind: 'expired', values };
   }
   const itemKind = form === 'support' && isItemKind(values.kind) ? values.kind : null;
-  const shown = itemKind === null ? NONE_SHOWN : await supportKindsShown(deps, now);
-  const errors = validateFormFields(form, values, shown);
+  // Resolved once, before the transaction: inside it, a read through the pool would hold one
+  // connection while it waits for another.
+  const item =
+    itemKind === null ? null : { kind: itemKind, record: await resolveRecordContext(deps, now) };
+  const errors = validateFormFields(
+    form,
+    values,
+    item === null ? NONE_SHOWN : supportKindsOf(item.record),
+  );
   if (Object.keys(errors).length > 0) {
     return { kind: 'invalid', values, errors };
   }
@@ -659,8 +666,8 @@ export async function submitPublicForm(
     if (await ceilingReached(tx, now.toISOString().slice(0, 10))) {
       return { kind: 'ceiling' };
     }
-    return itemKind === null
+    return item === null
       ? submitRequest(tx, deps, env, form, fields, now)
-      : submitSupportItem(tx, deps, itemKind, fields, values, now);
+      : submitSupportItem(tx, deps, item.record, item.kind, fields, values, now);
   });
 }

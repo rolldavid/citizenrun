@@ -8,7 +8,7 @@ import { createApp } from './app.ts';
 import { createDeps } from './deps.ts';
 import { loadEnv, logLinkInputsPending, logMissingOwnerInputs } from './env.ts';
 import type { ApiEnv } from './env.ts';
-import { API_HARD_STOP_MS, drainServer } from './lib/lifecycle.ts';
+import { API_HARD_STOP_MS, drainServer, outlastProxy } from './lib/lifecycle.ts';
 import { startRealtime } from './realtime/runtime.ts';
 import { createWsServer, serveWebSocket } from './realtime/ws-route.ts';
 import {
@@ -104,6 +104,7 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
       logger.info('api.started', { port: env.PORT });
     },
   );
+  outlastProxy(server);
   server.on(
     'error',
     serverErrorHandler(logger, (code) => {

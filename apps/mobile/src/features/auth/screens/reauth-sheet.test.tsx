@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/auth/view-models/reauth.fixtures';
 import type { ReauthViewModel } from '@/features/auth/view-models/reauth.types';
+import { getI18n } from '@/lib/i18n';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
@@ -299,5 +300,17 @@ describe('ReauthSheet', () => {
     renderWithProviders(<ReauthSheet vm={{ ...fixtures.reauthMethods, open: false }} />);
     expect(screen.queryByTestId(SHEET)).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('is a dialog at medium and expanded', () => {
+    const t = getI18n().t;
+    for (const [width, height] of [[820, 1180], EXPANDED] as const) {
+      setViewport(width, height);
+      draw(fixtures.reauthMethods);
+      const dialog = screen.getByRole('dialog', { name: t('auth:reauth.title') });
+      expect(within(dialog).getByTestId('auth.reauth-email'), String(width)).toBeDefined();
+      // A window has the dialog's frame and no grabber.
+      expect(screen.queryByTestId(`${SHEET}-grabber`), String(width)).toBeNull();
+    }
   });
 });

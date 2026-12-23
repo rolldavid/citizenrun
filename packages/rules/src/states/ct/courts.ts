@@ -220,7 +220,7 @@ function track(
     closesTime: computed(FOUR_PM, closesOn.citation),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, closesOn.citation),
     signatures: null,
     alternatives: [],
     whereToFile: null,

@@ -136,6 +136,35 @@ describe('useEmailCodeFlow', () => {
     expect(hook.result.current.refusal).toBeNull();
   });
 
+  it('hands back the code that needs a new sign-in', async () => {
+    answerVerify(apiError(403, 'recent_sign_in_required'));
+    const onRecentSignInRequired = vi.fn<(again: () => void) => void>();
+    const hook = renderHook(() =>
+      useEmailCodeFlow({ intent: 'add_email', onVerified, onRecentSignInRequired }),
+    );
+    await toCode(hook);
+    submit(hook);
+    await waitFor(() => {
+      expect(onRecentSignInRequired).toHaveBeenCalledTimes(1);
+    });
+    expect(hook.result.current.refusal).toBeNull();
+    expect(hook.result.current.code?.status).toBe('idle');
+
+    const answer = fixtureSessionInfo({ token: null });
+    answerVerify(json(200, answer));
+    act(() => {
+      onRecentSignInRequired.mock.lastCall?.[0]();
+    });
+    await waitFor(() => {
+      expect(onVerified).toHaveBeenCalledWith(answer);
+    });
+    expect(stub.requests.at(-1)?.body).toEqual({
+      pendingToken: PENDING,
+      code: '123456',
+      intent: 'add_email',
+    });
+  });
+
   it('forgets the address on close', async () => {
     const hook = render('add_email');
     await toCode(hook);

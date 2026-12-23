@@ -10,6 +10,7 @@
 import { OTHER_WAIVER, waiverNotice } from './fee-waiver.ts';
 import { DISTRICT_SIGNATURES, independentPlan } from './independent.ts';
 import { LOCAL_FILING_FROM, localWriteInPlan } from './local-filing.ts';
+import { MO_WRITE_IN_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -236,7 +237,7 @@ function writeInTrack(general: IsoDate): TrackOut {
     closesTime: computed(FIVE_PM, WRITE_IN_DEADLINE),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' } as const, MO_WRITE_IN_NO_FEE),
     signatures: computed({ kind: 'none' } as const, WRITE_IN_DEADLINE),
     alternatives: [],
     whereToFile: computed('County election authority', WRITE_IN_DEADLINE),

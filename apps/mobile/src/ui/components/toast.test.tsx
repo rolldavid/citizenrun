@@ -46,6 +46,8 @@ const EXPANDED = [1440, 900] as const;
 const PAGE = 'probe.page';
 const OVERLAY = 'probe.overlay';
 const WARNING_HAPTIC = { method: 'notify', kind: 'warning' };
+/** Long enough for the frame after a toast is first drawn, when its rise begins. */
+const A_FRAME_MS = 40;
 
 // A haptic is dropped when it follows another too closely, so each case starts a minute after the last.
 let clock = Date.UTC(2026, 0, 1);
@@ -145,6 +147,8 @@ describe('Toast', () => {
       for (const state of STATE_NAMES) {
         mount({ theme });
         show(STATES[state]);
+        // At rest, after its rise.
+        wait(A_FRAME_MS);
         const element = toast();
         const name = `${state} ${theme}`;
         // Ink, with one icon that carries the kind: never a color and never a button.
@@ -217,24 +221,51 @@ describe('Toast', () => {
     expect(hapticsFake.calls).toEqual([WARNING_HAPTIC, WARNING_HAPTIC]);
   });
 
-  it('holds four seconds and then fades out', () => {
+  it('rises in, holds four seconds and then fades out', () => {
     expect(motion.duration.toastHold).toBe(4000);
-    for (const reducedMotion of [false, true]) {
-      mount({ reducedMotion });
-      show(STATES.success);
-      // It cuts in: there at once, at full strength.
-      expect(toast().style.opacity).toBe('1');
-      expect(toast().style.transform).toBe('');
-      wait(motion.duration.toastHold - 1);
-      expect(toast().style.opacity).toBe('1');
-      wait(1);
-      expect(toast().style.opacity).toBe('0');
-      wait(motion.duration.fade - 1);
-      expect(toasts()).toHaveLength(1);
-      wait(1);
-      expect(toasts()).toHaveLength(0);
-      expect(vi.getTimerCount()).toBe(0);
-    }
+    expect(motion.distance.riseIncoming).toBe(8);
+    mount();
+    show(STATES.success);
+    // The first frame is the start of the rise: clear, and the rise's distance low (MO-toast).
+    expect(toast().style.opacity).toBe('0');
+    expect(toast().style.transform).toBe(`translateY(${String(motion.distance.riseIncoming)}px)`);
+    wait(A_FRAME_MS);
+    // It lands in its place at full strength and stays there for the hold.
+    expect(toast().style.opacity).toBe('1');
+    expect(toast().style.transform).toBe('translateY(0px)');
+    wait(motion.duration.toastHold - A_FRAME_MS - 1);
+    expect(toast().style.opacity).toBe('1');
+    expect(toast().style.transform).toBe('translateY(0px)');
+    wait(1);
+    // It leaves by the fade alone: it does not go back down.
+    expect(toast().style.opacity).toBe('0');
+    expect(toast().style.transform).not.toContain(String(motion.distance.riseIncoming));
+    wait(motion.duration.fade - 1);
+    expect(toasts()).toHaveLength(1);
+    wait(1);
+    expect(toasts()).toHaveLength(0);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('under reduced motion it fades in with no rise, holds and fades out', () => {
+    mount({ reducedMotion: true });
+    show(STATES.success);
+    // Clear at first, and already in its place: it never moves.
+    expect(toast().style.opacity).toBe('0');
+    expect(toast().style.transform).toBe('');
+    wait(A_FRAME_MS);
+    expect(toast().style.opacity).toBe('1');
+    expect(toast().style.transform).toBe('');
+    wait(motion.duration.toastHold - A_FRAME_MS - 1);
+    expect(toast().style.opacity).toBe('1');
+    wait(1);
+    expect(toast().style.opacity).toBe('0');
+    expect(toast().style.transform).toBe('');
+    wait(motion.duration.fade - 1);
+    expect(toasts()).toHaveLength(1);
+    wait(1);
+    expect(toasts()).toHaveLength(0);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('a new toast replaces the one showing', () => {
@@ -251,13 +282,15 @@ describe('Toast', () => {
     wait(1 + motion.duration.fade);
     expect(toasts()).toHaveLength(0);
 
-    // One that is fading out is replaced as well, at full strength.
+    // One that is fading out is replaced as well: the new one rises in to full strength.
     show(STATES.success);
     wait(motion.duration.toastHold);
     expect(toast().style.opacity).toBe('0');
     show(STATES.warning);
     expect(toasts()).toHaveLength(1);
+    wait(A_FRAME_MS);
     expect(toast().style.opacity).toBe('1');
+    expect(toast().style.transform).toBe('translateY(0px)');
     wait(motion.duration.fade);
     expect(within(toast()).getByText(STATES.warning.text)).toBeDefined();
   });
@@ -345,6 +378,26 @@ describe('Toast', () => {
       clearSideChrome('probe');
     });
     expect(layer().style.left).toBe(`${String(margin)}px`);
+  });
+
+  it('stands above the footer of a screen at medium and expanded', () => {
+    // A footer's height, as a screen reports it at every width.
+    const footer = size.button + space.x4 * 2;
+    mount();
+    show(STATES.success);
+    for (const viewport of [MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      expect(layer().style.bottom).toBe(`${String(space.x6)}px`);
+      act(() => {
+        reportBottomChrome('probe', footer);
+      });
+      // Clear of the footer's button, never over it.
+      expect(layer().style.bottom).toBe(`${String(footer + space.x6)}px`);
+      act(() => {
+        clearBottomChrome('probe');
+      });
+      expect(layer().style.bottom).toBe(`${String(space.x6)}px`);
+    }
   });
 
   it('the shell says which rail it draws, and a shell without chrome says none', () => {

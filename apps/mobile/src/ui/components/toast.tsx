@@ -1,5 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
-import { useEffect, useId, useSyncExternalStore } from 'react';
+import { useEffect, useId, useState, useSyncExternalStore } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -12,7 +12,7 @@ import type { OptimisticFailure } from '@/lib/optimistic-failures';
 import { playHaptic } from '@/ui/haptic';
 import type { IconName } from '@/ui/icons';
 import { elevationStyle } from '@/ui/elevation';
-import { motion, useFade } from '@/ui/motion';
+import { motion, useFade, useRise } from '@/ui/motion';
 import { useBottomChromeHeight } from '@/ui/shells/bottom-chrome';
 import { useSideChromeWidth } from '@/ui/shells/side-chrome';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -78,8 +78,8 @@ function stopTimer(): void {
 }
 
 /**
- * Shows one toast: it cuts in, holds and fades out. A toast that is showing is replaced, and its
- * time starts again. An `error` or a `warning` plays the warning haptic. Without a mounted
+ * Shows one toast: it rises in, holds and fades out (MO-toast). A toast that is showing is replaced,
+ * and its time starts again. An `error` or a `warning` plays the warning haptic. Without a mounted
  * `ToastHost` nothing happens.
  */
 export function showToast(input: ToastInput): void {
@@ -128,7 +128,8 @@ const WORDS: ViewStyle = { flexShrink: 1 };
 
 /**
  * Where the layer stands. `shell`: over the app, centered above the bottom chrome on a phone and in
- * the content slot at medium and expanded, right of the rail where one is drawn (PC6A-27).
+ * the content slot at medium and expanded, right of the rail where one is drawn (PC6A-27) and
+ * above the footer of a screen that has one.
  * `screen`: the same place, drawn by a screen that fills the window and brings a theme of its own.
  * `window`: inside an overlay that covers the window, centered in it. `sheet`: with a sheet on a
  * phone, over its top edge or, on a tall sheet, above its footer.
@@ -159,6 +160,9 @@ function placeOf(place: ToastPlace, layout: Layout, chrome: Chrome): ViewStyle {
   }
   // A screen that fills the window stands where the app does.
   const overApp = place === 'shell' || place === 'screen';
+  // A screen's footer stays at the bottom of its column at every width: the toast stands above
+  // it, so it never lies over the footer's button. An overlay covers the footer.
+  const wideBottom = (overApp ? chrome.bottomChrome : 0) + space.x6;
   switch (layout.breakpoint) {
     case 'compact': {
       // An overlay covers the tab bar and the footer: the toast stands above the bottom inset.
@@ -166,14 +170,14 @@ function placeOf(place: ToastPlace, layout: Layout, chrome: Chrome): ViewStyle {
       return { ...sides, bottom: (covered ? chrome.bottomChrome : chrome.bottomInset) + space.x4 };
     }
     case 'medium':
-      return { ...sides, left: overApp ? chrome.rail : 0, bottom: space.x6 };
+      return { ...sides, left: overApp ? chrome.rail : 0, bottom: wideBottom };
     case 'expanded': {
       if (!overApp) {
-        return { ...sides, bottom: space.x6 };
+        return { ...sides, bottom: wideBottom };
       }
       // The capped row the shell centers in the window, and the rail at its left.
       const margin = (layout.width - Math.min(layout.width, size.contentMax)) / 2;
-      return { ...sides, left: margin + chrome.rail, right: margin, bottom: space.x6 };
+      return { ...sides, left: margin + chrome.rail, right: margin, bottom: wideBottom };
     }
     default:
       return assertNever(layout.breakpoint);
@@ -182,7 +186,19 @@ function placeOf(place: ToastPlace, layout: Layout, chrome: Chrome): ViewStyle {
 
 function ToastView({ toast }: { toast: ShownToast }): JSX.Element {
   const theme = useTheme();
-  const fade = useFade(!toast.leaving);
+  // MO-toast: it arrives as an incoming message does, a short rise as it fades in, and leaves by
+  // the fade alone. It is drawn at its start first, so the rise has somewhere to come from.
+  const [risen, setRisen] = useState(false);
+  const rise = useRise(risen, motion.distance.riseIncoming, motion.duration.fade);
+  const leave = useFade(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setRisen(true);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, []);
   // A failure or a warning interrupts; a confirmation waits its turn.
   const urgent = toast.kind !== 'success';
   return (
@@ -194,7 +210,7 @@ function ToastView({ toast }: { toast: ShownToast }): JSX.Element {
         TOAST,
         elevationStyle(theme.name, 'overlay'),
         { backgroundColor: theme.color.inverseBg },
-        fade,
+        toast.leaving ? leave : rise,
       ]}
     >
       <Icon name={iconOf(toast.kind)} size="medium" tone="inverse" />

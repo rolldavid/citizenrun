@@ -357,12 +357,17 @@ function frameFor(
     }
     case 'page': {
       if (besideAside) {
-        const start: ViewStyle = { paddingLeft: left };
+        // The column keeps a gutter at its end as at its start, inside its scroll area, and takes
+        // that room back out of the gap before the right column. So the content and the right
+        // column stand where they would with no end gutter, and what reaches out to the gutter,
+        // or draws a focus ring past the content's edge, is not cut at the column's end.
+        const end = layout.gutter;
+        const inside: ViewStyle = { paddingLeft: left, paddingRight: end };
         return {
           row: ROW,
-          column: { flex: 1, maxWidth: size.officeContent + left },
-          box: start,
-          line: start,
+          column: { flex: 1, maxWidth: size.officeContent + left + end, marginRight: -end },
+          box: inside,
+          line: inside,
         };
       }
       // At the left where the action card stands at the right of it; one centered column below.

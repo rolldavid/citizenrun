@@ -383,13 +383,13 @@ describe('Pennsylvania courts part', () => {
       citation: { citation: '42 Pa.C.S. § 3153(a)' },
     });
     expect(declared[0]?.withdrawalDeadline?.citation.citation).toBe('25 P.S. § 2938.2');
-    // Nothing else is filed: no fee, no signatures, no opening day, no hour.
+    // Retention requires only a declaration of candidacy: no fee, no signatures, no opening day, no hour.
     expect([
       declared[0]?.opensOn,
-      declared[0]?.fee,
-      declared[0]?.signatures,
+      declared[0]?.fee?.value,
+      declared[0]?.signatures?.value,
       declared[0]?.closesTime,
-    ]).toEqual([null, null, null, null]);
+    ]).toEqual([null, { kind: 'none' }, { kind: 'none' }, null]);
     // A magisterial district judge stands for re-election, never for retention.
     expect(rules.contests({ office: districtJudge, year: 2027 }).map((c) => c.kind)).toEqual([
       'primary',

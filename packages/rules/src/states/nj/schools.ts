@@ -5,6 +5,7 @@
 // with the secretary of the board of education. School elections are nonpartisan.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import { daysBefore, nthWeekdayOfMonth, TUESDAY } from '../../dates.ts';
+import { NJ_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -130,8 +131,7 @@ function petitionTrack(election: IsoDate): TrackOut {
     closesTime: computed(CLOSING_HOUR, PETITION_DUE),
     petitionOpens: null,
     petitionDue: closesOn,
-    // No section read names a filing fee.
-    fee: null,
+    fee: computed({ kind: 'none' }, NJ_NO_FEE),
     signatures: computed(
       { kind: 'fixed', count: twentyFive ? SIGNATURES_FROM_2025 : SIGNATURES_BEFORE_2025 },
       twentyFive ? SIGNATURES_25 : SIGNATURES_10,

@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { Profiler, useContext, useEffect } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { BackHandler, View } from 'react-native';
@@ -122,6 +122,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // Unmounting can start a fade: on the real clock it would outlive the test environment.
+  cleanup();
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -351,12 +353,18 @@ describe('useHeroSource', () => {
     place(byTestId('fixture.hero'), HERO);
     settle();
     dispatch({ type: 'landed', recordId: 1, finished: true });
-    // Back: the hero is measured, the feed returns and the card is measured again.
+    // Back: the hero is measured and the overlay stands on it. The card is out of sight from
+    // here on, and no other card was drawn again.
+    renders.clear();
     dispatch({ type: 'back', recordId: 1, reducedMotion: false, window: WINDOW });
     settle();
+    expect(wrapperOf(pressed).style.opacity).toBe('0');
+    expect([...renders.entries()]).toEqual([[pressed, 1]]);
+    expect(wrapperOf('office-16').style.opacity).toBe('');
+    // The feed returns and the card is measured again.
     view.rerender(<Feed pathname="/" page={false} />);
     place(wrapperOf(pressed), CARD);
-    expect(wrapperOf(pressed).style.opacity).toBe('');
+    expect(wrapperOf(pressed).style.opacity).toBe('0');
 
     renders.clear();
     settle();
@@ -365,9 +373,10 @@ describe('useHeroSource', () => {
       vi.advanceTimersByTime(17);
     });
     settle();
-    // The card under the returning overlay is hidden, and no other card was drawn again.
+    // The overlay flies home over the hidden card, and no card was drawn again.
+    expect(runtime().getState().overlay?.phase).toBe('flying');
     expect(wrapperOf(pressed).style.opacity).toBe('0');
-    expect([...renders.entries()]).toEqual([[pressed, 1]]);
+    expect([...renders.entries()]).toEqual([]);
     expect(wrapperOf('office-16').style.opacity).toBe('');
 
     renders.clear();

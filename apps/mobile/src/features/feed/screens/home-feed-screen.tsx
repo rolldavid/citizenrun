@@ -28,7 +28,7 @@ import { FeedCell } from '../components/feed-cell';
 import { FEED_TEST_IDS } from '../components/feed-test-ids';
 import { rowKey, rowVideo, useFeedCanvases } from '../components/feed-items';
 import type { Row } from '../components/feed-items';
-import { HomeAside } from '../components/home-aside';
+import { HomeAside, HomeAsideLoading } from '../components/home-aside';
 import { HomeOverlays } from '../components/home-overlays';
 import { newSnapshotAction } from '../components/new-snapshot';
 import { homeFilingWindows, presentHomeToast } from '../components/present-home';
@@ -124,19 +124,29 @@ function MenuAnchor({
   anchor,
   itemKey,
   top,
+  right,
   open,
   onDrawn,
 }: {
   anchor: RefObject<ViewInstance | null> | undefined;
   itemKey: string;
   top: number;
+  /** How far the card's right edge stands inside the row's. */
+  right: number;
   open: boolean;
   onDrawn: (itemKey: string) => void;
 }): JSX.Element {
   useEffect(() => {
     if (open) onDrawn(itemKey);
   }, [open, itemKey, onDrawn]);
-  return <View ref={anchor} collapsable={false} style={{ position: 'absolute', top, right: 0 }} />;
+  return (
+    <View
+      ref={anchor}
+      collapsable={false}
+      style={{ position: 'absolute', top, right }}
+      {...(open ? { testID: FEED_TEST_IDS.itemMenuAnchor } : {})}
+    />
+  );
 }
 
 // Home's one clock: the canvases, the ledger, the Why sheet and Run all move at a sourced closing
@@ -151,7 +161,10 @@ function useHomeNow(data: HomeData): Date {
 function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX.Element {
   const { data } = vm;
   const { t, locale } = useHomeT();
-  const { breakpoint } = useBreakpoint();
+  const { breakpoint, feedColumnWidth, canvasWidth } = useBreakpoint();
+  // From medium up a card starts at the column's left edge and is as wide as its canvas, which on
+  // a short desktop window is narrower than the column: a menu stands at the card's own right edge.
+  const cardInset = breakpoint === 'compact' ? 0 : Math.max(0, feedColumnWidth - canvasWidth);
   const now = useHomeNow(data);
   const focused = useScreenFocused();
   const ctx = useMemo(() => ({ locale, now }), [locale, now]);
@@ -258,7 +271,7 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
         <View
           ref={fallback}
           collapsable={false}
-          style={{ position: 'absolute', right: 0, top: 0 }}
+          style={{ position: 'absolute', right: cardInset, top: 0 }}
         />
         {/* The feed's office cards open their pages by MO-card-to-page. The scope holds the list and
             nothing else: a sheet or a menu opened from an item is drawn outside it. */}
@@ -292,6 +305,7 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
                     anchor={anchors.get(key)}
                     itemKey={key}
                     top={size.cardHeaderMin + (repost ? size.repostBlock : 0)}
+                    right={cardInset}
                     open={key === openItem}
                     onDrawn={setDrawnOpen}
                   />
@@ -351,13 +365,15 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
 }
 function HomeStates({ vm }: { vm: HomeViewModel }): JSX.Element {
   const { t } = useHomeT();
-  const { breakpoint } = useBreakpoint();
+  const { breakpoint, showsRightColumn } = useBreakpoint();
   if (vm.status === 'ready') return <Ready vm={vm} />;
   return (
     <Screen
       width="feed"
       scroll={false}
       appBar={breakpoint === 'compact' ? homeBar(0, MESSAGES_HREF) : null}
+      // The skeletons stand where the feed will: beside the right column wherever it is drawn.
+      aside={vm.status === 'loading' && showsRightColumn ? <HomeAsideLoading t={t} /> : null}
       testID="feed.screen"
     >
       {vm.status === 'loading' ? (

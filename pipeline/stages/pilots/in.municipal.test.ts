@@ -424,13 +424,39 @@ describe('Indiana statute pass, municipal', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // No entry list: the national defaults of data/relevance-defaults.yaml (in power id order),
-    // with no quote.
-    expect(entry('indianapolis-mayor').powers).toEqual([]);
+    // The Indianapolis Mayor carries its cited IC 36-3-4-16(a) line-item appropriation and tax-levy
+    // veto powers in place of the national defaults.
+    expect(entry('indianapolis-mayor').powers).toEqual([
+      {
+        power: 'police-jail-budget',
+        relevance: 2,
+        citation: 'IC 36-3-4-16(a)',
+        source_url: 'https://iga.in.gov/laws/2026/ic/titles/36',
+        quote:
+          'The executive may approve or veto separate items of an ordinance appropriating money or levying a tax.',
+      },
+      {
+        power: 'property-tax-levy',
+        relevance: 2,
+        citation: 'IC 36-3-4-16(a)',
+        source_url: 'https://iga.in.gov/laws/2026/ic/titles/36',
+        quote:
+          'The executive may approve or veto separate items of an ordinance appropriating money or levying a tax.',
+      },
+    ]);
     expect(powerRows(INDIANAPOLIS, 'Indianapolis Mayor')).toEqual([
-      ['public-employee-bargaining', 2, null, null],
-      ['rent-tenant-rules', 3, null, null],
-      ['zoning-land-use', 3, null, null],
+      [
+        'police-jail-budget',
+        2,
+        'https://iga.in.gov/laws/2026/ic/titles/36',
+        'The executive may approve or veto separate items of an ordinance appropriating money or levying a tax.',
+      ],
+      [
+        'property-tax-levy',
+        2,
+        'https://iga.in.gov/laws/2026/ic/titles/36',
+        'The executive may approve or veto separate items of an ordinance appropriating money or levying a tax.',
+      ],
     ]);
     // The city clerk or clerk-treasurer carries SBOA-sourced deputy salary and fiscal reporting
     // powers under IC 36-4-7-3 and IC 36-4-10-4.5 in place of the city-officer default.

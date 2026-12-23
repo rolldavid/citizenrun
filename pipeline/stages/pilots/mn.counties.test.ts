@@ -351,9 +351,25 @@ describe('Minnesota statute pass, county', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The recorder's entry gives no powers and its type has no national default, so it has none.
-    expect(countyEntry('county-recorder').powers).toEqual([]);
-    expect(powerRows(TRAVERSE, 'Traverse County Recorder')).toEqual([]);
+    // The recorder's type has no national default, and the entry carries its cited deed-tax
+    // recording enforcement power (Minn. Stat. § 287.241, subd. 1).
+    expect(countyEntry('county-recorder').powers).toEqual([
+      {
+        power: 'property-tax-levy',
+        relevance: 1,
+        citation: 'Minn. Stat. § 287.241, subd. 1',
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/287.241',
+        quote:
+          "The county recorder or registrar of titles shall record any deed or instrument when the statement sets forth that the transfer is tax exempt, or when documentary stamps or the treasurer's receipt appear for the amount of deed tax recited in the statement.",
+      },
+    ]);
+    expect(
+      powerRows(TRAVERSE, 'Traverse County Recorder').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+      ]),
+    ).toEqual([['property-tax-levy', 1, 'https://www.revisor.mn.gov/statutes/cite/287.241']]);
     // A board entry with statute powers carries no default the statute pass could not quote: the
     // national county-commission defaults zoning-land-use (seven-member entry) and
     // local-wage-labor-standards (every entry) are gone, and no row is left without its quote.

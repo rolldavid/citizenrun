@@ -6,6 +6,8 @@ import {
   auditFilingBasics,
   auditFundingDonors,
   auditOwnerSaves,
+  auditStateAdapters,
+  auditStateResults,
   auditTemplates,
   buildDailyPlan,
   renderDailyPlanMarkdown,
@@ -187,6 +189,67 @@ dates: []
   consumer: null
   closed: true
 `,
+        // State results: AK full parser, OH stub parser, CO delegated parser, rest missing.
+        'pipeline/sources/state-results/ak.ts': `
+          export const SOURCE = {
+            id: 'ak-doe-results',
+            state: 'AK',
+            status: 'export',
+            parse(raw: Uint8Array) {
+              return Promise.resolve([]);
+            },
+          };
+        `,
+        'pipeline/sources/state-results/oh.ts': `
+          export const SOURCE = {
+            id: 'oh-sos-results',
+            state: 'OH',
+            status: 'robots',
+            parse() {
+              return Promise.reject(new ResultsFormatError('oh-sos-results', 'no layout yet'));
+            },
+          };
+        `,
+        'pipeline/sources/state-results/co.ts': `
+          export const SOURCE = claritySource('CO', 'statewide', () => []);
+        `,
+
+        // Sources YAML: TX has 4 adapters (meets minimum), AK has 1, OH has 2 (1 inactive), rest 0.
+        'data/sources.yaml': `
+- id: tx-a
+  kind: crawl_host
+  state: TX
+  fetch_class: adapter
+- id: tx-b
+  kind: crawl_host
+  state: TX
+  fetch_class: adapter
+- id: tx-c
+  kind: adapter
+  state: TX
+  fetch_class: adapter
+- id: tx-d
+  kind: crawl_host
+  state: TX
+  fetch_class: adapter
+- id: ak-a
+  kind: crawl_host
+  state: AK
+  fetch_class: adapter
+- id: oh-a
+  kind: crawl_host
+  state: OH
+  fetch_class: adapter
+- id: oh-b
+  kind: adapter
+  state: OH
+  fetch_class: adapter
+  adapter: none
+- id: oh-crawl-non-adapter
+  kind: crawl_host
+  state: OH
+  fetch_class: crawl
+`,
       });
 
       const adapters: RegisteredAdapterRef[] = [
@@ -229,10 +292,50 @@ dates: []
         'P0',
       );
 
+      const results = await auditStateResults(root);
+      expect(results.totalStates).toBe(51);
+      expect(results.fullParsers).toBe(2);
+      expect(results.stubParsers).toBe(1);
+      expect(results.missingStates).toBe(48);
+      expect(results.stubStateCodes).toEqual(['OH']);
+      expect(results.byState.find((s) => s.state === 'AK')).toMatchObject({
+        status: 'full',
+        sourceStatus: 'export',
+      });
+      expect(results.byState.find((s) => s.state === 'CO')).toMatchObject({
+        status: 'full',
+        sourceStatus: 'delegated',
+      });
+      expect(results.byState.find((s) => s.state === 'OH')).toMatchObject({
+        status: 'stub',
+        sourceStatus: 'robots',
+      });
+
+      const stateAdapters = await auditStateAdapters(root, 4);
+      expect(stateAdapters.totalStates).toBe(51);
+      expect(stateAdapters.totalAdapterEntries).toBe(7);
+      expect(stateAdapters.statesMeetingMinimum).toBe(1);
+      expect(stateAdapters.byState.find((s) => s.state === 'TX')).toMatchObject({
+        adapterCount: 4,
+        crawlHostAdapterCount: 3,
+        activeAdapterCount: 4,
+        meetsMinimum: true,
+        adaptersNeeded: 0,
+      });
+      expect(stateAdapters.byState.find((s) => s.state === 'OH')).toMatchObject({
+        adapterCount: 2,
+        crawlHostAdapterCount: 1,
+        activeAdapterCount: 1,
+        meetsMinimum: false,
+        adaptersNeeded: 2,
+      });
+      expect(stateAdapters.lowestCoveredStates.some((s) => s.state === 'TX')).toBe(false);
+      expect(stateAdapters.lowestCoveredStates.some((s) => s.state === 'AK')).toBe(true);
+
       const plan = await buildDailyPlan({ repoRoot: root, registeredAdapters: adapters });
       const planAgain = await buildDailyPlan({ repoRoot: root, registeredAdapters: adapters });
       expect(planAgain).toEqual(plan);
-      expect(plan.laneSummaries).toHaveLength(5);
+      expect(plan.laneSummaries).toHaveLength(7);
       expect(plan.workQueue.length).toBeGreaterThan(0);
       expect(plan.workQueue[0]?.rank).toBe(1);
       // Every queued item is sorted deterministically by priorityScore descending.
@@ -253,10 +356,23 @@ dates: []
         yyDonorRank !== undefined && xxDonorRank !== undefined && yyDonorRank < xxDonorRank,
       ).toBe(true);
 
+      // Stub state results parser (OH) ranks ahead of missing states (e.g. GA) due to readiness bonus.
+      const ohResultRank = plan.workQueue.find(
+        (w) => w.lane === 'state-results' && w.scope === 'OH',
+      )?.rank;
+      const gaResultRank = plan.workQueue.find(
+        (w) => w.lane === 'state-results' && w.scope === 'GA',
+      )?.rank;
+      expect(
+        ohResultRank !== undefined && gaResultRank !== undefined && ohResultRank < gaResultRank,
+      ).toBe(true);
+
       const md = renderDailyPlanMarkdown(plan, { topQueue: 10 });
       expect(md).toContain('## Cross-Lane 95% Gap-Closure Plan');
       expect(md).toContain('### Lane Scorecard');
       expect(md).toContain('### Owner Saves by Priority & Category');
+      expect(md).toContain('### Certified State Results Parser Coverage');
+      expect(md).toContain('### Statewide Open-Data & Party Adapter Coverage');
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -269,7 +385,16 @@ dates: []
     expect(plan.templates.statesScanned).toBe(51);
     expect(plan.fundingDonors.registeredAdapters).toBeGreaterThanOrEqual(20);
     expect(plan.ownerSaves.total).toBeGreaterThan(0);
-    expect(plan.laneSummaries).toHaveLength(5);
+    expect(plan.stateResults.totalStates).toBe(51);
+    expect(plan.stateResults.fullParsers).toBeGreaterThanOrEqual(20);
+    expect(
+      plan.stateResults.fullParsers +
+        plan.stateResults.stubParsers +
+        plan.stateResults.missingStates,
+    ).toBe(51);
+    expect(plan.stateAdapters.totalStates).toBe(51);
+    expect(plan.stateAdapters.totalAdapterEntries).toBeGreaterThan(100);
+    expect(plan.laneSummaries).toHaveLength(7);
     expect(plan.workQueue.length).toBeGreaterThan(0);
   }, 60_000);
 });

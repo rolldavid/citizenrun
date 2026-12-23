@@ -524,25 +524,25 @@ function reduceTargetRegistered(
       { kind: 'callBack', recordId: returning.id },
       { kind: 'startWait', recordId: returning.id },
     );
-    return {
-      state: patchRecord(
-        {
-          ...displaceOverlay(state, returning.id),
-          overlay: {
-            recordId: returning.id,
-            direction: 'reverse',
-            box,
-            zoneHeight: zoneHeight(box, frame, returning.kind),
-            to: frame,
-            phase: 'waiting',
-          },
-          hiddenTargets: withKey(state.hiddenTargets, heroKey),
+    const waiting = patchRecord(
+      {
+        ...displaceOverlay(state, returning.id),
+        overlay: {
+          recordId: returning.id,
+          direction: 'reverse',
+          box,
+          zoneHeight: zoneHeight(box, frame, returning.kind),
+          to: frame,
+          phase: 'waiting',
         },
-        returning.id,
-        { sourceId: source.sourceId },
-      ),
-      effects,
-    };
+        hiddenTargets: withKey(state.hiddenTargets, heroKey),
+      },
+      returning.id,
+      { sourceId: source.sourceId },
+    );
+    // The source is out of sight from here on: the screen under the page shows before the source
+    // has said where it stands, and its place stays empty until its copy has flown home.
+    return { state: patchSource(waiting, source.sourceId, { hidden: true }), effects };
   }
 
   // The target the overlay holds on is ready: itself, or the one that took its place in the page.

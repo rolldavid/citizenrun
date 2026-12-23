@@ -320,6 +320,17 @@ describe('Table', () => {
         expect(row.style.maxHeight).toBe('');
         expect(row.style.minHeight).toBe(`${String(size.listRowCompact)}px`);
       }
+      // A cell that may wrap keeps room above and below its words; at the default size, where it is
+      // one line in a row of the least height, it has none to keep.
+      const roomOf = (table: HTMLElement, words: string): string =>
+        within(table).getByText(words).parentElement?.style.paddingTop ?? '';
+      for (const words of cells) {
+        expect(roomOf(large, words), words).toBe(`${String(space.x1)}px`);
+        expect(within(large).getByText(words).parentElement?.style.paddingBottom, words).toBe(
+          `${String(space.x1)}px`,
+        );
+        expect(roomOf(draw(STATES.about), words), words).toBe('');
+      }
       // A column the caller keeps on one line stays cut at any text size.
       const kept = draw(
         {

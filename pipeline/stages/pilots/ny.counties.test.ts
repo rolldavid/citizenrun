@@ -580,8 +580,8 @@ describe('New York counties fragment', () => {
         t.closes_time,
       ]),
     ).toEqual([
-      ['party_primary', '2029-02-27', '2029-04-02', '2029-04-05', '2029-04-05', null],
-      ['write_in', '2029-03-20', null, '2029-04-12', '2029-04-12', null],
+      ['party_primary', '2029-02-27', '2029-04-02', '2029-04-05', '2029-04-05', '23:59'],
+      ['write_in', '2029-03-20', null, '2029-04-12', '2029-04-12', '17:00'],
     ]);
     const general = elections.find((e) => e.kind === 'general' && e.election_date === '2029-11-06');
     expect(

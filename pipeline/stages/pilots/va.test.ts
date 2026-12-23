@@ -258,7 +258,7 @@ describe('VA pilot expansion', () => {
         petition_opens: '2027-01-01',
         petition_due: primary ? '2027-04-01' : '2027-06-15',
         signatures: 125,
-        fee_cents: null,
+        fee_cents: primary ? null : 0,
       });
       expect(track?.field_meta.signatures?.source_url).toContain(
         primary ? 'section24.2-521/' : 'section24.2-506/',

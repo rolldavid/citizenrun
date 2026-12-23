@@ -19,6 +19,7 @@ export {
   insertConsents,
   insertDataExport,
   insertPushToken,
+  insertRestoreCredential,
   insertSessionRow,
   insertUser,
   makeConsent,

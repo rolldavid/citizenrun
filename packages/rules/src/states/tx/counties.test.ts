@@ -175,6 +175,26 @@ describe('Texas counties part', () => {
       // § 172.024(a)(14): a county treasurer of a county under 200,000 pays $750.
       expect(primary?.fee?.value).toEqual({ kind: 'fixed', cents: 75_000 });
       expect(primary?.fee?.citation.quote).toContain('county treasurer');
+      // § 172.024(a)(14) & (a)(16): district clerk follows county tier; county surveyor pays $75.
+      const [districtClerkLarge] = composed.filingTracks({
+        office: {
+          ...TREASURER,
+          templateKey: 'district-clerk',
+          officeTypeId: 'county-row-other',
+          population: 250_000,
+        },
+        contest: PRIMARY,
+      });
+      expect(districtClerkLarge?.fee?.value).toEqual({ kind: 'fixed', cents: 125_000 });
+      const [surveyor] = composed.filingTracks({
+        office: {
+          ...TREASURER,
+          templateKey: 'county-surveyor',
+          officeTypeId: 'county-row-other',
+        },
+        contest: PRIMARY,
+      });
+      expect(surveyor?.fee?.value).toEqual({ kind: 'fixed', cents: 7_500 });
       const [independent] = composed.filingTracks({ office: TREASURER, contest: GENERAL });
       expect([independent?.track, independent?.petitionDue?.value]).toEqual([
         'independent',

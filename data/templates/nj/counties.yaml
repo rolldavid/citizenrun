@@ -560,7 +560,12 @@ government_types:
           source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
           quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
           citation: 'N.J.S.A. 19:23-6'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://www.nj.gov/treasury/taxation/lpt/rtffaqs.shtml'
+            quote: 'The county recording officer refuses to record the deed without payment of the RTF. The county recording officer is correct. A Realty Transfer Fee must be paid on the remaining balance of the mortgage if the mortgage is not cancelled.'
+            citation: 'N.J. Division of Taxation, Realty Transfer Fee FAQs (N.J.S.A. 46:15-7)'
         pay:
           local: true
         pay_range: null
@@ -615,7 +620,12 @@ government_types:
           source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
           quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
           citation: 'N.J.S.A. 19:23-6'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://www.nj.gov/treasury/taxation/lpt/rtffaqs.shtml'
+            quote: 'The county recording officer refuses to record the deed without payment of the RTF. The county recording officer is correct. A Realty Transfer Fee must be paid on the remaining balance of the mortgage if the mortgage is not cancelled.'
+            citation: 'N.J. Division of Taxation, Realty Transfer Fee FAQs (N.J.S.A. 46:15-7)'
         pay:
           local: true
         pay_range: null
@@ -670,7 +680,12 @@ government_types:
           source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
           quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
           citation: 'N.J.S.A. 19:23-6'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://www.nj.gov/treasury/taxation/lpt/rtffaqs.shtml'
+            quote: 'The county recording officer refuses to record the deed without payment of the RTF. The county recording officer is correct. A Realty Transfer Fee must be paid on the remaining balance of the mortgage if the mortgage is not cancelled.'
+            citation: 'N.J. Division of Taxation, Realty Transfer Fee FAQs (N.J.S.A. 46:15-7)'
         pay:
           local: true
         pay_range: null

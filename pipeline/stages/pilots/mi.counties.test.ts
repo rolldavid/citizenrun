@@ -344,7 +344,7 @@ describe('Michigan counties fragment', () => {
       ]),
     ).toEqual([
       ['party_primary', '2028-04-25', '16:00', 10_000, 'the county clerk'],
-      ['write_in', '2028-07-28', '16:00', null, 'the filing official for the elective office'],
+      ['write_in', '2028-07-28', '16:00', 0, 'the filing official for the elective office'],
     ]);
     const general = elections.find((e) => e.kind === 'general');
     // The 110th day before 7 November 2028 is Thursday 20 July (MCL 168.590c(2)); the write-in
