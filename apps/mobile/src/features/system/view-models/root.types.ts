@@ -16,7 +16,18 @@ export type RootViewModel = {
     mode: 'app' | 'bare';
     active: NavItem | null;
     unread: { messages: number; activity: number };
-    place: { name: string; districtCount: number; officeCount: number } | null;
+    /** Who is here: 'unknown' until the session has been read, 'account' while Me still loads. */
+    viewer: 'unknown' | 'visitor' | 'account';
+    /** The foot of the rail; null until Me has loaded. */
+    account: {
+      name: string | null;
+      handle: string | null;
+      image: { key: string; url: string } | null;
+    } | null;
+    /** The page a row of the rail that is no tab leads to, while it is open. */
+    page: 'settings' | 'method' | null;
+    /** Whether `/` opens Explore's search: wherever there is a shell, and on the landing page. */
+    searchKey: boolean;
     signedIn: boolean;
     showGetAppBar: boolean;
     suspended: { reason: SuspendedReason; since: string } | null; // Me.suspension while suspended
@@ -25,5 +36,11 @@ export type RootViewModel = {
   createDialogOpen: boolean; // medium and expanded only
   onNavigate: (item: NavItem) => void;
   onReselect: (item: NavItem) => void;
+  onHowWeCount: () => void;
+  onSignUp: () => void; // comes back to the page it was pressed on
+  onLogIn: () => void; // comes back to the page it was pressed on
+  onSettings: () => void;
+  onAppearance: () => void;
+  onLogOut: () => void;
   onCloseCreateDialog: () => void; // SCR-create's dialog
 };

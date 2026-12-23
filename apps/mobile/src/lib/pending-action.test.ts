@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { resetSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import { createStorageCore } from '@/platform/storage/core';
 import { PENDING_ACTION_MAX_AGE_MS, ruleFor } from '@/platform/storage/keys';
 import { storage } from '@/platform/storage';
@@ -69,6 +70,19 @@ describe('askForAccount', () => {
     expect(routerCalls.at(-1)).toEqual({ op: 'push', path: `/sign-in?next=%2Fp%2F${ID}` });
     askForAccount(RUN, { from: 'explore' });
     expect(routerCalls.at(-1)).toEqual({ op: 'push', path: '/sign-in?next=%2Fexplore' });
+  });
+
+  it('with a subject it asks in place, and keeps and opens nothing', () => {
+    for (const subject of [
+      { kind: 'person', title: 'Test Bell', detail: null, image: null } as const,
+      null,
+    ]) {
+      askForAccount(RUN, { from: 'explore', subject });
+      expect(signUpRequest()).toEqual({ action: RUN, back: { from: 'explore' }, subject });
+    }
+    expect(routerCalls).toEqual([]);
+    expect(takePendingAction()).toBeNull();
+    resetSignUpRequest();
   });
 
   it('is taken once', () => {

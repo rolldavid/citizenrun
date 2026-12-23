@@ -1,41 +1,16 @@
-import type { JSX, ReactElement, ReactNode } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
 import { Avatar } from './avatar';
-import type { AvatarProps } from './avatar';
 import { OfficeTile } from './office-tile';
-import type { OfficeTileProps } from './office-tile';
 import { Text } from './text';
 
-/** What an action is about: the office, the person or the post, as the prompt and the kept action show it. */
-export type SignUpSubject =
-  | {
-      kind: 'office';
-      /** The office's title, as the caller shows it. */
-      title: string;
-      /** Its place and its filing date; null where neither is known. */
-      detail: string | null;
-      illustration: OfficeTileProps['illustration'];
-    }
-  | {
-      kind: 'person';
-      title: string;
-      detail: string | null;
-      image: AvatarProps['image'];
-    }
-  | {
-      kind: 'post';
-      /** Who posted it. */
-      title: string;
-      /** The first line of its caption; null where it has none. */
-      detail: string | null;
-      /** Its picture, which fills the square it is drawn in; null draws none. */
-      thumbnail: ReactElement | null;
-    };
+export type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 
 const ROW: ViewStyle = {
   flexDirection: 'row',
