@@ -5,7 +5,7 @@ import { cachedPayInForce, payForRules, payInForce } from './appropriations.ts';
 
 describe('annual state pay columns on reused templates and bundles', () => {
   it.each([
-    ['oh', 2, '2025-12-31', '2026-01-01', '2026-12-31', '2027-01-01'],
+    ['oh', 8, '2025-12-31', '2026-01-01', '2026-12-31', '2027-01-01'],
     ['il', 8, '2026-06-30', '2026-07-01', '2027-06-30', '2027-07-01'],
   ] as const)(
     'uses the published %s period and no other year',

@@ -170,6 +170,7 @@ describe('Illinois party family', () => {
       ...afterRest
     } = after;
     expect(beforeRest.powers).toEqual([]);
+    expect(beforeRest.pay).toBeNull();
     expect(afterRest.powers).toMatchObject([
       {
         power: 'party-nominations',
@@ -177,7 +178,8 @@ describe('Illinois party family', () => {
         quote: expect.stringContaining('electing from its own number a chair'),
       },
     ]);
-    expect({ ...afterRest, powers: [] }).toEqual(beforeRest);
+    expect(afterRest.pay).toEqual({ local: true });
+    expect({ ...afterRest, powers: [], pay: null }).toEqual(beforeRest);
     expect([beforeApplies, beforeEligibility, before.per_precinct]).toEqual([null, [], undefined]);
     // Elected precinct by precinct (D-318's precinct seats).
     expect(afterPerPrecinct).toBe(true);

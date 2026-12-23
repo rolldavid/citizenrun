@@ -212,7 +212,7 @@ describe('South Carolina municipal family', () => {
       [],
       null,
       null,
-      null,
+      { local: true },
       SC_MUNI_LOCAL_DATE,
       SC_MUNI_LOCAL_FILING,
     ]);

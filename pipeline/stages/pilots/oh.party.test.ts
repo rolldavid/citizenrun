@@ -187,10 +187,13 @@ describe('Ohio party family', () => {
         quote: expect.stringContaining('election of a chairman'),
       },
     ]);
+    expect(was?.pay).toBeNull();
+    expect(entry?.pay).toEqual({ local: true });
     expect({
       ...entry,
       applies_to: null,
       eligibility: [],
+      pay: null,
       powers: [],
       per_precinct: undefined,
     }).toEqual(was);

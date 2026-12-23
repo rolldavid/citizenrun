@@ -178,7 +178,7 @@ describe('Wyoming party family', () => {
         'wy_party_primary',
         'wy_party_precinct_committee',
         'W.S. 22-5-218',
-        null,
+        { local: true },
         true,
       ]),
     );

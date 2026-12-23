@@ -158,7 +158,20 @@ describe('West Virginia party family', () => {
         nth_weekday: null,
         year_offset: 0,
       });
-      expect([office.pay, office.pay_range, office.benefits]).toEqual([null, null, null]);
+      expect([office.pay, office.pay_range, office.benefits]).toEqual([
+        {
+          kind: 'none',
+          amount_cents: 0,
+          period: 'year',
+          source_url: 'https://sos.wv.gov/media/468/download?inline',
+          quote: key.startsWith('state')
+            ? 'STATE EXECUTIVE COMMITTEE Term: 4 years Minimum Age: N/A Salary: No Salary'
+            : 'COUNTY EXECUTIVE COMMITTEE Term: 4 years Minimum Age: N/A Salary: No Salary',
+          citation: '2026 Running for Office Guide (West Virginia Secretary of State), p. 25',
+        },
+        null,
+        null,
+      ]);
       expect(office.eligibility.map((e) => [e.kind, e.citation])).toEqual([
         ['residency', 'W. Va. Code § 3-1-9(f)'],
         ['other', key.startsWith('state') ? 'W. Va. Code § 3-1-9(a)' : 'W. Va. Code § 3-1-9(c)'],

@@ -181,3 +181,6 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - San Francisco Ethics Commission: https://data.sf.gov/
 - San Francisco Ethics Commission: https://data.sf.gov/
 - Office of Campaign Finance: https://maps2.dcgis.dc.gov/
+- West Virginia State Tax Division: https://tax.wv.gov/
+- City of Bloomington: https://data.bloomington.in.gov/
+- City of Baton Rouge and Parish of East Baton Rouge: https://data.brla.gov/

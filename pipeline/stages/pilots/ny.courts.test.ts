@@ -475,15 +475,22 @@ describe('New York statute pass, court', () => {
       ['bail-and-sentencing', 3],
       ['housing-court', 2],
     ]);
-    // The surrogates decide estates, which no power id names, so their lists stay empty and the
-    // type's defaults apply unquoted; Orange's Family Court carries art. VI, § 13(b)(1)'s juvenile
-    // delinquency jurisdiction.
+    // The surrogates carry N.Y. Const. art. VI, § 12(d)'s estate and guardianship jurisdiction;
+    // Orange's Family Court carries art. VI, § 13(b)(1)'s juvenile delinquency jurisdiction.
+    const surrogatePower = {
+      power: 'public-fund-investment',
+      relevance: 1,
+      citation: 'N.Y. Const. art. VI, § 12(d)',
+      source_url: `${LAWS}CNSA6S12`,
+      quote:
+        "The surrogate's court shall have jurisdiction over all actions and proceedings relating to the affairs of decedents, probate of wills, administration of estates and actions and proceedings arising thereunder or pertaining thereto, guardianship of the property of minors",
+    };
     for (const key of [
       'surrogate-separate-office',
       'surrogate-new-york-county',
       'surrogate-kings-county',
     ]) {
-      expect(merged(key).powers, key).toEqual([]);
+      expect(merged(key).powers, key).toEqual([surrogatePower]);
     }
     expect(
       merged('family-court-orange').powers.map((p) => [
@@ -494,8 +501,7 @@ describe('New York statute pass, court', () => {
       ]),
     ).toEqual([['bail-and-sentencing', 2, 'N.Y. Const. art. VI, § 13(b)(1)', `${LAWS}CNSA6S13/`]]);
     expect(powers(courts, CHAUTAUQUA, 'Chautauqua County Surrogate')).toEqual([
-      ['bail-and-sentencing', 3, null, 'unquoted'],
-      ['housing-court', 2, null, 'unquoted'],
+      ['public-fund-investment', 1, `${LAWS}CNSA6S12`, 'quoted'],
     ]);
     // The Supreme Court's list leaves out housing-court: § 701(1) names the county, village, town,
     // city and district courts, not the Supreme Court.

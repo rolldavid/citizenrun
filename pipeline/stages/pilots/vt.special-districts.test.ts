@@ -506,11 +506,12 @@ describe('Vermont statute pass, special-district', () => {
   });
 
   it('school and district pay and ceilings', () => {
-    // No section read states a fire district officer's or a utility commissioner's pay or a
-    // maximum: nothing is written, so every pay column is empty.
+    // Fire district and utility district officer pay is set locally with no statutory maximum, so
+    // every entry marks pay as `{ local: true }` with `pay_range: null` and leaves expanded pay
+    // columns empty.
     for (const entry of template.special_districts.flatMap((b) => b.offices)) {
       expect([mergedEntry(entry.key).pay, mergedEntry(entry.key).pay_range], entry.key).toEqual([
-        null,
+        { local: true },
         null,
       ]);
     }

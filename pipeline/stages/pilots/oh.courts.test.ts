@@ -965,18 +965,33 @@ describe('Ohio statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // No power id names a domestic relations or probate division's work, so these entries keep the
-    // trial-judge defaults of data/relevance-defaults.yaml, unquoted.
-    const defaults = [
-      { power_id: 'bail-and-sentencing', relevance: 3, quote: null, source_url: null },
-      { power_id: 'housing-court', relevance: 2, quote: null, source_url: null },
-    ];
+    // Domestic relations division judges carry R.C. 1923.01(A) housing-court jurisdiction at
+    // relevance 1 (not the unquoted trial-judge defaults); probate division judges carry
+    // R.C. 2101.23 contempt/order authority at relevance 1.
+    const domesticHousing = {
+      ...HOUSING,
+      relevance: 1,
+    };
+    const probateBail = {
+      power_id: 'bail-and-sentencing',
+      relevance: 1,
+      quote:
+        "The probate judge may keep order in the judge's court and has authority throughout the state to compel performance of any duty incumbent upon any fiduciary appointed by or accounting to the judge. The probate judge may punish any contempt of the judge's authority as that contempt might be punished in the court of common pleas.",
+      source_url: `${RC}2101.23`,
+    };
+    expect(
+      powersOf(
+        courtSlug(
+          FRANKLIN,
+          'Franklin County Court of Common Pleas, Domestic Relations Division Judge',
+        ),
+      ),
+    ).toEqual([domesticHousing]);
     for (const [unit, title] of [
-      [FRANKLIN, 'Franklin County Court of Common Pleas, Domestic Relations Division Judge'],
       [FRANKLIN, 'Franklin County Court of Common Pleas, Probate Division Judge'],
       [CUYAHOGA, 'Cuyahoga County Court of Common Pleas, Probate Division Judge'],
     ] as const) {
-      expect(powersOf(courtSlug(unit, title)), title).toEqual(defaults);
+      expect(powersOf(courtSlug(unit, title)), title).toEqual([probateBail]);
     }
   });
 

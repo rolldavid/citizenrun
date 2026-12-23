@@ -440,7 +440,8 @@ describe('California statute pass, municipal', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // Los Angeles's mayor keeps the national defaults for the type, unquoted.
+    // Los Angeles's mayor carries the quoted Charter management authority power, replacing the
+    // unquoted national defaults for the type.
     const laMayor = mergedOffice(LOS_ANGELES, 'Mayor of Los Angeles');
     expect(
       merged.expand.officePowers
@@ -448,9 +449,13 @@ describe('California statute pass, municipal', () => {
         .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
       'Mayor of Los Angeles',
     ).toEqual([
-      ['public-employee-bargaining', 2, null, null, 'low'],
-      ['rent-tenant-rules', 3, null, null, 'low'],
-      ['zoning-land-use', 3, null, null, 'low'],
+      [
+        'public-employee-bargaining',
+        3,
+        'The Mayor shall have the power and duty to: (a) exercise management authority over all departments, agencies and appointed offices of the City, except where the Charter provides otherwise;',
+        'https://codelibrary.amlegal.com/codes/los_angeles/latest/laac/0-0-0-1',
+        'low',
+      ],
     ]);
     // Long Beach's mayor carries the quoted appointment power from the city's officials page.
     const lbMayor = mergedOffice(LONG_BEACH, 'Mayor of Long Beach');

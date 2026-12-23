@@ -452,9 +452,16 @@ describe('New Jersey statute pass, statewide', () => {
         'The board of trustees shall have authority to formulate and establish, amend, modify or repeal such policies as it may deem necessary or proper, which shall govern the methods, practices or procedures for investment, reinvestment, purchase, sale or exchange transactions to be followed by the Division of Investment.',
       ],
     ]);
-    // The Lieutenant Governor heads a department the Governor names (art. V, § I, ¶ 10 b.); no
-    // power id covers it and the type has no default: no row.
-    expect(powersOf(LIEUTENANT_GOVERNOR)).toEqual([]);
+    // The Lieutenant Governor succeeds to the governorship on a vacancy (N.J. Const. art. V, § I,
+    // ¶ 6), carrying state-legislation at relevance 1.
+    expect(powersOf(LIEUTENANT_GOVERNOR)).toEqual([
+      [
+        'state-legislation',
+        1,
+        CONSTITUTION,
+        'the Lieutenant Governor shall become Governor, until a new Governor is elected and qualifies.',
+      ],
+    ]);
     // Chambers (stage 2): the Senate's advice and consent is a power beyond lawmaking, so its list
     // replaces the defaults; the General Assembly keeps the national defaults.
     const [senate, house] = merged.template.template.legislature;

@@ -261,9 +261,18 @@ describe('Alaska courts family', () => {
 describe('Alaska statute pass, court', () => {
   const SUPREME_COURT = 'Justice of the Alaska Supreme Court';
   const COURT_OF_APPEALS = 'Judge of the Alaska Court of Appeals';
+  const AS_22_05 =
+    'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.05.010&secEnd=22.05.200';
   const AS_22_07 =
     'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.07.010&secEnd=22.07.100';
   const CONSTITUTION = 'https://ltgov.alaska.gov/information/alaskas-constitution/';
+  // AS 22.05.010(a), as the Supreme Court entry writes it.
+  const FINAL_APPELLATE = {
+    power_id: 'bail-and-sentencing',
+    relevance: 2,
+    quote: 'The supreme court has final appellate jurisdiction in all actions and proceedings.',
+    source_url: AS_22_05,
+  };
   // AS 22.07.020(b), as the Court of Appeals entry writes it.
   const SENTENCE_APPEALS = {
     power_id: 'bail-and-sentencing',
@@ -320,9 +329,9 @@ describe('Alaska statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The Supreme Court's entry gives no power (its final appellate jurisdiction, AS 22.05.010(a),
-    // matches no power id) and state-appellate-judge has no default: no row.
-    expect(powersOf(mergedOffice(SUPREME_COURT).slug)).toEqual([]);
+    // The Supreme Court holds final appellate jurisdiction (AS 22.05.010(a)), and
+    // state-appellate-judge has no national default: the office carries only the statute's row.
+    expect(powersOf(mergedOffice(SUPREME_COURT).slug)).toEqual([FINAL_APPELLATE]);
   });
 
   it('judges retire at seventy', () => {
