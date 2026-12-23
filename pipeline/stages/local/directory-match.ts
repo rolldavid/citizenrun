@@ -21,10 +21,10 @@ export type DirectoryOfficeRecord = Pick<BOffice, 'title' | 'placeholder'> &
 // 1. Unit-name & jurisdiction normalization
 
 const PLACE_LEADING_QUALIFIER =
-  /^(?:the\s+)?(?:parish|county|borough|plantation|charter\s+township|civil\s+township|consolidated\s+city(?:-county)?|consolidated\s+municipality|unified\s+government|urban\s+county(?:\s+government)?|metropolitan\s+government)\s+of\s+/iu;
+  /^(?:the\s+)?(?:city\s+and\s+(?:county|borough)|municipality|parish|county|borough|plantation|charter\s+township|civil\s+township|consolidated\s+city(?:-county)?|consolidated\s+municipality|unified\s+government|urban\s+county(?:\s+government)?|metropolitan\s+government)\s+of\s+/iu;
 
 const PLACE_TRAILING_QUALIFIER =
-  /\s+(?:plantation|cdp|civil\s+township|charter\s+township|consolidated\s+city(?:-county)?|consolidated\s+municipality|independent\s+city|twp\.?|boro\.?|vlg\.?|vil\.?|muni\.?|\((?:independent\s+)?(?:city|county|town|village|borough|township|parish)\))$/iu;
+  /\s+(?:\(balance\)|plantation|cdp|civil\s+township|charter\s+township|consolidated\s+city(?:-county)?|consolidated\s+municipality|consolidated\s+government|unified\s+government|metropolitan\s+government|metro\s+government|urban\s+county(?:\s+government)?|independent\s+city|twp\.?|boro\.?|vlg\.?|vil\.?|muni\.?|\((?:independent\s+)?(?:city|county|town|village|borough|township|parish)\))$/iu;
 
 const INDEPENDENT_CITY_STATES: ReadonlySet<string> = new Set(['VA', 'MD', 'MO', 'NV', 'DC']);
 
@@ -44,6 +44,60 @@ const KNOWN_CONSOLIDATED_KEYS: ReadonlySet<string> = new Set([
   'stlouis',
   'washington',
 ]);
+
+/** Consolidated city-county governments whose Census listing holds only the city under a different name. */
+const CONSOLIDATED_COUNTY_CITY_ALIASES: Readonly<
+  Record<string, readonly { readonly state: string; readonly cityKey: string }[]>
+> = {
+  duval: [{ state: 'FL', cityKey: 'jacksonville' }],
+};
+
+// State-scoped consolidated city-county and city-parish place keys where Census lists one merged
+// municipal/county unit under a compound name while statewide directories cite the constituent
+// county, parish, or city name. Matched only after zero direct matches and only on a unique unit.
+const CONSOLIDATED_STATE_ALIASES: Readonly<
+  Record<string, Readonly<Record<string, readonly string[]>>>
+> = {
+  GA: {
+    bibb: ['maconbibb'],
+    chattahoochee: ['cussetachattahoochee'],
+    clarke: ['athensclarke'],
+    columbusmuscogee: ['columbus'],
+    muscogee: ['columbus'],
+    quitman: ['georgetownquitman'],
+    richmond: ['augustarichmond'],
+  },
+  IN: {
+    marion: ['indianapolis'],
+  },
+  KS: {
+    wyandotte: ['kansas', 'kansascity'],
+  },
+  KY: {
+    fayette: ['lexingtonfayette'],
+    jefferson: ['louisvillejefferson'],
+  },
+  LA: {
+    eastbatonrouge: ['batonrouge'],
+    lafayette: ['lafayette'],
+    terrebonne: ['houma', 'terrebonne'],
+  },
+  MT: {
+    deerlodge: ['anacondadeerlodge'],
+    silverbow: ['buttesilverbow'],
+  },
+  TN: {
+    davidson: ['nashvilledavidson'],
+    hartsville: ['hartsvilletrousdale'],
+    lynchburg: ['lynchburgmoore'],
+    moore: ['lynchburgmoore'],
+    nashville: ['nashvilledavidson'],
+    trousdale: ['hartsvilletrousdale'],
+  },
+};
+
+const PARTY_UNIT_CUE =
+  /^(.+?)\s+(democratic|republican|libertarian|green|conservative|working\s+families)\s+(?:party|(?:central|executive|county)\s+committee|committee)$/iu;
 
 const EXPLICIT_CITY_CUE =
   /^(?:the\s+)?city\s+of\s+|\((?:independent\s+)?city\)$|\bindependent\s+city$|\bcity$/iu;
@@ -122,6 +176,24 @@ function expandSpecialDistrictName(name: string): string {
   return result;
 }
 
+const SPECIAL_SERVICE_NOUNS: ReadonlySet<string> = new Set([
+  'hospital',
+  'conservation',
+  'fire',
+  'water',
+  'sewer',
+  'utility',
+  'port',
+  'park',
+  'cemetery',
+  'library',
+  'irrigation',
+  'transit',
+  'sanitation',
+  'drainage',
+  'recreation',
+]);
+
 function specialDistrictRelaxedBag(name: string): string {
   const tokens = districtFallbackKey(expandSpecialDistrictName(name))
     .split(' ')
@@ -129,12 +201,22 @@ function specialDistrictRelaxedBag(name: string): string {
   if (tokens.length < 2) return '';
   const hasConservation = tokens.includes('conservation');
   const hasHospital = tokens.includes('hospital');
+  const hasPort = tokens.includes('port');
+  const hasServiceNoun = tokens.some((token) => SPECIAL_SERVICE_NOUNS.has(token));
   const filtered = tokens.filter((token) => {
-    if (hasConservation && token === 'county') return false;
+    if ((hasConservation || hasPort) && token === 'county') return false;
     if (hasHospital && token === 'public') return false;
+    if (hasServiceNoun && token === 'district') return false;
     return true;
   });
   return filtered.length >= 2 ? [...filtered].sort().join(' ') : '';
+}
+
+function specialDistrictNumberlessStem(name: string): string {
+  const tokens = specialDistrictRelaxedBag(name)
+    .split(' ')
+    .filter((token) => token !== '' && !/^\d+$/u.test(token));
+  return tokens.length >= 2 ? tokens.join(' ') : '';
 }
 
 const SCHOOL_TOKENS: Readonly<Record<string, string>> = {
@@ -151,6 +233,8 @@ const SCHOOL_TOKENS: Readonly<Record<string, string>> = {
   rsu: 'regional school unit',
   dist: 'district',
   distr: 'district',
+  dept: 'department',
+  hist: 'historical',
   sch: 'school',
   schl: 'school',
   schs: 'schools',
@@ -200,6 +284,7 @@ const SCHOOL_BOILERPLATE: ReadonlySet<string> = new Set([
   'elementary',
   'high',
   'division',
+  'department',
   'system',
   'board',
   'education',
@@ -252,6 +337,14 @@ export function schoolDistrictKey(name: string): string {
   return expanded.filter((token) => token !== '' && !SCHOOL_DROPPED.has(token)).join(' ');
 }
 
+/** Secondary school-district key keeping parenthetical disambiguators while removing boilerplate. */
+function schoolDistrictParensBagKey(name: string): string {
+  const base = schoolDistrictKey(name);
+  if (base === '') return '';
+  const kept = base.split(' ').filter((token) => token !== '' && !SCHOOL_BOILERPLATE.has(token));
+  return kept.length >= 2 ? [...kept].sort().join(' ') : '';
+}
+
 /** Secondary school-district key removing generic organizational words while preserving geographic words and numbers. */
 export function schoolDistrictFallbackKey(name: string): string {
   const withoutParens = name.replace(/\s*\([^)]*\)\s*/gu, ' ').trim();
@@ -280,6 +373,83 @@ function isCityNamedCounty(unitName: string, rowName: string): boolean {
   return rawUnit === `${rawRow} county` || rawUnit === `${rawRow} parish`;
 }
 
+function parsePartyUnitName(name: string): {
+  readonly locality: string;
+  readonly party: string;
+  readonly exactKey: string;
+} | null {
+  const match = PARTY_UNIT_CUE.exec(name.trim());
+  if (match?.[1] === undefined || match[2] === undefined) return null;
+  const locality = match[1].trim();
+  const party = match[2].toLowerCase().replace(/\s+/gu, ' ');
+  const exactLocality = locality
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/['’]/gu, '')
+    .replace(/\bst\.(?=\S)/gu, 'saint ')
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/\bste\.(?=\S)/gu, 'sainte ')
+    .replace(/\bste\.?\s+/gu, 'sainte ')
+    .replace(/\bmt\.(?=\S)/gu, 'mount ')
+    .replace(/\bmt\.?\s+/gu, 'mount ')
+    .replace(/\bft\.(?=\S)/gu, 'fort ')
+    .replace(/\bft\.?\s+/gu, 'fort ')
+    .replace(/[^a-z0-9\s]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (exactLocality === '') return null;
+  return { locality, party, exactKey: `${exactLocality}|${party}` };
+}
+
+function matchPartyUnit(rowName: string, units: readonly DirectoryUnitRef[]): string | null {
+  const target = parsePartyUnitName(rowName);
+  if (target === null) return null;
+  const partyUnits = units.filter((unit) => unit.kind === 'party');
+  if (partyUnits.length === 0) return null;
+
+  const exact = partyUnits.filter(
+    (unit) => parsePartyUnitName(unit.name)?.exactKey === target.exactKey,
+  );
+  if (exact.length === 1) return exact[0]?.source_key ?? null;
+  if (exact.length > 1) return null;
+
+  const targetPlace = directoryPlaceKey(target.locality);
+  if (targetPlace === '') return null;
+  const byPlace = partyUnits.filter((unit) => {
+    const parsed = parsePartyUnitName(unit.name);
+    return (
+      parsed !== null &&
+      parsed.party === target.party &&
+      directoryPlaceKey(parsed.locality) === targetPlace
+    );
+  });
+  if (byPlace.length === 1) return byPlace[0]?.source_key ?? null;
+  if (byPlace.length > 1) {
+    const hasCounty = EXPLICIT_COUNTY_CUE.test(target.locality);
+    const hasCity = EXPLICIT_CITY_CUE.test(target.locality) && !hasCounty;
+    if (hasCounty) {
+      const counties = byPlace.filter((unit) => {
+        const parsed = parsePartyUnitName(unit.name);
+        return parsed !== null && EXPLICIT_COUNTY_CUE.test(parsed.locality);
+      });
+      if (counties.length === 1) return counties[0]?.source_key ?? null;
+    }
+    if (hasCity) {
+      const cities = byPlace.filter((unit) => {
+        const parsed = parsePartyUnitName(unit.name);
+        return (
+          parsed !== null &&
+          EXPLICIT_CITY_CUE.test(parsed.locality) &&
+          !EXPLICIT_COUNTY_CUE.test(parsed.locality)
+        );
+      });
+      if (cities.length === 1) return cities[0]?.source_key ?? null;
+    }
+  }
+  return null;
+}
+
 /**
  * Resolves a directory row's unit name and kind to the unique matching jurisdiction key,
  * returning null whenever zero or multiple candidates match.
@@ -288,6 +458,9 @@ export function matchDirectoryUnit(
   row: Pick<DirectoryHolder, 'unit_name' | 'unit_kind'>,
   units: readonly DirectoryUnitRef[],
 ): string | null {
+  if (row.unit_kind === null && PARTY_UNIT_CUE.test(row.unit_name.trim())) {
+    return matchPartyUnit(row.unit_name, units);
+  }
   const kinds = unitKinds(row.unit_kind);
 
   if (row.unit_kind === 'special_district') {
@@ -337,6 +510,23 @@ export function matchDirectoryUnit(
         (unit) => kinds.includes(unit.kind) && specialDistrictRelaxedBag(unit.name) === relaxedKey,
       );
       if (byRelaxed.length === 1) return byRelaxed[0]?.source_key ?? null;
+      if (byRelaxed.length > 1) return null;
+
+      // Safe unique-stem fallback when one side carries a trailing district number (e.g., `Prosser
+      // Hosp Dist 1` vs `Prosser Public Hospital District`, or `Kennewick Hosp Dist` vs `Kennewick
+      // Public Hospital District 1`) and no other numbered district shares the stem.
+      const rowHasNum = /\b\d+\b/u.test(relaxedKey);
+      const stem = specialDistrictNumberlessStem(row.unit_name);
+      if (stem !== '') {
+        const stemMatches = units.filter((unit) => {
+          if (!kinds.includes(unit.kind)) return false;
+          if (specialDistrictNumberlessStem(unit.name) !== stem) return false;
+          const unitHasNum = /\b\d+\b/u.test(specialDistrictRelaxedBag(unit.name));
+          // Never cross-match two different explicit numbers (`Dist 1` vs `Dist 2`).
+          return rowHasNum !== unitHasNum;
+        });
+        if (stemMatches.length === 1) return stemMatches[0]?.source_key ?? null;
+      }
     }
     return null;
   }
@@ -349,6 +539,18 @@ export function matchDirectoryUnit(
     );
     if (exact.length === 1) return exact[0]?.source_key ?? null;
     if (exact.length > 1) return null;
+
+    if (row.unit_name.includes('(')) {
+      const parensBag = schoolDistrictParensBagKey(row.unit_name);
+      if (parensBag !== '') {
+        const byParensBag = units.filter(
+          (unit) =>
+            kinds.includes(unit.kind) && schoolDistrictParensBagKey(unit.name) === parensBag,
+        );
+        if (byParensBag.length === 1) return byParensBag[0]?.source_key ?? null;
+        if (byParensBag.length > 1) return null;
+      }
+    }
 
     const fallbackKey = schoolDistrictFallbackKey(row.unit_name);
     if (fallbackKey === '') return null;
@@ -377,6 +579,14 @@ export function matchDirectoryUnit(
         return schoolDistrictFallbackKey(unit.name) === stem;
       });
       if (byStem.length === 1) return byStem[0]?.source_key ?? null;
+    } else if (!/\d/u.test(fallbackKey)) {
+      const byNumberedUnit = units.filter((unit) => {
+        if (!kinds.includes(unit.kind)) return false;
+        const unitFallback = schoolDistrictFallbackKey(unit.name);
+        const m = /^(.+?)\s+\d+$/u.exec(unitFallback);
+        return m?.[1]?.trim() === fallbackKey;
+      });
+      if (byNumberedUnit.length === 1) return byNumberedUnit[0]?.source_key ?? null;
     }
     return null;
   }
@@ -414,6 +624,23 @@ export function matchDirectoryUnit(
 
   // Disambiguate collisions when multiple kinds share a name (e.g., city vs township, city vs county).
   if (found.length > 1) {
+    // Disambiguate first by explicit Census legal-class suffix (e.g., NY/NJ/PA/WI towns vs villages/townships).
+    const classSuffix =
+      row.unit_kind === 'town'
+        ? /\s+town$/iu
+        : row.unit_kind === 'village'
+          ? /\s+village$/iu
+          : row.unit_kind === 'city'
+            ? /\s+city$/iu
+            : row.unit_kind === 'borough'
+              ? /\s+borough$/iu
+              : row.unit_kind === 'township'
+                ? /\s+(?:charter\s+)?township$/iu
+                : null;
+    if (classSuffix !== null) {
+      const byClass = found.filter((unit) => classSuffix.test(unit.name));
+      if (byClass.length === 1) return byClass[0]?.source_key ?? null;
+    }
     if (row.unit_kind === 'city' || row.unit_kind === 'village' || row.unit_kind === 'borough') {
       const cities = found.filter((unit) => unit.kind === 'city');
       if (cities.length === 1) return cities[0]?.source_key ?? null;
@@ -445,6 +672,18 @@ export function matchDirectoryUnit(
       );
     });
     if (cityFallback.length === 1) return cityFallback[0]?.source_key ?? null;
+
+    const aliases = CONSOLIDATED_COUNTY_CITY_ALIASES[key];
+    if (aliases !== undefined) {
+      const aliasMatches = units.filter(
+        (unit) =>
+          unit.kind === 'city' &&
+          aliases.some(
+            (alias) => unit.state === alias.state && directoryPlaceKey(unit.name) === alias.cityKey,
+          ),
+      );
+      if (aliasMatches.length === 1) return aliasMatches[0]?.source_key ?? null;
+    }
   }
 
   if (row.unit_kind === 'municipality' || row.unit_kind === 'city') {
@@ -457,6 +696,23 @@ export function matchDirectoryUnit(
     if (consolidatedCounty.length === 1) return consolidatedCounty[0]?.source_key ?? null;
   }
 
+  if (
+    row.unit_kind === 'county' ||
+    row.unit_kind === 'city' ||
+    row.unit_kind === 'town' ||
+    row.unit_kind === 'municipality' ||
+    row.unit_kind === null
+  ) {
+    const aliasMatches = units.filter((unit) => {
+      if (unit.kind !== 'city' && unit.kind !== 'county') return false;
+      if (unit.state === undefined) return false;
+      const targets = CONSOLIDATED_STATE_ALIASES[unit.state]?.[key];
+      if (targets === undefined) return false;
+      return targets.includes(directoryPlaceKey(unit.name));
+    });
+    if (aliasMatches.length === 1) return aliasMatches[0]?.source_key ?? null;
+  }
+
   return null;
 }
 
@@ -465,7 +721,7 @@ export function matchDirectoryUnit(
 
 /** Words naming a seat on a general-purpose or special-district governing body. */
 const BODY_WORDS =
-  /\b(?:council(?:member|man|woman|person|lor|or)?s?|supervisors?|commissioners?|county\s+commission|city\s+commission|commissioners'?\s+court|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|select\s?board|assembly(?:member|man|woman|person)?s?|borough\s+assembly|municipal\s+assembly|police\s+jur(?:y|ors?)|quorum\s+court|fiscal\s+court|trustees?|legislature|legislators?|board\s+of\s+education|school\s+board|school\s+committee|school\s+directors?|board\s+of\s+school\s+directors|board\s+of\s+directors|board\s+of\s+governors|board\s+of\s+regents|(?:soil\s+(?:and|&)\s+water\s+)?conservation\s+district\s+(?:directors?|supervisors?|commissioners?)|governing\s+board|freeholders?|township\s+committee|town\s+board|village\s+board|county\s+board|prudential\s+committee|city\s+representatives?)\b/iu;
+  /\b(?:council(?:member|man|woman|person|lor|or)?s?|supervisors?|commissioners?|county\s+commission|city\s+commission|town\s+commission|village\s+commission|borough\s+commission|municipal\s+commission|commissioners'?\s+court|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|select\s?board|assembly(?:member|man|woman|person)?s?|borough\s+assembly|municipal\s+assembly|police\s+jur(?:y|ors?)|quorum\s+court|fiscal\s+court|trustees?|legislature|legislators?|board\s+of\s+education|school\s+board|school\s+committee|school\s+directors?|board\s+of\s+school\s+directors|board\s+of\s+directors|board\s+of\s+governors|board\s+of\s+regents|(?:soil\s+(?:and|&)\s+water\s+)?conservation\s+district\s+(?:directors?|supervisors?|commissioners?)|governing\s+board|freeholders?|township\s+committee|town\s+board|village\s+board|county\s+board|prudential\s+committee|city\s+representatives?)\b/iu;
 
 /** Non-governing appointed or specialized boards that must never route to a general governing board. */
 const ALWAYS_OTHER_BODY_WORDS =
@@ -474,6 +730,9 @@ const ALWAYS_OTHER_BODY_WORDS =
 const GENERAL_UNIT_OTHER_BODY_WORDS = /\b(?:library|health)\b/iu;
 
 const VICE_MAYOR = /\b(?:vice|deputy)[-\s]+mayor\b|\bmayor\s+pro[-\s]?tem/iu;
+
+const MAYOR_AND_BODY =
+  /\bmayor\s*(?:&|and)\s*(?:(?:city|town|village|borough|municipal)\s+)?(?:council|alder(?:m[ae]n|wom[ae]n|persons?)|commission(?:ers?)?|board|trustees?|burgesses?)\b/iu;
 
 const COUNTY_EXECUTIVE_TITLE =
   /\b(?:county\s+(?:executive|mayor|board\s+president|chief\s+executive)|parish\s+president|borough\s+(?:president|mayor)|president\s+of\s+the\s+county\s+board)\b|^\s*county\s+judge(?:\s*[-–—/]?\s*executive)?\s*$/iu;
@@ -488,7 +747,9 @@ export function classifyDirectoryRole(
   const title = row.office_title ?? '';
   const body = row.body_name ?? '';
   if (COUNTY_EXECUTIVE_TITLE.test(title)) return 'executive';
-  if (/\bmayor\b/iu.test(title) && !VICE_MAYOR.test(title)) return 'mayor';
+  if (/\bmayor\b/iu.test(title) && !VICE_MAYOR.test(title) && !MAYOR_AND_BODY.test(title)) {
+    return 'mayor';
+  }
   const named = `${title} ${body}`;
   if (ALWAYS_OTHER_BODY_WORDS.test(named)) return null;
   if (unitKind !== 'special_district' && GENERAL_UNIT_OTHER_BODY_WORDS.test(named)) return null;
@@ -1067,6 +1328,201 @@ export function matchCanonicalRowOfficer(input: {
       return { listed: 'seat_unknown' };
     }
     return { slug: candidates[0].slug, seat: candidates[0].label };
+  }
+  return { listed: 'seat_unknown' };
+}
+
+// ---------------------------------------------------------------------------------------------
+// 3b. Effective seat sanitization, county-labeled seats, and party-committee office matching
+
+const GENERIC_ROLE_AS_SEAT =
+  /^(?:(?:city|town|village|borough|county|municipal|township|district|school|board|council|parish)\s+)?(?:council(?:member|man|woman|person|lor|or)?s?|alder(?:m[ae]n|wom[ae]n|persons?)|commissioners?|supervisors?|select(?:m[ae]n|wom[ae]n|persons?)|trustees?|directors?|members?|representatives?|legislators?|freeholders?|vice[-\s]?mayor|chair(?:man|woman|person)?|vice[-\s]?chair(?:man|woman|person)?|president|vice[-\s]?president|council|commission|board|committee)$/iu;
+
+const SEAT_CUE_IN_TEXT =
+  /\d|\bat[- ]large\b|\b(?:district|dist\.?|ward|wd\.?|position|pos\.?|seat|place|pl\.?|post|division|div\.?|zone|precinct|pct\.?|sub-?dist(?:rict)?\.?|area|region|group|north(?:ern)?|south(?:ern)?|east(?:ern)?|west(?:ern)?)\b|\b(?:county|parish|borough)$/iu;
+
+const ROLE_IS_SEAT_LABEL =
+  /^(?:(?:councilmanic|commissioner|supervisorial|supervisory|election|aldermanic|magisterial|director|trustee|single[- ]member|residency|school|commission|council|board)\s+)*(?:dist\.?|district|ward|wd\.?|position|pos\.?|seat|precinct|pct\.?|zone|area|sub-?dist(?:rict)?\.?|division|div\.?|post|place|pl\.?|region|group)\s*(?:no\.?\s*|number\s*|#\s*)?(?:[1-9]\d{0,2}[a-z]?|[a-z]|i{1,3}|iv|vi{0,3}|ix|x|xi{0,3})$|^at[- ]large$/iu;
+
+/**
+ * Computes the effective seat label for a directory row:
+ * - Drops generic role/body titles mistakenly emitted as `seat` (`City Councilor`, `Supervisor`,
+ *   `County Council`) when no seat number, subdivision, direction, or `At Large` cue is present.
+ * - Falls back to `row.role` when `seat` is null and `role` itself carries a seat qualifier
+ *   (such as `Councilmanic Dist. 1` or `At Large`).
+ */
+export function effectiveDirectorySeat(
+  row: Pick<DirectoryHolder, 'seat' | 'role' | 'office_title' | 'body_name'>,
+): string | null {
+  let seat = row.seat?.trim() ?? null;
+  if (seat === '') seat = null;
+  if (seat !== null && !SEAT_CUE_IN_TEXT.test(seat)) {
+    const cleanedSeat = cleanRolePhrase(seat);
+    const cleanedTitle = cleanRolePhrase(row.office_title ?? '');
+    const cleanedBody = cleanRolePhrase(row.body_name ?? '');
+    if (
+      GENERIC_ROLE_AS_SEAT.test(seat) ||
+      (cleanedSeat !== '' && (cleanedSeat === cleanedTitle || cleanedSeat === cleanedBody))
+    ) {
+      seat = null;
+    }
+  }
+  if (seat === null && row.role !== null) {
+    const trimmedRole = row.role.trim();
+    if (ROLE_IS_SEAT_LABEL.test(trimmedRole)) {
+      return trimmedRole;
+    }
+  }
+  return seat;
+}
+
+const COUNTY_SEAT_SUFFIX = /\b(?:county|parish|borough)$/iu;
+
+/**
+ * Matches a county/parish/borough-labeled seat (`Appling County`, `Catoosa County`, `Cobb County`)
+ * onto a unique governing-body office whose title carries that trailing county qualifier (for
+ * multi-county districts) or onto a single-county district's sole unlabeled office.
+ */
+export function matchCountySeatOffice(input: {
+  readonly seat: string | null;
+  readonly unitName: string | undefined;
+  readonly bodyOffices: readonly BodyOffice[];
+  readonly records: ReadonlyMap<string, DirectoryOfficeRecord> | undefined;
+}): { readonly slug: string; readonly seat: string } | null {
+  if (input.seat === null || input.records === undefined) return null;
+  const trimmedSeat = input.seat.trim();
+  if (!COUNTY_SEAT_SUFFIX.test(trimmedSeat)) return null;
+  const targetCounty = directoryPlaceKey(trimmedSeat);
+  if (targetCounty === '') return null;
+
+  const byCommaSuffix = input.bodyOffices.filter((office) => {
+    const title = input.records?.get(office.slug)?.title ?? '';
+    const commaIdx = title.lastIndexOf(',');
+    if (commaIdx === -1) return false;
+    const suffix = title.slice(commaIdx + 1).trim();
+    return COUNTY_SEAT_SUFFIX.test(suffix) && directoryPlaceKey(suffix) === targetCounty;
+  });
+  if (byCommaSuffix.length === 1 && byCommaSuffix[0] !== undefined) {
+    return { slug: byCommaSuffix[0].slug, seat: trimmedSeat };
+  }
+  if (byCommaSuffix.length > 1) return null;
+
+  // Single-county district with one unlabeled office whose name/title names that county.
+  if (input.bodyOffices.length === 1 && input.bodyOffices[0] !== undefined) {
+    const only = input.bodyOffices[0];
+    if (only.label === null || only.jurisdictionDistrictLabel === true) {
+      const bareCounty = cleanRolePhrase(trimmedSeat).replace(/\s+(?:county|parish|borough)$/u, '');
+      const unitPhrase = cleanRolePhrase(input.unitName ?? '');
+      const titlePhrase = cleanRolePhrase(input.records.get(only.slug)?.title ?? '');
+      if (
+        bareCounty !== '' &&
+        (unitPhrase.startsWith(`${bareCounty} `) || titlePhrase.startsWith(`${bareCounty} `))
+      ) {
+        return { slug: only.slug, seat: trimmedSeat };
+      }
+    }
+  }
+  return null;
+}
+
+const PARTY_STATE_COMMITTEE_TITLE = /\bstate\s+(?:central\s+|executive\s+)?committee/iu;
+const PARTY_PRECINCT_TITLE =
+  /\b(?:precinct\s+(?:committee(?:man|woman|person|officer|member)?|delegate|chair(?:man|woman|person)?)|county\s+committee\s+member|division\s+committee)\b/iu;
+const PARTY_COUNTY_COMMITTEE_TITLE =
+  /\b(?:central\s+committee|county\s+(?:executive\s+|central\s+)?committee|county\s+(?:party\s+)?chair(?:man|woman|person)?)\b/iu;
+
+export type PartyOfficePlacement =
+  | { readonly slug: string; readonly seat: string | null }
+  | { readonly listed: 'no_office' | 'seat_unknown' }
+  | null;
+
+/**
+ * Matches a directory row on a `kind: 'party'` jurisdiction onto its exact party-committee or
+ * party-precinct-committee office without ever guessing across precincts or crossing office scopes.
+ */
+export function matchPartyOffice(input: {
+  readonly officeTitle: string | null;
+  readonly seat: string | null;
+  readonly unitName: string | undefined;
+  readonly unitOffices: readonly BodyOffice[];
+  readonly records: ReadonlyMap<string, DirectoryOfficeRecord> | undefined;
+}): PartyOfficePlacement {
+  if (input.officeTitle === null || input.records === undefined) return null;
+  const rawTitle = input.officeTitle.trim();
+  const isState = PARTY_STATE_COMMITTEE_TITLE.test(rawTitle);
+  const isPrecinct = !isState && PARTY_PRECINCT_TITLE.test(rawTitle);
+  const isCountyCommittee = !isState && !isPrecinct && PARTY_COUNTY_COMMITTEE_TITLE.test(rawTitle);
+  if (!isState && !isPrecinct && !isCountyCommittee) return null;
+
+  const partyOffices = input.unitOffices.filter(
+    (o) => o.officeTypeId === 'party-precinct-committee' || o.officeTypeId === 'party-committee',
+  );
+  if (partyOffices.length === 0) return { listed: 'no_office' };
+
+  // 1. Exact/normalized title match against non-placeholder party offices (handles per-precinct
+  // expanded seats and modeled county committees such as Carroll County Republican Central Committee).
+  const candidateTargets: string[] = [];
+  if (input.unitName !== undefined && input.unitName !== '') {
+    candidateTargets.push(`${input.unitName} ${rawTitle}`);
+    if (input.seat !== null && input.seat.trim() !== '') {
+      const seat = input.seat.trim();
+      if (!rawTitle.toLowerCase().includes(seat.toLowerCase())) {
+        candidateTargets.push(`${input.unitName} ${rawTitle}, ${seat}`);
+        candidateTargets.push(`${input.unitName} ${rawTitle} ${seat}`);
+      }
+    }
+  }
+  candidateTargets.push(rawTitle);
+
+  for (const target of candidateTargets) {
+    const normTarget = normalizeExactTitle(target);
+    const exactMatches = partyOffices.filter((o) => {
+      const rec = input.records?.get(o.slug);
+      if (rec === undefined || rec.placeholder) return false;
+      return (
+        rec.title === target ||
+        (normTarget !== '' && normalizeExactTitle(rec.title) === normTarget) ||
+        matchesCombinedPartyOfficeTitle(target, rec.title)
+      );
+    });
+    if (exactMatches.length === 1 && exactMatches[0] !== undefined) {
+      return { slug: exactMatches[0].slug, seat: exactMatches[0].label ?? input.seat };
+    }
+  }
+
+  // 2. Scope-matched fallback strictly within the matching party office type.
+  if (isState) {
+    const stateOffices = partyOffices.filter(
+      (o) =>
+        o.officeTypeId === 'party-committee' &&
+        /\bstate\b/iu.test(input.records?.get(o.slug)?.title ?? ''),
+    );
+    if (stateOffices.length === 1 && stateOffices[0] !== undefined) {
+      return { slug: stateOffices[0].slug, seat: input.seat };
+    }
+    return { listed: stateOffices.length === 0 ? 'no_office' : 'seat_unknown' };
+  }
+
+  if (isPrecinct) {
+    const precinctOffices = partyOffices.filter(
+      (o) => o.officeTypeId === 'party-precinct-committee',
+    );
+    if (precinctOffices.length === 0) return { listed: 'no_office' };
+    if (precinctOffices.length === 1 && precinctOffices[0] !== undefined) {
+      return { slug: precinctOffices[0].slug, seat: input.seat };
+    }
+    // Multiple per-precinct offices exist and exact precinct matching found none: never guess.
+    return { listed: 'seat_unknown' };
+  }
+
+  const countyCommitteeOffices = partyOffices.filter((o) => {
+    if (o.officeTypeId !== 'party-committee') return false;
+    const title = input.records?.get(o.slug)?.title ?? '';
+    return !/\b(?:state|ward\s+or\s+township)\b/iu.test(title);
+  });
+  if (countyCommitteeOffices.length === 0) return { listed: 'no_office' };
+  if (countyCommitteeOffices.length === 1 && countyCommitteeOffices[0] !== undefined) {
+    return { slug: countyCommitteeOffices[0].slug, seat: input.seat };
   }
   return { listed: 'seat_unknown' };
 }

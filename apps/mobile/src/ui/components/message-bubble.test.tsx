@@ -598,10 +598,11 @@ describe('MessageBubble', () => {
     if (typeof longPress !== 'function') {
       throw new Error('the bubble takes no long press');
     }
+    // The press target hands its handler the event of the long press: the caller is given none.
     act(() => {
-      longPress();
+      longPress({ nativeEvent: { pageX: 1, pageY: 1 } });
     });
-    expect(onOpenMenu).toHaveBeenCalledTimes(1);
+    expect(onOpenMenu.mock.calls).toEqual([[]]);
     // The surface that takes it is no button and no Tab stop.
     const surface = screen.getByTestId(`${fixture.testID}-hold`);
     expect(surface.getAttribute('role')).toBeNull();
@@ -636,7 +637,15 @@ describe('MessageBubble', () => {
 
     // A shared item's card takes the long press too, and without a menu there is nothing to hold.
     draw({ ...STATES.sharedOffice, onOpenMenu });
-    expect(targetOf('gallery.message-bubble-shared-office-card')?.onLongPress).toBe(onOpenMenu);
+    onOpenMenu.mockClear();
+    const cardLongPress = targetOf('gallery.message-bubble-shared-office-card')?.onLongPress;
+    if (typeof cardLongPress !== 'function') {
+      throw new Error('the shared card takes no long press');
+    }
+    act(() => {
+      cardLongPress({ nativeEvent: { pageX: 1, pageY: 1 } });
+    });
+    expect(onOpenMenu.mock.calls).toEqual([[]]);
     draw(STATES.theirsSent);
     expect(screen.queryByTestId('gallery.message-bubble-theirs-sent-more')).toBeNull();
     expect(targetOf('gallery.message-bubble-theirs-sent-hold')).toBeUndefined();

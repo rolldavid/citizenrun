@@ -326,7 +326,10 @@ export function Popover({
             testID={`${testID}-backdrop`}
             style={BACKDROP}
             onFocus={onBackdropFocus}
-            onPress={onClose}
+            // The caller's function takes nothing: the press event stays here.
+            onPress={() => {
+              onClose();
+            }}
           />
         </View>
       </Modal>

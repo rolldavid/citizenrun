@@ -55,7 +55,11 @@ describe('Nebraska Judicial Branch judges adapter', () => {
     });
     expect(parsedSup.rows.map((r) => [r.officeTitle, r.holder?.full, r.role])).toEqual([
       ['Chief Justice of the Nebraska Supreme Court', 'Jordan K. Mercer', 'Chief Justice'],
-      ['Judge of the Nebraska Supreme Court, District 1', 'Casey R. Vance', 'Justice'],
+      [
+        'Judge of the Nebraska Supreme Court, Supreme Court Judicial District 1',
+        'Casey R. Vance',
+        'Justice',
+      ],
     ]);
 
     const distHtml = `

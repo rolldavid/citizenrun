@@ -28,7 +28,14 @@ export type PublicPageSource =
 
 /** What a public page answers: the filled parts, a redirect, or the not-found shell. */
 export type PublicPageResult =
-  | { kind: 'page'; head: string; body: string; noindexHeader: boolean }
+  | {
+      kind: 'page';
+      head: string;
+      body: string;
+      /** The hero is written and has an image, which is painted before the app starts. */
+      heroImage: boolean;
+      noindexHeader: boolean;
+    }
   | { kind: 'redirect'; status: 301 | 302; location: string }
   | { kind: 'not_found' };
 
@@ -191,5 +198,11 @@ export function publicPageResult(
     heroCss: summaryOn,
   });
   const body = (summaryOn ? parts.hero : '') + renderDataBlock(parts.data);
-  return { kind: 'page', head, body, noindexHeader: parts.noindexHeader };
+  return {
+    kind: 'page',
+    head,
+    body,
+    heroImage: summaryOn && parts.preloadSrc !== null,
+    noindexHeader: parts.noindexHeader,
+  };
 }

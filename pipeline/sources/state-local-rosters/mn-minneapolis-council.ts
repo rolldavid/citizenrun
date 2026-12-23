@@ -66,9 +66,9 @@ export function mnMinneapolisTitle(
   seat: string | null,
 ): string | null {
   if (unitName !== 'Minneapolis' && unitName !== 'Minneapolis city') return null;
-  if (role === 'Mayor' && seat === null) return 'Minneapolis Mayor';
+  if (role === 'Mayor' && seat === null) return `${unitName} Mayor`;
   if (role === 'Council Member' && seat !== null && /^Ward (?:[1-9]|1[0-3])$/u.test(seat)) {
-    return `Minneapolis Council Member, ${seat}`;
+    return `${unitName} Council Member, ${seat}`;
   }
   return null;
 }

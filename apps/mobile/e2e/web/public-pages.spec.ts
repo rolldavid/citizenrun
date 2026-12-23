@@ -150,6 +150,8 @@ const D165_THROTTLING = {
 /** The runner's three attempts at a run, each stopped after 180 seconds, and its own start. */
 const LIGHTHOUSE_SPAWN_TIMEOUT_MS = 3 * 180_000 + 30_000;
 const LIGHTHOUSE_TEST_TIMEOUT_MS = LIGHTHOUSE_SPAWN_TIMEOUT_MS + 30_000;
+/** How late the image of the hero comes in the test of what is painted first. */
+const SLOW_IMAGE_MS = 600;
 const NO_CANDIDACY = {
   type: 'owner-check',
   description:
@@ -170,6 +172,9 @@ const ProfileRunningSchema = z
     running: z.array(z.object({ office: z.object({ slug: z.string().min(1) }).loose() }).loose()),
   })
   .loose();
+
+/** When a page painted the image of its hero and when it added the first script of the app, in ms. */
+const HeroOrderSchema = z.object({ painted: z.number(), started: z.number() });
 
 const LighthouseRecordSchema = z
   .object({
@@ -695,6 +700,56 @@ test.describe('the public pages are taken over from the server', () => {
         await expect(page).toHaveTitle(serverTitle);
         await expectNoA11yViolations(page);
       }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('the app starts once the image of the hero is painted', async ({ browser }) => {
+    const context = await visitorContext(browser);
+    const page = await context.newPage();
+    const path = `/office/${seedFacts().officeWithDeadline}`;
+    try {
+      // The image comes late, so an app that ran as soon as its scripts arrive would run before it.
+      await page.route('**/og/office/**', async (route) => {
+        await new Promise((resolveWait) => setTimeout(resolveWait, SLOW_IMAGE_MS));
+        await route.continue();
+      });
+      await page.addInitScript(() => {
+        const seen = { painted: 0, started: 0 };
+        Object.assign(window, { heroOrder: seen });
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            if (seen.painted === 0 && 'url' in entry && String(entry.url).includes('/og/office/')) {
+              seen.painted = entry.startTime;
+            }
+          }
+        }).observe({ type: 'largest-contentful-paint', buffered: true });
+        new MutationObserver(() => {
+          if (
+            seen.started === 0 &&
+            document.querySelector('script[src*="/_expo/static/"]') !== null
+          ) {
+            seen.started = performance.now();
+          }
+        }).observe(document, { childList: true, subtree: true });
+      });
+      await page.goto(path);
+      await expect(page.locator('#os-hero')).toHaveCount(0);
+      await expect(page.getByTestId(office.dealLine).first()).toBeVisible();
+      const order = HeroOrderSchema.parse(
+        await page.evaluate(() => Reflect.get(window, 'heroOrder')),
+      );
+      expect(order.painted, 'the image of the hero is painted').toBeGreaterThan(SLOW_IMAGE_MS);
+      expect(order.started, 'the app starts after that paint').toBeGreaterThan(order.painted);
+      await expectNoA11yViolations(page);
+
+      // A hero whose image never comes does not hold the app back.
+      await page.unroute('**/og/office/**');
+      await page.route('**/og/office/**', (route) => route.abort());
+      await page.goto(path);
+      await expect(page.locator('#os-hero')).toHaveCount(0);
+      await expect(page.getByTestId(office.dealLine).first()).toBeVisible();
     } finally {
       await context.close();
     }

@@ -95,7 +95,7 @@ statewide:
       amount_cents: 20000000
       period: 'year'
       source_url: 'https://www.lrl.mn.gov/docs/2025/mandated/250736.pdf'
-      quote: '• Governor: o ,775 effective July 1, 2025, and ,000 effective July 1, 2026.'
+      quote: '• Governor: o $174,775 effective July 1, 2025, and $200,000 effective July 1, 2026.'
       citation: 'Minnesota State Compensation Council Report (March 31, 2025), Minn. Stat. § 15A.082, Governor effective July 1, 2026'
     pay_range: null
     benefits: null
@@ -171,7 +171,7 @@ statewide:
       amount_cents: 10503800
       period: 'year'
       source_url: 'https://www.lrl.mn.gov/docs/2025/mandated/250736.pdf'
-      quote: '• Lieutenant Governor: o ,123 effective July 1, 2025, and ,038 effective July 1, 2026.'
+      quote: '• Lieutenant Governor: o $101,123 effective July 1, 2025, and $105,038 effective July 1, 2026.'
       citation: 'Minnesota State Compensation Council Report (March 31, 2025), Minn. Stat. § 15A.082, Lieutenant Governor effective July 1, 2026'
     pay_range: null
     benefits: null
@@ -267,7 +267,7 @@ statewide:
       amount_cents: 14500000
       period: 'year'
       source_url: 'https://www.lrl.mn.gov/docs/2025/mandated/250736.pdf'
-      quote: '• Secretary of State: o ,059 effective July 1, 2025, and ,000 effective July 1, 2026.'
+      quote: '• Secretary of State: o $136,059 effective July 1, 2025, and $145,000 effective July 1, 2026.'
       citation: 'Minnesota State Compensation Council Report (March 31, 2025), Minn. Stat. § 15A.082, Secretary of State effective July 1, 2026'
     pay_range: null
     benefits: null
@@ -348,7 +348,7 @@ statewide:
       amount_cents: 19000000
       period: 'year'
       source_url: 'https://www.lrl.mn.gov/docs/2025/mandated/250736.pdf'
-      quote: '• Attorney General: o ,036 effective July 1, 2025, and ,000 effective July 1, 2026.'
+      quote: '• Attorney General: o $166,036 effective July 1, 2025, and $190,000 effective July 1, 2026.'
       citation: 'Minnesota State Compensation Council Report (March 31, 2025), Minn. Stat. § 15A.082, Attorney General effective July 1, 2026'
     pay_range: null
     benefits: null
@@ -419,7 +419,7 @@ statewide:
       amount_cents: 13735800
       period: 'year'
       source_url: 'https://www.lrl.mn.gov/docs/2025/mandated/250736.pdf'
-      quote: '• State Auditor: o ,238 effective July 1, 2025, and ,358 effective July 1, 2026.'
+      quote: '• State Auditor: o $132,238 effective July 1, 2025, and $137,358 effective July 1, 2026.'
       citation: 'Minnesota State Compensation Council Report (March 31, 2025), Minn. Stat. § 15A.082, State Auditor effective July 1, 2026'
     pay_range: null
     benefits: null

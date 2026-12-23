@@ -134,6 +134,9 @@ const PARTY_LABEL =
   /^(?:Republican Party|Democratic Party|Libertarian Party|Kentucky Party|Independent|Write-In|Non-?Partisan|Green Party|Constitution Party)$/iu;
 const DISTRICT_LINE =
   /^(?:\d+(?:st|nd|rd|th)\s+(?:Congressional|Senatorial|Representative|Judicial|Supreme Court|Appellate)\s+District\b|Division\s+\d+|District\s+\d+)/iu;
+const BALLOT_MEASURE_OFFICE =
+  /\b(?:constitutional\s+amendment|ballot\s+(?:question|measure|issue)|referendum|proposition)\b/iu;
+const MAX_CANDIDATE_NAME_CHARS = 240;
 
 function groupHorizontalLines(glyphs: readonly PdfGlyph[]): PdfGlyph[][] {
   const sorted = [...glyphs].sort((a, b) => b.y - a.y || a.x - b.x);
@@ -302,6 +305,10 @@ export async function parseKyPdf(raw: Uint8Array): Promise<KyParsedPdf> {
 
   const flushActive = (): void => {
     if (active === null) return;
+    if (BALLOT_MEASURE_OFFICE.test(active.office)) {
+      active = null;
+      return;
+    }
     const votesList = active.totals ?? active.colSums;
     const acc = new ContestAccumulator(active.office, {
       districtText: active.district,
@@ -313,7 +320,7 @@ export async function parseKyPdf(raw: Uint8Array): Promise<KyParsedPdf> {
       const hdr = active.headers[i];
       if (hdr === undefined) continue;
       const name = cleanCell(hdr.name);
-      if (name === '') continue;
+      if (name === '' || name.length > MAX_CANDIDATE_NAME_CHARS) continue;
       const votes = votesList[i] ?? 0;
       acc.add({
         choice: name,
@@ -424,6 +431,9 @@ export async function parseKyPdf(raw: Uint8Array): Promise<KyParsedPdf> {
           .join(' ')
           .trim();
         if (joined === '') continue;
+        // Skip wide horizontal prose lines (e.g., constitutional amendment ballot text) so they
+        // never concatenate into column candidate headers.
+        if (joined.length > 90 && !l.some((g) => g.rotated)) continue;
         // Single centered title/district/primary-party line before candidate columns.
         if (l.length === 1 && !(l[0]?.rotated ?? false)) {
           if (DISTRICT_LINE.test(joined)) {

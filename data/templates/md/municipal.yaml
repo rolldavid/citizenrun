@@ -68,6 +68,33 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+      - key: municipal-mayor
+        office_type: mayor
+        applies_to: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: md_muni_charter_date
+        track_set: md_muni_charter_filing
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
       - key: baltimore-mayor
         office_type: mayor
         applies_to:
