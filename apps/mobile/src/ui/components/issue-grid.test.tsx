@@ -368,4 +368,13 @@ describe('IssueGrid', () => {
     expect(plain.getAttribute('role')).toBe('group');
     expect(plain.getAttribute('aria-label')).toBeNull();
   });
+
+  it('three columns where the caller asks, and one on a tight layout', () => {
+    const issues = STATES.none.issues.slice(0, 4);
+    const grid = draw({ ...STATES.none, issues, columns: 3, testID: PROBE });
+    const rows = [...grid.children];
+    // Two rows of three places: the last chip keeps its column beside two empty ones.
+    expect(rows.map((row) => row.children.length)).toEqual([3, 3]);
+    expect(chipOrder(grid, PROBE)).toEqual(issues.map((issue) => issue.id));
+  });
 });

@@ -492,4 +492,17 @@ describe('DistrictRevealMap', () => {
     expect(rendered).toEqual([]);
     expect(onStateChange).not.toHaveBeenCalled();
   });
+
+  it('fills the box it is put in where asked, and is 4:5 otherwise', () => {
+    const boxOf = (fills: boolean): HTMLElement => {
+      const view = renderWithProviders(<DistrictRevealMap {...revealProps({ fills })} />);
+      const box = screen.getByTestId(`${TEST_ID}-cover-top`).parentElement as HTMLElement;
+      const style = box.cloneNode() as HTMLElement;
+      view.unmount();
+      return style;
+    };
+    expect(boxOf(false).style.aspectRatio).not.toBe('');
+    expect(boxOf(true).style.aspectRatio).toBe('');
+    expect(boxOf(true).style.height).toBe('100%');
+  });
 });

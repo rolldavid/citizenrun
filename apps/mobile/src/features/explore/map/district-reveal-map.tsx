@@ -48,6 +48,8 @@ export type DistrictRevealMapProps = {
   shown: number;
   /** The camera's duration per step; 0 jumps. */
   stepMs: number;
+  /** Default false: a 4:5 box as wide as its place. True: it fills the box it is put in. */
+  fills?: boolean;
   testID: string;
   onStateChange: (state: 'loading' | 'ready' | 'error' | 'unsupported') => void;
 };
@@ -61,6 +63,8 @@ const BOX: ViewStyle = {
   borderRadius: radius.card,
   overflow: 'hidden',
 };
+/** The box is rounded by what it fills. */
+const FILLS: ViewStyle = { width: FULL, height: FULL, overflow: 'hidden' };
 const COVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 // PC7B-38: the two views that keep every touch, wheel and drag off the map. Between them they
 // leave one square open at the bottom right, where the credit is (D-207).
@@ -94,6 +98,7 @@ export function DistrictRevealMap({
   districts,
   shown,
   stepMs,
+  fills = false,
   testID,
   onStateChange,
 }: DistrictRevealMapProps): JSX.Element {
@@ -188,7 +193,7 @@ export function DistrictRevealMap({
 
   return (
     <View
-      style={[BOX, { backgroundColor: theme.color.bg }]}
+      style={[fills ? FILLS : BOX, { backgroundColor: theme.color.bg }]}
       onLayout={(event) => {
         const { width, height } = event.nativeEvent.layout;
         setBoxSize((before) =>

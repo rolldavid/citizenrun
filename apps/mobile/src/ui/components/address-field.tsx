@@ -34,6 +34,8 @@ export type AddressFieldProps = {
   /** Drawn under the rows while the list shows suggestions. */
   credits?: readonly { text: string; href: string }[];
   disabled?: boolean;
+  /** Default false. True where the address is the first thing its screen asks for. */
+  autoFocus?: boolean;
   testID: string;
 };
 
@@ -51,6 +53,7 @@ type ControlProps = Pick<
   credits: NonNullable<AddressFieldProps['credits']>;
   status: 'none' | 'error';
   disabled: boolean;
+  autoFocus: boolean;
 };
 
 /** What only the web reads of a combobox; React Native's own types leave these out. */
@@ -116,6 +119,7 @@ function Control({
   credits,
   status,
   disabled,
+  autoFocus,
   testID,
 }: ControlProps): JSX.Element {
   const theme = useTheme();
@@ -247,6 +251,7 @@ function Control({
       >
         <TextInput
           ref={input}
+          autoFocus={autoFocus}
           {...named}
           {...describedByProps(describedBy)}
           {...combobox}
@@ -386,6 +391,7 @@ export function AddressField({
   onSubmit,
   credits = [],
   disabled = false,
+  autoFocus = false,
   testID,
 }: AddressFieldProps): JSX.Element {
   const failed = message?.kind === 'error';
@@ -409,6 +415,7 @@ export function AddressField({
         credits={credits}
         status={failed ? 'error' : 'none'}
         disabled={disabled}
+        autoFocus={autoFocus}
         testID={testID}
         {...(onQuery === undefined ? {} : { onQuery })}
         {...(onSubmit === undefined ? {} : { onSubmit })}

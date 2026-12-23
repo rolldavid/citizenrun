@@ -579,4 +579,10 @@ describe('CodeField', () => {
       expect(box.style.flexShrink).toBe('1');
     }
   });
+
+  it('takes the focus only where its screen asks', () => {
+    expect(draw(probe())).not.toBe(document.activeElement);
+    cleanup();
+    expect(draw({ ...probe(), autoFocus: true })).toBe(document.activeElement);
+  });
 });

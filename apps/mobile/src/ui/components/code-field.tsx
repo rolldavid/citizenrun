@@ -26,6 +26,8 @@ export type CodeFieldProps = {
   status: 'idle' | 'checking' | 'wrong' | 'locked';
   /** The caller's sentence for a wrong or a locked code; none while idle or checking. */
   statusText: string | null;
+  /** Default false. True where the code is all its screen asks for: the first box has the focus. */
+  autoFocus?: boolean;
   testID: string;
 };
 
@@ -81,10 +83,18 @@ function digitsOf(text: string): string {
 
 type BoxesProps = Pick<CodeFieldProps, 'value' | 'onChangeText' | 'onComplete' | 'testID'> & {
   status: Status;
+  autoFocus: boolean;
 };
 
 /** The row of boxes under the one input; the input reads its name from the field around it. */
-function Boxes({ value, onChangeText, onComplete, status, testID }: BoxesProps): JSX.Element {
+function Boxes({
+  value,
+  onChangeText,
+  onComplete,
+  status,
+  autoFocus,
+  testID,
+}: BoxesProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
   const { describedBy, ...named } = useFieldA11y();
@@ -175,6 +185,7 @@ function Boxes({ value, onChangeText, onComplete, status, testID }: BoxesProps):
       </View>
       <TextInput
         ref={input}
+        autoFocus={autoFocus}
         {...named}
         {...describedByProps(hintId, describedBy)}
         accessibilityHint={hint}
@@ -222,6 +233,7 @@ export function CodeField({
   onComplete,
   status,
   statusText,
+  autoFocus = false,
   testID,
 }: CodeFieldProps): JSX.Element {
   const before = useRef(status);
@@ -248,6 +260,7 @@ export function CodeField({
         onChangeText={onChangeText}
         onComplete={onComplete}
         status={status}
+        autoFocus={autoFocus}
         testID={testID}
       />
     </FieldShell>
