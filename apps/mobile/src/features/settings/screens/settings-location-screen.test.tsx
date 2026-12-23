@@ -66,6 +66,7 @@ const NAMES = [
   'settingsLocationApprox',
   'settingsLocationNeedsConfirmation',
   'settingsLocationSaved',
+  'settingsLocationLongText',
   'settingsLocationRemoveSending',
   'settingsLocationRemoved',
   'settingsLocationLoading',

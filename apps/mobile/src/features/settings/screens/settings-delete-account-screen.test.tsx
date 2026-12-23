@@ -64,7 +64,7 @@ function withData(base: Ready, data: Partial<Ready['data']>): Ready {
 
 describe('SettingsDeleteAccountScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(11);
+    expect(Object.keys(FIXTURES)).toHaveLength(12);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');

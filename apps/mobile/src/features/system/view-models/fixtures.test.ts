@@ -7,13 +7,14 @@ import * as stateUnavailableFixtures from './state-unavailable.fixtures';
 import * as suspendedFixtures from './suspended.fixtures';
 
 describe('the system fixtures', () => {
-  it('root fixtures are the nine states', () => {
+  it('root fixtures are the ten states', () => {
     expect(Object.keys(rootFixtures).sort()).toEqual(
       [
         'rootStarting',
         'rootSignedOut',
         'rootSignedIn',
         'rootSignedInPlace',
+        'rootSignedInLongText',
         'rootUpdate',
         'rootAdultsOnly',
         'rootAgreements',

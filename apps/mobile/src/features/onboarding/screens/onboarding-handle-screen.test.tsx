@@ -96,7 +96,7 @@ afterEach(() => {
 
 describe('OnboardingHandleScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(16);
+    expect(Object.keys(FIXTURES)).toHaveLength(17);
     for (const [width, height] of [
       [360, 740],
       [390, 844],
