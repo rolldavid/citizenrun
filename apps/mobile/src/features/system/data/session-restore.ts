@@ -24,6 +24,11 @@ export async function restoreSession(): Promise<boolean> {
 /** The last attempt to make a key in this process, over or not. */
 let lastAttempt: AbortController | null = null;
 
+/** Read again after an await: a narrowed `lastAttempt` would keep its first answer. */
+function hasTried(): boolean {
+  return lastAttempt !== null;
+}
+
 /**
  * Makes this device's key for the session that has just begun, in place of the key of any session
  * before it. One attempt: a failure waits for the next cold start. Never rejects.
@@ -46,12 +51,20 @@ export async function renewRestoreKey(): Promise<void> {
 
 /**
  * At start-up: makes the key of a session that has none, unless this process has tried or the session
- * never gets one (D-1081). Never rejects.
+ * never gets one (D-1081). A pending clear goes first, given up or not: the key of the account before this
+ * one must not stay on the phone. Never rejects.
  */
 export async function ensureRestoreKey(): Promise<void> {
-  if (!restoreKey.supported || lastAttempt !== null) return;
+  if (!restoreKey.supported || RESTORE_KEY_RP_ID === null || hasTried()) return;
   if (getSessionPresence() !== 'present' || restoreKey.isRegistered()) return;
-  if (restoreKey.isGivenUp()) return;
+  if (restoreKey.isClearPending()) {
+    // The probe only finishes the clear. A sign-in or a logout may come while it runs.
+    await restoreKey.probe(RESTORE_KEY_RP_ID);
+    if (restoreKey.isClearPending() || hasTried()) return;
+    if (getSessionPresence() !== 'present') return;
+  } else if (restoreKey.isGivenUp()) {
+    return;
+  }
   await renewRestoreKey();
 }
 

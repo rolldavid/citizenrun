@@ -127,7 +127,8 @@ export async function makeKey(rpId: string, signal: AbortSignal): Promise<void> 
   if (nonce === null) return;
   const key = await restoreKey.create({ challenge: nonce, rpId });
   if (isStopped(signal)) return;
-  if (key.kind === 'unsupported') restoreKey.setGivenUp(true);
+  // While a clear is pending, `unsupported` may only mean that the clear cannot run now.
+  if (key.kind === 'unsupported' && !restoreKey.isClearPending()) restoreKey.setGivenUp(true);
   if (key.kind !== 'created') return;
   const body = CreateRestoreKeyBodySchema.safeParse({
     nonce,
