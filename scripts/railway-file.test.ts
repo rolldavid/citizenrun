@@ -534,7 +534,10 @@ describe('.railway/railway.ts', () => {
       const staging = Object.keys(await envOf(service, 'staging')).filter(
         (key) => !stagingOnly.includes(key),
       );
-      const production = Object.keys(await envOf(service, 'production'));
+      // Production's api alone holds the minimum client versions.
+      const production = Object.keys(await envOf(service, 'production')).filter(
+        (key) => service !== 'api' || !key.startsWith('MIN_CLIENT_VERSION_'),
+      );
       expect(production.sort(), service).toEqual(staging.sort());
     }
     expect(await envOf('api', 'staging')).toHaveProperty('ENABLE_DEV_ROUTES');
@@ -847,12 +850,34 @@ describe('.railway/railway.ts', () => {
     }
   });
 
-  it('no minimum client versions before launch', async () => {
-    for (const node of (await nodes('production')).filter((item) => item.type === 'service')) {
-      const keys = Object.keys(node.variables ?? {}).filter((key) =>
-        key.startsWith('MIN_CLIENT_VERSION_'),
+  it('minimum client versions are set on the production api only', async () => {
+    for (const env of ENVIRONMENTS) {
+      for (const node of (await nodes(env)).filter((item) => item.type === 'service')) {
+        const minimums = Object.fromEntries(
+          Object.entries(node.variables ?? {}).filter(([key]) =>
+            key.startsWith('MIN_CLIENT_VERSION_'),
+          ),
+        );
+        expect(minimums, `${env} ${node.name}`).toEqual(
+          env === 'production' && node.name === 'api'
+            ? {
+                MIN_CLIENT_VERSION_IOS: literal('1.0.0'),
+                MIN_CLIENT_VERSION_ANDROID: literal('1.0.0'),
+                MIN_CLIENT_VERSION_WEB: literal('0.0.0'),
+              }
+            : {},
+        );
+      }
+    }
+  });
+
+  it('the minimum versions are well formed', async () => {
+    const variables = serviceNode(await nodes('production'), 'api').variables ?? {};
+    for (const platform of ['IOS', 'ANDROID', 'WEB']) {
+      const value = variables[`MIN_CLIENT_VERSION_${platform}`];
+      expect(value?.type === 'literal' ? value.value : value, platform).toMatch(
+        /^(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})$/,
       );
-      expect(keys, node.name).toEqual([]);
     }
   });
 
@@ -893,6 +918,9 @@ describe('.railway/railway.ts', () => {
       'PLAY_STORE_URL',
       'EXPO_PUBLIC_APP_STORE_URL',
       'EXPO_PUBLIC_PLAY_STORE_URL',
+      'MIN_CLIENT_VERSION_IOS',
+      'MIN_CLIENT_VERSION_ANDROID',
+      'MIN_CLIENT_VERSION_WEB',
     ]);
     expect(Object.keys(serviceNode(list, 'worker').variables ?? {})).toEqual([
       'APP_ENV',
