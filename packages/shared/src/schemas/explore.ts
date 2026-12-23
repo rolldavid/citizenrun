@@ -59,6 +59,8 @@ export const ListOfficesQuerySchema = z
     state: StateCodeSchema.optional(),
     district: z.uuid().optional(),
     includeContained: BooleanText.optional(),
+    /** Every office a resident of this county, city, township or state can vote for (D-1087). */
+    place: z.uuid().optional(),
     jurisdiction: z.uuid().optional(),
     issue: z
       .string()
@@ -97,6 +99,22 @@ export const ListOfficesQuerySchema = z
 
 export type ListOfficesQuery = z.infer<typeof ListOfficesQuerySchema>;
 
+/** The query of `GET /v1/map/places/{districtId}`: the office list's filters, without its area, sort and page. */
+export const MapPlaceQuerySchema = ListOfficesQuerySchema.pick({
+  issue: true,
+  level: true,
+  officeType: true,
+  jurisdictionKind: true,
+  minPay: true,
+  fitsDayJob: true,
+  maxHours: true,
+  deadlineWithin: true,
+  minImpact: true,
+  minEase: true,
+}).meta({ id: 'MapPlaceQuery' });
+
+export type MapPlaceQuery = z.infer<typeof MapPlaceQuerySchema>;
+
 /** The office list query in its parsed form: lists as arrays, booleans as booleans. */
 export type OfficeListQuery = {
   scope?: 'mine' | 'state' | 'nation';
@@ -104,6 +122,8 @@ export type OfficeListQuery = {
   district?: string;
   /** Read only with `district`; true unless the query says `false`. */
   includeContained: boolean;
+  /** A place whose residents' offices are listed. */
+  place?: string;
   jurisdiction?: string;
   issue?: IssueId[];
   level?: Level[];
@@ -154,6 +174,7 @@ export function parseOfficeListQuery(raw: ListOfficesQuery): OfficeListQuery {
     ...(raw.state === undefined ? {} : { state: raw.state }),
     ...(raw.district === undefined ? {} : { district: raw.district }),
     includeContained: raw.includeContained !== 'false',
+    ...(raw.place === undefined ? {} : { place: raw.place }),
     ...(raw.jurisdiction === undefined ? {} : { jurisdiction: raw.jurisdiction }),
     ...(issue === undefined ? {} : { issue }),
     ...(level === undefined ? {} : { level }),
