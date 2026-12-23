@@ -85,6 +85,9 @@ const STATE_NAMES = [
   'win',
   'payUpTo',
   'president',
+  'levels',
+  'byLevel',
+  'byLevelEmpty',
 ] as const;
 
 /** The states whose rows carry a win line: a last result, or the clauses of what winning takes. */
@@ -358,7 +361,7 @@ describe('MapSheet', () => {
     });
   }
 
-  it('the fixtures hold the fourteen states', () => {
+  it('the fixtures hold their states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(PREVIEW).toEqual({});
     // Every specimen stands on the well, which stands in for the map.
@@ -533,6 +536,7 @@ describe('MapSheet', () => {
       `${testID}-handle`,
       `${testID}-grabber`,
       `${testID}-header`,
+      `${testID}-title`,
       `${testID}-close`,
       `${testID}-list`,
       `${testID}-first`,
@@ -546,6 +550,7 @@ describe('MapSheet', () => {
     );
     expect(panel).toEqual([
       `${testID}-header`,
+      `${testID}-title`,
       `${testID}-close`,
       ...STATES.half.offices.map((office) => `${testID}-${office.id}`),
     ]);
@@ -1269,5 +1274,106 @@ describe('MapSheet', () => {
     // And nothing stands over the map but the sheet: the box holds one child.
     await open(STATES.half);
     expect(screen.getByTestId(STATES.half.testID).childElementCount).toBe(1);
+  });
+
+  it('a row says its level by a mark that carries the word', () => {
+    draw(STATES.levels, EXPANDED);
+    const { testID, offices } = STATES.levels;
+    for (const office of offices) {
+      const row = screen.getByTestId(`${testID}-${office.id}`);
+      expect(within(row).getByRole('img', { name: office.level.label }), office.id).toBeTruthy();
+    }
+    // A row with no level draws no mark.
+    draw(STATES.half, EXPANDED);
+    expect(
+      within(screen.getByTestId(STATES.half.testID)).queryByRole('img', { name: 'Local' }),
+    ).toBeNull();
+  });
+
+  it('lists a place by level: a head that opens and closes each group, its rows, and the rest', async () => {
+    const onToggle = vi.fn();
+    const onMore = vi.fn();
+    const props: MapSheetProps = {
+      ...STATES.byLevel,
+      groups: STATES.byLevel.groups.map((group) => ({
+        ...group,
+        onToggle: () => {
+          onToggle(group.level);
+        },
+        more: group.more === null ? null : { ...group.more, onPress: onMore },
+      })),
+    };
+    const { testID } = props;
+    for (const viewport of [COMPACT, EXPANDED]) {
+      if (viewport === COMPACT) {
+        await open(props, viewport);
+      } else {
+        draw(props, viewport);
+      }
+      const root = screen.getByTestId(testID);
+      expect(root.textContent).toContain('19 offices a resident can vote for or run for');
+      // The groups in the order given: the place's own level first.
+      const heads = [...root.querySelectorAll('[data-testid$="-head"]')];
+      expect(heads.map((head) => head.getAttribute('aria-label'))).toEqual([
+        'County · 7 offices',
+        'Local · 2 offices',
+        'Special · 2 offices',
+        'State · 6 offices',
+        'Federal · 2 offices',
+      ]);
+      expect(heads.map((head) => head.getAttribute('aria-expanded'))).toEqual([
+        'true',
+        'true',
+        'true',
+        'true',
+        'false',
+      ]);
+      for (const head of heads) expect(head.getAttribute('role')).toBe('button');
+      // Each head carries its level's mark: a level is never told by color alone.
+      for (const head of heads) expect(head.querySelector('svg')).not.toBeNull();
+
+      const county = screen.getByTestId(`${testID}-group-county`);
+      expect(within(county).getAllByRole('link')).toHaveLength(3);
+      const more = screen.getByTestId(`${testID}-group-county-more`);
+      expect(more.textContent).toBe('Show all 7');
+      fireEvent.click(more);
+      expect(onMore).toHaveBeenCalledTimes(1);
+      onMore.mockClear();
+      expect(screen.queryByTestId(`${testID}-group-local-more`)).toBeNull();
+
+      // A group being read shows rows to come; a closed group shows its head alone.
+      expect(
+        within(screen.getByTestId(`${testID}-group-state`)).getAllByRole('progressbar').length,
+      ).toBeGreaterThan(0);
+      const federal = screen.getByTestId(`${testID}-group-federal`);
+      expect(within(federal).queryByRole('link')).toBeNull();
+      expect(within(federal).queryByRole('progressbar')).toBeNull();
+
+      fireEvent.click(screen.getByTestId(`${testID}-group-federal-head`));
+      expect(onToggle).toHaveBeenLastCalledWith('federal');
+      // An office with no boundary of its own says so in words.
+      expect(screen.getByTestId(`${testID}-group-special`).textContent).toContain(
+        'Placed approximately',
+      );
+      expect(root.textContent).toContain(props.caution);
+    }
+  });
+
+  it('a place with no office under the filters says so, with no group', () => {
+    draw(STATES.byLevelEmpty, EXPANDED);
+    const root = screen.getByTestId(STATES.byLevelEmpty.testID);
+    expect(root.textContent).toContain('No offices here match your filters.');
+    expect(root.querySelector('[data-testid$="-head"]')).toBeNull();
+  });
+
+  it("moves focus to the place's name when asked, and takes none otherwise", () => {
+    draw({ ...STATES.byLevel, focusHeading: true }, EXPANDED);
+    const title = screen.getByTestId(`${STATES.byLevel.testID}-title`);
+    expect(document.activeElement).toBe(title);
+    expect(title.getAttribute('tabindex')).toBe('-1');
+    expect(title.textContent).toBe('Fixture Wren County');
+
+    draw(STATES.byLevel, EXPANDED);
+    expect(document.activeElement).not.toBe(screen.getByTestId(`${STATES.byLevel.testID}-title`));
   });
 });

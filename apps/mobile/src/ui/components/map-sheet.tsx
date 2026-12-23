@@ -6,6 +6,7 @@ import type {
   AccessibilityActionEvent,
   LayoutChangeEvent,
   ScrollViewInstance,
+  TextInstance,
   ViewProps,
   ViewStyle,
 } from 'react-native';
@@ -24,11 +25,13 @@ import type { AnimatedStyle } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
+import type { LevelId } from '@/ui/tokens';
 
 import { Button } from './button';
 import { DeadlineLine } from './deadline-line';
 import { Icon } from './icon';
 import { IssueTile } from './issue-tile';
+import { LevelMark } from './level-mark';
 import { OfficeTile } from './office-tile';
 import { Pressable } from './pressable';
 import { Rule } from './rule';
@@ -52,8 +55,30 @@ export type MapSheetProps = {
     win: string | null;
     /** The closing text, with the flag label at seven days or fewer; null draws no closing line. */
     deadline: { flagLabel: string | null; text: string } | null;
+    /** The office's level of government and its word: draws the level mark at the row's end. */
+    level?: { id: LevelId; label: string };
     href: string;
   }[];
+  /**
+   * The place's offices by level of government (D-1087). With it the sheet draws one group per
+   * level in place of `offices`: a head that opens and closes, the group's rows, and the button
+   * that shows the rest.
+   */
+  groups?: readonly {
+    level: LevelId;
+    /** "County · 7 offices": the head's words, set in capitals. */
+    heading: string;
+    open: boolean;
+    onToggle: () => void;
+    /** The rows shown now. */
+    offices: MapSheetProps['offices'];
+    /** True while the group's rows load. */
+    loading: boolean;
+    /** "Show all 7" or "Show more"; null when every row is shown. */
+    more: { label: string; onPress: () => void } | null;
+  }[];
+  /** True moves focus to the heading when the sheet opens on a place: the wide map's side panel. */
+  focusHeading?: boolean;
   status: 'loading' | 'ready' | 'empty';
   emptyText: string;
   /** "Confirm with your election office." */
@@ -135,6 +160,15 @@ const TAIL: ViewStyle = {
   marginLeft: space.x3,
 };
 const EMPTY: ViewStyle = { paddingVertical: space.x2 };
+const GROUP_HEAD: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x2,
+  minHeight: size.target,
+  paddingVertical: space.x2,
+};
+const GROUP_WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+const GROUP_MORE: ViewStyle = { alignItems: 'flex-start', paddingBottom: space.x2 };
 const CAUTION: ViewStyle = { paddingVertical: space.x3 };
 const PANEL: ViewStyle = { flex: 1, borderRadius: radius.card, overflow: 'hidden' };
 
@@ -156,7 +190,7 @@ function detentAt(top: number, tops: Tops): Detent {
 
 type HeaderProps = Pick<
   MapSheetProps,
-  'place' | 'onSwipePlace' | 'testID' | 'onClose' | 'closeLabel'
+  'place' | 'onSwipePlace' | 'testID' | 'onClose' | 'closeLabel' | 'focusHeading'
 > & {
   gutter: number;
 };
@@ -169,8 +203,15 @@ function Header({
   gutter,
   closeLabel,
   onClose,
+  focusHeading = false,
 }: HeaderProps): JSX.Element {
   const { t } = useTranslation('common');
+  const heading = useRef<TextInstance>(null);
+  const title = place?.title ?? null;
+  // The panel opens on a place: focus moves to its name, so a screen reader says where it is.
+  useEffect(() => {
+    if (focusHeading && title !== null) heading.current?.focus();
+  }, [focusHeading, title]);
   const actions =
     onSwipePlace === undefined
       ? {}
@@ -194,7 +235,14 @@ function Header({
         {place === null ? (
           <Skeleton shape="line" />
         ) : (
-          <Text role="heading" heading={2} numberOfLines={2}>
+          <Text
+            ref={heading}
+            role="heading"
+            heading={2}
+            numberOfLines={2}
+            focusTarget={focusHeading}
+            testID={`${testID}-title`}
+          >
             {place.title}
           </Text>
         )}
@@ -274,6 +322,9 @@ function MapSheetRow({ office, gutter, onHoverOffice, testID }: RowProps): JSX.E
               )}
             </View>
             <View style={TAIL}>
+              {office.level === undefined ? null : (
+                <LevelMark level={office.level.id} size="row" label={office.level.label} />
+              )}
               {office.issueId === null ? null : (
                 <IssueTile
                   issueId={office.issueId}
@@ -291,9 +342,82 @@ function MapSheetRow({ office, gutter, onHoverOffice, testID }: RowProps): JSX.E
   );
 }
 
+type Group = NonNullable<MapSheetProps['groups']>[number];
+
+type GroupProps = {
+  group: Group;
+  gutter: number;
+  onHoverOffice: MapSheetProps['onHoverOffice'];
+  testID: string;
+};
+
+/**
+ * The offices of one level of government: a head that opens and closes the group (the level's
+ * mark, its word and its count), the rows, and the button that shows the rest.
+ */
+function LevelGroup({ group, gutter, onHoverOffice, testID }: GroupProps): JSX.Element {
+  const sides: ViewStyle = { paddingHorizontal: gutter };
+  const id = `${testID}-group-${group.level}`;
+  return (
+    <View testID={id}>
+      <Pressable
+        role="button"
+        label={group.heading}
+        state={{ expanded: group.open }}
+        hover="fill"
+        feedback="fill"
+        radius={radius.none}
+        onPress={group.onToggle}
+        testID={`${id}-head`}
+      >
+        <View style={[GROUP_HEAD, sides]}>
+          <LevelMark level={group.level} size="row" />
+          <View style={GROUP_WORDS}>
+            <Text role="eyebrow" tone="secondary" tabular={true} hidden={true}>
+              {group.heading}
+            </Text>
+          </View>
+          <Icon name={group.open ? 'chevronDown' : 'chevronRight'} size="medium" tone="secondary" />
+        </View>
+      </Pressable>
+      {group.open ? (
+        <>
+          {group.loading && group.offices.length === 0
+            ? LOADING_ROWS.map((index) => (
+                <View key={index} style={sides}>
+                  <Skeleton shape="row" />
+                </View>
+              ))
+            : group.offices.map((office) => (
+                <MapSheetRow
+                  key={office.id}
+                  office={office}
+                  gutter={gutter}
+                  onHoverOffice={onHoverOffice}
+                  testID={testID}
+                />
+              ))}
+          {group.more === null ? null : (
+            <View style={[GROUP_MORE, sides]}>
+              <Button
+                variant="quiet"
+                size="sm"
+                label={group.more.label}
+                onPress={group.more.onPress}
+                testID={`${id}-more`}
+              />
+            </View>
+          )}
+        </>
+      ) : null}
+      <Rule variant="soft" />
+    </View>
+  );
+}
+
 type ContentProps = Pick<
   MapSheetProps,
-  'offices' | 'status' | 'emptyText' | 'caution' | 'testID'
+  'offices' | 'groups' | 'status' | 'emptyText' | 'caution' | 'testID'
 > & {
   onHoverOffice: MapSheetProps['onHoverOffice'];
   gutter: number;
@@ -352,6 +476,7 @@ function useScrollAreaFocus(scrollRef: RefObject<ScrollViewInstance | null>): bo
 /** What stands under the header: the rows, the loading rows or the empty line, then the caution. */
 function Content({
   offices,
+  groups,
   status,
   emptyText,
   caution,
@@ -377,12 +502,18 @@ function Content({
         <Skeleton shape="row" />
       </View>
     ));
-  } else if (status === 'empty' || offices.length === 0) {
+  } else if (status === 'empty' || (groups === undefined ? offices : groups).length === 0) {
     list = (
       <View style={[EMPTY, sides]} {...first}>
         <Text role="body">{emptyText}</Text>
       </View>
     );
+  } else if (groups !== undefined) {
+    list = groups.map((group, index) => (
+      <View key={group.level} {...(index === 0 ? first : {})}>
+        <LevelGroup group={group} gutter={gutter} onHoverOffice={onHoverOffice} testID={testID} />
+      </View>
+    ));
   } else {
     list = offices.map((office, index) => (
       <View key={office.id} {...(index === 0 ? first : {})}>
@@ -422,6 +553,8 @@ function dismissal(onClose: () => void): Pick<ViewProps, 'onAccessibilityEscape'
 function Panel({
   place,
   offices,
+  groups,
+  focusHeading,
   status,
   emptyText,
   caution,
@@ -448,6 +581,7 @@ function Panel({
         {...(onSwipePlace === undefined ? {} : { onSwipePlace })}
         closeLabel={closeLabel}
         onClose={onClose}
+        {...(focusHeading === undefined ? {} : { focusHeading })}
       />
       <Rule variant="soft" />
       <ScrollView
@@ -462,6 +596,7 @@ function Panel({
       >
         <Content
           offices={offices}
+          {...(groups === undefined ? {} : { groups })}
           status={status}
           emptyText={emptyText}
           caution={caution}
@@ -487,6 +622,7 @@ type SheetProps = MapSheetProps & {
 function Sheet({
   place,
   offices,
+  groups,
   status,
   emptyText,
   caution,
@@ -741,6 +877,7 @@ function Sheet({
           >
             <Content
               offices={offices}
+              {...(groups === undefined ? {} : { groups })}
               status={status}
               emptyText={emptyText}
               caution={caution}

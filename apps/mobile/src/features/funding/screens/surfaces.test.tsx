@@ -108,6 +108,7 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
   'C-MapSheet': keysAre<MapSheetProps>()(
     'place',
     'offices',
+    'groups',
     'status',
     'emptyText',
     'caution',
@@ -117,6 +118,7 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
     'closeLabel',
     'onClose',
     'initialDetent',
+    'focusHeading',
     'testID',
   ),
   'C-NotificationRow': keysAre<NotificationRowProps>()(
@@ -143,6 +145,7 @@ const MAP_OFFICE = keysAre<MapSheetProps['offices'][number]>()(
   'line',
   'win',
   'deadline',
+  'level',
   'href',
 );
 
