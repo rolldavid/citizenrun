@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { pathToFileURL } from 'node:url';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { repoRoot } from './lib/repo-root.ts';
 
 // TEST-screens-capture: every screen fixture has a capture entry, and every fixture entry names a
@@ -8,8 +9,12 @@ import { repoRoot } from './lib/repo-root.ts';
 // Every section of the gallery has a capture entry too; the gallery's source is read as text as
 // well, so each section's kebab name is a single-quoted literal. An entry that is captured at some
 // viewports only lists them as single-quoted literals, each one a viewport of the capture's config.
+// Every screen is captured once at 130% text too, on a fixture that is itself captured, and so are
+// the pages the server writes. An entry a function builds has no literal to read, so these last
+// checks load the list the capture runs.
 
 type RouteEntry = { id: string; path: string };
+type CapturedEntry = RouteEntry & { auth: string; prepare?: unknown };
 type ViewportList = { id: string; viewports: string[] };
 
 const ROOT = repoRoot();
@@ -159,6 +164,71 @@ function strayGalleryTextScale(entries: readonly RouteEntry[]): RouteEntry[] {
       ),
   );
 }
+
+/** The query of a screen's or the whole gallery's entry at 130% text. */
+const SCREEN_TEXT_SCALE = '?textScale=1.3';
+
+/** The screens whose fixtures are captured at 100% but that have no entry at 130% text, or more
+ *  than one: an id ending `-x130` on one of the screen's fixtures followed by `?textScale=1.3`. */
+function badScreenTextScale(entries: readonly RouteEntry[]): string[] {
+  const counts = new Map<string, number>();
+  for (const entry of entries) {
+    const found = fixturePath(entry.path);
+    if (found === null || entry.path === UNKNOWN_PAIR_PATH) {
+      continue;
+    }
+    const at130 =
+      entry.id.endsWith(TEXT_SCALE_ID) &&
+      entry.path === `${FIXTURE_PREFIX}${found.screen}/${found.fixture}${SCREEN_TEXT_SCALE}`;
+    counts.set(found.screen, (counts.get(found.screen) ?? 0) + (at130 ? 1 : 0));
+  }
+  return [...counts]
+    .filter(([, count]) => count !== 1)
+    .map(([screen, count]) => `${screen}: ${String(count)}`);
+}
+
+/** The entries at 130% text whose path without the text scale is no other entry's path. */
+function strayTextScale(entries: readonly RouteEntry[]): RouteEntry[] {
+  return entries.filter(
+    (entry) =>
+      entry.id.endsWith(TEXT_SCALE_ID) &&
+      !entries.some(
+        (other) =>
+          other !== entry &&
+          [`${other.path}${SCREEN_TEXT_SCALE}`, `${other.path}${GALLERY_TEXT_SCALE}`].includes(
+            entry.path,
+          ),
+      ),
+  );
+}
+
+/** The pages the server writes whole, each on its own address. */
+const DOCUMENT_ENTRIES: readonly RouteEntry[] = [
+  { id: 'legal-privacy', path: '/privacy' },
+  { id: 'legal-terms', path: '/terms' },
+  { id: 'legal-content-policy', path: '/content-policy' },
+  { id: 'doc-child-safety', path: '/child-safety' },
+  { id: 'doc-delete-account', path: '/delete-account' },
+  { id: 'doc-dmca', path: '/dmca' },
+  { id: 'doc-support', path: '/support' },
+  { id: 'doc-report-intimate-image', path: '/report-intimate-image' },
+  { id: 'doc-credits', path: '/credits' },
+  { id: 'doc-unsubscribe-invalid', path: '/unsubscribe?token=invalid' },
+];
+
+/** The public pages as the server writes them, before the app takes over. */
+const HERO_IDS = [
+  'public-hero-office',
+  'public-hero-candidate',
+  'public-hero-user',
+  'public-hero-post',
+] as const;
+
+/** An id that names when a screen was built, not what it shows. */
+const STAGE_NAME = /\bm\d{2}\b|stage|milestone/i;
+
+/** The first load of the capture's list brings the browser test library with it. */
+const LOAD_TIMEOUT_MS = 60_000;
 
 /** What the id of a gallery section's entry starts with. */
 const GALLERY_SECTION_ID = 'dev-gallery-section-';
@@ -591,6 +661,55 @@ describe('the pure checks', () => {
     ).toEqual([]);
   });
 
+  it('badScreenTextScale reports a screen with no entry at 130% text, or with two', () => {
+    const ready = { id: 'hello-hello-ready', path: '/dev/screens/hello/helloReady' };
+    const readyAt130 = {
+      id: 'hello-hello-ready-x130',
+      path: '/dev/screens/hello/helloReady?textScale=1.3',
+    };
+    const longAt130 = {
+      id: 'hello-hello-long-text-x130',
+      path: '/dev/screens/hello/helloLongText?textScale=1.3',
+    };
+    expect(badScreenTextScale([ready, readyAt130])).toEqual([]);
+    expect(badScreenTextScale([ready])).toEqual(['hello: 0']);
+    expect(badScreenTextScale([ready, readyAt130, longAt130])).toEqual(['hello: 2']);
+    // A state that is about large text is a fixture's own entry, not the screen's 130% capture.
+    const state = {
+      id: 'hello-hello-text-scale',
+      path: '/dev/screens/hello/helloReady?textScale=1.3',
+    };
+    expect(badScreenTextScale([ready, state])).toEqual(['hello: 0']);
+    // Another text scale is not 130%.
+    const at200 = { ...readyAt130, path: '/dev/screens/hello/helloReady?textScale=2' };
+    expect(badScreenTextScale([ready, at200])).toEqual(['hello: 0']);
+    // The unknown pair and the gallery are no screens.
+    expect(
+      badScreenTextScale([
+        { id: 'dev-screens-unknown-pair', path: '/dev/screens/none/none' },
+        { id: 'dev-gallery-section-text', path: '/dev/gallery?only=text' },
+      ]),
+    ).toEqual([]);
+  });
+
+  it('strayTextScale reports an entry at 130% text that opens no captured fixture', () => {
+    const ready = { id: 'hello-hello-ready', path: '/dev/screens/hello/helloReady' };
+    const readyAt130 = {
+      id: 'hello-hello-ready-x130',
+      path: '/dev/screens/hello/helloReady?textScale=1.3',
+    };
+    const section = { id: 'dev-gallery-section-text', path: '/dev/gallery?only=text' };
+    const sectionAt130 = {
+      id: 'dev-gallery-section-text-x130',
+      path: '/dev/gallery?only=text&textScale=1.3',
+    };
+    expect(strayTextScale([ready, readyAt130, section, sectionAt130])).toEqual([]);
+    expect(strayTextScale([readyAt130, section, sectionAt130])).toEqual([readyAt130]);
+    // An id at 130% whose path does not ask for it is a stray too.
+    const plain = { id: 'hello-hello-ready-x130', path: '/dev/screens/hello/helloReady' };
+    expect(strayTextScale([ready, plain])).toEqual([plain]);
+  });
+
   it('danglingEntries reports a malformed fixture path', () => {
     expect(danglingEntries([{ id: 'hello-x', path: '/dev/screens/hello' }], ['hello'])).toEqual([
       { id: 'hello-x', path: '/dev/screens/hello' },
@@ -687,5 +806,61 @@ describe('the real tree', () => {
     expect(sections.length).toBe(gallerySlugs.length * 2);
     const listed = viewportLists(source).map((list) => list.id);
     expect(sections.filter((entry) => listed.includes(entry.id))).toEqual([]);
+  });
+
+  describe('the list the capture runs', () => {
+    let screens: readonly CapturedEntry[] = [];
+
+    beforeAll(async () => {
+      const module = (await import(pathToFileURL(join(ROOT, ROUTES_FILE)).href)) as {
+        SCREENS: readonly CapturedEntry[];
+      };
+      screens = module.SCREENS;
+    }, LOAD_TIMEOUT_MS);
+
+    it('every entry is a literal or a public page, and ids are unique', () => {
+      const ids = screens.map((entry) => entry.id);
+      expect([...ids].sort()).toEqual([...entries.map((entry) => entry.id), ...HERO_IDS].sort());
+      expect(new Set(ids).size).toBe(ids.length);
+    });
+
+    it('every screen has exactly one text-scale capture', () => {
+      expect(screens.some((entry) => entry.path.startsWith(FIXTURE_PREFIX))).toBe(true);
+      expect(badScreenTextScale(screens)).toEqual([]);
+    });
+
+    it('every text-scale capture opens a captured fixture', () => {
+      expect(screens.some((entry) => entry.id.endsWith(TEXT_SCALE_ID))).toBe(true);
+      expect(strayTextScale(screens)).toEqual([]);
+    });
+
+    it('the gallery has a text-scale capture', () => {
+      // One for each section, since the whole gallery is taller than a capture holds.
+      const at130 = screens
+        .filter(
+          (entry) =>
+            entry.id.startsWith(GALLERY_SECTION_ID) && entry.path.endsWith(GALLERY_TEXT_SCALE),
+        )
+        .map((entry) => entry.id);
+      expect(at130.sort()).toEqual(
+        gallerySlugs.map((slug) => `${GALLERY_SECTION_ID}${slug}${TEXT_SCALE_ID}`).sort(),
+      );
+    });
+
+    it('the server pages are captured', () => {
+      for (const page of DOCUMENT_ENTRIES) {
+        const found = screens.filter((entry) => entry.id === page.id || entry.path === page.path);
+        expect(found).toEqual([{ ...page, auth: 'none' }]);
+      }
+      for (const id of HERO_IDS) {
+        const found = screens.filter((entry) => entry.id === id);
+        expect(found).toEqual([expect.objectContaining({ id, auth: 'none' })]);
+        expect(typeof found[0]?.prepare).toBe('function');
+      }
+    });
+
+    it('no capture id names a stage or milestone', () => {
+      expect(screens.filter((entry) => STAGE_NAME.test(entry.id))).toEqual([]);
+    });
   });
 });
