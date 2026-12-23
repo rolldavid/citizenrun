@@ -104,7 +104,10 @@ export function faceAttrs({ family, weight }: NamedFace): FontAttrs {
 
 /** A slide's face for the text field it is written in: the family and the weight of its web font. */
 export function fieldFace({ family, weight }: NamedFace): FieldFace {
-  return { fontFamily: `'${family}', sans-serif`, fontWeight: weight };
+  return {
+    fontFamily: `'${family}', sans-serif`,
+    fontWeight: weight as NonNullable<FieldFace['fontWeight']>, // a face's weight is a whole hundred
+  };
 }
 
 /** What every root `Svg` spreads: the namespace, and what hides a canvas from screen readers (D-277). */

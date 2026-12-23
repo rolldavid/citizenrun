@@ -300,7 +300,7 @@ export function Starters({
           }}
           testID={`post.starter-${String(index + 1)}`}
         >
-          <View style={[{ borderRadius: corner }, elevationStyle(theme.name, 'row')]}>
+          <View style={[{ borderRadius: corner }, elevationStyle(theme.name, 'raised')]}>
             <View style={{ borderRadius: corner, overflow: 'hidden' }}>
               <SlidePicture
                 slide={{

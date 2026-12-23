@@ -74,6 +74,9 @@ export type SlideCanvasProps = {
   testID: string;
 };
 
+// A drag moves what is under it and selects nothing on the page: a web style that React Native's
+// types leave out.
+const NO_SELECTION = { userSelect: 'none' } as ViewStyle;
 const ROOT: ViewStyle = { alignSelf: 'center' };
 const COVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 const CANVAS: ViewStyle = { position: 'absolute', overflow: 'hidden' };
@@ -466,7 +469,7 @@ export function SlideCanvas({
         <View
           ref={surface}
           collapsable={false}
-          style={[stage, { userSelect: 'none' }]}
+          style={[stage, NO_SELECTION]}
           role="group"
           aria-label={label}
           testID={testID}

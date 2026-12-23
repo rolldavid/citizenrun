@@ -79,6 +79,9 @@ export function movedTo<Item>(items: readonly Item[], from: number, to: number):
   return item === undefined ? rest : [...rest.slice(0, to), item, ...rest.slice(to)];
 }
 
+// A drag moves what is under it and selects nothing on the page: a web style that React Native's
+// types leave out.
+const NO_SELECTION = { userSelect: 'none' } as ViewStyle;
 const THUMB: ViewStyle = { borderRadius: radius.small, overflow: 'hidden' };
 const PLACED: ViewStyle = { position: 'absolute', left: 0, top: 0 };
 const ADD: ViewStyle = {
@@ -340,7 +343,7 @@ export function SlideStrip({
       <GestureDetector gesture={gesture} touchAction={wide ? 'none' : 'pan-x'}>
         <View
           collapsable={false}
-          style={[box, { userSelect: 'none' }]}
+          style={[box, NO_SELECTION]}
           role="list"
           aria-label={t('post:studio.slides')}
           testID={testID}
