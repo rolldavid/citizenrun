@@ -419,6 +419,8 @@ import * as uploadProgressFixtures from '@/ui/components/upload-progress.fixture
 import * as videoPlayerFixtures from '@/ui/components/video-player.fixtures';
 import * as voteRowDetailFixtures from '@/ui/components/vote-row-detail.fixtures';
 import * as voteRowFixtures from '@/ui/components/vote-row.fixtures';
+import { ZipField } from '@/ui/components/zip-field';
+import * as zipFieldFixtures from '@/ui/components/zip-field.fixtures';
 import * as winPathFixtures from '@/ui/components/win-path.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
 import { motion, ReducedMotionOverride } from '@/ui/motion';
@@ -2547,6 +2549,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     textFieldFixtures,
     (fixture) => <TextFieldSpecimen fixture={fixture} />,
   ),
+  section('C-ZipField', 'zip-field', 'narrow', ZipField, zipFieldFixtures),
   fixtureSection<SearchFieldProps>(
     'C-SearchField',
     'search-field',
