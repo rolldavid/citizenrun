@@ -27,6 +27,7 @@ const STATED_KEYS = [
   'settings:delete.keptHolds',
   'settings:delete.keptReports',
   'settings:delete.keptOpenReports',
+  'settings:delete.keptChildSafety',
   'settings:delete.keptRecords',
   'settings:delete.keptBan',
   'settings:delete.keptBackups',

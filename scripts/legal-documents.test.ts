@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { settings } from '../packages/shared/src/i18n/en/settings.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
 // The public documents hold no person's name and no literal of the brand, and cite nothing a
@@ -45,6 +46,13 @@ function peopleNames(): string[] {
 describe('the public documents', () => {
   it('are the nine pages', () => {
     expect(DOCUMENTS).toHaveLength(9);
+  });
+
+  it('the deletion screen says what a child-safety report keeps in the words of both documents', () => {
+    for (const name of ['privacy.md', 'delete-account.md']) {
+      const text = DOCUMENTS.find(({ file }) => file === name)?.text;
+      expect(text, name).toContain(`\n- ${settings.delete.keptChildSafety}\n`);
+    }
   });
 
   it('no document names a person of the sample bundle', () => {

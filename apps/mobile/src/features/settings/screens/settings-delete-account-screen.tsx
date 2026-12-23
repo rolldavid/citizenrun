@@ -72,6 +72,7 @@ export function SettingsDeleteAccountScreenView({
                   t('settings:delete.keptHolds'),
                   t('settings:delete.keptReports'),
                   t('settings:delete.keptOpenReports'),
+                  t('settings:delete.keptChildSafety'),
                   t('settings:delete.keptRecords'),
                   t('settings:delete.keptBan'),
                   t('settings:delete.keptBackups'),

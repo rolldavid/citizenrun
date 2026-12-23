@@ -151,9 +151,11 @@ export const settings = {
     keptHolds: 'Material we are legally required to preserve.',
     keptReports: 'Reports that were decided, with your name unlinked.',
     keptOpenReports: 'Content under an open report, until it is decided and for 30 days at most.',
+    keptChildSafety:
+      'If an open report is about child safety, also your email address, handle, sign-in identifiers and the original files it concerns, for the same time, so that a report to NCMEC can say whose account it was.',
     keptRecords: 'Records of moderation decisions.',
     keptBan:
-      'If the account was suspended, a keyed fingerprint of its sign-in, so it cannot sign up again.',
+      'If the account was suspended or is under a legal hold, a keyed fingerprint of its sign-in, so it cannot sign up again.',
     keptBackups:
       'Backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.',
     keptTrash:
