@@ -1,97 +1,29 @@
 [
   {
-    "id": "cr-federal-fill-a",
+    "id": "cr-special-fill",
     "type": "fill",
-    "source": "cr-districts-federal",
+    "source": "cr-districts-special",
     "sourceLayer": "districts",
     "before": "anchor-fill",
     "minzoom": null,
     "maxzoom": null,
     "filter": null,
     "layout": {
-      "visibility": "visible"
+      "visibility": "none"
     },
     "paint": {
       "fill-color": [
-        "match",
+        "case",
         [
-          "coalesce",
+          "boolean",
           [
-            "get",
-            "o:rent-housing"
+            "feature-state",
+            "hover"
           ],
-          -1
+          false
         ],
-        0,
-        "#372542",
-        1,
-        "#5D385B",
-        2,
-        "#8A4E79",
-        3,
-        "#BB6599",
-        4,
-        "#ED7CB9",
-        [
-          "case",
-          [
-            "has",
-            "o"
-          ],
-          "#0C0F24",
-          "#0C0F24"
-        ]
-      ],
-      "fill-opacity": 1,
-      "fill-opacity-transition": {
-        "duration": 300,
-        "delay": 0
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-federal-fill-b",
-    "type": "fill",
-    "source": "cr-districts-federal",
-    "sourceLayer": "districts",
-    "before": "anchor-fill",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": null,
-    "layout": {
-      "visibility": "visible"
-    },
-    "paint": {
-      "fill-color": [
-        "match",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        0,
-        "#372542",
-        1,
-        "#5D385B",
-        2,
-        "#8A4E79",
-        3,
-        "#BB6599",
-        4,
-        "#ED7CB9",
-        [
-          "case",
-          [
-            "has",
-            "o"
-          ],
-          "#0C0F24",
-          "#0C0F24"
-        ]
+        "#055A5E",
+        "#004043"
       ],
       "fill-opacity": 0,
       "fill-opacity-transition": {
@@ -102,9 +34,9 @@
     "webOnly": false
   },
   {
-    "id": "cr-federal-sel-fill",
+    "id": "cr-special-sel-fill",
     "type": "fill",
-    "source": "cr-districts-federal",
+    "source": "cr-districts-special",
     "sourceLayer": "districts",
     "before": "anchor-fill",
     "minzoom": null,
@@ -116,292 +48,55 @@
       ],
       -1
     ],
-    "layout": {
-      "visibility": "visible"
-    },
+    "layout": {},
     "paint": {
-      "fill-color": [
-        "match",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        0,
-        "#372542",
-        1,
-        "#5D385B",
-        2,
-        "#8A4E79",
-        3,
-        "#BB6599",
-        4,
-        "#ED7CB9",
-        [
-          "case",
-          [
-            "has",
-            "o"
-          ],
-          "#0C0F24",
-          "#0C0F24"
-        ]
-      ],
+      "fill-color": "#055A5E",
       "fill-opacity": 1
     },
     "webOnly": false
   },
   {
-    "id": "cr-state-fill-a",
+    "id": "cr-local-fill",
     "type": "fill",
-    "source": "cr-districts-state",
-    "sourceLayer": "districts",
-    "before": "anchor-fill",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": null,
-    "layout": {
-      "visibility": "none"
-    },
-    "paint": {
-      "fill-color": [
-        "match",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        0,
-        "#372542",
-        1,
-        "#5D385B",
-        2,
-        "#8A4E79",
-        3,
-        "#BB6599",
-        4,
-        "#ED7CB9",
-        [
-          "case",
-          [
-            "has",
-            "o"
-          ],
-          "#0C0F24",
-          "#0C0F24"
-        ]
-      ],
-      "fill-opacity": 0,
-      "fill-opacity-transition": {
-        "duration": 300,
-        "delay": 0
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-state-fill-b",
-    "type": "fill",
-    "source": "cr-districts-state",
-    "sourceLayer": "districts",
-    "before": "anchor-fill",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": null,
-    "layout": {
-      "visibility": "none"
-    },
-    "paint": {
-      "fill-color": [
-        "match",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        0,
-        "#372542",
-        1,
-        "#5D385B",
-        2,
-        "#8A4E79",
-        3,
-        "#BB6599",
-        4,
-        "#ED7CB9",
-        [
-          "case",
-          [
-            "has",
-            "o"
-          ],
-          "#0C0F24",
-          "#0C0F24"
-        ]
-      ],
-      "fill-opacity": 0,
-      "fill-opacity-transition": {
-        "duration": 300,
-        "delay": 0
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-state-sel-fill",
-    "type": "fill",
-    "source": "cr-districts-state",
+    "source": "cr-districts-local",
     "sourceLayer": "districts",
     "before": "anchor-fill",
     "minzoom": null,
     "maxzoom": null,
     "filter": [
-      "==",
+      "match",
       [
-        "id"
+        "coalesce",
+        [
+          "get",
+          "kind"
+        ],
+        ""
       ],
-      -1
+      [
+        "",
+        "city",
+        "township"
+      ],
+      true,
+      false
     ],
     "layout": {
       "visibility": "none"
     },
     "paint": {
       "fill-color": [
-        "match",
+        "case",
         [
-          "coalesce",
+          "boolean",
           [
-            "get",
-            "o:rent-housing"
+            "feature-state",
+            "hover"
           ],
-          -1
+          false
         ],
-        0,
-        "#372542",
-        1,
-        "#5D385B",
-        2,
-        "#8A4E79",
-        3,
-        "#BB6599",
-        4,
-        "#ED7CB9",
-        [
-          "case",
-          [
-            "has",
-            "o"
-          ],
-          "#0C0F24",
-          "#0C0F24"
-        ]
-      ],
-      "fill-opacity": 1
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-local-fill-a",
-    "type": "fill",
-    "source": "cr-districts-local",
-    "sourceLayer": "districts",
-    "before": "anchor-fill",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": null,
-    "layout": {
-      "visibility": "none"
-    },
-    "paint": {
-      "fill-color": [
-        "match",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        0,
-        "#372542",
-        1,
-        "#5D385B",
-        2,
-        "#8A4E79",
-        3,
-        "#BB6599",
-        4,
-        "#ED7CB9",
-        [
-          "case",
-          [
-            "has",
-            "o"
-          ],
-          "#0C0F24",
-          "#0C0F24"
-        ]
-      ],
-      "fill-opacity": 0,
-      "fill-opacity-transition": {
-        "duration": 300,
-        "delay": 0
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-local-fill-b",
-    "type": "fill",
-    "source": "cr-districts-local",
-    "sourceLayer": "districts",
-    "before": "anchor-fill",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": null,
-    "layout": {
-      "visibility": "none"
-    },
-    "paint": {
-      "fill-color": [
-        "match",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        0,
-        "#372542",
-        1,
-        "#5D385B",
-        2,
-        "#8A4E79",
-        3,
-        "#BB6599",
-        4,
-        "#ED7CB9",
-        [
-          "case",
-          [
-            "has",
-            "o"
-          ],
-          "#0C0F24",
-          "#0C0F24"
-        ]
+        "#783D5A",
+        "#562A40"
       ],
       "fill-opacity": 0,
       "fill-opacity-transition": {
@@ -426,137 +121,54 @@
       ],
       -1
     ],
-    "layout": {
-      "visibility": "none"
-    },
+    "layout": {},
     "paint": {
-      "fill-color": [
-        "match",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        0,
-        "#372542",
-        1,
-        "#5D385B",
-        2,
-        "#8A4E79",
-        3,
-        "#BB6599",
-        4,
-        "#ED7CB9",
-        [
-          "case",
-          [
-            "has",
-            "o"
-          ],
-          "#0C0F24",
-          "#0C0F24"
-        ]
-      ],
+      "fill-color": "#783D5A",
       "fill-opacity": 1
     },
     "webOnly": false
   },
   {
-    "id": "cr-county-fill-a",
+    "id": "cr-county-fill",
     "type": "fill",
     "source": "cr-districts-county",
     "sourceLayer": "districts",
     "before": "anchor-fill",
     "minzoom": null,
     "maxzoom": null,
-    "filter": null,
-    "layout": {
-      "visibility": "none"
-    },
-    "paint": {
-      "fill-color": [
-        "match",
+    "filter": [
+      "match",
+      [
+        "coalesce",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "kind"
         ],
-        0,
-        "#372542",
-        1,
-        "#5D385B",
-        2,
-        "#8A4E79",
-        3,
-        "#BB6599",
-        4,
-        "#ED7CB9",
-        [
-          "case",
-          [
-            "has",
-            "o"
-          ],
-          "#0C0F24",
-          "#0C0F24"
-        ]
+        ""
       ],
-      "fill-opacity": 0,
-      "fill-opacity-transition": {
-        "duration": 300,
-        "delay": 0
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-county-fill-b",
-    "type": "fill",
-    "source": "cr-districts-county",
-    "sourceLayer": "districts",
-    "before": "anchor-fill",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": null,
+      [
+        "",
+        "county"
+      ],
+      true,
+      false
+    ],
     "layout": {
       "visibility": "none"
     },
     "paint": {
       "fill-color": [
-        "match",
+        "case",
         [
-          "coalesce",
+          "boolean",
           [
-            "get",
-            "o:rent-housing"
+            "feature-state",
+            "hover"
           ],
-          -1
+          false
         ],
-        0,
-        "#372542",
-        1,
-        "#5D385B",
-        2,
-        "#8A4E79",
-        3,
-        "#BB6599",
-        4,
-        "#ED7CB9",
-        [
-          "case",
-          [
-            "has",
-            "o"
-          ],
-          "#0C0F24",
-          "#0C0F24"
-        ]
+        "#2A5B2D",
+        "#1C401E"
       ],
       "fill-opacity": 0,
       "fill-opacity-transition": {
@@ -581,61 +193,57 @@
       ],
       -1
     ],
-    "layout": {
-      "visibility": "none"
-    },
+    "layout": {},
     "paint": {
-      "fill-color": [
-        "match",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        0,
-        "#372542",
-        1,
-        "#5D385B",
-        2,
-        "#8A4E79",
-        3,
-        "#BB6599",
-        4,
-        "#ED7CB9",
-        [
-          "case",
-          [
-            "has",
-            "o"
-          ],
-          "#0C0F24",
-          "#0C0F24"
-        ]
-      ],
+      "fill-color": "#2A5B2D",
       "fill-opacity": 1
     },
     "webOnly": false
   },
   {
-    "id": "cr-federal-line",
-    "type": "line",
-    "source": "cr-districts-federal",
+    "id": "cr-state-fill",
+    "type": "fill",
+    "source": "cr-districts-state",
     "sourceLayer": "districts",
-    "before": "anchor-line",
+    "before": "anchor-fill",
     "minzoom": null,
     "maxzoom": null,
-    "filter": null,
+    "filter": [
+      "match",
+      [
+        "coalesce",
+        [
+          "get",
+          "kind"
+        ],
+        ""
+      ],
+      [
+        "",
+        "state"
+      ],
+      true,
+      false
+    ],
     "layout": {
-      "visibility": "visible"
+      "visibility": "none"
     },
     "paint": {
-      "line-color": "#0C0F24",
-      "line-width": 1.5,
-      "line-opacity": 1,
-      "line-opacity-transition": {
+      "fill-color": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
+        ],
+        "#0F547B",
+        "#0A3C58"
+      ],
+      "fill-opacity": 0,
+      "fill-opacity-transition": {
         "duration": 300,
         "delay": 0
       }
@@ -643,176 +251,111 @@
     "webOnly": false
   },
   {
-    "id": "cr-federal-nodata",
-    "type": "line",
-    "source": "cr-districts-federal",
+    "id": "cr-state-sel-fill",
+    "type": "fill",
+    "source": "cr-districts-state",
     "sourceLayer": "districts",
-    "before": "anchor-line",
+    "before": "anchor-fill",
     "minzoom": null,
     "maxzoom": null,
     "filter": [
-      "all",
+      "==",
       [
-        "==",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        -1
+        "id"
       ],
-      [
-        "!",
-        [
-          "has",
-          "o"
-        ]
-      ]
+      -1
     ],
+    "layout": {},
+    "paint": {
+      "fill-color": "#0F547B",
+      "fill-opacity": 1
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-fill",
+    "type": "fill",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-fill",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
     "layout": {
       "visibility": "visible"
+    },
+    "paint": {
+      "fill-color": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
+        ],
+        "#5A467C",
+        "#3F3159"
+      ],
+      "fill-opacity": 1,
+      "fill-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-sel-fill",
+    "type": "fill",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-fill",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {},
+    "paint": {
+      "fill-color": "#5A467C",
+      "fill-opacity": 1
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-precinct-line",
+    "type": "line",
+    "source": "cr-precincts",
+    "sourceLayer": "precincts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "line-join": "miter",
+      "line-cap": "butt"
     },
     "paint": {
       "line-color": "#A9AFD0",
       "line-width": 1,
-      "line-opacity": 1,
-      "line-opacity-transition": {
-        "duration": 300,
-        "delay": 0
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-federal-hover-casing",
-    "type": "line",
-    "source": "cr-districts-federal",
-    "sourceLayer": "districts",
-    "before": "anchor-line",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": null,
-    "layout": {
-      "visibility": "visible",
-      "line-join": "miter",
-      "line-cap": "butt"
-    },
-    "paint": {
-      "line-color": "#0C0F24",
-      "line-width": 4.5,
-      "line-opacity": [
-        "case",
-        [
-          "boolean",
-          [
-            "feature-state",
-            "hover"
-          ],
-          false
-        ],
-        1,
-        0
-      ]
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-federal-hover-line",
-    "type": "line",
-    "source": "cr-districts-federal",
-    "sourceLayer": "districts",
-    "before": "anchor-line",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": null,
-    "layout": {
-      "visibility": "visible",
-      "line-join": "miter",
-      "line-cap": "butt"
-    },
-    "paint": {
-      "line-color": "#F2F4FF",
-      "line-width": 2,
-      "line-opacity": [
-        "case",
-        [
-          "boolean",
-          [
-            "feature-state",
-            "hover"
-          ],
-          false
-        ],
-        1,
-        0
-      ]
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-federal-you-casing",
-    "type": "line",
-    "source": "cr-districts-federal",
-    "sourceLayer": "districts",
-    "before": "anchor-line",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": [
-      "==",
-      [
-        "id"
-      ],
-      -1
-    ],
-    "layout": {
-      "visibility": "visible",
-      "line-join": "miter",
-      "line-cap": "butt"
-    },
-    "paint": {
-      "line-color": "#0C0F24",
-      "line-width": 4.5
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-federal-you-line",
-    "type": "line",
-    "source": "cr-districts-federal",
-    "sourceLayer": "districts",
-    "before": "anchor-line",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": [
-      "==",
-      [
-        "id"
-      ],
-      -1
-    ],
-    "layout": {
-      "visibility": "visible",
-      "line-join": "miter",
-      "line-cap": "butt"
-    },
-    "paint": {
-      "line-color": "#F2F4FF",
-      "line-width": 2,
       "line-dasharray": [
-        2.5,
-        1.5
+        2,
+        2
       ]
     },
     "webOnly": false
   },
   {
-    "id": "cr-federal-sel-casing",
+    "id": "cr-precinct-sel-casing",
     "type": "line",
-    "source": "cr-districts-federal",
-    "sourceLayer": "districts",
+    "source": "cr-precincts",
+    "sourceLayer": "precincts",
     "before": "anchor-line",
     "minzoom": null,
     "maxzoom": null,
@@ -824,7 +367,6 @@
       -1
     ],
     "layout": {
-      "visibility": "visible",
       "line-join": "miter",
       "line-cap": "butt"
     },
@@ -835,10 +377,10 @@
     "webOnly": false
   },
   {
-    "id": "cr-federal-sel-line",
+    "id": "cr-precinct-sel-line",
     "type": "line",
-    "source": "cr-districts-federal",
-    "sourceLayer": "districts",
+    "source": "cr-precincts",
+    "sourceLayer": "precincts",
     "before": "anchor-line",
     "minzoom": null,
     "maxzoom": null,
@@ -850,7 +392,6 @@
       -1
     ],
     "layout": {
-      "visibility": "visible",
       "line-join": "miter",
       "line-cap": "butt"
     },
@@ -861,20 +402,22 @@
     "webOnly": false
   },
   {
-    "id": "cr-state-line",
+    "id": "cr-special-casing",
     "type": "line",
-    "source": "cr-districts-state",
+    "source": "cr-districts-special",
     "sourceLayer": "districts",
     "before": "anchor-line",
     "minzoom": null,
     "maxzoom": null,
     "filter": null,
     "layout": {
-      "visibility": "none"
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
     },
     "paint": {
       "line-color": "#0C0F24",
-      "line-width": 1.5,
+      "line-width": 4,
       "line-opacity": 0,
       "line-opacity-transition": {
         "duration": 300,
@@ -884,41 +427,28 @@
     "webOnly": false
   },
   {
-    "id": "cr-state-nodata",
+    "id": "cr-special-line",
     "type": "line",
-    "source": "cr-districts-state",
+    "source": "cr-districts-special",
     "sourceLayer": "districts",
     "before": "anchor-line",
     "minzoom": null,
     "maxzoom": null,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        -1
-      ],
-      [
-        "!",
-        [
-          "has",
-          "o"
-        ]
-      ]
-    ],
+    "filter": null,
     "layout": {
-      "visibility": "none"
+      "visibility": "none",
+      "line-join": "round",
+      "line-cap": "round"
     },
     "paint": {
-      "line-color": "#A9AFD0",
-      "line-width": 1,
+      "line-color": "#16CFD8",
+      "line-width": 1.5,
+      "line-dasharray": [
+        5.333333333333333,
+        2,
+        0.06666666666666667,
+        2
+      ],
       "line-opacity": 0,
       "line-opacity-transition": {
         "duration": 300,
@@ -928,9 +458,9 @@
     "webOnly": false
   },
   {
-    "id": "cr-state-hover-casing",
+    "id": "cr-special-hover-casing",
     "type": "line",
-    "source": "cr-districts-state",
+    "source": "cr-districts-special",
     "sourceLayer": "districts",
     "before": "anchor-line",
     "minzoom": null,
@@ -961,9 +491,9 @@
     "webOnly": false
   },
   {
-    "id": "cr-state-hover-line",
+    "id": "cr-special-hover-line",
     "type": "line",
-    "source": "cr-districts-state",
+    "source": "cr-districts-special",
     "sourceLayer": "districts",
     "before": "anchor-line",
     "minzoom": null,
@@ -975,7 +505,7 @@
       "line-cap": "butt"
     },
     "paint": {
-      "line-color": "#F2F4FF",
+      "line-color": "#16CFD8",
       "line-width": 2,
       "line-opacity": [
         "case",
@@ -994,9 +524,9 @@
     "webOnly": false
   },
   {
-    "id": "cr-state-you-casing",
+    "id": "cr-special-sel-casing",
     "type": "line",
-    "source": "cr-districts-state",
+    "source": "cr-districts-special",
     "sourceLayer": "districts",
     "before": "anchor-line",
     "minzoom": null,
@@ -1009,63 +539,6 @@
       -1
     ],
     "layout": {
-      "visibility": "none",
-      "line-join": "miter",
-      "line-cap": "butt"
-    },
-    "paint": {
-      "line-color": "#0C0F24",
-      "line-width": 4.5
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-state-you-line",
-    "type": "line",
-    "source": "cr-districts-state",
-    "sourceLayer": "districts",
-    "before": "anchor-line",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": [
-      "==",
-      [
-        "id"
-      ],
-      -1
-    ],
-    "layout": {
-      "visibility": "none",
-      "line-join": "miter",
-      "line-cap": "butt"
-    },
-    "paint": {
-      "line-color": "#F2F4FF",
-      "line-width": 2,
-      "line-dasharray": [
-        2.5,
-        1.5
-      ]
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-state-sel-casing",
-    "type": "line",
-    "source": "cr-districts-state",
-    "sourceLayer": "districts",
-    "before": "anchor-line",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": [
-      "==",
-      [
-        "id"
-      ],
-      -1
-    ],
-    "layout": {
-      "visibility": "none",
       "line-join": "miter",
       "line-cap": "butt"
     },
@@ -1076,9 +549,9 @@
     "webOnly": false
   },
   {
-    "id": "cr-state-sel-line",
+    "id": "cr-special-sel-line",
     "type": "line",
-    "source": "cr-districts-state",
+    "source": "cr-districts-special",
     "sourceLayer": "districts",
     "before": "anchor-line",
     "minzoom": null,
@@ -1091,13 +564,96 @@
       -1
     ],
     "layout": {
-      "visibility": "none",
       "line-join": "miter",
       "line-cap": "butt"
     },
     "paint": {
       "line-color": "#F2F4FF",
       "line-width": 3
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-local-casing",
+    "type": "line",
+    "source": "cr-districts-local",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "coalesce",
+        [
+          "get",
+          "kind"
+        ],
+        ""
+      ],
+      [
+        "",
+        "city",
+        "township"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#0C0F24",
+      "line-width": 4,
+      "line-opacity": 0,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-local-line-far",
+    "type": "line",
+    "source": "cr-districts-local",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": 11,
+    "filter": [
+      "match",
+      [
+        "coalesce",
+        [
+          "get",
+          "kind"
+        ],
+        ""
+      ],
+      [
+        "",
+        "city",
+        "township"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#CB6D9C",
+      "line-width": 1,
+      "line-opacity": 0,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
     },
     "webOnly": false
   },
@@ -1107,59 +663,38 @@
     "source": "cr-districts-local",
     "sourceLayer": "districts",
     "before": "anchor-line",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": null,
-    "layout": {
-      "visibility": "none"
-    },
-    "paint": {
-      "line-color": "#0C0F24",
-      "line-width": 1.5,
-      "line-opacity": 0,
-      "line-opacity-transition": {
-        "duration": 300,
-        "delay": 0
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-local-nodata",
-    "type": "line",
-    "source": "cr-districts-local",
-    "sourceLayer": "districts",
-    "before": "anchor-line",
-    "minzoom": null,
+    "minzoom": 11,
     "maxzoom": null,
     "filter": [
-      "all",
+      "match",
       [
-        "==",
+        "coalesce",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "kind"
         ],
-        -1
+        ""
       ],
       [
-        "!",
-        [
-          "has",
-          "o"
-        ]
-      ]
+        "",
+        "city",
+        "township"
+      ],
+      true,
+      false
     ],
     "layout": {
-      "visibility": "none"
+      "visibility": "none",
+      "line-join": "round",
+      "line-cap": "round"
     },
     "paint": {
-      "line-color": "#A9AFD0",
-      "line-width": 1,
+      "line-color": "#CB6D9C",
+      "line-width": 1.5,
+      "line-dasharray": [
+        0.06666666666666667,
+        2.2666666666666666
+      ],
       "line-opacity": 0,
       "line-opacity-transition": {
         "duration": 300,
@@ -1216,7 +751,7 @@
       "line-cap": "butt"
     },
     "paint": {
-      "line-color": "#F2F4FF",
+      "line-color": "#CB6D9C",
       "line-width": 2,
       "line-opacity": [
         "case",
@@ -1230,70 +765,6 @@
         ],
         1,
         0
-      ]
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-local-you-casing",
-    "type": "line",
-    "source": "cr-districts-local",
-    "sourceLayer": "districts",
-    "before": "anchor-line",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": [
-      "match",
-      [
-        "id"
-      ],
-      101,
-      true,
-      102,
-      true,
-      false
-    ],
-    "layout": {
-      "visibility": "none",
-      "line-join": "miter",
-      "line-cap": "butt"
-    },
-    "paint": {
-      "line-color": "#0C0F24",
-      "line-width": 4.5
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-local-you-line",
-    "type": "line",
-    "source": "cr-districts-local",
-    "sourceLayer": "districts",
-    "before": "anchor-line",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": [
-      "match",
-      [
-        "id"
-      ],
-      101,
-      true,
-      102,
-      true,
-      false
-    ],
-    "layout": {
-      "visibility": "none",
-      "line-join": "miter",
-      "line-cap": "butt"
-    },
-    "paint": {
-      "line-color": "#F2F4FF",
-      "line-width": 2,
-      "line-dasharray": [
-        2.5,
-        1.5
       ]
     },
     "webOnly": false
@@ -1314,7 +785,6 @@
       -1
     ],
     "layout": {
-      "visibility": "none",
       "line-join": "miter",
       "line-cap": "butt"
     },
@@ -1340,13 +810,53 @@
       -1
     ],
     "layout": {
-      "visibility": "none",
       "line-join": "miter",
       "line-cap": "butt"
     },
     "paint": {
       "line-color": "#F2F4FF",
       "line-width": 3
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-county-casing",
+    "type": "line",
+    "source": "cr-districts-county",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "coalesce",
+        [
+          "get",
+          "kind"
+        ],
+        ""
+      ],
+      [
+        "",
+        "county"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#0C0F24",
+      "line-width": 4,
+      "line-opacity": 0,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
     },
     "webOnly": false
   },
@@ -1358,80 +868,35 @@
     "before": "anchor-line",
     "minzoom": null,
     "maxzoom": null,
-    "filter": null,
-    "layout": {
-      "visibility": "none"
-    },
-    "paint": {
-      "line-color": "#0C0F24",
-      "line-width": 1.5,
-      "line-opacity": 0,
-      "line-opacity-transition": {
-        "duration": 300,
-        "delay": 0
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-county-nodata",
-    "type": "line",
-    "source": "cr-districts-county",
-    "sourceLayer": "districts",
-    "before": "anchor-line",
-    "minzoom": null,
-    "maxzoom": null,
     "filter": [
-      "all",
+      "match",
       [
-        "==",
+        "coalesce",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "kind"
         ],
-        -1
+        ""
       ],
       [
-        "!",
-        [
-          "has",
-          "o"
-        ]
-      ]
+        "",
+        "county"
+      ],
+      true,
+      false
     ],
     "layout": {
-      "visibility": "none"
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
     },
     "paint": {
-      "line-color": "#A9AFD0",
-      "line-width": 1,
-      "line-opacity": 0,
-      "line-opacity-transition": {
-        "duration": 300,
-        "delay": 0
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-outer-county",
-    "type": "line",
-    "source": "cr-districts-county",
-    "sourceLayer": "districts",
-    "before": "anchor-line",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": null,
-    "layout": {
-      "visibility": "none"
-    },
-    "paint": {
-      "line-color": "#F2F4FF",
+      "line-color": "#4F9B54",
       "line-width": 1.5,
+      "line-dasharray": [
+        3.3333333333333335,
+        2
+      ],
       "line-opacity": 0,
       "line-opacity-transition": {
         "duration": 300,
@@ -1488,7 +953,7 @@
       "line-cap": "butt"
     },
     "paint": {
-      "line-color": "#F2F4FF",
+      "line-color": "#4F9B54",
       "line-width": 2,
       "line-opacity": [
         "case",
@@ -1502,62 +967,6 @@
         ],
         1,
         0
-      ]
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-county-you-casing",
-    "type": "line",
-    "source": "cr-districts-county",
-    "sourceLayer": "districts",
-    "before": "anchor-line",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": [
-      "==",
-      [
-        "id"
-      ],
-      -1
-    ],
-    "layout": {
-      "visibility": "none",
-      "line-join": "miter",
-      "line-cap": "butt"
-    },
-    "paint": {
-      "line-color": "#0C0F24",
-      "line-width": 4.5
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-county-you-line",
-    "type": "line",
-    "source": "cr-districts-county",
-    "sourceLayer": "districts",
-    "before": "anchor-line",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": [
-      "==",
-      [
-        "id"
-      ],
-      -1
-    ],
-    "layout": {
-      "visibility": "none",
-      "line-join": "miter",
-      "line-cap": "butt"
-    },
-    "paint": {
-      "line-color": "#F2F4FF",
-      "line-width": 2,
-      "line-dasharray": [
-        2.5,
-        1.5
       ]
     },
     "webOnly": false
@@ -1578,7 +987,6 @@
       -1
     ],
     "layout": {
-      "visibility": "none",
       "line-join": "miter",
       "line-cap": "butt"
     },
@@ -1604,7 +1012,374 @@
       -1
     ],
     "layout": {
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#F2F4FF",
+      "line-width": 3
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-casing",
+    "type": "line",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "coalesce",
+        [
+          "get",
+          "kind"
+        ],
+        ""
+      ],
+      [
+        "",
+        "state"
+      ],
+      true,
+      false
+    ],
+    "layout": {
       "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#0C0F24",
+      "line-width": 4.5,
+      "line-opacity": 0,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-line",
+    "type": "line",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "coalesce",
+        [
+          "get",
+          "kind"
+        ],
+        ""
+      ],
+      [
+        "",
+        "state"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#60A7D6",
+      "line-width": 2,
+      "line-dasharray": [
+        5,
+        2
+      ],
+      "line-opacity": 0,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-hover-casing",
+    "type": "line",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#0C0F24",
+      "line-width": 4.5,
+      "line-opacity": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
+        ],
+        1,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-hover-line",
+    "type": "line",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#60A7D6",
+      "line-width": 2,
+      "line-opacity": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
+        ],
+        1,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-sel-casing",
+    "type": "line",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#0C0F24",
+      "line-width": 7
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-sel-line",
+    "type": "line",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#F2F4FF",
+      "line-width": 3
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-casing",
+    "type": "line",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "visible",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#0C0F24",
+      "line-width": 5,
+      "line-opacity": 1,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-line",
+    "type": "line",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "visible",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#996FDA",
+      "line-width": 2.5,
+      "line-opacity": 1,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-hover-casing",
+    "type": "line",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "visible",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#0C0F24",
+      "line-width": 4.5,
+      "line-opacity": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
+        ],
+        1,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-hover-line",
+    "type": "line",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "visible",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#996FDA",
+      "line-width": 2,
+      "line-opacity": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
+        ],
+        1,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-sel-casing",
+    "type": "line",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#0C0F24",
+      "line-width": 7
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-sel-line",
+    "type": "line",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
       "line-join": "miter",
       "line-cap": "butt"
     },
@@ -1698,178 +1473,400 @@
     "webOnly": false
   },
   {
-    "id": "cr-ring-small-casing",
-    "type": "circle",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
+    "id": "cr-label-precinct",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
     "before": "anchor-top",
-    "minzoom": 13,
+    "minzoom": null,
     "maxzoom": null,
     "filter": [
-      "all",
+      "match",
       [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        false
+        "get",
+        "kind"
       ],
       [
-        "<",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        2
+        "precinct"
       ],
-      [
-        ">=",
-        [
-          "-",
-          [
-            "coalesce",
-            [
-              "get",
-              "d:rent-housing"
-            ],
-            99999999
-          ],
-          20882
-        ],
-        0
-      ],
-      [
-        "<=",
-        [
-          "-",
-          [
-            "coalesce",
-            [
-              "get",
-              "d:rent-housing"
-            ],
-            99999999
-          ],
-          20882
-        ],
-        14
-      ],
-      [
-        "!=",
-        [
-          "id"
-        ],
-        -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
-      ]
+      true,
+      false
     ],
-    "layout": {},
+    "layout": {
+      "visibility": "visible",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Regular"
+      ],
+      "text-size": 12,
+      "text-max-width": 8,
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ]
+    },
     "paint": {
-      "circle-radius": 11.75,
-      "circle-opacity": 0,
-      "circle-stroke-color": "#0C0F24",
-      "circle-stroke-width": 4.5,
-      "circle-stroke-opacity": 1,
-      "circle-stroke-opacity-transition": {
-        "duration": 1400,
-        "delay": 0
-      }
+      "text-color": "#A9AFD0",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
     },
     "webOnly": false
   },
   {
-    "id": "cr-ring-small-line",
-    "type": "circle",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
+    "id": "cr-label-special",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
     "before": "anchor-top",
-    "minzoom": 13,
+    "minzoom": null,
     "maxzoom": null,
     "filter": [
-      "all",
+      "match",
       [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        false
+        "get",
+        "kind"
       ],
       [
-        "<",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        2
+        "water",
+        "fire",
+        "hospital",
+        "soil",
+        "transit",
+        "power",
+        "other"
       ],
-      [
-        ">=",
-        [
-          "-",
-          [
-            "coalesce",
-            [
-              "get",
-              "d:rent-housing"
-            ],
-            99999999
-          ],
-          20882
-        ],
-        0
-      ],
-      [
-        "<=",
-        [
-          "-",
-          [
-            "coalesce",
-            [
-              "get",
-              "d:rent-housing"
-            ],
-            99999999
-          ],
-          20882
-        ],
-        14
-      ],
-      [
-        "!=",
-        [
-          "id"
-        ],
-        -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
-      ]
+      true,
+      false
     ],
-    "layout": {},
+    "layout": {
+      "visibility": "none",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Regular"
+      ],
+      "text-size": 12,
+      "text-max-width": 8,
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ]
+    },
     "paint": {
-      "circle-radius": 13.25,
-      "circle-opacity": 0,
-      "circle-stroke-color": "#F2F4FF",
-      "circle-stroke-width": 1.5,
-      "circle-stroke-opacity": 1,
-      "circle-stroke-opacity-transition": {
-        "duration": 1400,
-        "delay": 0
-      }
+      "text-color": "#16CFD8",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-local",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "get",
+        "kind"
+      ],
+      [
+        "school",
+        "ward"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "none",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Regular"
+      ],
+      "text-size": 12,
+      "text-max-width": 8,
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ]
+    },
+    "paint": {
+      "text-color": "#CB6D9C",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-chamber",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "get",
+        "kind"
+      ],
+      [
+        "upper",
+        "lower",
+        "court"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "none",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Regular"
+      ],
+      "text-size": 12,
+      "text-max-width": 8,
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ]
+    },
+    "paint": {
+      "text-color": "#60A7D6",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-congress",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "get",
+        "kind"
+      ],
+      [
+        "congress"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "visible",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 12,
+      "text-max-width": 8,
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ]
+    },
+    "paint": {
+      "text-color": "#996FDA",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-township",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "get",
+        "kind"
+      ],
+      [
+        "township"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "visible",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Regular"
+      ],
+      "text-size": 12,
+      "text-max-width": 8,
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ]
+    },
+    "paint": {
+      "text-color": "#CB6D9C",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-county",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "get",
+        "kind"
+      ],
+      [
+        "county"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "visible",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 12,
+      "text-max-width": 8,
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ]
+    },
+    "paint": {
+      "text-color": "#4F9B54",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-city",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "get",
+        "kind"
+      ],
+      [
+        "city"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "visible",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Regular"
+      ],
+      "text-size": 12,
+      "text-max-width": 8,
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ]
+    },
+    "paint": {
+      "text-color": "#CB6D9C",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-state",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "get",
+        "kind"
+      ],
+      [
+        "state"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "visible",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 13,
+      "text-max-width": 8,
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ],
+      "text-transform": "uppercase",
+      "text-letter-spacing": 0.08
+    },
+    "paint": {
+      "text-color": "#60A7D6",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
     },
     "webOnly": false
   },
@@ -1892,31 +1889,95 @@
         false
       ],
       [
-        "all",
+        "==",
         [
-          ">=",
+          "match",
           [
-            "coalesce",
-            [
-              "get",
-              "o:rent-housing"
-            ],
-            -1
+            "get",
+            "top_type"
           ],
-          2
+          [
+            "attorney-general",
+            "congress",
+            "county-executive",
+            "governor",
+            "mayor",
+            "school-board",
+            "state-appellate-judge",
+            "transit-board",
+            "water-district-board"
+          ],
+          1,
+          [
+            "board-of-review",
+            "coop-board",
+            "county-row-other",
+            "hospital-district-board",
+            "oil-gas-land-commission",
+            "secretary-of-state",
+            "state-education-board",
+            "trial-judge"
+          ],
+          0,
+          [
+            "county-assessor",
+            "county-treasurer",
+            "insurance-commissioner",
+            "party-committee",
+            "sheriff",
+            "state-treasurer",
+            "us-president"
+          ],
+          0,
+          [
+            "city-council",
+            "city-officer",
+            "county-clerk",
+            "district-attorney",
+            "labor-commissioner",
+            "pension-board",
+            "soil-water-conservation-board",
+            "statewide-executive-other",
+            "us-vice-president"
+          ],
+          0,
+          [
+            "community-college-board",
+            "county-commission",
+            "fire-district-board",
+            "legislature",
+            "public-power-board",
+            "special-district-other",
+            "township-board",
+            "utility-commission"
+          ],
+          0,
+          [
+            "case",
+            [
+              "has",
+              "l:f"
+            ],
+            1,
+            [
+              "has",
+              "l:s"
+            ],
+            0,
+            [
+              "has",
+              "l:c"
+            ],
+            0,
+            [
+              "has",
+              "l:l"
+            ],
+            0,
+            0
+          ]
         ],
-        [
-          "<",
-          [
-            "coalesce",
-            [
-              "get",
-              "o:rent-housing"
-            ],
-            -1
-          ],
-          4
-        ]
+        0
       ],
       [
         ">=",
@@ -1926,7 +1987,7 @@
             "coalesce",
             [
               "get",
-              "d:rent-housing"
+              "d"
             ],
             99999999
           ],
@@ -1942,7 +2003,7 @@
             "coalesce",
             [
               "get",
-              "d:rent-housing"
+              "d"
             ],
             99999999
           ],
@@ -1956,10 +2017,6 @@
           "id"
         ],
         -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
@@ -1995,31 +2052,95 @@
         false
       ],
       [
-        "all",
+        "==",
         [
-          ">=",
+          "match",
           [
-            "coalesce",
-            [
-              "get",
-              "o:rent-housing"
-            ],
-            -1
+            "get",
+            "top_type"
           ],
-          2
+          [
+            "attorney-general",
+            "congress",
+            "county-executive",
+            "governor",
+            "mayor",
+            "school-board",
+            "state-appellate-judge",
+            "transit-board",
+            "water-district-board"
+          ],
+          1,
+          [
+            "board-of-review",
+            "coop-board",
+            "county-row-other",
+            "hospital-district-board",
+            "oil-gas-land-commission",
+            "secretary-of-state",
+            "state-education-board",
+            "trial-judge"
+          ],
+          0,
+          [
+            "county-assessor",
+            "county-treasurer",
+            "insurance-commissioner",
+            "party-committee",
+            "sheriff",
+            "state-treasurer",
+            "us-president"
+          ],
+          0,
+          [
+            "city-council",
+            "city-officer",
+            "county-clerk",
+            "district-attorney",
+            "labor-commissioner",
+            "pension-board",
+            "soil-water-conservation-board",
+            "statewide-executive-other",
+            "us-vice-president"
+          ],
+          0,
+          [
+            "community-college-board",
+            "county-commission",
+            "fire-district-board",
+            "legislature",
+            "public-power-board",
+            "special-district-other",
+            "township-board",
+            "utility-commission"
+          ],
+          0,
+          [
+            "case",
+            [
+              "has",
+              "l:f"
+            ],
+            1,
+            [
+              "has",
+              "l:s"
+            ],
+            0,
+            [
+              "has",
+              "l:c"
+            ],
+            0,
+            [
+              "has",
+              "l:l"
+            ],
+            0,
+            0
+          ]
         ],
-        [
-          "<",
-          [
-            "coalesce",
-            [
-              "get",
-              "o:rent-housing"
-            ],
-            -1
-          ],
-          4
-        ]
+        0
       ],
       [
         ">=",
@@ -2029,7 +2150,7 @@
             "coalesce",
             [
               "get",
-              "d:rent-housing"
+              "d"
             ],
             99999999
           ],
@@ -2045,7 +2166,7 @@
             "coalesce",
             [
               "get",
-              "d:rent-housing"
+              "d"
             ],
             99999999
           ],
@@ -2059,10 +2180,6 @@
           "id"
         ],
         -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
@@ -2098,16 +2215,95 @@
         false
       ],
       [
-        ">=",
+        "==",
         [
-          "coalesce",
+          "match",
           [
             "get",
-            "o:rent-housing"
+            "top_type"
           ],
-          -1
+          [
+            "attorney-general",
+            "congress",
+            "county-executive",
+            "governor",
+            "mayor",
+            "school-board",
+            "state-appellate-judge",
+            "transit-board",
+            "water-district-board"
+          ],
+          1,
+          [
+            "board-of-review",
+            "coop-board",
+            "county-row-other",
+            "hospital-district-board",
+            "oil-gas-land-commission",
+            "secretary-of-state",
+            "state-education-board",
+            "trial-judge"
+          ],
+          0,
+          [
+            "county-assessor",
+            "county-treasurer",
+            "insurance-commissioner",
+            "party-committee",
+            "sheriff",
+            "state-treasurer",
+            "us-president"
+          ],
+          0,
+          [
+            "city-council",
+            "city-officer",
+            "county-clerk",
+            "district-attorney",
+            "labor-commissioner",
+            "pension-board",
+            "soil-water-conservation-board",
+            "statewide-executive-other",
+            "us-vice-president"
+          ],
+          0,
+          [
+            "community-college-board",
+            "county-commission",
+            "fire-district-board",
+            "legislature",
+            "public-power-board",
+            "special-district-other",
+            "township-board",
+            "utility-commission"
+          ],
+          0,
+          [
+            "case",
+            [
+              "has",
+              "l:f"
+            ],
+            1,
+            [
+              "has",
+              "l:s"
+            ],
+            0,
+            [
+              "has",
+              "l:c"
+            ],
+            0,
+            [
+              "has",
+              "l:l"
+            ],
+            0,
+            0
+          ]
         ],
-        4
+        1
       ],
       [
         ">=",
@@ -2117,7 +2313,7 @@
             "coalesce",
             [
               "get",
-              "d:rent-housing"
+              "d"
             ],
             99999999
           ],
@@ -2133,7 +2329,7 @@
             "coalesce",
             [
               "get",
-              "d:rent-housing"
+              "d"
             ],
             99999999
           ],
@@ -2147,10 +2343,6 @@
           "id"
         ],
         -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
@@ -2186,16 +2378,95 @@
         false
       ],
       [
-        ">=",
+        "==",
         [
-          "coalesce",
+          "match",
           [
             "get",
-            "o:rent-housing"
+            "top_type"
           ],
-          -1
+          [
+            "attorney-general",
+            "congress",
+            "county-executive",
+            "governor",
+            "mayor",
+            "school-board",
+            "state-appellate-judge",
+            "transit-board",
+            "water-district-board"
+          ],
+          1,
+          [
+            "board-of-review",
+            "coop-board",
+            "county-row-other",
+            "hospital-district-board",
+            "oil-gas-land-commission",
+            "secretary-of-state",
+            "state-education-board",
+            "trial-judge"
+          ],
+          0,
+          [
+            "county-assessor",
+            "county-treasurer",
+            "insurance-commissioner",
+            "party-committee",
+            "sheriff",
+            "state-treasurer",
+            "us-president"
+          ],
+          0,
+          [
+            "city-council",
+            "city-officer",
+            "county-clerk",
+            "district-attorney",
+            "labor-commissioner",
+            "pension-board",
+            "soil-water-conservation-board",
+            "statewide-executive-other",
+            "us-vice-president"
+          ],
+          0,
+          [
+            "community-college-board",
+            "county-commission",
+            "fire-district-board",
+            "legislature",
+            "public-power-board",
+            "special-district-other",
+            "township-board",
+            "utility-commission"
+          ],
+          0,
+          [
+            "case",
+            [
+              "has",
+              "l:f"
+            ],
+            1,
+            [
+              "has",
+              "l:s"
+            ],
+            0,
+            [
+              "has",
+              "l:c"
+            ],
+            0,
+            [
+              "has",
+              "l:l"
+            ],
+            0,
+            0
+          ]
         ],
-        4
+        1
       ],
       [
         ">=",
@@ -2205,7 +2476,7 @@
             "coalesce",
             [
               "get",
-              "d:rent-housing"
+              "d"
             ],
             99999999
           ],
@@ -2221,7 +2492,7 @@
             "coalesce",
             [
               "get",
-              "d:rent-housing"
+              "d"
             ],
             99999999
           ],
@@ -2235,10 +2506,6 @@
           "id"
         ],
         -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
@@ -2272,10 +2539,6 @@
           "cluster"
         ],
         true
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
@@ -2313,10 +2576,6 @@
           6
         ],
         0
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
@@ -2324,8 +2583,12 @@
       "circle-radius": [
         "step",
         [
-          "get",
-          "n:rent-housing"
+          "coalesce",
+          [
+            "get",
+            "count"
+          ],
+          0
         ],
         12,
         100,
@@ -2385,10 +2648,6 @@
           6
         ],
         0
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {
@@ -2397,8 +2656,12 @@
         [
           ">=",
           [
-            "get",
-            "n:rent-housing"
+            "coalesce",
+            [
+              "get",
+              "count"
+            ],
+            0
           ],
           1000
         ],
@@ -2411,8 +2674,12 @@
               [
                 "/",
                 [
-                  "get",
-                  "n:rent-housing"
+                  "coalesce",
+                  [
+                    "get",
+                    "count"
+                  ],
+                  0
                 ],
                 1000
               ]
@@ -2423,8 +2690,12 @@
         [
           "to-string",
           [
-            "get",
-            "n:rent-housing"
+            "coalesce",
+            [
+              "get",
+              "count"
+            ],
+            0
           ]
         ]
       ],
@@ -2482,10 +2753,6 @@
           6
         ],
         1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
@@ -2493,8 +2760,12 @@
       "circle-radius": [
         "step",
         [
-          "get",
-          "n:rent-housing"
+          "coalesce",
+          [
+            "get",
+            "count"
+          ],
+          0
         ],
         12,
         100,
@@ -2554,10 +2825,6 @@
           6
         ],
         1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {
@@ -2566,8 +2833,12 @@
         [
           ">=",
           [
-            "get",
-            "n:rent-housing"
+            "coalesce",
+            [
+              "get",
+              "count"
+            ],
+            0
           ],
           1000
         ],
@@ -2580,8 +2851,12 @@
               [
                 "/",
                 [
-                  "get",
-                  "n:rent-housing"
+                  "coalesce",
+                  [
+                    "get",
+                    "count"
+                  ],
+                  0
                 ],
                 1000
               ]
@@ -2592,8 +2867,12 @@
         [
           "to-string",
           [
-            "get",
-            "n:rent-housing"
+            "coalesce",
+            [
+              "get",
+              "count"
+            ],
+            0
           ]
         ]
       ],
@@ -2651,10 +2930,6 @@
           6
         ],
         2
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
@@ -2662,8 +2937,12 @@
       "circle-radius": [
         "step",
         [
-          "get",
-          "n:rent-housing"
+          "coalesce",
+          [
+            "get",
+            "count"
+          ],
+          0
         ],
         12,
         100,
@@ -2723,10 +3002,6 @@
           6
         ],
         2
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {
@@ -2735,8 +3010,12 @@
         [
           ">=",
           [
-            "get",
-            "n:rent-housing"
+            "coalesce",
+            [
+              "get",
+              "count"
+            ],
+            0
           ],
           1000
         ],
@@ -2749,8 +3028,12 @@
               [
                 "/",
                 [
-                  "get",
-                  "n:rent-housing"
+                  "coalesce",
+                  [
+                    "get",
+                    "count"
+                  ],
+                  0
                 ],
                 1000
               ]
@@ -2761,8 +3044,12 @@
         [
           "to-string",
           [
-            "get",
-            "n:rent-housing"
+            "coalesce",
+            [
+              "get",
+              "count"
+            ],
+            0
           ]
         ]
       ],
@@ -2820,10 +3107,6 @@
           6
         ],
         3
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
@@ -2831,8 +3114,12 @@
       "circle-radius": [
         "step",
         [
-          "get",
-          "n:rent-housing"
+          "coalesce",
+          [
+            "get",
+            "count"
+          ],
+          0
         ],
         12,
         100,
@@ -2892,10 +3179,6 @@
           6
         ],
         3
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {
@@ -2904,8 +3187,12 @@
         [
           ">=",
           [
-            "get",
-            "n:rent-housing"
+            "coalesce",
+            [
+              "get",
+              "count"
+            ],
+            0
           ],
           1000
         ],
@@ -2918,8 +3205,12 @@
               [
                 "/",
                 [
-                  "get",
-                  "n:rent-housing"
+                  "coalesce",
+                  [
+                    "get",
+                    "count"
+                  ],
+                  0
                 ],
                 1000
               ]
@@ -2930,8 +3221,12 @@
         [
           "to-string",
           [
-            "get",
-            "n:rent-housing"
+            "coalesce",
+            [
+              "get",
+              "count"
+            ],
+            0
           ]
         ]
       ],
@@ -2989,10 +3284,6 @@
           6
         ],
         4
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
@@ -3000,8 +3291,12 @@
       "circle-radius": [
         "step",
         [
-          "get",
-          "n:rent-housing"
+          "coalesce",
+          [
+            "get",
+            "count"
+          ],
+          0
         ],
         12,
         100,
@@ -3061,10 +3356,6 @@
           6
         ],
         4
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {
@@ -3073,8 +3364,12 @@
         [
           ">=",
           [
-            "get",
-            "n:rent-housing"
+            "coalesce",
+            [
+              "get",
+              "count"
+            ],
+            0
           ],
           1000
         ],
@@ -3087,8 +3382,12 @@
               [
                 "/",
                 [
-                  "get",
-                  "n:rent-housing"
+                  "coalesce",
+                  [
+                    "get",
+                    "count"
+                  ],
+                  0
                 ],
                 1000
               ]
@@ -3099,8 +3398,12 @@
         [
           "to-string",
           [
-            "get",
-            "n:rent-housing"
+            "coalesce",
+            [
+              "get",
+              "count"
+            ],
+            0
           ]
         ]
       ],
@@ -3158,10 +3461,6 @@
           6
         ],
         5
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
@@ -3169,8 +3468,12 @@
       "circle-radius": [
         "step",
         [
-          "get",
-          "n:rent-housing"
+          "coalesce",
+          [
+            "get",
+            "count"
+          ],
+          0
         ],
         12,
         100,
@@ -3230,10 +3533,6 @@
           6
         ],
         5
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {
@@ -3242,8 +3541,12 @@
         [
           ">=",
           [
-            "get",
-            "n:rent-housing"
+            "coalesce",
+            [
+              "get",
+              "count"
+            ],
+            0
           ],
           1000
         ],
@@ -3256,8 +3559,12 @@
               [
                 "/",
                 [
-                  "get",
-                  "n:rent-housing"
+                  "coalesce",
+                  [
+                    "get",
+                    "count"
+                  ],
+                  0
                 ],
                 1000
               ]
@@ -3268,8 +3575,12 @@
         [
           "to-string",
           [
-            "get",
-            "n:rent-housing"
+            "coalesce",
+            [
+              "get",
+              "count"
+            ],
+            0
           ]
         ]
       ],
@@ -3316,10 +3627,6 @@
           "cluster"
         ],
         false
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
@@ -3364,32 +3671,185 @@
           "id"
         ],
         -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
     "paint": {
       "circle-radius": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        10,
-        2,
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        18,
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
         14,
-        4,
-        18
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        14,
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        14,
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        14,
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          18,
+          [
+            "has",
+            "l:s"
+          ],
+          14,
+          [
+            "has",
+            "l:c"
+          ],
+          14,
+          [
+            "has",
+            "l:l"
+          ],
+          14,
+          14
+        ]
       ],
-      "circle-color": "#F2F4FF",
-      "circle-stroke-color": "#0C0F24",
+      "circle-color": [
+        "match",
+        [
+          "get",
+          "top_type"
+        ],
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        "#996FDA",
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
+        "#60A7D6",
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        "#4F9B54",
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        "#CB6D9C",
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        "#16CFD8",
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          "#996FDA",
+          [
+            "has",
+            "l:s"
+          ],
+          "#60A7D6",
+          [
+            "has",
+            "l:c"
+          ],
+          "#4F9B54",
+          [
+            "has",
+            "l:l"
+          ],
+          "#CB6D9C",
+          "#16CFD8"
+        ]
+      ],
+      "circle-stroke-color": "#171B38",
       "circle-stroke-width": 1.5,
       "circle-opacity": 1,
       "circle-opacity-transition": {
@@ -3447,213 +3907,267 @@
           "id"
         ],
         -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {
       "icon-image": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        "map-dot",
-        2,
         [
-          "match",
-          [
-            "get",
-            "top_type"
-          ],
-          [
-            "attorney-general"
-          ],
-          "attorney-general",
-          [
-            "board-of-review"
-          ],
-          "board-of-review",
-          [
-            "city-council"
-          ],
-          "city-council",
-          [
-            "city-officer"
-          ],
-          "city-officer",
-          [
-            "community-college-board"
-          ],
-          "community-college-board",
-          [
-            "congress"
-          ],
-          "congress",
-          [
-            "coop-board"
-          ],
-          "coop-board",
-          [
-            "county-assessor"
-          ],
-          "county-assessor",
-          [
-            "county-clerk"
-          ],
-          "county-clerk",
-          [
-            "county-commission"
-          ],
-          "county-commission",
-          [
-            "county-executive"
-          ],
-          "county-executive",
-          [
-            "county-row-other"
-          ],
-          "county-row-other",
-          [
-            "county-treasurer"
-          ],
-          "county-treasurer",
-          [
-            "district-attorney"
-          ],
-          "district-attorney",
-          [
-            "fire-district-board"
-          ],
-          "fire-district-board",
-          [
-            "governor"
-          ],
-          "governor",
-          [
-            "hospital-district-board"
-          ],
-          "hospital-district-board",
-          [
-            "insurance-commissioner"
-          ],
-          "insurance-commissioner",
-          [
-            "labor-commissioner"
-          ],
-          "labor-commissioner",
-          [
-            "legislature"
-          ],
-          "legislature",
-          [
-            "mayor"
-          ],
-          "mayor",
-          [
-            "oil-gas-land-commission"
-          ],
-          "oil-gas-land-commission",
-          [
-            "party-committee"
-          ],
-          "party-committee",
-          [
-            "pension-board"
-          ],
-          "pension-board",
-          [
-            "public-power-board"
-          ],
-          "public-power-board",
-          [
-            "school-board"
-          ],
-          "school-board",
-          [
-            "secretary-of-state"
-          ],
-          "secretary-of-state",
-          [
-            "sheriff"
-          ],
-          "sheriff",
-          [
-            "soil-water-conservation-board"
-          ],
-          "soil-water-conservation-board",
-          [
-            "special-district-other"
-          ],
-          "special-district-other",
-          [
-            "state-appellate-judge"
-          ],
-          "state-appellate-judge",
-          [
-            "state-education-board"
-          ],
-          "state-education-board",
-          [
-            "state-treasurer"
-          ],
-          "state-treasurer",
-          [
-            "statewide-executive-other"
-          ],
-          "statewide-executive-other",
-          [
-            "township-board"
-          ],
-          "township-board",
-          [
-            "transit-board"
-          ],
-          "transit-board",
-          [
-            "trial-judge"
-          ],
-          "trial-judge",
-          [
-            "us-president"
-          ],
-          "us-president",
-          [
-            "us-vice-president"
-          ],
-          "us-vice-president",
-          [
-            "utility-commission"
-          ],
-          "utility-commission",
-          [
-            "water-district-board"
-          ],
-          "water-district-board",
-          "map-dot"
-        ]
+          "attorney-general"
+        ],
+        "attorney-general",
+        [
+          "board-of-review"
+        ],
+        "board-of-review",
+        [
+          "city-council"
+        ],
+        "city-council",
+        [
+          "city-officer"
+        ],
+        "city-officer",
+        [
+          "community-college-board"
+        ],
+        "community-college-board",
+        [
+          "congress"
+        ],
+        "congress",
+        [
+          "coop-board"
+        ],
+        "coop-board",
+        [
+          "county-assessor"
+        ],
+        "county-assessor",
+        [
+          "county-clerk"
+        ],
+        "county-clerk",
+        [
+          "county-commission"
+        ],
+        "county-commission",
+        [
+          "county-executive"
+        ],
+        "county-executive",
+        [
+          "county-row-other"
+        ],
+        "county-row-other",
+        [
+          "county-treasurer"
+        ],
+        "county-treasurer",
+        [
+          "district-attorney"
+        ],
+        "district-attorney",
+        [
+          "fire-district-board"
+        ],
+        "fire-district-board",
+        [
+          "governor"
+        ],
+        "governor",
+        [
+          "hospital-district-board"
+        ],
+        "hospital-district-board",
+        [
+          "insurance-commissioner"
+        ],
+        "insurance-commissioner",
+        [
+          "labor-commissioner"
+        ],
+        "labor-commissioner",
+        [
+          "legislature"
+        ],
+        "legislature",
+        [
+          "mayor"
+        ],
+        "mayor",
+        [
+          "oil-gas-land-commission"
+        ],
+        "oil-gas-land-commission",
+        [
+          "party-committee"
+        ],
+        "party-committee",
+        [
+          "pension-board"
+        ],
+        "pension-board",
+        [
+          "public-power-board"
+        ],
+        "public-power-board",
+        [
+          "school-board"
+        ],
+        "school-board",
+        [
+          "secretary-of-state"
+        ],
+        "secretary-of-state",
+        [
+          "sheriff"
+        ],
+        "sheriff",
+        [
+          "soil-water-conservation-board"
+        ],
+        "soil-water-conservation-board",
+        [
+          "special-district-other"
+        ],
+        "special-district-other",
+        [
+          "state-appellate-judge"
+        ],
+        "state-appellate-judge",
+        [
+          "state-education-board"
+        ],
+        "state-education-board",
+        [
+          "state-treasurer"
+        ],
+        "state-treasurer",
+        [
+          "statewide-executive-other"
+        ],
+        "statewide-executive-other",
+        [
+          "township-board"
+        ],
+        "township-board",
+        [
+          "transit-board"
+        ],
+        "transit-board",
+        [
+          "trial-judge"
+        ],
+        "trial-judge",
+        [
+          "us-president"
+        ],
+        "us-president",
+        [
+          "us-vice-president"
+        ],
+        "us-vice-president",
+        [
+          "utility-commission"
+        ],
+        "utility-commission",
+        [
+          "water-district-board"
+        ],
+        "water-district-board",
+        "map-dot"
       ],
       "icon-size": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        0.5,
-        2,
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        0.8999999999999999,
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
         0.7000000000000001,
-        4,
-        0.8999999999999999
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        0.7000000000000001,
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        0.7000000000000001,
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        0.7000000000000001,
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          0.8999999999999999,
+          [
+            "has",
+            "l:s"
+          ],
+          0.7000000000000001,
+          [
+            "has",
+            "l:c"
+          ],
+          0.7000000000000001,
+          [
+            "has",
+            "l:l"
+          ],
+          0.7000000000000001,
+          0.7000000000000001
+        ]
       ],
       "icon-allow-overlap": true,
       "icon-ignore-placement": false,
@@ -3665,20 +4179,7 @@
       ]
     },
     "paint": {
-      "icon-color": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        "#F2F4FF",
-        2,
-        "#0C0F24"
-      ],
+      "icon-color": "#FFFFFF",
       "icon-opacity": 1,
       "icon-opacity-transition": {
         "duration": 180,
@@ -3730,32 +4231,185 @@
           "id"
         ],
         -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
     "paint": {
       "circle-radius": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        10,
-        2,
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        18,
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
         14,
-        4,
-        18
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        14,
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        14,
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        14,
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          18,
+          [
+            "has",
+            "l:s"
+          ],
+          14,
+          [
+            "has",
+            "l:c"
+          ],
+          14,
+          [
+            "has",
+            "l:l"
+          ],
+          14,
+          14
+        ]
       ],
-      "circle-color": "#F2F4FF",
-      "circle-stroke-color": "#0C0F24",
+      "circle-color": [
+        "match",
+        [
+          "get",
+          "top_type"
+        ],
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        "#996FDA",
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
+        "#60A7D6",
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        "#4F9B54",
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        "#CB6D9C",
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        "#16CFD8",
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          "#996FDA",
+          [
+            "has",
+            "l:s"
+          ],
+          "#60A7D6",
+          [
+            "has",
+            "l:c"
+          ],
+          "#4F9B54",
+          [
+            "has",
+            "l:l"
+          ],
+          "#CB6D9C",
+          "#16CFD8"
+        ]
+      ],
+      "circle-stroke-color": "#171B38",
       "circle-stroke-width": 1.5,
       "circle-opacity": 1,
       "circle-opacity-transition": {
@@ -3813,213 +4467,267 @@
           "id"
         ],
         -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {
       "icon-image": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        "map-dot",
-        2,
         [
-          "match",
-          [
-            "get",
-            "top_type"
-          ],
-          [
-            "attorney-general"
-          ],
-          "attorney-general",
-          [
-            "board-of-review"
-          ],
-          "board-of-review",
-          [
-            "city-council"
-          ],
-          "city-council",
-          [
-            "city-officer"
-          ],
-          "city-officer",
-          [
-            "community-college-board"
-          ],
-          "community-college-board",
-          [
-            "congress"
-          ],
-          "congress",
-          [
-            "coop-board"
-          ],
-          "coop-board",
-          [
-            "county-assessor"
-          ],
-          "county-assessor",
-          [
-            "county-clerk"
-          ],
-          "county-clerk",
-          [
-            "county-commission"
-          ],
-          "county-commission",
-          [
-            "county-executive"
-          ],
-          "county-executive",
-          [
-            "county-row-other"
-          ],
-          "county-row-other",
-          [
-            "county-treasurer"
-          ],
-          "county-treasurer",
-          [
-            "district-attorney"
-          ],
-          "district-attorney",
-          [
-            "fire-district-board"
-          ],
-          "fire-district-board",
-          [
-            "governor"
-          ],
-          "governor",
-          [
-            "hospital-district-board"
-          ],
-          "hospital-district-board",
-          [
-            "insurance-commissioner"
-          ],
-          "insurance-commissioner",
-          [
-            "labor-commissioner"
-          ],
-          "labor-commissioner",
-          [
-            "legislature"
-          ],
-          "legislature",
-          [
-            "mayor"
-          ],
-          "mayor",
-          [
-            "oil-gas-land-commission"
-          ],
-          "oil-gas-land-commission",
-          [
-            "party-committee"
-          ],
-          "party-committee",
-          [
-            "pension-board"
-          ],
-          "pension-board",
-          [
-            "public-power-board"
-          ],
-          "public-power-board",
-          [
-            "school-board"
-          ],
-          "school-board",
-          [
-            "secretary-of-state"
-          ],
-          "secretary-of-state",
-          [
-            "sheriff"
-          ],
-          "sheriff",
-          [
-            "soil-water-conservation-board"
-          ],
-          "soil-water-conservation-board",
-          [
-            "special-district-other"
-          ],
-          "special-district-other",
-          [
-            "state-appellate-judge"
-          ],
-          "state-appellate-judge",
-          [
-            "state-education-board"
-          ],
-          "state-education-board",
-          [
-            "state-treasurer"
-          ],
-          "state-treasurer",
-          [
-            "statewide-executive-other"
-          ],
-          "statewide-executive-other",
-          [
-            "township-board"
-          ],
-          "township-board",
-          [
-            "transit-board"
-          ],
-          "transit-board",
-          [
-            "trial-judge"
-          ],
-          "trial-judge",
-          [
-            "us-president"
-          ],
-          "us-president",
-          [
-            "us-vice-president"
-          ],
-          "us-vice-president",
-          [
-            "utility-commission"
-          ],
-          "utility-commission",
-          [
-            "water-district-board"
-          ],
-          "water-district-board",
-          "map-dot"
-        ]
+          "attorney-general"
+        ],
+        "attorney-general",
+        [
+          "board-of-review"
+        ],
+        "board-of-review",
+        [
+          "city-council"
+        ],
+        "city-council",
+        [
+          "city-officer"
+        ],
+        "city-officer",
+        [
+          "community-college-board"
+        ],
+        "community-college-board",
+        [
+          "congress"
+        ],
+        "congress",
+        [
+          "coop-board"
+        ],
+        "coop-board",
+        [
+          "county-assessor"
+        ],
+        "county-assessor",
+        [
+          "county-clerk"
+        ],
+        "county-clerk",
+        [
+          "county-commission"
+        ],
+        "county-commission",
+        [
+          "county-executive"
+        ],
+        "county-executive",
+        [
+          "county-row-other"
+        ],
+        "county-row-other",
+        [
+          "county-treasurer"
+        ],
+        "county-treasurer",
+        [
+          "district-attorney"
+        ],
+        "district-attorney",
+        [
+          "fire-district-board"
+        ],
+        "fire-district-board",
+        [
+          "governor"
+        ],
+        "governor",
+        [
+          "hospital-district-board"
+        ],
+        "hospital-district-board",
+        [
+          "insurance-commissioner"
+        ],
+        "insurance-commissioner",
+        [
+          "labor-commissioner"
+        ],
+        "labor-commissioner",
+        [
+          "legislature"
+        ],
+        "legislature",
+        [
+          "mayor"
+        ],
+        "mayor",
+        [
+          "oil-gas-land-commission"
+        ],
+        "oil-gas-land-commission",
+        [
+          "party-committee"
+        ],
+        "party-committee",
+        [
+          "pension-board"
+        ],
+        "pension-board",
+        [
+          "public-power-board"
+        ],
+        "public-power-board",
+        [
+          "school-board"
+        ],
+        "school-board",
+        [
+          "secretary-of-state"
+        ],
+        "secretary-of-state",
+        [
+          "sheriff"
+        ],
+        "sheriff",
+        [
+          "soil-water-conservation-board"
+        ],
+        "soil-water-conservation-board",
+        [
+          "special-district-other"
+        ],
+        "special-district-other",
+        [
+          "state-appellate-judge"
+        ],
+        "state-appellate-judge",
+        [
+          "state-education-board"
+        ],
+        "state-education-board",
+        [
+          "state-treasurer"
+        ],
+        "state-treasurer",
+        [
+          "statewide-executive-other"
+        ],
+        "statewide-executive-other",
+        [
+          "township-board"
+        ],
+        "township-board",
+        [
+          "transit-board"
+        ],
+        "transit-board",
+        [
+          "trial-judge"
+        ],
+        "trial-judge",
+        [
+          "us-president"
+        ],
+        "us-president",
+        [
+          "us-vice-president"
+        ],
+        "us-vice-president",
+        [
+          "utility-commission"
+        ],
+        "utility-commission",
+        [
+          "water-district-board"
+        ],
+        "water-district-board",
+        "map-dot"
       ],
       "icon-size": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        0.5,
-        2,
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        0.8999999999999999,
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
         0.7000000000000001,
-        4,
-        0.8999999999999999
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        0.7000000000000001,
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        0.7000000000000001,
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        0.7000000000000001,
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          0.8999999999999999,
+          [
+            "has",
+            "l:s"
+          ],
+          0.7000000000000001,
+          [
+            "has",
+            "l:c"
+          ],
+          0.7000000000000001,
+          [
+            "has",
+            "l:l"
+          ],
+          0.7000000000000001,
+          0.7000000000000001
+        ]
       ],
       "icon-allow-overlap": true,
       "icon-ignore-placement": false,
@@ -4031,20 +4739,7 @@
       ]
     },
     "paint": {
-      "icon-color": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        "#F2F4FF",
-        2,
-        "#0C0F24"
-      ],
+      "icon-color": "#FFFFFF",
       "icon-opacity": 1,
       "icon-opacity-transition": {
         "duration": 180,
@@ -4096,32 +4791,185 @@
           "id"
         ],
         -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
     "paint": {
       "circle-radius": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        10,
-        2,
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        18,
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
         14,
-        4,
-        18
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        14,
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        14,
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        14,
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          18,
+          [
+            "has",
+            "l:s"
+          ],
+          14,
+          [
+            "has",
+            "l:c"
+          ],
+          14,
+          [
+            "has",
+            "l:l"
+          ],
+          14,
+          14
+        ]
       ],
-      "circle-color": "#F2F4FF",
-      "circle-stroke-color": "#0C0F24",
+      "circle-color": [
+        "match",
+        [
+          "get",
+          "top_type"
+        ],
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        "#996FDA",
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
+        "#60A7D6",
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        "#4F9B54",
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        "#CB6D9C",
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        "#16CFD8",
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          "#996FDA",
+          [
+            "has",
+            "l:s"
+          ],
+          "#60A7D6",
+          [
+            "has",
+            "l:c"
+          ],
+          "#4F9B54",
+          [
+            "has",
+            "l:l"
+          ],
+          "#CB6D9C",
+          "#16CFD8"
+        ]
+      ],
+      "circle-stroke-color": "#171B38",
       "circle-stroke-width": 1.5,
       "circle-opacity": 1,
       "circle-opacity-transition": {
@@ -4179,213 +5027,267 @@
           "id"
         ],
         -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {
       "icon-image": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        "map-dot",
-        2,
         [
-          "match",
-          [
-            "get",
-            "top_type"
-          ],
-          [
-            "attorney-general"
-          ],
-          "attorney-general",
-          [
-            "board-of-review"
-          ],
-          "board-of-review",
-          [
-            "city-council"
-          ],
-          "city-council",
-          [
-            "city-officer"
-          ],
-          "city-officer",
-          [
-            "community-college-board"
-          ],
-          "community-college-board",
-          [
-            "congress"
-          ],
-          "congress",
-          [
-            "coop-board"
-          ],
-          "coop-board",
-          [
-            "county-assessor"
-          ],
-          "county-assessor",
-          [
-            "county-clerk"
-          ],
-          "county-clerk",
-          [
-            "county-commission"
-          ],
-          "county-commission",
-          [
-            "county-executive"
-          ],
-          "county-executive",
-          [
-            "county-row-other"
-          ],
-          "county-row-other",
-          [
-            "county-treasurer"
-          ],
-          "county-treasurer",
-          [
-            "district-attorney"
-          ],
-          "district-attorney",
-          [
-            "fire-district-board"
-          ],
-          "fire-district-board",
-          [
-            "governor"
-          ],
-          "governor",
-          [
-            "hospital-district-board"
-          ],
-          "hospital-district-board",
-          [
-            "insurance-commissioner"
-          ],
-          "insurance-commissioner",
-          [
-            "labor-commissioner"
-          ],
-          "labor-commissioner",
-          [
-            "legislature"
-          ],
-          "legislature",
-          [
-            "mayor"
-          ],
-          "mayor",
-          [
-            "oil-gas-land-commission"
-          ],
-          "oil-gas-land-commission",
-          [
-            "party-committee"
-          ],
-          "party-committee",
-          [
-            "pension-board"
-          ],
-          "pension-board",
-          [
-            "public-power-board"
-          ],
-          "public-power-board",
-          [
-            "school-board"
-          ],
-          "school-board",
-          [
-            "secretary-of-state"
-          ],
-          "secretary-of-state",
-          [
-            "sheriff"
-          ],
-          "sheriff",
-          [
-            "soil-water-conservation-board"
-          ],
-          "soil-water-conservation-board",
-          [
-            "special-district-other"
-          ],
-          "special-district-other",
-          [
-            "state-appellate-judge"
-          ],
-          "state-appellate-judge",
-          [
-            "state-education-board"
-          ],
-          "state-education-board",
-          [
-            "state-treasurer"
-          ],
-          "state-treasurer",
-          [
-            "statewide-executive-other"
-          ],
-          "statewide-executive-other",
-          [
-            "township-board"
-          ],
-          "township-board",
-          [
-            "transit-board"
-          ],
-          "transit-board",
-          [
-            "trial-judge"
-          ],
-          "trial-judge",
-          [
-            "us-president"
-          ],
-          "us-president",
-          [
-            "us-vice-president"
-          ],
-          "us-vice-president",
-          [
-            "utility-commission"
-          ],
-          "utility-commission",
-          [
-            "water-district-board"
-          ],
-          "water-district-board",
-          "map-dot"
-        ]
+          "attorney-general"
+        ],
+        "attorney-general",
+        [
+          "board-of-review"
+        ],
+        "board-of-review",
+        [
+          "city-council"
+        ],
+        "city-council",
+        [
+          "city-officer"
+        ],
+        "city-officer",
+        [
+          "community-college-board"
+        ],
+        "community-college-board",
+        [
+          "congress"
+        ],
+        "congress",
+        [
+          "coop-board"
+        ],
+        "coop-board",
+        [
+          "county-assessor"
+        ],
+        "county-assessor",
+        [
+          "county-clerk"
+        ],
+        "county-clerk",
+        [
+          "county-commission"
+        ],
+        "county-commission",
+        [
+          "county-executive"
+        ],
+        "county-executive",
+        [
+          "county-row-other"
+        ],
+        "county-row-other",
+        [
+          "county-treasurer"
+        ],
+        "county-treasurer",
+        [
+          "district-attorney"
+        ],
+        "district-attorney",
+        [
+          "fire-district-board"
+        ],
+        "fire-district-board",
+        [
+          "governor"
+        ],
+        "governor",
+        [
+          "hospital-district-board"
+        ],
+        "hospital-district-board",
+        [
+          "insurance-commissioner"
+        ],
+        "insurance-commissioner",
+        [
+          "labor-commissioner"
+        ],
+        "labor-commissioner",
+        [
+          "legislature"
+        ],
+        "legislature",
+        [
+          "mayor"
+        ],
+        "mayor",
+        [
+          "oil-gas-land-commission"
+        ],
+        "oil-gas-land-commission",
+        [
+          "party-committee"
+        ],
+        "party-committee",
+        [
+          "pension-board"
+        ],
+        "pension-board",
+        [
+          "public-power-board"
+        ],
+        "public-power-board",
+        [
+          "school-board"
+        ],
+        "school-board",
+        [
+          "secretary-of-state"
+        ],
+        "secretary-of-state",
+        [
+          "sheriff"
+        ],
+        "sheriff",
+        [
+          "soil-water-conservation-board"
+        ],
+        "soil-water-conservation-board",
+        [
+          "special-district-other"
+        ],
+        "special-district-other",
+        [
+          "state-appellate-judge"
+        ],
+        "state-appellate-judge",
+        [
+          "state-education-board"
+        ],
+        "state-education-board",
+        [
+          "state-treasurer"
+        ],
+        "state-treasurer",
+        [
+          "statewide-executive-other"
+        ],
+        "statewide-executive-other",
+        [
+          "township-board"
+        ],
+        "township-board",
+        [
+          "transit-board"
+        ],
+        "transit-board",
+        [
+          "trial-judge"
+        ],
+        "trial-judge",
+        [
+          "us-president"
+        ],
+        "us-president",
+        [
+          "us-vice-president"
+        ],
+        "us-vice-president",
+        [
+          "utility-commission"
+        ],
+        "utility-commission",
+        [
+          "water-district-board"
+        ],
+        "water-district-board",
+        "map-dot"
       ],
       "icon-size": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        0.5,
-        2,
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        0.8999999999999999,
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
         0.7000000000000001,
-        4,
-        0.8999999999999999
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        0.7000000000000001,
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        0.7000000000000001,
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        0.7000000000000001,
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          0.8999999999999999,
+          [
+            "has",
+            "l:s"
+          ],
+          0.7000000000000001,
+          [
+            "has",
+            "l:c"
+          ],
+          0.7000000000000001,
+          [
+            "has",
+            "l:l"
+          ],
+          0.7000000000000001,
+          0.7000000000000001
+        ]
       ],
       "icon-allow-overlap": true,
       "icon-ignore-placement": false,
@@ -4397,20 +5299,7 @@
       ]
     },
     "paint": {
-      "icon-color": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        "#F2F4FF",
-        2,
-        "#0C0F24"
-      ],
+      "icon-color": "#FFFFFF",
       "icon-opacity": 1,
       "icon-opacity-transition": {
         "duration": 180,
@@ -4462,32 +5351,185 @@
           "id"
         ],
         -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
     "paint": {
       "circle-radius": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        10,
-        2,
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        18,
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
         14,
-        4,
-        18
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        14,
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        14,
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        14,
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          18,
+          [
+            "has",
+            "l:s"
+          ],
+          14,
+          [
+            "has",
+            "l:c"
+          ],
+          14,
+          [
+            "has",
+            "l:l"
+          ],
+          14,
+          14
+        ]
       ],
-      "circle-color": "#F2F4FF",
-      "circle-stroke-color": "#0C0F24",
+      "circle-color": [
+        "match",
+        [
+          "get",
+          "top_type"
+        ],
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        "#996FDA",
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
+        "#60A7D6",
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        "#4F9B54",
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        "#CB6D9C",
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        "#16CFD8",
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          "#996FDA",
+          [
+            "has",
+            "l:s"
+          ],
+          "#60A7D6",
+          [
+            "has",
+            "l:c"
+          ],
+          "#4F9B54",
+          [
+            "has",
+            "l:l"
+          ],
+          "#CB6D9C",
+          "#16CFD8"
+        ]
+      ],
+      "circle-stroke-color": "#171B38",
       "circle-stroke-width": 1.5,
       "circle-opacity": 1,
       "circle-opacity-transition": {
@@ -4545,213 +5587,267 @@
           "id"
         ],
         -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {
       "icon-image": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        "map-dot",
-        2,
         [
-          "match",
-          [
-            "get",
-            "top_type"
-          ],
-          [
-            "attorney-general"
-          ],
-          "attorney-general",
-          [
-            "board-of-review"
-          ],
-          "board-of-review",
-          [
-            "city-council"
-          ],
-          "city-council",
-          [
-            "city-officer"
-          ],
-          "city-officer",
-          [
-            "community-college-board"
-          ],
-          "community-college-board",
-          [
-            "congress"
-          ],
-          "congress",
-          [
-            "coop-board"
-          ],
-          "coop-board",
-          [
-            "county-assessor"
-          ],
-          "county-assessor",
-          [
-            "county-clerk"
-          ],
-          "county-clerk",
-          [
-            "county-commission"
-          ],
-          "county-commission",
-          [
-            "county-executive"
-          ],
-          "county-executive",
-          [
-            "county-row-other"
-          ],
-          "county-row-other",
-          [
-            "county-treasurer"
-          ],
-          "county-treasurer",
-          [
-            "district-attorney"
-          ],
-          "district-attorney",
-          [
-            "fire-district-board"
-          ],
-          "fire-district-board",
-          [
-            "governor"
-          ],
-          "governor",
-          [
-            "hospital-district-board"
-          ],
-          "hospital-district-board",
-          [
-            "insurance-commissioner"
-          ],
-          "insurance-commissioner",
-          [
-            "labor-commissioner"
-          ],
-          "labor-commissioner",
-          [
-            "legislature"
-          ],
-          "legislature",
-          [
-            "mayor"
-          ],
-          "mayor",
-          [
-            "oil-gas-land-commission"
-          ],
-          "oil-gas-land-commission",
-          [
-            "party-committee"
-          ],
-          "party-committee",
-          [
-            "pension-board"
-          ],
-          "pension-board",
-          [
-            "public-power-board"
-          ],
-          "public-power-board",
-          [
-            "school-board"
-          ],
-          "school-board",
-          [
-            "secretary-of-state"
-          ],
-          "secretary-of-state",
-          [
-            "sheriff"
-          ],
-          "sheriff",
-          [
-            "soil-water-conservation-board"
-          ],
-          "soil-water-conservation-board",
-          [
-            "special-district-other"
-          ],
-          "special-district-other",
-          [
-            "state-appellate-judge"
-          ],
-          "state-appellate-judge",
-          [
-            "state-education-board"
-          ],
-          "state-education-board",
-          [
-            "state-treasurer"
-          ],
-          "state-treasurer",
-          [
-            "statewide-executive-other"
-          ],
-          "statewide-executive-other",
-          [
-            "township-board"
-          ],
-          "township-board",
-          [
-            "transit-board"
-          ],
-          "transit-board",
-          [
-            "trial-judge"
-          ],
-          "trial-judge",
-          [
-            "us-president"
-          ],
-          "us-president",
-          [
-            "us-vice-president"
-          ],
-          "us-vice-president",
-          [
-            "utility-commission"
-          ],
-          "utility-commission",
-          [
-            "water-district-board"
-          ],
-          "water-district-board",
-          "map-dot"
-        ]
+          "attorney-general"
+        ],
+        "attorney-general",
+        [
+          "board-of-review"
+        ],
+        "board-of-review",
+        [
+          "city-council"
+        ],
+        "city-council",
+        [
+          "city-officer"
+        ],
+        "city-officer",
+        [
+          "community-college-board"
+        ],
+        "community-college-board",
+        [
+          "congress"
+        ],
+        "congress",
+        [
+          "coop-board"
+        ],
+        "coop-board",
+        [
+          "county-assessor"
+        ],
+        "county-assessor",
+        [
+          "county-clerk"
+        ],
+        "county-clerk",
+        [
+          "county-commission"
+        ],
+        "county-commission",
+        [
+          "county-executive"
+        ],
+        "county-executive",
+        [
+          "county-row-other"
+        ],
+        "county-row-other",
+        [
+          "county-treasurer"
+        ],
+        "county-treasurer",
+        [
+          "district-attorney"
+        ],
+        "district-attorney",
+        [
+          "fire-district-board"
+        ],
+        "fire-district-board",
+        [
+          "governor"
+        ],
+        "governor",
+        [
+          "hospital-district-board"
+        ],
+        "hospital-district-board",
+        [
+          "insurance-commissioner"
+        ],
+        "insurance-commissioner",
+        [
+          "labor-commissioner"
+        ],
+        "labor-commissioner",
+        [
+          "legislature"
+        ],
+        "legislature",
+        [
+          "mayor"
+        ],
+        "mayor",
+        [
+          "oil-gas-land-commission"
+        ],
+        "oil-gas-land-commission",
+        [
+          "party-committee"
+        ],
+        "party-committee",
+        [
+          "pension-board"
+        ],
+        "pension-board",
+        [
+          "public-power-board"
+        ],
+        "public-power-board",
+        [
+          "school-board"
+        ],
+        "school-board",
+        [
+          "secretary-of-state"
+        ],
+        "secretary-of-state",
+        [
+          "sheriff"
+        ],
+        "sheriff",
+        [
+          "soil-water-conservation-board"
+        ],
+        "soil-water-conservation-board",
+        [
+          "special-district-other"
+        ],
+        "special-district-other",
+        [
+          "state-appellate-judge"
+        ],
+        "state-appellate-judge",
+        [
+          "state-education-board"
+        ],
+        "state-education-board",
+        [
+          "state-treasurer"
+        ],
+        "state-treasurer",
+        [
+          "statewide-executive-other"
+        ],
+        "statewide-executive-other",
+        [
+          "township-board"
+        ],
+        "township-board",
+        [
+          "transit-board"
+        ],
+        "transit-board",
+        [
+          "trial-judge"
+        ],
+        "trial-judge",
+        [
+          "us-president"
+        ],
+        "us-president",
+        [
+          "us-vice-president"
+        ],
+        "us-vice-president",
+        [
+          "utility-commission"
+        ],
+        "utility-commission",
+        [
+          "water-district-board"
+        ],
+        "water-district-board",
+        "map-dot"
       ],
       "icon-size": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        0.5,
-        2,
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        0.8999999999999999,
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
         0.7000000000000001,
-        4,
-        0.8999999999999999
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        0.7000000000000001,
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        0.7000000000000001,
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        0.7000000000000001,
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          0.8999999999999999,
+          [
+            "has",
+            "l:s"
+          ],
+          0.7000000000000001,
+          [
+            "has",
+            "l:c"
+          ],
+          0.7000000000000001,
+          [
+            "has",
+            "l:l"
+          ],
+          0.7000000000000001,
+          0.7000000000000001
+        ]
       ],
       "icon-allow-overlap": true,
       "icon-ignore-placement": false,
@@ -4763,20 +5859,7 @@
       ]
     },
     "paint": {
-      "icon-color": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        "#F2F4FF",
-        2,
-        "#0C0F24"
-      ],
+      "icon-color": "#FFFFFF",
       "icon-opacity": 1,
       "icon-opacity-transition": {
         "duration": 180,
@@ -4828,32 +5911,185 @@
           "id"
         ],
         -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
     "paint": {
       "circle-radius": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        10,
-        2,
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        18,
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
         14,
-        4,
-        18
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        14,
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        14,
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        14,
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          18,
+          [
+            "has",
+            "l:s"
+          ],
+          14,
+          [
+            "has",
+            "l:c"
+          ],
+          14,
+          [
+            "has",
+            "l:l"
+          ],
+          14,
+          14
+        ]
       ],
-      "circle-color": "#F2F4FF",
-      "circle-stroke-color": "#0C0F24",
+      "circle-color": [
+        "match",
+        [
+          "get",
+          "top_type"
+        ],
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        "#996FDA",
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
+        "#60A7D6",
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        "#4F9B54",
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        "#CB6D9C",
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        "#16CFD8",
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          "#996FDA",
+          [
+            "has",
+            "l:s"
+          ],
+          "#60A7D6",
+          [
+            "has",
+            "l:c"
+          ],
+          "#4F9B54",
+          [
+            "has",
+            "l:l"
+          ],
+          "#CB6D9C",
+          "#16CFD8"
+        ]
+      ],
+      "circle-stroke-color": "#171B38",
       "circle-stroke-width": 1.5,
       "circle-opacity": 1,
       "circle-opacity-transition": {
@@ -4911,213 +6147,267 @@
           "id"
         ],
         -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {
       "icon-image": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        "map-dot",
-        2,
         [
-          "match",
-          [
-            "get",
-            "top_type"
-          ],
-          [
-            "attorney-general"
-          ],
-          "attorney-general",
-          [
-            "board-of-review"
-          ],
-          "board-of-review",
-          [
-            "city-council"
-          ],
-          "city-council",
-          [
-            "city-officer"
-          ],
-          "city-officer",
-          [
-            "community-college-board"
-          ],
-          "community-college-board",
-          [
-            "congress"
-          ],
-          "congress",
-          [
-            "coop-board"
-          ],
-          "coop-board",
-          [
-            "county-assessor"
-          ],
-          "county-assessor",
-          [
-            "county-clerk"
-          ],
-          "county-clerk",
-          [
-            "county-commission"
-          ],
-          "county-commission",
-          [
-            "county-executive"
-          ],
-          "county-executive",
-          [
-            "county-row-other"
-          ],
-          "county-row-other",
-          [
-            "county-treasurer"
-          ],
-          "county-treasurer",
-          [
-            "district-attorney"
-          ],
-          "district-attorney",
-          [
-            "fire-district-board"
-          ],
-          "fire-district-board",
-          [
-            "governor"
-          ],
-          "governor",
-          [
-            "hospital-district-board"
-          ],
-          "hospital-district-board",
-          [
-            "insurance-commissioner"
-          ],
-          "insurance-commissioner",
-          [
-            "labor-commissioner"
-          ],
-          "labor-commissioner",
-          [
-            "legislature"
-          ],
-          "legislature",
-          [
-            "mayor"
-          ],
-          "mayor",
-          [
-            "oil-gas-land-commission"
-          ],
-          "oil-gas-land-commission",
-          [
-            "party-committee"
-          ],
-          "party-committee",
-          [
-            "pension-board"
-          ],
-          "pension-board",
-          [
-            "public-power-board"
-          ],
-          "public-power-board",
-          [
-            "school-board"
-          ],
-          "school-board",
-          [
-            "secretary-of-state"
-          ],
-          "secretary-of-state",
-          [
-            "sheriff"
-          ],
-          "sheriff",
-          [
-            "soil-water-conservation-board"
-          ],
-          "soil-water-conservation-board",
-          [
-            "special-district-other"
-          ],
-          "special-district-other",
-          [
-            "state-appellate-judge"
-          ],
-          "state-appellate-judge",
-          [
-            "state-education-board"
-          ],
-          "state-education-board",
-          [
-            "state-treasurer"
-          ],
-          "state-treasurer",
-          [
-            "statewide-executive-other"
-          ],
-          "statewide-executive-other",
-          [
-            "township-board"
-          ],
-          "township-board",
-          [
-            "transit-board"
-          ],
-          "transit-board",
-          [
-            "trial-judge"
-          ],
-          "trial-judge",
-          [
-            "us-president"
-          ],
-          "us-president",
-          [
-            "us-vice-president"
-          ],
-          "us-vice-president",
-          [
-            "utility-commission"
-          ],
-          "utility-commission",
-          [
-            "water-district-board"
-          ],
-          "water-district-board",
-          "map-dot"
-        ]
+          "attorney-general"
+        ],
+        "attorney-general",
+        [
+          "board-of-review"
+        ],
+        "board-of-review",
+        [
+          "city-council"
+        ],
+        "city-council",
+        [
+          "city-officer"
+        ],
+        "city-officer",
+        [
+          "community-college-board"
+        ],
+        "community-college-board",
+        [
+          "congress"
+        ],
+        "congress",
+        [
+          "coop-board"
+        ],
+        "coop-board",
+        [
+          "county-assessor"
+        ],
+        "county-assessor",
+        [
+          "county-clerk"
+        ],
+        "county-clerk",
+        [
+          "county-commission"
+        ],
+        "county-commission",
+        [
+          "county-executive"
+        ],
+        "county-executive",
+        [
+          "county-row-other"
+        ],
+        "county-row-other",
+        [
+          "county-treasurer"
+        ],
+        "county-treasurer",
+        [
+          "district-attorney"
+        ],
+        "district-attorney",
+        [
+          "fire-district-board"
+        ],
+        "fire-district-board",
+        [
+          "governor"
+        ],
+        "governor",
+        [
+          "hospital-district-board"
+        ],
+        "hospital-district-board",
+        [
+          "insurance-commissioner"
+        ],
+        "insurance-commissioner",
+        [
+          "labor-commissioner"
+        ],
+        "labor-commissioner",
+        [
+          "legislature"
+        ],
+        "legislature",
+        [
+          "mayor"
+        ],
+        "mayor",
+        [
+          "oil-gas-land-commission"
+        ],
+        "oil-gas-land-commission",
+        [
+          "party-committee"
+        ],
+        "party-committee",
+        [
+          "pension-board"
+        ],
+        "pension-board",
+        [
+          "public-power-board"
+        ],
+        "public-power-board",
+        [
+          "school-board"
+        ],
+        "school-board",
+        [
+          "secretary-of-state"
+        ],
+        "secretary-of-state",
+        [
+          "sheriff"
+        ],
+        "sheriff",
+        [
+          "soil-water-conservation-board"
+        ],
+        "soil-water-conservation-board",
+        [
+          "special-district-other"
+        ],
+        "special-district-other",
+        [
+          "state-appellate-judge"
+        ],
+        "state-appellate-judge",
+        [
+          "state-education-board"
+        ],
+        "state-education-board",
+        [
+          "state-treasurer"
+        ],
+        "state-treasurer",
+        [
+          "statewide-executive-other"
+        ],
+        "statewide-executive-other",
+        [
+          "township-board"
+        ],
+        "township-board",
+        [
+          "transit-board"
+        ],
+        "transit-board",
+        [
+          "trial-judge"
+        ],
+        "trial-judge",
+        [
+          "us-president"
+        ],
+        "us-president",
+        [
+          "us-vice-president"
+        ],
+        "us-vice-president",
+        [
+          "utility-commission"
+        ],
+        "utility-commission",
+        [
+          "water-district-board"
+        ],
+        "water-district-board",
+        "map-dot"
       ],
       "icon-size": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        0.5,
-        2,
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        0.8999999999999999,
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
         0.7000000000000001,
-        4,
-        0.8999999999999999
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        0.7000000000000001,
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        0.7000000000000001,
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        0.7000000000000001,
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          0.8999999999999999,
+          [
+            "has",
+            "l:s"
+          ],
+          0.7000000000000001,
+          [
+            "has",
+            "l:c"
+          ],
+          0.7000000000000001,
+          [
+            "has",
+            "l:l"
+          ],
+          0.7000000000000001,
+          0.7000000000000001
+        ]
       ],
       "icon-allow-overlap": true,
       "icon-ignore-placement": false,
@@ -5129,20 +6419,7 @@
       ]
     },
     "paint": {
-      "icon-color": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        "#F2F4FF",
-        2,
-        "#0C0F24"
-      ],
+      "icon-color": "#FFFFFF",
       "icon-opacity": 1,
       "icon-opacity-transition": {
         "duration": 180,
@@ -5194,32 +6471,185 @@
           "id"
         ],
         -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {},
     "paint": {
       "circle-radius": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        10,
-        2,
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        18,
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
         14,
-        4,
-        18
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        14,
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        14,
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        14,
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          18,
+          [
+            "has",
+            "l:s"
+          ],
+          14,
+          [
+            "has",
+            "l:c"
+          ],
+          14,
+          [
+            "has",
+            "l:l"
+          ],
+          14,
+          14
+        ]
       ],
-      "circle-color": "#F2F4FF",
-      "circle-stroke-color": "#0C0F24",
+      "circle-color": [
+        "match",
+        [
+          "get",
+          "top_type"
+        ],
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        "#996FDA",
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
+        "#60A7D6",
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        "#4F9B54",
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        "#CB6D9C",
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        "#16CFD8",
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          "#996FDA",
+          [
+            "has",
+            "l:s"
+          ],
+          "#60A7D6",
+          [
+            "has",
+            "l:c"
+          ],
+          "#4F9B54",
+          [
+            "has",
+            "l:l"
+          ],
+          "#CB6D9C",
+          "#16CFD8"
+        ]
+      ],
+      "circle-stroke-color": "#171B38",
       "circle-stroke-width": 1.5,
       "circle-opacity": 1,
       "circle-opacity-transition": {
@@ -5277,213 +6707,267 @@
           "id"
         ],
         -1
-      ],
-      [
-        "has",
-        "n:rent-housing"
       ]
     ],
     "layout": {
       "icon-image": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        "map-dot",
-        2,
         [
-          "match",
-          [
-            "get",
-            "top_type"
-          ],
-          [
-            "attorney-general"
-          ],
-          "attorney-general",
-          [
-            "board-of-review"
-          ],
-          "board-of-review",
-          [
-            "city-council"
-          ],
-          "city-council",
-          [
-            "city-officer"
-          ],
-          "city-officer",
-          [
-            "community-college-board"
-          ],
-          "community-college-board",
-          [
-            "congress"
-          ],
-          "congress",
-          [
-            "coop-board"
-          ],
-          "coop-board",
-          [
-            "county-assessor"
-          ],
-          "county-assessor",
-          [
-            "county-clerk"
-          ],
-          "county-clerk",
-          [
-            "county-commission"
-          ],
-          "county-commission",
-          [
-            "county-executive"
-          ],
-          "county-executive",
-          [
-            "county-row-other"
-          ],
-          "county-row-other",
-          [
-            "county-treasurer"
-          ],
-          "county-treasurer",
-          [
-            "district-attorney"
-          ],
-          "district-attorney",
-          [
-            "fire-district-board"
-          ],
-          "fire-district-board",
-          [
-            "governor"
-          ],
-          "governor",
-          [
-            "hospital-district-board"
-          ],
-          "hospital-district-board",
-          [
-            "insurance-commissioner"
-          ],
-          "insurance-commissioner",
-          [
-            "labor-commissioner"
-          ],
-          "labor-commissioner",
-          [
-            "legislature"
-          ],
-          "legislature",
-          [
-            "mayor"
-          ],
-          "mayor",
-          [
-            "oil-gas-land-commission"
-          ],
-          "oil-gas-land-commission",
-          [
-            "party-committee"
-          ],
-          "party-committee",
-          [
-            "pension-board"
-          ],
-          "pension-board",
-          [
-            "public-power-board"
-          ],
-          "public-power-board",
-          [
-            "school-board"
-          ],
-          "school-board",
-          [
-            "secretary-of-state"
-          ],
-          "secretary-of-state",
-          [
-            "sheriff"
-          ],
-          "sheriff",
-          [
-            "soil-water-conservation-board"
-          ],
-          "soil-water-conservation-board",
-          [
-            "special-district-other"
-          ],
-          "special-district-other",
-          [
-            "state-appellate-judge"
-          ],
-          "state-appellate-judge",
-          [
-            "state-education-board"
-          ],
-          "state-education-board",
-          [
-            "state-treasurer"
-          ],
-          "state-treasurer",
-          [
-            "statewide-executive-other"
-          ],
-          "statewide-executive-other",
-          [
-            "township-board"
-          ],
-          "township-board",
-          [
-            "transit-board"
-          ],
-          "transit-board",
-          [
-            "trial-judge"
-          ],
-          "trial-judge",
-          [
-            "us-president"
-          ],
-          "us-president",
-          [
-            "us-vice-president"
-          ],
-          "us-vice-president",
-          [
-            "utility-commission"
-          ],
-          "utility-commission",
-          [
-            "water-district-board"
-          ],
-          "water-district-board",
-          "map-dot"
-        ]
+          "attorney-general"
+        ],
+        "attorney-general",
+        [
+          "board-of-review"
+        ],
+        "board-of-review",
+        [
+          "city-council"
+        ],
+        "city-council",
+        [
+          "city-officer"
+        ],
+        "city-officer",
+        [
+          "community-college-board"
+        ],
+        "community-college-board",
+        [
+          "congress"
+        ],
+        "congress",
+        [
+          "coop-board"
+        ],
+        "coop-board",
+        [
+          "county-assessor"
+        ],
+        "county-assessor",
+        [
+          "county-clerk"
+        ],
+        "county-clerk",
+        [
+          "county-commission"
+        ],
+        "county-commission",
+        [
+          "county-executive"
+        ],
+        "county-executive",
+        [
+          "county-row-other"
+        ],
+        "county-row-other",
+        [
+          "county-treasurer"
+        ],
+        "county-treasurer",
+        [
+          "district-attorney"
+        ],
+        "district-attorney",
+        [
+          "fire-district-board"
+        ],
+        "fire-district-board",
+        [
+          "governor"
+        ],
+        "governor",
+        [
+          "hospital-district-board"
+        ],
+        "hospital-district-board",
+        [
+          "insurance-commissioner"
+        ],
+        "insurance-commissioner",
+        [
+          "labor-commissioner"
+        ],
+        "labor-commissioner",
+        [
+          "legislature"
+        ],
+        "legislature",
+        [
+          "mayor"
+        ],
+        "mayor",
+        [
+          "oil-gas-land-commission"
+        ],
+        "oil-gas-land-commission",
+        [
+          "party-committee"
+        ],
+        "party-committee",
+        [
+          "pension-board"
+        ],
+        "pension-board",
+        [
+          "public-power-board"
+        ],
+        "public-power-board",
+        [
+          "school-board"
+        ],
+        "school-board",
+        [
+          "secretary-of-state"
+        ],
+        "secretary-of-state",
+        [
+          "sheriff"
+        ],
+        "sheriff",
+        [
+          "soil-water-conservation-board"
+        ],
+        "soil-water-conservation-board",
+        [
+          "special-district-other"
+        ],
+        "special-district-other",
+        [
+          "state-appellate-judge"
+        ],
+        "state-appellate-judge",
+        [
+          "state-education-board"
+        ],
+        "state-education-board",
+        [
+          "state-treasurer"
+        ],
+        "state-treasurer",
+        [
+          "statewide-executive-other"
+        ],
+        "statewide-executive-other",
+        [
+          "township-board"
+        ],
+        "township-board",
+        [
+          "transit-board"
+        ],
+        "transit-board",
+        [
+          "trial-judge"
+        ],
+        "trial-judge",
+        [
+          "us-president"
+        ],
+        "us-president",
+        [
+          "us-vice-president"
+        ],
+        "us-vice-president",
+        [
+          "utility-commission"
+        ],
+        "utility-commission",
+        [
+          "water-district-board"
+        ],
+        "water-district-board",
+        "map-dot"
       ],
       "icon-size": [
-        "step",
+        "match",
         [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
+          "get",
+          "top_type"
         ],
-        0.5,
-        2,
+        [
+          "attorney-general",
+          "congress",
+          "county-executive",
+          "governor",
+          "mayor",
+          "school-board",
+          "state-appellate-judge",
+          "transit-board",
+          "water-district-board"
+        ],
+        0.8999999999999999,
+        [
+          "board-of-review",
+          "coop-board",
+          "county-row-other",
+          "hospital-district-board",
+          "oil-gas-land-commission",
+          "secretary-of-state",
+          "state-education-board",
+          "trial-judge"
+        ],
         0.7000000000000001,
-        4,
-        0.8999999999999999
+        [
+          "county-assessor",
+          "county-treasurer",
+          "insurance-commissioner",
+          "party-committee",
+          "sheriff",
+          "state-treasurer",
+          "us-president"
+        ],
+        0.7000000000000001,
+        [
+          "city-council",
+          "city-officer",
+          "county-clerk",
+          "district-attorney",
+          "labor-commissioner",
+          "pension-board",
+          "soil-water-conservation-board",
+          "statewide-executive-other",
+          "us-vice-president"
+        ],
+        0.7000000000000001,
+        [
+          "community-college-board",
+          "county-commission",
+          "fire-district-board",
+          "legislature",
+          "public-power-board",
+          "special-district-other",
+          "township-board",
+          "utility-commission"
+        ],
+        0.7000000000000001,
+        [
+          "case",
+          [
+            "has",
+            "l:f"
+          ],
+          0.8999999999999999,
+          [
+            "has",
+            "l:s"
+          ],
+          0.7000000000000001,
+          [
+            "has",
+            "l:c"
+          ],
+          0.7000000000000001,
+          [
+            "has",
+            "l:l"
+          ],
+          0.7000000000000001,
+          0.7000000000000001
+        ]
       ],
       "icon-allow-overlap": true,
       "icon-ignore-placement": false,
@@ -5495,20 +6979,7 @@
       ]
     },
     "paint": {
-      "icon-color": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "o:rent-housing"
-          ],
-          -1
-        ],
-        "#F2F4FF",
-        2,
-        "#0C0F24"
-      ],
+      "icon-color": "#FFFFFF",
       "icon-opacity": 1,
       "icon-opacity-transition": {
         "duration": 180,
@@ -5549,7 +7020,8 @@
       "text-font": [
         "Noto Sans Bold"
       ],
-      "text-size": 12,
+      "text-size": 14,
+      "text-max-width": 8,
       "text-allow-overlap": true,
       "text-ignore-placement": false,
       "text-anchor": [
@@ -5579,7 +7051,7 @@
           "literal",
           [
             0,
-            2.5208333333333335
+            2.1607142857142856
           ]
         ],
         [
@@ -5595,54 +7067,6 @@
       "text-color": "#F2F4FF",
       "text-halo-color": "#0C0F24",
       "text-halo-width": 2
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-you-tag",
-    "type": "symbol",
-    "source": "cr-overlay",
-    "sourceLayer": null,
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": [
-      "==",
-      [
-        "get",
-        "kind"
-      ],
-      "you"
-    ],
-    "layout": {
-      "text-field": [
-        "get",
-        "label"
-      ],
-      "text-font": [
-        "Noto Sans Bold"
-      ],
-      "text-size": 12,
-      "icon-image": "map-box",
-      "icon-text-fit": "both",
-      "icon-text-fit-padding": [
-        4,
-        4,
-        4,
-        4
-      ],
-      "text-anchor": "bottom",
-      "text-offset": [
-        0,
-        -2.1875
-      ],
-      "text-allow-overlap": true,
-      "icon-allow-overlap": true,
-      "text-ignore-placement": false
-    },
-    "paint": {
-      "icon-color": "#F2F4FF",
-      "text-color": "#111433"
     },
     "webOnly": false
   }

@@ -1,16 +1,24 @@
 // MAP-layers: the names of the map's data layers and the order they are drawn in. Pure, with no
 // import of its own, so the journeys read the same list the map is built from (MAP-parity).
 
-export type MapLevel = 'local' | 'county' | 'state' | 'federal';
-/** Layer order, bottom to top. */
-export const MAP_LEVELS: readonly MapLevel[] = ['federal', 'state', 'local', 'county'];
-/** The order sources are handed to the surface (PC7B-49). */
+export type MapLevel = 'federal' | 'state' | 'county' | 'local' | 'special';
+/** The order of the level control, the key and every list: largest area first, then special. */
+export const LEVEL_ORDER: readonly MapLevel[] = ['federal', 'state', 'county', 'local', 'special'];
+/** Layer order, bottom to top: where two levels' lines run together the larger level's is on top. */
+export const MAP_LEVELS: readonly MapLevel[] = ['special', 'local', 'county', 'state', 'federal'];
+/**
+ * The order sources are handed to the surface (PC7B-49). On a phone the layers of one source are
+ * drawn together, so under one anchor this is also the order the layers are drawn in, bottom to top.
+ */
 export const SOURCE_ORDER = [
-  'cr-districts-federal',
-  'cr-districts-state',
+  'cr-precincts',
+  'cr-districts-special',
   'cr-districts-local',
   'cr-districts-county',
+  'cr-districts-state',
+  'cr-districts-federal',
   'cr-mask',
+  'cr-labels',
   'cr-offices',
   'cr-overlay',
 ] as const;
@@ -21,18 +29,33 @@ export const COHORT_LIST: readonly number[] = Array.from(
   { length: COHORTS },
   (_, cohort) => cohort,
 );
-/** The three pin sizes a deadline ring is drawn for, small to large. */
-export const RING_SIZES = ['small', 'medium', 'large'] as const;
+/** The two pin sizes a deadline ring is drawn for, small to large. */
+export const RING_SIZES = ['medium', 'large'] as const;
+/**
+ * The name layers of `cr-labels`, bottom to top; the map library places the topmost first, so a
+ * state's name wins a place over a city's, and a city's over a county's.
+ */
+export const LABEL_LAYERS = [
+  'precinct',
+  'special',
+  'local',
+  'chamber',
+  'congress',
+  'township',
+  'county',
+  'city',
+  'state',
+] as const;
+export type LabelLayer = (typeof LABEL_LAYERS)[number];
 
-/** Ids of one level's layers in the anchor-line group, county's outer line included. */
+/** Ids of one level's line layers in the anchor-line group. */
 export function levelLineIds(level: MapLevel, hover: boolean): string[] {
   return [
+    `cr-${level}-casing`,
+    // Local lines are solid where their dots are too close to read.
+    ...(level === 'local' ? ['cr-local-line-far'] : []),
     `cr-${level}-line`,
-    `cr-${level}-nodata`,
-    ...(level === 'county' ? ['cr-outer-county'] : []),
     ...(hover ? [`cr-${level}-hover-casing`, `cr-${level}-hover-line`] : []),
-    `cr-${level}-you-casing`,
-    `cr-${level}-you-line`,
     `cr-${level}-sel-casing`,
     `cr-${level}-sel-line`,
   ];
@@ -41,16 +64,16 @@ export function levelLineIds(level: MapLevel, hover: boolean): string[] {
 /** Ids of every layer buildLayers returns, in order; with or without the hover layers. */
 export function dataLayerIds(hover: boolean): string[] {
   return [
-    ...MAP_LEVELS.flatMap((level) => [
-      `cr-${level}-fill-a`,
-      `cr-${level}-fill-b`,
-      `cr-${level}-sel-fill`,
-    ]),
+    ...MAP_LEVELS.flatMap((level) => [`cr-${level}-fill`, `cr-${level}-sel-fill`]),
+    'cr-precinct-line',
+    'cr-precinct-sel-casing',
+    'cr-precinct-sel-line',
     ...MAP_LEVELS.flatMap((level) => levelLineIds(level, hover)),
     'cr-overlay-outline-casing',
     'cr-overlay-outline-line',
     'cr-mask',
     'cr-mask-edge',
+    ...LABEL_LAYERS.map((name) => `cr-label-${name}`),
     ...RING_SIZES.flatMap((ring) => [`cr-ring-${ring}-casing`, `cr-ring-${ring}-line`]),
     'cr-bubbles-hit',
     ...COHORT_LIST.flatMap((cohort) => [
@@ -63,11 +86,23 @@ export function dataLayerIds(hover: boolean): string[] {
       `cr-pins-${String(cohort)}-glyph`,
     ]),
     'cr-sel-label',
-    'cr-you-tag',
   ];
 }
 
-/** Ids of the layers a press or a hover is resolved on, topmost first (PM-map rule 7). */
+/** Ids of the name layers, topmost first. */
+export const LABEL_LAYER_IDS: readonly string[] = [...LABEL_LAYERS]
+  .reverse()
+  .map((name) => `cr-label-${name}`);
+
+/** Whether a layer is one of the name layers. */
+export function isLabelLayer(layerId: string): boolean {
+  return LABEL_LAYER_IDS.includes(layerId);
+}
+
+/**
+ * Ids of the layers a press or a hover is resolved on, topmost first (PM-map rule 7): a pin, a
+ * bubble, a name, then the chosen level's district under the point.
+ */
 export function interactiveLayerIds(level: MapLevel): string[] {
-  return ['cr-pins-hit', 'cr-bubbles-hit', `cr-${level}-fill-a`, `cr-${level}-fill-b`];
+  return ['cr-pins-hit', 'cr-bubbles-hit', ...LABEL_LAYER_IDS, `cr-${level}-fill`];
 }
