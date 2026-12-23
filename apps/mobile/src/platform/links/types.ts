@@ -37,6 +37,20 @@ export type BeaconTarget = 'ios' | 'android' | 'desktop';
 
 export type LinksErrorCode = 'links.open_failed';
 
+// ---- PM-links: View Transitions (D-036, MO-card-to-page) ----
+/** One same-document View Transition with at most one shared element; the shape HeroTransitionProvider takes. */
+export type ViewTransitionRequest = {
+  /** The view-transition-name the source and the target share; null for the page crossfade only. */
+  name: string | null;
+  /** The source view's host node (a react-native-web View's DOM element); named before the old state is captured. */
+  source: unknown;
+  /** Navigates, then resolves with the target's host node, or null. */
+  update: () => Promise<unknown>;
+  /** From the motion tokens: the shared element's move, the page crossfade, the easing's control points. */
+  timing: { moveMs: number; fadeMs: number; easing: readonly [number, number, number, number] };
+};
+export type ViewTransitionOutcome = 'transitioned' | 'unsupported' | 'skipped';
+
 export interface Links {
   // PM-links
   /** Opens an https URL outside the app: the system browser on phones, a new tab on the web.
@@ -83,4 +97,13 @@ export interface Links {
   /** Web: records a logged-out nudge click through POST /r/:nudgeId (E-WEB-34) without delaying navigation.
    *  Phones: does nothing. */
   sendBeacon(nudgeId: NudgeId, target: BeaconTarget | null): void;
+
+  // ---- PM-links: View Transitions ----
+  /** Web: true when document.startViewTransition exists, read at each access. Phones: false. */
+  readonly viewTransitionsSupported: boolean;
+  /** Web: runs request.update inside document.startViewTransition with the shared name on the source, then on the
+   *  target, and the durations of request.timing; 'unsupported' after running update alone when the browser has no
+   *  View Transitions; 'skipped' when the browser skipped or aborted it (the update has still run). Phones: runs update
+   *  and answers 'unsupported'. Never rejects. */
+  readonly runViewTransition: (request: ViewTransitionRequest) => Promise<ViewTransitionOutcome>;
 }

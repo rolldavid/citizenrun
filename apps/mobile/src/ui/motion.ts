@@ -1165,3 +1165,78 @@ export function clearOncePerItem(): void {
   }
   visitsEntered.clear();
 }
+
+/** The two values of an overlay flight: how far the flying zone has gone, and the opacity of the rest. */
+export type HeroTimeline = { progress: SharedValue<number>; rest: SharedValue<number> };
+
+/** The fade of what does not fly, and of anything a transition fades at its shortest. */
+const HERO_FADE = { duration: motion.duration.fade, easing: EASE_OUT, reduceMotion: NEVER };
+
+/**
+ * MO-card-to-page, MO-grid-to-post. Forward: progress 0 to 1 over motion.duration[move] on easeOut;
+ * rest 1 to 0 over motion.duration.fade from the start. Reverse: progress 1 to 0 over
+ * motion.duration[move]; rest 0 to 1 over motion.duration.fade, ending with the move.
+ * onLanded(finished) runs on the JS thread when progress ends. The caller has already chosen the
+ * form of the navigation, so nothing here shortens itself under reduced motion.
+ */
+export function playHeroFlight(
+  t: HeroTimeline,
+  move: 'cardToPage' | 'gridToPost',
+  direction: 'forward' | 'reverse',
+  onLanded: (finished: boolean) => void,
+): void {
+  const forward = direction === 'forward';
+  const moveMs = motion.duration[move];
+  t.progress.set(forward ? 0 : 1);
+  t.rest.set(forward ? 1 : 0);
+  t.progress.set(
+    withTiming(
+      forward ? 1 : 0,
+      { duration: moveMs, easing: EASE_OUT, reduceMotion: NEVER },
+      (finished) => {
+        'worklet';
+        scheduleOnRN(onLanded, finished === true);
+      },
+    ),
+  );
+  t.rest.set(
+    forward
+      ? withTiming(0, HERO_FADE)
+      : withDelay(moveMs - motion.duration.fade, withTiming(1, HERO_FADE), NEVER),
+  );
+}
+
+/** Stops a running flight and sets its end values at once (MO-card-to-page: interruptible). */
+export function landHeroFlight(t: HeroTimeline, direction: 'forward' | 'reverse'): void {
+  const forward = direction === 'forward';
+  cancelAnimation(t.progress);
+  cancelAnimation(t.rest);
+  t.progress.set(forward ? 1 : 0);
+  t.rest.set(forward ? 0 : 1);
+}
+
+/** An opacity run on easeOut over one of the three durations a shared transition uses. */
+export function playOpacity(
+  value: SharedValue<number>,
+  to: 0 | 1,
+  duration: 'fade' | 'cardToPage' | 'gridToPost',
+  onDone?: (finished: boolean) => void,
+): void {
+  const timing = { duration: motion.duration[duration], easing: EASE_OUT, reduceMotion: NEVER };
+  if (onDone === undefined) {
+    value.set(withTiming(to, timing));
+    return;
+  }
+  value.set(
+    withTiming(to, timing, (finished) => {
+      'worklet';
+      scheduleOnRN(onDone, finished === true);
+    }),
+  );
+}
+
+/** Cancels any running opacity animation and sets the value at once (a cut). */
+export function setOpacityNow(value: SharedValue<number>, to: 0 | 1): void {
+  cancelAnimation(value);
+  value.set(to);
+}

@@ -39,25 +39,31 @@ const followed = vi.hoisted(() => {
   return state;
 });
 
+/** As much of a press event as the router's link reads and calls. */
+type Pressed = { defaultPrevented?: boolean; preventDefault?: () => void } | undefined;
+
 // The router's link hands `href`, the link role, `target` and `rel` to its one child as plain
 // props, and the web's press target reads the last two only from its own anchor prop. It also hands
-// the child a press handler of its own, which runs after the child's and follows the address. This
-// stand-in does what the router does, so the cases below see the anchor a browser would get and the
-// order a press runs in.
+// the child a press handler of its own, which runs after the child's: unless that one has prevented
+// the event's default, it follows the address and keeps the browser from loading the page itself.
+// This stand-in does what the router does, so the cases below see the anchor a browser would get
+// and the order a press runs in.
 vi.mock('expo-router', () => ({
   Link: (props: {
     href: string;
     target?: string;
     rel?: string;
-    children: ReactElement<{ onPress?: (event: unknown) => void }>;
+    children: ReactElement<{ onPress?: (event: Pressed) => void }>;
   }): ReactElement =>
     cloneElement(props.children, {
       href: props.href,
       role: 'link',
       target: props.target,
       rel: props.rel,
-      onPress: (event: unknown) => {
+      onPress: (event: Pressed) => {
         props.children.props.onPress?.(event);
+        if (event?.defaultPrevented === true) return;
+        event?.preventDefault?.();
         followed.order.push(`follow ${props.href}`);
       },
     } as Record<string, unknown>), // the child's props are not known to the stand-in
@@ -261,7 +267,8 @@ describe('Pressable', () => {
     const element = draw({ onPress, haptic: 'light' });
     fireEvent.click(element);
     expect(onPress).toHaveBeenCalledTimes(1);
-    expect(onPress).toHaveBeenCalledWith();
+    // The handler is given the press event and nothing else.
+    expect(onPress.mock.calls[0]).toHaveLength(1);
     expect(hapticsFake.calls).toEqual([{ method: 'impact', weight: 'light' }]);
 
     // Each haptic name reaches the platform module as its own call.
@@ -798,12 +805,9 @@ describe('Pressable', () => {
     });
     expect(link.tagName).toBe('A');
     expect(link.getAttribute('href')).toBe(address);
-    // The page loads nothing: the router keeps the browser from following the anchor itself.
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-    });
-    // The control's own handler first, then the address, exactly once each.
-    fireEvent.click(link);
+    // The control's own handler first, then the address, exactly once each. The page loads
+    // nothing: the router keeps the browser from following the anchor itself.
+    expect(fireEvent.click(link)).toBe(false);
     expect(followed.order).toEqual(['onPress', `follow ${address}`]);
     // The handler never keeps the link from being followed, and a haptic changes nothing of it.
     followed.order = [];
@@ -815,17 +819,11 @@ describe('Pressable', () => {
         followed.order.push('onPress');
       },
     });
-    felt.addEventListener('click', (event) => {
-      event.preventDefault();
-    });
     fireEvent.click(felt);
     expect(followed.order).toEqual(['onPress', `follow ${address}`]);
     // A link with an address and no handler is followed as before.
     followed.order = [];
     const plain = draw({ role: 'link', href: address });
-    plain.addEventListener('click', (event) => {
-      event.preventDefault();
-    });
     fireEvent.click(plain);
     expect(followed.order).toEqual([`follow ${address}`]);
     // A link that waits, and a disabled one, run neither.
@@ -842,6 +840,61 @@ describe('Pressable', () => {
       fireEvent.click(still);
     }
     expect(followed.order).toEqual([]);
+  });
+
+  it('onPress receives the press event', () => {
+    const seen: { metaKey: unknown; type: unknown }[] = [];
+    const read = (event: { type?: unknown; nativeEvent: object }): void => {
+      const native: { metaKey?: unknown } = event.nativeEvent;
+      seen.push({ metaKey: native.metaKey, type: event.type });
+    };
+    // A click with the key that opens a link in a new tab: the handler reads the key from the event.
+    fireEvent.click(draw({ onPress: read }), { metaKey: true });
+    fireEvent.click(draw({ onPress: read }));
+    expect(seen).toEqual([
+      { metaKey: true, type: 'click' },
+      { metaKey: false, type: 'click' },
+    ]);
+    // A link's handler is given the same event the link is followed by.
+    seen.length = 0;
+    const link = draw({ role: 'link', href: '/office/fixture-office', onPress: read });
+    fireEvent.click(link, { metaKey: true });
+    expect(seen).toEqual([{ metaKey: true, type: 'click' }]);
+    // A key press is a press too: Space on a role the page presses by a click of its own.
+    seen.length = 0;
+    pressKey(draw({ role: 'checkbox', onPress: read }), ' ');
+    expect(seen).toEqual([{ metaKey: false, type: 'click' }]);
+  });
+
+  it('a prevented press does not follow the link', () => {
+    const address = '/office/fixture-office';
+    const taken = draw({
+      role: 'link',
+      href: address,
+      haptic: 'light',
+      onPress: (event) => {
+        followed.order.push('onPress');
+        event.preventDefault();
+      },
+    });
+    // The handler took the press: it ran once, the haptic played, and the address was not followed.
+    const browserFollows = fireEvent.click(taken);
+    expect(followed.order).toEqual(['onPress']);
+    expect(hapticsFake.calls).toHaveLength(1);
+    // The browser does not load the anchor's address either: the click itself is cancelled.
+    expect(browserFollows).toBe(false);
+
+    // A handler that prevents nothing leaves the link to be followed, after it.
+    followed.order = [];
+    const left = draw({
+      role: 'link',
+      href: address,
+      onPress: () => {
+        followed.order.push('onPress');
+      },
+    });
+    fireEvent.click(left);
+    expect(followed.order).toEqual(['onPress', `follow ${address}`]);
   });
 
   it('an in-app address renders an anchor in the same tab', () => {

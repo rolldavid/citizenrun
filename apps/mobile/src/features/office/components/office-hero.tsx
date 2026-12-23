@@ -8,7 +8,6 @@ import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import type { OfficeReadyData } from '@/features/office/view-models/office.types';
-import { goBack } from '@/lib/navigation';
 import { Avatar, avatarInitials } from '@/ui/components/avatar';
 import { WordSpace } from '@/ui/components/fact-row';
 import { FactTile, FactTiles } from '@/ui/components/fact-tile';
@@ -28,7 +27,13 @@ import { useOfficeSheets } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentHero } from './present-office';
 
-export type OfficeHeroProps = { data: OfficeReadyData; t: TFunction; ctx: CardContext };
+export type OfficeHeroProps = {
+  data: OfficeReadyData;
+  t: TFunction;
+  ctx: CardContext;
+  /** The bar's way back: the page's own. */
+  onBack: () => void;
+};
 
 /** The drawing's side on the hero's plate. */
 const DRAWING = size.avatar.xl;
@@ -238,11 +243,6 @@ function HolderCard({
   );
 }
 
-/** Back from the office page: where the person came from, or Home on a direct load. */
-function leave(): void {
-  goBack('/');
-}
-
 /**
  * Block 1: the page's hero (C-Hero, D-907). The bar with the way back and the share action, the
  * lead issue, the office as the page's heading, its place and election and its drawing on the
@@ -250,7 +250,7 @@ function leave(): void {
  * facts a person asks first; then the holder as a row card and the tiles' sources. Every word is
  * text, read in the order it is drawn, and none of it is cut at any text size.
  */
-export function OfficeHero({ data, t, ctx }: OfficeHeroProps): JSX.Element {
+export function OfficeHero({ data, t, ctx, onBack }: OfficeHeroProps): JSX.Element {
   const page = useOfficeSheets();
   const hero = presentHero(data, t, ctx, page);
   // Every link opens the complete sheet. Combine equal confidence levels without
@@ -266,7 +266,7 @@ export function OfficeHero({ data, t, ctx }: OfficeHeroProps): JSX.Element {
       appBar={{
         variant: 'screen',
         title: hero.title,
-        onBack: leave,
+        onBack,
         // On the hero the bar draws its action as a glass disc (C-AppBar).
         action:
           data.share === null
@@ -331,7 +331,7 @@ export function OfficeHero({ data, t, ctx }: OfficeHeroProps): JSX.Element {
           )}
         </>
       }
-      testID={OFFICE_TEST_IDS.hero}
+      testID={OFFICE_TEST_IDS.heroSurface}
     />
   );
 }
