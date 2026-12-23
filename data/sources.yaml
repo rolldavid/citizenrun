@@ -49194,3 +49194,133 @@
   notes: 'Verified 2026-12-23: robots.txt on idcounties.org answered 200 with empty Disallow. Reads county headings and validated official county root websites across Idaho counties (43 rows, droppedContact: 0).'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-danr-conservation
+  kind: crawl_host
+  name: 'South Dakota DANR Conservation District Supervisors Directory'
+  publisher: 'South Dakota Department of Agriculture and Natural Resources'
+  url: https://apps.sd.gov/ag60consdistdir/Print.ashx?type=Directory
+  terms_url: https://danr.sd.gov/ContactUs/default.aspx
+  terms_read_on: 2026-12-23
+  basis: 'Official public directory of South Dakota Conservation District officials published by the South Dakota Department of Agriculture and Natural Resources. The sd.gov disclaimer redirects to a sign-in page when fetched; no published term seen limits automated reading or reuse of public elected-official rosters.'
+  licence_spdx: null
+  attribution: 'South Dakota Department of Agriculture and Natural Resources'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: SD
+  hosts: [apps.sd.gov]
+  robots_decisions:
+    - {
+        url: 'https://apps.sd.gov/ag60consdistdir/Print.ashx?type=Directory',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on apps.sd.gov answered 404 (every path allowed). Single-request PDF alphabetical listing (Name, Title, District only; zero contact columns) covering all 69 South Dakota Conservation Districts; emits only elected Supervisors (SDCL § 38-8-39) and excludes Employees, District Conservationists (DC), and Advisors.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-askted-school-websites
+  kind: crawl_host
+  name: 'Texas TEA AskTED Public School Districts Websites Directory'
+  publisher: 'Texas Education Agency (Texas Open Data Portal)'
+  url: "https://data.texas.gov/resource/hzek-udky.json?$select=district_name,county_name,district_type,district_web_page_address&$where=district_type='INDEPENDENT'&$group=district_name,county_name,district_type,district_web_page_address&$order=district_name+ASC&$limit=5000"
+  terms_url: https://data.texas.gov/
+  terms_read_on: 2026-12-23
+  basis: 'Official public open-data directory published by the Texas Education Agency on the Texas Open Data Portal with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Texas Education Agency'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TX
+  hosts: [data.texas.gov]
+  robots_decisions:
+    - {
+        url: "https://data.texas.gov/resource/hzek-udky.json?$select=district_name,county_name,district_type,district_web_page_address&$where=district_type='INDEPENDENT'&$group=district_name,county_name,district_type,district_web_page_address&$order=district_name+ASC&$limit=5000",
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on data.texas.gov answered 200 and allows /resource/hzek-udky.json. Single SoQL-grouped JSON query requesting only district name, county, type, and website URL for Texas Independent School Districts; zero contact columns are fetched.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-ospi-school-websites
+  kind: crawl_host
+  name: 'Washington OSPI Public School Districts Websites Directory'
+  publisher: 'Washington Office of Superintendent of Public Instruction'
+  url: https://ospi.k12.wa.us/about-ospi/about-school-districts/websites-and-contact-info
+  terms_url: https://ospi.k12.wa.us/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official public school district directory published by the Washington Office of Superintendent of Public Instruction. Privacy Policy contains standard visitor privacy notices with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Washington Office of Superintendent of Public Instruction'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WA
+  hosts: [ospi.k12.wa.us]
+  robots_decisions:
+    - {
+        url: 'https://ospi.k12.wa.us/about-ospi/about-school-districts/websites-and-contact-info',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on ospi.k12.wa.us answered 200 and allows /about-ospi/about-school-districts/websites-and-contact-info. Reads paginated HTML directory (7 pages) for regular Washington public school districts (3-digit numeric ESD code) and official websites; street addresses are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-vaswcd-websites
+  kind: crawl_host
+  name: 'Virginia VASWCD Soil and Water Conservation District Websites Directory'
+  publisher: 'Virginia Association of Soil and Water Conservation Districts'
+  url: https://vaswcd.org/districts-by-countycity/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public lookup table mapping Virginia counties and cities to their Soil and Water Conservation Districts and official websites; no restrictive terms of use page found on the site.'
+  licence_spdx: null
+  attribution: 'Virginia Association of Soil and Water Conservation Districts'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: VA
+  hosts: [vaswcd.org]
+  robots_decisions:
+    - {
+        url: 'https://vaswcd.org/districts-by-countycity/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on vaswcd.org answered 200 with Allow: / and Crawl-delay: 5. Single-page HTML lookup table emitting validated official Virginia SWCD websites and excluding social media pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-opendata-library-districts
+  kind: crawl_host
+  name: 'Oregon Open Data Public Library Districts Websites Directory'
+  publisher: 'State Library of Oregon (Oregon Open Data Portal)'
+  url: "https://data.oregon.gov/resource/6x9d-idz4.json?$select=libraryname,county,type_of_library,location_type,website&$where=type_of_library='Public'+AND+location_type='Main'&$order=libraryname+ASC&$limit=1000"
+  terms_url: https://www.oregon.gov/pages/terms-and-conditions.aspx
+  terms_read_on: 2026-12-23
+  basis: 'Official public open-data library directory published by the State Library of Oregon under Oregon Public Records Law (ORS ch. 192) with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'State Library of Oregon'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [data.oregon.gov]
+  robots_decisions:
+    - {
+        url: "https://data.oregon.gov/resource/6x9d-idz4.json?$select=libraryname,county,type_of_library,location_type,website&$where=type_of_library='Public'+AND+location_type='Main'&$order=libraryname+ASC&$limit=1000",
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on data.oregon.gov answered 200 and allows /resource/6x9d-idz4.json. Single Socrata JSON query selecting only Main public library special districts and validated official websites; phones, emails, and street addresses are never fetched.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

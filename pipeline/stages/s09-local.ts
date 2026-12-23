@@ -1784,6 +1784,26 @@ import {
   ID_IAC_COUNTY_WEBSITES,
   readIdIacCountyWebsites,
 } from '../sources/state-local-rosters/id-iac-county-websites.ts';
+import {
+  SD_DANR_CONSERVATION,
+  readSdConservation,
+} from '../sources/state-local-rosters/sd-conservation.ts';
+import {
+  TX_ASKTED_SCHOOL_WEBSITES,
+  readTxSchoolWebsites,
+} from '../sources/state-local-rosters/tx-school-websites.ts';
+import {
+  WA_OSPI_SCHOOL_WEBSITES,
+  readWaOspiSchoolWebsites,
+} from '../sources/state-local-rosters/wa-school-websites.ts';
+import {
+  VA_VASWCD_WEBSITES,
+  readVaVaswcdWebsites,
+} from '../sources/state-local-rosters/va-conservation-websites.ts';
+import {
+  OR_OPENDATA_LIBRARY_DISTRICTS,
+  readOrLibraryDistricts,
+} from '../sources/state-local-rosters/or-library-websites.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
@@ -6745,6 +6765,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [OR_BLUEBOOK_COUNTIES.key, (ctx) => readOregonBlueBookCounties(ctx)],
     [OR_BLUEBOOK_CITIES.key, (ctx) => readOrBlueBookCities(ctx)],
     [OR_ODA_SWCD_DIRECTORS.key, readOrOdaSwcdDirectors],
+    [OR_OPENDATA_LIBRARY_DISTRICTS.key, readOrLibraryDistricts],
     [OR_MULTNOMAH_COMMISSION.key, readMultnomahCommission],
     [OR_JUDGES.key, readOrJudges],
     [OR_ODA_SWCD.key, (ctx) => readOrOdaSwcd(ctx)],
@@ -6812,6 +6833,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   SD: [
     [SD_MANUAL.key, readSouthDakotaManual],
+    [SD_DANR_CONSERVATION.key, (ctx) => readSdConservation(ctx)],
     [SD_JUDGES.key, readSdJudges],
     [SD_SUPREME_COURT.key, readSdSupremeCourt],
     [SD_SCHOOL_WEBSITES.key, (ctx) => readSdSchoolWebsites(ctx)],
@@ -6869,6 +6891,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_TRAVIS_COMMISSION.key, readTravisCommission],
     [TX_DALLAS_COMMISSION.key, readDallasCommission],
     [TX_HARRIS_OFFICIALS.key, readTxHarrisOfficials],
+    [TX_ASKTED_SCHOOL_WEBSITES.key, readTxSchoolWebsites],
   ],
   UT: [
     [UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)],
@@ -6882,6 +6905,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [VA_SHERIFFS.key, readVaSheriffs],
     [VA_GOV_WEBSITES.key, readVaWebsites],
     [VA_DCR_SWCD_DIRECTORS.key, readVaDcrSwcdDirectors],
+    [VA_VASWCD_WEBSITES.key, readVaVaswcdWebsites],
     [VA_FAIRFAX_SUPERVISORS.key, readFairfaxSupervisors],
     [VA_CASC_ATTORNEYS.key, readVaCascAttorneys],
   ],
@@ -6895,6 +6919,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],
     [WA_DOR_COUNTY_WEBSITES.key, readWaDorCountyWebsites],
     [WA_SCC_CONSERVATION_DISTRICTS.key, readWaSccConservationDistricts],
+    [WA_OSPI_SCHOOL_WEBSITES.key, readWaOspiSchoolWebsites],
     [WA_PDC_OFFICIALS.key, (ctx) => readWaPdcOfficials(ctx)],
     [WA_CONSERVATION_DISTRICTS.key, readWaConservationDistricts],
     [WA_SEATTLE_COUNCIL.key, readWaSeattleCouncil],
