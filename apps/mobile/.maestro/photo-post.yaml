@@ -57,7 +57,10 @@ tags:
 - tapOn:
     id: 'post.tag-row'
 # The office's title, read from the local stack the flow runs against.
-- evalScript: "${output.officeTitle = json(http.get((typeof API_ORIGIN === 'undefined' ? 'http://localhost:8080' : API_ORIGIN) + '/v1/offices/' + officeWithDeadline).body).title}"
+- runScript:
+    file: scripts/office-title.js
+    env:
+      OFFICE: ${officeWithDeadline}
 - tapOn:
     id: 'post.tag-office-search'
 - inputText: ${output.officeTitle}
