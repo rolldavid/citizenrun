@@ -347,8 +347,41 @@ export function parseWaJurisdiction(
   return null;
 }
 
+const WA_COUNTY_ROW_TITLES: Readonly<Record<string, string>> = Object.freeze({
+  'County Assessor': 'Assessor',
+  'County Auditor': 'Auditor',
+  'County Clerk': 'Clerk',
+  'County Coroner': 'Coroner',
+  'County Prosecutor': 'Prosecuting Attorney',
+  'County Sheriff': 'Sheriff',
+  'County Treasurer': 'Treasurer',
+});
+
+/** Maps a Washington PDC county row-officer entry to its canonical county office title. */
+export function waPdcRowOfficeTitle(unitName: string, officeTitle: string): string | null {
+  const suffix = WA_COUNTY_ROW_TITLES[officeTitle];
+  if (suffix === undefined) return null;
+  const trimmed = words(unitName);
+  if (trimmed === '') return null;
+  const county = /\s+County$/iu.test(trimmed) ? trimmed : `${trimmed} County`;
+  return `${county} ${suffix}`;
+}
+
+const SEAT_KIND_MAP: Readonly<Record<string, string>> = Object.freeze({
+  position: 'Position',
+  pos: 'Position',
+  district: 'District',
+  dist: 'District',
+  ward: 'Ward',
+  seat: 'Seat',
+  place: 'Place',
+  division: 'Division',
+  zone: 'Zone',
+  post: 'Post',
+});
+
 const SEAT_PATTERN =
-  /\b(Position|District|Ward|Seat|Place|Division|Zone)\s+(?:No\.?\s*|#\s*)?([0-9A-Z]{1,4})\b/iu;
+  /\b(Position|Pos\.?|District|Dist\.?|Ward|Seat|Place|Division|Zone|Post)\s*(?:No\.?\s*|Number\s*|#\s*)?(\d{1,3}[A-Z]?|[A-Z])\b/iu;
 
 /** Extracts a concise seat label (`Position 4`, `District 2`, `At Large`) from a WA PDC `position` string. */
 export function parseWaSeat(raw: string | undefined): string | null {
@@ -356,10 +389,13 @@ export function parseWaSeat(raw: string | undefined): string | null {
   if (text === '') return null;
   const match = SEAT_PATTERN.exec(text);
   if (match !== null) {
-    const label = match[1] ?? '';
-    const num = match[2] ?? '';
-    const normalizedLabel = label.charAt(0).toUpperCase() + label.slice(1).toLowerCase();
-    return `${normalizedLabel} ${num.toUpperCase()}`;
+    const rawKind = (match[1] ?? '').toLowerCase().replace(/\.$/u, '');
+    const normalizedLabel = SEAT_KIND_MAP[rawKind];
+    const rawId = (match[2] ?? '').toUpperCase();
+    const id = /^\d+[A-Z]?$/u.test(rawId) ? rawId.replace(/^0+(?=\d)/u, '') : rawId;
+    if (normalizedLabel !== undefined && id !== '' && id !== '0') {
+      return `${normalizedLabel} ${id}`;
+    }
   }
   if (/\bat[-\s]?large\b/iu.test(text)) return 'At Large';
   return null;

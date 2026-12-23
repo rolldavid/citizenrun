@@ -38,7 +38,7 @@ import { z } from 'zod';
 import { loadBodiesRegisters } from '../crawl/bodies-discover.ts';
 import type { SiteCandidate } from '../crawl/bodies-discover.ts';
 import type { GoverningBodyRow } from '../crawl/registry-schema.ts';
-import { seatLabelOf } from '../crawlers/parsers/bodies/index.ts';
+import { seatKey } from '../crawlers/parsers/bodies/index.ts';
 import { meetingClassesOf } from '../crawlers/parsers/bodies/sentences.ts';
 import { contactFreeQuote, termEndDate } from '../extract/holder-details.ts';
 import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
@@ -485,6 +485,7 @@ import {
 import {
   WA_PDC_OFFICIALS,
   readWaPdcOfficials,
+  waPdcRowOfficeTitle,
 } from '../sources/state-local-rosters/wa-pdc-officials.ts';
 import {
   ohioCommitteeSources,
@@ -1927,6 +1928,7 @@ import {
   bodyFacts,
   loadStateBodies,
   metropolitanDistrict,
+  officeSeatLabel,
   placeMember,
   readBodyPages,
 } from './local/bodies.ts';
@@ -2678,10 +2680,12 @@ export type RosterHolding = {
   readonly website: string | null;
 };
 
-const FULL_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const IsoDateSchema = z.iso.date();
 
 function fullDate(value: string | null | undefined): string | null {
-  return value !== null && value !== undefined && FULL_DATE.test(value) ? value : null;
+  return value !== null && value !== undefined && IsoDateSchema.safeParse(value).success
+    ? value
+    : null;
 }
 
 function medium(sourceUrl: string, quote: string, checkedAt: string): FieldMetaRow {
@@ -2729,13 +2733,144 @@ function unitKinds(kind: DirectoryHolder['unit_kind']): readonly BJurisdiction['
   }
 }
 
-/** Place key with additional Mount/Mt, Sainte/Ste, and plantation/CDP folding for directory matching. */
+/** Place key with additional Mount/Mt, Sainte/Ste, consolidated/charter, and plantation/CDP folding for directory matching. */
 function directoryPlaceKey(name: string): string {
   const normalized = name
+    .replace(
+      /^(?:the\s+)?(?:parish|charter\s+township|civil\s+township|consolidated\s+city(?:-county)?|metropolitan\s+government)\s+of\s+/iu,
+      '',
+    )
     .replace(/\bmt\.?\s+/giu, 'mount ')
     .replace(/\bste\.?\s+/giu, 'sainte ')
-    .replace(/\s+(?:plantation|cdp)$/iu, '');
+    .replace(/\s+(?:plantation|cdp|civil\s+township|consolidated\s+city(?:-county)?)$/iu, '');
   return placeKey(normalized);
+}
+
+function sortedTokensKey(spaced: string): string {
+  const tokens = spaced.split(' ').filter((token) => token !== '');
+  return tokens.length >= 2 ? [...tokens].sort().join(' ') : '';
+}
+
+function specialDistrictRelaxedBag(name: string): string {
+  const tokens = districtFallbackKey(name)
+    .split(' ')
+    .filter((token) => token !== '');
+  if (tokens.length < 2) return '';
+  const hasConservation = tokens.includes('conservation');
+  const hasHospital = tokens.includes('hospital');
+  const filtered = tokens.filter((token) => {
+    if (hasConservation && token === 'county') return false;
+    if (hasHospital && token === 'public') return false;
+    return true;
+  });
+  return filtered.length >= 2 ? [...filtered].sort().join(' ') : '';
+}
+
+const SCHOOL_TOKENS: Readonly<Record<string, string>> = {
+  sd: 'school district',
+  isd: 'independent school district',
+  usd: 'unified school district',
+  cusd: 'community unit school district',
+  ccsd: 'community consolidated school district',
+  uhsd: 'union high school district',
+  dist: 'district',
+  distr: 'district',
+  sch: 'school',
+  schl: 'school',
+  schs: 'schools',
+  schls: 'schools',
+  pub: 'public',
+  co: 'county',
+  cnty: 'county',
+  ind: 'independent',
+  indep: 'independent',
+  unif: 'unified',
+  cons: 'consolidated',
+  consol: 'consolidated',
+  comm: 'community',
+  elem: 'elementary',
+  jt: 'joint',
+  jnt: 'joint',
+  st: 'saint',
+  ste: 'sainte',
+  mt: 'mount',
+  ft: 'fort',
+  vly: 'valley',
+  spgs: 'springs',
+  crk: 'creek',
+  hts: 'heights',
+  hgts: 'heights',
+};
+
+const SCHOOL_DROPPED: ReadonlySet<string> = new Set(['the', 'of', 'no', 'number', 'num', 'in']);
+const SCHOOL_BOILERPLATE: ReadonlySet<string> = new Set([
+  'school',
+  'schools',
+  'district',
+  'public',
+  'unified',
+  'independent',
+  'consolidated',
+  'community',
+  'unit',
+  'union',
+  'joint',
+  'elementary',
+  'high',
+  'division',
+  'system',
+  'board',
+  'education',
+]);
+
+/** Normalized school-district comparison key handling common abbreviations, `No.`, leading zeros, and district codes. */
+function schoolDistrictKey(name: string): string {
+  const prepared = name
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/['’]/gu, '')
+    .replace(/&/gu, ' and ')
+    .replace(/#/gu, ' ')
+    .replace(/\b(re|r|jt|c)\s*-\s*0*(\d+[a-z]?)\b/gu, '$1$2')
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+  const rawTokens = prepared === '' ? [] : prepared.split(' ');
+  const expanded: string[] = [];
+  for (let i = 0; i < rawTokens.length; i += 1) {
+    const token = rawTokens[i] ?? '';
+    if (token === '') continue;
+    const next = rawTokens[i + 1] ?? '';
+    if ((token === 're' || token === 'r' || token === 'jt') && /^\d+[a-z]?$/u.test(next)) {
+      expanded.push(`${token}${next.replace(/^0+(?=\d)/u, '')}`);
+      i += 1;
+      continue;
+    }
+    if (/^\d+$/u.test(token)) {
+      expanded.push(String(Number(token)));
+      continue;
+    }
+    if (/^0+\d+[a-z]$/u.test(token)) {
+      expanded.push(token.replace(/^0+(?=\d)/u, ''));
+      continue;
+    }
+    const mapped = SCHOOL_TOKENS[token];
+    if (mapped !== undefined) {
+      expanded.push(...mapped.split(' '));
+    } else {
+      expanded.push(token);
+    }
+  }
+  return expanded.filter((token) => token !== '' && !SCHOOL_DROPPED.has(token)).join(' ');
+}
+
+/** Secondary school-district key removing generic organizational words while preserving geographic words and numbers. */
+function schoolDistrictFallbackKey(name: string): string {
+  const withoutParens = name.replace(/\s*\([^)]*\)\s*/gu, ' ').trim();
+  const base = schoolDistrictKey(withoutParens !== '' ? withoutParens : name);
+  if (base === '') return '';
+  const kept = base.split(' ').filter((token) => token !== '' && !SCHOOL_BOILERPLATE.has(token));
+  return kept.join(' ');
 }
 
 /** The one unit of the state with the row's name and a kind it can be; null when none or several. */
@@ -2757,7 +2892,65 @@ export function directoryUnit(
     const fallback = units.filter(
       (unit) => kinds.includes(unit.kind) && districtFallbackKey(unit.name) === fallbackKey,
     );
-    return fallback.length === 1 ? (fallback[0]?.source_key ?? null) : null;
+    if (fallback.length === 1) return fallback[0]?.source_key ?? null;
+    if (fallback.length > 1) return null;
+    const bagKey = sortedTokensKey(fallbackKey);
+    if (bagKey !== '') {
+      const byBag = units.filter(
+        (unit) =>
+          kinds.includes(unit.kind) && sortedTokensKey(districtFallbackKey(unit.name)) === bagKey,
+      );
+      if (byBag.length === 1) return byBag[0]?.source_key ?? null;
+      if (byBag.length > 1) return null;
+    }
+    const relaxedKey = specialDistrictRelaxedBag(row.unit_name);
+    if (relaxedKey !== '') {
+      const byRelaxed = units.filter(
+        (unit) => kinds.includes(unit.kind) && specialDistrictRelaxedBag(unit.name) === relaxedKey,
+      );
+      if (byRelaxed.length === 1) return byRelaxed[0]?.source_key ?? null;
+    }
+    return null;
+  }
+  if (row.unit_kind === 'school_district') {
+    const key = schoolDistrictKey(row.unit_name);
+    if (key === '') return null;
+    const exact = units.filter(
+      (unit) => kinds.includes(unit.kind) && schoolDistrictKey(unit.name) === key,
+    );
+    if (exact.length === 1) return exact[0]?.source_key ?? null;
+    if (exact.length > 1) return null;
+    const fallbackKey = schoolDistrictFallbackKey(row.unit_name);
+    if (fallbackKey === '') return null;
+    const fallback = units.filter(
+      (unit) => kinds.includes(unit.kind) && schoolDistrictFallbackKey(unit.name) === fallbackKey,
+    );
+    if (fallback.length === 1) return fallback[0]?.source_key ?? null;
+    if (fallback.length > 1) return null;
+    const bagKey = sortedTokensKey(fallbackKey);
+    if (bagKey !== '') {
+      const byBag = units.filter(
+        (unit) =>
+          kinds.includes(unit.kind) &&
+          sortedTokensKey(schoolDistrictFallbackKey(unit.name)) === bagKey,
+      );
+      if (byBag.length === 1) return byBag[0]?.source_key ?? null;
+      if (byBag.length > 1) return null;
+    }
+    // When a directory appends a numeric district code (`Seattle SD 001`) while the modeled unit
+    // omits any number (`Seattle Public Schools`), match only if the stem is unique and the unit
+    // carries no conflicting number.
+    const stemMatch = /^(.+?)\s+\d+$/u.exec(fallbackKey);
+    const stem = stemMatch?.[1]?.trim() ?? '';
+    if (stem !== '' && !/\d/u.test(stem)) {
+      const byStem = units.filter((unit) => {
+        if (!kinds.includes(unit.kind)) return false;
+        const unitKey = schoolDistrictFallbackKey(unit.name);
+        return unitKey === stem;
+      });
+      if (byStem.length === 1) return byStem[0]?.source_key ?? null;
+    }
+    return null;
   }
   const key = directoryPlaceKey(row.unit_name);
   if (key === '') return null;
@@ -2826,7 +3019,12 @@ export function directoryRole(
 ): 'mayor' | 'executive' | 'member' | null {
   const title = row.office_title ?? '';
   const body = row.body_name ?? '';
-  if (/\b(?:county\s+(?:executive|mayor)|parish\s+president)\b/i.test(title)) return 'executive';
+  if (
+    /\b(?:county\s+(?:executive|mayor)|parish\s+president)\b/i.test(title) ||
+    /^\s*county\s+judge(?:\s*[-–—/]?\s*executive)?\s*$/i.test(title)
+  ) {
+    return 'executive';
+  }
   if (/\bmayor\b/i.test(title) && !VICE.test(title)) return 'mayor';
   const named = `${title} ${body}`;
   if (OTHER_BODY_WORDS.test(named)) return null;
@@ -3086,13 +3284,45 @@ const numberedPrecincts = new Map([
     (s) => [s.key, { fips: s.fips, district: txBatch4District, unit: txBatch4Unit }] as const,
   ),
 ]);
+// Multi-office directories whose governing-body rows use `directoryRole`, while non-body row
+// officers resolve via an exact single-seat county office title.
+const fallbackExactTitles = new Map<
+  string,
+  (unitName: string, role: string, seat: string | null) => string | null
+>([[WA_PDC_OFFICIALS.key, (unitName, role) => waPdcRowOfficeTitle(unitName, role)]]);
+
+function normalizeExactTitle(title: string): string {
+  return title
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[‘’]/gu, "'")
+    .replace(/[–—]/gu, '-')
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/\bste\.?\s+/gu, 'sainte ')
+    .replace(/\bft\.?\s+/gu, 'fort ')
+    .replace(/\bmt\.?\s+/gu, 'mount ')
+    .replace(/\bprecinct\s+0+(\d+)/gu, 'precinct $1')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
 function exactDirectorySeat(
   target: string | null,
   offices: readonly BodyOffice[],
   records: ReadonlyMap<string, Pick<BOffice, 'title' | 'placeholder'>> | undefined,
 ): ReturnType<typeof placeMember> {
   if (target === null || !records) return { listed: 'no_office' };
-  const found = offices.filter((o) => records.get(o.slug)?.title === target);
+  let found = offices.filter((o) => records.get(o.slug)?.title === target);
+  if (found.length === 0) {
+    const normTarget = normalizeExactTitle(target);
+    if (normTarget !== '') {
+      found = offices.filter((o) => {
+        const officeTitle = records.get(o.slug)?.title;
+        return officeTitle !== undefined && normalizeExactTitle(officeTitle) === normTarget;
+      });
+    }
+  }
   const only = found[0];
   if (!only || records.get(only.slug)?.placeholder !== false) return { listed: 'no_office' };
   if (found.length !== 1 || only.seats !== 1) return { listed: 'seat_unknown' };
@@ -3784,7 +4014,13 @@ export function placeDirectoryRows(input: {
 
     if (row.name === null) continue;
     bump('holders');
-    if (role === null && !exact) {
+    const fallbackTitleFor =
+      !exact && role === null ? fallbackExactTitles.get(row.directory) : undefined;
+    const fallbackExactTarget =
+      fallbackTitleFor !== undefined && row.office_title !== null
+        ? fallbackTitleFor(unit?.name ?? row.unit_name, row.office_title, row.seat)
+        : null;
+    if (role === null && !exact && fallbackExactTarget === null) {
       bump('office_not_body');
       noteDirectoryZeroYield(bodyOffices, row, checkedAt, status);
       continue;
@@ -3848,17 +4084,49 @@ export function placeDirectoryRows(input: {
           : anc
             ? unitOffices.filter((o) => o.officeTypeId === 'city-council')
             : unitOffices;
-    const placement = countySeat
+    const resolveExactTitle = (): ReturnType<typeof placeMember> => {
+      if (fallbackExactTarget !== null) {
+        return exactDirectorySeat(fallbackExactTarget, unitOffices, input.records);
+      }
+      if (row.office_title === null || !titleFor) return { listed: 'no_office' };
+      const primary = exactDirectorySeat(
+        titleFor(row.unit_name, row.office_title, row.seat),
+        exactCandidates,
+        input.records,
+      );
+      if (!('listed' in primary) || unit === undefined || unit.name === row.unit_name) {
+        return primary;
+      }
+      const byUnitName = titleFor(unit.name, row.office_title, row.seat);
+      return byUnitName === null
+        ? primary
+        : exactDirectorySeat(byUnitName, exactCandidates, input.records);
+    };
+    let placement = countySeat
       ? { slug: countySeat.slug, seat: null }
       : role === null
-        ? exactDirectorySeat(
-            row.office_title === null || !titleFor
-              ? null
-              : titleFor(row.unit_name, row.office_title, row.seat),
-            exactCandidates,
-            input.records,
-          )
+        ? resolveExactTitle()
         : placeMember({ role, seat: row.seat }, bodyOffices, unitOffices);
+    // School boards elected district-wide from numbered director districts (`District 1`..`5`)
+    // share one multi-seat at-large school-board office; accept only within the office's seat bound.
+    if (
+      'listed' in placement &&
+      placement.listed === 'seat_unknown' &&
+      role === 'member' &&
+      kind === 'school_district' &&
+      row.seat !== null &&
+      bodyOffices.length === 1 &&
+      bodyOffices[0] !== undefined &&
+      bodyOffices[0].seats > 1 &&
+      (bodyOffices[0].label === null || seatKey(bodyOffices[0].label) === 'at-large') &&
+      input.records?.get(bodyOffices[0].slug)?.placeholder === false
+    ) {
+      const seatNumMatch = /^(?:District|Zone|Area)\s+([1-9]\d{0,2})$/iu.exec(row.seat.trim());
+      const seatNum = seatNumMatch?.[1] !== undefined ? Number(seatNumMatch[1]) : null;
+      if (seatNum !== null && seatNum <= bodyOffices[0].seats) {
+        placement = { slug: bodyOffices[0].slug, seat: row.seat };
+      }
+    }
     if ('listed' in placement) {
       bump(placement.listed);
       const zeroTargets =
@@ -4398,10 +4666,11 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       if (next.seat_label === null && holding.seatLabel !== null) {
         next = { ...next, seat_label: holding.seatLabel };
       }
-      if (next.term_end === null && holding.termEnd !== null && holding.termEndProof !== null) {
+      const safeTermEnd = fullDate(holding.termEnd);
+      if (next.term_end === null && safeTermEnd !== null && holding.termEndProof !== null) {
         next = {
           ...next,
-          term_end: holding.termEnd,
+          term_end: safeTermEnd,
           field_meta: { ...next.field_meta, term_end: holding.termEndProof },
         };
       }
@@ -4461,12 +4730,14 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         }),
       );
     }
+    const safeSince = fullDate(holding.since);
+    const safeTermEnd = fullDate(holding.termEnd);
     const meta: Record<string, FieldMetaRow> = { person: holding.proof };
-    if (holding.since !== null && holding.sinceProof !== null) meta['since'] = holding.sinceProof;
-    if (holding.termEnd !== null && holding.termEndProof !== null) {
+    if (safeSince !== null && holding.sinceProof !== null) meta['since'] = holding.sinceProof;
+    if (safeTermEnd !== null && holding.termEndProof !== null) {
       meta['term_end'] = holding.termEndProof;
     }
-    const sourceKey = `${holding.officeKey}|${personKey}|${holding.since ?? ''}`;
+    const sourceKey = `${holding.officeKey}|${personKey}|${safeSince ?? ''}`;
     rows.set(
       sourceKey,
       BOfficeholderSchema.parse({
@@ -4474,9 +4745,9 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         office_key: holding.officeKey,
         person_key: personKey,
         seat_label: holding.seatLabel,
-        since: holding.since,
+        since: safeSince,
         until: null,
-        term_end: holding.termEnd,
+        term_end: safeTermEnd,
         seat_up_next: holding.seatUpNext ?? null,
         term_limited: null,
         not_running: null,
@@ -4947,7 +5218,7 @@ async function runRosters(
       jurisdictionKey: ref.jurisdiction_key,
       officeTypeId: ref.office_type_id,
       seats: ref.seats,
-      label: seatLabelOf(title) ?? officeLabel(title, ref.district_key),
+      label: officeSeatLabel(title, ref.district_key),
     };
   });
   const seats = new Map(bodyOffices.map((office) => [office.slug, office.seats]));
