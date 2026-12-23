@@ -1,5 +1,5 @@
 ---
-version: 2026-11-27
+version: 2026-12-23
 title: Content policy
 description: What may be posted on {{appName}} and what is removed.
 ---
@@ -20,7 +20,7 @@ Saying or implying that you or someone else will harm a person or their property
 
 ### Doxxing
 
-Sharing someone's private information, such as a home address, a personal phone number or a workplace, without their consent. Example: posting a photo of an official's house with its street address.
+Sharing someone's private information, such as a home address, a personal phone number or a workplace, without their consent. Example: a post that gives a county treasurer's home address.
 
 ### Impersonation
 
@@ -60,11 +60,11 @@ Posting someone else's work without permission where the law does not allow it. 
 
 ## Child safety
 
-We have zero tolerance for child sexual abuse and exploitation. We remove it, close the accounts involved and report it to NCMEC, as the law requires. To report it, use the report button in the app or write to the support address below.
+We have zero tolerance for child sexual abuse and exploitation. We remove it, close the accounts involved and report it to NCMEC, as the law requires. To report it, use Report in the app or write to the support address below. [Child safety](/child-safety) has the full standards.
 
 ## Intimate images
 
-We remove intimate images shared without consent within 48 hours of a valid request. To ask, report the image in the app or write to the support address below, as the [terms of use](/terms) explain.
+We remove intimate images shared without consent within 48 hours of a valid request. To ask, use [Report an intimate image](/report-intimate-image), which needs no account, or report the image in the app.
 
 ## Copyright
 
@@ -72,7 +72,7 @@ Send copyright notices to:
 
 - Email: {{dmcaAgentEmail}}
 
-The [terms of use](/terms) list what a notice must include and how to send a counter-notice.
+[Copyright](/dmca) lists what a notice must include and how to send a counter-notice.
 
 ## Impersonation and badges
 
@@ -85,11 +85,10 @@ False information about how, when or where to vote, and manipulated media of rea
 ## How enforcement works
 
 - A keyword filter holds some words and phrases for review before they are shown.
-- Uploaded images are screened automatically for nudity, sexual content and gore.
-- Public posts, comments and bios that our filters flag may be screened with AI by Anthropic. Direct messages are never screened with AI.
-- When three different people report a post or comment, it is hidden until an admin reviews it.
-- An admin reviews reports, and we aim to decide on every report within 24 hours.
-- The person who reported and the author are told the outcome.
+- Uploaded photos and videos are screened automatically for nudity, sexual content and gore.
+- Anthropic's AI model screens public posts, comments and bios that the keyword filter holds, that someone reports or that come from a new account, and some photos the automatic check is unsure about. Direct messages are never screened with AI. The [privacy policy](/privacy) says what is sent.
+- When three different people report a post or comment, it is hidden until an admin reviews it. One report about child safety or an intimate image can hide a post with a photo or video.
+- We decide on every report within 24 hours, and we tell the person who reported and the author the outcome. When the report is about child safety or an intimate image, we do not tell the author, and we do not notify the sender of a removed direct message.
 - You can appeal a decision by email to the support address below.
 
 ## New accounts

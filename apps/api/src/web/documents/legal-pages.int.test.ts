@@ -76,6 +76,33 @@ describe('the legal pages', () => {
     }
   });
 
+  it('each legal page shows the new effective date', async () => {
+    const testApp = await createTestApp();
+    for (const page of POLICY_PAGES) {
+      const body = await (await send(testApp, 'GET', page.path)).text();
+      const parts = body.split('Effective date: ');
+      expect(parts, page.path).toHaveLength(2);
+      const date = formatDate(LEGAL_VERSIONS[page.versionKey], 'en', 'long');
+      expect(parts[1]?.startsWith(date), page.path).toBe(true);
+    }
+  });
+
+  it('the terms page links the information pages', async () => {
+    const testApp = await createTestApp();
+    const body = await (await send(testApp, 'GET', '/terms')).text();
+    const related = /<h2>Related pages<\/h2>([\s\S]*?)<h2>/.exec(body)?.[1] ?? '';
+    expect([...related.matchAll(/href="([^"]+)"/g)].map((match) => match[1])).toEqual([
+      '/privacy',
+      '/content-policy',
+      '/child-safety',
+      '/delete-account',
+      '/dmca',
+      '/support',
+      '/report-intimate-image',
+      '/credits',
+    ]);
+  });
+
   it('each page links to the others from the footer', async () => {
     const testApp = await createTestApp();
     for (const page of POLICY_PAGES) {

@@ -750,6 +750,45 @@ const NO_LOCATION_ITEMS: readonly FeedItem[] = [
   runAgainstItem(COMMISSION_4, POPULAR, null, null),
 ];
 
+/** An office of Fixture County, in Wren County of the invented reference set. */
+function inWrenCounty(summary: OfficeSummary): OfficeSummary {
+  return {
+    ...summary,
+    jurisdiction: { ...summary.jurisdiction, name: 'Wren County' },
+    district: { ...summary.district, name: 'Wren County' },
+  };
+}
+
+const IN_WREN_COUNTY = reasonOf('district', 'feed:why.district', { place: 'Wren County' });
+
+// The count and range `officeReady` shows for the same office.
+const WREN_TREASURER: OfficeSummary = {
+  ...inWrenCounty(TREASURER),
+  votesToWin: 2100,
+  votesLow: 1050,
+  votesHigh: 3150,
+  votesEstimated: true,
+};
+
+const STORE_ITEMS: readonly FeedItem[] = [
+  runAgainstItem(
+    WREN_TREASURER,
+    IN_WREN_COUNTY,
+    person(12, { slug: 'carol-wynn', name: 'Carol Wynn' }),
+    result(1),
+  ),
+  deadlineItem(1, inWrenCounty(CLERK), '2026-11-24'),
+  issueSpotlightItem('property-taxes', [COMMISSION, ASSESSOR, WATER, SCHOOL].map(inWrenCounty)),
+  {
+    ...newFilingItem(
+      1,
+      inWrenCounty(SOIL),
+      person(13, { slug: 'dana-okafor', name: 'Dana Okafor' }),
+    ),
+    reason: IN_WREN_COUNTY,
+  },
+];
+
 const OWN_FIRST_POST = fixturePost({
   ...PHOTO_POST,
   author: VIEWER,
@@ -761,6 +800,10 @@ const OWN_FIRST_POST = fixturePost({
 export const homeLoading = { status: 'loading' } satisfies HomeViewModel;
 
 export const homeFeed = ready(FEED_DATA) satisfies HomeViewModel;
+
+// DS-store-assets: homeFeed led by its cards, in Wren County, without the posts whose photos and
+// avatars are test patterns, and with the treasurer's votes to win known.
+export const homeFeedStore = ready(dataOf(STORE_ITEMS)) satisfies HomeViewModel;
 
 export const homeNoLocation = ready({
   ...dataOf(NO_LOCATION_ITEMS),

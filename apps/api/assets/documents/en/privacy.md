@@ -1,5 +1,5 @@
 ---
-version: 2026-11-27
+version: 2026-12-23
 title: Privacy policy
 description: How {{appName}} collects, uses, shares and deletes your data.
 ---
@@ -11,29 +11,33 @@ description: How {{appName}} collects, uses, shares and deletes your data.
 - Email: {{supportEmail}}
 - Postal address: {{postalAddress}}
 
+[Data and credits](/credits) lists the public sources behind the pages.
+
 ## What we collect
 
 We collect only what the service needs to work:
 
 - **Email address.** The address that comes with your sign-in method: the one you type for an email code, or the one Apple or Google shares when you sign in with them. Apple may give us a private relay address instead of your real one.
 - **Profile.** Your handle, name, bio, link and profile photo.
-- **Sign-in methods and sessions.** Which sign-in methods your account uses. Session tokens are kept only as hashes, never in readable form.
+- **Sign-in methods and sessions.** Which sign-in methods your account uses. Session tokens are kept only as hashes, never in readable form. On Android phones that support it, also the public half of a key that signs you in again on a new phone.
 - **Age record.** How your age was checked and when, and, when your device's app store gave an age signal, the result and where it came from. We never ask for your birth date and never store the raw age signal.
 - **Agreements.** Which versions of these documents you agreed to and when.
 - **Issue picks.** The issues you choose during sign-up, used to rank your feed.
 - **Districts and location precision.** The districts you live in and how precisely you set your location. If you let the app use your device's location, it is used once to find your districts and then discarded. If you type an address, the text is sent to Geoapify for suggestions and to the US Census Geocoder to find your districts, with no identifier attached, and it is not stored.
-- **Your activity.** Follows, bookmarks and the offices you say you are running for ("Running"); posts, comments, likes, reposts and reports you file.
+- **Your activity.** Follows, bookmarks, accounts you block and the offices you say you are running for ("Running"); posts, comments, likes, reposts and reports you file; and offers to help a candidate.
+- **Claims of a candidate page.** If you ask to claim a candidate's page: what you send as evidence, the campaign website and the address you write from. If the claim is approved, the photo and the replies you add to that page.
+- **Requests from people without an account.** The name, contact details and statement sent with a removal, correction or intimate-image request.
 - **Direct messages.** The messages and photos you send and receive.
 - **Settings.** Your notification and email settings, message settings and similar choices.
 - **Device details.** Push notification tokens and your device's time zone, so reminders arrive at the right local time.
 - **Export files.** The file made when you ask to export your data.
 - **A product event log.** Records of steps such as finishing sign-up, used to see where the app is hard to use.
 - **Error reports.** Reports of app crashes and errors, which carry no user id.
-- **Network address.** Your network address is used only to limit abuse, and is stored only as a keyed hash that changes every day.
+- **Network address.** We use your network address only to limit abuse, and we store it only as a keyed hash that changes every day. Our hosting company's request logs hold the address itself, as described below.
 
 ## What is public and what is never public
 
-Public: your handle, name, bio, link and profile photo; your posts, comments and reposts; the people and accounts you follow; and the offices you are running for, when you choose to make them public.
+Public: your handle, name, bio, link and profile photo; your posts, comments and reposts; the people and accounts you follow; the offices you are running for, when you choose to make them public; and, if you have claimed a candidate page, your replies on it.
 
 Never public: your issue picks, your location and districts, offices you are running for privately, your bookmarks, the offices you follow and your email address.
 
@@ -46,90 +50,169 @@ We use data to run the service: to show you the offices and people on your ballo
 - There is no tracking: the app contains no third-party analytics, advertising or tracking tools.
 - Our models never infer your race, religion, health, income or political party.
 
+## Public records we show
+
+{{appName}} shows public records about elected offices and about the people who hold them or run for them: candidate filings, election results, votes and other official acts, and campaign finance filings. They come from government sources and public datasets.
+
+- Campaign finance filings name individual donors. Our data jobs read the filings to add up totals, and sort contributions by the employer and occupation each donor reported. We never show or list an individual donor's name, and we show no amount or count for fewer than five individuals.
+- Some pages show a short summary of a person's record on an issue. An AI model wrote it from the votes, bills and statements it cites, and it is marked as written by AI.
+- If a vote, an amount or a label is wrong, anyone signed in can use Report a problem. Officials, candidates and political committees can ask for a correction or a removal on the [Support](/support) page.
+
 ## Who receives data
 
 These are the only outside parties that receive data from the service, what they receive and why:
 
-- **Railway** hosts the service: the database, stored files and service logs. Its platform request logs may hold network addresses, the paths of requests (including a private calendar feed address) and search text.
-- **Tigris**, Railway's file store, holds uploaded and processed files and sees your device's network address when it sends or loads a file.
-- **Resend** delivers our email, so it receives your email address and the content of each email we send you, such as sign-in codes and notices.
-- **Geoapify** and the **US Census Geocoder** receive address text you type, to suggest addresses and find districts. No identifier is sent with it.
-- **Anthropic** reviews some public captions, comments and bios that our filters flag, and some photos held for a second look, with no handle, user id, email or other identifier attached. Direct messages are never sent to it. Anthropic deletes these inputs within 30 days, but may keep flagged content for up to 2 years.
-- **Anthropic** also receives the text of public government web pages and documents that our data pipeline reads, to extract facts about offices. No information about any user is sent with it.
-- **The Expo push service** and **Apple and Google push services** deliver notifications to your device. They receive your push token and the notification text, including message previews unless you switch previews off.
+- **Railway** hosts the service: the database, stored files, service logs and platform request logs. The request logs may hold network addresses, the browser or app version, the paths of requests (including a private calendar feed address) and search text. Railway keeps our service logs for 30 days. Railway keeps its platform request logs for 30 days.
+- **Tigris**, Railway's file store, holds uploaded and processed files and sees your device's network address when your device uploads a file or loads one from a file link.
+- **Resend** delivers our email, so it receives your email address and the content of each email we send you, such as sign-in codes and notices. It keeps them for 30 days.
+- **Geoapify** receives the address text you type, to suggest addresses, with no identifier. The request comes from our server, so Geoapify does not see your network address. It generally keeps a request for up to 24 hours.
+- **The US Census Geocoder** receives an address you type, to find your districts, with no identifier.
+- **Anthropic** provides the AI model we use, for two jobs. First, it screens public captions, comments and bios that our keyword filter holds, that someone reports or that come from an account less than 7 days old, and smaller copies of some photos our automatic check is unsure about. A comment goes with the caption of the post it answers. We ask for no separate permission for this. No handle, user id, email or other identifier is attached, and direct messages are never sent. Second, our data jobs send it public records, with no information about any user: government web pages, documents, bills and meeting minutes; pages that officials, candidates and their campaigns publish; the votes, bills, official acts and statements on a person's public record; and the employer, occupation and organization names written in campaign finance filings, without the donor's name, address or amount. It extracts facts about offices, sorts donations by industry and summarizes public records. Anthropic deletes what we send, and its answers, within 30 days. It may keep content its safety systems flag for up to 2 years, and safety scores for up to 7 years. Its terms do not let it train its models on this content.
+- **The Expo push service**, **Apple's push service** and **Google's push service** deliver notifications to your device. They receive your push token and the notification text, including message previews unless you switch previews off. When your phone registers for notifications, it also sends the Expo push service the app's id and a random identifier kept on your phone, and that service sees your device's network address.
 - **Apple and Google sign-in** handle the sign-in itself when you choose them. If you sign in with Apple, we keep Apple's refresh token, encrypted, so that we can revoke it when you delete your account.
-- **OpenFreeMap**, through **Cloudflare**, serves the map. Your device fetches the map directly, so they receive your device's network address and the area of the map you view.
-- **Expo's update service** receives your device's network address, platform and app version when the app checks for an update.
-- **GitHub** runs our open-source code and data jobs. It receives pseudonymous files for training our feed and moderation models, and exports of field reports, none with a user id.
-- **The app stores** send us an age signal for your account; we send them nothing.
+- **Google's device backup**, on Android phones that support it, can keep a random sign-in key, encrypted, so that you stay signed in when you move to a new phone. The key carries no email, handle or account id. We accept a new key only in the first 24 hours of a session. We keep only its public half, until the session that made it ends. After that the key no longer works.
+- **OpenFreeMap**, through **Cloudflare**, serves the map. Your device fetches the map directly, so they receive your device's network address and the map area you view. OpenFreeMap's normal logs hold neither; a failed request may be logged with both. It deletes these logs after 7 days, and keeps logs of an incident for at most 30 days.
+- **Expo's update service** hears from your phone when the app checks for an update. It receives your device's network address, platform and app version, a random identifier made for each install of the app, the ids of the update in use, of the one built into the app and of any that recently failed to start and, after a crash, up to 1,024 characters of the last error. Expo keeps this for the period Expo's terms set.
+- **GitHub** runs our open-source code and data jobs. It receives pseudonymous files for training the models that rank feeds and searches, searches that were typed at least five times, and exports of reports about wrong data, all without a user id. Its machines also process the public filings we read.
+- **The app stores** supply the age signal for your account, through your phone; they receive nothing from us.
 - **NCMEC** and **law enforcement** receive reports where the law requires it, such as reports of child sexual abuse material.
 
 ## Direct messages
 
-Direct messages are not end-to-end encrypted. They are stored on our servers so they can be shown to the two people in the conversation. An admin reads messages only when a member reports a conversation, and then sees only the 10 messages before and after the reported one. Messages are never sent to the AI service and never used for ranking or training. A removed message is kept for 14 days and then deleted.
+Direct messages are not end-to-end encrypted. They are stored on our servers so they can be shown to the two people in the conversation. An admin reads messages only when a member reports a message or a conversation. For a message, the admin sees up to 10 messages before it and 10 after it. For a conversation, the admin sees its latest message and up to 20 before it. Messages are never sent to the AI service and never used for ranking or training. A removed message is kept for 14 days and then deleted. If the conversation was reported, removed messages stay until 30 days after the report is decided.
 
 ## What admins can see
 
-A small number of admins run the service. They can see account email addresses, the names of the sign-in providers an account uses, whether an account is suspended and why, the reports filed and the content reported, moderation scores and records, field reports, removal requests and copyright notices. They see a direct message only through a report, as described above. They see the product event log, feed activity and search queries only as totals. Admins cannot see your issue picks, your districts, your bookmarks, offices you are running for privately or the offices you follow.
+A small number of admins run the service. They can see account email addresses, the names of the sign-in providers an account uses, whether an account is suspended and why, the reports filed and the content reported, moderation scores and records, claims of candidate pages, reports about wrong data, removal requests and copyright notices. They see a direct message only through a report, as described above. They see the product event log, feed activity and search queries only as totals. Admins cannot see your issue picks, your districts, your bookmarks, offices you are running for privately or the offices you follow.
 
 ## Search engines
 
-Office and candidate pages are indexed by search engines. Account pages and post pages are not.
+Search engines index our pages about offices, officials, candidates, political committees and public records. Account pages and post pages are not indexed.
 
 ## How long we keep data
 
-- Email address, sign-in methods, age record, agreements and settings: until you delete your account.
-- Profile: until you change it or delete your account. A handle you give up is held, as a keyed hash, for 90 days so nobody else can take it at once.
+Our cleanup runs every hour for some kinds of data and every night for the rest, so something can stay for up to 2 days after its period ends. The public files our data jobs use are cleaned up once a week, so they can stay for up to 8 days after theirs. "Until deletion" means until you delete your account.
+
+### Your account
+
+- Email address: until deletion.
+- Handle, name, bio, link and profile photo: until you change them, or until deletion. A handle you give up is held, as a keyed hash, for 90 days so nobody else can take it at once. A sign-up you never finish is deleted after 24 hours.
+- Sign-in methods: until deletion.
+- Apple's refresh token: until deletion, or until Apple tells us it has ended.
 - Session tokens: 90 days after you last use them, and never longer than 1 year.
+- The public half of an Android sign-in key: until the session that made it ends.
 - Sign-in codes and other one-time sign-in tokens: 1 day.
-- Push tokens: 180 days after last use. Delivery receipts: 48 hours.
-- Private calendar feed address: until you change or switch off the feed.
-- Issue picks, districts and location precision: until you change them.
-- Feed weights, which rank your feed: until you delete your account; they fade by 2% each day.
-- Bookmarks, follows and likes: until you remove them.
-- Posts, comments and reposts: until you delete them. Removed photos and videos are kept for 30 days, except after removals for intimate images, child safety or legal reasons, which delete them at once.
-- Direct messages: until deleted. Removed messages are cleared after 14 days, and blocked photos are deleted after 24 hours.
-- Uploaded originals: until they are processed. An upload that is never used is deleted after 24 hours.
-- Link-preview images: 30 days.
+- Age record: until deletion.
+- Agreements: until deletion.
+- Settings: until deletion.
+- Private calendar feed address: until you change it or switch off the feed.
+- Push tokens and time zone: 180 days after we last saw the phone. Delivery receipts: 48 hours.
+- Suspension status and reason: until deletion.
+- Keyed hashes of a suspended identity: permanently, or 1 year for an account closed because its owner was under 18. Those of an account deleted while under a legal hold: permanently.
+- Keyed hash of a deleted account's handle: 90 days.
+
+### Your choices and activity
+
+- Issue picks: until you change them, or until deletion.
+- Feed weights, which rank your feed: until deletion. They fade by 2% a day.
+- Districts and how precisely you set your location: until you change them, or until deletion.
+- Exact location and typed addresses: not stored.
+- The map area you view: not stored by us.
+- Bookmarks: until you remove them, or until deletion.
+- Private runs, their progress and ballot line: until deletion. A run you end stays in your history.
+- Public runs: until deletion. Others stop seeing one 14 days after the filing deadline if no filing is linked to it.
+- Follows of accounts and candidates: until you unfollow, or until deletion.
+- Follows of offices: until you unfollow, or until deletion.
+- Accounts you block: until you unblock them, or until either account is deleted.
+- Likes: until you unlike, or until deletion.
+
+### Posts, photos and messages
+
+- Posts and reposts: until you delete them, or until deletion. When a moderator removes a post, its text stays hidden until deletion, and its photos and videos stay for 30 days so that a mistake can be undone.
+- Link-preview images: 30 days, then up to 7 days in the holding area described below.
+- Original uploads: until they are processed, 24 hours if they are never used, and as long as an item is held for review. They then stay for up to 7 days in the holding area. Two kinds never enter it: an upload refused because it matches an image removed after an intimate-image request is deleted at once, and the original of a blocked message photo is deleted after 24 hours.
+- Image checks (scores and content hashes): as long as the photo or video.
+- Comments: until you or the post's author deletes them, or until deletion. A comment a moderator removes stays hidden, and can be restored for 30 days.
+- Direct messages and their photos: until you delete them, or until either account is deleted. Removed content is cleared after 14 days, or 30 days after the decision if the conversation was reported. Its photos then stay for up to 7 days in the holding area. Blocked photos are deleted after 24 hours, with no copy in the holding area.
+
+### Reports, claims and safety
+
+- Copies of messages taken for a report: 90 days after the decision.
+- Reports you file: 1 year after the decision.
+- Moderation flags and automatic verdicts: 1 year after they are resolved, or 90 days when the check released the item.
+- Offers to help a candidate: until either account is deleted.
+- Claims of a candidate page, with the evidence, website and address: until deletion.
+- Photos for a candidate page: until they are replaced, the claim is withdrawn or, for a photo you uploaded, until deletion.
+- The log of merged and split candidate records: permanently. It holds no user data.
+- Reports about wrong office facts: 1 year after the decision.
+
+### Running the service
+
 - Notifications: 180 days.
-- Reports you file: 1 year after the decision. Copies of reported content kept for review: 90 days after the decision.
-- Moderation records: 1 year after they are resolved.
-- Field reports: 1 year after the decision.
-- Removal requests: the requester's contact details and statement are cleared 1 year after the decision.
-- Records of what you saw and did in the feed: 180 days. The list of items already shown to you: 30 days. Prepared feeds: 24 hours.
+- Prepared feeds: 24 hours.
+- What you saw and did in the feed: 180 days after the end of the month it was recorded in.
+- The list of items already shown to you: 30 days.
+- Items you hide: until deletion.
+- The numbers used to rank items: 180 days after the end of the month they were recorded in.
+- Suggestions of accounts and offices to follow: replaced every night.
 - Search queries: 90 days, with no user id.
-- The product event log: 180 days.
+- The product event log: 180 days after the end of the month it was recorded in.
 - Error reports: 14 days, with no user id.
-- Abuse-limit records holding a hashed network address: about 2 days.
+- Hashed network addresses: about 2 days for abuse limits, and until the decision for a report.
+- Platform request logs: 30 days. We cannot delete lines from them sooner.
+- Service logs: 30 days. They can hold an account id, and we cannot delete lines from them sooner.
+- Material under a legal hold: 365 days, then destroyed, or sooner if law enforcement asks us to destroy it.
+- Removal, correction and intimate-image requests: the name, contact details and statement are cleared 1 year after the decision. The rest of the request is kept as a log.
+- Copyright notices upheld against your account: until deletion.
+- The log of what admins do: permanently.
+- The record of what AI screening costs: 24 months, with no user id.
 - Export files: 24 hours. The record of an export request: 30 days.
-- Material under a legal hold: 365 days.
-- Database backups: 14 daily copies, and platform backups for up to 27 days.
-- The log used to repeat deletions after a restore: 35 days.
-- Keyed hashes of a suspended identity, used to stop it signing up again: permanently, or 1 year for an account closed because its owner was under 18.
-- Help offers, claims and copyright notices against your account: until you delete your account.
-- Service and platform request logs: as long as Railway's plan keeps them.
+- Photos and videos removed by a moderator or by our cleanup are kept for 7 days in a holding area that nobody can view, then deleted. Photos and videos we remove after an intimate-image request or for a legal reason, and an upload we refuse because it matches an image removed after an intimate-image request, are deleted at once, with no copy in the holding area. A photo our checks block in a direct message is deleted after 24 hours, with no copy in the holding area.
+- Database backups last up to 27 days. We also make a copy of the database each day and keep the last 14.
+- A keyed hash of a deleted account's id stays in our restore log for 35 days.
+- Training files: rewritten every week, with no user id.
+- Trained models: permanently. They hold no user data.
+- The register of models: permanently. A retired model's file is cleared from it after 90 days.
+- Candidate lists as officials published them: 400 days for the copies our data jobs download. Lists we saved by hand, and some we collected through a web browser, stay permanently. All of them are in private storage. They can hold a candidate's home address, which we never show.
+- Answers you choose to give about an election's outcome: kept only as totals, permanently.
+- Reports about a wrong vote, amount or label: 1 year after the decision.
+- Items hidden during a dispute, and corrections we apply: 1 year after they end.
+- Replies on a claimed candidate page: until you delete them, the claim ends, or deletion.
+- The list of places where voting records are switched on: permanently. It holds no user data.
+- If we email officials or committees about their record, the log of those notices: permanently. The addresses: 90 days.
+- Original federal campaign finance filings, which name donors: until the job that reads them ends. One that a stopped job leaves behind is deleted after 7 days, unless it still has to be read.
+- Files that public agencies publish in bulk, some of which name donors, such as state campaign finance records: the two newest copies of each file, in private storage. A file for a past year is no longer replaced, so its last copies stay permanently. So do files we saved by hand, and some we collected through a web browser.
+- The transactions behind a federal campaign finance figure we show: in private storage while that figure is in use. Saved committee pages: 400 days after we last relied on them. Working files made from state records, without individual donors' names, can stay permanently.
+- Samples we keep to check how donations were sorted by industry: 400 days, in private storage. They hold employer, occupation and organization names, never an individual donor's name, address or amount.
+- Public pay registers, which say what offices pay: the file for each year stays permanently, in private storage. A register with no yearly file is replaced by its newer copy. A pay survey we read as a single document stays for 400 days after we last used it. We take positions and amounts from them, never a person's name.
+- On your device: your sign-in session (a cookie on the web), your theme, notices you dismissed, text you have written and not yet posted or sent (up to 30 days), on phones the form details you asked the app to remember, and on Android the sign-in key for a new phone. Logging out clears all of these but the theme and the dismissed notices.
+- Calendar events you add from the app on Android: the app keeps each event's id, date and title on your phone, so that it can update the event, until you withdraw from that run or remove the app. Logging out does not clear them.
+- The random identifiers that our update and notification services use, kept on your phone: until you remove the app. An iPhone can keep the notification identifier after that, and a phone's backup can keep the update identifier. Logging out does not clear them.
 
 ## Deleting your account
 
-You can delete your account in settings, on your phone or on the web. Deletion finishes within 24 hours and cannot be undone. The other person in each of your conversations loses the conversation too. If you signed in with Apple, we revoke the app's access to your Apple account.
+You can delete your account in settings, on your phone or on the web. [Delete your account](/delete-account) explains the steps. Deletion finishes within 24 hours and cannot be undone. Only what is listed here stays longer. The other person in each of your conversations loses the conversation too. If you signed in with Apple, we revoke the app's access to your Apple account.
 
 A few things are kept after deletion:
 
-- material under a legal hold;
-- resolved reports, with you unlinked from the ones you filed;
-- reports about your content, until they are decided and for at most 30 days;
-- moderation records;
-- keyed hashes of a suspended identity;
-- database backups, for up to 27 days;
-- a keyed hash of your account id in the log used to repeat deletions after a restore, for 35 days.
+- Material under a legal hold, until the hold ends.
+- Reports you made, with your account unlinked from them.
+- Content of yours that is under an open report, until the report is decided, and for at most 30 days. Your handle and name stay with it if the report is about your profile or an office you say you are running for. The rest of your account does not wait for it.
+- If an open report is about child safety, also your email address, handle, sign-in identifiers and the original files it concerns, for the same time, so that a report to NCMEC can say whose account it was.
+- Copies of messages taken when a conversation was reported, until 90 days after the report is decided.
+- Moderation records of decisions about your content or your account.
+- Keyed hashes of the identity of an account that was suspended or is under a legal hold, so it cannot sign up again.
+- Database backups last up to 27 days, and a copy of your account stays in them until then.
+- A keyed hash of a deleted account's id stays in our restore log for 35 days, so that restoring a backup cannot bring the account back.
+- When you delete your account, your photos and videos are deleted at once, with no copy in the holding area. A copy already there, because a moderator or our cleanup removed the item earlier, is deleted within 7 days.
 
 ## Exporting your data
 
-You can export your data in settings, once a day. The export holds your profile, settings, agreements, age record, issue picks, districts, follows, bookmarks, posts, comments, likes, the messages you can still see and the reports you filed. When the file is ready, the app gives you a download link that lasts 5 minutes. The file is deleted 24 hours after it is ready. We never email it.
+You can export your data in settings, once a day. The export holds your profile, settings, agreements, age record, issue picks, districts, follows, bookmarks, the offices you are running for, posts, comments, likes, accounts you blocked, the messages you can still see, the reports you filed, and your claims, help offers and replies. When the file is ready, the app gives you a download link that lasts 5 minutes. The file is deleted 24 hours after it is ready. We never email it.
 
 ## Adults only
 
-{{appName}} is for people aged 18 and over. When you sign up in the phone app, we check the age signal from your device's app store. Where the store gives no signal, and on the web, we record that no check was made. We never ask for your date of birth. If we learn that an account belongs to someone under 18, we suspend it and delete it. If the person is under 13, we delete the account promptly.
+{{appName}} is for people aged 18 and over. When you sign up in the phone app, we check the age signal from your device's app store. Where the store gives no signal, and on the web, we record that no check was made. We never ask for your date of birth. If we learn that an account belongs to someone under 18, we suspend it and delete it. If the person is under 13, we delete the account promptly, with any content that is under an open report.
 
 ## Your choices
 
@@ -143,7 +226,7 @@ You can export your data in settings, once a day. The export holds your profile,
 
 ## How we protect data
 
-All traffic uses HTTPS. Session tokens and sign-in codes are stored only as hashes, and Apple's refresh token is encrypted. Uploaded photos are re-encoded before anyone else can see them. Database backups are encrypted and kept apart from the service. Each part of the service holds only the keys it needs, and our logs leave out email addresses, locations, addresses, message text and search text.
+All traffic uses HTTPS. Session tokens and sign-in codes are stored only as hashes, and Apple's refresh token is encrypted. Uploaded photos and videos are re-encoded, without their location or other hidden details, before anyone else can see them. The copy of the database we make each day is encrypted and kept apart from the service. Each part of the service holds only the keys it needs, and our logs leave out email addresses, locations, addresses, message text and search text.
 
 ## Do-not-track signals
 
@@ -155,11 +238,11 @@ When we make a material change, we tell you in the app and ask you to agree agai
 
 ## Reviewing and correcting your data
 
-You can see and correct your profile and settings in the app at any time. You can download everything we hold about you with an export. For anything else, write to the support address at the top of this page.
+You can see and correct your profile and settings in the app at any time. You can download the data listed under "Exporting your data". For anything else, write to the support address at the top of this page, or see [Support](/support).
 
 ## Your state privacy rights
 
-Depending on where you live, you may have the right to know what data we hold about you, to correct it, to delete it and to receive a copy you can take elsewhere. You can use most of these rights in the app. To make a request by email, write from the address on your account to:
+Depending on where you live, you may have the right to know what data we hold about you, to correct it, to delete it and to receive a copy you can take elsewhere. You can correct your profile and settings, delete your account and export your data in settings, from a signed-in account. To make any other request, write from the address on your account to:
 
 - Email: {{supportEmail}}
 

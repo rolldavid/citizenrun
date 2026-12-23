@@ -40,9 +40,11 @@ const KEPT = [
   'Material we are legally required to preserve.',
   'Reports that were decided, with your name unlinked.',
   'Content under an open report, until it is decided and for 30 days at most.',
+  'If an open report is about child safety, also your email address, handle, sign-in identifiers and the original files it concerns, for the same time, so that a report to NCMEC can say whose account it was.',
   'Records of moderation decisions.',
-  'If the account was suspended, a keyed fingerprint of its sign-in, so it cannot sign up again.',
-  'Encrypted backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.',
+  'If the account was suspended or is under a legal hold, a keyed fingerprint of its sign-in, so it cannot sign up again.',
+  'Backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.',
+  'Copies of photos and videos that a moderator or our cleanup removed before you deleted your account, for up to 7 days.',
 ];
 
 /** Renders the screen in a window of one size, in place of whatever was drawn before. */

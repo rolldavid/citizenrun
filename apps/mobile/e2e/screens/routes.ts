@@ -3450,6 +3450,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'home-home-feed-store',
+    path: '/dev/screens/home/homeFeedStore',
+    auth: 'none',
+  },
+  {
     id: 'home-home-no-location',
     path: '/dev/screens/home/homeNoLocation',
     auth: 'none',
