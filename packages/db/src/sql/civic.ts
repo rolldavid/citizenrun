@@ -6,6 +6,7 @@ import {
   assertNever,
   daysUntil,
   ELECTORAL_OFFICE_TYPES,
+  FALLBACK_TIME_ZONE,
   IMPACT_WEIGHT_OTHER,
   IMPACT_WEIGHT_STARRED,
   roundHalfAwayFromZero,
@@ -1030,6 +1031,8 @@ export type OfficeListSet = {
   mineUserId: string | null;
   districtId: string | null;
   includeContained: boolean;
+  /** Every district a resident of this place can be in (placeDistrictsSql); absent is not given. */
+  placeId?: string | null;
   jurisdictionId: string | null;
   state: string | null;
   near?: OfficeListNear | null;
@@ -1051,6 +1054,8 @@ export type OfficeListRow = {
 };
 
 export const SET_PATH_MAX = 5_000; // PB-10
+/** The set path's bound for a place: the party seats of a large county alone pass SET_PATH_MAX (D-1087). */
+export const PLACE_SET_MAX = 25_000;
 
 /** The state code of the nation's offices, the President and the Vice President (D-943). */
 export const NATION_STATE = 'US';
@@ -1221,6 +1226,24 @@ function labelPointIn(box: LabelPointBox): SQL {
   return sql`(${sql.join(envelopes, sql` or `)})`;
 }
 
+/**
+ * The districts a resident of the place can be in: the place, every district that overlaps it, and
+ * every district with no boundary that is drawn through one of these, marked approximate (D-1087). The
+ * nation's too.
+ */
+function placeDistrictsSql(placeId: string): SQL {
+  const place = sql`${placeId}::uuid`;
+  // index: district_overlaps_pkey, district_fallbacks_via, offices_state_rank
+  const inside = sql`select ${place} as id union all
+    select v.district_id from district_overlaps v where v.place_id = ${place}`;
+  // One row a district, so an office is counted once; a district found both ways is not approximate.
+  return sql`select q.id, bool_and(q.approximate) as approximate from (
+      select i.id, false as approximate from (${inside}) i
+      union all select f.district_id, true from (${inside}) i join district_fallbacks f on f.via_district_id = i.id
+      union all select n.district_id, false from offices n where n.state = ${NATION_STATE} and n.retired_at is null
+    ) q group by q.id`;
+}
+
 /** The candidate set of the set path (step 2): never retired, placeholders only when kept. */
 function setPredicate(set: OfficeListSet, keepPlaceholders: boolean): SQL {
   const parts: SQL[] = [sql`o.retired_at is null`];
@@ -1246,6 +1269,12 @@ function setPredicate(set: OfficeListSet, keepPlaceholders: boolean): SQL {
                                 select f.district_id from district_fallbacks f
                                 where f.via_district_id = ${district})`
         : sql`o.district_id = ${district}`,
+    );
+  }
+  if ((set.placeId ?? null) !== null) {
+    // index: offices_district
+    parts.push(
+      sql`o.district_id in (select p.id from (${placeDistrictsSql(set.placeId ?? '')}) p)`,
     );
   }
   if (set.jurisdictionId !== null) {
@@ -1394,20 +1423,80 @@ function toOfficeListRows(rows: readonly OfficeListDbRow[], key: SortKey): Offic
   }));
 }
 
-/** Candidate offices of the set path before the other filters, counted up to SET_PATH_MAX + 1. */
+/** Candidate offices of the set path before the other filters, counted up to `max` + 1. */
 export async function countSetCandidates(
   db: Db | Tx,
-  input: { set: OfficeListSet; keepPlaceholders: boolean },
+  input: { set: OfficeListSet; keepPlaceholders: boolean; max?: number },
 ): Promise<number> {
   // index: user_districts_pkey, offices_district, district_fallbacks_via, offices_jurisdiction
   const rows = await db.execute<{ n: number }>(
     sql`select count(*)::int as n
         from (select 1 from offices o
               where ${setPredicate(input.set, input.keepPlaceholders)}
-              limit ${SET_PATH_MAX + 1}) x`,
+              limit ${(input.max ?? SET_PATH_MAX) + 1}) x`,
     'objects',
   );
   return rows[0]?.n ?? 0;
+}
+
+/** The offices of a place of one level and type: how many, and how many of them have a district with no boundary of its own. */
+export type PlaceOfficeCount = {
+  level: string;
+  officeTypeId: string;
+  count: number;
+  approximate: number;
+};
+
+/**
+ * Counts the offices of a place by level and type under the list's filters: of a state by the
+ * offices' own state, which is certain, and without placeholders as its list; of any other place by
+ * placeDistrictsSql. The deadline window is exact here, in each office's own zone.
+ */
+export async function placeOfficeCounts(
+  db: Db | Tx,
+  input: {
+    place: { id: string } | { state: string };
+    filters: OfficeListFilters;
+    viewer: OfficeListViewer;
+    todayPagoPago: string;
+    now: Date;
+  },
+): Promise<PlaceOfficeCount[]> {
+  const { filters, viewer, place } = input;
+  const byState = 'state' in place;
+  const days = filters.deadlineWithinDays;
+  const parts = [
+    ...(byState
+      ? // index: offices_state_rank
+        [
+          sql`o.state in (${place.state}::char(2), ${NATION_STATE}::char(2)) and o.retired_at is null and not o.placeholder`,
+        ]
+      : // index: offices_district
+        [sql`o.retired_at is null`]),
+    ...officeListFilterSql(filters, input.todayPagoPago, impactOf(viewer)),
+    ...(days === null
+      ? []
+      : [
+          sql`o.next_filing_deadline - (${input.now.toISOString()}::timestamptz at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}::text))::date between 0 and ${days}::int`,
+        ]),
+  ];
+  const jurisdiction =
+    days !== null || filters.jurisdictionKinds !== null
+      ? sql`join jurisdictions j on j.id = o.jurisdiction_id`
+      : sql``;
+  const approximate = byState ? sql`0` : sql`(count(*) filter (where p.approximate))::int`;
+  return db.execute<PlaceOfficeCount>(
+    sql`select t.level, o.office_type_id as "officeTypeId", count(*)::int as count, ${approximate} as approximate
+        from offices o
+        join office_types t on t.id = o.office_type_id
+        ${byState ? sql`` : sql`join (${placeDistrictsSql(place.id)}) p on p.id = o.district_id`}
+        ${jurisdiction}
+        ${impactJoin(viewer, filters)}
+        where ${sql.join(parts, sql` and `)}
+        group by t.level, o.office_type_id
+        order by count(*) desc, o.office_type_id`,
+    'objects',
+  );
 }
 
 /**
