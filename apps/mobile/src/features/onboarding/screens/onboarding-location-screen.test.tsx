@@ -138,7 +138,27 @@ beforeAll(async () => {
   await loadExploreMapParts();
 });
 
+/** The roles a person works a screen by. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      screen.queryAllByRole(role).length,
+    );
+  }
+}
+
 describe('OnboardingLocationScreenView', () => {
+  // One case per fixture, so none of them has to draw the whole set inside one time limit.
+  describe('renders every fixture with named controls', () => {
+    it.each(Object.entries(FIXTURES))('%s', (name, vm) => {
+      draw(vm);
+      expectNamedControls(name);
+    });
+  });
+
   it('has a fixture for every state', () => {
     expect(Object.keys(FIXTURES).sort()).toEqual([...NAMES].sort());
   });

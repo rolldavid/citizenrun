@@ -8,7 +8,9 @@ import { getI18n } from '@/lib/i18n';
 import { headFake } from '@/test/platform/head';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { layoutFor } from '@/ui/shells/use-breakpoint';
 import type * as UseBreakpoint from '@/ui/shells/use-breakpoint';
+import { size } from '@/ui/tokens';
 
 import { WelcomeScreen, WelcomeScreenView } from './welcome-screen';
 
@@ -33,7 +35,10 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 // The layout the screen reads: the window's own, made tight when a case asks for it. The page
 // never reports a text size above the default, so no window makes a layout tight by itself.
 const layout = vi.hoisted(() => {
-  const state: { isTight: boolean } = { isTight: false };
+  const state: { isTight: boolean; forced: UseBreakpoint.Layout | null } = {
+    isTight: false,
+    forced: null,
+  };
   return state;
 });
 
@@ -43,6 +48,9 @@ vi.mock('@/ui/shells/use-breakpoint', async (importOriginal) => {
     ...actual,
     useBreakpoint: (): UseBreakpoint.Layout => {
       const own = actual.useBreakpoint();
+      if (layout.forced !== null) {
+        return layout.forced;
+      }
       return layout.isTight ? { ...own, isTight: true } : own;
     },
   };
@@ -68,7 +76,34 @@ function surfaceOf(hero: HTMLElement): HTMLElement {
   return surface;
 }
 
+/** The roles a person works a screen by. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      screen.queryAllByRole(role).length,
+    );
+  }
+}
+
+/** The empty chair, found by the size it is drawn at. */
+function chairOf(root: HTMLElement): HTMLElement | undefined {
+  return [...root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].find(
+    (element) => element.style.width === `${String(size.drawingEmpty)}px`,
+  );
+}
+
 describe('WelcomeScreenView', () => {
+  // One case per fixture, so none of them has to draw the whole set inside one time limit.
+  describe('renders every fixture with named controls', () => {
+    it.each(Object.entries(FIXTURES))('%s', (name, vm) => {
+      draw(vm);
+      expectNamedControls(name);
+    });
+  });
+
   it('renders every fixture', () => {
     expect(Object.keys(FIXTURES)).toEqual(['welcomeDefault']);
     for (const [width, height] of [
@@ -161,6 +196,28 @@ describe('WelcomeScreenView', () => {
       expect(screen.getByTestId('auth.welcome-start')).toBeTruthy();
     } finally {
       layout.isTight = false;
+    }
+  });
+
+  // The screen draws a hero and no chair (D-903), so a tight layout has no chair to drop: what
+  // changes is the heading's role, and no drawing stands on the screen at either size.
+  it('steps the heading down when tight and draws no chair at either size', () => {
+    const at = (fontScale: number): UseBreakpoint.Layout =>
+      layoutFor({ width: 360, height: 740, fontScale, topBarHeight: 0 });
+    try {
+      for (const [fontScale, role] of [
+        [1.3, typeRoles.title],
+        [1, typeRoles.display],
+      ] as const) {
+        layout.forced = at(fontScale);
+        const root = draw(fixtures.welcomeDefault);
+        const heading = screen.getByRole('heading', { level: 1 });
+        expect(heading.textContent).toBe(TITLE);
+        expect(Number.parseFloat(heading.style.fontSize), String(fontScale)).toBe(role.size);
+        expect(chairOf(root), String(fontScale)).toBeUndefined();
+      }
+    } finally {
+      layout.forced = null;
     }
   });
 

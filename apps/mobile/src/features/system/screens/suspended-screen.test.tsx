@@ -66,7 +66,27 @@ function reasonOf(root: HTMLElement): string {
   return body.textContent.slice(0, -CAN_DO.length).trim();
 }
 
+/** The roles a person works a screen by. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      screen.queryAllByRole(role).length,
+    );
+  }
+}
+
 describe('SuspendedScreenView', () => {
+  // One case per fixture, so none of them has to draw the whole set inside one time limit.
+  describe('renders every fixture with named controls', () => {
+    it.each(Object.entries(FIXTURES))('%s', (name, vm) => {
+      draw(vm);
+      expectNamedControls(name);
+    });
+  });
+
   it('renders every fixture', () => {
     expect(Object.keys(FIXTURES).sort()).toEqual(Object.keys(REASONS).sort());
     for (const viewport of VIEWPORTS) {
@@ -94,13 +114,14 @@ describe('SuspendedScreenView', () => {
     expect(reasonOf(draw(fixtures.suspendedUnder18))).toBe(`${appName} is for adults.`);
   });
 
-  it('a legal reason reads "It broke our rules." and never the word "legal"', () => {
+  it('never names a legal hold', () => {
     setViewport(COMPACT[0], COMPACT[1]);
     const root = draw(fixtures.suspendedLegal);
-    expect(reasonOf(root)).toBe('It broke our rules.');
+    const legal = reasonOf(root);
+    expect(legal).toBe('It broke our rules.');
     expect(root.textContent).not.toMatch(/legal/i);
-    // The same sentence as a reason that is none of the named ones.
-    expect(reasonOf(draw(fixtures.suspendedOther))).toBe('It broke our rules.');
+    // The same sentence as a reason that is none of the named ones (D-281).
+    expect(reasonOf(draw(fixtures.suspendedOther))).toBe(legal);
   });
 
   it('says nothing of how it was decided', () => {
