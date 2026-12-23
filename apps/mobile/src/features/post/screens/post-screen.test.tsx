@@ -1085,6 +1085,32 @@ describe('PostScreenView', () => {
     }
   });
 
+  it('loading by its address at expanded keeps the shape of the two panes', () => {
+    draw(fixtures.postLoading, EXPANDED);
+    const root = screen.getByTestId('post.screen');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: 'Post' })).toBeTruthy();
+    // The box of the media says the post is loading, once: no card with an avatar over the box.
+    const box = within(root).getByTestId('post.media-hero');
+    expect(within(root).getAllByRole('progressbar')).toHaveLength(1);
+    expect(within(box).getAllByRole('progressbar')).toHaveLength(1);
+    // The rows that stand for the author and the comments come after the box, as the pane does.
+    const rows = within(root)
+      .getAllByRole('progressbar', { hidden: true })
+      .filter((block) => !box.contains(block));
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(before(box, row)).toBe(true);
+    }
+    // Below expanded the post is a card over its comments, and so is what stands for it.
+    for (const viewport of [COMPACT, MEDIUM]) {
+      draw(fixtures.postLoading, viewport);
+      const card = screen.getByTestId('post.media-hero');
+      expect(within(card).queryByRole('progressbar')).toBeNull();
+      expect(within(screen.getByTestId('post.screen')).getAllByRole('progressbar')).toHaveLength(1);
+    }
+  });
+
   it('loaded by its address at expanded, the post is the two panes as a page', () => {
     draw(fixtures.postPhoto, EXPANDED);
     expect(screen.queryByRole('dialog')).toBeNull();
