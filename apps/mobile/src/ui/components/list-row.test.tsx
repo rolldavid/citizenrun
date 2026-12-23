@@ -832,6 +832,39 @@ describe('ListRow', () => {
     expect(frameOf(link).contains(beside)).toBe(true);
   });
 
+  it('the link beside an action reaches a full target, above and below its line', () => {
+    // The link's line stands inside the row's padding, so it is shorter than a target.
+    const reachOf = (target: HTMLElement): HTMLElement | null => {
+      const first = target.firstElementChild;
+      return first instanceof HTMLElement && first.style.position === 'absolute' ? first : null;
+    };
+    const regular = reachOf(drawState('hrefWithAction'));
+    const short = (size.target - (size.listRowMin - space.x2 * 2)) / 2;
+    expect(regular?.style.top).toBe(`-${String(short)}px`);
+    expect(regular?.style.bottom).toBe(`-${String(short)}px`);
+    expect(regular?.style.left).toBe('0px');
+    expect(regular?.style.right).toBe('0px');
+    // A press on what reaches past the line follows the link.
+    const onRow = vi.fn();
+    const link = draw({ href: '/dev/gallery', onPress: onRow, trailing: edit(() => undefined) });
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+    });
+    const reach = reachOf(link);
+    expect(reach).not.toBeNull();
+    if (reach !== null) fireEvent.click(reach);
+    expect(onRow).toHaveBeenCalledTimes(1);
+    // A compact row's line is shorter still.
+    const compact = reachOf(
+      draw({ href: '/dev/gallery', size: 'compact', trailing: edit(() => undefined) }),
+    );
+    const shorter = (size.target - (size.listRowCompact - space.x2 * 2)) / 2;
+    expect(compact?.style.top).toBe(`-${String(shorter)}px`);
+    expect(compact?.style.bottom).toBe(`-${String(shorter)}px`);
+    // A row that is one target is as high as the row, and reaches no further.
+    expect(reachOf(draw({ href: '/dev/gallery' }))).toBeNull();
+  });
+
   it('an action row is not a target', () => {
     const onEdit = vi.fn();
     const onRow = vi.fn();
