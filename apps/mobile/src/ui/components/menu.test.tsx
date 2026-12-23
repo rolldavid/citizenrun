@@ -43,6 +43,7 @@ const STATE_NAMES = ['otherPost', 'ownPost', 'noIcons', 'sevenItems', 'longLabel
 const ALL: Readonly<Record<StateName, MenuProps>> = STATES;
 
 const COMPACT = [390, 844] as const;
+const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
@@ -250,6 +251,18 @@ describe('Menu', () => {
       expect(boxOf(row).style.minHeight).toBe(`${String(size.listRowCompact)}px`);
       expect(boxOf(row).style.paddingLeft).toBe(`${String(space.x4)}px`);
     }
+  });
+
+  it('is a popover of menu items at medium', () => {
+    const menu = draw(STATES.otherPost, MEDIUM);
+    expect(within(menu).getAllByRole('menuitem')).toHaveLength(STATES.otherPost.items.length);
+    // The popover's surface holds it: no sheet, so no grabber and nothing in it named Close.
+    const surface = screen.getByTestId(STATES.otherPost.testID);
+    expect(surface.getAttribute('role')).toBe('dialog');
+    expect(surface.contains(menu)).toBe(true);
+    expect(screen.getByTestId(`${STATES.otherPost.testID}-backdrop`)).toBeTruthy();
+    expect(screen.queryByTestId(`${STATES.otherPost.testID}-grabber`)).toBeNull();
+    expect(within(surface).queryByRole('button', { name: 'Close' })).toBeNull();
   });
 
   it('a closed menu draws nothing', () => {
