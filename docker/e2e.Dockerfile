@@ -11,8 +11,9 @@ RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && 
 ARG PNPM_VERSION=12.21.0
 ENV CI=true
 RUN npm install -g pnpm@${PNPM_VERSION}
-# scripts/e2e-stack.ts drops and creates the stack's database with psql, which the Playwright image lacks.
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client && rm -rf /var/lib/apt/lists/*
+# scripts/e2e-stack.ts drops and creates the stack's database with psql, and its worker reads videos
+# with ffmpeg and ffprobe. The Playwright image lacks all three.
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client ffmpeg && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY patches ./patches
