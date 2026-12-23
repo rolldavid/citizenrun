@@ -8,6 +8,7 @@ import { FEED_RANKER_INPUTS } from './feed/ranker.ts';
 import { EASE_WEIGHTS } from './scoring/ease-weights.ts';
 import { TURNOUT_TABLE } from './scoring/turnout.ts';
 import { VOTES_MODEL_CODES, VOTES_MODEL_FEATURES } from './scoring/votes-model.ts';
+import { SEARCH_RERANK_FEATURES } from './search/rerank.ts';
 import {
   GbdtModelFileSchema,
   MODEL_MAX_BYTES,
@@ -630,8 +631,45 @@ function easeModel(): LinearModelFile {
   );
 }
 
+/** A hand-built search re-rank model: a numerical split on rules_rank, then a categorical one on office_level. */
+function searchModel(): GbdtModelFile {
+  return GbdtModelFileSchema.parse({
+    format: 'gbdt-v1',
+    name: 'search_rerank',
+    version: '20281120-1a2b3c4',
+    lightgbm_version: '4.7.0',
+    objective: 'binary sigmoid:1',
+    sigmoid: 1,
+    quantile_alpha: null,
+    num_tree_per_iteration: 1,
+    average_output: false,
+    feature_names: [...SEARCH_RERANK_FEATURES],
+    categories: { office_level: ['local', 'county', 'state', 'federal', 'special'] },
+    trees: [
+      {
+        split_feature: 0,
+        decision_type: '<=',
+        threshold: 2.5,
+        default_left: true,
+        missing_type: 'NaN',
+        left_child: { leaf_value: 0.2 },
+        right_child: { leaf_value: -0.1 },
+      },
+      {
+        split_feature: 1,
+        decision_type: '==',
+        threshold: [0, 1],
+        default_left: false,
+        missing_type: 'NaN',
+        left_child: { leaf_value: 0.05 },
+        right_child: { leaf_value: -0.05 },
+      },
+    ],
+  });
+}
+
 describe('expected inputs by name', () => {
-  it('knows the eight model names', () => {
+  it('knows the nine model names', () => {
     for (const name of ['feed_engage', 'feed_deep', 'feed_hide']) {
       const expected = expectedOf(name);
       expect(expected.format).toBe('gbdt-v1');
@@ -672,17 +710,22 @@ describe('expected inputs by name', () => {
       featureNames: ['name_sim', 'same_office', 'same_place', 'alias_hit', 'party_match'],
       categories: {},
     });
+    expect(expectedOf('search_rerank')).toEqual({
+      format: 'gbdt-v1',
+      featureNames: SEARCH_RERANK_FEATURES,
+      categories: { office_level: ['local', 'county', 'state', 'federal', 'special'] },
+    });
   });
 
   it('gives null for every other name', () => {
-    for (const name of ['votes_point', 'search_rerank', 'constructor', 'feed', '']) {
+    for (const name of ['votes_point', 'search', 'constructor', 'feed', '']) {
       expect(expectedModel(name), name).toBeNull();
     }
   });
 });
 
 describe('model-specs mirrors the constants', () => {
-  it('lists the eight models with their expected inputs', () => {
+  it('lists the nine models with their expected inputs', () => {
     expect(specs.format).toBe('model-specs-v1');
     expect(Object.keys(specs.models)).toEqual([
       'feed_engage',
@@ -693,6 +736,7 @@ describe('model-specs mirrors the constants', () => {
       'votes_share_q90',
       'ease_calibration',
       'filing_matcher',
+      'search_rerank',
     ]);
     for (const [name, spec] of Object.entries(specs.models)) {
       const expected = expectedOf(name);
@@ -765,6 +809,32 @@ describe('the models of the later trainers register', () => {
     swapped[margin] = openSeatFeature;
     swapped[openSeat] = marginFeature;
     expect(checkLinear({ ...model, features: swapped }, { expected })).toBe('feature_mismatch');
+  });
+
+  it('a search model with the expected inputs registers', () => {
+    const expected = expectedOf('search_rerank');
+    const model = searchModel();
+    // The export writes office_level as its code, so the parity rows do too.
+    const compiled = compileGbdt(model);
+    const levels = expected.categories.office_level ?? [];
+    const rows = fixtureRows(model.feature_names).map((features, index) => {
+      const coded = { ...features, rules_rank: index % 6, office_level: index % levels.length };
+      const x = featureVector(compiled, coded);
+      return { features: coded, raw: predictRaw(compiled, x), prediction: predict(compiled, x) };
+    });
+    const parity: ParityFile = { ...gbdtParity(model), rows };
+    expect(rows).toHaveLength(PARITY_ROWS);
+    expect(rows[0]?.raw).toBeCloseTo(0.25, 12);
+    expect(rows[3]?.raw).toBeCloseTo(-0.15, 12);
+    expect(checkGbdt(model, { expected, parity })).toBeNull();
+
+    const noQuestion = {
+      ...model,
+      feature_names: model.feature_names.filter((name) => name !== 'question'),
+    };
+    expect(checkGbdt(noQuestion, { expected, parity })).toBe('feature_mismatch');
+    const reversed = { ...model, categories: { office_level: [...levels].reverse() } };
+    expect(checkGbdt(reversed, { expected, parity })).toBe('categories_mismatch');
   });
 
   it('a filing matcher model registers', () => {
