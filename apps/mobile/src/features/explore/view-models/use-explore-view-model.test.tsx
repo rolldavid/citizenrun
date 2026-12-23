@@ -740,6 +740,24 @@ describe('useExploreViewModel', () => {
     });
   });
 
+  it('drops a camera request once its move has ended, and only that one', async () => {
+    locationFake.scriptPermission('blocked');
+    const hook = await withMap({ me: fixtureMe({ location: WITH_PLACE }) });
+    act(() => {
+      propsOf(hook).onNearMe();
+    });
+    await tick();
+    expect(propsOf(hook).cameraRequest?.seq).toBe(1);
+    act(() => {
+      propsOf(hook).onCameraRequestEnd(0);
+    });
+    expect(propsOf(hook).cameraRequest?.seq).toBe(1);
+    act(() => {
+      propsOf(hook).onCameraRequestEnd(1);
+    });
+    expect(propsOf(hook).cameraRequest).toBeNull();
+  });
+
   it('near me failures', async () => {
     locationFake.scriptPermission('blocked');
     const hook = await withMap({ me: fixtureMe({ location: WITH_PLACE }) });

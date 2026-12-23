@@ -2,10 +2,11 @@ import {
   ALASKA_MAX_CLAMPED,
   MAP_WEB_CSS,
   REGIONS,
+  lngLatToMercator,
   mercatorBoundsToLngLat,
 } from '@citizenrun/shared';
 import { act, fireEvent, screen } from '@testing-library/react';
-import { createRef } from 'react';
+import { createRef, useState } from 'react';
 import type { JSX } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -46,6 +47,9 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 const PHONE = [390, 844] as const;
 const DESKTOP = [1440, 900] as const;
+/** The width of the Web Mercator world, and of the square it is drawn in at zoom 0. */
+const WORLD_METRES = 40_075_016.68557849;
+const TILE_POINTS = 512;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 
 /** A fixture camera over the fixture districts. */
@@ -184,6 +188,34 @@ function callsOf<Op extends (typeof mapFake.calls)[number]['op']>(
   return mapFake.calls.filter(
     (call): call is Extract<(typeof mapFake.calls)[number], { op: Op }> => call.op === op,
   );
+}
+
+/**
+ * Where the library puts a new surface: its bounds fitted inside its padding (Web Mercator, 512-point
+ * tiles), and the bounds of the whole map there, as the library reports them.
+ */
+function surfaceCamera([width, height]: readonly [number, number]): MapCamera {
+  const { initialBounds, initialPadding: pad } = lastProps();
+  const [x0, y0] = lngLatToMercator([initialBounds[0], initialBounds[1]]);
+  const [x1, y1] = lngLatToMercator([initialBounds[2], initialBounds[3]]);
+  const metresPerPoint = Math.max(
+    (x1 - x0) / (width - pad.left - pad.right),
+    (y1 - y0) / (height - pad.top - pad.bottom),
+  );
+  const cx = (x0 + x1) / 2 - ((pad.left - pad.right) / 2) * metresPerPoint;
+  const cy = (y0 + y1) / 2 + ((pad.top - pad.bottom) / 2) * metresPerPoint;
+  const bounds = mercatorBoundsToLngLat([
+    cx - (width / 2) * metresPerPoint,
+    cy - (height / 2) * metresPerPoint,
+    cx + (width / 2) * metresPerPoint,
+    cy + (height / 2) * metresPerPoint,
+  ]);
+  const [lng, lat] = mercatorBoundsToLngLat([cx, cy, cx, cy]);
+  return {
+    center: [lng, lat],
+    zoom: Math.log2(WORLD_METRES / (TILE_POINTS * metresPerPoint)),
+    bounds,
+  };
 }
 
 beforeEach(() => {
@@ -858,6 +890,80 @@ describe('OfficeMap', () => {
   });
 });
 
+describe('OfficeMap, mounted again', () => {
+  const HOME: LngLatBounds = [-79.02, 35.86, -78.7, 36.24];
+  /** Where the camera request of these cases ends. */
+  const ASKED: LngLatBounds = [-82, 35, -81, 36];
+
+  /** The part of Explore that outlives the map: the last view and the open request. */
+  function Explore({ shown, asks = false }: { shown: boolean; asks?: boolean }): JSX.Element {
+    const [viewport, setViewportSeen] = useState<OfficeMapProps['sessionViewport']>(null);
+    const [request, setRequest] = useState<OfficeMapProps['cameraRequest']>(
+      asks ? { seq: 1, kind: 'bounds', bounds: ASKED, maxZoom: 14 } : null,
+    );
+    const props = officeMapProps({
+      homeBounds: HOME,
+      sessionViewport: viewport,
+      cameraRequest: request,
+      onViewportChange: setViewportSeen,
+      onCameraRequestEnd: (seq) => {
+        setRequest((current) => (current?.seq === seq ? null : current));
+      },
+    });
+    return shown ? <OfficeMap {...props} /> : <></>;
+  }
+
+  async function open(container: HTMLElement): Promise<MapCamera> {
+    layOut(container, PHONE);
+    const camera = surfaceCamera(PHONE);
+    mapFake.scriptCamera(camera);
+    await settle(ready);
+    return camera;
+  }
+
+  it('shows the view it was left at, however many times it is left', async () => {
+    setViewport(PHONE[0], PHONE[1]);
+    const view = renderWithProviders(<Explore shown={true} />);
+    const first = await open(view.container);
+    act(() => {
+      mapFake.emitCameraIdle(first);
+    });
+    for (let turn = 0; turn < 5; turn += 1) {
+      view.rerender(<Explore shown={false} />);
+      view.rerender(<Explore shown={true} />);
+      const again = await open(view.container);
+      expect(again.zoom).toBeCloseTo(first.zoom, 9);
+      expect(again.center[0]).toBeCloseTo(first.center[0], 9);
+      expect(again.center[1]).toBeCloseTo(first.center[1], 9);
+      act(() => {
+        mapFake.emitCameraIdle(again);
+      });
+    }
+    expect(mapFake.mountCount()).toBe(6);
+  });
+
+  it('makes a camera request once, and again only when the map was left before the move ended', async () => {
+    setViewport(PHONE[0], PHONE[1]);
+    const view = renderWithProviders(<Explore shown={true} asks={true} />);
+    await open(view.container);
+    expect(callsOf('fitBounds').map((call) => call.bounds)).toEqual([ASKED]);
+
+    view.rerender(<Explore shown={false} asks={true} />);
+    view.rerender(<Explore shown={true} asks={true} />);
+    await open(view.container);
+    expect(callsOf('fitBounds').map((call) => call.bounds)).toEqual([ASKED, ASKED]);
+
+    act(() => {
+      mapFake.emitCameraIdle(CAMERA);
+    });
+    view.rerender(<Explore shown={false} asks={true} />);
+    view.rerender(<Explore shown={true} asks={true} />);
+    const again = await open(view.container);
+    expect(callsOf('fitBounds')).toHaveLength(2);
+    expect(again.zoom).toBeCloseTo(CAMERA.zoom, 9);
+  });
+});
+
 describe('OfficeMap, the first open', () => {
   /** The fixture city's box: a home area in the lower 48. */
   const HOME: LngLatBounds = mercatorBoundsToLngLat([-8_910_000, 4_225_000, -8_890_000, 4_245_000]);
@@ -1130,7 +1236,10 @@ describe('OfficeMap, the first open', () => {
 
     view.rerender(<Probe reduced={true} />);
     expect(mapFake.mountCount()).toBe(2);
-    expect(lastProps().initialBounds).toEqual(C1.bounds);
+    const again = surfaceCamera(PHONE);
+    expect(again.zoom).toBeCloseTo(C1.zoom, 9);
+    expect(again.center[0]).toBeCloseTo(C1.center[0], 9);
+    expect(again.center[1]).toBeCloseTo(C1.center[1], 2);
     expect(lastProps().initialBounds).not.toEqual(REGIONS.lower48.fit);
     // The sequence is over: everything is drawn, and the new surface gets no flight.
     expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(1);
