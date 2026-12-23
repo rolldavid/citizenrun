@@ -1,5 +1,6 @@
 import type { PostView, UserProfile, UserSummary } from '@citizenrun/shared';
 
+import type { PublicPageChrome } from '@/features/nudges';
 import type { FeedOriginEvent } from '@/lib/navigation';
 import type {
   BlockFlow,
@@ -16,6 +17,7 @@ type ReadyData = Extract<UserProfileViewModel, { status: 'ready' }>['data'];
 
 export type UserProfileHandlers = {
   toggleFollow: (user: UserSummary) => void; // E-USR-05 / E-USR-06, optimistic
+  signIn: () => void; // Follow with no session: sign-in with `next` back to this page
   onUnblock: () => void;
   share: () => void;
   shareMenu: ShareMenuViewModel;
@@ -54,6 +56,7 @@ export function buildUserProfile(input: {
   blockedByViewer: boolean;
   messageHref: Href | null;
   help: ReadyData['help'];
+  publicPage: PublicPageChrome | null;
   handlers: UserProfileHandlers;
 }): ReadyData {
   const { profile, viewerId, handlers } = input;
@@ -77,11 +80,13 @@ export function buildUserProfile(input: {
   };
   return {
     profile,
-    onToggleFollow: other
-      ? () => {
-          handlers.toggleFollow(profile);
-        }
-      : null,
+    onToggleFollow: profile.isSelf
+      ? null
+      : viewerId === null
+        ? handlers.signIn
+        : () => {
+            handlers.toggleFollow(profile);
+          },
     messageHref: input.messageHref,
     help: input.help,
     running: profile.running.map((entry) => ({
@@ -100,6 +105,7 @@ export function buildUserProfile(input: {
     menu,
     report: handlers.report,
     block: handlers.block,
+    publicPage: input.publicPage,
     onRefresh: handlers.onRefresh,
   };
 }

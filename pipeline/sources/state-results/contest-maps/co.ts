@@ -10,6 +10,14 @@ import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
 import { senateSeatOfYear } from './senate.ts';
 
+/** Trailing party label Clarity appends to primary contests (` - Democratic Party`, ` - REP`). */
+const CLARITY_PARTY_SUFFIX =
+  /\s*-\s*(?:(?:democratic|republican|libertarian|green|american constitution|unity|approval voting)\s+party|dem|rep|lib|lbr|grn)$/u;
+
+function stripCoParty(contestName: string): string {
+  return normaliseOfficeText(contestName).replace(CLARITY_PARTY_SUFFIX, '').trim();
+}
+
 /** One family of contest names: its test over the normalised name and the cells it becomes. */
 export type ResultsContestRule = {
   readonly id: string;
@@ -85,15 +93,7 @@ export const CO_RESULTS_CONTEST_RULES: readonly ResultsContestRule[] = [
   },
 ];
 
-/** Trailing party label Clarity appends to primary contests (` - Democratic Party`, ` - REP`). */
-const CLARITY_PARTY_SUFFIX =
-  /\s*-\s*(?:(?:democratic|republican|libertarian|green|american constitution|unity|approval voting)\s+party|dem|rep|lib|lbr|grn)$/u;
-
-function stripCoParty(contestName: string): string {
-  return normaliseOfficeText(contestName).replace(CLARITY_PARTY_SUFFIX, '').trim();
-}
-
-/** The first rule whose test matches the contest name, with its match; null when none does. */
+/** The first rule whose test matches the contest name (with any primary party tail removed), with its match; null when none does. */
 export function coResultsRuleOf(
   contestName: string,
 ): { rule: ResultsContestRule; match: RegExpExecArray } | null {
@@ -135,19 +135,22 @@ const CO_COUNTY_ROLES: Readonly<
 };
 
 const CO_COUNTY_ROW =
-  /^(?:(?<county>(?!county\b).+?) )?county (?<role>clerk (?:and|&) recorder|treasurer|assessor|sheriff|coroner|surveyor)$/u;
+  /^(?:(?<county>(?!county\b).+?) county |county )?(?<role>clerk (?:and|&) recorder|treasurer|assessor|sheriff|coroner|surveyor)$/u;
 
 const CO_DISTRICT_ATTORNEY =
   /^district attorney(?:\s*-\s*|,?\s+)(?:(?<ord>\d{1,2})(?:st|nd|rd|th) judicial district|judicial district (?<num>\d{1,2}))$/u;
 
 const CO_COUNTY_COMMISSIONER =
-  /^(?:(?<county>(?!county\b).+?) )?(?:county commissioner|board of county commissioners)(?:(?:\s*-\s*|,?\s+)(?:(?:district|dist\.?) 0*(?<dist>\d{1,2})|(?<atlarge>at[- ]large)))?$/u;
+  /^(?:(?<county>(?!county\b).+?) )?(?:county )?(?:commissioner|board of county commissioners)(?:(?:\s*-\s*|,?\s+)(?:(?:district|dist\.?) 0*(?<dist>\d{1,2})|(?<atlarge>at[- ]large)))?$/u;
 
 const CO_MUNICIPAL_MAYOR =
   /^(?:mayor(?:\s*-\s*|,?\s+)(?<kindA>city|town) of (?<placeA>.+?)|(?<kindB>city|town) of (?<placeB>.+?),?\s+mayor)$/u;
 
+const CO_MUNICIPAL_OFFICER =
+  /^(?<kind>city|town) of (?<place>.+?)\s+(?<role>clerk|treasurer|auditor)$/u;
+
 const CO_MUNICIPAL_COUNCIL =
-  /^(?<kind>city|town) of (?<place>.+?)\s+(?:(?<body>council(?: member)?|city council(?: member)?|board of trustees|trustees?))(?:(?:\s*-\s*|,?\s+)(?:(?<unitType>district|ward) 0*(?<num>\d{1,2})|(?<roman>ward (?:i|ii|iii|iv|v|vi))|(?<atlarge>at[- ]large)))?$/u;
+  /^(?<kind>city|town) of (?<place>.+?)\s+(?:(?<body>council(?: ?member)?|city council(?: ?member)?|town council(?: ?member)?|board of trustees|trustees?))(?:(?:\s*-\s*|,?\s+)(?:(?<unitType>district|ward) 0*(?<num>\d{1,2})|(?<roman>ward (?:i|ii|iii|iv|v|vi))|(?<atlarge>at[- ]large)))?$/u;
 
 function coCountyJurisdiction(
   named: string | undefined,
@@ -206,6 +209,33 @@ function resolveCoDistrictAttorney(
   );
 }
 
+function resolveCoDenverClerk(
+  text: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  if (
+    text !== 'denver clerk and recorder' &&
+    text !== 'denver clerk & recorder' &&
+    !(
+      (text === 'clerk and recorder' || text === 'clerk & recorder') &&
+      normaliseOfficeText(row.jurisdiction_text ?? '') === 'denver'
+    )
+  ) {
+    return null;
+  }
+  return pickOne(
+    parse.offices.filter(
+      (o) =>
+        !o.placeholder &&
+        o.officeTypeId === 'county-clerk' &&
+        normaliseOfficeText(o.title) === 'denver clerk and recorder',
+    ),
+    row,
+    parse,
+  );
+}
+
 function resolveCoCountyRow(
   text: string,
   row: AllowedFilingRow,
@@ -242,14 +272,16 @@ function resolveCoCountyCommissioner(
   const countyName = normaliseOfficeText(county.name);
   const dist = m.groups?.['dist'];
   if (dist !== undefined) {
-    const expected = `${countyName} commissioner, district ${String(Number(dist))}`;
+    const num = String(Number(dist));
+    const expected = `${countyName} commissioner, district ${num}`;
     return pickOne(
       parse.offices.filter(
         (office) =>
           !office.placeholder &&
           office.jurisdictionKey === county.key &&
           office.officeTypeId === 'county-commission' &&
-          normaliseOfficeText(office.title) === expected,
+          (normaliseOfficeText(office.title) === expected ||
+            office.districtKey.endsWith(`:district-${num}`)),
       ),
       row,
       parse,
@@ -292,6 +324,25 @@ function resolveCoMunicipal(
           !office.placeholder &&
           office.jurisdictionKey === unit.key &&
           office.officeTypeId === 'mayor',
+      ),
+      row,
+      parse,
+    );
+  }
+  const officer = CO_MUNICIPAL_OFFICER.exec(text);
+  if (officer !== null) {
+    const place = officer.groups?.['place'] ?? '';
+    const kind = officer.groups?.['kind'] ?? '';
+    const role = officer.groups?.['role'] ?? '';
+    const unit = coCityJurisdiction(place, kind, parse);
+    if (unit === null || role === '') return null;
+    return pickOne(
+      parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === unit.key &&
+          office.officeTypeId === 'city-officer' &&
+          normaliseOfficeText(office.title).endsWith(` ${role}`),
       ),
       row,
       parse,
@@ -365,6 +416,50 @@ function resolveCoMunicipal(
   );
 }
 
+function resolveCoSchoolBoard(
+  text: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  const school =
+    /^(?<dist>.+? school district(?: [a-z0-9-]+)?) (?:board of education|director)(?:(?: - |,? )(?:director )?(?:district (?<seat>[1-9]\d?|[a-z])|(?<atlarge>at[- ]large)))?$/u.exec(
+      text,
+    );
+  if (school?.groups?.['dist'] === undefined) return null;
+  const wanted = normaliseOfficeText(school.groups['dist']);
+  const units = parse.jurisdictions.filter(
+    (u) => u.kind === 'school_district' && normaliseOfficeText(u.name) === wanted,
+  );
+  const [unit] = units;
+  if (units.length !== 1 || unit === undefined) return null;
+  const seat = school.groups['seat'];
+  if (seat !== undefined) {
+    const seatKey = /^\d+$/u.test(seat) ? String(Number(seat)) : seat.toLowerCase();
+    return pickOne(
+      parse.offices.filter(
+        (o) =>
+          !o.placeholder &&
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === 'school-board' &&
+          o.districtKey.endsWith(`:district-${seatKey}`),
+      ),
+      row,
+      parse,
+    );
+  }
+  return pickOne(
+    parse.offices.filter(
+      (o) =>
+        !o.placeholder &&
+        o.jurisdictionKey === unit.key &&
+        o.officeTypeId === 'school-board' &&
+        !o.districtKey.startsWith('parent_fallback:'),
+    ),
+    row,
+    parse,
+  );
+}
+
 /** The office slug of a results contest row; null when no rule rewrites its name or the filing map places none. */
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
   const text = stripCoParty(row.office_text);
@@ -372,9 +467,11 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
   if (found === null) {
     return (
       resolveCoDistrictAttorney(text, row, parse) ??
+      resolveCoDenverClerk(text, row, parse) ??
       resolveCoCountyRow(text, row, parse) ??
       resolveCoCountyCommissioner(text, row, parse) ??
-      resolveCoMunicipal(text, row, parse)
+      resolveCoMunicipal(text, row, parse) ??
+      resolveCoSchoolBoard(text, row, parse)
     );
   }
   const cells = found.rule.cells(found.match);

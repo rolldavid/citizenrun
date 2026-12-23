@@ -1,14 +1,19 @@
+import { postPageMeta } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { RenderResult } from '@testing-library/react';
 import { createElement, useImperativeHandle } from 'react';
 import type { ComponentType, JSX, ReactElement, ReactNode, Ref } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PostDocumentTitle } from '@/features/post/components/post-document-title';
 import { loadPostReady } from '@/features/post/components/post-ready-loader';
 import * as fixtures from '@/features/post/view-models/post.fixtures';
 import type { PostData, PostViewModel } from '@/features/post/view-models/post.types';
+import { getI18n } from '@/lib/i18n';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
+import { headFake } from '@/test/platform/head';
 import { videoFake } from '@/test/platform/video';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
@@ -16,7 +21,7 @@ import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import { ToastHost } from '@/ui/components/toast';
 import { radius, size, space } from '@/ui/tokens';
 
-import { PostScreenView } from './post-screen';
+import { PostScreen, PostScreenView } from './post-screen';
 
 /** The two methods of the library's list that the screen's list calls. */
 type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
@@ -127,6 +132,19 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
+// The screen's own view-model hook reads the session and the network: a case hands it a fixture.
+const hook = vi.hoisted(() => {
+  const state: { vm: unknown; ids: string[] } = { vm: null, ids: [] };
+  return state;
+});
+
+vi.mock('@/features/post/view-models/use-post-view-model', () => ({
+  usePostViewModel: (input: { id: string }): unknown => {
+    hook.ids.push(input.id);
+    return hook.vm;
+  },
+}));
+
 type Ready = Extract<PostViewModel, { status: 'ready' }>;
 
 const FIXTURES: Readonly<Record<string, PostViewModel>> = fixtures;
@@ -140,7 +158,7 @@ const COMPACT = [430, 932] as const;
 const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 /** A catalog key that reached the screen untranslated. */
-const KEY = /\b(?:post|common|errors|office|cards|safety):[a-z]/u;
+const KEY = /\b(?:post|common|errors|office|cards|safety|nudges):[a-z]/u;
 
 function Page({ vm }: { vm: PostViewModel }): JSX.Element {
   return (
@@ -195,6 +213,17 @@ function barOf(element: HTMLElement): HTMLElement {
 /** What a screen reader calls an element: its label, or the words in it. */
 function nameOf(element: Element): string {
   return (element.getAttribute('aria-label') ?? element.textContent).trim();
+}
+
+/** True when `first` stands before `second` in the page. */
+function before(first: Element, second: Element): boolean {
+  return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
+/** The app's own translate function: a title names the app as this build does. */
+function appT(): TFunction {
+  // The typed t accepts catalog keys of one namespace; the titles read here are in several.
+  return getI18n().getFixedT('en') as unknown as TFunction;
 }
 
 /** A double tap on the media: the zone over it arrives on demand, then its gesture is run. */
@@ -262,7 +291,7 @@ describe('PostScreenView', () => {
       ]) {
         expect(nameOf(control), where).not.toBe('');
         expect(control.getAttribute('data-testid') ?? '', `${where}: ${nameOf(control)}`).toMatch(
-          /^(?:post|shell|safety)\.[a-z0-9-]+$/u,
+          /^(?:post|shell|safety|public)\.[a-z0-9-]+$/u,
         );
       }
       if (vm.status !== 'ready') {
@@ -1012,5 +1041,227 @@ describe('PostScreenView', () => {
     draw(fixtures.postStale);
     expect(screen.getByTestId('post.card')).toBeTruthy();
     expect(document.body.textContent).toMatch(/offline|No connection/iu);
+  });
+});
+
+describe("the post's page of a visitor with no session on the web", () => {
+  const SIGNED_OUT = readyOf(fixtures.postSignedOut);
+  const POST_ID = SIGNED_OUT.data.entry.post.id;
+
+  /** The signed-out post whose chrome tells `onReady`. */
+  function tells(onReady: () => void): Ready {
+    const chrome = SIGNED_OUT.data.publicPage;
+    if (chrome === null) {
+      throw new Error('the fixture is not a public page');
+    }
+    return withData(SIGNED_OUT, { publicPage: { ...chrome, onReady } });
+  }
+
+  /** The line that asks to sign in, which is a link to where the fixture says. */
+  function signInLine(): HTMLElement {
+    const link = screen.getByRole('link', { name: 'Sign in to comment.' });
+    expect(link.getAttribute('data-testid')).toBe('post.sign-in');
+    expect(link.getAttribute('href')).toBe(SIGNED_OUT.data.composer.signInHref);
+    return link;
+  }
+
+  /** The last comment drawn. */
+  function lastRow(): HTMLElement {
+    const row = screen.getAllByTestId('post.comment-row').at(-1);
+    if (row === undefined) {
+      throw new Error('no comment is drawn');
+    }
+    return row;
+  }
+
+  it('every fixture renders', () => {
+    expect(NAMES).toContain('postSignedOut');
+    expect(SIGNED_OUT.data.publicPage).not.toBeNull();
+    for (const viewport of [NARROW, COMPACT, MEDIUM, EXPANDED]) {
+      draw(SIGNED_OUT, viewport);
+      expect(document.body.textContent, String(viewport[0])).not.toContain('{{');
+      expect(document.body.textContent, String(viewport[0])).not.toMatch(KEY);
+      expect(screen.getByTestId('public.footer'), String(viewport[0])).toBeTruthy();
+    }
+  });
+
+  it('the public footer at compact and medium, the sign-in line at the end of the comments', () => {
+    for (const viewport of [NARROW, COMPACT, MEDIUM]) {
+      const where = String(viewport[0]);
+      draw(SIGNED_OUT, viewport);
+      const footer = screen.getByTestId('public.footer');
+      const open = within(footer).getByTestId('public.open-in-app');
+      const signUp = within(footer).getByTestId('public.sign-up');
+      expect(nameOf(open), where).toBe('Open in app');
+      expect(nameOf(signUp), where).toBe('Sign up');
+      expect(before(open, signUp), where).toBe(true);
+      expect(signUp.getAttribute('href'), where).toBe(
+        `/sign-in?next=${encodeURIComponent(`/p/${POST_ID}`)}`,
+      );
+
+      // The line ends the comments, inside their list: the footer is the one bar at the bottom.
+      const line = signInLine();
+      const list = screen.getByTestId('post.comments');
+      expect(list.contains(line), where).toBe(true);
+      expect(line.closest('[data-part="footer"]'), where).not.toBeNull();
+      expect(before(lastRow(), line), where).toBe(true);
+      expect(before(line, footer), where).toBe(true);
+      expect(footer.contains(line), where).toBe(false);
+      // It is a line of the list and no bar: it keeps the gutter and draws no rule over itself.
+      expect(barOf(line).style.borderTopWidth, where).toBe('');
+      expect(screen.queryByTestId('post.comment-field'), where).toBeNull();
+      expect(screen.queryByTestId('post.comment-send'), where).toBeNull();
+    }
+  });
+
+  it('the public footer at expanded with the sign-in line in the pane', () => {
+    draw(SIGNED_OUT, EXPANDED);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    const footer = screen.getByTestId('public.footer');
+    expect(nameOf(within(footer).getByTestId('public.open-in-app'))).toBe('Open in app');
+    expect(within(footer).getByTestId('public.sign-up').getAttribute('href')).toBe(
+      `/sign-in?next=${encodeURIComponent(`/p/${POST_ID}`)}`,
+    );
+    // The line stays the bar at the pane's foot, under the comments and not in their list.
+    const line = signInLine();
+    const list = screen.getByTestId('post.comments');
+    expect(list.contains(line)).toBe(false);
+    expect(before(list, line)).toBe(true);
+    expect(barOf(line).style.borderTopWidth).toBe('1px');
+    expect(screen.getByTestId('post.content').contains(line)).toBe(true);
+    // The footer stands under the two panes, outside them.
+    expect(before(screen.getByTestId('post.content'), footer)).toBe(true);
+    expect(screen.getByTestId('post.content').contains(footer)).toBe(false);
+    expect(screen.queryByTestId('post.comment-field')).toBeNull();
+  });
+
+  it('a phone with no session keeps the closed composer in the footer', () => {
+    for (const viewport of [COMPACT, MEDIUM]) {
+      const where = String(viewport[0]);
+      draw(withData(SIGNED_OUT, { publicPage: null }), viewport);
+      expect(screen.queryByTestId('public.footer'), where).toBeNull();
+      expect(screen.queryByTestId('public.sign-up'), where).toBeNull();
+      // The line is the screen's footer: a bar under the list, outside what the page draws.
+      const line = signInLine();
+      const list = screen.getByTestId('post.comments');
+      expect(list.contains(line), where).toBe(false);
+      expect(before(list, line), where).toBe(true);
+      expect(screen.getByTestId('post.content').contains(line), where).toBe(false);
+      expect(barOf(line).style.borderTopWidth, where).toBe('1px');
+    }
+  });
+
+  it('no footer in the dialog', () => {
+    draw(withData(SIGNED_OUT, { presentation: 'dialog' }), EXPANDED);
+    const dialog = screen.getByTestId('post.dialog');
+    expect(screen.queryByTestId('public.footer')).toBeNull();
+    expect(screen.queryByTestId('public.sign-up')).toBeNull();
+    // The dialog keeps the line at its pane's foot.
+    expect(dialog.contains(signInLine())).toBe(true);
+  });
+
+  it('the whole content carries data-nosnippet', () => {
+    for (const [viewport, parts] of [
+      [COMPACT, ['post.card', 'post.comments']],
+      [MEDIUM, ['post.card', 'post.comments']],
+      [EXPANDED, ['post.media', 'post.author', 'post.caption', 'post.comments']],
+    ] as const) {
+      const where = String(viewport[0]);
+      draw(SIGNED_OUT, viewport);
+      const content = screen.getByTestId('post.content');
+      expect(content.getAttribute('data-nosnippet'), where).toBe('');
+      const rows = screen.getAllByTestId('post.comment-row');
+      expect(rows, where).toHaveLength(4);
+      for (const row of rows) {
+        expect(content.contains(row), where).toBe(true);
+      }
+      for (const id of parts) {
+        expect(content.contains(screen.getByTestId(id)), `${where}: ${id}`).toBe(true);
+      }
+      for (const tag of screen.getAllByTestId(/^post\.tag-row-/u)) {
+        expect(content.contains(tag), where).toBe(true);
+      }
+      // The footer is the app's own words: it stands outside the view.
+      expect(screen.getByTestId('public.footer').closest('[data-nosnippet]'), where).toBeNull();
+    }
+    // The page of a signed-in viewer is marked the same way.
+    draw(fixtures.postPhoto);
+    const content = screen.getByTestId('post.content');
+    expect(content.getAttribute('data-nosnippet')).toBe('');
+    expect(content.contains(screen.getByTestId('post.card'))).toBe(true);
+  });
+
+  it('onReady runs once on the first ready render', () => {
+    cleanup();
+    setViewport(COMPACT[0], COMPACT[1]);
+    const onReady = vi.fn<() => void>();
+    const vm = tells(onReady);
+    const view = renderWithProviders(<Page vm={vm} />);
+    expect(screen.getByTestId('post.content')).toBeTruthy();
+    expect(onReady).toHaveBeenCalledTimes(1);
+    view.rerender(<Page vm={vm} />);
+    view.rerender(<Page vm={{ ...vm, refreshing: true }} />);
+    view.rerender(<Page vm={withData(vm, {})} />);
+    view.rerender(<Page vm={tells(onReady)} />);
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
+
+  it('onReady waits for ready', () => {
+    cleanup();
+    setViewport(COMPACT[0], COMPACT[1]);
+    const onReady = vi.fn<() => void>();
+    // While the post loads the server's hero stays.
+    const view = renderWithProviders(<Page vm={fixtures.postLoading} />);
+    expect(screen.queryByTestId('post.content')).toBeNull();
+    expect(onReady).not.toHaveBeenCalled();
+    view.rerender(<Page vm={fixtures.postLoading} />);
+    expect(onReady).not.toHaveBeenCalled();
+    view.rerender(<Page vm={tells(onReady)} />);
+    expect(screen.getByTestId('post.content')).toBeTruthy();
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
+
+  it('the document title is the post page title', () => {
+    cleanup();
+    const { post } = SIGNED_OUT.data.entry;
+    renderWithProviders(<PostDocumentTitle post={post} />);
+    const { title } = postPageMeta(
+      { id: post.id, author: { handle: post.author.handle }, caption: null, status: post.status },
+      { t: appT(), origin: '', appStoreId: null, image: null },
+    );
+    expect(title).toMatch(/^Post by @test_bell \| .+$/u);
+    expect(headFake.title()).toBe(title);
+  });
+});
+
+describe('PostScreen', () => {
+  it('the screen sets one title per status', () => {
+    const { post } = readyOf(fixtures.postSignedOut).data.entry;
+    hook.vm = fixtures.postSignedOut;
+    hook.ids.length = 0;
+    cleanup();
+    setViewport(COMPACT[0], COMPACT[1]);
+    renderWithProviders(
+      <ToastHost>
+        <NowOverrideContext.Provider value={NOW}>
+          <PostScreen id={post.id} />
+        </NowOverrideContext.Provider>
+      </ToastHost>,
+    );
+    expect(screen.getByTestId('post.card')).toBeTruthy();
+    expect(hook.ids.every((id) => id === post.id)).toBe(true);
+    expect(headFake.title()).toBe(
+      postPageMeta(
+        { id: post.id, author: { handle: post.author.handle }, caption: null, status: post.status },
+        { t: appT(), origin: '', appStoreId: null, image: null },
+      ).title,
+    );
+
+    // Before the post is known the title is the screen's own.
+    cleanup();
+    hook.vm = fixtures.postLoading;
+    renderWithProviders(<PostScreen id={post.id} />);
+    expect(headFake.title()).toBe(appT()('common:documentTitle', { title: 'Post' }));
+    expect(headFake.title()).toMatch(/^Post · .+$/u);
   });
 });

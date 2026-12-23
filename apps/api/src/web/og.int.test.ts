@@ -99,9 +99,13 @@ function send(
   );
 }
 
-function shareUrl(id: string, query: Record<string, string> = {}): string {
+function shareUrl(
+  id: string,
+  query: Record<string, string> = {},
+  encoding: 'png' | 'webp' = 'png',
+): string {
   const params = new URLSearchParams({ format: 'share', ...query });
-  return `/og/office/${id}.png?${params.toString()}`;
+  return `/og/office/${id}.${encoding}?${params.toString()}`;
 }
 
 async function bodyOf(response: Response): Promise<Uint8Array> {
@@ -203,6 +207,41 @@ describe('the office share image', () => {
       expect(response.headers.get('cross-origin-resource-policy')).toBe('cross-origin');
       expect(etagOf(response)).toMatch(/^[0-9a-f]{16}$/);
       expect(pngSize(await bodyOf(response))).toEqual(SHARE_SIZE);
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    "the hero's WebP holds the share PNG's pixels, and the opaque PNG has no alpha",
+    async () => {
+      const { officeId } = await officeWithHolder();
+      const png = await bodyOf(await send(shareUrl(officeId)));
+      const response = await send(shareUrl(officeId, {}, 'webp'));
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-type')).toBe('image/webp');
+      expect(response.headers.get('cache-control')).toBe(HOURLY);
+      const webp = await bodyOf(response);
+      expect(await sharp(png).metadata()).toMatchObject({
+        format: 'png',
+        ...SHARE_SIZE,
+        channels: 3,
+      });
+      expect(await sharp(webp).metadata()).toMatchObject({ format: 'webp', ...SHARE_SIZE });
+      // Both are lossless: the same pixels, the WebP in fewer bytes.
+      const pixels = (bytes: Uint8Array): Promise<Buffer> =>
+        sharp(bytes).removeAlpha().raw().toBuffer();
+      expect((await pixels(webp)).equals(await pixels(png))).toBe(true);
+      expect(webp.byteLength).toBeLessThan(png.byteLength);
+      // Each encoding is stored under its own key with its own type.
+      const keys = await listTestKeys('media', `og/office/${officeId}/`);
+      const webpKey = keys.find((key) => key.endsWith('.webp'));
+      expect(keys.filter((key) => key.endsWith('.png'))).toHaveLength(1);
+      if (webpKey === undefined) {
+        throw new Error('the WebP was not stored');
+      }
+      const { client, bucket } = testApp.deps.storage.media;
+      const head = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: webpKey }));
+      expect(head.ContentType).toBe('image/webp');
     },
     RENDER_TIMEOUT_MS,
   );

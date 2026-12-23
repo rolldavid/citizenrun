@@ -175,7 +175,7 @@ describe('OK statewide part', () => {
       expect(only?.closesOn.citation).toEqual(OK_FILING_PERIOD);
       // § 5-112(A)(2)(f): $750 for the State Senate, or a petition of 2 percent in its place.
       expect(only?.fee?.value).toEqual({ kind: 'fixed', cents: 75_000 });
-      expect(only?.signatures).toBeNull();
+      expect(only?.signatures?.value).toEqual({ kind: 'none' });
       expect(only?.alternatives.map((a) => [a.kind, a.signatures.value])).toEqual([
         ['petition_in_lieu_of_fee', { kind: 'percent_of_registered', percent: 2 }],
       ]);

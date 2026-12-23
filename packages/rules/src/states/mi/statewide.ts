@@ -372,7 +372,7 @@ function nominatingPetition(
     petitionOpens: null,
     petitionDue: null,
     fee,
-    signatures: feeAllowed ? null : petition,
+    signatures: feeAllowed ? { value: { kind: 'none' }, citation: LEGISLATIVE_FEE } : petition,
     alternatives:
       feeAllowed && petition !== null
         ? [{ kind: 'petition_in_lieu_of_fee', signatures: petition }]

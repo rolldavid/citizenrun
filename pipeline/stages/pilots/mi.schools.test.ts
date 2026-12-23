@@ -29,6 +29,7 @@ const NOW = new Date('2026-12-14T12:00:00.000Z');
 /** This family's office keys. */
 const OWN_KEYS: ReadonlySet<string> = new Set([
   'detroit-community-district-board',
+  'utica-community-schools-board',
   'local-school-board-member',
   'community-college-trustees',
   'wayne-county-community-college-trustees',
@@ -420,6 +421,7 @@ describe('Michigan statute pass, school', () => {
 
   it('statute powers carry their quotes', () => {
     expect(cited('detroit-community-district-board')).toEqual(DETROIT_POWERS);
+    expect(cited('utica-community-schools-board')).toEqual(BOARD_POWERS);
     expect(cited('local-school-board-member')).toEqual(BOARD_POWERS);
     expect(cited('community-college-trustees')).toEqual(COLLEGE_POWERS);
     expect(cited('wayne-county-community-college-trustees')).toEqual(COLLEGE_POWERS);

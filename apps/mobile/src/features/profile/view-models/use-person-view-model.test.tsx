@@ -1,12 +1,14 @@
-import type { Page, PersonDetail, PostView } from '@citizenrun/shared';
+import type { Page, PersonDetail, PostView, PublicPageData } from '@citizenrun/shared';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import type * as PublicPageDataModule from '@/lib/public-page-data';
 import { resetSessionPresence } from '@/lib/session-state';
 import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { resetViewerPresenceForTests, setViewerPresence } from '@/lib/viewer';
 import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -16,11 +18,18 @@ import { shareFake } from '@/test/platform/share';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
-import { personOfficeholder } from './person.fixtures';
+import { personClaimed, personOfficeholder, personUnclaimed } from './person.fixtures';
 import type { PersonReadyData, PersonViewModel } from './person.types';
 import { usePersonViewModel } from './use-person-view-model';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+// The page's inlined data, as a test scripts it; the slug check is the screen's own.
+const page = vi.hoisted((): { answer: PublicPageData | null } => ({ answer: null }));
+vi.mock('@/lib/public-page-data', async (importOriginal) => ({
+  ...(await importOriginal<typeof PublicPageDataModule>()),
+  takePublicPageData: (route: string): PublicPageData | null =>
+    page.answer !== null && page.answer.route === route ? page.answer : null,
+}));
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
 vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));
 // The page reads the Funding section through the funding feature's index, which also exports its
@@ -67,6 +76,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  page.answer = null;
+  resetViewerPresenceForTests();
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
@@ -395,5 +406,156 @@ describe('usePersonViewModel', () => {
       expect(readyOf(hook.result.current).shareMenu.open).toBe(true);
     });
     expect(readyOf(hook.result.current).shareMenu.extraItems).toEqual([]);
+  });
+});
+
+/** The person as the page inlines it: every key but the one that holds user content. */
+function personPage(person: PersonDetail): PublicPageData {
+  const { claimedBy: _owner, ...data } = person;
+  return { v: 1, route: 'person', params: { slug: person.slug }, mode: 'placeholder', data };
+}
+
+const HANG: StubReply = { kind: 'hang' };
+
+function nextOf(href: string): string | null {
+  return new URL(href, 'http://app.test').searchParams.get('next');
+}
+
+function heroRemovals(): number {
+  return linksFake.calls.filter((call) => call.op === 'removePublicHero').length;
+}
+
+describe('usePersonViewModel on a public page', () => {
+  it('renders ready from the page data before the API answers', async () => {
+    page.answer = personPage(CAROL);
+    stub.use([personRoute(SLUG, HANG), officeRoute(HANG), postsRoute(HANG)]);
+    const hook = renderHookWithClient(() => usePersonViewModel(SLUG));
+    const first = hook.result.current;
+    expect(first.status).toBe('ready');
+    expect(first.status === 'ready' && first.refreshing).toBe(true);
+    expect(readyOf(first).person.name).toBe(CAROL.name);
+    await waitFor(() => {
+      expect(requests(`/v1/people/${SLUG}`)).toHaveLength(1);
+    });
+    expect(hook.result.current.status === 'ready' && hook.result.current.refreshing).toBe(true);
+  });
+
+  it('the placeholder of a claimed person keeps it claimed until the request answers', async () => {
+    const dana = readyOf(personClaimed).person;
+    page.answer = personPage(dana);
+    stub.use([personRoute(dana.slug, HANG)]);
+    const hook = renderHookWithClient(() => usePersonViewModel(dana.slug));
+    const data = readyOf(hook.result.current);
+    expect(data.person.claimed).toBe(true);
+    expect(data.person.claimedBy).toBeNull();
+    // claimedBy only completes the type: nothing is offered from it.
+    expect(data.help).toBeNull();
+    expect(data.messageHref).toBeNull();
+    await waitFor(() => {
+      expect(requests(`/v1/people/${dana.slug}`)).toHaveLength(1);
+    });
+  });
+
+  it('publicPage set without a session on the web, null when signed in and in the phone apps', async () => {
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(HANG), postsRoute(HANG)]);
+
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedOut');
+    const web = await loaded();
+    const publicPage = readyOf(web.result.current).publicPage;
+    expect(publicPage).not.toBeNull();
+    expect(nextOf(publicPage?.signUpHref ?? '')).toBe(`/c/${SLUG}`);
+    web.unmount();
+
+    setViewerPresence('signedIn');
+    const signedIn = await loaded();
+    expect(readyOf(signedIn.result.current).publicPage).toBeNull();
+    signedIn.unmount();
+
+    linksFake.appPromotionSupported = false;
+    setViewerPresence('signedOut');
+    const phone = await loaded();
+    expect(readyOf(phone.result.current).publicPage).toBeNull();
+  });
+
+  it('publicPage is set while presence is unknown, null once signed in', async () => {
+    linksFake.appPromotionSupported = true;
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(HANG), postsRoute(HANG)]);
+    const hook = await loaded();
+    expect(readyOf(hook.result.current).publicPage).not.toBeNull();
+    act(() => {
+      setViewerPresence('signedIn');
+    });
+    expect(readyOf(hook.result.current).publicPage).toBeNull();
+  });
+
+  it('Follow, claim and help lead to sign-in without a session', async () => {
+    const carol = readyOf(personUnclaimed).person;
+    const dana = readyOf(personClaimed).person;
+    expect(dana.help).not.toBeNull();
+    stub.use([
+      personRoute(carol.slug, json(200, carol)),
+      personRoute(dana.slug, json(200, dana)),
+      officeRoute(HANG),
+      postsRoute(HANG),
+    ]);
+
+    const unclaimed = await loaded(carol.slug);
+    const { onToggleFollow, claim } = readyOf(unclaimed.result.current);
+    expect(onToggleFollow).not.toBeNull();
+    expect(claim).not.toBeNull();
+    act(() => {
+      onToggleFollow?.();
+    });
+    act(() => {
+      claim?.onOpen();
+    });
+    act(() => {
+      claim?.onClaim({ website: 'https://example.test', senderEmail: 'a@example.test' });
+    });
+    unclaimed.unmount();
+
+    const claimed = await loaded(dana.slug);
+    const { help } = readyOf(claimed.result.current);
+    expect(help).not.toBeNull();
+    act(() => {
+      help?.onToggle();
+    });
+
+    expect(routerCalls.map((call) => call.op)).toEqual(['push', 'push', 'push', 'push']);
+    expect(routerCalls.map((call) => nextOf(call.path ?? ''))).toEqual([
+      `/c/${carol.slug}`,
+      `/c/${carol.slug}`,
+      `/c/${carol.slug}`,
+      `/c/${dana.slug}`,
+    ]);
+    expect(stub.requests.filter((request) => request.method !== 'GET')).toEqual([]);
+  });
+
+  it("a signed-in visitor's hero is removed once on the first ready render", async () => {
+    writeMeToCache(queryClient.get(), fixtureMe());
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedIn');
+    page.answer = personPage(CAROL);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(HANG), postsRoute(HANG)]);
+    const hook = renderHookWithClient(() => usePersonViewModel(SLUG));
+    expect(hook.result.current.status).toBe('ready');
+    expect(heroRemovals()).toBe(1);
+
+    hook.rerender();
+    await waitFor(() => {
+      expect(hook.result.current.status === 'ready' && hook.result.current.refreshing).toBe(false);
+    });
+    expect(heroRemovals()).toBe(1);
+  });
+
+  it('no hero removal from the hook for a visitor with no session', () => {
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedOut');
+    page.answer = personPage(CAROL);
+    stub.use([personRoute(SLUG, HANG), officeRoute(HANG), postsRoute(HANG)]);
+    const hook = renderHookWithClient(() => usePersonViewModel(SLUG));
+    expect(readyOf(hook.result.current).publicPage).not.toBeNull();
+    expect(heroRemovals()).toBe(0);
   });
 });

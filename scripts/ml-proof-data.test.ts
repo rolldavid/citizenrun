@@ -8,15 +8,26 @@ import {
   EaseInputsSchema,
   FEATURE_CODES,
   FEED_FEATURE_NAMES,
+  FEED_RANKER_MODELS,
   ITEM_KEY_PATTERN,
+  VOTES_MODEL_ALPHAS,
+  VOTES_MODEL_CODES,
+  VOTES_MODEL_FEATURES,
+  VOTES_MODEL_NAMES,
   civicId,
+  compileVotesModels,
   easeFeatureValues,
   isHoldout,
   linearPredict,
   linearRaw,
   recomputeEase,
 } from '@citizenrun/shared';
-import type { EaseWeights, LinearModelFile } from '@citizenrun/shared';
+import type {
+  EaseWeights,
+  LinearModelFile,
+  ScoringElection,
+  VotesModelSlot,
+} from '@citizenrun/shared';
 import { LAUNCH_EASE_WEIGHTS, eachZone, seededRandom } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { repoRoot } from './lib/repo-root.ts';
@@ -32,8 +43,18 @@ import {
   ProofDataUsageError,
   ProofGuardError,
   REPLAY_PAIRS,
+  VOTES_PROOF_ELECTIONS,
+  VOTES_PROOF_SEED,
   armMatches,
   assertLocalProofTarget,
+  assertStandInTarget,
+  expectedTargetVotes,
+  pickVotesTargets,
+  planVotesResults,
+  proofShare,
+  scoringBase,
+  trainerBase,
+  votesOfficeCount,
   changeTime,
   addDays,
   chooseProbes,
@@ -72,6 +93,7 @@ import type {
   ProbeCandidate,
   ProofNameParts,
   ReplayOutcome,
+  ProofOffice,
 } from './ml-proof-data.ts';
 
 const NOW = new Date('2027-03-16T12:00:00.000Z');
@@ -190,7 +212,7 @@ describe('arguments', () => {
     expect(parseProofDataArgs(['--parity', '--versions', `${V1},${V2}`])).toEqual({
       mode: 'parity',
       versions: [V1, V2],
-      names: ['feed_engage', 'feed_deep', 'feed_hide'],
+      names: FEED_RANKER_MODELS,
       baseUrl: DEFAULT_BASE_URL,
     });
     expect(
@@ -640,6 +662,339 @@ describe('parity and lines', () => {
     expect(() =>
       proofLine('export', { export_id: '019b76da-a800-7abc-8e91-ee2b462e1571' }),
     ).not.toThrow();
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// The votes-to-win proof.
+
+const SEEDED_STACK = {
+  DATA_BUCKET: 'e2e-data',
+  DATA_ENDPOINT: 'http://localhost:8333',
+  DATA_REGION: 'us-east-1',
+  DATA_ACCESS_KEY_ID: 'osdev',
+  DATA_SECRET_ACCESS_KEY: 'osdev-secret-key',
+  S3_FORCE_PATH_STYLE: 'true',
+};
+const STANDIN_URL = 'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_standin';
+const VOTES_VERSION = '20270301-abcdef0';
+const TODAY = '2027-03-16';
+
+function fixtureId(n: number): string {
+  return `01960000-0000-7000-8000-${String(n).padStart(12, '0')}`;
+}
+
+function daysFrom(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00.000Z`) + days * DAY).toISOString().slice(0, 10);
+}
+
+function fixtureElection(
+  n: number,
+  electionDate: string,
+  filingDeadline: string | null,
+  turnoutClass: ScoringElection['turnoutClass'] = 'midterm_general',
+): ScoringElection {
+  return {
+    id: fixtureId(1000 + n),
+    electionDate,
+    kind: 'general',
+    party: null,
+    filingOpens: null,
+    filingDeadline,
+    filingDeadlineTime: null,
+    turnoutClass,
+  };
+}
+
+/** A fixture office: a public electorate of 12,000 adults on exact geometry, a table estimate and one general election 200 days on. */
+function fixtureOffice(n: number, overrides: Partial<ProofOffice> = {}): ProofOffice {
+  return {
+    id: fixtureId(n),
+    slug: `fixture-office-${String(n)}`,
+    officeTypeId: 'city-council',
+    state: 'ZZ',
+    electorate: null,
+    electorateKind: 'public',
+    population18: 12_000,
+    geometryQuality: 'exact',
+    decidedIn: 'general',
+    votesToWin: 1_000,
+    votesEstimated: true,
+    elections: [fixtureElection(n, daysFrom(TODAY, 200), daysFrom(TODAY, 120))],
+    zone: 'America/New_York',
+    ...overrides,
+  };
+}
+
+function leafModel(slot: VotesModelSlot, leaf: number): unknown {
+  const alpha = VOTES_MODEL_ALPHAS[slot];
+  return {
+    format: 'gbdt-v1',
+    name: VOTES_MODEL_NAMES[slot],
+    version: VOTES_VERSION,
+    lightgbm_version: '4.7.0',
+    objective: alpha === null ? 'regression' : 'quantile',
+    sigmoid: null,
+    quantile_alpha: alpha,
+    num_tree_per_iteration: 1,
+    average_output: false,
+    feature_names: [...VOTES_MODEL_FEATURES],
+    categories: {
+      office_type: [...VOTES_MODEL_CODES.office_type],
+      state: [...VOTES_MODEL_CODES.state],
+      turnout_class: [...VOTES_MODEL_CODES.turnout_class],
+    },
+    trees: [{ leaf_value: leaf }],
+  };
+}
+
+function counterIds(): () => string {
+  let n = 0;
+  return () => {
+    n += 1;
+    return fixtureId(5000 + n);
+  };
+}
+
+describe('the votes-to-win proof', () => {
+  it('parses the votes modes', () => {
+    expect(parseProofDataArgs(['--votes', '--state', 's.json'])).toEqual({
+      mode: 'votes',
+      statePath: 's.json',
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    expect(parseProofDataArgs(['--votes-check', '--phase', 'model', '--state', 's.json'])).toEqual({
+      mode: 'votes-check',
+      phase: 'model',
+      statePath: 's.json',
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    expect(parseProofDataArgs(['--votes-check', '--phase', 'table', '--state', 's.json'])).toEqual({
+      mode: 'votes-check',
+      phase: 'table',
+      statePath: 's.json',
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    expect(parseProofDataArgs(['--score-timing', '--version', VOTES_VERSION])).toEqual({
+      mode: 'score-timing',
+      version: VOTES_VERSION,
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    expect(
+      parseProofDataArgs([
+        '--parity',
+        '--versions',
+        VOTES_VERSION,
+        '--names',
+        'votes_share,votes_share_q10,votes_share_q90',
+      ]),
+    ).toEqual({
+      mode: 'parity',
+      versions: [VOTES_VERSION],
+      names: ['votes_share', 'votes_share_q10', 'votes_share_q90'],
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    expect(parseProofDataArgs(['--parity', '--versions', VOTES_VERSION])).toMatchObject({
+      names: FEED_RANKER_MODELS,
+    });
+    expect(
+      parseProofDataArgs(['--parity', '--versions', VOTES_VERSION, '--names', 'votes_share']),
+    ).toMatchObject({ names: ['votes_share'] });
+
+    const refused: { argv: string[]; flag: string }[] = [
+      { argv: ['--votes'], flag: '--state' },
+      { argv: ['--votes-check', '--state', 's.json'], flag: '--phase' },
+      { argv: ['--votes-check', '--phase', 'model'], flag: '--state' },
+      { argv: ['--votes-check', '--phase', 'both', '--state', 's.json'], flag: '--phase' },
+      { argv: ['--score-timing', '--version', '2027-03-01'], flag: '--version' },
+      { argv: ['--score-timing'], flag: '--version' },
+      {
+        argv: ['--parity', '--versions', VOTES_VERSION, '--names', 'feed_engage,votes_share'],
+        flag: '--names',
+      },
+      {
+        argv: ['--parity', '--versions', VOTES_VERSION, '--names', 'votes_point'],
+        flag: '--names',
+      },
+      {
+        argv: ['--parity', '--versions', VOTES_VERSION, '--names', 'votes_share,votes_share'],
+        flag: '--names',
+      },
+      { argv: ['--votes-gate'], flag: '--votes-gate' },
+      {
+        argv: ['--votes', '--state', 's.json', '--session-file', '/tmp/s'],
+        flag: '--session-file',
+      },
+      { argv: ['--votes', '--state', 's.json', '--version', VOTES_VERSION], flag: '--version' },
+    ];
+    for (const entry of refused) {
+      expect(usageMessage(entry.argv)).toContain(entry.flag);
+    }
+  });
+
+  it('the stand-in guard', () => {
+    expect(() => {
+      assertStandInTarget(
+        proofEnv({ ...SEEDED_STACK, DATABASE_URL: STANDIN_URL }, DEFAULT_BASE_URL),
+      );
+    }).not.toThrow();
+    const refused: Record<string, string>[] = [
+      {
+        ...SEEDED_STACK,
+        DATABASE_URL: 'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_e2e',
+      },
+      {
+        ...SEEDED_STACK,
+        DATABASE_URL: 'postgresql://citizenrun:citizenrun@db.example.test:5432/citizenrun_standin',
+      },
+      { ...SEEDED_STACK, DATABASE_URL: STANDIN_URL, DATA_BUCKET: 'data' },
+    ];
+    for (const env of refused) {
+      expect(() => {
+        assertStandInTarget(proofEnv(env, DEFAULT_BASE_URL));
+      }).toThrow(ProofGuardError);
+    }
+    expect(() => {
+      assertLocalProofTarget(
+        proofEnv({ ...SEEDED_STACK, DATABASE_URL: STANDIN_URL }, DEFAULT_BASE_URL),
+      );
+    }).toThrow(ProofGuardError);
+  });
+
+  it('two bases', () => {
+    const zero = fixtureOffice(1, { electorate: 0, population18: 9_000 });
+    expect(trainerBase(zero)).toBe(9_000);
+    expect(scoringBase(zero)).toBe(0);
+    const members = fixtureOffice(2, { electorate: null, electorateKind: 'members' });
+    expect(trainerBase(members)).toBeNull();
+    expect(scoringBase(members)).toBeNull();
+    const approximate = fixtureOffice(3, {
+      geometryQuality: 'county_approx',
+      population18: 40_000,
+    });
+    expect(trainerBase(approximate)).toBeNull();
+    expect(scoringBase(approximate)).toBeNull();
+    const exact = fixtureOffice(4);
+    expect(trainerBase(exact)).toBe(12_000);
+    expect(scoringBase(exact)).toBe(12_000);
+  });
+
+  it('proof shares stay in range and fall with the electorate', () => {
+    const mean = (base: number): number => {
+      const rnd = seededRandom(VOTES_PROOF_SEED);
+      let sum = 0;
+      for (let draw = 0; draw < 1000; draw += 1) {
+        const share = proofShare(base, draw, 1.0, rnd);
+        expect(share).toBeGreaterThanOrEqual(0.02);
+        expect(share).toBeLessThanOrEqual(0.9);
+        sum += share;
+      }
+      return sum / 1000;
+    };
+    expect(mean(1_000)).toBeGreaterThan(mean(1_000_000));
+    for (const base of [10, 1_000, 1e12]) {
+      const full = seededRandom(VOTES_PROOF_SEED);
+      const scaled = seededRandom(VOTES_PROOF_SEED);
+      for (let draw = 0; draw < 50; draw += 1) {
+        expect(proofShare(base, draw, 0.8, scaled)).toBeCloseTo(
+          0.8 * proofShare(base, draw, 1.0, full),
+          12,
+        );
+      }
+    }
+    // The clamp comes before the factor: 0.94 clamps at 0.9 and 0.002 at 0.02, then 0.8 scales them.
+    expect(proofShare(0.001, 2, 0.8, () => 1)).toBeCloseTo(0.8 * 0.9, 12);
+    expect(proofShare(1e12, 0, 0.8, () => 0)).toBeCloseTo(0.8 * 0.02, 12);
+  });
+
+  it('plans three general results per office', () => {
+    const offices = [fixtureOffice(1), fixtureOffice(2, { electorate: 400 })];
+    const rows = planVotesResults(offices, seededRandom(VOTES_PROOF_SEED), counterIds());
+    expect(rows).toHaveLength(6);
+    expect(rows.map((r) => [r.officeId, r.electionDate, r.turnoutClass])).toEqual(
+      offices.flatMap((o) => VOTES_PROOF_ELECTIONS.map((e) => [o.id, e.date, e.turnoutClass])),
+    );
+    let contested = 0;
+    for (const row of rows) {
+      const base = row.officeId === offices[0]?.id ? 12_000 : 400;
+      expect(row.sourceKey).toBe(`proof:votes:${row.officeId}:${row.electionDate}`);
+      expect(row).toMatchObject({ kind: 'general', party: null, certified: true });
+      expect(row.totalVotes).toBeGreaterThanOrEqual(1);
+      expect(row.totalVotes).toBeLessThanOrEqual(base);
+      if (row.contested) {
+        contested += 1;
+        expect(row.winnerVotes).toBe(Math.ceil(row.totalVotes * 0.55));
+        expect(row.marginVotes).toBe(2 * row.winnerVotes - row.totalVotes);
+      } else {
+        expect(row.winnerVotes).toBe(row.totalVotes);
+        expect(row.marginVotes).toBeNull();
+      }
+    }
+    expect(contested).toBeGreaterThan(0);
+    expect(planVotesResults(offices, seededRandom(VOTES_PROOF_SEED), counterIds())).toEqual(rows);
+    // The script's own source gives the same plan as the testing entry's.
+    expect(planVotesResults(offices, mulberry32(VOTES_PROOF_SEED), counterIds())).toEqual(rows);
+    expect(() =>
+      planVotesResults(
+        [fixtureOffice(3, { electorateKind: 'members' })],
+        seededRandom(1),
+        counterIds(),
+      ),
+    ).toThrow(RangeError);
+  });
+
+  it("synthetic lines outnumber the sample's", () => {
+    expect(votesOfficeCount(10, 2000)).toEqual({ count: 50 });
+    expect(votesOfficeCount(500, 2000)).toEqual({ count: 500 });
+    expect(votesOfficeCount(500, 400)).toEqual({ error: 'too_few_offices', needed: 500 });
+    expect(votesOfficeCount(0, 49)).toEqual({ error: 'too_few_offices', needed: 50 });
+    expect(votesOfficeCount(0, 50)).toEqual({ count: 50 });
+  });
+
+  it('targets are general-decided estimates away from any deadline', () => {
+    const offices = [
+      fixtureOffice(6),
+      fixtureOffice(1, { decidedIn: 'primary' }),
+      fixtureOffice(2, { votesEstimated: false }),
+      fixtureOffice(3, {
+        elections: [fixtureElection(3, daysFrom(TODAY, 200), daysFrom(TODAY, 2))],
+      }),
+      fixtureOffice(4, { electorate: 0, population18: 9_000 }),
+      fixtureOffice(5),
+    ];
+    expect(pickVotesTargets(offices, TODAY)).toEqual([fixtureId(5), fixtureId(6)]);
+    // An election day near today is as unsafe as a deadline; a past-only office has no target.
+    const near = fixtureOffice(7, { elections: [fixtureElection(7, daysFrom(TODAY, -3), null)] });
+    const past = fixtureOffice(8, { elections: [fixtureElection(8, daysFrom(TODAY, -40), null)] });
+    expect(pickVotesTargets([near, past], TODAY)).toEqual([]);
+
+    const twelve = Array.from({ length: 12 }, (_, i) => fixtureOffice(100 - i));
+    expect(pickVotesTargets(twelve, TODAY)).toEqual(
+      Array.from({ length: 10 }, (_, i) => fixtureId(89 + i)),
+    );
+  });
+
+  it("expected votes rebuild the job's inputs", () => {
+    const now = new Date(`${TODAY}T15:00:00.000Z`);
+    const models = compileVotesModels({
+      point: leafModel('point', 0.23),
+      q10: leafModel('q10', 0.11),
+      q90: leafModel('q90', 0.41),
+    });
+    const office = fixtureOffice(1, {
+      elections: [fixtureElection(1, daysFrom(TODAY, 200), null, 'standalone_local')],
+    });
+    expect(expectedTargetVotes(models, office, now)).toEqual({
+      votesToWin: 1518,
+      votesLow: 726,
+      votesHigh: 2706,
+      votesEstimated: true,
+    });
+    const pastOnly = fixtureOffice(2, {
+      elections: [fixtureElection(2, daysFrom(TODAY, -30), null, 'standalone_local')],
+    });
+    expect(expectedTargetVotes(models, pastOnly, now)).toBeNull();
+    expect(expectedTargetVotes(models, fixtureOffice(3, { electorate: 0 }), now)).toBeNull();
   });
 });
 

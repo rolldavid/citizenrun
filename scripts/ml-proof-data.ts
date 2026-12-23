@@ -4,6 +4,9 @@
 //   tsx scripts/ml-proof-data.ts --parity --versions <v>[,<v>...] [--names <a,b,c>]
 //   tsx scripts/ml-proof-data.ts --feed-phase <phase> --v1 <v> --v2 <v> --sessions <dir>
 //   tsx scripts/ml-proof-data.ts --clear-models [--names <a,b,c>]
+//   tsx scripts/ml-proof-data.ts --votes --state <file>
+//   tsx scripts/ml-proof-data.ts --votes-check --phase model|table --state <file>
+//   tsx scripts/ml-proof-data.ts --score-timing --version <v>
 //   tsx scripts/ml-proof-data.ts --ease --state <path>
 //   tsx scripts/ml-proof-data.ts --ease-files --version <v> --out <ml/out/...>
 //   tsx scripts/ml-proof-data.ts --ease-compare --weights <path>
@@ -12,17 +15,20 @@
 //   tsx scripts/ml-proof-data.ts --matcher-replay --phase model|rules --state <path>
 // Every mode takes --base-url (http://localhost:8080 or http://127.0.0.1:8080). The database, the
 // data bucket and the base URL are checked before anything is opened: only citizenrun_e2e on this
-// machine, the e2e-data bucket of the local store and the local API pass.
+// machine, the e2e-data bucket of the local store and the local API pass; --score-timing alone
+// runs against citizenrun_standin on this machine instead, and writes no bucket.
 // --feed-scale writes synthetic proof users (handles test_mlproof_*) and synthetic feature-logged
 // impressions drawn from a fixed seed; nothing of it is real activity. --feed-phase checks the arm
 // of new snapshots after a model change; the change itself is made by the admin proof script (D-801),
-// and this file makes no admin call. --ease writes synthetic past general elections, certified
-// results, won candidacies and score snapshots (keys proof:ease:*, names "Fixture Ease ...") drawn
-// from a fixed seed; they describe no real election. --matcher writes synthetic decided filings
-// (keys proof:matcher*) drawn from a fixed seed, and --matcher-replay writes the 24 name pairs of
-// L-filing-match-decision as people, offices and one filings bundle of the state ZZ; the names are
-// fixture names and no row describes a real filing or person. Output is one `ml-proof.<event>` line per step, with counts,
-// model names, versions and phase names only (INV-08). Importing this file starts nothing.
+// and this file makes no admin call. --votes writes synthetic general results (source keys
+// `proof:votes:*`) drawn from a fixed seed for offices that have none; they are not real turnout.
+// --ease writes synthetic past general elections, certified results, won candidacies and score
+// snapshots (keys proof:ease:*, names "Fixture Ease ...") drawn from a fixed seed; they describe no
+// real election. --matcher writes synthetic decided filings (keys proof:matcher*) drawn from a
+// fixed seed, and --matcher-replay writes the 24 name pairs of L-filing-match-decision as people,
+// offices and one filings bundle of the state ZZ; the names are fixture names and no row describes
+// a real filing or person. Output is one `ml-proof.<event>` line per step, with counts, slugs, model
+// names, versions, figures and phase names only (INV-08). Importing this file starts nothing.
 import {
   chmodSync,
   existsSync,
@@ -31,9 +37,9 @@ import {
   realpathSync,
   writeFileSync,
 } from 'node:fs';
-import { isDeepStrictEqual } from 'node:util';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { DeleteObjectsCommand, GetObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import type { S3Client } from '@aws-sdk/client-s3';
 import {
@@ -65,9 +71,14 @@ import {
   MATCHER_GATE_DECISIONS,
   MATCHER_MODEL_NAME,
   MODEL_MAX_BYTES,
+  PARITY_ROWS,
   ParityFileSchema,
+  VOTES_MODEL_CODES,
+  VOTES_MODEL_NAMES,
   civicId,
   compileGbdt,
+  compileVotesModels,
+  contestedLast,
   decideFilingMatch,
   easeFeatureValues,
   expectedModel,
@@ -88,12 +99,16 @@ import {
   predictRaw,
   recomputeEase,
   suffixConflict,
+  targetElection,
   trigramSimilarity,
   validateModel,
+  votesModelEstimate,
+  votesModelFeatures,
 } from '@citizenrun/shared';
 import type {
   AllowedFilingRow,
   BFiling,
+  CompiledVotesModels,
   EaseInputKey,
   EaseInputRow,
   EaseWeightKey,
@@ -106,11 +121,14 @@ import type {
   MatchFeatures,
   ModelRejection,
   NicknamePairs,
+  ScoringElection,
   Suffix,
   TurnoutClass,
+  VotesModelEstimate,
 } from '@citizenrun/shared';
 import { createS3Client } from '@citizenrun/shared/storage';
 import { PgBoss } from 'pg-boss';
+import { z } from 'zod';
 import { repoRoot } from './lib/repo-root.ts';
 import { chunk, feedRowsOf } from './ml-proof-events.ts';
 
@@ -198,11 +216,22 @@ function localUrl(value: string): URL | null {
   return LOCAL_HOSTS.includes(url.hostname) ? url : null;
 }
 
+export const STANDIN_DATABASE = 'citizenrun_standin';
+
 /** Throws ProofGuardError unless every target is the local seeded stack. */
 export function assertLocalProofTarget(p: ProofEnv): void {
+  assertLocalTarget(p, E2E_DATABASE);
+}
+
+/** Throws ProofGuardError unless DATABASE_URL names citizenrun_standin on a local host and the bucket settings are the seeded stack's. */
+export function assertStandInTarget(p: ProofEnv): void {
+  assertLocalTarget(p, STANDIN_DATABASE);
+}
+
+function assertLocalTarget(p: ProofEnv, databaseName: string): void {
   const database = localUrl(p.databaseUrl);
-  if (database === null || database.pathname !== `/${E2E_DATABASE}`) {
-    throw new ProofGuardError(`DATABASE_URL must name ${E2E_DATABASE} on localhost`);
+  if (database === null || database.pathname !== `/${databaseName}`) {
+    throw new ProofGuardError(`DATABASE_URL must name ${databaseName} on localhost`);
   }
   if (p.data.bucket !== E2E_DATA_BUCKET) {
     throw new ProofGuardError(`DATA_BUCKET must be ${E2E_DATA_BUCKET}`);
@@ -240,6 +269,9 @@ export type ProofDataArgs =
       baseUrl: string;
     }
   | { mode: 'clear-models'; names: string[]; baseUrl: string }
+  | { mode: 'votes'; statePath: string; baseUrl: string }
+  | { mode: 'votes-check'; phase: VotesCheckPhase; statePath: string; baseUrl: string }
+  | { mode: 'score-timing'; version: string; baseUrl: string }
   | { mode: 'ease'; statePath: string; baseUrl: string }
   | { mode: 'ease-files'; version: string; outDir: string; baseUrl: string }
   | { mode: 'ease-compare'; weightsPath: string; baseUrl: string }
@@ -247,6 +279,7 @@ export type ProofDataArgs =
   | { mode: 'matcher'; decisions: number; part: MatcherPart; baseUrl: string }
   | { mode: 'matcher-replay'; phase: ReplayPhase; statePath: string; baseUrl: string };
 
+export type VotesCheckPhase = 'model' | 'table';
 export type EaseCheckPhase = 'before' | 'active';
 export type MatcherPart = 'one' | 'two';
 export type ReplayPhase = 'model' | 'rules';
@@ -259,6 +292,9 @@ const MODE_FLAGS: Readonly<Record<string, Mode>> = {
   '--parity': 'parity',
   '--feed-phase': 'feed-phase',
   '--clear-models': 'clear-models',
+  '--votes': 'votes',
+  '--votes-check': 'votes-check',
+  '--score-timing': 'score-timing',
   '--ease': 'ease',
   '--ease-files': 'ease-files',
   '--ease-compare': 'ease-compare',
@@ -273,6 +309,9 @@ const MODE_OPTIONS: Readonly<Record<Mode, readonly string[]>> = {
   parity: ['--versions', '--names'],
   'feed-phase': ['--v1', '--v2', '--sessions'],
   'clear-models': ['--names'],
+  votes: ['--state'],
+  'votes-check': ['--phase', '--state'],
+  'score-timing': ['--version'],
   ease: ['--state'],
   'ease-files': ['--version', '--out'],
   'ease-compare': ['--weights'],
@@ -290,10 +329,10 @@ const VALUE_FLAGS: ReadonlySet<string> = new Set([
   '--sessions',
   '--names',
   '--state',
+  '--phase',
   '--version',
   '--out',
   '--weights',
-  '--phase',
   '--decisions',
 ]);
 // L-gbdt-format: YYYYMMDD and seven hex of the commit.
@@ -301,11 +340,16 @@ const VERSION_PATTERN = /^[0-9]{8}-[0-9a-f]{7}$/;
 // J-models.poll's model name.
 const MODEL_NAME_PATTERN = /^[a-z][a-z0-9_]{0,39}$/;
 const MAX_PARITY_VERSIONS = 4;
+const VOTES_MODELS: readonly string[] = [
+  VOTES_MODEL_NAMES.point,
+  VOTES_MODEL_NAMES.q10,
+  VOTES_MODEL_NAMES.q90,
+];
 const EASE_CALIBRATION = 'ease_calibration'; // L-ease-calibration
 /** The names --parity --names takes: one group, whole or in part (votes names per L-votes-model). */
 export const PARITY_NAME_GROUPS: readonly (readonly string[])[] = [
   FEED_RANKER_MODELS,
-  ['votes_share', 'votes_share_q10', 'votes_share_q90'],
+  VOTES_MODELS,
   [EASE_CALIBRATION],
   [MATCHER_MODEL_NAME],
 ];
@@ -394,7 +438,7 @@ export function parseProofDataArgs(argv: readonly string[]): ProofDataArgs {
   const [first, second] = modes;
   if (first === undefined) {
     throw new ProofDataUsageError(
-      'one of --feed-scale, --export, --parity, --feed-phase, --clear-models, --ease, --ease-files, --ease-compare, --ease-check, --matcher or --matcher-replay is required',
+      'one of --feed-scale, --export, --parity, --feed-phase, --clear-models, --votes, --votes-check, --score-timing, --ease, --ease-files, --ease-compare, --ease-check, --matcher or --matcher-replay is required',
     );
   }
   if (second !== undefined) {
@@ -464,6 +508,22 @@ export function parseProofDataArgs(argv: readonly string[]): ProofDataArgs {
         throw new ProofDataUsageError('--names must be model names like feed_engage');
       }
       return { mode, names, baseUrl };
+    }
+    case 'votes':
+      return { mode, statePath: requireValue(values, '--state'), baseUrl };
+    case 'votes-check': {
+      const phase = requireValue(values, '--phase');
+      if (phase !== 'model' && phase !== 'table') {
+        throw new ProofDataUsageError('--phase must be model or table');
+      }
+      return { mode, phase, statePath: requireValue(values, '--state'), baseUrl };
+    }
+    case 'score-timing': {
+      const version = requireValue(values, '--version');
+      if (!VERSION_PATTERN.test(version)) {
+        throw new ProofDataUsageError('--version must be a version like YYYYMMDD-abcdef0');
+      }
+      return { mode, version, baseUrl };
     }
     case 'ease':
       return { mode, statePath: resolve(requireValue(values, '--state')), baseUrl };
@@ -1061,6 +1121,256 @@ export function armMatches(
   observed: { arm: string; modelVersion: string | null },
 ): boolean {
   return expected.arm === observed.arm && expected.modelVersion === observed.modelVersion;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The votes-to-win proof: pure parts.
+
+export const VOTES_PROOF_SEED = 20270301;
+/** At least 50 offices, so at least 150 lines. */
+export const VOTES_PROOF_MIN_OFFICES = 50;
+/** Offices kept without results, to show the model. */
+export const VOTES_PROOF_TARGETS = 10;
+export const VOTES_PROOF_ELECTIONS = [
+  { date: '2020-11-03', turnoutClass: 'presidential_general', factor: 1.0 },
+  { date: '2022-11-08', turnoutClass: 'midterm_general', factor: 0.8 },
+  { date: '2024-11-05', turnoutClass: 'presidential_general', factor: 1.0 },
+] as const satisfies readonly { date: string; turnoutClass: TurnoutClass; factor: number }[];
+/** Offices of `withResults` in the state file. */
+const VOTES_PROOF_WITH_RESULTS = 20;
+/** No election date or filing deadline this near today, so the target holds between snapshot and check. */
+const VOTES_PROOF_QUIET_DAYS = 3;
+
+export type ProofOffice = {
+  id: string;
+  slug: string;
+  officeTypeId: string;
+  state: string;
+  electorate: number | null;
+  electorateKind: 'public' | 'members' | 'party';
+  population18: number | null;
+  geometryQuality: 'exact' | 'parent_fallback' | 'county_approx';
+  decidedIn: 'primary' | 'general' | null;
+  votesToWin: number | null;
+  votesEstimated: boolean | null;
+  /** The office's non-retired elections, as L-target-election reads them. */
+  elections: ScoringElection[];
+  /** The jurisdiction's timezone. */
+  zone: string | null;
+};
+
+/** The trainer's estimate base: the electorate above 0, else the adults of a public electorate on exact geometry above 0. */
+export function trainerBase(o: ProofOffice): number | null {
+  if (o.electorate !== null && o.electorate > 0) {
+    return o.electorate;
+  }
+  if (
+    o.electorateKind === 'public' &&
+    o.geometryQuality === 'exact' &&
+    o.population18 !== null &&
+    o.population18 > 0
+  ) {
+    return o.population18;
+  }
+  return null;
+}
+
+/** L-votes-to-win rule 5: the electorate when not null, else the adults of a public electorate on exact geometry. */
+export function scoringBase(o: ProofOffice): number | null {
+  if (o.electorate !== null) {
+    return o.electorate;
+  }
+  if (o.electorateKind === 'public' && o.geometryQuality === 'exact') {
+    return o.population18;
+  }
+  return null;
+}
+
+function clampTo(x: number, lo: number, hi: number): number {
+  return Math.min(Math.max(x, lo), hi);
+}
+
+/**
+ * The synthetic share: falls with the electorate and moves with the office type, so a model can
+ * beat the turnout table. A number of this proof only, not a model of real turnout. One draw.
+ */
+export function proofShare(
+  base: number,
+  officeTypeIndex: number,
+  factor: number,
+  rnd: () => number,
+): number {
+  const s =
+    0.62 - 0.09 * Math.log10(base) + 0.03 * ((officeTypeIndex % 3) - 1) + (rnd() - 0.5) * 0.04;
+  return clampTo(s, 0.02, 0.9) * factor;
+}
+
+export type ProofResultRow = {
+  id: string;
+  sourceKey: string;
+  officeId: string;
+  electionDate: string;
+  kind: 'general';
+  party: null;
+  turnoutClass: TurnoutClass;
+  totalVotes: number;
+  winnerVotes: number;
+  marginVotes: number | null;
+  contested: boolean;
+  certified: true;
+};
+
+/** Three certified general results per office, offices in the given order; each row draws its share, then whether it was contested. */
+export function planVotesResults(
+  offices: readonly ProofOffice[],
+  rnd: () => number,
+  newRowId: () => string,
+): ProofResultRow[] {
+  const rows: ProofResultRow[] = [];
+  for (const o of offices) {
+    const base = trainerBase(o);
+    if (base === null) {
+      throw new RangeError('an office without an estimate base');
+    }
+    const officeTypeIndex = Math.max(0, VOTES_MODEL_CODES.office_type.indexOf(o.officeTypeId));
+    for (const e of VOTES_PROOF_ELECTIONS) {
+      const share = proofShare(base, officeTypeIndex, e.factor, rnd);
+      const totalVotes = Math.max(1, Math.round(base * share));
+      const contested = rnd() < 0.8;
+      const winnerVotes = contested ? Math.ceil(totalVotes * 0.55) : totalVotes;
+      rows.push({
+        id: newRowId(),
+        sourceKey: `proof:votes:${o.id}:${e.date}`,
+        officeId: o.id,
+        electionDate: e.date,
+        kind: 'general',
+        party: null,
+        turnoutClass: e.turnoutClass,
+        totalVotes,
+        winnerVotes,
+        marginVotes: contested ? 2 * winnerVotes - totalVotes : null,
+        contested,
+        certified: true,
+      });
+    }
+  }
+  return rows;
+}
+
+/** How many offices get synthetic results: enough that their lines outnumber the sample's usable lines. */
+export function votesOfficeCount(
+  sampleUsableLines: number,
+  available: number,
+): { count: number } | { error: 'too_few_offices'; needed: number } {
+  const needed = Math.max(VOTES_PROOF_MIN_OFFICES, sampleUsableLines);
+  return available < needed ? { error: 'too_few_offices', needed } : { count: needed };
+}
+
+function dayNumber(date: string): number {
+  return Date.parse(`${date}T00:00:00.000Z`) / DAY_MS;
+}
+
+/** Noon UTC of a calendar date. */
+function noonOf(today: string): Date {
+  return new Date(`${today}T12:00:00.000Z`);
+}
+
+/** The offices whose figure the model will replace: general-decided table estimates with a target and no date near today; at most VOTES_PROOF_TARGETS, in id order. */
+export function pickVotesTargets(offices: readonly ProofOffice[], today: string): string[] {
+  const now = noonOf(today);
+  const near = (date: string | null): boolean =>
+    date !== null && Math.abs(dayNumber(date) - dayNumber(today)) <= VOTES_PROOF_QUIET_DAYS;
+  return offices
+    .filter((o) => {
+      const base = trainerBase(o);
+      return (
+        o.decidedIn === 'general' &&
+        o.votesEstimated === true &&
+        o.votesToWin !== null &&
+        base !== null &&
+        base > 0 &&
+        scoringBase(o) === base &&
+        targetElection(o.elections, 'general', null, o.zone, now).target !== null &&
+        !o.elections.some((e) => near(e.electionDate) || near(e.filingDeadline))
+      );
+    })
+    .map((o) => o.id)
+    .sort()
+    .slice(0, VOTES_PROOF_TARGETS);
+}
+
+/** The figures J-score.offices should store for an office without results while the models are active, rebuilt from the rows. */
+export function expectedTargetVotes(
+  models: CompiledVotesModels,
+  o: ProofOffice,
+  now: Date,
+): VotesModelEstimate | null {
+  const t = targetElection(o.elections, 'general', null, o.zone, now).target;
+  if (t === null) {
+    return null;
+  }
+  const base = scoringBase(o);
+  if (base === null || base === 0) {
+    return null;
+  }
+  return votesModelEstimate(
+    models,
+    base,
+    votesModelFeatures({
+      officeTypeId: o.officeTypeId,
+      state: o.state,
+      turnoutClass: t.turnoutClass,
+      base,
+      contestedLast: contestedLast([], t.electionDate),
+    }),
+  );
+}
+
+export type VotesSnapshot = {
+  votesToWin: number | null;
+  votesLow: number | null;
+  votesHigh: number | null;
+  votesEstimated: boolean | null;
+};
+export type VotesProofState = {
+  format: 'votes-proof-state-v1';
+  createdAt: string;
+  targets: { officeId: string; slug: string; before: VotesSnapshot }[];
+  withResults: { officeId: string; before: VotesSnapshot }[];
+};
+
+export function sameVotes(a: VotesSnapshot, b: VotesSnapshot): boolean {
+  return (
+    a.votesToWin === b.votesToWin &&
+    a.votesLow === b.votesLow &&
+    a.votesHigh === b.votesHigh &&
+    a.votesEstimated === b.votesEstimated
+  );
+}
+
+const VotesSnapshotSchema = z
+  .object({
+    votesToWin: z.number().int().nullable(),
+    votesLow: z.number().int().nullable(),
+    votesHigh: z.number().int().nullable(),
+    votesEstimated: z.boolean().nullable(),
+  })
+  .strict();
+const VotesProofStateSchema = z
+  .object({
+    format: z.literal('votes-proof-state-v1'),
+    createdAt: z.string(),
+    targets: z.array(
+      z.object({ officeId: z.uuid(), slug: z.string(), before: VotesSnapshotSchema }).strict(),
+    ),
+    withResults: z.array(z.object({ officeId: z.uuid(), before: VotesSnapshotSchema }).strict()),
+  })
+  .strict();
+
+/** The state file `--votes` wrote; null when it is not one. */
+export function parseVotesProofState(text: string): VotesProofState | null {
+  const parsed = VotesProofStateSchema.safeParse(parseJsonOrUndefined(text));
+  return parsed.success ? parsed.data : null;
 }
 
 const UUID_START = /^[0-9a-f]{8}-[0-9a-f]{4}-/i;
@@ -2346,20 +2656,12 @@ function exportIdOf(pointer: unknown): string | null {
   return typeof id === 'string' && /^[0-9a-f-]{36}$/.test(id) ? id : null;
 }
 
-/** Runs J-ml.export once, prints its files and answers the new pointer. */
-async function runExport(p: ProofEnv): Promise<unknown> {
+/** One J-ml.export run: sends it, waits for the new ml/latest.json and prints its files; returns the pointer. */
+async function exportSteps(p: ProofEnv): Promise<unknown> {
   currentStep = 'export';
   const store = dataStore(p);
   const before = exportIdOf(await readPointer(store));
-  const boss = new PgBoss({
-    connectionString: p.databaseUrl,
-    supervise: false,
-    schedule: false,
-    migrate: false,
-    max: 2,
-    application_name: 'ml-proof-data',
-  });
-  boss.on('error', () => undefined);
+  const boss = openBoss(p);
   await boss.start();
   try {
     // A null answer means a run is already queued, which counts as sent.
@@ -2395,8 +2697,11 @@ async function runExport(p: ProofEnv): Promise<unknown> {
   }
 }
 
+async function runExport(p: ProofEnv): Promise<void> {
+  await exportSteps(p);
+}
+
 const PARITY_TOLERANCE = 1e-9; // L-model-parity
-const PARITY_ROWS = 200; // L-model-parity: the rows a parity file holds
 
 function numberAt(value: unknown, path: readonly string[]): number | null {
   let node: unknown = value;
@@ -2433,10 +2738,10 @@ async function runParity(
       }
       const report = parityReport(model, metrics, parity, expected);
       const m = parseJsonOrUndefined(metrics);
-      const dataGate = recordOf(recordOf(m)?.gate)?.data_gate;
       const rounds = numberAt(m, ['params', 'num_boost_round']);
       const leaves = numberAt(m, ['params', 'num_leaves']);
-      emit('parity', {
+      const votes = VOTES_MODELS.includes(name);
+      const common = {
         name,
         version,
         bytes: report.bytes,
@@ -2450,16 +2755,39 @@ async function runParity(
         validate: report.validate ?? 'ok',
         rows_train: numberAt(m, ['rows', 'train']),
         rows_valid: numberAt(m, ['rows', 'valid']),
-        valid_auc: numberAt(m, ['eval', 'valid_auc']),
-        impressions: numberAt(m, ['gate', 'impressions']),
-        weekly_users: numberAt(m, ['gate', 'weekly_users']),
-        data_gate: dataGate === true,
-      });
+      };
+      if (!votes) {
+        const dataGate = recordOf(recordOf(m)?.gate)?.data_gate;
+        emit('parity', {
+          ...common,
+          valid_auc: numberAt(m, ['eval', 'valid_auc']),
+          impressions: numberAt(m, ['gate', 'impressions']),
+          weekly_users: numberAt(m, ['gate', 'weekly_users']),
+          data_gate: dataGate === true,
+        });
+      } else if (name === VOTES_MODEL_NAMES.point) {
+        const beatsTable = recordOf(recordOf(m)?.gate)?.beats_table;
+        emit('parity', {
+          ...common,
+          model_mae: numberAt(m, ['eval', 'model_mae']),
+          table_mae: numberAt(m, ['eval', 'table_mae']),
+          beats_table: typeof beatsTable === 'boolean' ? beatsTable : null,
+        });
+      } else {
+        emit('parity', {
+          ...common,
+          pinball: numberAt(m, ['eval', 'pinball']),
+          coverage: numberAt(m, ['eval', 'coverage']),
+        });
+      }
       if (
         report.validate !== null ||
         report.maxRawDiff > PARITY_TOLERANCE ||
         report.maxPredictionDiff > PARITY_TOLERANCE ||
-        report.trees !== rounds ||
+        report.rows !== PARITY_ROWS ||
+        // LightGBM stops adding trees when no split meets min_data_in_leaf, which a small
+        // votes export can reach; only the feed models must train every round.
+        (!votes && report.trees !== rounds) ||
         leaves === null ||
         report.maxLeaves > leaves ||
         !(report.bytes < MODEL_MAX_BYTES)
@@ -2578,6 +2906,656 @@ async function runClearModels(
       }
     }
     emit('clear_models', { name, deleted: keys.length });
+  }
+}
+
+// The votes-to-win proof.
+
+const SCORE_POLL_MS = 5_000;
+const SCORE_SEND_ATTEMPTS = 60;
+const SCORE_WAIT_MS = 600_000;
+/** J-score.offices' timeout; the timing runs wait a little longer so a slow run is measured, not cut. */
+const SCORE_TIMEOUT_MS = 7_200_000;
+const SCORE_TIMING_WAIT_MS = 7_500_000;
+const SCORE_PAYLOAD = { scope: 'all', reason: 'manual' } as const;
+const VOTES_SOURCE_LIKE = 'proof:votes:%';
+const INSERT_BATCH = 1000;
+
+/** An error of runScoreOffices; main prints it as a failed `score` step. */
+class ScoreRunError extends Error {
+  override name = 'ScoreRunError';
+  readonly reason: 'score_failed' | 'score_timeout';
+
+  constructor(reason: 'score_failed' | 'score_timeout') {
+    super(reason);
+    this.reason = reason;
+  }
+}
+
+function openBoss(p: ProofEnv): PgBoss {
+  const boss = new PgBoss({
+    connectionString: p.databaseUrl,
+    supervise: false,
+    schedule: false,
+    migrate: false,
+    max: 2,
+    application_name: 'ml-proof-data',
+  });
+  boss.on('error', () => undefined);
+  return boss;
+}
+
+type ScoreJob = Awaited<ReturnType<PgBoss['findJobs']>>[number];
+
+async function scoreJob(boss: PgBoss, id: string): Promise<ScoreJob | null> {
+  const [job] = await boss.findJobs('score.offices', { id });
+  return job ?? null;
+}
+
+/** The busy path's re-send of `job` (a manual full run created while it ran), or null. */
+async function resendOf(boss: PgBoss, job: ScoreJob): Promise<ScoreJob | null> {
+  const from = job.startedOn.getTime();
+  const until = (job.completedOn ?? new Date()).getTime();
+  let after: string | undefined;
+  for (;;) {
+    const page = await boss.findJobs('score.offices', {
+      data: SCORE_PAYLOAD,
+      limit: 1000,
+      ...(after === undefined ? {} : { after }),
+    });
+    for (const candidate of page) {
+      const created = candidate.createdOn.getTime();
+      if (candidate.id !== job.id && created >= from && created <= until) {
+        return candidate;
+      }
+    }
+    const last = page[page.length - 1];
+    if (page.length < 1000 || last === undefined) {
+      return null;
+    }
+    after = last.id;
+  }
+}
+
+/** One full J-score.offices run, sent like the manual rescore and followed through any busy re-sends. */
+async function runScoreOffices(
+  boss: PgBoss,
+  timeoutMs: number,
+): Promise<{ durationMs: number; deferrals: number }> {
+  const started = Date.now();
+  const enqueue = createEnqueue(boss);
+  let id: string | null = null;
+  for (let attempt = 0; attempt < SCORE_SEND_ATTEMPTS && id === null; attempt += 1) {
+    // A null id: a full run is already queued (the queue keeps one); send again once it starts.
+    id = await enqueue('score.offices', { ...SCORE_PAYLOAD }, { singletonKey: 'score-all' });
+    if (id === null) {
+      await delay(SCORE_POLL_MS);
+    }
+  }
+  if (id === null) {
+    throw new ScoreRunError('score_timeout');
+  }
+  let deferrals = 0;
+  for (;;) {
+    const job = await scoreJob(boss, id);
+    if (job === null || job.state === 'failed' || job.state === 'cancelled') {
+      throw new ScoreRunError('score_failed');
+    }
+    if (job.state === 'completed') {
+      const resend = await resendOf(boss, job);
+      if (resend === null) {
+        const durationMs = (job.completedOn ?? job.startedOn).getTime() - job.startedOn.getTime();
+        emit('score_run', { duration_ms: durationMs, deferrals });
+        return { durationMs, deferrals };
+      }
+      // The civic lock was held: that job scored nothing and the re-send does the work.
+      deferrals += 1;
+      id = resend.id;
+      continue;
+    }
+    if (Date.now() - started >= timeoutMs) {
+      throw new ScoreRunError('score_timeout');
+    }
+    await delay(SCORE_POLL_MS);
+  }
+}
+
+async function withBoss<T>(p: ProofEnv, body: (boss: PgBoss) => Promise<T>): Promise<T> {
+  const boss = openBoss(p);
+  await boss.start();
+  try {
+    return await body(boss);
+  } finally {
+    await boss.stop({ graceful: true, timeout: 5_000 });
+  }
+}
+
+type OfficeRow = {
+  id: string;
+  slug: string;
+  office_type_id: string;
+  state: string;
+  electorate: number | null;
+  electorate_kind: ProofOffice['electorateKind'];
+  population_18: number | null;
+  geometry_quality: ProofOffice['geometryQuality'];
+  decided_in: ProofOffice['decidedIn'];
+  votes_to_win: number | null;
+  votes_low: number | null;
+  votes_high: number | null;
+  votes_estimated: boolean | null;
+  timezone: string | null;
+};
+
+type ElectionRow = {
+  id: string;
+  office_id: string;
+  election_date: string;
+  kind: ScoringElection['kind'];
+  party: string | null;
+  filing_opens: string | null;
+  filing_deadline: string | null;
+  filing_deadline_time: string | null;
+  turnout_class: TurnoutClass;
+};
+
+type LoadedOffice = { office: ProofOffice; stored: VotesSnapshot };
+
+const OFFICE_COLUMNS = `select o.id, o.slug, o.office_type_id, o.state::text as state, o.electorate,
+         t.electorate as electorate_kind, d.population_18, d.geometry_quality, o.decided_in,
+         o.votes_to_win, o.votes_low, o.votes_high, o.votes_estimated, j.timezone
+  from offices o
+  join districts d on d.id = o.district_id
+  join jurisdictions j on j.id = o.jurisdiction_id
+  join office_types t on t.id = o.office_type_id`;
+
+/** Offices as ProofOffice with their stored figures, in id order: the given ids, or every live non-placeholder office without results. */
+async function loadOffices(pool: Pool, ids: readonly string[] | null): Promise<LoadedOffice[]> {
+  const offices =
+    ids === null
+      ? await pool.query<OfficeRow>(
+          `${OFFICE_COLUMNS}
+           where o.retired_at is null and o.placeholder = false
+             and not exists (select 1 from results r where r.office_id = o.id)
+           order by o.id`,
+        )
+      : await pool.query<OfficeRow>(
+          `${OFFICE_COLUMNS} where o.id = any($1::uuid[]) order by o.id`,
+          [[...ids]],
+        );
+  const officeIds = offices.rows.map((row) => row.id);
+  const elections = await pool.query<ElectionRow>(
+    `select e.id, e.office_id, to_char(e.election_date, 'YYYY-MM-DD') as election_date, e.kind,
+            e.party, to_char(e.filing_opens, 'YYYY-MM-DD') as filing_opens,
+            to_char(e.filing_deadline, 'YYYY-MM-DD') as filing_deadline,
+            to_char(e.filing_deadline_time, 'HH24:MI') as filing_deadline_time, e.turnout_class
+     from elections e
+     where e.office_id = any($1::uuid[]) and e.retired_at is null
+     order by e.office_id, e.election_date, e.id`,
+    [officeIds],
+  );
+  const byOffice = new Map<string, ScoringElection[]>();
+  for (const row of elections.rows) {
+    const list = byOffice.get(row.office_id) ?? [];
+    list.push({
+      id: row.id,
+      electionDate: row.election_date,
+      kind: row.kind,
+      party: row.party,
+      filingOpens: row.filing_opens,
+      filingDeadline: row.filing_deadline,
+      filingDeadlineTime: row.filing_deadline_time,
+      turnoutClass: row.turnout_class,
+    });
+    byOffice.set(row.office_id, list);
+  }
+  return offices.rows.map((row) => ({
+    office: {
+      id: row.id,
+      slug: row.slug,
+      officeTypeId: row.office_type_id,
+      state: row.state,
+      electorate: row.electorate,
+      electorateKind: row.electorate_kind,
+      population18: row.population_18,
+      geometryQuality: row.geometry_quality,
+      decidedIn: row.decided_in,
+      votesToWin: row.votes_to_win,
+      votesEstimated: row.votes_estimated,
+      elections: byOffice.get(row.id) ?? [],
+      zone: row.timezone,
+    },
+    stored: {
+      votesToWin: row.votes_to_win,
+      votesLow: row.votes_low,
+      votesHigh: row.votes_high,
+      votesEstimated: row.votes_estimated,
+    },
+  }));
+}
+
+type SampleRow = {
+  total_votes: number | null;
+  electorate: number | null;
+  population_18: number | null;
+  geometry_quality: ProofOffice['geometryQuality'];
+  electorate_kind: ProofOffice['electorateKind'];
+};
+
+/** The trainer's usable lines among the stack's own results: votes above 0 and a share of at most 1 of the base. */
+async function sampleUsableLines(pool: Pool): Promise<number> {
+  const rows = await pool.query<SampleRow>(
+    `select r.total_votes, o.electorate, d.population_18, d.geometry_quality,
+            t.electorate as electorate_kind
+     from results r
+     join offices o on o.id = r.office_id
+     join districts d on d.id = o.district_id
+     join office_types t on t.id = o.office_type_id`,
+  );
+  let usable = 0;
+  for (const row of rows.rows) {
+    const base = trainerBase({
+      id: '',
+      slug: '',
+      officeTypeId: '',
+      state: '',
+      electorate: row.electorate,
+      electorateKind: row.electorate_kind,
+      population18: row.population_18,
+      geometryQuality: row.geometry_quality,
+      decidedIn: null,
+      votesToWin: null,
+      votesEstimated: null,
+      elections: [],
+      zone: null,
+    });
+    if (row.total_votes !== null && row.total_votes > 0 && base !== null) {
+      if (row.total_votes / base <= 1) {
+        usable += 1;
+      }
+    }
+  }
+  return usable;
+}
+
+const INSERT_RESULTS = `insert into results (id, source_key, office_id, election_id, election_date, kind,
+    party, turnout_class, total_votes, winner_votes, margin_votes, contested, candidates, certified,
+    source_url, checked_at)
+  select u.id, u.source_key, u.office_id, null, u.election_date, u.kind, null, u.turnout_class,
+         u.total_votes, u.winner_votes, u.margin_votes, u.contested, null, u.certified, null, null
+  from unnest($1::uuid[], $2::text[], $3::uuid[], $4::date[], $5::text[], $6::text[], $7::int[],
+              $8::int[], $9::int[], $10::bool[], $11::bool[])
+    as u(id, source_key, office_id, election_date, kind, turnout_class, total_votes, winner_votes,
+         margin_votes, contested, certified)
+  on conflict (source_key) do nothing`;
+
+async function insertVotesResults(pool: Pool, rows: readonly ProofResultRow[]): Promise<void> {
+  await inTransaction(pool, async (client) => {
+    for (const batch of chunk(rows, INSERT_BATCH)) {
+      await client.query(INSERT_RESULTS, [
+        batch.map((r) => r.id),
+        batch.map((r) => r.sourceKey),
+        batch.map((r) => r.officeId),
+        batch.map((r) => r.electionDate),
+        batch.map((r) => r.kind),
+        batch.map((r) => r.turnoutClass),
+        batch.map((r) => r.totalVotes),
+        batch.map((r) => r.winnerVotes),
+        batch.map((r) => r.marginVotes),
+        batch.map((r) => r.contested),
+        batch.map((r) => r.certified),
+      ]);
+    }
+  });
+}
+
+function todayUtc(now: Date): string {
+  return now.toISOString().slice(0, 10);
+}
+
+function votesRowsOf(pointer: unknown): number | null {
+  const files = recordOf(pointer)?.files;
+  for (const file of Array.isArray(files) ? files : []) {
+    const entry = recordOf(file);
+    if (entry?.name === 'votes.ndjson.gz') {
+      const rows = entry.rows;
+      return typeof rows === 'number' && Number.isInteger(rows) ? rows : null;
+    }
+  }
+  return null;
+}
+
+async function runVotes(
+  args: Extract<ProofDataArgs, { mode: 'votes' }>,
+  p: ProofEnv,
+): Promise<void> {
+  currentStep = 'votes';
+  const pool = openPool(p);
+  let count: number;
+  try {
+    const seeded = await pool.query(
+      'select count(*)::int as n from results where source_key like $1',
+      [VOTES_SOURCE_LIKE],
+    );
+    if (countOf(seeded.rows, 'n') !== 0) {
+      throw new ProofFailure({ step: 'votes', reason: 'already_seeded' });
+    }
+    const sampleLines = await sampleUsableLines(pool);
+    const now = new Date();
+    const today = todayUtc(now);
+    const candidates = (await loadOffices(pool, null)).map((entry) => entry.office);
+    const targets = pickVotesTargets(candidates, today);
+    if (targets.length === 0) {
+      throw new ProofFailure({ step: 'votes', reason: 'no_target_office' });
+    }
+    const targetSet = new Set(targets);
+    const eligible = candidates.filter((o) => trainerBase(o) !== null && !targetSet.has(o.id));
+    const sized = votesOfficeCount(sampleLines, eligible.length);
+    if ('error' in sized) {
+      throw new ProofFailure({
+        step: 'votes',
+        reason: sized.error,
+        needed: sized.needed,
+        available: eligible.length,
+      });
+    }
+    count = sized.count;
+    const given = eligible.slice(0, count);
+    const rows = planVotesResults(given, mulberry32(VOTES_PROOF_SEED), newId);
+    await insertVotesResults(pool, rows);
+    emit('votes_data', {
+      offices: count,
+      results: rows.length,
+      sample_usable_lines: sampleLines,
+      targets: targets.length,
+    });
+
+    currentStep = 'score';
+    await withBoss(p, (boss) => runScoreOffices(boss, SCORE_WAIT_MS));
+
+    currentStep = 'votes';
+    const noon = noonOf(today);
+    const targetRows = await loadOffices(pool, targets);
+    const scored = await loadOffices(
+      pool,
+      given.map((o) => o.id),
+    );
+    const withResults = scored
+      .filter(
+        ({ office }) =>
+          office.decidedIn === 'general' &&
+          targetElection(office.elections, 'general', null, office.zone, noon).target !== null,
+      )
+      .slice(0, VOTES_PROOF_WITH_RESULTS);
+    if (withResults.length === 0) {
+      throw new ProofFailure({ step: 'votes', reason: 'no_results_office' });
+    }
+    if (withResults.some(({ stored }) => stored.votesEstimated !== false)) {
+      throw new ProofFailure({ step: 'votes', reason: 'results_not_scored' });
+    }
+    const state: VotesProofState = {
+      format: 'votes-proof-state-v1',
+      createdAt: new Date().toISOString(),
+      targets: targetRows.map(({ office, stored }) => ({
+        officeId: office.id,
+        slug: office.slug,
+        before: stored,
+      })),
+      withResults: withResults.map(({ office, stored }) => ({
+        officeId: office.id,
+        before: stored,
+      })),
+    };
+    const statePath = resolve(args.statePath);
+    mkdirSync(dirname(statePath), { recursive: true });
+    writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`, { mode: 0o600 });
+  } finally {
+    await pool.end();
+  }
+
+  const pointer = await exportSteps(p);
+  const votesRows = votesRowsOf(pointer);
+  const needed = 3 * count;
+  emit('votes_export', { votes_rows: votesRows, needed });
+  if (votesRows === null || votesRows < needed) {
+    throw new ProofFailure({ step: 'export', reason: 'too_few_votes_rows' });
+  }
+}
+
+type ActiveModelRow = { name: string; version: string; model: unknown };
+
+async function activeVotesRows(pool: Pool): Promise<ActiveModelRow[]> {
+  const rows = await pool.query<ActiveModelRow>(
+    `select name, version, model from model_versions
+     where status = 'active' and name = any($1::text[])`,
+    [[...VOTES_MODELS]],
+  );
+  return rows.rows;
+}
+
+function readVotesState(path: string): VotesProofState {
+  const file = resolve(path);
+  const state = existsSync(file) ? parseVotesProofState(readFileSync(file, 'utf8')) : null;
+  if (state === null) {
+    throw new ProofFailure({ step: 'check', reason: 'bad_state' });
+  }
+  return state;
+}
+
+async function checkPage(p: ProofEnv, slug: string, stored: VotesSnapshot): Promise<void> {
+  const response = await fetch(`${p.baseUrl}/v1/offices/${encodeURIComponent(slug)}`, {
+    headers: { 'X-OS-Client': 'web/1.0.0' },
+    redirect: 'manual',
+  });
+  const text = await response.text();
+  if (response.status !== 200) {
+    throw new ProofFailure({ step: 'page', reason: 'http', status: response.status });
+  }
+  const office = recordOf(parseJsonOrUndefined(text));
+  const shown: VotesSnapshot = {
+    votesToWin: typeof office?.votesToWin === 'number' ? office.votesToWin : null,
+    votesLow: typeof office?.votesLow === 'number' ? office.votesLow : null,
+    votesHigh: typeof office?.votesHigh === 'number' ? office.votesHigh : null,
+    votesEstimated: typeof office?.votesEstimated === 'boolean' ? office.votesEstimated : null,
+  };
+  if (!sameVotes(shown, stored) || shown.votesEstimated !== true) {
+    throw new ProofFailure({ step: 'page', reason: 'page_mismatch', office: slug });
+  }
+  emit('votes_page', { office: slug, votes: shown.votesToWin, estimated: true });
+}
+
+async function runVotesCheck(
+  args: Extract<ProofDataArgs, { mode: 'votes-check' }>,
+  p: ProofEnv,
+): Promise<void> {
+  currentStep = 'check';
+  const state = readVotesState(args.statePath);
+  const pool = openPool(p);
+  try {
+    const active = await activeVotesRows(pool);
+    let models: CompiledVotesModels | null = null;
+    if (args.phase === 'model') {
+      const byName = new Map(active.map((row) => [row.name, row.model]));
+      if (VOTES_MODELS.some((name) => !byName.has(name))) {
+        throw new ProofFailure({ step: 'check', reason: 'models_not_active' });
+      }
+      models = compileVotesModels({
+        point: byName.get(VOTES_MODEL_NAMES.point),
+        q10: byName.get(VOTES_MODEL_NAMES.q10),
+        q90: byName.get(VOTES_MODEL_NAMES.q90),
+      });
+    } else if (active.length > 0) {
+      throw new ProofFailure({ step: 'check', reason: 'models_still_active' });
+    }
+    const now = new Date();
+    currentStep = 'score';
+    await withBoss(p, (boss) => runScoreOffices(boss, SCORE_WAIT_MS));
+    currentStep = 'check';
+
+    const targets = await loadOffices(
+      pool,
+      state.targets.map((t) => t.officeId),
+    );
+    const byId = new Map(targets.map((entry) => [entry.office.id, entry]));
+    let mismatch: string | null = null;
+    let changed: { slug: string; stored: VotesSnapshot } | null = null;
+    for (const target of state.targets) {
+      const entry = byId.get(target.officeId);
+      if (entry === undefined) {
+        throw new ProofFailure({ step: 'check', reason: 'target_missing', office: target.slug });
+      }
+      const { stored } = entry;
+      if (models !== null) {
+        const want = expectedTargetVotes(models, entry.office, now);
+        emit('votes_target', {
+          office: target.slug,
+          table: target.before.votesToWin,
+          model: stored.votesToWin,
+          low: stored.votesLow,
+          high: stored.votesHigh,
+        });
+        const ordered =
+          stored.votesLow !== null &&
+          stored.votesToWin !== null &&
+          stored.votesHigh !== null &&
+          stored.votesLow <= stored.votesToWin &&
+          stored.votesToWin <= stored.votesHigh;
+        if (want === null || !sameVotes(stored, want) || !ordered) {
+          mismatch ??= target.slug;
+        }
+        if (changed === null && !sameVotes(stored, target.before)) {
+          changed = { slug: target.slug, stored };
+        }
+      } else if (!sameVotes(stored, target.before) || stored.votesEstimated !== true) {
+        mismatch ??= target.slug;
+      }
+    }
+    if (mismatch !== null) {
+      throw new ProofFailure({ step: 'check', reason: 'target_mismatch', office: mismatch });
+    }
+    const scored = await loadOffices(
+      pool,
+      state.withResults.map((o) => o.officeId),
+    );
+    const scoredById = new Map(scored.map((entry) => [entry.office.id, entry.stored]));
+    for (const office of state.withResults) {
+      const stored = scoredById.get(office.officeId);
+      if (stored === undefined || !sameVotes(stored, office.before)) {
+        throw new ProofFailure({ step: 'check', reason: 'results_office_changed' });
+      }
+    }
+    if (models !== null) {
+      if (changed === null) {
+        throw new ProofFailure({ step: 'check', reason: 'model_equals_table' });
+      }
+      currentStep = 'page';
+      await checkPage(p, changed.slug, changed.stored);
+    } else {
+      emit('votes_restored', {
+        targets: state.targets.length,
+        with_results: state.withResults.length,
+      });
+    }
+  } finally {
+    await pool.end();
+  }
+}
+
+const INSERT_ACTIVE = `insert into model_versions (id, name, version, object_key, model, metrics, status,
+    activated_at)
+  values ($1, $2, $3, $4, $5::jsonb, $6::jsonb, 'active', now())
+  on conflict (name, version) do update set status = 'active', activated_at = now(), retired_at = null`;
+
+async function runScoreTiming(
+  args: Extract<ProofDataArgs, { mode: 'score-timing' }>,
+  p: ProofEnv,
+): Promise<void> {
+  currentStep = 'timing';
+  const pool = openPool(p);
+  try {
+    const live = await pool.query(
+      'select count(*)::int as n from offices where retired_at is null',
+    );
+    const offices = countOf(live.rows, 'n');
+    if (offices === 0) {
+      throw new ProofFailure({ step: 'timing', reason: 'standin_empty' });
+    }
+    if ((await activeVotesRows(pool)).length > 0) {
+      throw new ProofFailure({ step: 'timing', reason: 'standin_models_active' });
+    }
+    const store = dataStore(p);
+    const files: { name: string; model: string; metrics: string }[] = [];
+    for (const name of VOTES_MODELS) {
+      const prefix = `models/${name}/${args.version}/`;
+      const [model, metrics] = await Promise.all([
+        readText(store, `${prefix}model.json`),
+        readText(store, `${prefix}metrics.json`),
+      ]);
+      if (model === null || metrics === null) {
+        throw new ProofFailure({ step: 'timing', reason: 'models_missing', name });
+      }
+      files.push({ name, model, metrics });
+    }
+    const [point, q10, q90] = files;
+    if (point === undefined || q10 === undefined || q90 === undefined) {
+      throw new ProofFailure({ step: 'timing', reason: 'models_missing' });
+    }
+    // Throws VotesModelError for a set J-score.offices could not use.
+    compileVotesModels({
+      point: parseJsonOrUndefined(point.model),
+      q10: parseJsonOrUndefined(q10.model),
+      q90: parseJsonOrUndefined(q90.model),
+    });
+
+    const durations = await withBoss(p, async (boss) => {
+      currentStep = 'score';
+      const without = await runScoreOffices(boss, SCORE_TIMING_WAIT_MS);
+      // Both are set before the return: a failed run throws past it.
+      let withModels = 0;
+      let restore = 0;
+      try {
+        currentStep = 'timing';
+        await inTransaction(pool, async (client) => {
+          for (const file of files) {
+            await client.query(INSERT_ACTIVE, [
+              newId(),
+              file.name,
+              args.version,
+              `models/${file.name}/${args.version}/model.json`,
+              file.model,
+              file.metrics,
+            ]);
+          }
+        });
+        currentStep = 'score';
+        withModels = (await runScoreOffices(boss, SCORE_TIMING_WAIT_MS)).durationMs;
+      } finally {
+        await pool.query(
+          `update model_versions set status = 'retired', retired_at = now()
+           where name = any($1::text[]) and status = 'active'`,
+          [[...VOTES_MODELS]],
+        );
+        restore = (await runScoreOffices(boss, SCORE_TIMING_WAIT_MS)).durationMs;
+      }
+      return { without: without.durationMs, withModels, restore };
+    });
+    currentStep = 'timing';
+    emit('score_timing', {
+      offices,
+      without_ms: durations.without,
+      with_ms: durations.withModels,
+      restore_ms: durations.restore,
+      timeout_ms: SCORE_TIMEOUT_MS,
+    });
+    if (
+      [durations.without, durations.withModels, durations.restore].some(
+        (ms) => ms >= SCORE_TIMEOUT_MS,
+      )
+    ) {
+      throw new ProofFailure({ step: 'timing', reason: 'over_timeout' });
+    }
+  } finally {
+    await pool.end();
   }
 }
 
@@ -3017,99 +3995,6 @@ async function runFeedPhase(
 // ---------------------------------------------------------------------------------------------
 // The Ease calibration proof: the modes.
 
-const SCORE_POLL_MS = 5_000;
-const SCORE_SEND_TRIES = 60;
-const SCORE_TIMEOUT_MS = 600_000;
-const MANUAL_SCORE = { scope: 'all', reason: 'manual' } as const;
-
-function openBoss(p: ProofEnv): PgBoss {
-  const boss = new PgBoss({
-    connectionString: p.databaseUrl,
-    supervise: false,
-    schedule: false,
-    migrate: false,
-    max: 2,
-    application_name: 'ml-proof-data',
-  });
-  boss.on('error', () => undefined);
-  return boss;
-}
-
-type ScoreJob = { id: string; state: string; startedOn: Date; completedOn: Date | null };
-
-async function finishedScoreJob(
-  boss: PgBoss,
-  id: string,
-  started: number,
-  timeoutMs: number,
-): Promise<ScoreJob> {
-  for (;;) {
-    // pg-boss 12 marks getJobById deprecated in favour of findJobs with an id.
-    const [job] = await boss.findJobs('score.offices', { id });
-    if (job?.state === 'completed') {
-      return job;
-    }
-    if (job === undefined || job.state === 'failed' || job.state === 'cancelled') {
-      throw new ProofFailure({ step: 'score', reason: 'score_failed' });
-    }
-    if (Date.now() - started >= timeoutMs) {
-      throw new ProofFailure({ step: 'score', reason: 'score_timeout' });
-    }
-    await delay(SCORE_POLL_MS);
-  }
-}
-
-/**
- * Runs J-score.offices over every office once and waits for it. A send the stately queue drops is
- * sent again; a job that found the civic lock held re-sends itself and scores nothing, so the later
- * job is waited for too and counted as a deferral.
- */
-export async function runScoreOffices(
-  boss: PgBoss,
-  timeoutMs: number,
-): Promise<{ durationMs: number; deferrals: number }> {
-  const started = Date.now();
-  const enqueue = createEnqueue(boss);
-  let sent: string | null = null;
-  for (let attempt = 0; sent === null; attempt += 1) {
-    sent = await enqueue('score.offices', MANUAL_SCORE, { singletonKey: 'score-all' });
-    if (sent === null) {
-      if (attempt + 1 >= SCORE_SEND_TRIES || Date.now() - started >= timeoutMs) {
-        throw new ProofFailure({ step: 'score', reason: 'score_timeout' });
-      }
-      await delay(SCORE_POLL_MS);
-    }
-  }
-  let id: string = sent;
-  let deferrals = 0;
-  for (;;) {
-    const current = id;
-    const job: ScoreJob = await finishedScoreJob(boss, current, started, timeoutMs);
-    const jobs = await boss.findJobs('score.offices', { data: MANUAL_SCORE });
-    const later = jobs
-      .filter((j) => j.id !== current && j.createdOn.getTime() >= job.startedOn.getTime())
-      .sort((a, b) => a.createdOn.getTime() - b.createdOn.getTime());
-    const next = later[0];
-    if (next === undefined) {
-      const durationMs = (job.completedOn ?? new Date()).getTime() - job.startedOn.getTime();
-      emit('score_run', { duration_ms: durationMs, deferrals });
-      return { durationMs, deferrals };
-    }
-    deferrals += 1;
-    id = next.id;
-  }
-}
-
-async function withBoss<T>(p: ProofEnv, body: (boss: PgBoss) => Promise<T>): Promise<T> {
-  const boss = openBoss(p);
-  await boss.start();
-  try {
-    return await body(boss);
-  } finally {
-    await boss.stop({ graceful: true, timeout: 5_000 });
-  }
-}
-
 const ROWS_PER_INSERT = 1000;
 
 function fourDigits(n: number): string {
@@ -3242,12 +4127,12 @@ async function insertEasePlan(pool: Pool, plan: EaseProofPlan): Promise<void> {
   });
 }
 
-function writeState(path: string, state: EaseProofState): void {
+function writeEaseState(path: string, state: EaseProofState): void {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, `${JSON.stringify(state, null, 2)}\n`);
 }
 
-function readState(path: string): EaseProofState {
+function readEaseState(path: string): EaseProofState {
   const value = recordOf(
     existsSync(path) ? parseJsonOrUndefined(readFileSync(path, 'utf8')) : null,
   );
@@ -3307,7 +4192,7 @@ async function runEase(args: Extract<ProofDataArgs, { mode: 'ease' }>, p: ProofE
     newcomer_wins: newcomerWins,
     holder_wins: plan.elections.length - newcomerWins,
   });
-  writeState(args.statePath, {
+  writeEaseState(args.statePath, {
     format: 'ease-proof-state-v1',
     createdAt: new Date().toISOString(),
     offices: EASE_PROOF_OFFICES,
@@ -3425,7 +4310,7 @@ async function runEaseCheck(
   p: ProofEnv,
 ): Promise<void> {
   currentStep = 'ease_check';
-  const state = readState(args.statePath);
+  const state = readEaseState(args.statePath);
   const pool = openPool(p);
   try {
     const active = await activeEaseRows(pool);
@@ -3433,7 +4318,7 @@ async function runEaseCheck(
       if (active > 0) {
         throw new ProofFailure({ step: 'ease_check', reason: 'ease_model_active' });
       }
-      await withBoss(p, (boss) => runScoreOffices(boss, SCORE_TIMEOUT_MS));
+      await withBoss(p, (boss) => runScoreOffices(boss, SCORE_WAIT_MS));
       currentStep = 'ease_check';
       const { from, to } = easeStableWindow(new Date().toISOString().slice(0, 10));
       // index: offices_pkey; elections_contest_key by office_id; filing_tracks_track_key by election_id
@@ -3456,7 +4341,7 @@ async function runEaseCheck(
       if (found.rows.length === 0) {
         throw new ProofFailure({ step: 'ease_check', reason: 'no_stable_office' });
       }
-      writeState(args.statePath, {
+      writeEaseState(args.statePath, {
         ...state,
         stable: found.rows.map((row) => ({
           officeId: row.id,
@@ -3475,7 +4360,7 @@ async function runEaseCheck(
     if (active !== 1) {
       throw new ProofFailure({ step: 'ease_check', reason: 'ease_model_not_active' });
     }
-    await withBoss(p, (boss) => runScoreOffices(boss, SCORE_TIMEOUT_MS));
+    await withBoss(p, (boss) => runScoreOffices(boss, SCORE_WAIT_MS));
     currentStep = 'ease_check';
     const found = await pool.query<StableRow>(
       `select o.id, o.slug, o.ease, o.ease_inputs from offices o where o.id = any($1::uuid[])`,
@@ -3651,7 +4536,7 @@ async function runMatcher(
   } finally {
     await pool.end();
   }
-  const rows = exportedRows(await runExport(p), MATCHER_FILE);
+  const rows = exportedRows(await exportSteps(p), MATCHER_FILE);
   currentStep = args.mode;
   const expected = n + MATCHER_PROOF.rejected;
   if (rows !== expected) {
@@ -4168,7 +5053,11 @@ export async function main(argv: readonly string[], env: Env = process.env): Pro
   try {
     const args = parseProofDataArgs(argv);
     const p = proofEnv(env, args.baseUrl);
-    assertLocalProofTarget(p);
+    if (args.mode === 'score-timing') {
+      assertStandInTarget(p);
+    } else {
+      assertLocalProofTarget(p);
+    }
     currentStep = args.mode;
     switch (args.mode) {
       case 'feed-scale':
@@ -4185,6 +5074,15 @@ export async function main(argv: readonly string[], env: Env = process.env): Pro
         break;
       case 'clear-models':
         await runClearModels(args, p);
+        break;
+      case 'votes':
+        await runVotes(args, p);
+        break;
+      case 'votes-check':
+        await runVotesCheck(args, p);
+        break;
+      case 'score-timing':
+        await runScoreTiming(args, p);
         break;
       case 'ease':
         await runEase(args, p);
@@ -4215,6 +5113,10 @@ export async function main(argv: readonly string[], env: Env = process.env): Pro
     if (error instanceof ProofFailure) {
       console.log(proofLine('failed', error.fields));
       return error.code;
+    }
+    if (error instanceof ScoreRunError) {
+      console.log(proofLine('failed', { step: 'score', reason: error.reason }));
+      return 1;
     }
     // Only the class: a message could carry a value from the stack.
     const name =

@@ -93,6 +93,8 @@ export const OFFICE_TEST_IDS = {
   reportSend: 'office.report-send',
   reportClose: 'office.report-close',
   actions: 'office.actions',
+  /** The footer of a visitor with no session on the web: "Open in app", then "Sign up". */
+  publicFooter: 'office.public-footer',
   runButton: 'office.run-button',
   followButton: 'office.follow-button',
   bookmarkButton: 'office.bookmark-button',

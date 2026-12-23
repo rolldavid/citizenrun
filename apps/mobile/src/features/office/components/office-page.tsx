@@ -34,6 +34,7 @@ import type { OfficeBlockId } from '@/features/office/components/present-office'
 import { presentLean } from '@/features/office/components/present-office-scores';
 import { useOfficeT } from '@/features/office/components/use-office-t';
 import type { OfficeViewModel } from '@/features/office/view-models/office.types';
+import { PublicFooter } from '@/features/nudges';
 import { RepostOverlay } from '@/features/post';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { useNow } from '@/lib/now';
@@ -152,9 +153,10 @@ function PageScroll({ scrollRef, area, inside, children }: PageScrollProps): JSX
 }
 
 /**
- * The page itself: one scroll area holding the blocks in their order, with the two actions in a
- * bar under it, or in a card beside it when the window is wide. The screen loads this module on
- * demand (D-1058).
+ * The page itself: one scroll area holding the blocks in their order, with the actions in a bar
+ * under it, or in a card beside it when the window is wide. A visitor with no session on the web
+ * finds the public footer under the page at every width: it takes the bar's place, and stands
+ * under the page beside the card. The screen loads this module on demand (D-1058).
  */
 export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
   const { t, locale } = useOfficeT();
@@ -224,6 +226,14 @@ export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
   const area: ViewStyle = { marginHorizontal: -reach };
   const inside: ViewStyle = { paddingHorizontal: reach };
   const bleed: ViewStyle = compact ? { marginHorizontal: -layout.gutter } : {};
+  // Under the page: the public footer for a visitor with no session on the web, at every width,
+  // in the place of the bar of actions; else that bar, where no action card stands beside the page.
+  let footer: JSX.Element | null = null;
+  if (data.publicPage !== null) {
+    footer = <PublicFooter chrome={data.publicPage} testID={OFFICE_TEST_IDS.publicFooter} />;
+  } else if (!layout.showsRightColumn) {
+    footer = <ActionRow {...presentActions(office, data.actions, t)} layout="sticky" />;
+  }
 
   return (
     <Screen
@@ -234,9 +244,8 @@ export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
       appBar={null}
       {...(layout.showsRightColumn
         ? { aside: <OfficeActionCard data={data} t={t} ctx={ctx} onOpenPanel={openPanel} /> }
-        : {
-            footer: <ActionRow {...presentActions(office, data.actions, t)} layout="sticky" />,
-          })}
+        : {})}
+      {...(footer === null ? {} : { footer })}
       testID={OFFICE_TEST_IDS.screen}
     >
       <OfficeSheets vm={vm} t={t} ctx={ctx} onScrollToBlock={scrollToBlock}>

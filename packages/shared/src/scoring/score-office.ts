@@ -27,6 +27,7 @@ import {
 } from './relevance-confidence.ts';
 import { targetElection, type ScoringElection } from './target-election.ts';
 import { stageResults, votesToWin, type MeasuredTurnout, type ScoringResult } from './votes.ts';
+import type { CompiledVotesModels } from './votes-model.ts';
 
 /** Everything one office is scored from. */
 export type OfficeScoringInput = {
@@ -77,6 +78,10 @@ export type OfficeScoringInput = {
   recordActivity?: number | null | undefined;
   /** The office group's benchmarks and whether money is shown for its scope, for cash_advantage (D-949); absent reads as null (not known). */
   cashBenchmark?: CashBenchmark | null | undefined;
+  /** offices.state, an input of L-votes-model. */
+  state: string;
+  /** J-score.offices' active votes models (L-votes-model); null uses the table. */
+  votesModels: CompiledVotesModels | null;
 };
 
 /** Every stored score of one office: the columns J-score.offices writes. */
@@ -233,6 +238,10 @@ export function scoreOffice(
     geometryQuality: input.geometryQuality,
     registeredVoters: input.registeredVoters ?? null,
     measuredTurnout: input.measuredTurnout ?? null,
+    votesModel:
+      input.votesModels === null
+        ? null
+        : { models: input.votesModels, officeTypeId: input.officeTypeId, state: input.state },
   });
   const scores: OfficeScores = {
     ...rankPart(input),

@@ -17,6 +17,7 @@ import type {
   PublicDeclarationView,
 } from '@citizenrun/shared';
 
+import type { PublicPageChrome } from '@/features/nudges';
 import type { RepostFlow } from '@/features/post';
 import type {
   BlockFlow,
@@ -69,6 +70,8 @@ export type OfficeReadyData = {
   menu: ItemMenu; // SCR-office-slug: onShare set, every other member null for every viewer; rows are reported from their own control
   report: ReportFlow; // SCR-office-slug: a declared runner's row opens it with { type: 'declaration', id }, a filed candidate's (signed in) with { type: 'candidacy', id }
   block: BlockFlow; // SCR-office-slug
+  publicPage: PublicPageChrome | null; // not null for a web visitor with no session
+  userContentPending: boolean; // true while the screen shows the page's placeholder data; declaredRunners is then empty and office.declaredRunners is not read
   repostFlow: RepostFlow | null; // SCR-office-slug: the office-share dialog; null when logged out
   onOpenSource: (url: string) => void; // links.openExternal
   onRefresh: () => void;

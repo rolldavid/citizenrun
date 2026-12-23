@@ -102,6 +102,85 @@ government_types:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-302'
           quote: "At least 1 school board member for a school district must be elected at each of the school district's regular elections held as provided in section 642c."
           citation: 'MCL 168.302'
+      - key: 'utica-community-schools-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Utica Community Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://directory.misd.net/BoardMembers?DistrictID=19'
+            quote: 'President | Dr. Mary Smolenski | (586) 797-1102 Vice President | Denyeal Nesovski | (586) 797-1102 Secretary | Kelli Rankin | (586) 797-1102 Treasurer | Dr. Steven Meyer | (586) 797-1102 Trustee | Michael Austerman | (586) 797-1102 Trustee | Kimberly Becker | (586) 797-1102 Trustee | Machelle Fitzpatrick | (586) 797-1102'
+            citation: 'Macomb Intermediate School District Directory, Utica Community Schools Board of Education (7 members)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://directory.misd.net/BoardMembers?DistrictID=19'
+          quote: 'President | Dr. Mary Smolenski | (586) 797-1102 Vice President | Denyeal Nesovski | (586) 797-1102 Secretary | Kelli Rankin | (586) 797-1102 Treasurer | Dr. Steven Meyer | (586) 797-1102 Trustee | Michael Austerman | (586) 797-1102 Trustee | Kimberly Becker | (586) 797-1102 Trustee | Machelle Fitzpatrick | (586) 797-1102'
+          citation: 'Macomb Intermediate School District Directory, Utica Community Schools Board of Education (7 members)'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://macombgovdocs.org/clerk/pdfs/electedschoolboardtrustees.pdf'
+          quote: 'UTICA COMMUNITY SCHOOLS (6 year terms)'
+          citation: 'Macomb County Clerk, Macomb County School Board Members (2026)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-302'
+          quote: "A school board member's term begins on January 1 immediately following the election."
+          citation: 'MCL 168.302'
+        schedule: 'mi_school_board'
+        track_set: 'mi_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-303'
+          quote: 'The nominating petition must be substantially in the form prescribed in section 544c, except that the petition must be nonpartisan'
+          citation: 'MCL 168.303(2)'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-1229'
+            quote: 'Except as otherwise provided in subsection (4), the board of a school district, other than a school district that was organized as a primary school district during the 1995-1996 school year, or of an intermediate school district shall employ a superintendent of schools, who shall meet the requirements of section 1246.'
+            citation: 'MCL 380.1229(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-1211'
+            quote: 'Except as otherwise provided in this section and section 1211c, the board of a school district shall levy not more than 18 mills for school operating purposes or the number of mills levied in 1993 for school operating purposes, whichever is less.'
+            citation: 'MCL 380.1211(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-1231'
+            quote: 'Except as otherwise provided in subsections (5) and (6), the board of a school district shall hire and contract with qualified teachers. Contracts with teachers must be in writing and signed on behalf of the school district by a majority of the board, by the president and secretary of the board, or by the superintendent of schools or an authorized representative of the board. The contracts must specify the wages agreed upon.'
+            citation: 'MCL 380.1231(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-1223'
+            quote: 'If authorized by resolution of the board of a school district, the treasurer may invest debt retirement funds, building and site funds, building and site sinking funds, or general funds of the district.'
+            citation: 'MCL 380.1223(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a citizen of the United States and a qualified and registered elector of the school district by the filing deadline'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-302'
+            quote: 'An individual is eligible for election as a school board member if the individual is a citizen of the United States and is a qualified and registered elector of the school district the individual seeks to represent by the filing deadline.'
+            citation: 'MCL 168.302'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://directory.misd.net/BoardMembers?DistrictID=19'
+        elected_in_part:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-302'
+          quote: "At least 1 school board member for a school district must be elected at each of the school district's regular elections held as provided in section 642c."
+          citation: 'MCL 168.302'
       # Every other local board keeps the number of members it had before July 1, 1996 unless its
       # electors change it, with terms of 4 or 6 years as its bylaws provide (MCL 380.11a(7), (8)); no
       # count or term holds for the type, so each such district gets this entry's placeholder office.
@@ -435,7 +514,7 @@ statewide:
     job_restrictions: []
     district: null
     wikidata_position: null
-    roster_url: 'https://www.michigan.gov/mde/about-us/state-board'
+    roster_url: 'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0387-p0388.pdf'
   # Two regents at each general since 1966 (MCL 168.286), each for 8 years.
   - key: 'university-of-michigan-regents'
     office_type: 'university-regent'
@@ -497,7 +576,7 @@ statewide:
     job_restrictions: []
     district: null
     wikidata_position: null
-    roster_url: 'https://regents.umich.edu/regents/'
+    roster_url: 'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-p0540-p0582.pdf'
   # Two trustees at each general since 1964 (MCL 168.286), each for 8 years.
   - key: 'michigan-state-university-trustees'
     office_type: 'university-regent'

@@ -7,7 +7,7 @@ import { checkCiJobs, checkWorkflowText } from './check-workflows.ts';
 import { aggregate, readDocuments } from './ci-timing/aggregate.ts';
 import type { AggregateInput } from './ci-timing/aggregate.ts';
 import { durationsText, mergeDurations, readDurationTable } from './ci-timing/durations.ts';
-import { classify } from './ci-timing/e2e-verdict.ts';
+import { classify, headline, isScreenshotError, judgeUnexpected } from './ci-timing/e2e-verdict.ts';
 import { spanOf, staticSpan, unitSpan } from './ci-timing/github-jobs.ts';
 import type { GhJob } from './ci-timing/github-jobs.ts';
 import {
@@ -728,6 +728,7 @@ describe('the e2e verdict', () => {
       verdict: 'screenshots-only',
       reasons: [],
       screenshotTests: ['journeys/office.spec.ts > the office page [chromium]'],
+      flakyTests: [],
     });
   });
 
@@ -735,8 +736,175 @@ describe('the e2e verdict', () => {
     const result = classify('failure', report('playwright-behavioural.json'));
     expect(result.verdict).toBe('fail');
     expect(result.reasons).toEqual([
-      'behavioural failure: journeys/office.spec.ts > the follow button [chromium]',
+      'behavioural failure: journeys/office.spec.ts > the follow button [chromium]: expect(locator).toBeVisible() failed',
     ]);
+  });
+
+  // A real Playwright 1.65 report of soft comparisons (colour escapes, call logs and code snippets
+  // kept): two tests differ only in pictures, one fails a later step after its picture, and one
+  // times out on a locator inside shot(), whose snippet shows the toHaveScreenshot line.
+  it('reads every error of a test that compares its pictures softly', () => {
+    const result = classify('failure', report('playwright-soft-shots.json'));
+    expect(result).toEqual({
+      verdict: 'fail',
+      reasons: [
+        'behavioural failure: journey.spec.ts > a screenshot differs and a later step fails [phone-light]: expect(locator).toBeVisible() failed',
+        'behavioural failure: journey.spec.ts > a step inside shot fails before the comparison [phone-light]: locator.waitFor: Timeout 300ms exceeded.',
+      ],
+      screenshotTests: [
+        'journey.spec.ts > only a screenshot differs [phone-light]',
+        'journey.spec.ts > a baseline is missing [phone-light]',
+      ],
+      flakyTests: [],
+    });
+  });
+
+  it('forgives a soft run whose tests only differ in pictures', () => {
+    type Spec = { title: string };
+    const full = report('playwright-soft-shots.json') as { suites: { specs: Spec[] }[] };
+    const forgiven = ['only a screenshot differs', 'a baseline is missing'];
+    const shotsOnly = {
+      ...full,
+      suites: full.suites.map((suite) => ({
+        ...suite,
+        specs: suite.specs.filter((spec) => forgiven.includes(spec.title)),
+      })),
+    };
+    expect(classify('failure', shotsOnly)).toEqual({
+      verdict: 'screenshots-only',
+      reasons: [],
+      screenshotTests: [
+        'journey.spec.ts > only a screenshot differs [phone-light]',
+        'journey.spec.ts > a baseline is missing [phone-light]',
+      ],
+      flakyTests: [],
+    });
+  });
+
+  it('judges a screenshot error by its headline, not by its snippet or call log', () => {
+    const esc = String.fromCharCode(27);
+    const dim = (value: string): string => `${esc}[2m${value}${esc}[22m`;
+    const coloured = `Error: ${dim('expect(')}page${dim(').')}toHaveScreenshot${dim('(')}expected${dim(')')} failed\n\n  12 pixels are different.`;
+    expect(headline(coloured)).toBe('expect(page).toHaveScreenshot(expected) failed');
+    const screenshot = [
+      coloured,
+      'expect(locator).toHaveScreenshot(expected) failed',
+      "Error: A snapshot doesn't exist at /w/__screenshots__/phone-dark/feed.spec.ts/feed-top.png, writing actual.",
+      "A snapshot doesn't exist at /w/__screenshots__/desktop-light/office.spec.ts/office.png.",
+    ];
+    for (const message of screenshot) {
+      expect(isScreenshotError({ message })).toBe(true);
+    }
+    const snippet =
+      '\n\n   at helpers/shot.ts:21\n\n> 21 |   await expect.soft(page).toHaveScreenshot(`${name}.png`, {';
+    const behavioural = [
+      `TimeoutError: page.evaluate: Timeout 30000ms exceeded.${snippet}`,
+      `Error: expect(locator).toBeVisible() failed\n\nCall log:\n  - Expect "soft toHaveScreenshot(x.png)"`,
+      'Error: largest paint\n\nexpect(page).toHaveScreenshot(expected) failed',
+      'Test timeout of 30000ms exceeded.',
+      "Error: A snapshot doesn't exist at /w/__snapshots__/feed.aria.yml, writing actual.",
+      'Error: expect(page).not.toHaveScreenshot(expected) failed',
+      '',
+    ];
+    for (const message of behavioural) {
+      expect(isScreenshotError({ message })).toBe(false);
+    }
+    expect(isScreenshotError('expect(page).toHaveScreenshot(expected) failed')).toBe(false);
+  });
+
+  it('judges a retried test by its final attempt', () => {
+    const differs = { message: 'Error: expect(page).toHaveScreenshot(expected) failed' };
+    const missing = {
+      message:
+        "Error: A snapshot doesn't exist at /w/__screenshots__/a.spec.ts/b.png, writing actual.",
+    };
+    const click = { message: 'Error: locator.click: Timeout' };
+    const run = (results: unknown[]): unknown => ({
+      suites: [
+        {
+          specs: [
+            {
+              title: 'a journey',
+              file: 'a.spec.ts',
+              tests: [{ projectName: 'phone-light', status: 'unexpected', results }],
+            },
+          ],
+        },
+      ],
+      errors: [],
+    });
+    const name = 'a.spec.ts > a journey [phone-light]';
+    // Several pictures differ in one attempt, and nothing else fails: forgiven.
+    expect(
+      classify('failure', run([{ status: 'failed', errors: [differs, missing, differs] }])),
+    ).toEqual({
+      verdict: 'screenshots-only',
+      reasons: [],
+      screenshotTests: [name],
+      flakyTests: [],
+    });
+    // The final attempt fails a step after its pictures: a behavioural failure.
+    expect(
+      classify(
+        'failure',
+        run([
+          { retry: 0, status: 'failed', errors: [differs, missing] },
+          { retry: 1, status: 'failed', errors: [differs, click] },
+        ]),
+      ).reasons,
+    ).toEqual([`behavioural failure: ${name}: locator.click: Timeout`]);
+    // An earlier attempt failed a step and the final one only its pictures: flaky, not failing.
+    expect(
+      classify(
+        'failure',
+        run([
+          { retry: 0, status: 'failed', errors: [differs, click] },
+          { retry: 1, status: 'failed', errors: [differs] },
+        ]),
+      ),
+    ).toEqual({
+      verdict: 'screenshots-only',
+      reasons: [],
+      screenshotTests: [name],
+      flakyTests: [name],
+    });
+    // The final attempt is the highest retry, wherever the report lists it.
+    expect(
+      classify(
+        'failure',
+        run([
+          { retry: 1, status: 'failed', errors: [differs, click] },
+          { retry: 0, status: 'failed', errors: [differs] },
+        ]),
+      ).verdict,
+    ).toBe('fail');
+    expect(
+      classify('failure', run([{ status: 'timedOut', errors: [differs, differs] }])).reasons,
+    ).toEqual([`behavioural failure: ${name}: the attempt ended timedOut`]);
+    expect(classify('failure', run([{ status: 'failed', errors: [] }])).reasons).toEqual([
+      `behavioural failure: ${name}: a failed attempt without errors`,
+    ]);
+    expect(classify('failure', run([])).reasons).toEqual([
+      `behavioural failure: ${name}: an unexpected outcome`,
+    ]);
+  });
+
+  it('judges one unexpected test for the flake report', () => {
+    const differs = { message: 'Error: expect(page).toHaveScreenshot(expected) failed' };
+    const deleted = { message: "Error: E-POST-03 deletes the attempt's post\n\nexpect(received)" };
+    expect(
+      judgeUnexpected({
+        results: [
+          { status: 'failed', errors: [differs, deleted] },
+          { status: 'failed', errors: [differs] },
+        ],
+      }),
+    ).toEqual({ kind: 'screenshots', earlierCause: "E-POST-03 deletes the attempt's post" });
+    expect(judgeUnexpected({ results: [{ status: 'failed', errors: [differs] }] })).toEqual({
+      kind: 'screenshots',
+      earlierCause: null,
+    });
+    expect(judgeUnexpected(null)).toEqual({ kind: 'behavioural', cause: 'an unexpected outcome' });
   });
 
   it('fails without a report, with errors outside tests, on a timeout, or on another outcome', () => {

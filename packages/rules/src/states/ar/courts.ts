@@ -376,7 +376,7 @@ function nonpartisanTrack(office: OfficeRef, year: number, holidays: StateHolida
       PETITION_WINDOW,
     ),
     fee: feeOf(office, year),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, FEE_PERIOD_RULE),
     alternatives: [],
     whereToFile: computed('The Secretary of State', WHERE_TO_FILE),
     withdrawalDeadline: null,

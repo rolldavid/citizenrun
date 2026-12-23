@@ -384,9 +384,9 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: contest.date >= FEES_FROM ? computed({ kind: 'fixed', cents: 5000 }, WRITE_IN_FEE) : null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, rule.window),
     alternatives: [],
-    whereToFile: null,
+    whereToFile: WHERE_TO_FILE,
     withdrawalDeadline: null,
   };
 }

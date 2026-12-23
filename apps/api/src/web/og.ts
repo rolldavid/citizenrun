@@ -45,6 +45,8 @@ import type { CivicReadContext } from '../services/civic/loaders.ts';
 import { featuredPersonIds } from '../services/feed/featured-person.ts';
 import { loadPersonDetail } from '../services/people/get-person.ts';
 import { currentTileVersion } from '../services/tiles/tile-version.ts';
+import { encodeOgImage, OG_CONTENT_TYPES } from './og-encode.ts';
+import type { OgEncoding } from './og-encode.ts';
 import { ogDataHash, previewLink } from './og-hash.ts';
 import type { OgType } from './og-hash.ts';
 import {
@@ -91,7 +93,8 @@ export type OgInput =
   | { found: false }
   | {
       found: true;
-      render: () => Promise<Uint8Array>;
+      /** The image in an encoding, PNG unless asked. */
+      render: (encoding?: OgEncoding) => Promise<Uint8Array>;
       dataHash: string;
       bundleVersion: string;
       noindex: boolean;
@@ -99,7 +102,7 @@ export type OgInput =
 export type PersonPreviewStatus = 'committee' | 'filed' | 'won' | 'holds' | 'none';
 
 const OG_TYPES: readonly OgType[] = ['office', 'person', 'user', 'post', 'default'];
-const FILE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.png$/;
+const FILE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(png|webp)$/;
 /** The one file of the default preview, and the id segment of its cache key. */
 const DEFAULT_FILE = 'site.png';
 const DEFAULT_ID = 'site';
@@ -113,7 +116,6 @@ const CAPTION_MAX = 140;
 const POST_IMAGE_BOX = { width: 504, height: 630 } as const;
 
 const PLAIN_TEXT = 'text/plain; charset=utf-8';
-const PNG = 'image/png';
 /** The header of an image whose URL carries its current hash, and of every stored object (E-WEB-14). */
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 /** The header of an office, person or default image fetched without its current hash (E-WEB-14). */
@@ -126,15 +128,16 @@ const HTTP_NOT_FOUND = 404;
 export const OG_ROUTE_PATH = '/:type/:file';
 
 /**
- * E-WEB-14 "Request": the request's parts, or `bad` (400) for a malformed one, or `notServed`
- * (404) for a `default` path other than the one fixed file.
+ * E-WEB-14 "Request": the request's parts and the file's encoding, or `bad` (400) for a malformed
+ * one, or `notServed` (404) for a `default` path other than the one fixed file. A `.webp` file is
+ * an office share only, the image a public page's hero shows.
  */
 export function parseOgRequest(
   type: string,
   file: string,
   query: Record<string, string | undefined>,
 ):
-  | { kind: 'ok'; params: Omit<OgParams, 'now'>; v: string | null }
+  | { kind: 'ok'; params: Omit<OgParams, 'now'>; v: string | null; encoding: OgEncoding }
   | { kind: 'bad' }
   | { kind: 'notServed' } {
   const ogType = OG_TYPES.find((known) => known === type);
@@ -142,17 +145,19 @@ export function parseOgRequest(
     return { kind: 'bad' };
   }
   let id: string;
+  let encoding: OgEncoding = 'png';
   if (ogType === 'default') {
     if (file !== DEFAULT_FILE) {
       return { kind: 'notServed' };
     }
     id = DEFAULT_ID;
   } else {
-    const match = FILE.exec(file)?.[1];
-    if (match === undefined) {
+    const match = FILE.exec(file);
+    if (match?.[1] === undefined) {
       return { kind: 'bad' };
     }
-    id = match;
+    id = match[1];
+    encoding = match[2] === 'webp' ? 'webp' : 'png';
   }
   const { format = DEFAULTS.format, theme = DEFAULTS.theme, locale = DEFAULTS.locale } = query;
   const v = query['v'] ?? null;
@@ -160,6 +165,9 @@ export function parseOgRequest(
     return { kind: 'bad' };
   }
   if (format === 'share' && ogType !== 'office') {
+    return { kind: 'bad' };
+  }
+  if (encoding === 'webp' && format !== 'share') {
     return { kind: 'bad' };
   }
   if (theme !== 'light' && theme !== 'dark') {
@@ -175,7 +183,7 @@ export function parseOgRequest(
   if (v !== null && !VERSION_PARAM.test(v)) {
     return { kind: 'bad' };
   }
-  return { kind: 'ok', params: { type: ogType, id, format, theme, locale }, v };
+  return { kind: 'ok', params: { type: ogType, id, format, theme, locale }, v, encoding };
 }
 
 /** The photo columns of one person, for choosePhoto. */
@@ -543,7 +551,7 @@ function translatorFor(locale: string): TFunction {
   return i18n.getFixedT(locale) as unknown as TFunction;
 }
 
-/** The object key of a stored image (03e section 9.6). */
+/** The object key of a stored image (03e section 9.6); its extension is the encoding's, PNG unless named. */
 export function ogCacheKey(parts: {
   type: OgType;
   id: string;
@@ -552,6 +560,7 @@ export function ogCacheKey(parts: {
   locale: string;
   bundleVersion: string;
   dataHash: string;
+  encoding?: OgEncoding;
 }): string {
   const file = [
     String(PREVIEW_TEMPLATE_VERSION),
@@ -561,7 +570,7 @@ export function ogCacheKey(parts: {
     parts.bundleVersion,
     parts.dataHash,
   ].join('-');
-  return `og/${parts.type}/${parts.id}/${file}.png`;
+  return `og/${parts.type}/${parts.id}/${file}.${parts.encoding ?? 'png'}`;
 }
 
 function isMissingObject(error: unknown): boolean {
@@ -672,7 +681,8 @@ export async function buildOgInput(
     asOf: source.asOf,
     data: source.data,
   });
-  const render = async (): Promise<Uint8Array> => (await renderOg(deps, source, params)).png;
+  const render = async (encoding: OgEncoding = 'png'): Promise<Uint8Array> =>
+    encodeOgImage((await renderOg(deps, source, params)).png, encoding);
   return { found: true, render, dataHash, bundleVersion, noindex: source.noindex };
 }
 
@@ -795,7 +805,12 @@ async function readStored(deps: Deps, key: string): Promise<Uint8Array | null> {
 }
 
 /** Stores a rendered image; a failed write is logged and the bytes are still served. */
-async function writeStored(deps: Deps, key: string, bytes: Uint8Array): Promise<void> {
+async function writeStored(
+  deps: Deps,
+  key: string,
+  bytes: Uint8Array,
+  encoding: OgEncoding,
+): Promise<void> {
   const { client, bucket } = deps.storage.media;
   try {
     await client.send(
@@ -803,7 +818,7 @@ async function writeStored(deps: Deps, key: string, bytes: Uint8Array): Promise<
         Bucket: bucket,
         Key: key,
         Body: bytes,
-        ContentType: PNG,
+        ContentType: OG_CONTENT_TYPES[encoding],
         CacheControl: IMMUTABLE,
       }),
       { abortSignal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS.bucket) },
@@ -860,6 +875,7 @@ export function ogRoutes(deps: Deps): Hono<RouterEnv> {
     }
     const now = deps.clock.now();
     const params: OgParams = { ...parsed.params, now };
+    const { encoding } = parsed;
     // The visibility check runs on every request before either cache is read, so a removed post or
     // a suspended user answers 404 at once although its image is still stored (INV-42).
     const input = await buildOgInput(deps, params);
@@ -886,6 +902,7 @@ export function ogRoutes(deps: Deps): Hono<RouterEnv> {
       locale: params.locale,
       bundleVersion: input.bundleVersion,
       dataHash: input.dataHash,
+      encoding,
     });
     let bytes = lru.get(key) ?? null;
     if (bytes === null) {
@@ -915,17 +932,18 @@ export function ogRoutes(deps: Deps): Hono<RouterEnv> {
           let rendered: Uint8Array;
           try {
             const start = performance.now();
-            rendered = await input.render();
+            rendered = await input.render(encoding);
             deps.logger.info('og.render', {
               type: params.type,
               format: params.format,
               theme: params.theme,
+              encoding,
               durationMs: Math.round(performance.now() - start),
             });
           } finally {
             release();
           }
-          await writeStored(deps, key, rendered);
+          await writeStored(deps, key, rendered, encoding);
           lru.set(key, rendered);
           return rendered;
         });
@@ -940,7 +958,10 @@ export function ogRoutes(deps: Deps): Hono<RouterEnv> {
     }
     // The bytes go out as they are, never compressed again (D-503), in a copy over its own
     // ArrayBuffer, the body type Hono takes.
-    return c.body(new Uint8Array(bytes), 200, { 'Content-Type': PNG, ...headers });
+    return c.body(new Uint8Array(bytes), 200, {
+      'Content-Type': OG_CONTENT_TYPES[encoding],
+      ...headers,
+    });
   });
 
   // Nothing else under /og reaches the static files or the shell.

@@ -68,7 +68,7 @@ government_types:
           - power: 'zoning-land-use'
             relevance: 2
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-24-2'
-            quote: '(a) It shall be the duty of the owner and developer of each subdivision to have all construction completed in conformity with this chapter and, prior to beginning any construction or development, to submit the proposed plat to the county commission for approval and obtain a permit to develop as required in this section.'
+            quote: '(a) It shall be the duty of the owner and developer of each subdivision to complete all construction in conformity with this chapter and, prior to beginning any construction or development, to submit the proposed plat to the county commission for approval and to obtain a permit to develop as required in this section.'
             citation: 'Code of Ala. 1975, § 11-24-2(a)'
           - power: 'election-administration'
             relevance: 2

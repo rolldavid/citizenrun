@@ -42,6 +42,7 @@ const CH67 = `${ELECTION_CODE_URL}/EL.67.htm`;
 const CH142 = `${ELECTION_CODE_URL}/EL.142.htm`;
 const CH143 = `${ELECTION_CODE_URL}/EL.143.htm`;
 const CH144 = `${ELECTION_CODE_URL}/EL.144.htm`;
+const CH145 = `${ELECTION_CODE_URL}/EL.145.htm`;
 const CH172 = `${ELECTION_CODE_URL}/EL.172.htm`;
 const GOV_662 = 'https://tcss.legis.texas.gov/resources/GV/htm/GV.662.htm';
 const USC_6103 = 'https://uscode.house.gov/us/usc/t5/s6103/';
@@ -114,6 +115,30 @@ const PRIMARY_FILED_WITH = cite(
   CH172,
   'An application for a place on the general primary election ballot must be filed with: (1) the state chair, for an office filled by voters of more than one county; or (2) the county chair or the secretary, if any, of the county executive committee, for an office filled by voters of a single county.',
   '2013-06-14',
+);
+const PRIMARY_FEE_OR_PETITION = cite(
+  'Tex. Elec. Code § 172.021(b)',
+  CH172,
+  'An application must, in addition to complying with Section 141.031, be accompanied by the appropriate filing fee or a petition in lieu of the filing fee that satisfies the requirements prescribed by Section 141.062.',
+  '2011-09-01',
+);
+const PRIMARY_WITHDRAWAL = cite(
+  'Tex. Elec. Code § 172.052(a)',
+  CH172,
+  'A candidate for nomination may not withdraw from the general primary election after the first day after the date of the regular filing deadline for the general primary election.',
+  '2015-09-01',
+);
+const GENERAL_WITHDRAWAL = cite(
+  'Tex. Elec. Code § 145.032',
+  CH145,
+  'A candidate may not withdraw from the general election after the 74th day before election day.',
+  '2005-09-01',
+);
+const LOCAL_WITHDRAWAL = cite(
+  'Tex. Elec. Code § 145.092(e), (f)',
+  CH145,
+  'Section 1.006 does not apply to this section. (f) A candidate in an election for which the filing deadline for an application for a place on the ballot is not later than 5 p.m. of the 78th day before election day may not withdraw from the election after 5 p.m. of the 71st day before election day.',
+  '2015-09-01',
 );
 const PETITION_IN_LIEU = cite(
   'Tex. Elec. Code § 172.025',
@@ -775,8 +800,11 @@ function partyPrimaryTrack(office: OfficeRef, primaryYear: number): TrackOut {
     opensOn: { value: daysBefore(deadline, 30), citation: PRIMARY_OPENS },
     closesTime: SIX_PM,
     fee: primaryFee(office),
+    signatures: { value: { kind: 'none' }, citation: PRIMARY_FEE_OR_PETITION },
     alternatives,
     whereToFile: primaryFiledWith(office),
+    // The first day after the second Monday in December is always a Tuesday (Dec 9–15), never a holiday.
+    withdrawalDeadline: { value: addDays(deadline, 1), citation: PRIMARY_WITHDRAWAL },
   };
 }
 
@@ -819,6 +847,10 @@ function independentTrack(office: OfficeRef, generalYear: number): TrackOut {
     fee: { value: { kind: 'none' }, citation: INDEPENDENT_PETITION_ONLY },
     signatures: independentSignatures(office),
     whereToFile: { value: filedWith, citation: INDEPENDENT_FILED_WITH },
+    withdrawalDeadline: {
+      value: daysBefore(novemberElectionDay(generalYear), 74),
+      citation: GENERAL_WITHDRAWAL,
+    },
   };
 }
 
@@ -839,6 +871,7 @@ function localTrack(office: OfficeRef, electionDay: IsoDate): TrackOut {
             "the secretary of the political subdivision's governing body or, if the governing body has no secretary, the governing body's presiding officer",
           citation: DISTRICT_FILED_WITH,
         },
+    withdrawalDeadline: { value: daysBefore(electionDay, 71), citation: LOCAL_WITHDRAWAL },
   };
 }
 
@@ -865,10 +898,12 @@ function partyOfficeTrack(office: OfficeRef, contestRef: ContestRef): TrackOut {
       : { value: daysBefore(deadline, 30), citation: PRIMARY_OPENS },
     closesTime: SIX_PM,
     fee: partyOfficeFee(contestRef.date),
+    signatures: { value: { kind: 'none' }, citation: PRIMARY_FEE_OR_PETITION },
     whereToFile: {
       value: 'the county chair or the secretary, if any, of the county executive committee',
       citation: PRIMARY_FILED_WITH,
     },
+    withdrawalDeadline: { value: addDays(deadline, 1), citation: PRIMARY_WITHDRAWAL },
   };
 }
 

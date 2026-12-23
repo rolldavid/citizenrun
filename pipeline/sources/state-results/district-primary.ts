@@ -20,7 +20,7 @@ const archives = {
   RI: {
     source: 'ri-boe-results',
     fips: '44',
-    days: ['2024-09-10'],
+    days: ['2022-09-13', '2024-09-10', '2026-09-08'],
     parties: ['DEM', 'REP'],
     cd: 2,
     sldl: 75,

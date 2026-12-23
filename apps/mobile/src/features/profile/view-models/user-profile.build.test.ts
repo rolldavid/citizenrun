@@ -21,6 +21,7 @@ const PROFILE: UserProfile = fixtureUserProfile();
 function handlers(overrides: Partial<UserProfileHandlers> = {}): UserProfileHandlers {
   return {
     toggleFollow: noop,
+    signIn: noop,
     onUnblock: noop,
     share: noop,
     shareMenu: fixtureShareMenu(),
@@ -49,6 +50,7 @@ function build(input: {
     blockedByViewer: false,
     messageHref: input.messageHref ?? null,
     help: null,
+    publicPage: null,
     handlers: input.handlers ?? handlers(),
   });
 }
@@ -112,12 +114,16 @@ describe('buildUserProfile', () => {
     expect(data.onToggleFollow).not.toBeNull();
   });
 
-  it('only share to a visitor', () => {
-    const data = build({ viewerId: null });
+  it('only share to a visitor, and Follow leads to sign-in', () => {
+    const signIn = vi.fn();
+    const toggleFollow = vi.fn<UserProfileHandlers['toggleFollow']>();
+    const data = build({ viewerId: null, handlers: handlers({ signIn, toggleFollow }) });
     expect(data.menu.onShare).not.toBeNull();
     expect(data.menu.onReport).toBeNull();
     expect(data.menu.onBlock).toBeNull();
-    expect(data.onToggleFollow).toBeNull();
+    data.onToggleFollow?.();
+    expect(signIn).toHaveBeenCalledTimes(1);
+    expect(toggleFollow).not.toHaveBeenCalled();
   });
 
   it("only share on one's own profile", () => {

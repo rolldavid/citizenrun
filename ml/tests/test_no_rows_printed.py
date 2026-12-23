@@ -6,8 +6,8 @@ from typing import Any
 
 from conftest import FeedExport, FullExport, write_export
 
-from citizenrun_ml import train_ease, train_matcher
-from citizenrun_ml.specs import load_ease_weights
+from citizenrun_ml import train_ease, train_matcher, train_votes
+from citizenrun_ml.specs import feed_spec, load_ease_weights
 from citizenrun_ml.train_feed import main
 
 VERSION = "20270117-0123456"
@@ -69,6 +69,35 @@ def test_a_line_that_does_not_parse_prints_no_value(feed_export: FeedExport, tmp
     (export_dir / "feed.ndjson.gz").write_bytes(gzip.compress(text.encode("utf-8"), mtime=0))
     assert run(export_dir, tmp_path / "out", "feed_engage") == 1
     assert capfd.readouterr() == ("ml.train.error name=feed_engage reason=fit_failed\n", "")
+
+
+def test_train_votes_prints_no_rows(
+    synthetic_votes_lines: Callable[[int], list[dict[str, Any]]],
+    votes_export_factory: Callable[..., Path],
+    tmp_path: Path,
+    capfd: Any,
+) -> None:
+    lines = synthetic_votes_lines(40)
+    export_dir = votes_export_factory(lines)
+    for model in ("votes_share", "votes_share_q10", "votes_share_q90"):
+        argv = ["--model", model, "--export", str(export_dir), "--out", str(tmp_path / "votes-out")]
+        assert train_votes.main([*argv, "--version", VERSION, "--git-sha", GIT_SHA]) == 0
+    out, err = capfd.readouterr()
+    text = out + err
+    assert "group" not in text
+    for line in lines:
+        assert line["office_id"] not in text
+        if line["population_18"] >= 10_000:
+            assert str(line["population_18"]) not in text
+    rows = train_votes.usable_rows(lines, feed_spec("votes_share"))
+    assert len(rows.y) == len(lines)
+    for share in rows.y.tolist():
+        assert repr(share) not in text
+    for value in rows.x[:, 3].tolist():
+        assert repr(value) not in text
+    printed = [line for line in text.splitlines() if line]
+    assert len(printed) == 3
+    assert all(line.startswith("ml.") for line in printed)
 
 
 def test_train_ease_prints_no_rows(full_export: FullExport, tmp_path: Path, capfd: Any) -> None:

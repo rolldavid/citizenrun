@@ -1,15 +1,29 @@
+import { routeClassOf } from '@citizenrun/shared';
+import type { RouteClass } from '@citizenrun/shared';
 import { useEffect } from 'react';
 
-import { isAtLocation, replaceWith } from '@/lib/navigation';
+import { dismissTo, isAtLocation, replaceWith } from '@/lib/navigation';
 
 import { useMinorEnded, useUpgradeBlocked } from '../data/system-state';
 
 import { openCreateDialog } from './create-dialog-store';
 import { useGuardState } from './guard-state';
 
+/** The classes of the sign-in and onboarding screens, which the person leaves when signed in. */
+const SIGN_IN_FLOW: ReadonlySet<RouteClass> = new Set(['auth', 'onboarding']);
+
+/**
+ * Whether a redirect leaves the sign-in flow for the app (guard row 10). The flow was pushed over
+ * the screen it started from (the landing page's Home, or the page `next` names), so leaving it
+ * dismisses back to that screen: a replace would stack a second copy of it, and two Homes.
+ */
+function leavesSignInFlow(from: RouteClass, to: string): boolean {
+  return SIGN_IN_FLOW.has(from) && !SIGN_IN_FLOW.has(routeClassOf(to));
+}
+
 /** Applies the guard's redirects (SCR-root-layout guards); the root layout calls it once. */
 export function useNavigationGuard(): void {
-  const { result, path, next, boot, navigatorReady, input } = useGuardState();
+  const { result, path, next, boot, navigatorReady, input, routeClass } = useGuardState();
   const upgradeBlocked = useUpgradeBlocked();
   const minorEnded = useMinorEnded();
   const target = result.kind === 'redirect' ? result.to : null;
@@ -19,7 +33,19 @@ export function useNavigationGuard(): void {
   useEffect(() => {
     if (boot !== 'ready' || !navigatorReady || upgradeBlocked || minorEnded) return;
     if (target === null || isAtLocation(target, path, next)) return;
-    replaceWith(target);
+    // Dismissing goes back to the target where the stack holds it, and replaces where it does not.
+    if (leavesSignInFlow(routeClass, target)) dismissTo(target);
+    else replaceWith(target);
     if (opensCreateDialog) openCreateDialog();
-  }, [target, path, next, boot, navigatorReady, upgradeBlocked, minorEnded, opensCreateDialog]);
+  }, [
+    target,
+    path,
+    next,
+    routeClass,
+    boot,
+    navigatorReady,
+    upgradeBlocked,
+    minorEnded,
+    opensCreateDialog,
+  ]);
 }

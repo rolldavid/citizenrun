@@ -2,6 +2,10 @@
 // Strict D-116 privacy compliance: emits only state codes, field names, office_type_id tokens,
 // diagnostic reason tokens, action classifications, and aggregate counts — never person names,
 // office slugs, unit keys, or URLs.
+import { IsoDateSchema } from '@citizenrun/shared';
+import { z } from 'zod';
+import { CMS_FAMILIES, cmsFamilyFromToken } from '../../crawlers/parsers/bodies/cms.ts';
+import type { CmsFamily } from '../../crawlers/parsers/bodies/cms.ts';
 import type { ResultRoute } from './contest-feedback.ts';
 import type { Dispatch } from './dispatch.ts';
 import type { Plan } from './engine.ts';
@@ -31,6 +35,53 @@ export type ParserFailureSummary = {
   readonly totalCount: number;
   readonly byCategory: readonly ParserFailureByCategory[];
   readonly topReasons: readonly ParserFailureBottleneck[];
+};
+
+export const CMS_FAILURE_REPORT_KEY = 'reports/collection/v2/parser-failures.json';
+
+const DiagnosticTokenSchema = z.string().regex(/^[a-z][a-z0-9_]{1,80}$/u);
+const NonNegativeCountSchema = z.int().nonnegative();
+const ParserFailureCategorySchema = z.enum(['parser-fix', 'office-matching', 'unit-matching']);
+const CmsFamilySchema = z.enum(CMS_FAMILIES);
+
+export const CmsFailurePatternSchema = z.strictObject({
+  cmsFamily: CmsFamilySchema,
+  rootCause: DiagnosticTokenSchema,
+  category: ParserFailureCategorySchema,
+  count: NonNegativeCountSchema,
+  states: NonNegativeCountSchema,
+  topState: z.string().regex(/^[A-Z]{2}$/u),
+  topStateCount: NonNegativeCountSchema,
+});
+export type CmsFailurePattern = z.infer<typeof CmsFailurePatternSchema>;
+
+export const CmsFamilyFailureSummarySchema = z.strictObject({
+  cmsFamily: CmsFamilySchema,
+  totalCount: NonNegativeCountSchema,
+  states: NonNegativeCountSchema,
+  topRootCause: DiagnosticTokenSchema,
+  byRootCause: z.record(DiagnosticTokenSchema, NonNegativeCountSchema),
+});
+export type CmsFamilyFailureSummary = z.infer<typeof CmsFamilyFailureSummarySchema>;
+
+export const CmsFailureSummarySchema = z.strictObject({
+  totalCount: NonNegativeCountSchema,
+  byCmsFamily: z.array(CmsFamilyFailureSummarySchema),
+  topPatterns: z.array(CmsFailurePatternSchema),
+});
+export type CmsFailureSummary = z.infer<typeof CmsFailureSummarySchema>;
+
+export const CmsFailureReportSchema = z.strictObject({
+  version: z.string().regex(/^\d{8}T\d{6}Z-full$/u),
+  day: IsoDateSchema,
+  summary: CmsFailureSummarySchema,
+});
+export type CmsFailureReport = z.infer<typeof CmsFailureReportSchema>;
+
+export type CmsFailureEntry = {
+  readonly cmsFamily: CmsFamily;
+  readonly rootCause: string;
+  readonly count: number;
 };
 
 export type StateResultsBacklog = {
@@ -90,6 +141,7 @@ export type GapDiagnostics = {
   readonly topPartyBottlenecks: readonly GapBottleneck[];
   readonly noReaderByField: readonly FieldNoReaderGap[];
   readonly parserFailures: ParserFailureSummary;
+  readonly cmsFailures: CmsFailureSummary;
   readonly resultsBacklog: ResultsBacklogSummary;
 };
 
@@ -103,6 +155,7 @@ export type GapDiagnosticsOptions = {
   readonly topBottlenecks?: number;
   readonly topNoReaderFields?: number;
   readonly topParserReasons?: number;
+  readonly topCmsPatterns?: number;
   readonly topResultsStates?: number;
   readonly resultRoutes?: readonly ResultRoute[];
 };
@@ -126,6 +179,9 @@ const PARSER_FIX_EXACT = new Set([
   'non_member',
   'clients_failed',
   'main_body_unknown',
+  'body_no_members',
+  'meeting_no_time',
+  'meeting_ambiguous',
   'roster_page_skipped',
   'roster_page_zero_yield',
   'charters_no_name',
@@ -137,6 +193,7 @@ const PARSER_FIX_SUFFIXES = [
   '_not_a_member',
   '_unreadable_name',
   '_pages_unread',
+  '_no_members',
   '_meeting_no_time',
   '_meeting_ambiguous',
   '_no_time',
@@ -167,6 +224,29 @@ const OFFICE_MATCHING_SUFFIXES = [
   '_court_ambiguous',
   '_ambiguous',
 ] as const;
+
+const CMS_FAILURE_TOKEN = /^(?:body_)?cms_([a-z0-9]+)_([a-z][a-z0-9_]{1,80})$/u;
+
+/**
+ * Parses a CMS-scoped diagnostic token (e.g. `body_cms_civicplus_body_no_members` or
+ * `cms_revize_meeting_no_time`) into its canonical CMS family, root cause, and category.
+ */
+export function parseCmsFailureToken(token: string): {
+  readonly cmsFamily: CmsFamily;
+  readonly rootCause: string;
+  readonly category: ParserFailureCategory;
+} | null {
+  const match = CMS_FAILURE_TOKEN.exec(token);
+  if (!match) return null;
+  const familyRaw = match[1];
+  const rootCause = match[2];
+  if (!familyRaw || !rootCause) return null;
+  const cmsFamily = cmsFamilyFromToken(familyRaw);
+  if (cmsFamily === null) return null;
+  const category = classifyParserFailureReason(rootCause);
+  if (category === null) return null;
+  return { cmsFamily, rootCause, category };
+}
 
 /**
  * Classifies an `s09-local` diagnostic counter token into an actionable engine-fix category,
@@ -208,13 +288,52 @@ export function parseLocalFailureCounts(
       if (!match) continue;
       const reason = match[1];
       const rawValue = match[2];
-      if (!reason || !rawValue || classifyParserFailureReason(reason) === null) continue;
+      if (
+        !reason ||
+        !rawValue ||
+        (classifyParserFailureReason(reason) === null && parseCmsFailureToken(reason) === null)
+      ) {
+        continue;
+      }
       const value = Number(rawValue);
       if (!Number.isSafeInteger(value) || value <= 0) continue;
       counts[reason] = (counts[reason] ?? 0) + value;
     }
   }
   return counts;
+}
+
+/**
+ * Extracts structured `(cmsFamily, rootCause, count)` failure rows from stage check detail strings.
+ */
+export function parseCmsFailureCounts(
+  checks: readonly { readonly name: string; readonly detail: string }[],
+): CmsFailureEntry[] {
+  const totals = new Map<string, { cmsFamily: CmsFamily; rootCause: string; count: number }>();
+  for (const check of checks) {
+    if (check.name !== 'rosters' && check.name !== 'local' && check.name !== 'bodies') continue;
+    for (const part of check.detail.trim().split(/\s+/u)) {
+      const match = COUNT_PAIR.exec(part);
+      if (!match) continue;
+      const parsed = match[1] ? parseCmsFailureToken(match[1]) : null;
+      const value = Number(match[2]);
+      if (!parsed || !Number.isSafeInteger(value) || value <= 0) continue;
+      const key = `${parsed.cmsFamily}|${parsed.rootCause}`;
+      const cur = totals.get(key) ?? {
+        cmsFamily: parsed.cmsFamily,
+        rootCause: parsed.rootCause,
+        count: 0,
+      };
+      cur.count += value;
+      totals.set(key, cur);
+    }
+  }
+  return [...totals.values()].sort(
+    (a, b) =>
+      b.count - a.count ||
+      a.cmsFamily.localeCompare(b.cmsFamily) ||
+      a.rootCause.localeCompare(b.rootCause),
+  );
 }
 
 function roundRatio(numerator: number, denominator: number): number {
@@ -354,13 +473,50 @@ export function createGapDiagnosticsAccumulator() {
   const partyBottlenecks: GapBottleneck[] = [];
   const byField = new Map<string, NationalFieldCounts>();
   const parserReasons = new Map<string, ReasonAccumulator>();
+  const cmsPatterns = new Map<
+    string,
+    {
+      cmsFamily: CmsFamily;
+      rootCause: string;
+      category: ParserFailureCategory;
+      count: number;
+      byState: Map<string, number>;
+    }
+  >();
   const resultsByState = new Map<string, ResultsStateAccumulator>();
+
+  function addCmsFailureDiagnostics(state: string, entries: readonly CmsFailureEntry[]): void {
+    if (!STATE_CODE.test(state)) return;
+    for (const item of entries) {
+      const category = classifyParserFailureReason(item.rootCause);
+      if (category === null || !Number.isSafeInteger(item.count) || item.count <= 0) continue;
+      const key = `${item.cmsFamily}|${item.rootCause}`;
+      const existing = cmsPatterns.get(key) ?? {
+        cmsFamily: item.cmsFamily,
+        rootCause: item.rootCause,
+        category,
+        count: 0,
+        byState: new Map<string, number>(),
+      };
+      existing.count += item.count;
+      existing.byState.set(state, (existing.byState.get(state) ?? 0) + item.count);
+      cmsPatterns.set(key, existing);
+    }
+  }
 
   function addParserDiagnostics(state: string, counts: Readonly<Record<string, number>>): void {
     if (!STATE_CODE.test(state)) return;
     for (const [reason, raw] of Object.entries(counts)) {
+      if (!Number.isSafeInteger(raw) || raw <= 0) continue;
+      const cmsParsed = parseCmsFailureToken(reason);
+      if (cmsParsed !== null) {
+        addCmsFailureDiagnostics(state, [
+          { cmsFamily: cmsParsed.cmsFamily, rootCause: cmsParsed.rootCause, count: raw },
+        ]);
+        continue;
+      }
       const category = classifyParserFailureReason(reason);
-      if (category === null || !Number.isSafeInteger(raw) || raw <= 0) continue;
+      if (category === null) continue;
       const entry = parserReasons.get(reason) ?? {
         category,
         count: 0,
@@ -581,6 +737,7 @@ export function createGapDiagnosticsAccumulator() {
     const topBottlenecksLimit = Math.max(0, Math.floor(opts.topBottlenecks ?? 15));
     const topNoReaderLimit = Math.max(0, Math.floor(opts.topNoReaderFields ?? 15));
     const topParserReasonsLimit = Math.max(0, Math.floor(opts.topParserReasons ?? 15));
+    const topCmsPatternsLimit = Math.max(0, Math.floor(opts.topCmsPatterns ?? 20));
     const topResultsStatesLimit = Math.max(0, Math.floor(opts.topResultsStates ?? 15));
 
     const topBottlenecks = sortBottlenecks(bottlenecks, topBottlenecksLimit);
@@ -666,6 +823,78 @@ export function createGapDiagnosticsAccumulator() {
       .sort((a, b) => b.count - a.count || b.states - a.states || a.reason.localeCompare(b.reason))
       .slice(0, topParserReasonsLimit);
 
+    let cmsTotal = 0;
+    const cmsFamilyTotals = new Map<
+      CmsFamily,
+      {
+        totalCount: number;
+        states: Set<string>;
+        byRootCause: Map<string, number>;
+      }
+    >();
+    const allCmsPatterns: CmsFailurePattern[] = [];
+    for (const data of cmsPatterns.values()) {
+      cmsTotal += data.count;
+      let topState = '';
+      let topStateCount = 0;
+      for (const [st, n] of data.byState) {
+        if (n > topStateCount || (n === topStateCount && st.localeCompare(topState) < 0)) {
+          topState = st;
+          topStateCount = n;
+        }
+      }
+      allCmsPatterns.push({
+        cmsFamily: data.cmsFamily,
+        rootCause: data.rootCause,
+        category: data.category,
+        count: data.count,
+        states: data.byState.size,
+        topState,
+        topStateCount,
+      });
+      const fam = cmsFamilyTotals.get(data.cmsFamily) ?? {
+        totalCount: 0,
+        states: new Set<string>(),
+        byRootCause: new Map<string, number>(),
+      };
+      fam.totalCount += data.count;
+      for (const st of data.byState.keys()) fam.states.add(st);
+      fam.byRootCause.set(data.rootCause, (fam.byRootCause.get(data.rootCause) ?? 0) + data.count);
+      cmsFamilyTotals.set(data.cmsFamily, fam);
+    }
+
+    const byCmsFamily: CmsFamilyFailureSummary[] = [...cmsFamilyTotals.entries()]
+      .map(([cmsFamily, fam]) => {
+        const sortedCauses = [...fam.byRootCause.entries()].sort(
+          (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+        );
+        const byRootCause: Record<string, number> = {};
+        for (const [cause, n] of sortedCauses) byRootCause[cause] = n;
+        return {
+          cmsFamily,
+          totalCount: fam.totalCount,
+          states: fam.states.size,
+          topRootCause: sortedCauses[0]?.[0] ?? 'body_no_members',
+          byRootCause,
+        };
+      })
+      .sort(
+        (a, b) =>
+          b.totalCount - a.totalCount ||
+          b.states - a.states ||
+          a.cmsFamily.localeCompare(b.cmsFamily),
+      );
+
+    const topCmsPatterns = allCmsPatterns
+      .sort(
+        (a, b) =>
+          b.count - a.count ||
+          b.states - a.states ||
+          a.cmsFamily.localeCompare(b.cmsFamily) ||
+          a.rootCause.localeCompare(b.rootCause),
+      )
+      .slice(0, topCmsPatternsLimit);
+
     let totalContests = 0;
     let totalMapped = 0;
     let totalUnmapped = 0;
@@ -733,6 +962,11 @@ export function createGapDiagnosticsAccumulator() {
         byCategory: parserByCategory,
         topReasons: topParserReasons,
       },
+      cmsFailures: {
+        totalCount: cmsTotal,
+        byCmsFamily,
+        topPatterns: topCmsPatterns,
+      },
       resultsBacklog: {
         statesWithBacklog,
         totalContests,
@@ -745,7 +979,7 @@ export function createGapDiagnosticsAccumulator() {
     };
   }
 
-  return { add, addParserDiagnostics, addResultRoutes, finish };
+  return { add, addParserDiagnostics, addCmsFailureDiagnostics, addResultRoutes, finish };
 }
 
 export function computeGapDiagnostics(
@@ -821,6 +1055,21 @@ export function renderGapDiagnosticsMarkdown(report: GapDiagnostics): string[] {
         (r) =>
           `| ${r.reason} | ${r.category} | ${String(r.count)} | ${String(r.states)} | ${r.topState} | ${String(r.topStateCount)} |`,
       ),
+    );
+  }
+  if (report.cmsFailures.byCmsFamily.length) {
+    lines.push(
+      '',
+      '#### Parser failure root causes by CMS family',
+      '',
+      '| CMS family | Failures | States | Top root cause | Breakdown |',
+      '|---|---:|---:|---|---|',
+      ...report.cmsFailures.byCmsFamily.map((fam) => {
+        const breakdown = Object.entries(fam.byRootCause)
+          .map(([cause, n]) => `${cause}=${String(n)}`)
+          .join(', ');
+        return `| ${fam.cmsFamily} | ${String(fam.totalCount)} | ${String(fam.states)} | ${fam.topRootCause} | ${breakdown} |`;
+      }),
     );
   }
   if (report.resultsBacklog.topStates.length) {
