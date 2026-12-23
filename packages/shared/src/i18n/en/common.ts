@@ -535,6 +535,7 @@ export const common = {
       messages: 'Messages',
       profile: 'Profile',
       search: 'Search',
+      method: 'How we count',
       back: 'Back',
       itemUnread_one: '{{item}}, {{count}} unread',
       itemUnread_other: '{{item}}, {{count}} unread',
