@@ -183,7 +183,7 @@ export const moderateSweep: JobDefinition<'moderate.sweep'> = {
     const heldBios = await ids(
       ctx,
       sql`select u.id from users u
-          where u.bio_held and u.bio_ai_screen_status is null
+          where u.bio_held and u.bio_ai_screen_status is null and u.status <> 'deleting'
             and not exists (
               select 1 from moderation_flags f
               where f.target_type = 'user' and f.target_id = u.id and f.field = 'bio'

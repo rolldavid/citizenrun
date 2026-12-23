@@ -46,6 +46,7 @@ export {
   insertMessage,
   markMessageBlocked,
   markMessageDelivered,
+  messageReportIsAbout,
   readMessageForLegalHold,
   readReportContext,
   removeMessage,
@@ -55,7 +56,9 @@ export {
   selectMessagesByIds,
   selectPurgeableRemovedMessages,
   selectPushPreview,
+  selectReportedMessages,
   selectThreadPage,
+  trimHeldConversations,
 } from './message-body.ts';
 export type {
   MessageMediaJson,

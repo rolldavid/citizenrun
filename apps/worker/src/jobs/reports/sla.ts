@@ -1,6 +1,12 @@
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
+import {
+  REPORT_HOLD_CHECK_SECONDS,
+  REPORT_HOLD_MAX_DAYS,
+  emptiedUser,
+  reportKeepsContent,
+} from '../account/report-hold.ts';
 import { recordDigestCounts } from '../records/digest-counts.ts';
 import type { JobDefinition } from '../types.ts';
 
@@ -8,6 +14,7 @@ import type { JobDefinition } from '../types.ts';
 // row; every alert goes through J-notify.event or J-ops.alert, whose dedupe keys and throttles
 // absorb a repeated run. Every "now" is the job clock's.
 
+const DAY_MS = 24 * 60 * 60 * 1000;
 // A removal request due within this window gets its first reminder (CTL-69).
 const REMOVAL_DUE_WINDOW_MS = 12 * 60 * 60 * 1000; // J-reports.sla step 2
 // The second reminder's window; J-notify.event derives the same suffix from the request.
@@ -18,7 +25,7 @@ const DIGEST_THROTTLE_SECONDS = 72_000; // J-ops.alert: moderation_digest
 const REPORT_SLA_MS = 20 * 60 * 60 * 1000; // J-reports.sla step 1
 // An unfiled CyberTipline report this old alerts once a day.
 const CYBERTIP_TASK_MS = 24 * 60 * 60 * 1000; // J-reports.sla step 3
-// An account deleting for longer than this with no open report is stuck.
+// An account deleting for longer than this is stuck, unless an open report keeps its content.
 const STUCK_DELETION_MS = 24 * 60 * 60 * 1000; // J-reports.sla step 4
 // At most one stuck-deletion email in six hours.
 const STUCK_THROTTLE_SECONDS = 21_600; // J-ops.alert: stuck_items
@@ -121,31 +128,21 @@ async function cybertipClock(ctx: JobContext, now: Date): Promise<number> {
   return holds.length;
 }
 
-// Step 4: accounts deleting for more than 24 hours that no open report on the user, their posts,
-// comments or declarations defers; one `stuck_items` alert in six hours when there are any.
-// index: users_not_active
+// Step 4: accounts deleting for more than 24 hours that J-account.delete has not finished: one it
+// never emptied, one no report keeps anything of, and one past the 30 days a report may keep
+// its content; one `stuck_items` alert in six hours when there are any. index: users_not_active
 async function stuckDeletions(ctx: JobContext, now: Date): Promise<number> {
   const cutoff = new Date(now.getTime() - STUCK_DELETION_MS);
+  // A decision is seen at the job's next look; two of them before it counts as missed.
+  const seenBy = new Date(now.getTime() - 2 * REPORT_HOLD_CHECK_SECONDS * 1000);
+  const holdCutoff = new Date(cutoff.getTime() - REPORT_HOLD_MAX_DAYS * DAY_MS);
   const [row] = await ctx.db.execute<{ count: number }>(
     sql`select count(*)::int as count from users u
         where u.status = 'deleting'
           and u.deletion_requested_at < ${cutoff.toISOString()}::timestamptz
-          and not exists (
-            select 1 from reports r
-            where r.status = 'open' and r.target_type = 'user' and r.target_id = u.id)
-          and not exists (
-            select 1 from posts p
-            join reports r on r.target_type = 'post' and r.target_id = p.id and r.status = 'open'
-            where p.author_id = u.id)
-          and not exists (
-            select 1 from comments c
-            join reports r on r.target_type = 'comment' and r.target_id = c.id and r.status = 'open'
-            where c.author_id = u.id)
-          and not exists (
-            select 1 from declarations d
-            join reports r
-              on r.target_type = 'declaration' and r.target_id = d.id and r.status = 'open'
-            where d.user_id = u.id)`,
+          and (u.deletion_requested_at < ${holdCutoff.toISOString()}::timestamptz
+            or not ${emptiedUser()}
+            or not ${reportKeepsContent(sql`u.id`, seenBy)})`,
     'objects',
   );
   const count = row?.count ?? 0;
