@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -34,35 +34,53 @@ function useDrawn(updater: () => ViewStyle, dependencies: unknown[]): AnimatedSt
  * The one overlay of MO-card-to-page and MO-grid-to-post: the source's content in two clipped
  * views. The zone, the top part with the target's shape, moves and scales about its own centre to
  * the target's frame; the rest stays where it is and fades. Only transform and opacity change: the
- * sizes are set when the overlay is laid out. Nothing here takes a touch or is read aloud.
+ * place and the sizes are set when the overlay is laid out. Nothing here takes a touch or is read
+ * aloud.
  */
 export function HeroOverlayView(props: HeroOverlayViewProps): JSX.Element {
   const { overlay, content, origin, timeline, opacity, onCommitted } = props;
-  const { recordId, box, zoneHeight, to } = overlay;
+  const { recordId, direction, box, zoneHeight, to } = overlay;
   const { progress, rest } = timeline;
-  const left = box.x - origin.x;
-  const top = box.y - origin.y;
+
+  // Where the overlay was laid out. A source that stands somewhere else when the way back starts
+  // is reached by the transform and never by a new layout: the layout and the transform are drawn
+  // by different updates, and a frame that had one without the other showed the copy out of its
+  // place. A source of another size is laid out again.
+  const [laid, setLaid] = useState({ recordId, direction, box, zoneHeight });
+  const kept =
+    laid.recordId === recordId &&
+    laid.direction === direction &&
+    laid.zoneHeight === zoneHeight &&
+    laid.box.width === box.width &&
+    laid.box.height === box.height;
+  if (!kept) setLaid({ recordId, direction, box, zoneHeight });
+  const place = kept ? laid.box : box;
+  const left = place.x - origin.x;
+  const top = place.y - origin.y;
   const restHeight = box.height - zoneHeight;
+  // From where the overlay was laid out to where the source stands.
+  const homeX = box.x - place.x;
+  const homeY = box.y - place.y;
 
   // Without a target yet the zone stands on its source.
   const flight =
     to === null
       ? null
-      : flightTransform({ x: box.x, y: box.y, width: box.width, height: zoneHeight }, to);
-  const translateX = flight?.translateX ?? 0;
-  const translateY = flight?.translateY ?? 0;
+      : flightTransform({ x: place.x, y: place.y, width: box.width, height: zoneHeight }, to);
+  const awayX = (flight?.translateX ?? homeX) - homeX;
+  const awayY = (flight?.translateY ?? homeY) - homeY;
   const growth = (flight?.scale ?? 1) - 1;
   const zoneStyle = useDrawn(() => {
     'worklet';
     const gone = progress.get();
     return {
       transform: [
-        { translateX: translateX * gone },
-        { translateY: translateY * gone },
+        { translateX: homeX + awayX * gone },
+        { translateY: homeY + awayY * gone },
         { scale: 1 + growth * gone },
       ],
     };
-  }, [progress, translateX, translateY, growth]);
+  }, [progress, homeX, homeY, awayX, awayY, growth]);
 
   // The page is pushed only once the overlay stands over the source it will leave.
   const waitsForPage = overlay.direction === 'forward' && overlay.phase === 'waiting';
@@ -93,6 +111,9 @@ export function HeroOverlayView(props: HeroOverlayViewProps): JSX.Element {
           style={[
             CLIP,
             { left, top: top + zoneHeight, width: box.width, height: restHeight, opacity: rest },
+            homeX === 0 && homeY === 0
+              ? null
+              : { transform: [{ translateX: homeX }, { translateY: homeY }] },
           ]}
         >
           <View
