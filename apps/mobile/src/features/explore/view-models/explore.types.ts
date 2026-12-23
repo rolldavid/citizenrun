@@ -29,11 +29,17 @@ export type ExploreFilters = {
   deadlineWithin: 30 | 90 | null;
   minImpact: 25 | 51 | null;
   minEase: 34 | 67 | null;
+  /** Only offices of this level; null for all. */
+  level: Level | null;
+  /** The kinds of tile the mixed grid draws; one at least is on. */
+  show: Readonly<Record<ExploreKind, boolean>>;
   sort: 'opportunity' | 'impact' | 'ease' | 'pay' | 'deadline';
 };
 
-/** The three sorts a chip under the issue chips sets (D-943 item 4). */
-export type ExploreSortChip = 'ease' | 'impact' | 'pay';
+/** What a tile of the grid is about. */
+export type ExploreKind = 'office' | 'candidate' | 'post';
+
+export type ExploreSort = ExploreFilters['sort'];
 
 export const DEFAULT_EXPLORE_FILTERS: ExploreFilters = {
   scope: null,
@@ -43,6 +49,8 @@ export const DEFAULT_EXPLORE_FILTERS: ExploreFilters = {
   deadlineWithin: null,
   minImpact: null,
   minEase: null,
+  level: null,
+  show: { office: true, candidate: true, post: true },
   sort: 'opportunity',
 };
 
@@ -134,6 +142,7 @@ export type ExploreVisitor = {
   zip: {
     // 'unknown': we hold no place for the code; 'failed': the request failed, with onSubmit to try again
     status: 'none' | 'looking' | 'ready' | 'unknown' | 'failed';
+    code: string | null; // the code typed, for the screen's words alone; null while 'none'
     place: ZipPlace | null; // set while 'ready'; always approximate, and the screen says so
     onSubmit: (text: string) => boolean; // false when the text is not a ZIP code; nothing changes then
     onClear: () => void; // back to the whole nation
@@ -147,15 +156,17 @@ export type ExploreReadyData = {
   mode: 'grid' | 'map';
   issues: readonly Issue[];
   viewerIssueIds: readonly string[];
-  selectedIssueId: string | null; // null: "My issues"
+  selectedIssueId: string | null; // null: "My issues", or every issue for a person with none
   filters: ExploreFilters;
-  activeFilterCount: number;
-  sortChip: {
-    selected: ExploreSortChip | null; // filters.sort when it is one of the three, else null
-    onSelect: (sort: ExploreSortChip) => void; // sets filters.sort, the filter sheet's one sort; the selected chip sets 'opportunity'
+  activeFilterCount: number; // the filters set; the sort is no filter
+  onSelectSort: (sort: ExploreSort) => void;
+  grid: Paged<ExploreCell> & {
+    source: 'mix' | 'offices';
+    /** Why the last read failed, while what was read before stays; null otherwise. */
+    errorCode: ErrorCode | null;
   };
-  grid: Paged<ExploreCell> & { source: 'mix' | 'offices' };
-  total: number | null; // D-518
+  /** The offices the heading counts: the list's own total, or the districts' behind the mixed grid (D-518). */
+  total: number | null;
   pendingTotal: number | null; // D-518
   onPendingFiltersChange: (filters: ExploreFilters) => void;
   filtersOpen: boolean;
@@ -170,6 +181,8 @@ export type ExploreReadyData = {
   onApplyFilters: (filters: ExploreFilters) => void;
   onClearFilters: () => void;
   onRefresh: () => void;
+  /** The pointer or the focus is on an office's or a candidate's tile, by the tile's id: the map marks its district. */
+  onHoverCell: (cellId: string | null) => void;
 };
 
 export type ExploreViewModel = ViewState<ExploreReadyData>;

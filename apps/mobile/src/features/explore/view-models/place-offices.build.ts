@@ -82,6 +82,7 @@ export function placeFilterParams(
     ...(filters.deadlineWithin === null ? {} : { deadlineWithin: filters.deadlineWithin }),
     ...(filters.minImpact === null ? {} : { minImpact: filters.minImpact }),
     ...(filters.minEase === null ? {} : { minEase: filters.minEase }),
+    ...(filters.level === null ? {} : { level: filters.level }),
   };
 }
 

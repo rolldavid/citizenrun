@@ -2,7 +2,7 @@
 // Pure: every function takes the translate function and, where a date is worded, the clock.
 import { ThumbnailCanvas, buildOfficeThumb, runAgainstAltText } from '@citizenrun/cards';
 import type { CanvasColors, CardContext, RunAgainstData } from '@citizenrun/cards';
-import { STATE_CODES, assertNever } from '@citizenrun/shared';
+import { STATE_CODES, assertNever, formatNumber } from '@citizenrun/shared';
 import type { ErrorCode, Issue, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
@@ -15,29 +15,21 @@ import { presentMapSheetOffice } from '@/ui/present/present-map-sheet-office';
 import { presentRowCard } from '@/ui/present/present-row-card';
 
 import { levelWord } from '../map/level-words';
+import { EXPLORE_KINDS } from '../view-models/explore.build';
 import { PLACE_PREVIEW_ROWS } from '../view-models/place-offices.build';
 import type {
   ExploreFilters,
   ExploreMap,
   ExploreMapSheet,
+  ExploreKind,
   ExploreReadyData,
-  ExploreSortChip,
+  ExploreSort,
 } from '../view-models/explore.types';
 
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 
-export type ExploreSort = ExploreFilters['sort'];
 export type ExploreScope = NonNullable<ExploreFilters['scope']>;
 export type ExploreGridCell = Extract<MediaGridProps['cells'][number], { kind: 'canvas' }>;
-
-/** The sorts in the order the filter sheet lists them. */
-export const EXPLORE_SORTS: readonly ExploreSort[] = [
-  'opportunity',
-  'impact',
-  'ease',
-  'pay',
-  'deadline',
-];
 
 /** The id of the chip that stands for the viewer's own issues. */
 export const MINE_CHIP_ID = 'mine';
@@ -78,77 +70,88 @@ function scopeOf(data: ExploreReadyData): ExploreScope {
   return data.filters.scope ?? (data.hasLocation ? 'mine' : 'nation');
 }
 
-/**
- * The scope sentence: where the offices are, the issue they touch when one is chosen, and how many
- * there are when that was counted. The mixed grid carries no count, and none is ever estimated.
- */
-export function presentScopeSentence(data: ExploreReadyData, t: TFunction): string {
+/** What stands between a heading and its count. */
+const BETWEEN = ' · ';
+
+/** A kind of tile as the filters and the heading name it. */
+export function presentKind(kind: ExploreKind, t: TFunction): string {
+  switch (kind) {
+    case 'office':
+      return t('explore:filters.showOffices');
+    case 'candidate':
+      return t('explore:filters.showCandidates');
+    case 'post':
+      return t('explore:filters.showPosts');
+    default:
+      return assertNever(kind);
+  }
+}
+
+/** Where the offices of the grid are, and the issue they touch when one is chosen. */
+function scopeWords(data: ExploreReadyData, t: TFunction): string {
   const issue = chosenIssueLabel(data, t);
-  const count = data.grid.source === 'mix' ? null : data.total;
   const scope = scopeOf(data);
   switch (scope) {
-    case 'mine':
-      if (issue === null) {
-        return count === null
-          ? t('explore:results.mine')
-          : t('explore:results.mineCount', { count });
-      }
-      return count === null
-        ? t('explore:results.mineIssue', { issue })
-        : t('explore:results.mineIssueCount', { count, issue });
+    case 'mine': {
+      const code = data.visitor?.zip.code ?? null;
+      // A ZIP code stands for no one's own districts: the offices are near it.
+      if (data.visitor !== null && code !== null) return t('explore:results.zip', { zip: code });
+      return issue === null ? t('explore:results.mine') : t('explore:results.mineIssue', { issue });
+    }
     case 'state': {
       const state = stateName(data, t);
       if (state === null) {
         // No office names the state yet: the scope is said as the filter says it.
         return t('explore:filterOption.whereState');
       }
-      if (issue === null) {
-        return count === null
-          ? t('explore:results.state', { state })
-          : t('explore:results.stateCount', { count, state });
-      }
-      return count === null
-        ? t('explore:results.stateIssue', { state, issue })
-        : t('explore:results.stateIssueCount', { count, state, issue });
+      return issue === null
+        ? t('explore:results.state', { state })
+        : t('explore:results.stateIssue', { state, issue });
     }
     case 'nation':
-      if (issue === null) {
-        return count === null
-          ? t('explore:results.nation')
-          : t('explore:results.nationCount', { count });
-      }
-      return count === null
-        ? t('explore:results.nationIssue', { issue })
-        : t('explore:results.nationIssueCount', { count, issue });
+      return issue === null
+        ? t('explore:results.nation')
+        : t('explore:results.nationIssue', { issue });
     default:
       return assertNever(scope);
   }
 }
 
-export function presentSortLine(sort: ExploreSort, t: TFunction): string {
-  switch (sort) {
-    case 'opportunity':
-      return t('explore:results.sortedBy.opportunity');
-    case 'impact':
-      return t('explore:results.sortedBy.impact');
-    case 'ease':
-      return t('explore:results.sortedBy.ease');
-    case 'pay':
-      return t('explore:results.sortedBy.pay');
-    case 'deadline':
-      return t('explore:results.sortedBy.deadline');
-    default:
-      return assertNever(sort);
+/**
+ * The heading of the results: where the offices are, and how many there are when that was counted;
+ * no count is ever estimated. While a place is chosen on the map it names the place, whose own panel
+ * carries the count; with the offices left out it names the kinds that are shown.
+ */
+export function presentResultsHead(
+  data: ExploreReadyData,
+  t: TFunction,
+  locale: string,
+  place: string | null = null,
+): { title: string; count: string | null } {
+  if (place !== null) {
+    return { title: t('explore:results.place', { place }), count: null };
   }
+  const { show } = data.filters;
+  if (data.grid.source === 'mix' && !show.office) {
+    const kinds = EXPLORE_KINDS.filter((kind) => show[kind]).map((kind) => presentKind(kind, t));
+    return { title: kinds.join(BETWEEN), count: null };
+  }
+  return {
+    title: scopeWords(data, t),
+    count: data.total === null ? null : `${BETWEEN}${formatNumber(data.total, locale)}`,
+  };
 }
 
-/** A sort as the filter sheet names it. */
-export function presentSortOption(sort: ExploreSort, t: TFunction): string {
+/**
+ * An order as the sort menu names it. "Most impact on my issues" is said to a person who has some;
+ * to one who has none it is the impact of an issue alone.
+ */
+export function presentSortOption(sort: ExploreSort, hasIssues: boolean, t: TFunction): string {
   switch (sort) {
     case 'opportunity':
       return t('explore:sort.opportunity');
     case 'impact':
-      return t('explore:sort.impact');
+      return hasIssues ? t('explore:sort.impact') : t('explore:sort.impactSingle');
     case 'ease':
       return t('explore:sort.ease');
     case 'pay':
@@ -160,26 +163,7 @@ export function presentSortOption(sort: ExploreSort, t: TFunction): string {
   }
 }
 
-/** The three sorts a chip sets, in the order their row shows them (D-943). */
-export const EXPLORE_SORT_CHIPS: readonly ExploreSortChip[] = ['ease', 'impact', 'pay'];
-
-/**
- * The sort chips: easiest, most impact, most pay. A viewer with no issues of their own has no
- * "my issues" for the impact chip to name.
- */
-export function presentSortChips(hasIssues: boolean, t: TFunction): ChipRowProps['chips'] {
-  return [
-    { kind: 'plain', id: 'ease', label: t('explore:sort.easiest') },
-    {
-      kind: 'plain',
-      id: 'impact',
-      label: hasIssues ? t('explore:sort.impact') : t('explore:sort.impactSingle'),
-    },
-    { kind: 'plain', id: 'pay', label: t('explore:sort.pay') },
-  ];
-}
-
-/** The chips: "My issues", then the viewer's issues, then the others, each group in the issues' order. */
+/** The chips: "My issues", or "All issues" for a person with none; then the viewer's issues, then the others, each group in the issues' order. */
 export function presentChips(
   issues: readonly Issue[],
   viewerIssueIds: readonly string[],
@@ -194,7 +178,11 @@ export function presentChips(
     label: issueLabel(issue, t),
   });
   return [
-    { kind: 'plain', id: MINE_CHIP_ID, label: t('explore:chips.mine') },
+    {
+      kind: 'plain',
+      id: MINE_CHIP_ID,
+      label: mine.size > 0 ? t('explore:chips.mine') : t('explore:chips.all'),
+    },
     ...ordered.filter((issue) => mine.has(issue.id)).map(chipOf),
     ...ordered.filter((issue) => !mine.has(issue.id)).map(chipOf),
   ];
@@ -259,8 +247,16 @@ export function exploreCellPresenter(
   };
 }
 
-/** The filter sheet's apply button: counted when the pending filters could be counted. */
-export function presentApplyLabel(pendingTotal: number | null, t: TFunction): string {
+/**
+ * The button that shows what the filters leave: counted when the filters could be counted. With the
+ * offices left out there is nothing it could count.
+ */
+export function presentApplyLabel(
+  pendingTotal: number | null,
+  showsOffices: boolean,
+  t: TFunction,
+): string {
+  if (!showsOffices) return t('common:done');
   return pendingTotal === null
     ? t('explore:filters.apply')
     : t('explore:filters.applyCount', { count: pendingTotal });

@@ -612,6 +612,8 @@ export const size = {
   actionCard: 320,
   // Explore's results column, by how many tiles stand in a row (windowFrom).
   exploreResults: { two: 488, three: 664, four: 880 },
+  // Explore's search field in its control row, and the map over the grid at medium.
+  explore: { fieldMin: 200, fieldMax: 320, mapHeight: 400 },
   filterPanel: 360, // the Filters popover
   mapPanel: 360, // the place panel over the side of the wide map
   messagesList: 360,

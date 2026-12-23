@@ -11,8 +11,10 @@ import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { resetDailyLimit } from '@/lib/daily-limit';
 import { resetPendingAction, takePendingAction } from '@/lib/pending-action';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { resetSignUpRequest, setSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import { clearVisitorZip, setVisitorZip } from '@/lib/visitor-zip';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -161,6 +163,8 @@ afterEach(() => {
   clearVisitorZip();
   takePendingAction();
   resetPendingAction();
+  resetSignUpRequest();
+  resetDailyLimit();
   resetSessionPresence();
   resetRouterMock();
   resetNavigationState();
@@ -232,15 +236,18 @@ describe('Explore for a visitor', () => {
     act(() => {
       cell.office.actions.onToggleBookmark();
     });
-    expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Fexplore' }]);
-    expect(takePendingAction()).toMatchObject({
+    // The prompt asks in place: the screen stays, and the prompt shows the office that was pressed.
+    expect(routerCalls).toEqual([]);
+    expect(signUpRequest()).toMatchObject({
       action: { kind: 'bookmark_office', officeId: TREASURER.id, slug: TREASURER.slug },
-      from: 'explore',
+      back: { from: 'explore', office: null },
+      subject: { kind: 'office', title: TREASURER.title },
     });
     act(() => {
+      setSignUpRequest(null);
       cell.office.actions.onRun();
     });
-    expect(takePendingAction()?.action.kind).toBe('run');
+    expect(signUpRequest()?.action.kind).toBe('run');
     expect(stub.requests.filter((request) => request.path.includes('/bookmark'))).toEqual([]);
   });
 
@@ -253,8 +260,11 @@ describe('Explore for a visitor', () => {
     act(() => {
       cell.office.actions.onToggleFollow();
     });
-    expect(routerCalls).toEqual([{ op: 'push', path: district }]);
-    expect(takePendingAction()).toMatchObject({ action: { kind: 'follow_office' } });
+    expect(routerCalls).toEqual([]);
+    expect(signUpRequest()).toMatchObject({
+      action: { kind: 'follow_office' },
+      back: { from: 'explore', office: WARD_3.slug },
+    });
   });
 
   it('a press on a county lists its offices by level, and their buttons ask for an account', async () => {
@@ -299,13 +309,18 @@ describe('Explore for a visitor', () => {
     expect(requests('GET', '/v1/offices').at(-1)?.query).toMatchObject({
       place: county,
       level: 'county',
+      // Three rows are shown: one press spends no more of the day than those and one.
+      limit: '4',
     });
     expect(stub.requests.filter((request) => request.path.startsWith('/v1/me'))).toEqual([]);
     act(() => {
       rows()[0]?.actions.onRun();
     });
-    expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Fexplore' }]);
-    expect(takePendingAction()?.action).toMatchObject({ kind: 'run', officeId: TREASURER.id });
+    expect(routerCalls).toEqual([]);
+    expect(signUpRequest()).toMatchObject({
+      action: { kind: 'run', officeId: TREASURER.id },
+      subject: { kind: 'office', title: TREASURER.title },
+    });
   });
 
   it('reads the grid once the session is known to be absent, not before', async () => {
@@ -437,10 +452,9 @@ describe('Explore for a visitor', () => {
     act(() => {
       people[0]?.onToggleFollow?.();
     });
-    expect(takePendingAction()?.action).toEqual({
-      kind: 'follow_person',
-      personId: LEE.id,
-      slug: LEE.slug,
+    expect(signUpRequest()).toMatchObject({
+      action: { kind: 'follow_person', personId: LEE.id, slug: LEE.slug },
+      subject: { kind: 'person', title: LEE.name },
     });
     act(() => {
       dataOf(hook).search.onOpenOffice(WARD_3.id);
@@ -448,6 +462,74 @@ describe('Explore for a visitor', () => {
     expect(routerCalls.at(-1)?.path).toBe(`/office/${WARD_3.slug}`);
     expect(stub.requests.filter((request) => request.path.includes('/click'))).toEqual([]);
   });
+
+  it('every order, a level and an issue work with no account and no ZIP code', async () => {
+    const hook = await loaded('map');
+    await until(() => dataOf(hook).map.props !== null);
+    for (const sort of ['ease', 'pay', 'deadline'] as const) {
+      act(() => {
+        dataOf(hook).onSelectSort(sort);
+      });
+      await until(() => requests('GET', '/v1/offices').at(-1)?.query.sort === sort);
+      expect(dataOf(hook).filters.sort).toBe(sort);
+    }
+    act(() => {
+      dataOf(hook).onSelectIssue('climate');
+    });
+    await until(() => requests('GET', '/v1/offices').at(-1)?.query.issue === 'climate');
+    expect(dataOf(hook).map.props?.filter.issueId).toBe('climate');
+    act(() => {
+      dataOf(hook).onApplyFilters({ ...dataOf(hook).filters, level: 'state', fitsDayJob: true });
+    });
+    await until(() => requests('GET', '/v1/offices').at(-1)?.query.level === 'state');
+    expect(requests('GET', '/v1/offices').at(-1)?.query).toEqual({
+      sort: 'deadline',
+      issue: 'climate',
+      level: 'state',
+      fitsDayJob: 'true',
+      limit: '20',
+    });
+    expect(dataOf(hook).activeFilterCount).toBe(2);
+    expect(dataOf(hook).map.props?.level).toBe('state');
+    // Nothing was asked of the person for any of it.
+    expect(signUpRequest()).toBeNull();
+    expect(routerCalls).toEqual([]);
+  });
+
+  it('a ZIP code typed in the search field closes search once it is answered', async () => {
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).search.onFocusChange(true);
+      dataOf(hook).search.onQueryChange(ZIP);
+    });
+    await until(() => visitorOf(hook).zip.status === 'ready');
+    await until(() => !dataOf(hook).search.active);
+    expect(visitorOf(hook).zip.code).toBe(ZIP);
+    // The offices near it are counted for the heading, and the code goes in the body alone.
+    await until(() => dataOf(hook).total === 12);
+    expect(requests('POST', '/v1/offices/query').at(-1)?.body).toMatchObject({
+      scope: 'mine',
+      limit: 1,
+      zip: ZIP,
+    });
+  });
+
+  it.each(['rate_limited', 'daily_limit_reached'] as const)(
+    'keeps what was read after %s, and says which limit it was',
+    async (code) => {
+      useRoutes({
+        'GET /v1/explore': (_request, index) =>
+          index === 0 ? json(200, mixPage(TREASURER, 'next')) : apiError(429, code),
+      });
+      const hook = await loaded();
+      act(() => {
+        dataOf(hook).grid.onEndReached();
+      });
+      await until(() => dataOf(hook).grid.errorCode !== null);
+      expect(dataOf(hook).grid.errorCode).toBe(code);
+      expect(officeIds(hook)).toEqual([TREASURER.id]);
+    },
+  );
 
   it('tells the end of the list from the most a visitor reads', async () => {
     useRoutes({

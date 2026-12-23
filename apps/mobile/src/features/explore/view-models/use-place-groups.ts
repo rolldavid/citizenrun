@@ -20,7 +20,12 @@ import {
   placeGroupListParams,
 } from './place-offices.build';
 
-/** The rows one request of a group reads. */
+/**
+ * The rows a group reads when it opens: those it shows and one more, so a group of one more than
+ * that is whole. A place has up to five groups, and each row read is part of a visitor's day.
+ */
+export const PLACE_GROUP_FIRST = PLACE_PREVIEW_ROWS + 1;
+/** The rows each later request of a group reads, from "Show all" on. */
 export const PLACE_GROUP_PAGE = 20;
 
 /** The district of a selection whose offices are listed by level; null for a pin and any other district. */
@@ -81,15 +86,15 @@ export function usePlaceGroups(input: {
   const rowsParams = (level: Level): Parameters<typeof usePlaceGroup>[0] => {
     if (districtId === null || place === null || choices.closed.includes(level)) return null;
     if (!place.groups.some((group) => group.level === level)) return null;
-    return placeGroupListParams(districtId, level, filters, selectedIssueId, PLACE_GROUP_PAGE);
+    return placeGroupListParams(districtId, level, filters, selectedIssueId, PLACE_GROUP_FIRST);
   };
   // One query per level, always five, so the hooks keep their order.
   const rows: Readonly<Record<Level, ReturnType<typeof usePlaceGroup>>> = {
-    federal: usePlaceGroup(rowsParams('federal')),
-    state: usePlaceGroup(rowsParams('state')),
-    county: usePlaceGroup(rowsParams('county')),
-    local: usePlaceGroup(rowsParams('local')),
-    special: usePlaceGroup(rowsParams('special')),
+    federal: usePlaceGroup(rowsParams('federal'), PLACE_GROUP_PAGE),
+    state: usePlaceGroup(rowsParams('state'), PLACE_GROUP_PAGE),
+    county: usePlaceGroup(rowsParams('county'), PLACE_GROUP_PAGE),
+    local: usePlaceGroup(rowsParams('local'), PLACE_GROUP_PAGE),
+    special: usePlaceGroup(rowsParams('special'), PLACE_GROUP_PAGE),
   };
 
   if (districtId === null) return null;
@@ -143,7 +148,7 @@ export function usePlaceGroups(input: {
         },
         onMore: () => {
           if (!showsAll) toggle('all', level);
-          else if (query.hasNextPage && !query.isFetching) void query.fetchNextPage();
+          if (query.hasNextPage && !query.isFetching) void query.fetchNextPage();
         },
         onRetry: () => {
           void query.refetch();

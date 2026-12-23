@@ -1608,6 +1608,11 @@
       "three": 664,
       "four": 880
     },
+    "explore": {
+      "fieldMin": 200,
+      "fieldMax": 320,
+      "mapHeight": 400
+    },
     "drawingEmpty": 200,
     "deadlineRingMin": 96,
     "ring": {
