@@ -16,6 +16,7 @@ import {
   gradient,
   gutter,
   radius,
+  rule,
   shadow,
   size,
   space,
@@ -533,5 +534,52 @@ describe('server CSS from tokens', () => {
     expect(
       lines.filter((line) => /font-family:"PlusJakartaSans-[A-Za-z]+";/.test(line)),
     ).toHaveLength(4);
+  });
+
+  it('document pages keep 44-point targets', () => {
+    expect(size.target).toBe(44);
+    const rules = documentPageRules();
+    expect(rules).toContain('footer a{color:var(--text-secondary);min-height:44px');
+    expect(rules).toContain('button{min-height:44px');
+    // The header's link home and a radio's or a checkbox's row are targets too.
+    const home = rules.split('\n').find((line) => line.startsWith('header a{'));
+    expect(declarationValue(home ?? '', 'min-height')).toBe(`${String(size.target)}px`);
+    const choice = rules
+      .split('\n')
+      .find((line) => line.startsWith('label:has(input[type=checkbox])'));
+    expect(declarationValue(choice ?? '', 'min-height')).toBe(`${String(size.target)}px`);
+  });
+
+  it('document pages show the focus ring', () => {
+    // The ring's width and its gap are the tokens' (06a section 2.8).
+    expect(rule.focus).toBe(3);
+    expect(rule.focusGap).toBe(2);
+    const ring = ':focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}';
+    expect(documentPageRules().split('\n')).toContain(ring);
+    // No later rule takes the outline away.
+    expect(documentPageRules()).not.toMatch(/outline:(0|none)/);
+    expect(count(documentPageRules(), 'outline:')).toBe(1);
+  });
+
+  it('the submit button is cobalt', () => {
+    const button = documentPageRules()
+      .split('\n')
+      .find((line) => line.startsWith('button{'));
+    expect(button).toBeDefined();
+    expect(declarationValue(button ?? '', 'background')).toBe('var(--brand)');
+    // Run red is declared with the other properties and used by no rule of either stylesheet.
+    expect(tokensCss()).toContain('--accent:');
+    expect(documentPageRules()).not.toContain('--accent');
+    expect(publicHeroRules()).not.toContain('--accent');
+  });
+
+  it('the hero reserves the bar and the app bar', () => {
+    expect(PUBLIC_HERO_CSS).toContain('padding:108px 16px 24px');
+    expect(PUBLIC_HERO_CSS).toContain('.os-hero__media--card{aspect-ratio:4/5}');
+    // The band is the hero's own top padding, so nothing of it stands under the two bars.
+    const hero = publicHeroRules()
+      .split('\n')
+      .find((line) => line.startsWith('#os-hero{box-sizing'));
+    expect(declarationValue(hero ?? '', 'padding')).toBe('108px 16px 24px');
   });
 });
