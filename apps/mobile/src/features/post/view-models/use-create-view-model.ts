@@ -1,5 +1,7 @@
 import { containsLink, LIMITS, newId } from '@citizenrun/shared';
 import type { FlagState } from '@citizenrun/shared';
+import { postWords } from '@citizenrun/shared/slide';
+import type { SlideDesign } from '@citizenrun/shared/slide';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -7,6 +9,7 @@ import { useMe } from '@/features/system';
 import { currentPath, goBack, navigateTo, replaceWith } from '@/lib/navigation';
 import { useIsOnline } from '@/lib/view-models/query';
 import { links } from '@/platform/links';
+import { slideImage } from '@/platform/slide-image';
 import { storage } from '@/platform/storage';
 import { upload } from '@/platform/upload';
 import type {
@@ -14,6 +17,7 @@ import type {
   PickOutcome,
   PickedMedia,
   PickedPhoto,
+  PrepareOutcome,
   PreparedFile,
 } from '@/platform/upload';
 
@@ -21,9 +25,19 @@ import { postUpload, usePostUpload } from '../data/post-upload';
 import type { PostUploadJob } from '../data/post-upload';
 import { useTagSearch } from '../data/tag-search';
 
-import { createReducer, initialCreateState } from './create.machine';
+import { createReducer, initialCreateState, isTextSlide } from './create.machine';
 import type { CreateEvent, CreateState } from './create.machine';
-import type { ChosenTag, CreateMediaItem, CreateViewModel, TagResult } from './create.types';
+import type {
+  ChosenTag,
+  CreateMediaItem,
+  CreateViewModel,
+  PostStudioViewModel,
+  TagResult,
+} from './create.types';
+import { slideForPost } from './slide-draft';
+import { followMedia, initialStudioUi } from './studio.machine';
+import type { StudioUi } from './studio.machine';
+import { usePostStudio } from './use-post-studio';
 
 /** How long after the last keystroke the caption's draft is written. */
 export const DRAFT_SAVE_DELAY_MS = 500;
@@ -32,6 +46,58 @@ export const DRAFT_SAVE_DELAY_MS = 500;
 const UNKNOWN_FLAG: FlagState = { enabled: true, message: null };
 
 type PickSource = 'library' | 'camera';
+
+/** One file "Next" made, with the design of the words drawn on it. */
+type PreparedItem = { file: PreparedFile; slide: SlideDesign | null };
+type PreparedOutcome =
+  { kind: 'ready'; item: PreparedItem } | Exclude<PrepareOutcome, { kind: 'ready' }>;
+
+const NOT_DRAWN: PreparedOutcome = { kind: 'failed', code: 'upload.encode_failed' };
+
+/** Draws a slide over its photo, or over its background, and encodes it as the post's photos are. */
+async function prepareSlide(
+  design: SlideDesign,
+  photo: PreparedFile | null,
+): Promise<PreparedOutcome> {
+  try {
+    const drawn = await slideImage.render(design, photo?.previewUri ?? null);
+    if (drawn.kind === 'failed') return NOT_DRAWN;
+    const { uri, width, height } = drawn.image;
+    const source: PickedPhoto = {
+      kind: 'photo',
+      previewUri: uri,
+      width,
+      height,
+      mimeType: 'image/png',
+      fileSize: null,
+    };
+    try {
+      const outcome = await upload.preparePhoto(source, { crop: null });
+      return outcome.kind === 'ready'
+        ? { kind: 'ready', item: { file: outcome.file, slide: design } }
+        : outcome;
+    } finally {
+      slideImage.release(drawn.image);
+    }
+  } finally {
+    if (photo !== null) upload.release([photo]);
+  }
+}
+
+/** One item as it is sent: a cropped photo, a photo with words drawn on it, or a text slide. */
+async function prepareItem(
+  item: CreateMediaItem,
+  source: PickedPhoto | null,
+  ratio: CreateState['ratio'],
+): Promise<PreparedOutcome> {
+  const design = item.slide == null ? null : slideForPost(item.slide, ratio);
+  if (source === null) return design === null ? NOT_DRAWN : prepareSlide(design, null);
+  const photo = await upload.preparePhoto(source, { crop: cropRectFor(item, ratio) });
+  if (photo.kind !== 'ready') return photo;
+  return design === null
+    ? { kind: 'ready', item: { file: photo.file, slide: null } }
+    : prepareSlide(design, photo.file);
+}
 
 /** The crop preparePhoto takes: the item's rectangle inside the image, or the centred crop of the ratio. */
 export function cropRectFor(
@@ -78,7 +144,7 @@ function tagOf(result: TagResult): ChosenTag {
 export function useCreateViewModel(input: {
   presentation: 'screen' | 'dialog';
   onClose?: () => void;
-}): CreateViewModel {
+}): PostStudioViewModel {
   const { presentation } = input;
   const { me } = useMe();
   const client = useQueryClient();
@@ -89,6 +155,8 @@ export function useCreateViewModel(input: {
 
   const [state, setState] = useState<CreateState>(initialCreateState);
   const live = useRef<CreateState>(initialCreateState);
+  const [ui, setUi] = useState<StudioUi>(initialStudioUi);
+  const liveUi = useRef<StudioUi>(initialStudioUi);
   const [picking, setPicking] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [tags, setTags] = useState<readonly ChosenTag[]>([]);
@@ -96,7 +164,7 @@ export function useCreateViewModel(input: {
 
   // The picked file of each item, by item id; the files "Next" prepared; the post's one id.
   const pickedById = useRef(new Map<string, PickedMedia>());
-  const prepared = useRef<readonly PreparedFile[]>([]);
+  const prepared = useRef<readonly PreparedItem[]>([]);
   const postId = useRef<string | null>(null);
   const serial = useRef(0);
   const handedOver = useRef(false);
@@ -122,7 +190,7 @@ export function useCreateViewModel(input: {
   const paused = !flags.postingOpen.enabled || !flags.uploadsOpen.enabled;
 
   const releasePrepared = useCallback(() => {
-    const files = prepared.current;
+    const files = prepared.current.map((item) => item.file);
     prepared.current = [];
     if (files.length > 0) upload.release(files);
   }, []);
@@ -138,6 +206,12 @@ export function useCreateViewModel(input: {
     if (items.length > 0) upload.release(items);
   }, []);
 
+  const showUi = useCallback((next: StudioUi) => {
+    if (next === liveUi.current) return;
+    liveUi.current = next;
+    setUi(next);
+  }, []);
+
   /** Runs one event through the machine; the picked files the new state no longer holds are released. */
   const send = useCallback(
     (event: CreateEvent): CreateState => {
@@ -146,31 +220,39 @@ export function useCreateViewModel(input: {
       if (next === before) return next;
       live.current = next;
       setState(next);
+      showUi(followMedia(liveUi.current, before.media, next.media));
       const kept = new Set(next.media.map((item) => item.id));
       releasePicked([...pickedById.current.keys()].filter((id) => !kept.has(id)));
       // Prepared files hold the crops of the details stage only.
       if (before.stage === 'details' && next.stage !== 'details') releasePrepared();
       return next;
     },
-    [releasePicked, releasePrepared],
+    [releasePicked, releasePrepared, showUi],
   );
 
-  const itemsOf = useCallback((picked: readonly PickedMedia[]): CreateMediaItem[] => {
-    return picked.map((item) => {
-      serial.current += 1;
-      const id = `media-${String(serial.current)}`;
-      pickedById.current.set(id, item);
-      return {
-        id,
-        kind: item.kind,
-        previewUri: item.previewUri,
-        width: item.width,
-        height: item.height,
-        durationMs: item.kind === 'video' ? item.durationMs : null,
-        crop: null,
-      };
-    });
+  const nextId = useCallback((kind: 'media' | 'box'): string => {
+    serial.current += 1;
+    return `${kind}-${String(serial.current)}`;
   }, []);
+
+  const itemsOf = useCallback(
+    (picked: readonly PickedMedia[]): CreateMediaItem[] => {
+      return picked.map((item) => {
+        const id = nextId('media');
+        pickedById.current.set(id, item);
+        return {
+          id,
+          kind: item.kind,
+          previewUri: item.previewUri,
+          width: item.width,
+          height: item.height,
+          durationMs: item.kind === 'video' ? item.durationMs : null,
+          crop: null,
+        };
+      });
+    },
+    [nextId],
+  );
 
   const handlePick = useCallback(
     (outcome: PickOutcome, mode: 'pick' | 'add', source: PickSource) => {
@@ -210,13 +292,15 @@ export function useCreateViewModel(input: {
 
   const handleDrop = useCallback(
     (outcome: PickOutcome) => {
-      if (live.current.stage === 'pick') handlePick(outcome, 'pick', 'library');
+      const { stage } = live.current;
+      if (stage === 'pick') handlePick(outcome, 'pick', 'library');
+      else if (stage === 'crop' && !preparingNow.current) handlePick(outcome, 'add', 'library');
       else if (outcome.kind === 'picked') upload.release(outcome.items);
     },
     [handlePick],
   );
   const { dragging } = upload.useFileDrop({
-    enabled: presentation === 'dialog' && state.stage === 'pick',
+    enabled: presentation === 'dialog' && state.stage !== 'details',
     onDrop: handleDrop,
   });
 
@@ -285,7 +369,7 @@ export function useCreateViewModel(input: {
   const canAddMore =
     state.stage === 'crop' && !hasVideo && state.media.length < LIMITS.photosPerPost;
   const addMore = useCallback(() => {
-    if (pickingNow.current) return;
+    if (pickingNow.current || live.current.stage !== 'crop') return;
     pickingNow.current = true;
     setPicking(true);
     const pick = upload.pickPostMedia();
@@ -300,25 +384,27 @@ export function useCreateViewModel(input: {
     );
   }, [finishPicking, handlePick]);
 
-  const onNext = useCallback(() => {
+  /** Makes the files of the slides as they stand, then shows the details. */
+  const prepareSlides = useCallback(() => {
     const current = live.current;
     if (current.stage !== 'crop' || preparingNow.current) return;
     preparingNow.current = true;
     setPreparing(true);
     const prepare = async (): Promise<void> => {
-      const files: PreparedFile[] = [];
+      const items: PreparedItem[] = [];
+      const releaseItems = (): void => {
+        if (items.length > 0) upload.release(items.map((item) => item.file));
+      };
       for (const item of current.media) {
         const source = pickedById.current.get(item.id);
-        if (source === undefined || source.kind !== 'photo') continue;
-        const photo: PickedPhoto = source;
-        const outcome = await upload.preparePhoto(photo, {
-          crop: cropRectFor(item, current.ratio),
-        });
+        const photo = source?.kind === 'photo' ? source : null;
+        if (photo === null && !isTextSlide(item)) continue;
+        const outcome = await prepareItem(item, photo, current.ratio);
         if (outcome.kind === 'ready') {
-          files.push(outcome.file);
+          items.push(outcome.item);
           continue;
         }
-        if (files.length > 0) upload.release(files);
+        releaseItems();
         if (!mounted.current) return;
         if (outcome.kind === 'rejected') {
           send({
@@ -334,11 +420,11 @@ export function useCreateViewModel(input: {
         return;
       }
       if (!mounted.current || handedOver.current) {
-        if (files.length > 0) upload.release(files);
+        releaseItems();
         return;
       }
       releasePrepared();
-      prepared.current = files;
+      prepared.current = items;
       send({ type: 'prepared' });
     };
     void prepare().finally(() => {
@@ -346,6 +432,22 @@ export function useCreateViewModel(input: {
       if (mounted.current) setPreparing(false);
     });
   }, [releasePrepared, send]);
+
+  const { studio, edit, readyForNext } = usePostStudio({
+    state,
+    live,
+    ui,
+    liveUi,
+    showUi,
+    send,
+    busy: preparingNow,
+    mayChoose,
+    nextId,
+    onAddPhotos: addMore,
+  });
+  const onNext = useCallback(() => {
+    if (live.current.stage === 'crop' && readyForNext()) prepareSlides();
+  }, [prepareSlides, readyForNext]);
 
   const writeDraft = useCallback((text: string) => {
     storage.set('draft:post', { text, savedAt: new Date().toISOString() });
@@ -396,7 +498,11 @@ export function useCreateViewModel(input: {
         media = { kind: 'video', item: videoSource };
       } else {
         if (prepared.current.length === 0) return;
-        media = { kind: 'photos', files: prepared.current };
+        media = {
+          kind: 'photos',
+          files: prepared.current.map((item) => item.file),
+          slides: prepared.current.map((item) => item.slide),
+        };
       }
       // One id per post, kept for every retry (D-239).
       postId.current ??= newId();
@@ -438,8 +544,12 @@ export function useCreateViewModel(input: {
       }
       const trimmed = caption.trim();
       const text = trimmed === '' ? null : trimmed;
-      // L-text-gate step 2, mirrored: a new account's caption may not hold a link.
-      if (text !== null && Date.now() < Date.parse(me.newAccountUntil) && containsLink(text)) {
+      // L-text-gate step 2, mirrored: a new account's caption and slides may not hold a link.
+      const words = postWords(
+        text,
+        prepared.current.map((item) => item.slide),
+      );
+      if (words !== null && Date.now() < Date.parse(me.newAccountUntil) && containsLink(words)) {
         send({ type: 'failure', failure: 'links_not_allowed' });
         return;
       }
@@ -453,8 +563,9 @@ export function useCreateViewModel(input: {
       leave();
       return;
     }
+    edit({ type: 'leaveEditor' });
     send({ type: 'back' });
-  }, [leave, send]);
+  }, [edit, leave, send]);
 
   const onDiscard = useCallback(() => {
     cancelDraftTimer();
@@ -464,8 +575,9 @@ export function useCreateViewModel(input: {
     storage.remove('draft:post');
     live.current = initialCreateState;
     setState(initialCreateState);
+    showUi(initialStudioUi);
     leave();
-  }, [cancelDraftTimer, leave, releasePicked, releasePrepared]);
+  }, [cancelDraftTimer, leave, releasePicked, releasePrepared, showUi]);
 
   useEffect(() => {
     mounted.current = true;
@@ -497,8 +609,9 @@ export function useCreateViewModel(input: {
   const onRatioChange = useCallback(
     (ratio: CreateState['ratio']) => {
       send({ type: 'ratio', ratio });
+      edit({ type: 'refit' });
     },
-    [send],
+    [edit, send],
   );
   const onCropChange = useCallback<CreateViewModel['onCropChange']>(
     (mediaId, crop) => {
@@ -553,5 +666,6 @@ export function useCreateViewModel(input: {
     onKeepEditing,
     onAddMore: canAddMore ? addMore : null,
     onOpenSettings,
+    studio,
   };
 }

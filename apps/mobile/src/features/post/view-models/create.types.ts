@@ -1,4 +1,15 @@
 import type { FlagState, OfficeSummary, PersonSummary, UserSummary } from '@citizenrun/shared';
+import type {
+  SlideBackgroundId,
+  SlideBox,
+  SlideFontId,
+  SlidePlate,
+  SlideToneId,
+} from '@citizenrun/shared/slide';
+import type { ComponentType } from 'react';
+
+import type { SlideDraft, StudioBox } from './slide-draft';
+import type { StudioNotice } from './studio.machine';
 
 // SCR-create
 export type CreateMediaItem = {
@@ -11,6 +22,9 @@ export type CreateMediaItem = {
   // SCR-create: source pixels; C-Cropper's initialCrop. null until the cropper reports one, and the
   // centred crop of the ratio is then used
   crop: { x: number; y: number; width: number; height: number } | null;
+  // The words on a photo, or the whole of a text slide: a 'photo' with an empty previewUri whose slide
+  // has a background (D-1084). Absent or null when the item carries no words
+  slide?: SlideDraft | null;
 };
 
 export type CreateFailure =
@@ -82,6 +96,63 @@ export type CreateViewModel = {
   onAddMore: (() => void) | null; // SCR-create: C-MediaStrip's add cell; null with a video or 10 photos
   onOpenSettings: () => void; // SCR-create: links.openAppSettings(), the "Open settings" of photos_blocked and camera_blocked
 };
+
+/** One slide of the studio, back to front in `boxes`. */
+export type StudioSlide =
+  | {
+      id: string;
+      kind: 'photo';
+      previewUri: string;
+      width: number;
+      height: number;
+      crop: CreateMediaItem['crop'];
+      boxes: readonly StudioBox[];
+    }
+  | { id: string; kind: 'text'; background: SlideBackgroundId; boxes: readonly StudioBox[] };
+
+/**
+ * The studio's half of Create (D-1084, D-1089). A photo is still cropped through `onCropChange` and
+ * the shape set through `onRatioChange`, by the slide's id. Nothing changes a slide while `preparing`.
+ */
+export type PostStudio = {
+  stage: 'start' | 'edit' | 'details';
+  kind: 'slides' | 'video';
+  slides: readonly StudioSlide[]; // the first is the post's preview image
+  video: CreateMediaItem | null;
+  slideId: string | null; // the slide in view
+  boxId: string | null; // the selected box
+  typingBoxId: string | null;
+  positionOpen: boolean;
+  colorOptions: readonly SlideToneId[]; // of the selected box; empty without one
+  plateOptions: readonly SlidePlate[];
+  canAddBox: boolean; // a slide is in view and holds fewer than 8 boxes
+  canAddSlide: boolean; // fewer than 10 slides, and no video
+  textCount: { count: number; max: number } | null; // the selected box's, from 320 characters
+  undo: { kind: 'box'; onUndo: () => void } | null;
+  notice: StudioNotice | null; // emptySlide speaks of the slide in view
+  onDismissUndo: () => void; // when the toast goes
+  onDismissNotice: () => void;
+  onStartText: (background: SlideBackgroundId, font: SlideFontId) => void; // a new text slide, open for typing
+  onAddTextSlide: () => void;
+  onAddPhotos: () => void;
+  onSelectSlide: (id: string) => void;
+  onMoveSlide: (id: string, toIndex: number) => void;
+  onRemoveSlide: (id: string) => void;
+  onBackground: (id: SlideBackgroundId) => void;
+  onAddBox: (font?: SlideFontId) => void;
+  onSelectBox: (id: string | null) => void;
+  // Once at the end of a gesture. The box is brought into range, given a color that reads, and fitted
+  onBoxChange: (id: string, patch: Partial<SlideBox>) => void;
+  onStartTyping: (id: string) => void;
+  onEndTyping: () => void; // drops a box left empty
+  onRemoveBox: (id: string) => void;
+  onTogglePosition: () => void;
+  // Draws the slides on phones: mount it on every stage, first in the screen, behind its opaque ground
+  CaptureHost: ComponentType;
+};
+
+/** What useCreateViewModel returns: Create as it was, and the studio. */
+export type PostStudioViewModel = CreateViewModel & { studio: PostStudio };
 
 /** The upload that outlives the screen; read by SCR-home. */
 export type PostUploadViewModel =

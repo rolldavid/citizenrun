@@ -15,6 +15,11 @@ export type CreateState = {
   confirmDiscard: boolean;
 };
 
+const slideSizes = {
+  square: { width: 1080, height: 1080 },
+  portrait: { width: 1080, height: 1350 },
+} as const;
+
 export type CropRectInput = { x: number; y: number; width: number; height: number };
 
 export type CreateEvent =
@@ -26,6 +31,8 @@ export type CreateEvent =
       webVideoBlocked: boolean;
     }
   | { type: 'added'; items: readonly CreateMediaItem[] } // C-MediaStrip's add cell
+  | { type: 'textAdded'; item: CreateMediaItem } // a text slide, at the end
+  | { type: 'edited'; media: readonly CreateMediaItem[] } // the studio's words and order
   | { type: 'invalid'; reason: 'mixed' | 'several_videos' }
   | { type: 'denied'; source: 'library' | 'camera'; state: PermissionState }
   | { type: 'ratio'; ratio: CreateState['ratio'] }
@@ -46,6 +53,16 @@ export const initialCreateState: CreateState = {
   failure: null,
   confirmDiscard: false,
 };
+
+/** True for a text slide: words on a background, with no photo behind them. */
+export function isTextSlide(item: CreateMediaItem): boolean {
+  return item.slide != null && item.slide.background !== null;
+}
+
+/** The canvas of a text slide in the post's one ratio. */
+export function textSlideSize(ratio: CreateState['ratio']): { width: number; height: number } {
+  return slideSizes[ratio];
+}
 
 function withFailure(state: CreateState, failure: CreateFailure | null): CreateState {
   return { ...state, failure };
@@ -92,6 +109,24 @@ function removed(state: CreateState, id: string): CreateState {
   return media.length === 0 ? { ...state, stage: 'pick', media } : { ...state, media };
 }
 
+function textAdded(state: CreateState, item: CreateMediaItem): CreateState {
+  if (state.media.some((other) => other.kind === 'video')) {
+    return withFailure(state, 'photos_or_video');
+  }
+  if (state.media.length >= LIMITS.photosPerPost) return withFailure(state, 'too_many_photos');
+  return { ...state, stage: 'crop', media: [...state.media, item], failure: null };
+}
+
+function withRatio(state: CreateState, ratio: CreateState['ratio']): CreateState {
+  const media = state.media.map((item) => {
+    // One ratio per post: every photo is cropped again from the centre (D-175), and a text slide
+    // takes the new shape.
+    if (isTextSlide(item)) return { ...item, ...textSlideSize(ratio) };
+    return item.crop === null ? item : { ...item, crop: null };
+  });
+  return { ...state, ratio, media };
+}
+
 function back(state: CreateState): CreateState {
   switch (state.stage) {
     case 'pick':
@@ -119,12 +154,11 @@ export function createReducer(state: CreateState, event: CreateEvent): CreateSta
       if (event.source === 'library') return withFailure(state, 'photos_blocked');
       return withFailure(state, event.state === 'blocked' ? 'camera_blocked' : 'camera_denied');
     case 'ratio':
-      // One ratio per post: every photo is cropped again from the centre (D-175).
-      return {
-        ...state,
-        ratio: event.ratio,
-        media: state.media.map((item) => (item.crop === null ? item : { ...item, crop: null })),
-      };
+      return withRatio(state, event.ratio);
+    case 'textAdded':
+      return textAdded(state, event.item);
+    case 'edited':
+      return state.stage === 'crop' ? { ...state, media: event.media } : state;
     case 'crop':
       return {
         ...state,

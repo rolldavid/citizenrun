@@ -1,6 +1,7 @@
 import { newId } from '@citizenrun/shared';
 import type { ErrorCode, PostView, UploadTicket } from '@citizenrun/shared';
 import { getGetPostQueryKey } from '@citizenrun/shared/api';
+import { slideDesign } from '@citizenrun/shared/testing';
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -182,6 +183,22 @@ describe('the post upload', () => {
           { uploadKey: 'incoming/fixture-2' },
         ],
         tags: [{ targetType: 'office', targetId: '01890000-0000-7000-8000-000000000311' }],
+      },
+    ]);
+  });
+
+  it("a slide's design goes with its own file", async () => {
+    const design = slideDesign('Fixture words');
+    const { media, ...job } = photoJob([100, 200]);
+    if (media.kind !== 'photos') throw new Error('not a photo job');
+    postUpload.start({ ...job, media: { ...media, slides: [null, design] } }, client);
+    await untilPosted();
+    expect(requests('/v1/posts').map((request) => request.body)).toMatchObject([
+      {
+        media: [
+          { uploadKey: 'incoming/fixture-0' },
+          { uploadKey: 'incoming/fixture-1', slide: design },
+        ],
       },
     ]);
   });

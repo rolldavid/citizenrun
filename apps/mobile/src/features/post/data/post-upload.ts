@@ -1,5 +1,6 @@
 import { assertNever } from '@citizenrun/shared';
 import type { ErrorCode, UploadTicket } from '@citizenrun/shared';
+import type { SlideDesign } from '@citizenrun/shared/slide';
 import { getGetPostQueryKey } from '@citizenrun/shared/api';
 import type { QueryClient } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
@@ -19,14 +20,21 @@ import type { PostTagInput } from './post-requests';
 import { postUploadState, setState } from './post-upload-state';
 
 // The upload that outlives Create (SCR-create rules 3, 4 and 9; PM-upload-post-media). Module-level
-// state, alive for the app's lifetime. Nothing of a job is logged: the caption lives only in the job
-// and the draft, and no file, URI or key reaches a log or an error report.
+// state, alive for the app's lifetime. Nothing of a job is logged: the caption and the words of slides
+// live only in the job and the draft, and no file, URI or key reaches a log or an error report.
 
 export type PostUploadJob = {
   postId: string; // newId(), made once by the create view-model and kept for every retry (D-239)
   caption: string | null;
   tags: readonly PostTagInput[];
-  media: { kind: 'photos'; files: readonly PreparedFile[] } | { kind: 'video'; item: PickedVideo };
+  media:
+    | {
+        kind: 'photos';
+        files: readonly PreparedFile[];
+        // The design of the words drawn on each file, by its place; null, or no list, for none (D-1084)
+        slides?: readonly (SlideDesign | null)[];
+      }
+    | { kind: 'video'; item: PickedVideo };
   picked: readonly PickedMedia[]; // released when the job ends
 };
 
@@ -275,11 +283,13 @@ async function createPost(current: Running, files: readonly PreparedFile[]): Pro
     fail(current, 'upload_failed', true);
     return;
   }
+  const { media } = current.job;
+  const slides = media.kind === 'photos' ? (media.slides ?? []) : [];
   setState(progressOf(files, files.length - 1, files[files.length - 1]?.size ?? 0));
   const answer = await sendCreatePost({
     id: current.job.postId,
     caption: current.job.caption,
-    media: keys.map((uploadKey) => ({ uploadKey })),
+    media: keys.map((uploadKey, index) => ({ uploadKey, slide: slides[index] ?? null })),
     tags: current.job.tags,
   });
   if (!isLive(current)) {
