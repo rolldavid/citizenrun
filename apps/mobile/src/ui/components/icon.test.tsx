@@ -84,6 +84,16 @@ const SET = [
   'tag',
   'camera',
   'image',
+  'text',
+  'move',
+  'alignLeft',
+  'alignCenter',
+  'alignRight',
+  'turnLeft',
+  'turnRight',
+  'slides',
+  'chevronUp',
+  'arrowLeft',
   'map',
   'grid',
   'layers',
@@ -172,8 +182,8 @@ describe('Icon', () => {
     expect(GROUND).toEqual({ inverse: 'inverseBg' });
   });
 
-  it("the set is exactly C-Icon's 59 names", () => {
-    expect(SET).toHaveLength(59);
+  it("the set is exactly C-Icon's 69 names", () => {
+    expect(SET).toHaveLength(69);
     expect(Object.keys(ICONS)).toEqual([...SET]);
     expect(ICON_NAMES).toEqual([...SET]);
   });
