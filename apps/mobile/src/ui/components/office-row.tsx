@@ -89,7 +89,15 @@ export function OfficeRow({
         : { kind: 'chevron' };
   // The name says what the row prints, in the order it is drawn: the title, the line, the win
   // line, then the flag before the date. A last result is a sentence, and brings its own full stop.
-  const said = [title, line, withoutFullStop(win), deadline === null ? null : flag, deadline]
+  // The tag is said last, where it is drawn: an action in its place is a control of its own.
+  const said = [
+    title,
+    line,
+    withoutFullStop(win),
+    deadline === null ? null : flag,
+    deadline,
+    trailing.kind === 'tag' ? tag : null,
+  ]
     .filter((part): part is string => part !== null && part !== '')
     .join('. ');
 
