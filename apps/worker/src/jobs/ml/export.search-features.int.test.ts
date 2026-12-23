@@ -16,6 +16,7 @@ import {
 } from '@citizenrun/db/testing';
 import { newId, searchRerankFeatures } from '@citizenrun/shared';
 import { marker } from '@citizenrun/shared/testing';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { runJob } from '../../testing/job.ts';
 import { createMlExportJob } from './export.ts';
@@ -241,6 +242,24 @@ describe('the search features of the training export', () => {
     expect(queries.filter((query) => query === 'fixture four times')).toHaveLength(0);
     expect(queries.filter((query) => query === 'fixture five times')).toHaveLength(5);
     expect(queries.filter((query) => query === 'fixture mixed case')).toHaveLength(5);
+  });
+
+  it('every search once, in id order, over more than one batch', async () => {
+    // Ids of one to four digits: their order as text is not their order as numbers. Each search
+    // shows one office that no longer exists, numbered as its row, so the lines can be told apart.
+    const shown = (n: number): string => `00000000-0000-7000-8000-${String(n).padStart(12, '0')}`;
+    const count = 2_100;
+    await getTestDb().execute(
+      sql`insert into search_log (id, query, result_office_ids)
+          overriding system value
+          select n, ${QUERY}::text,
+                 array[('00000000-0000-7000-8000-' || lpad(n::text, 12, '0'))::uuid]
+          from generate_series(1, ${count}::int) as n`,
+    );
+    const { lines } = await exportSearch();
+    expect(lines.map((line) => line.result_office_ids)).toEqual(
+      Array.from({ length: count }, (_, index) => [shown(index + 1)]),
+    );
   });
 
   it('the first 20 results only', async () => {

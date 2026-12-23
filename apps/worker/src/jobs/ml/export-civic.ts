@@ -329,7 +329,8 @@ export async function writeSearchFile(ctx: JobContext, writer: NdjsonGzWriter): 
   let lines = 0;
   let after: string | null = null;
   for (;;) {
-    // index: search_log_pkey
+    // index: search_log_pkey. The order is by the column, not by the text alias of the select list:
+    // the cursor compares numbers.
     const rows: SearchRow[] = await ctx.db.execute<SearchRow>(
       sql`select id::text as id, query, result_count as "resultCount", power_scores as "powerScores",
                  result_office_ids::text[] as "resultOfficeIds",
@@ -338,7 +339,7 @@ export async function writeSearchFile(ctx: JobContext, writer: NdjsonGzWriter): 
           from search_log
           where lower(query) = any(${sql.param(queries)}::text[])
             and (${after}::bigint is null or id > ${after}::bigint)
-          order by id
+          order by search_log.id
           limit ${SEARCH_EXPORT_BATCH}::int`,
       'objects',
     );
