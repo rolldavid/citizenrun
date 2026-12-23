@@ -1,5 +1,5 @@
 ---
-version: 2026-11-27
+version: 2026-12-23
 title: Privacy policy
 description: How {{appName}} collects, uses, shares and deletes your data.
 ---

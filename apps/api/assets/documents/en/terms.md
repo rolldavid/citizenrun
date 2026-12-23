@@ -1,5 +1,5 @@
 ---
-version: 2026-11-25
+version: 2026-12-23
 title: Terms of use
 description: The rules for using {{appName}}.
 ---
