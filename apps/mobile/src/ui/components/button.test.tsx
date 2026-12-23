@@ -9,6 +9,7 @@ import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import type * as UseBreakpoint from '@/ui/shells/use-breakpoint';
 import { opacity, rule, size, space, textScale } from '@/ui/tokens';
+import { typography } from '@/ui/typography';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { Button, buttonFit, showsShortLabel } from './button';
@@ -607,6 +608,36 @@ describe('Button', () => {
     expect(label.style.fontFamily).toBe('PlusJakartaSans-SemiBold');
     expect(label.style.fontSize).toBe('14px');
     expect(nativeProps().hitSlop).toEqual({ top: 4, bottom: 4, left: 0, right: 0 });
+  });
+
+  it('a small button is as high with an icon as without: the icon takes the label line and no more', () => {
+    const line = typography.label.style.lineHeight;
+    if (line === undefined) {
+      throw new Error('the label role has no line height');
+    }
+    const over = (size.icon.medium - line) / 2;
+    // The icon is taller than the label's line, and the line alone makes the button 36 high.
+    expect(over).toBeGreaterThan(0);
+    expect(line + 2 * space.x2 + 2 * rule.hairline).toBe(size.buttonSmall);
+    for (const props of [
+      { ...STATES.small, variant: 'primary', done: true, label: 'Following' },
+      { ...STATES.small, icon: 'calendar' },
+      { ...STATES.small, trailingIcon: 'chevronRight' },
+    ] satisfies ButtonProps[]) {
+      const { target, box } = draw(props);
+      const holder = target.querySelector('svg')?.parentElement?.parentElement;
+      if (!(holder instanceof HTMLElement)) {
+        throw new Error('the small button draws no icon');
+      }
+      // What the icon stands above and below the line is taken back, so the row keeps the line.
+      expect(holder.style.marginTop).toBe(`${String(-over)}px`);
+      expect(holder.style.marginBottom).toBe(`${String(-over)}px`);
+      expect(holder.parentElement).toBe(box);
+      expect(target.querySelector('svg')?.getAttribute('width')).toBe(String(size.icon.medium));
+    }
+    // A label line of the standard size is taller than the icon: nothing is taken back.
+    const standard = drawState('primaryDone');
+    expect(standard.target.querySelector('svg')?.parentElement?.parentElement).toBe(standard.box);
   });
 
   it('a small button is pressed 4 points above and below its drawing on the page as well', () => {
