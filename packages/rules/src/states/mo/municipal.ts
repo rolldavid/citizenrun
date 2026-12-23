@@ -13,6 +13,7 @@
 // those offices (100 and 60 days before the primary) without naming a section; the track is written
 // from that page and left undeclared (D-997 item 6).
 import { localDeclarationPlan, LOCAL_FILING_FROM, localWriteInPlan } from './local-filing.ts';
+import { MO_WRITE_IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   FRIDAY,
@@ -314,7 +315,7 @@ function writeInTrack(election: IsoDate): TrackOut {
     closesTime: computed(CLOSING_HOUR, WRITE_IN),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, MO_WRITE_IN_NO_FEE),
     signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     whereToFile: computed('the proper election authority', WRITE_IN),

@@ -16,6 +16,7 @@ import {
   roll,
 } from '../../dates.ts';
 import type { HolidayCalendar } from '../../dates.ts';
+import { IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -149,8 +150,7 @@ function petitionTrack(date: IsoDate, holidays: StateHolidays): TrackOut {
     closesTime: computed('12:00', IN_SCHOOL_WINDOW),
     petitionOpens: opensOn,
     petitionDue: closesOn,
-    // No filing fee is read for a school board candidate.
-    fee: null,
+    fee: computed({ kind: 'none' }, IN_NO_FEE),
     // The count is the corporation's organization law's: ten in a community or a metropolitan
     // school corporation (IC 20-23-4-29.1, IC 20-23-7-8.1), and the listing does not say which law
     // governs each unit, so none is given.

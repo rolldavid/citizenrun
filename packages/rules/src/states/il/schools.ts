@@ -76,6 +76,13 @@ const ARTICLE_10_CIRCULATION = cite(
   '2022-01-07',
 );
 
+const PETITION_CLOSING_HOUR = cite(
+  '10 ILCS 5/1-4(a)',
+  `${ILCS}001000050K1-4.htm`,
+  'In any case in which this Act prescribes a period of time within which petitions for nomination must be filed, the office in which petitions must be filed shall remain open for the receipt of such petitions until 5:00 P.M. on the last day of the filing period.',
+  '2021-06-17',
+);
+
 const WRITE_IN_ELECTION = cite(
   '10 ILCS 5/17-16.1',
   `${ILCS}001000050K17-16.1.htm`,
@@ -135,12 +142,15 @@ function collegeTracks(contest: ContestRef, holidays: StateHolidays): readonly T
     businessDay(daysBefore(contest.date, window.to), holidays),
     window.citation,
   );
-  const nonpartisanBase = track(
-    'nonpartisan',
-    computed(businessDay(daysBefore(contest.date, window.from), holidays), window.citation),
-    closesOn,
-    computed('the secretary of the board of trustees', WITH_BOARD_SECRETARY),
-  );
+  const nonpartisanBase: TrackOut = {
+    ...track(
+      'nonpartisan',
+      computed(businessDay(daysBefore(contest.date, window.from), holidays), window.citation),
+      closesOn,
+      computed('the secretary of the board of trustees', WITH_BOARD_SECRETARY),
+    ),
+    closesTime: computed('17:00', PETITION_CLOSING_HOUR),
+  };
   const nonpartisan: TrackOut =
     yearOf(contest.date) >= 2023
       ? {

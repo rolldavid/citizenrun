@@ -17,6 +17,7 @@
 // result-derived cycle gives (D-942), and else in no year (D-923).
 import { OTHER_WAIVER, waiverNotice } from './fee-waiver.ts';
 import { DISTRICT_SIGNATURES, independentPlan } from './independent.ts';
+import { MO_WRITE_IN_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import type { KeyCycleLike } from '../../cycles.ts';
@@ -626,7 +627,7 @@ function writeInTrack(general: IsoDate): TrackOut {
     closesTime: computed(FIVE_PM, WRITE_IN),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, MO_WRITE_IN_NO_FEE),
     signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     whereToFile: computed('the proper election authority', WRITE_IN),

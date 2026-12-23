@@ -154,7 +154,8 @@ describe('AZ school and education rules', () => {
     expect(paper?.closesOn.citation.citation).toBe('A.R.S. § 16-311(B)');
     expect(paper?.signatures?.value).toEqual({ kind: 'percent_of_registered', percent: 0.5 });
     expect(paper?.whereToFile?.value).toBe('the county school superintendent');
-    expect(paper?.fee).toBeNull();
+    expect(paper?.fee?.value).toEqual({ kind: 'none' });
+    expect(paper?.fee?.citation.citation).toBe('Ariz. Const. art. VII, § 14');
     expect([tracks['write_in']?.opensOn?.value, tracks['write_in']?.closesOn.value]).toEqual([
       '2026-06-06',
       '2026-07-20',

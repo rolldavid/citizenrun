@@ -40,7 +40,7 @@ describe('the courts part', () => {
     rules,
     fixtures: SD_COURTS_FIXTURES,
     declaredRules,
-    officialHosts: ['sdsos.gov', 'sdlegislature.gov', 'sd.gov'],
+    officialHosts: ['sdsos.gov', 'sdlegislature.gov', 'sd.gov', 'www.scstatehouse.gov'],
     // The judges stand in nonpolitical elections (S.D. Const. art. V, sec. 7): no partisan type.
     partisanOfficeTypes: [],
     partyPrimaryExempt: false,

@@ -123,7 +123,13 @@ runStateRulesSuite({
   declaredRules,
   // The Legislature's statute host, the Secretary of State's host, the City of Sioux Falls's host
   // and the Unified Judicial System's host.
-  officialHosts: ['sdsos.gov', 'sdlegislature.gov', 'siouxfalls.gov', 'sd.gov'],
+  officialHosts: [
+    'sdsos.gov',
+    'sdlegislature.gov',
+    'siouxfalls.gov',
+    'sd.gov',
+    'www.scstatehouse.gov',
+  ],
   // Nominated at the party primaries or by an independent certificate (SDCL 12-6-4, 12-7-1). The
   // convention offices (12-5-21) keep their independent cases and declared rule only
   // (PIPE-rules-fixtures rule 2).

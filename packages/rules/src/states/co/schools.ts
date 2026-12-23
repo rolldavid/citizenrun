@@ -399,11 +399,17 @@ const WRITE_IN_AFFIDAVIT = {
   quote:
     'A person who wishes to be a write-in candidate for an office in an election shall file an affidavit of intent stating that he or she desires the office and is qualified to assume its duties if elected.',
 } satisfies Note;
+const LOCAL_PETITION_WHERE = cite(
+  'C.R.S. 1-4-907',
+  CRS_TITLE_1,
+  'The petition, when executed and acknowledged as prescribed in this part 9, shall be filed as follows: With the secretary of state if it is for an office that is voted on by the electors of the entire state or of a congressional district or for the offices of members of the general assembly or district attorney or a district office of state concern; with the county clerk and recorder if it is for a county office; and with the designated election official if it is for a nonpartisan local election.',
+  '1995-07-01',
+);
 const LOCAL_AFFIDAVIT = cite(
   WRITE_IN_AFFIDAVIT.ruleCitation,
   WRITE_IN_AFFIDAVIT.sourceUrl,
   'The affidavit shall be filed with the county clerk and recorder if it is for a county office and with the designated election official if it is for a local office.',
-  '2027-01-01', // first regular school election served from this edition
+  '2022-01-01',
 );
 const WRITE_IN_NONPARTISAN = cite(
   'C.R.S. 1-4-1102(2)',
@@ -442,7 +448,9 @@ function petitionTrack(
             'the secretary of the board of education of the school district',
             DIRECTOR_NOTICE,
           )
-        : null,
+        : !director && fromDay(LOCAL_PETITION_WHERE, contest)
+          ? computed('the designated election official', LOCAL_PETITION_WHERE)
+          : null,
   };
 }
 
@@ -454,32 +462,20 @@ function nonpartisanWriteIn(
   if (!fromDay(WRITE_IN_NONPARTISAN, contest)) {
     return null;
   }
-  const affidavit: TrackOut = {
+  return {
     ...emptyTrack(
       'write_in',
       shortened(daysBefore(contest.date, 64), WRITE_IN_NONPARTISAN, holidays),
     ),
     signatures: computed({ kind: 'none' }, WRITE_IN_NONPARTISAN),
-  };
-  // The district's designated election official takes the affidavit. The board
-  // secretary provision in 22-31-107(2) is for the petition and written notice.
-  const year = yearOf(contest.date);
-  if (
-    office.state !== 'CO' ||
-    office.officeTypeId !== 'school-board' ||
-    office.templateKey !== 'board-of-education' ||
-    office.schedule !== CO_SCHOOL_BOARD ||
-    office.jurisdictionKind !== 'school_district' ||
-    office.partisan !== false ||
-    contest.party !== null ||
-    !isOdd(year) ||
-    contest.date !== schoolElectionDay(year) ||
-    !fromDay(LOCAL_AFFIDAVIT, contest)
-  )
-    return affidavit;
-  return {
-    ...affidavit,
-    whereToFile: computed('the school district’s designated election official', LOCAL_AFFIDAVIT),
+    whereToFile: fromDay(LOCAL_AFFIDAVIT, contest)
+      ? computed(
+          office.officeTypeId === 'school-board'
+            ? 'the school district’s designated election official'
+            : 'the designated election official',
+          LOCAL_AFFIDAVIT,
+        )
+      : null,
   };
 }
 

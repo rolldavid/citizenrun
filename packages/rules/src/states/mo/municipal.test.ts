@@ -64,7 +64,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures: MO_MUNICIPAL_FIXTURES,
   declaredRules,
-  officialHosts: ['sos.mo.gov'],
+  officialHosts: ['sos.mo.gov', 'www.stlouis-mo.gov'],
   // Every office of the family is elected without a party primary (RSMo 115.124, 115.127.5).
   partisanOfficeTypes: [],
   partyPrimaryExempt: false,

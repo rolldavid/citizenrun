@@ -53,7 +53,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures: SD_SPECIAL_DISTRICTS_FIXTURES,
   declaredRules,
-  officialHosts: ['sdsos.gov', 'sdlegislature.gov'],
+  officialHosts: ['sdsos.gov', 'sdlegislature.gov', 'www.scstatehouse.gov'],
   // Conservation district supervisors are elected on a nonpartisan ballot (38-8-39).
   partisanOfficeTypes: [],
   partyPrimaryExempt: false,
@@ -159,7 +159,7 @@ describe('SD special-district rules', () => {
     );
     expect(track?.closesOn.citation.quote).toContain('on or before July first');
     expect(track?.closesTime).toBeNull();
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(
       rules.filingTracks({
         office: SUPERVISOR,

@@ -65,7 +65,7 @@ describe('fixtures reproduce the published calendars', () => {
     fixtures: NJ_STATEWIDE_FIXTURES,
     declaredRules,
     // The Division of Elections' host.
-    officialHosts: ['www.nj.gov'],
+    officialHosts: ['www.nj.gov', 'dspace.njstatelib.org'],
     // The Lieutenant Governor is left out: the Governor's candidate selects the running mate, so the
     // office has no primary and no petition of its own (art. V, § I, ¶ 4; N.J.S.A. 19:3-2.1).
     partisanOfficeTypes: ['governor', 'us-senate', 'us-house', 'state-senate', 'state-house'],
