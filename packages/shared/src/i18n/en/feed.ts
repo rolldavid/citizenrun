@@ -82,5 +82,6 @@ export const feed = {
     countGapsTitle: 'Not known yet means not known yet',
     countGapsBody: 'We never fill a gap with a guess, and we never show a chance of winning.',
     footer: 'Free, and built from public records.',
+    corrections: 'Corrections',
   },
 } as const;

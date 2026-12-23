@@ -94,9 +94,13 @@ export function LandingFooter({
         </Text>
       </View>
       <View style={LINKS}>
-        <FooterLink label={t('method:title')} href="/how-we-count" testID="landing.footer-method" />
         <FooterLink
-          label={t('method:section.corrections')}
+          label={t('common:ui.nav.method')}
+          href="/how-we-count"
+          testID="landing.footer-method"
+        />
+        <FooterLink
+          label={t('feed:landing.corrections')}
           href="/corrections"
           testID="landing.footer-corrections"
         />

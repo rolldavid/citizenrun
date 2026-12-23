@@ -18,16 +18,7 @@ import { useFontsReady } from '@/ui/fonts';
 import { useTheme } from '@/ui/theme';
 import { color, issue, radius, rule, size, space } from '@/ui/tokens';
 
-const NAMESPACES = [
-  'feed',
-  'cards',
-  'common',
-  'office',
-  'post',
-  'nudges',
-  'method',
-  'settings',
-] as const;
+const NAMESPACES = ['feed', 'cards', 'common', 'office', 'post', 'nudges', 'settings'] as const;
 
 /** The translator and the drawing context of the page's canvases and lines. */
 export function useLandingText(): { t: TFunction; ctx: CardContext } {

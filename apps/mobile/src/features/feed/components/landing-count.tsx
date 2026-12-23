@@ -70,7 +70,7 @@ export function LandingCount({ layout }: { layout: LandingLayout }): JSX.Element
     <View testID="landing.count">
       <View style={HEADING}>
         <Text role="eyebrow" tone="brand" heading={2}>
-          {t('method:title')}
+          {t('common:ui.nav.method')}
         </Text>
         <MoreLink
           label={t('feed:landing.countMore')}

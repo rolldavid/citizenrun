@@ -243,10 +243,18 @@ describe('LandingScreenView', () => {
     draw({ ...landingSample, publicPage: { ...landingSample.publicPage, onOpenInApp } }, DESKTOP);
     const footer = screen.getByTestId('landing.footer');
     const href = (id: string): string | null => within(footer).getByTestId(id).getAttribute('href');
-    expect(href('landing.footer-method')).toBe('/how-we-count');
     expect(href('landing.footer-corrections')).toBe('/corrections');
     expect(href('landing.footer-terms')).toMatch(/\/terms$/);
     expect(href('landing.footer-privacy')).toMatch(/\/privacy$/);
+    // The record, funding and method catalogs load with their own screens, so none is read here.
+    expect(href('landing.footer-method')).toBe('/how-we-count');
+    expect(within(footer).getByTestId('landing.footer-method').textContent).toBe('How we count');
+    expect(within(footer).getByTestId('landing.footer-corrections').textContent).toBe(
+      'Corrections',
+    );
+    for (const namespace of ['record', 'funding', 'method']) {
+      expect(document.body.innerHTML).not.toContain(`${namespace}:`);
+    }
     fireEvent.click(within(footer).getByTestId('landing.get-app'));
     expect(onOpenInApp).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('public.footer')).toBeNull();
