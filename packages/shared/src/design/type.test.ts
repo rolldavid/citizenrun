@@ -76,6 +76,11 @@ describe('the faces', () => {
 });
 
 describe('font coverage', () => {
+  it('fontCovers passes over line breaks and tabs, which no font draws', () => {
+    expect(fontCovers('regular', 'Vote\non Tuesday\r\n\tat noon')).toBe(true);
+    expect(fontCovers('regular', 'Vote\nKaʻū')).toBe(false);
+  });
+
   it('fontCovers knows the okina is missing and Vietnamese is covered', () => {
     expect(fontCovers('semibold', 'Kaʻū')).toBe(false);
     expect(fontCovers('semibold', 'Nguyễn')).toBe(true);
