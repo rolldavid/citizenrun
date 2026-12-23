@@ -63,15 +63,29 @@ function focusFirstOf(page: Document, stops: readonly HTMLElement[]): boolean {
   return false;
 }
 
-/** Moves the focus to the frame itself: what a dialog with no control has to hold it. */
+/**
+ * Moves the focus to the frame itself: what a dialog with no control has to hold it. What the
+ * dialog holds may arrive after it opens; the focus then goes on to the first Tab stop, where the
+ * focus of a dialog starts.
+ */
 function focusFrame(page: Document, frame: HTMLElement): boolean {
   // The frame is no Tab stop, and takes the focus from a script only, for as long as it keeps it:
   // the modal gives a focus it wraps to the first element that can hold one.
   if (!frame.hasAttribute('tabindex')) {
     frame.setAttribute('tabindex', '-1');
+    const arrivals =
+      typeof MutationObserver === 'function'
+        ? new MutationObserver(() => {
+            if (page.activeElement === frame) {
+              focusFirstOf(page, tabStopsOf(frame));
+            }
+          })
+        : null;
+    arrivals?.observe(frame, { childList: true, subtree: true });
     frame.addEventListener(
       'blur',
       () => {
+        arrivals?.disconnect();
         frame.removeAttribute('tabindex');
       },
       { once: true },

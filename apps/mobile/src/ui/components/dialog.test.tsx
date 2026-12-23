@@ -587,6 +587,29 @@ describe('Dialog', () => {
       expect(frame.hasAttribute('tabindex')).toBe(false);
     });
 
+    it('moves the focus from the frame to the first control that arrives after it opened', async () => {
+      cleanup();
+      const view = renderWithProviders(<Dialog {...probe()} />);
+      const frame = screen.getByTestId(PROBE);
+      await focusScrim();
+      expect(document.activeElement).toBe(frame);
+      await act(async () => {
+        view.rerender(
+          <Dialog
+            {...probe({
+              actions: [
+                { ...STAY, onPress: never },
+                { ...LEAVE, onPress: never },
+              ],
+            })}
+          />,
+        );
+        await Promise.resolve();
+      });
+      expect(document.activeElement).toBe(screen.getByTestId('probe.stay'));
+      expect(frame.hasAttribute('tabindex')).toBe(false);
+    });
+
     it('wraps from a text field, which lets no key press past it', () => {
       draw(
         probe({
