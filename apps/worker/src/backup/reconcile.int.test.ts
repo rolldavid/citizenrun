@@ -4,6 +4,7 @@ import {
   createTestBoss,
   getTestBucket,
   getTestDb,
+  insertAdminAction,
   insertComment,
   insertPost,
   insertPostMedia,
@@ -218,6 +219,7 @@ async function userRow(id: string) {
       deletionRequestedAt: users.deletionRequestedAt,
       suspendedAt: users.suspendedAt,
       suspendedReason: users.suspendedReason,
+      under13: users.under13,
     })
     .from(users)
     .where(eq(users.id, id));
@@ -443,7 +445,7 @@ describe('restore reconciliation', () => {
 
     expect(report.moderation.applied).toBe(1);
     const c = await userRow(fixture.c);
-    expect(c).toMatchObject({ status: 'deleting', suspendedReason: 'under_18' });
+    expect(c).toMatchObject({ status: 'deleting', suspendedReason: 'under_18', under13: false });
     expect(c?.deletionRequestedAt?.toISOString()).toBe(at);
     expect(c?.suspendedAt?.toISOString()).toBe(at);
     expect(await sessionCount(fixture.c)).toBe(0);
@@ -451,6 +453,80 @@ describe('restore reconciliation', () => {
     expect(queued.map((job) => job.data)).toEqual([{ userId: fixture.c, skipDeferral: false }]);
     expect(await auditRows()).toHaveLength(1);
   });
+
+  // A backup from before the finding: the replay entry is all that carries it.
+  it('an under-13 suspension deletes and keeps nothing', async () => {
+    const fixture = await buildFixture();
+    const post = await insertPost(getTestDb(), { authorId: fixture.c });
+    await insertReport(getTestDb(), { targetType: 'post', targetId: post.id });
+    await writeModeration({
+      ...suspension(fixture.c, 'under_18', atAfter(fixture, 1)),
+      under13: true,
+    });
+
+    const report = await reconcile(fixture);
+
+    expect(report.invalidEntries).toBe(0);
+    expect(report.moderation.applied).toBe(1);
+    const c = await userRow(fixture.c);
+    expect(c).toMatchObject({ status: 'deleting', suspendedReason: 'under_18', under13: true });
+    const payload = { userId: fixture.c, skipDeferral: true };
+    expect((await peekQueue('account.delete')).map((job) => job.data)).toEqual([payload]);
+    expect((await reconcile(fixture)).moderation).toMatchObject({ applied: 0, unchanged: 1 });
+    expect(await peekQueue('account.delete')).toHaveLength(1);
+
+    expect((await runJob(accountDelete, payload)).outcome).toBe('completed');
+    expect(await userRow(fixture.c)).toBeUndefined();
+    expect(await postRow(post.id)).toBeUndefined();
+  });
+
+  it('an under-13 account whose deletion had finished keeps nothing', async () => {
+    const fixture = await buildFixture();
+    await writeModeration({
+      ...suspension(fixture.c, 'under_18', atAfter(fixture, 1)),
+      under13: true,
+    });
+    await writeDeletion(fixture.c, atAfter(fixture, 2));
+
+    await reconcile(fixture);
+
+    // The deletion entry is replayed first, before the finding is known.
+    const queued = await peekQueue('account.delete');
+    expect(queued.map((job) => job.data)).toContainEqual({
+      userId: fixture.c,
+      skipDeferral: true,
+    });
+  });
+
+  // A backup from after the finding: the restored rows say it, and no entry is replayed for it.
+  it.each(['store signal', 'admin'] as const)(
+    "a deletion of a %s's under-13 account in the backup keeps nothing",
+    async (finder) => {
+      const fixture = await buildFixture();
+      await getTestDb()
+        .update(users)
+        .set({
+          status: 'deleting',
+          suspendedAt: new Date(),
+          suspendedReason: 'under_18',
+          deletionRequestedAt: new Date(),
+          ...(finder === 'store signal' ? { under13: true } : {}),
+        })
+        .where(eq(users.id, fixture.c));
+      if (finder === 'admin') {
+        await insertAdminAction(getTestDb(), {
+          action: 'user.suspend',
+          target: { type: 'user', id: fixture.c, reason: 'under_18', under_13: true },
+        });
+      }
+      await writeDeletion(fixture.c, atAfter(fixture, 1));
+
+      expect((await reconcile(fixture)).deletions.alreadyDeleting).toBe(1);
+      expect((await peekQueue('account.delete')).map((job) => job.data)).toEqual([
+        { userId: fixture.c, skipDeferral: true },
+      ]);
+    },
+  );
 
   it('copies a missing object back and removes a post whose object is gone', async () => {
     const fixture = await buildFixture();

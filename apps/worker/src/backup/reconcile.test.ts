@@ -446,6 +446,23 @@ describe('runReconcile', () => {
     expect(report.moderation).toEqual({ entries: 2, applied: 1, unchanged: 0, targetMissing: 1 });
   });
 
+  it('hands on the under-13 finding of a suspension', async () => {
+    const world = emptyWorld();
+    world.users = [USER_B];
+    const entry = {
+      ...userEntry('user_suspended', USER_B, at(HOUR_MS)),
+      reason: 'under_18',
+      under13: true,
+    };
+    world.replay.set('replay/moderation/2027-03-09/a.json', entry);
+    const { named, run } = harness(world);
+
+    const report = await run();
+
+    expect(report.invalidEntries).toBe(0);
+    expect(named('applyModeration').map((call) => call.args[0])).toEqual([entry]);
+  });
+
   it('an invalid entry is counted and skipped', async () => {
     const world = emptyWorld();
     world.users = [USER_A];
