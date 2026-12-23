@@ -380,10 +380,18 @@ describe('buildOfficeThumb', () => {
       'captionMeeting',
       'captionDay',
       'captionVotes',
+      'captionYears_one',
+      'captionYears_other',
     ]);
     for (const [key, after] of captions) {
       // The widest figure each unit is written with, after the estimate word.
-      const value = { captionYear: '$999.9K', captionMonth: '$99,999', captionVotes: '99.9M' }[key];
+      const value = {
+        captionYear: '$999.9K',
+        captionMonth: '$99,999',
+        captionVotes: '99.9M',
+        captionYears_one: '1',
+        captionYears_other: '99',
+      }[key];
       const figure = { before: t('common:about'), value: value ?? '$999', after };
       const width = measureText(figure.value, { face: 'bold', size: figureSize(figure) });
       expect(width + figureWordsWidth(figure), key).toBeLessThanOrEqual(TILE_MEASURE);
@@ -401,7 +409,7 @@ describe('buildOfficeThumb', () => {
         true,
       );
     }
-    expect(Object.keys(cards.thumb)).toHaveLength(11);
+    expect(Object.keys(cards.thumb)).toHaveLength(14);
   });
 });
 
