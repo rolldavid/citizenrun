@@ -18,7 +18,7 @@ import { addressHashOf } from '../../middleware/rate-limit.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { insertEmailCode, insertIdentity } from '../../testing/factories.ts';
+import { insertEmailCode, insertIdentity, insertSession } from '../../testing/factories.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
 
@@ -489,6 +489,45 @@ describe('POST /v1/auth/email/verify', () => {
     );
     expect((await userByEmail('has@example.test'))?.id).toBe(withEmail.id);
     expect(await queuedJobs(testApp.deps.db, 'notify.email')).toHaveLength(1);
+  });
+
+  it('add_email is refused in a restored session and keeps the code', async () => {
+    const user = await insertUser(testApp.deps.db, { email: null });
+    const createdAt = testApp.deps.clock.now();
+    const { token } = await insertSession(testApp.deps.db, {
+      userId: user.id,
+      platform: 'android',
+      authenticatedAt: new Date(createdAt.getTime() - 12 * HOUR_MS),
+      createdAt,
+    });
+    const { row, pendingToken, code } = await challenge('restored@example.test');
+    const body = { pendingToken, code, intent: 'add_email' };
+    await expectError(
+      await verify(body, { auth: { kind: 'bearer', token } }),
+      403,
+      'recent_sign_in_required',
+    );
+    // A wrong code gets the same answer and costs no attempt.
+    await expectError(
+      await verify({ ...body, code: otherThan(code) }, { auth: { kind: 'bearer', token } }),
+      403,
+      'recent_sign_in_required',
+    );
+    expect((await challengeRow(row.id))?.attempts).toBe(0);
+    expect(await userByEmail('restored@example.test')).toBeUndefined();
+
+    // A session that began with a sign-in, however old, adds it with the same code.
+    const signedInAt = new Date(createdAt.getTime() - 30 * DAY_MS);
+    const old = await insertSession(testApp.deps.db, {
+      userId: user.id,
+      platform: 'android',
+      authenticatedAt: signedInAt,
+      createdAt: signedInAt,
+    });
+    const info = await expectSignedIn(
+      await verify(body, { auth: { kind: 'bearer', token: old.token } }),
+    );
+    expect(info.me.email).toBe('restored@example.test');
   });
 
   it('a sign-in replaces the carried session', async () => {

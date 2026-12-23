@@ -44,6 +44,9 @@ describe('rate-limit policies', () => {
       ],
       'auth.nonce': [{ subject: 'ip', action: 'auth_nonce', limit: 60, window: '1h', store: 'db' }],
       'auth.token': [{ subject: 'ip', action: 'auth_token', limit: 60, window: '1h', store: 'db' }],
+      'auth.restoreKey': [
+        { subject: 'user', action: 'restore_key', limit: 20, window: '1h', store: 'db' },
+      ],
       'auth.appleCallback': [
         { subject: 'ip', action: 'apple_callback', limit: 30, window: '1h', store: 'db' },
       ],
