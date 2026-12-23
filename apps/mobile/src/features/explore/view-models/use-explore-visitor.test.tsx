@@ -1,5 +1,6 @@
 import type {
   ExploreItemPage,
+  MapPlace,
   OfficeListPage,
   OfficeSummary,
   PersonSummary,
@@ -254,6 +255,57 @@ describe('Explore for a visitor', () => {
     });
     expect(routerCalls).toEqual([{ op: 'push', path: district }]);
     expect(takePendingAction()).toMatchObject({ action: { kind: 'follow_office' } });
+  });
+
+  it('a press on a county lists its offices by level, and their buttons ask for an account', async () => {
+    const county = '01890000-0000-7000-8000-000000000502';
+    useRoutes({
+      [`GET /v1/map/places/${county}`]: json(200, {
+        district: {
+          id: county,
+          tileId: 502,
+          name: 'Fixture County',
+          level: 'county',
+          geometryQuality: 'exact',
+        },
+        kind: 'county',
+        state: 'ZZ',
+        complete: true,
+        total: 1,
+        groups: [{ level: 'county', count: 1, approximate: 0, types: [] }],
+      } satisfies MapPlace),
+      'GET /v1/offices': json(200, { ...LIST, items: [TREASURER], total: 1 }),
+    });
+    const hook = await loaded('map');
+    await until(() => dataOf(hook).map.props !== null);
+    act(() => {
+      dataOf(hook).map.props?.onSelectionChange(
+        {
+          kind: 'district',
+          districtId: county,
+          tileId: 502,
+          level: 'county',
+          districtKind: 'county',
+          name: 'Fixture County',
+          officeCount: 1,
+          outline: null,
+        },
+        'press',
+      );
+    });
+    const rows = () => dataOf(hook).map.sheet?.byLevel?.groups[0]?.offices ?? [];
+    await until(() => rows().length > 0);
+    expect(dataOf(hook).map.sheet?.byLevel).toMatchObject({ status: 'ready', total: 1 });
+    expect(requests('GET', '/v1/offices').at(-1)?.query).toMatchObject({
+      place: county,
+      level: 'county',
+    });
+    expect(stub.requests.filter((request) => request.path.startsWith('/v1/me'))).toEqual([]);
+    act(() => {
+      rows()[0]?.actions.onRun();
+    });
+    expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Fexplore' }]);
+    expect(takePendingAction()?.action).toMatchObject({ kind: 'run', officeId: TREASURER.id });
   });
 
   it('reads the grid once the session is known to be absent, not before', async () => {
