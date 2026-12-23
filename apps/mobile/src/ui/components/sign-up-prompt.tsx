@@ -1,0 +1,157 @@
+import type { JSX } from 'react';
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
+
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { size, space } from '@/ui/tokens';
+
+import { Button } from './button';
+import { IconButton } from './icon-button';
+import { Sheet } from './sheet';
+import { SubjectCard } from './sign-up-subject';
+import type { SignUpSubject } from './sign-up-subject';
+import { signUpWords } from './sign-up-words';
+import type { AccountActionKind } from './sign-up-words';
+import { Text } from './text';
+
+export type { SignUpSubject } from './sign-up-subject';
+export type { AccountActionKind } from './sign-up-words';
+
+export type SignUpMethod = 'apple' | 'google' | 'email';
+
+export type SignUpPromptProps = {
+  open: boolean;
+  /** The close button, Esc and a press on the scrim. The focus goes back to what opened it. */
+  onClose: () => void;
+  /** What the person pressed. */
+  action: AccountActionKind;
+  /** What it is about; null where the caller has nothing to show, and the prompt starts at its heading. */
+  subject: SignUpSubject | null;
+  /** The providers this build offers. One with no key set is left out. */
+  providers: { apple: boolean; google: boolean };
+  /** A way to sign up was chosen: the caller keeps the action and opens sign-in with that way. */
+  onMethod: (method: SignUpMethod) => void;
+  onLogIn: () => void;
+  testID?: string;
+};
+
+const HEADING: ViewStyle = { marginTop: space.x4 };
+const BODY: ViewStyle = { marginTop: space.x2 };
+const METHODS: ViewStyle = { marginTop: space.x4, gap: space.x2 };
+const FOOT: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  justifyContent: 'center',
+  marginTop: space.x3,
+};
+// In the frame's corner, over its padding. Last in the tree, so the focus starts on the first way in.
+const CLOSE: ViewStyle = { position: 'absolute', top: -space.x4, right: -space.x4 };
+// A sheet has its grabber above the content, and no padding there.
+const CLOSE_SHEET: ViewStyle = { ...CLOSE, top: -space.x1 };
+// The subject, or the heading where there is none, ends before the close button.
+const CLEAR_OF_CLOSE: ViewStyle = { marginRight: size.target - space.x4 + space.x2 };
+
+/**
+ * C-SignUpPrompt: asked in place when a visitor presses something that needs an account. What they
+ * pressed is the first thing in it, then one sentence about what happens after, and the ways to
+ * sign up. A dialog from medium up and a sheet on a phone.
+ */
+export function SignUpPrompt({
+  open,
+  onClose,
+  action,
+  subject,
+  providers,
+  onMethod,
+  onLogIn,
+  testID = 'sign-up-prompt',
+}: SignUpPromptProps): JSX.Element {
+  const { t } = useTranslation(['common', 'auth']);
+  const { breakpoint } = useBreakpoint();
+  const words = signUpWords(t, action, subject?.title ?? '');
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      label={words.title}
+      dialogWidth={size.signUpDialog}
+      testID={testID}
+    >
+      <View>
+        {subject === null ? null : (
+          <View style={CLEAR_OF_CLOSE}>
+            <SubjectCard subject={subject} />
+          </View>
+        )}
+        <View style={subject === null ? CLEAR_OF_CLOSE : HEADING}>
+          <Text role="title" heading={2}>
+            {words.title}
+          </Text>
+        </View>
+        <View style={BODY}>
+          <Text role="body" tone="secondary">
+            {words.body}
+          </Text>
+        </View>
+        <View style={METHODS}>
+          {providers.apple ? (
+            <Button
+              variant="secondary"
+              size="lg"
+              fullWidth={true}
+              label={t('auth:methods.apple')}
+              testID={`${testID}-apple`}
+              onPress={() => {
+                onMethod('apple');
+              }}
+            />
+          ) : null}
+          {providers.google ? (
+            <Button
+              variant="secondary"
+              size="lg"
+              fullWidth={true}
+              label={t('auth:methods.google')}
+              testID={`${testID}-google`}
+              onPress={() => {
+                onMethod('google');
+              }}
+            />
+          ) : null}
+          <Button
+            variant="primary"
+            size="lg"
+            fullWidth={true}
+            label={t('auth:methods.email')}
+            testID={`${testID}-email`}
+            onPress={() => {
+              onMethod('email');
+            }}
+          />
+        </View>
+        <View style={FOOT}>
+          <Text role="caption" tone="secondary">
+            {t('common:ui.signUp.haveAccount')}
+          </Text>
+          <Button
+            variant="quiet"
+            size="sm"
+            label={t('common:ui.visitor.logIn')}
+            testID={`${testID}-log-in`}
+            onPress={onLogIn}
+          />
+        </View>
+        <View style={breakpoint === 'compact' ? CLOSE_SHEET : CLOSE}>
+          <IconButton
+            icon="close"
+            label={t('common:ui.close')}
+            testID={`${testID}-close`}
+            onPress={onClose}
+          />
+        </View>
+      </View>
+    </Sheet>
+  );
+}

@@ -14,6 +14,7 @@ import * as actionRowFixtures from '@/ui/components/action-row.fixtures';
 import * as addressFieldFixtures from '@/ui/components/address-field.fixtures';
 import * as attachmentPreviewFixtures from '@/ui/components/attachment-preview.fixtures';
 import * as avatarStackFixtures from '@/ui/components/avatar-stack.fixtures';
+import * as accountMenuFixtures from '@/ui/components/account-menu.fixtures';
 import * as avatarFixtures from '@/ui/components/avatar.fixtures';
 import * as bannerFixtures from '@/ui/components/banner.fixtures';
 import * as basisSheetFixtures from '@/ui/components/basis-sheet.fixtures';
@@ -121,6 +122,7 @@ import * as notificationRowFixtures from '@/ui/components/notification-row.fixtu
 import * as officeCardFixtures from '@/ui/components/office-card.fixtures';
 import * as officeRowFixtures from '@/ui/components/office-row.fixtures';
 import * as officeTileFixtures from '@/ui/components/office-tile.fixtures';
+import * as pendingActionRowFixtures from '@/ui/components/pending-action-row.fixtures';
 import * as personRowFixtures from '@/ui/components/person-row.fixtures';
 import * as petitionTrackerFixtures from '@/ui/components/petition-tracker.fixtures';
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
@@ -149,6 +151,7 @@ import * as segmentedControlFixtures from '@/ui/components/segmented-control.fix
 import * as selectFixtures from '@/ui/components/select.fixtures';
 import * as sharedItemCardFixtures from '@/ui/components/shared-item-card.fixtures';
 import * as sheetFixtures from '@/ui/components/sheet.fixtures';
+import * as signUpPromptFixtures from '@/ui/components/sign-up-prompt.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
 import * as sourceLinkFixtures from '@/ui/components/source-link.fixtures';
 import * as spotlightCarouselFixtures from '@/ui/components/spotlight-carousel.fixtures';
@@ -291,6 +294,17 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-Dialog', slug: 'dialog', states: Object.keys(dialogFixtures.STATES) },
   { id: 'C-Popover', slug: 'popover', states: Object.keys(popoverFixtures.STATES) },
   { id: 'C-Menu', slug: 'menu', states: Object.keys(menuFixtures.STATES) },
+  { id: 'C-AccountMenu', slug: 'account-menu', states: Object.keys(accountMenuFixtures.STATES) },
+  {
+    id: 'C-SignUpPrompt',
+    slug: 'sign-up-prompt',
+    states: Object.keys(signUpPromptFixtures.STATES),
+  },
+  {
+    id: 'C-PendingActionRow',
+    slug: 'pending-action-row',
+    states: Object.keys(pendingActionRowFixtures.STATES),
+  },
   { id: 'C-Tooltip', slug: 'tooltip', states: Object.keys(tooltipFixtures.STATES) },
   { id: 'C-Toast', slug: 'toast', states: Object.keys(toastFixtures.STATES) },
   { id: 'C-FormField', slug: 'form-field', states: Object.keys(formFieldFixtures.STATES) },
@@ -809,6 +823,9 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-Dialog',
       'C-Popover',
       'C-Menu',
+      'C-AccountMenu',
+      'C-SignUpPrompt',
+      'C-PendingActionRow',
       'C-Tooltip',
       'C-Toast',
       'C-FormField',

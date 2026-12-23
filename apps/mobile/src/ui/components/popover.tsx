@@ -29,8 +29,11 @@ export type PopoverProps = {
   placement?: PopoverPlacement;
   /** Default the anchor's width; never under `size.popoverMin`. */
   width?: number;
-  /** Default true; false for a list of rows. */
-  padded?: boolean;
+  /**
+   * Default true. False for a list of rows, which reach its edges; 'rows' for a list that keeps a
+   * small margin round its rows, as the account menu does.
+   */
+  padded?: boolean | 'rows';
   /** The accessible name. */
   label: string;
   testID: string;
@@ -101,6 +104,7 @@ const SURFACE: ViewStyle = {
   overflow: 'hidden',
 };
 const PADDED: ViewStyle = { padding: space.x6 };
+const PADDED_ROWS: ViewStyle = { padding: space.x2 };
 // Takes no room and draws no ring: it only gives focus somewhere to stand.
 const FOCUS_REST: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 
@@ -285,7 +289,8 @@ export function Popover({
               {
                 backgroundColor: theme.color.surface,
                 // A box of text is a card; a list of rows takes the control radius.
-                borderRadius: padded ? radius.card : radius.control,
+                borderRadius:
+                  padded === 'rows' ? radius.row : padded ? radius.card : radius.control,
                 ...elevationStyle(theme.name, 'overlay'),
                 width: surfaceWidth,
                 top: (placed?.top ?? 0) + insets.top,
@@ -298,7 +303,7 @@ export function Popover({
             <ScrollView
               scrollEnabled={placed !== null && natural !== null && natural > placed.maxHeight}
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={padded ? PADDED : null}
+              contentContainerStyle={padded === 'rows' ? PADDED_ROWS : padded ? PADDED : null}
               onContentSizeChange={(_width, height) => {
                 setContentHeight(height);
               }}

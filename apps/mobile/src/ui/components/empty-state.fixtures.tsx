@@ -49,6 +49,12 @@ export const STATES = {
     body: 'It may have been moved or removed.',
     action: { label: 'Go to Home', href: '/', testID: 'gallery.empty-state-home' },
   },
+  // The whole of a pane or a column that has nothing in it: centered both ways.
+  fill: {
+    fill: true,
+    title: 'Pick a conversation',
+    body: 'Your messages open here.',
+  },
   longText: {
     title: 'No offices match Wren County Board of Equalization and Assessment Appeals, District 4.',
     body: 'Try a shorter name, or look through every office in Wren County. Offices are added as each county publishes its filing calendar.',

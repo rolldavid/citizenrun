@@ -42,7 +42,13 @@ export type DialogProps = {
 };
 
 /** C-Dialog's props with a title that may be absent: a sheet in its dialog form has none of its own. */
-export type DialogFrameProps = Omit<DialogProps, 'title'> & { title: string | null };
+export type DialogFrameProps = Omit<DialogProps, 'title'> & {
+  title: string | null;
+  /** The accessible name of a frame with no title: its caller draws the heading. */
+  label?: string;
+  /** The widest the small frame is drawn. Default size.dialogMax. */
+  width?: number;
+};
 
 type DialogAction = NonNullable<DialogProps['actions']>[number];
 
@@ -160,6 +166,8 @@ export function DialogFrame({
   body,
   actions = NO_ACTIONS,
   dismissible = true,
+  label,
+  width,
   testID,
   children,
 }: DialogFrameProps): JSX.Element {
@@ -213,7 +221,7 @@ export function DialogFrame({
             role={destructive ? 'alertdialog' : 'dialog'}
             aria-modal={true}
             aria-labelledby={heading === null ? undefined : titleId}
-            aria-label={large && title !== null ? title : undefined}
+            aria-label={large && title !== null ? title : heading === null ? label : undefined}
             accessibilityViewIsModal={true}
             testID={testID}
             onFocus={(event) => {
@@ -224,6 +232,7 @@ export function DialogFrame({
             }}
             style={[
               large ? FRAME_LG : FRAME_SM,
+              large || width === undefined ? null : { maxWidth: width },
               elevationStyle(theme.name, 'overlay'),
               { backgroundColor: theme.color.surface },
               holdsFocus ? focusRingStyle(theme, radius.card) : null,
