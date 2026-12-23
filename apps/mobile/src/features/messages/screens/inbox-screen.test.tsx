@@ -242,6 +242,19 @@ afterEach(() => {
   toasts.show.mockClear();
 });
 
+/** The roles of everything a person can press, tick, choose or type in. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on the page has a name a screen reader says. */
+function expectNamedControls(said: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(
+      screen.queryAllByRole(role, { name: /\S/u }),
+      `${said}: a ${role} with no name`,
+    ).toHaveLength(screen.queryAllByRole(role).length);
+  }
+}
+
 describe('InboxScreenView and RequestsScreenView', () => {
   it('the fixtures hold the states', () => {
     expect(INBOX_NAMES).toEqual(
@@ -274,16 +287,18 @@ describe('InboxScreenView and RequestsScreenView', () => {
   });
 
   // Every fixture renders: one case each, so none waits on the others where the runner is slow.
-  for (const name of [...INBOX_NAMES, ...REQUESTS_NAMES]) {
-    it(`${name} renders at compact and at expanded`, () => {
+  for (const name of Object.keys(FIXTURES)) {
+    it(`renders every fixture with named controls: ${name}`, () => {
       const errors = vi.spyOn(console, 'error');
       const warnings = vi.spyOn(console, 'warn');
       expectFixture(name, COMPACT);
+      expectNamedControls(`${name} at compact`);
       // One screen with a way back.
       expect(screen.getByTestId('messages.inbox-screen')).toBeTruthy();
       expect(screen.queryByTestId('messages.list-pane')).toBeNull();
       expect(screen.queryByTestId('messages.pane-empty')).toBeNull();
       expectFixture(name, EXPANDED);
+      expectNamedControls(`${name} at expanded`);
       // The list beside the pane that waits for a thread.
       expect(screen.getByTestId('messages.list-pane')).toBeTruthy();
       expect(screen.getByTestId('messages.pane-empty')).toBeTruthy();
@@ -453,7 +468,9 @@ describe('InboxScreenView and RequestsScreenView', () => {
     const onNewMessage = vi.fn();
     drawView(<InboxScreenView vm={withData('inboxEmpty', { onNewMessage })} />);
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No messages yet.');
-    expect(screen.getByText('Message someone from their profile.')).toBeTruthy();
+    expect(
+      screen.getByText("Message someone from their profile, or tap I'll help on a candidate."),
+    ).toBeTruthy();
     fireEvent.click(screen.getByTestId('messages.empty-new'));
     expect(onNewMessage).toHaveBeenCalledTimes(1);
     expect(rows()).toHaveLength(0);
@@ -682,9 +699,9 @@ describe('InboxScreenView and RequestsScreenView', () => {
     for (const viewport of [COMPACT, EXPANDED]) {
       onRetry.mockClear();
       drawView(<InboxScreenView vm={{ status: 'error', code: 'internal', onRetry }} />, viewport);
-      expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(
-        'Something went wrong on our side. Try again.',
-      );
+      // The heading says what happened, and the code's sentence stands under it.
+      expect(screen.getByRole('heading', { level: 2 }).textContent).toBe("This didn't load.");
+      expect(screen.getByText('Something went wrong on our side. Try again.')).toBeTruthy();
       const retry = screen.getByTestId('messages.retry');
       expect(retry.textContent).toBe('Try again');
       fireEvent.click(retry);
