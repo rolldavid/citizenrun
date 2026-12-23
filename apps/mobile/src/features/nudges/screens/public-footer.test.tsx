@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { getI18n } from '@/lib/i18n';
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 
 import type { PublicPageChrome } from '../view-models/public-page.types';
 
@@ -97,5 +97,23 @@ describe('PublicFooter', () => {
     const anchor = screen.getByTestId('public.open-in-app').parentElement;
     expect(anchor?.children).toHaveLength(1);
     expect(anchor?.contains(screen.getByTestId('public.sign-up'))).toBe(false);
+  });
+
+  it('puts Open in app before Sign up at every width', () => {
+    for (const [width, height] of [
+      [390, 844],
+      [820, 1180],
+      [1440, 900],
+    ] as const) {
+      setViewport(width, height);
+      draw(chrome(), 'public.footer');
+      const openInApp = screen.getByTestId('public.open-in-app');
+      const signUp = screen.getByTestId('public.sign-up');
+      expect(
+        openInApp.compareDocumentPosition(signUp) & Node.DOCUMENT_POSITION_FOLLOWING,
+        String(width),
+      ).not.toBe(0);
+    }
+    setViewport(390, 844);
   });
 });
