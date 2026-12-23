@@ -49,7 +49,7 @@ function filterOf(change: Partial<ExploreFilters>, issueId: string | null = null
 
 /** The value MapLibre gives the expression for the feature. */
 function evaluated(expression: StyleExpression, properties: Record<string, unknown>): unknown {
-  const made = createExpression(expression as unknown[], 'layers[0].paint.fill-opacity');
+  const made = createExpression(expression, 'layers[0].paint.fill-opacity');
   if (made.result === 'error') throw new Error(made.value.map((each) => each.message).join('; '));
   return made.value.evaluate({ zoom: 9 }, { type: 'Polygon', properties });
 }
