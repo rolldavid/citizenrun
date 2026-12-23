@@ -187,6 +187,19 @@ describe('L-headline-deadline', () => {
     expect(await headline(second)).toEqual(before);
   });
 
+  it('an election whose headline already holds is not written', async () => {
+    const id = await electionWith([
+      { track: 'party_primary', closesOn: '2027-03-05', petitionDue: '2027-02-20' },
+    ]);
+    const withoutTracks = await electionWith([]);
+    expect(await recomputeHeadlineDeadlines(getTestDb(), [id, withoutTracks])).toBe(0);
+    await getTestDb().execute(
+      sql`update filing_tracks set closes_on = '2027-03-04' where election_id = ${id}`,
+    );
+    expect(await recomputeHeadlineDeadlines(getTestDb(), [id, withoutTracks])).toBe(1);
+    expect((await headline(id))?.filing_deadline).toBe('2027-03-04');
+  });
+
   it('an empty list returns 0 and sends nothing', async () => {
     let sent = 0;
     const counting = {
