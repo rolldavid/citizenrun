@@ -560,8 +560,13 @@ describe('Connecticut statute pass, statewide', () => {
       'treasurer',
       'comptroller',
       'attorney-general',
+      'teachers-retirement-board-active-teachers',
+      'teachers-retirement-board-retired-and-active-teachers',
+      'teachers-retirement-board-bargaining-unit-teacher',
+      'teachers-retirement-board-retired-members',
     ]);
-    // One body's quote is never another body's.
+    // One body's quote is never another body's (the four Teachers' Retirement Board entries are
+    // seats on the same board, sharing § 10-183l(a)(1)).
     const quoteOwners = new Map<string, Set<string>>();
     for (const entry of fragment.template.statewide) {
       for (const power of entry.powers) {
@@ -569,7 +574,9 @@ describe('Connecticut statute pass, statewide', () => {
       }
     }
     for (const [quote, owners] of quoteOwners) {
-      expect([...owners], quote).toHaveLength(1);
+      const list = [...owners];
+      const sameBoard = list.every((k) => k.startsWith('teachers-retirement-board-'));
+      expect(list.length === 1 || sameBoard, quote).toBe(true);
     }
   });
 
@@ -583,8 +590,10 @@ describe('Connecticut statute pass, statewide', () => {
       ['pension-investment', 2],
     ]);
     expect(summary('comptroller').map((r) => r[0])).toEqual(['election-administration']);
-    // The Teachers' Retirement Board's member-elected seats write no powers, so they keep their
-    // type's default with no quote.
+    // The Teachers' Retirement Board's member-elected seats carry their type's pension-investment
+    // default grounded in Conn. Gen. Stat. § 10-183l(a)(1).
+    const TRB_QUOTE =
+      "The management of the system shall continue to be vested in the Teachers' Retirement Board, whose members shall include the Treasurer, the Secretary of the Office of Policy and Management and the Commissioner of Education, or their designees, who shall be voting members of the board, ex officio.";
     expect([...(defaults.get('pension-board') ?? [])]).toEqual([['pension-investment', 3]]);
     for (const key of [
       'teachers-retirement-board-active-teachers',
@@ -592,8 +601,19 @@ describe('Connecticut statute pass, statewide', () => {
       'teachers-retirement-board-bargaining-unit-teacher',
       'teachers-retirement-board-retired-members',
     ]) {
-      expect(mergedEntry(key).powers, key).toEqual([]);
-      expect(powerRows(key), key).toEqual([['pension-investment', 3, null, null]]);
+      expect(
+        mergedEntry(key).powers.map((p) => [
+          p.power,
+          p.relevance,
+          p.citation,
+          p.source_url,
+          p.quote,
+        ]),
+        key,
+      ).toEqual([
+        ['pension-investment', 3, 'Conn. Gen. Stat. § 10-183l(a)(1)', CHAP('167a'), TRB_QUOTE],
+      ]);
+      expect(powerRows(key), key).toEqual([['pension-investment', 3, CHAP('167a'), TRB_QUOTE]]);
     }
     // The chambers carry both national defaults, quoted from the vesting clause, and the
     // appointment of the judges the Governor nominates (art. V, § 2).

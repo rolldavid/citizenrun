@@ -355,7 +355,11 @@ function fee(office: OfficeRef, citation: Citation): Computed<FeeRule> | null {
   };
 }
 
-function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>, hour: Citation): TrackOut {
+function emptyTrack(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+  hour: Citation,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -363,10 +367,7 @@ function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>, hour: Citation
     closesTime: { value: NOON, citation: hour },
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }

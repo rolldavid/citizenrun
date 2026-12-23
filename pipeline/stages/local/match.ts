@@ -41,8 +41,14 @@ const MAIN_BODY_NAME =
 
 const SEAT_KIND_ALIASES: Readonly<Record<string, string>> = {
   dist: 'District',
+  div: 'Division',
   pct: 'Precinct',
+  pl: 'Place',
   pos: 'Position',
+  'sub-district': 'Subdistrict',
+  'sub-dist': 'Subdistrict',
+  subdist: 'Subdistrict',
+  wd: 'Ward',
 };
 const ORDINAL_NUMBERS: Readonly<Record<string, string>> = {
   '1st': '1',
@@ -57,6 +63,14 @@ const ORDINAL_NUMBERS: Readonly<Record<string, string>> = {
   '10th': '10',
   '11th': '11',
   '12th': '12',
+  '13th': '13',
+  '14th': '14',
+  '15th': '15',
+  '16th': '16',
+  '17th': '17',
+  '18th': '18',
+  '19th': '19',
+  '20th': '20',
   first: '1',
   second: '2',
   third: '3',
@@ -69,13 +83,21 @@ const ORDINAL_NUMBERS: Readonly<Record<string, string>> = {
   tenth: '10',
   eleventh: '11',
   twelfth: '12',
+  thirteenth: '13',
+  fourteenth: '14',
+  fifteenth: '15',
+  sixteenth: '16',
+  seventeenth: '17',
+  eighteenth: '18',
+  nineteenth: '19',
+  twentieth: '20',
 };
 
-/** The label a record's title or member type names (PIPE-local-bodies step 3). */
+/** The label a record's title or member type names. */
 const LABEL =
-  /(?:^|\b)(District|Dist\.?|Ward|Position|Pos\.?|Seat|Place|Precinct|Pct\.?|Zone|Area|Division|Subdistrict|Post|Region|Group)\s*(?:No\.?|Number|#|[:–—-])?\s*([0-9A-Z]{1,4})\b/i;
+  /(?:^|\b)(District|Dist\.?|Ward|Wd\.?|Position|Pos\.?|Seat|Place|Pl\.?|Precinct|Pct\.?|Zone|Area|Division|Div\.?|Sub-?dist(?:rict)?\.?|Post|Region|Group)\s*(?:No\.?|Number|#|[:–—-])?\s*([0-9A-Z]{1,5})\b/i;
 const ORDINAL_LABEL =
-  /(?:^|\b)(1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|11th|12th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)\s+(District|Dist\.?|Ward|Position|Pos\.?|Seat|Place|Precinct|Pct\.?|Zone|Area|Division|Subdistrict|Post|Region|Group)\b/i;
+  /(?:^|\b)(1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|11th|12th|13th|14th|15th|16th|17th|18th|19th|20th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth)\s+(District|Dist\.?|Ward|Wd\.?|Position|Pos\.?|Seat|Place|Pl\.?|Precinct|Pct\.?|Zone|Area|Division|Div\.?|Sub-?dist(?:rict)?\.?|Post|Region|Group)\b/i;
 
 /** A member type that names no member of the body (clerks, staff, non-voting seats). */
 const NON_MEMBER = /\b(?:clerk|staff|non-voting)\b/i;
@@ -164,7 +186,7 @@ export function seatLabel(record: Pick<StoredRecord, 'title' | 'memberType'>): s
       if (
         /^\d{1,3}[A-Za-z]?$/u.test(id) ||
         /^[A-Z]$/u.test(id) ||
-        /^(?:II|III|IV|VI|VII|VIII)$/u.test(id)
+        /^(?:II|III|IV|VI|VII|VIII|IX|XI|XII|XIII|XIV|XV|XVI|XVII|XVIII|XIX|XX)$/u.test(id)
       ) {
         return `${canonicalSeatKind(found[1])} ${canonicalSeatId(id)}`;
       }

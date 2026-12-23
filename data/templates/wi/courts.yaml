@@ -39,8 +39,19 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'The supreme court has appellate jurisdiction over all courts and may hear original actions and proceedings. The supreme court may issue all writs necessary in aid of its jurisdiction.'
+        citation: 'Wis. Const. art. VII, § 3(2)'
+    pay:
+      kind: 'salary'
+      amount_cents: 20601600
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Supreme Court Justice $196,082 $201,973 $206,016'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Supreme Court Justice, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -101,8 +112,19 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/752/01'
+        quote: 'The court of appeals has appellate jurisdiction as provided by law.'
+        citation: 'Wis. Stat. § 752.01(1)'
+    pay:
+      kind: 'salary'
+      amount_cents: 19435400
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Court of Appeals Judge $184,983 $190,540 $194,354'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Court of Appeals Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -169,8 +191,19 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/752/01'
+        quote: 'The court of appeals has appellate jurisdiction as provided by law.'
+        citation: 'Wis. Stat. § 752.01(1)'
+    pay:
+      kind: 'salary'
+      amount_cents: 19435400
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Court of Appeals Judge $184,983 $190,540 $194,354'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Court of Appeals Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -237,8 +270,19 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/752/01'
+        quote: 'The court of appeals has appellate jurisdiction as provided by law.'
+        citation: 'Wis. Stat. § 752.01(1)'
+    pay:
+      kind: 'salary'
+      amount_cents: 19435400
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Court of Appeals Judge $184,983 $190,540 $194,354'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Court of Appeals Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -305,8 +349,19 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/752/01'
+        quote: 'The court of appeals has appellate jurisdiction as provided by law.'
+        citation: 'Wis. Stat. § 752.01(1)'
+    pay:
+      kind: 'salary'
+      amount_cents: 19435400
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Court of Appeals Judge $184,983 $190,540 $194,354'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Court of Appeals Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -389,7 +444,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -472,7 +533,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -555,7 +622,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -638,7 +711,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -721,7 +800,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -804,7 +889,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -887,7 +978,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -970,7 +1067,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -1053,7 +1156,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -1136,7 +1245,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -1219,7 +1334,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -1302,7 +1423,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -1385,7 +1512,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -1468,7 +1601,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -1551,7 +1690,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -1634,7 +1779,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -1717,7 +1868,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -1800,7 +1957,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -1883,7 +2046,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -1966,7 +2135,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -2049,7 +2224,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -2132,7 +2313,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -2215,7 +2402,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -2298,7 +2491,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -2381,7 +2580,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -2464,7 +2669,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -2547,7 +2758,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -2630,7 +2847,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -2713,7 +2936,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -2796,7 +3025,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -2879,7 +3114,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -2962,7 +3203,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -3045,7 +3292,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -3128,7 +3381,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -3211,7 +3470,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -3294,7 +3559,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -3377,7 +3648,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -3460,7 +3737,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -3543,7 +3826,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -3626,7 +3915,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -3709,7 +4004,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -3792,7 +4093,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -3875,7 +4182,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -3958,7 +4271,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -4041,7 +4360,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -4124,7 +4449,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -4207,7 +4538,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -4290,7 +4627,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -4373,7 +4716,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -4456,7 +4805,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -4539,7 +4894,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -4622,7 +4983,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -4705,7 +5072,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -4788,7 +5161,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -4871,7 +5250,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -4954,7 +5339,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -5037,7 +5428,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -5120,7 +5517,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -5203,7 +5606,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -5286,7 +5695,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -5369,7 +5784,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -5452,7 +5873,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -5535,7 +5962,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -5618,7 +6051,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -5701,7 +6140,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -5784,7 +6229,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -5867,7 +6318,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -5950,7 +6407,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -6033,7 +6496,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
         quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
         citation: 'Wis. Stat. 70.47(13)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18335200
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:

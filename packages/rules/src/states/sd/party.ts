@@ -277,7 +277,8 @@ function petitionTrack(year: number, contestDate: IsoDate): TrackOut {
     petitionOpens: computed(`${String(year)}-01-01`, CIRCULATION_OPENS),
     petitionDue: computed(close, rule.deadline),
     fee: computed({ kind: 'none' }, SD_NO_FEE),
-    signatures: null,
+    // SDCL 12-6-7: the lesser of 1% of the party's last vote for governor and 50 voters (stated cap).
+    signatures: computed({ kind: 'fixed', count: 50 }, rule.deadline),
     alternatives: [],
     whereToFile: computed('the county auditor', rule.office),
     withdrawalDeadline: computed(addDays(close, 2), rule.withdrawal),

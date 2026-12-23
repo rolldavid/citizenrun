@@ -222,7 +222,8 @@ function statementTracks(contest: ContestRef): readonly TrackOut[] {
       closesTime: computed(NOON, STATEMENT),
       petitionOpens: null,
       petitionDue: null,
-      fee: null,
+      // Nonpartisan statement of candidacy under S.C. Code § 7-13-352 carries no statewide filing fee.
+      fee: computed({ kind: 'none' }, STATEMENT),
       signatures: computed({ kind: 'none' }, STATEMENT),
       alternatives: [],
       whereToFile: computed(

@@ -115,14 +115,14 @@ describe('CardSpikeScreen', () => {
       fontScale: 1,
       topBarHeight: 0,
     }).canvasWidth;
-    // 80% of the window's free height at this size, so neither the window nor the feed column.
-    expect(width).toBeCloseTo(540.8, 6);
+    // The feed column's width at this size, whatever the window's height.
+    expect(width).toBe(630);
     expect(canvas().getAttribute('width')).toBe(String(width));
     // The card's height to one decimal: 5 to 4.
     expect(canvas().getAttribute('height')).toBe(String(Math.round(width * 12.5) / 10));
-    expect(canvas().getAttribute('height')).toBe('676');
-    expect(parseFloat(card().style.width)).toBeCloseTo(540.8, 6);
-    expect(caption()).toBe('HelloCard, 540.8 points wide, light theme');
+    expect(canvas().getAttribute('height')).toBe('787.5');
+    expect(parseFloat(card().style.width)).toBe(630);
+    expect(caption()).toBe('HelloCard, 630.0 points wide, light theme');
   });
 
   it('the card is as wide as a feed card on a phone and leaves the gutters', () => {

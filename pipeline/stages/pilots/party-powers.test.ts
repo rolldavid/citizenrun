@@ -49,6 +49,18 @@ const statute: readonly (readonly [file: string, host: string, roles: readonly R
         key: 'precinct-committee-member',
         powers: [['party-nominations', 3, '43.100', 'shall elect the officers']],
       },
+      {
+        key: 'county-convention-delegate',
+        placeholder: true,
+        powers: [
+          [
+            'party-nominations',
+            3,
+            '43.97(1)',
+            'Make nominations to fill vacancies on the general election ballot',
+          ],
+        ],
+      },
     ],
   ],
   [
@@ -109,6 +121,18 @@ const statute: readonly (readonly [file: string, host: string, roles: readonly R
     [
       {
         key: 'carroll-republican-central-committee',
+        powers: [
+          [
+            'party-nominations',
+            3,
+            '4-202(b)(1)',
+            'committee for each county shall select the chairman',
+          ],
+        ],
+      },
+      {
+        key: 'county-central-committee-member',
+        placeholder: true,
         powers: [
           [
             'party-nominations',

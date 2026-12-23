@@ -98,20 +98,29 @@ function filingOfficer(office: OfficeRef): OfficerVersions | null {
   return null;
 }
 
+type TrackWithoutWhere = Omit<TrackOut, 'whereToFile'> & {
+  readonly whereToFile?: TrackOut['whereToFile'];
+};
+
 // Never replace office-specific evidence.
 export function withUtahFilingOfficer(
   office: OfficeRef,
   contestDate: IsoDate,
-  tracks: readonly TrackOut[],
+  tracks: readonly TrackWithoutWhere[],
 ): readonly TrackOut[] {
+  const materialize = (list: readonly TrackWithoutWhere[]): readonly TrackOut[] =>
+    list.map((track) => ({ ...track, whereToFile: track.whereToFile ?? null }));
   const versions = filingOfficer(office);
-  if (!versions) return tracks;
+  if (!versions) return materialize(tracks);
   const whereToFile =
     contestDate >= versions.current.citation.validFrom
       ? versions.current
       : versions.prior !== null && contestDate >= versions.prior.citation.validFrom
         ? versions.prior
         : null;
-  if (!whereToFile) return tracks;
-  return tracks.map((track) => (track.whereToFile === null ? { ...track, whereToFile } : track));
+  if (!whereToFile) return materialize(tracks);
+  return tracks.map((track) => {
+    const existing = track.whereToFile ?? null;
+    return { ...track, whereToFile: existing === null ? whereToFile : existing };
+  });
 }

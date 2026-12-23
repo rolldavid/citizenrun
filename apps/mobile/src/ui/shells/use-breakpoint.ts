@@ -13,6 +13,8 @@ export type Layout = {
   width: number;
   /** Window height in points. */
   height: number;
+  /** The height a screen has: the window's less the announcement bar while that shows. */
+  freeHeight: number;
   /** The system font scale; 1 on the web. */
   fontScale: number;
   /** width < gutter.narrowBelow */
@@ -24,21 +26,24 @@ export type Layout = {
   /** The width right of the rail: the window less its side insets at compact, the window less the
    *  icon rail at medium, and the capped content less the labeled rail at expanded. */
   mainWidth: number;
-  /** The feed column: as wide as `mainWidth` at compact, size.feedColumn at most beside the rail, and
-   *  at expanded what the right column leaves of it. */
+  /** The feed column: as wide as `mainWidth` at compact, size.feedColumn at most at medium, and at
+   *  expanded size.feedColumnWide at most: what the right column leaves while it stands beside. */
   feedColumnWidth: number;
-  /** The width of a 4:5 canvas in the feed column: at compact the width a feed card has, inset
-   *  space.feedGap from each safe edge; never under size.canvasMinCell at expanded. */
+  /** The width of a 4:5 canvas in the feed column, which is the width a feed card has: at compact
+   *  inset space.feedGap from each safe edge, the feed column's width from medium up. */
   canvasWidth: number;
   /** Expanded only. */
   showsRightColumn: boolean;
+  /** Whether the feed has the right column beside it: at expanded, while what that leaves the feed
+   *  column is size.feedCardMin or more. */
+  showsFeedAside: boolean;
 };
 
 /** The left and right safe-area insets: what the system keeps at the sides of the window. */
 export type SideInsets = { left: number; right: number };
 
-/** The share of the free window height a canvas may take at expanded, so its action row stays on screen. */
-const EXPANDED_CANVAS_SHARE = 0.8;
+/** The shared box of a canvas and of a post's media: four wide by five high. */
+const BOX_RATIO = 4 / 5;
 
 const NO_SIDE_INSETS: SideInsets = { left: 0, right: 0 };
 
@@ -55,35 +60,40 @@ export function breakpointFor(width: number): Breakpoint {
 function columnsFor(
   breakpoint: Breakpoint,
   width: number,
-  freeHeight: number,
   sideInsets: SideInsets,
-): Pick<Layout, 'mainWidth' | 'feedColumnWidth' | 'canvasWidth'> {
+): Pick<Layout, 'mainWidth' | 'feedColumnWidth' | 'canvasWidth' | 'showsFeedAside'> {
   switch (breakpoint) {
     case 'compact': {
       // The column reaches the safe edges, not the glass under a side inset, and a feed card stands
       // the feed gap inside each of them: the canvas is as wide as its card.
       const safeWidth = Math.max(0, width - sideInsets.left - sideInsets.right);
       const canvasWidth = Math.max(0, safeWidth - 2 * space.feedGap);
-      return { mainWidth: safeWidth, feedColumnWidth: safeWidth, canvasWidth };
+      return {
+        mainWidth: safeWidth,
+        feedColumnWidth: safeWidth,
+        canvasWidth,
+        showsFeedAside: false,
+      };
     }
     case 'medium': {
       const mainWidth = width - size.railIcon;
       const feedColumnWidth = Math.min(size.feedColumn, mainWidth);
-      return { mainWidth, feedColumnWidth, canvasWidth: feedColumnWidth };
+      return { mainWidth, feedColumnWidth, canvasWidth: feedColumnWidth, showsFeedAside: false };
     }
     case 'expanded': {
       const mainWidth = Math.min(width, size.contentMax) - size.rail;
+      // Beside the right column the feed column stands the column gap from the rail and from the
+      // right column, which stands the feed gap inside the content's edge, as a card on a phone does.
+      const besideAside = mainWidth - (size.columnGap * 2 + size.rightColumn + space.feedGap);
+      // The right column leaves before a card is narrower than a card may be; the feed column then
+      // stands alone, in the middle of what is right of the rail.
+      const showsFeedAside = besideAside >= size.feedCardMin;
       const feedColumnWidth = Math.min(
-        size.feedColumn,
-        mainWidth - (size.columnGap * 2 + size.rightColumn),
+        size.feedColumnWide,
+        showsFeedAside ? besideAside : mainWidth,
       );
-      // A window shorter than its fixed chrome leaves no free height: the canvas stops shrinking at
-      // the narrowest width a canvas is drawn at, and the page scrolls.
-      const canvasWidth = Math.min(
-        feedColumnWidth,
-        Math.max(size.canvasMinCell, EXPANDED_CANVAS_SHARE * freeHeight),
-      );
-      return { mainWidth, feedColumnWidth, canvasWidth };
+      // A card is as wide as its column, whatever the window's height: the page scrolls.
+      return { mainWidth, feedColumnWidth, canvasWidth: feedColumnWidth, showsFeedAside };
     }
     default:
       return assertNever(breakpoint);
@@ -106,13 +116,23 @@ export function layoutFor(input: {
     breakpoint,
     width,
     height,
+    freeHeight: Math.max(0, height - topBarHeight),
     fontScale,
     isNarrow,
     isTight: isNarrow && fontScale >= textScale.tightFrom,
     gutter: isNarrow ? gutter.narrow : gutter.regular,
-    ...columnsFor(breakpoint, width, height - topBarHeight - size.desktopCanvasReserve, sideInsets),
+    ...columnsFor(breakpoint, width, sideInsets),
     showsRightColumn: breakpoint === 'expanded',
   };
+}
+
+/**
+ * Pure. The widest a 4:5 box may be to stand whole in `room` points of height: a canvas of the
+ * feed column at most, and never under the narrowest a canvas is drawn at. For a box that must
+ * stay inside a dialog or a window; a feed card never asks, because the feed scrolls.
+ */
+export function canvasWidthWithin(layout: Layout, room: number): number {
+  return Math.max(size.canvasMinCell, Math.min(layout.canvasWidth, Math.floor(room * BOX_RATIO)));
 }
 
 /**

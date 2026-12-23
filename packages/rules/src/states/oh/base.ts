@@ -660,7 +660,10 @@ function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
 
 const SIXTEEN = '16:00';
 
-function emptyTrack(track: TrackOut['track'], closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  track: TrackOut['track'],
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track,
     opensOn: null,
@@ -668,10 +671,7 @@ function emptyTrack(track: TrackOut['track'], closesOn: Computed<IsoDate>): Trac
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }

@@ -191,7 +191,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1702.html'
             quote: 'The district board of trustees may borrow funds to pay for: A. Current operational expenditures of the community school district in an amount not to exceed the gross budget approved by the voters at the annual meeting.'
             citation: '20-A M.R.S. 1702(1)(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

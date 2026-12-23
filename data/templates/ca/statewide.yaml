@@ -817,7 +817,13 @@ statewide:
         source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=22203
         quote: The board has exclusive control of the investment of the Teachers’ Retirement Fund.
         citation: Cal. Educ. Code § 22203
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.calstrs.com/files/c86b453d7/BoardGovernanceManual.pdf'
+      quote: '“sufficient time away from regular duties, without loss of compensation or other benefits to which the member would be entitled by reason of employment, to attend meetings of the board or any of its committees or subcommittees of which the person is a member, or to serve as a member of a panel of the system, and to attend to the duties expected to be performed by the person.” (Ed. Code, § 22224.)'
+      citation: 'Cal. Ed. Code § 22224; CalSTRS Board Governance Manual, p. 15 (active educator trustees receive employer release time without separate board pay)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -855,7 +861,13 @@ statewide:
         source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=22203
         quote: The board has exclusive control of the investment of the Teachers’ Retirement Fund.
         citation: Cal. Educ. Code § 22203
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.calstrs.com/files/c86b453d7/BoardGovernanceManual.pdf'
+      quote: '“sufficient time away from regular duties, without loss of compensation or other benefits to which the member would be entitled by reason of employment, to attend meetings of the board or any of its committees or subcommittees of which the person is a member, or to serve as a member of a panel of the system, and to attend to the duties expected to be performed by the person.” (Ed. Code, § 22224.)'
+      citation: 'Cal. Ed. Code § 22224; CalSTRS Board Governance Manual, p. 15 (active educator trustees receive employer release time without separate board pay)'
     pay_range: null
     benefits: null
     eligibility: []

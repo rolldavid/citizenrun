@@ -200,7 +200,28 @@ describe('Wyoming courts family', () => {
       // Every court's term begins on the first Monday in January after the general election
       // (art. 5, sec. 4(g); 5-9-109; 5-13-106; 5-9-207(a)).
       expect(e.term_start?.value, e.key).toEqual(FIRST_MONDAY_OF_JANUARY);
-      expect(e.pay, e.key).toBeNull();
+      if (e.key === 'circuit-court-magistrate') {
+        expect(e.pay, e.key).toEqual({ local: true });
+      } else {
+        const [amountCents, label, dollarStr] =
+          e.key === 'supreme-court-justice'
+            ? [18725000, 'Supreme Court justice', '$187,250']
+            : e.key === 'chancery-court-judge'
+              ? [17120000, 'Chancery Court judge', '$171,200']
+              : e.key.startsWith('district-court-')
+                ? [17120000, 'District Court judge', '$171,200']
+                : [15370000, 'Circuit Court judge', '$153,700'];
+        expect(e.pay, e.key).toEqual({
+          kind: 'salary',
+          amount_cents: amountCents,
+          period: 'year',
+          source_url:
+            'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4',
+          quote:
+            'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2',
+          citation: `Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a ${label}, ${dollarStr}. Excludes proposed changes and benefits.`,
+        });
+      }
       expect(e.wikidata_position, e.key).toBeNull();
     }
     // Both ids the part exports are named by the fragment, and no other.

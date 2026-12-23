@@ -632,12 +632,25 @@ describe('New Jersey statute pass, county', () => {
     expect(defaults.get('county-clerk')?.has('election-rules-enforcement')).toBe(true);
     const clerk = powerRows(mergedOffice(BERGEN, 'Bergen County Clerk').slug);
     expect(clerk.map((r) => r.power_id)).toEqual(['election-administration']);
-    // The surrogate is a county row office with no national default and no cited power; the register
+    // County row offices (`county-row-other`) have no national default; the surrogate carries its
+    // statutory fee-collection duty for the use of the county (N.J.S.A. 22A:2-30) and the register
     // of deeds carries its Realty Transfer Fee recording duty (N.J.S.A. 46:15-7).
     expect(defaults.get('county-row-other')).toBeUndefined();
     const surrogateSlug = mergedOffice(WARREN, 'Warren County Surrogate').slug;
-    expect(entryOf(surrogateSlug).powers, 'Warren County Surrogate').toEqual([]);
-    expect(powerRows(surrogateSlug), 'Warren County Surrogate').toEqual([]);
+    expect(entryOf(surrogateSlug).powers, 'Warren County Surrogate').toEqual([
+      {
+        power: 'public-fund-investment',
+        relevance: 1,
+        citation: 'N.J.S.A. 22A:2-30 (P.L.2001, c.370)',
+        source_url: 'https://pub.njleg.gov/Bills/2000/PL01/370_.HTM',
+        quote:
+          'Fees for services of the surrogate and deputy clerk of the Superior Court enumerated below shall be as follows and shall be for the use of the county in which the fees are collected:',
+      },
+    ]);
+    expect(
+      powerRows(surrogateSlug).map((r) => [r.power_id, r.relevance, r.source_url]),
+      'Warren County Surrogate',
+    ).toEqual([['public-fund-investment', 1, 'https://pub.njleg.gov/Bills/2000/PL01/370_.HTM']]);
     const registrarSlug = mergedOffice(ESSEX, 'Essex County Registrar of Deeds').slug;
     expect(entryOf(registrarSlug).powers).toEqual([
       {

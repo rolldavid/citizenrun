@@ -316,7 +316,10 @@ const FIVE_PM = '17:00';
 // earlier output without claiming that these statutes took effect in 2027.
 const PETITION_PROOF_FROM: IsoDate = '2027-01-01';
 
-function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function blankTrack(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -328,9 +331,7 @@ function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     // provision here sets the first day for circulating a petition.
     petitionDue: closesOn.value >= PETITION_PROOF_FROM ? closesOn : null,
     fee: computed({ kind: 'none' }, NO_FEE),
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }

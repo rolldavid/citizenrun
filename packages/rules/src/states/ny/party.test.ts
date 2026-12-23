@@ -244,7 +244,7 @@ describe('New York party part', () => {
     expect(track?.petitionOpens).toEqual({ value: '2030-02-26', citation: SIGNING_WINDOW });
     expect(track?.withdrawalDeadline).toEqual({ value: '2030-04-08', citation: DECLINATION });
     expect(track?.closesTime).toEqual({ value: '17:00', citation: FILING_HOURS });
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.signatures).toEqual({
       value: { kind: 'percent_of_registered', percent: 5 },
       citation: SIGNATURES,

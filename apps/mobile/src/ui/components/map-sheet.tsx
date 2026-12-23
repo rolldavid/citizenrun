@@ -458,6 +458,7 @@ function Panel({
             : FILL
         }
         nestedScrollEnabled={true}
+        showsVerticalScrollIndicator={false}
       >
         <Content
           offices={offices}
@@ -736,6 +737,7 @@ function Sheet({
             }
             nestedScrollEnabled={true}
             scrollIndicatorInsets={{ bottom: hidden }}
+            showsVerticalScrollIndicator={false}
           >
             <Content
               offices={offices}

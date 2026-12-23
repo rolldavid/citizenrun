@@ -685,7 +685,7 @@ function writeInTrack(contest: ContestRef): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, closesOn.citation),
     signatures: computed({ kind: 'none' }, closesOn.citation),
     alternatives: [],
     // The primary's own section (and 2022's special act) also names the
@@ -786,7 +786,8 @@ function track(kind: TrackOut['track'], dates: Dates, whereToFile: Computed<stri
     closesTime: computed('17:00', PETITION_CLOSING_HOUR),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    // Petition-only filing; the Illinois Election Code charges no filing fee.
+    fee: computed({ kind: 'none' }, dates.closesOn.citation),
     signatures: null,
     alternatives: [],
     whereToFile,
@@ -1101,7 +1102,7 @@ function retentionDeclarationTracks(contest: ContestRef): readonly TrackOut[] {
       closesTime: null,
       petitionOpens: null,
       petitionDue: null,
-      fee: null,
+      fee: computed({ kind: 'none' }, RETENTION_DECLARATION),
       signatures: computed({ kind: 'none' }, RETENTION_DECLARATION),
       alternatives: [],
       whereToFile: computed('the Secretary of State', RETENTION_DECLARATION),

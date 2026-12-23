@@ -297,3 +297,60 @@ test('fact row labels keep their line', async ({ page }) => {
     }
   }
 });
+
+// No scroller of the app, and none of a page the server writes, draws a scrollbar: the two rules of
+// NO_SCROLLBAR_CSS in the shell's stylesheet and in the document pages'. A bar that is drawn takes
+// room inside its box, so the inside of a box that draws none is the box less its borders; the
+// style says the same where the browser lays a bar over the content and it takes no room.
+const SCROLLING_PAGES: readonly { path: string; ready: string | null }[] = [
+  { path: '/dev/screens/home/homeFeed', ready: 'feed.list' },
+  { path: '/dev/gallery?only=table', ready: 'gallery.theme-system' },
+  { path: '/dev/gallery?only=sheet', ready: 'gallery.theme-system' },
+  // A document page, which the server writes whole.
+  { path: '/privacy', ready: null },
+];
+
+test('no scroller draws a scrollbar', async ({ page }) => {
+  for (const { path, ready } of SCROLLING_PAGES) {
+    await page.goto(path);
+    await (ready === null
+      ? expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      : expect(page.getByTestId(ready).first()).toBeVisible());
+    const found = await page.evaluate(() => {
+      const bars: string[] = [];
+      let scrollers = 0;
+      const root = document.documentElement;
+      if (window.innerWidth - root.clientWidth > 0 || window.innerHeight - root.clientHeight > 0) {
+        bars.push('the window');
+      }
+      for (const element of document.querySelectorAll<HTMLElement>('*')) {
+        const style = getComputedStyle(element);
+        const scrolls = [style.overflowX, style.overflowY].some(
+          (each) => each === 'auto' || each === 'scroll',
+        );
+        if (!scrolls && element !== root) continue;
+        scrollers += 1;
+        const across =
+          element.offsetWidth -
+          element.clientWidth -
+          Number.parseFloat(style.borderLeftWidth) -
+          Number.parseFloat(style.borderRightWidth);
+        const down =
+          element.offsetHeight -
+          element.clientHeight -
+          Number.parseFloat(style.borderTopWidth) -
+          Number.parseFloat(style.borderBottomWidth);
+        if (
+          (element !== root && (across > 0.5 || down > 0.5)) ||
+          style.getPropertyValue('scrollbar-width') !== 'none'
+        ) {
+          bars.push(element.dataset['testid'] ?? element.tagName.toLowerCase());
+        }
+      }
+      return { bars, scrollers };
+    });
+    expect(found.bars, path).toEqual([]);
+    // The page was read: its root at least is a scroller, and an app page has more.
+    expect(found.scrollers, path).toBeGreaterThanOrEqual(ready === null ? 1 : 2);
+  }
+});

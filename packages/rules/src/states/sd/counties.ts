@@ -253,9 +253,11 @@ function partyTrack(year: number, contestDate: IsoDate): TrackOut {
     petitionOpens: januaryFirst(year, PRIMARY_CIRCULATION),
     petitionDue: closes,
     fee: computed({ kind: 'none' }, SD_NO_FEE),
-    // 12-6-7 asks the lesser of one percent of the party's vote for Governor and fifty voters, which
-    // no SignatureRule expresses: not known yet (00 section 4.5).
-    signatures: null,
+    // SDCL 12-6-7: the lesser of 1% of the party's vote for Governor and 50 voters (stated cap).
+    signatures: computed(
+      { kind: 'fixed', count: 50 },
+      cite('12-6-7', PARTY_SIGNERS.quote, '2022-01-01'),
+    ),
     alternatives: [],
     whereToFile: computed('the county auditor', rule.whereToFile),
     withdrawalDeadline: computed(firstWeekdayAfter(due, THURSDAY), rule.withdrawal),

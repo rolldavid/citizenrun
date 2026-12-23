@@ -4214,7 +4214,8 @@ party_committee:
           source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter1/section24.2-115/'
           quote: 'If practicable, officers shall be appointed from lists of nominations filed by the political parties entitled to appointments. The party shall file its nominations with the secretary of the electoral board at least 10 days before February 1 each year.'
           citation: 'Va. Code § 24.2-115'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility: []

@@ -706,7 +706,22 @@ government_types:
         schedule: vt_muni_city_local
         track_set: vt_muni_local
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://legislature.vermont.gov/statutes/section/24/117/04442'
+            quote: 'A bylaw, bylaw amendment, or bylaw repeal shall be adopted by a majority of the members of the legislative body at a meeting that is held after the final public hearing, and shall be effective 21 days after adoption unless, by action of the legislative body, the bylaw, bylaw amendment, or bylaw repeal is warned for adoption by the municipality by Australian ballot at a special or regular meeting of the municipality.'
+            citation: '24 V.S.A. § 4442(c)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://legislature.vermont.gov/statutes/section/18/011/00604'
+            quote: 'The local health officer, with the selectboard of the town, or the city council of a city, shall constitute a local board of health for such town or city.'
+            citation: '18 V.S.A. § 604'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.vermont.gov/statutes/section/21/022/01725'
+            quote: 'The municipal employer shall be represented in the bargaining by its legislative body or its designated representative or representatives.'
+            citation: '21 V.S.A. § 1725(b)'
         pay:
           local: true
         pay_range: null
@@ -1356,7 +1371,12 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://legislature.vermont.gov/statutes/section/17/055/02658'
+            quote: 'The moderator shall be the presiding officer of municipal meetings, shall decide questions of order and shall make public declaration of votes taken, except in elections using the Australian ballot system.'
+            citation: '17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot'
         pay:
           local: true
         pay_range: null
@@ -1398,7 +1418,12 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://legislature.vermont.gov/statutes/section/17/055/02658'
+            quote: 'The moderator shall be the presiding officer of municipal meetings, shall decide questions of order and shall make public declaration of votes taken, except in elections using the Australian ballot system.'
+            citation: '17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot'
         pay:
           local: true
         pay_range: null
@@ -1440,7 +1465,12 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://legislature.vermont.gov/statutes/section/17/055/02658'
+            quote: 'The moderator shall be the presiding officer of municipal meetings, shall decide questions of order and shall make public declaration of votes taken, except in elections using the Australian ballot system.'
+            citation: '17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot'
         pay:
           local: true
         pay_range: null
@@ -1482,7 +1512,12 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://legislature.vermont.gov/statutes/section/17/055/02658'
+            quote: 'The moderator shall be the presiding officer of municipal meetings, shall decide questions of order and shall make public declaration of votes taken, except in elections using the Australian ballot system.'
+            citation: '17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot'
         pay:
           local: true
         pay_range: null
@@ -1524,7 +1559,12 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://legislature.vermont.gov/statutes/section/17/055/02658'
+            quote: 'The moderator shall be the presiding officer of municipal meetings, shall decide questions of order and shall make public declaration of votes taken, except in elections using the Australian ballot system.'
+            citation: '17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot'
         pay:
           local: true
         pay_range: null
@@ -1566,7 +1606,12 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://legislature.vermont.gov/statutes/section/17/055/02658'
+            quote: 'The moderator shall be the presiding officer of municipal meetings, shall decide questions of order and shall make public declaration of votes taken, except in elections using the Australian ballot system.'
+            citation: '17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot'
         pay:
           local: true
         pay_range: null
@@ -1608,7 +1653,12 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://legislature.vermont.gov/statutes/section/17/055/02658'
+            quote: 'The moderator shall be the presiding officer of municipal meetings, shall decide questions of order and shall make public declaration of votes taken, except in elections using the Australian ballot system.'
+            citation: '17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot'
         pay:
           local: true
         pay_range: null

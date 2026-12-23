@@ -627,19 +627,61 @@ describe('Alabama statute pass, court', () => {
         .map((r) => [r.power_id, r.relevance])
         .sort(byPower),
     ).toEqual(PROBATE);
-    // The appellate courts: no default for the type and no power of the list in their
-    // jurisdiction sections, so no rows.
+    // The appellate courts have no national default for their type, so they carry only the
+    // constitutional jurisdiction rows written on their entries (Ala. Const. §§ 140, 141).
     expect(defaults.get('state-appellate-judge')).toBeUndefined();
-    for (const key of [
-      'supreme-court-chief-justice',
-      'supreme-court-associate-justice',
-      'court-of-criminal-appeals-judge',
-      'court-of-civil-appeals-judge',
-    ]) {
-      expect(mergedEntry(key).powers, key).toEqual([]);
+    for (const key of ['supreme-court-chief-justice', 'supreme-court-associate-justice']) {
+      expect(
+        mergedEntry(key).powers.map((p) => [p.power, p.relevance, p.citation, p.source_url]),
+        key,
+      ).toEqual([['bail-and-sentencing', 2, 'Ala. Const. § 140', CONSTITUTION]]);
     }
-    expect(powersOf(STATE, 'Chief Justice of the Supreme Court of Alabama')).toEqual([]);
-    expect(powersOf(STATE, 'Judge of the Alabama Court of Criminal Appeals')).toEqual([]);
+    expect(
+      mergedEntry('court-of-criminal-appeals-judge').powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.citation,
+        p.source_url,
+      ]),
+    ).toEqual([['bail-and-sentencing', 3, 'Ala. Const. § 141(a)', CONSTITUTION]]);
+    expect(
+      mergedEntry('court-of-civil-appeals-judge').powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.citation,
+        p.source_url,
+      ]),
+    ).toEqual([['assessment-appeals', 2, 'Ala. Const. § 141(b)', CONSTITUTION]]);
+    expect(
+      powersOf(STATE, 'Chief Justice of the Supreme Court of Alabama').map((r) => [
+        r.power_id,
+        r.relevance,
+        r.quote,
+        r.source_url,
+      ]),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        2,
+        'The supreme court shall be the highest court of the state and shall consist of one chief justice and such number of associate justices as may be prescribed by law. (b) The supreme court shall have original jurisdiction (1) of cases and controversies as provided by this Constitution, (2) to issue such remedial writs or orders as may be necessary to give it general supervision and control of courts of inferior jurisdiction, and (3) to answer questions of state law certified by a court of the United States. (c) The supreme court shall have such appellate jurisdiction as may be provided by law.',
+        CONSTITUTION,
+      ],
+    ]);
+    expect(
+      powersOf(STATE, 'Judge of the Alabama Court of Criminal Appeals').map((r) => [
+        r.power_id,
+        r.relevance,
+        r.quote,
+        r.source_url,
+      ]),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        3,
+        'The court of criminal appeals shall consist of such number of judges as may be provided by law and shall exercise appellate jurisdiction under such terms and conditions as shall be provided by law and by rules of the supreme court.',
+        CONSTITUTION,
+      ],
+    ]);
   });
 
   it('trial courts sit on their county unions', () => {

@@ -43,8 +43,19 @@ statewide:
       source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VI-2
       quote: The supreme court shall consist of seven justices elected at non-partisan elections as provided by law.
       citation: Const. 1963, art. VI, § 2
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VI-4'
+        quote: 'The supreme court shall have general superintending control over all courts; power to issue, hear and determine prerogative and remedial writs; and appellate jurisdiction as provided by rules of the supreme court.'
+        citation: 'Mich. Const. art. VI, § 4'
+    pay:
+      kind: 'salary'
+      amount_cents: 18148300
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Supreme Court 7 $181,483.00'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Supreme Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -125,7 +136,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-205-753
         quote: "an appeal from the tribunal's decision shall be by right to the court of appeals. For purposes of the constitutional provision, the tribunal is the final agency for the administration of property tax laws."
         citation: 'MCL 205.753(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20753812
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Court of Appeals 25 $207,538.12'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Court of Appeals annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -207,7 +224,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-205-753
         quote: "an appeal from the tribunal's decision shall be by right to the court of appeals. For purposes of the constitutional provision, the tribunal is the final agency for the administration of property tax laws."
         citation: 'MCL 205.753(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20753812
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Court of Appeals 25 $207,538.12'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Court of Appeals annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -289,7 +312,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-205-753
         quote: "an appeal from the tribunal's decision shall be by right to the court of appeals. For purposes of the constitutional provision, the tribunal is the final agency for the administration of property tax laws."
         citation: 'MCL 205.753(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20753812
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Court of Appeals 25 $207,538.12'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Court of Appeals annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -376,7 +405,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -458,7 +493,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -540,7 +581,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -622,7 +669,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -704,7 +757,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -786,7 +845,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -868,7 +933,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -950,7 +1021,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -1032,7 +1109,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -1114,7 +1197,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -1196,7 +1285,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -1278,7 +1373,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -1360,7 +1461,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -1442,7 +1549,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -1524,7 +1637,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -1606,7 +1725,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -1688,7 +1813,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -1770,7 +1901,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -1852,7 +1989,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -1934,7 +2077,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -2016,7 +2165,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -2098,7 +2253,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -2180,7 +2341,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -2262,7 +2429,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -2344,7 +2517,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -2426,7 +2605,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -2508,7 +2693,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -2590,7 +2781,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -2672,7 +2869,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -2754,7 +2957,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -2836,7 +3045,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -2918,7 +3133,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -3000,7 +3221,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -3082,7 +3309,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -3164,7 +3397,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -3246,7 +3485,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -3328,7 +3573,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -3410,7 +3661,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -3492,7 +3749,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -3574,7 +3837,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -3656,7 +3925,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -3738,7 +4013,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -3820,7 +4101,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -3902,7 +4189,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -3984,7 +4277,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5753
         quote: 'Any party aggrieved by the determination or judgment of the court under this chapter may appeal to the circuit court of the same county.'
         citation: 'MCL 600.5753 (chapter 57, summary proceedings to recover possession of premises)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -4061,7 +4360,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -4138,7 +4443,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -4215,7 +4526,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -4292,7 +4609,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -4369,7 +4692,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -4446,7 +4775,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -4523,7 +4858,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -4600,7 +4941,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -4677,7 +5024,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -4754,7 +5107,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -4831,7 +5190,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -4908,7 +5273,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -4985,7 +5356,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -5062,7 +5439,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -5139,7 +5522,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -5216,7 +5605,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -5293,7 +5688,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -5370,7 +5771,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -5447,7 +5854,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -5524,7 +5937,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -5601,7 +6020,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -5678,7 +6103,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -5755,7 +6186,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -5832,7 +6269,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -5909,7 +6352,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -5986,7 +6435,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -6063,7 +6518,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -6140,7 +6601,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -6217,7 +6684,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -6294,7 +6767,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -6371,7 +6850,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -6448,7 +6933,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -6525,7 +7016,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -6602,7 +7099,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -6679,7 +7182,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -6756,7 +7265,8 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      local: true
     pay_range: null
     benefits: null
     eligibility:
@@ -6833,7 +7343,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -6910,7 +7426,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -6987,7 +7509,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -7064,7 +7592,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -7141,7 +7675,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -7218,7 +7758,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -7295,7 +7841,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -7372,7 +7924,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -7449,7 +8007,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -7526,7 +8090,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -7603,7 +8173,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -7680,7 +8256,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -7757,7 +8339,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -7834,7 +8422,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -7911,7 +8505,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -7988,7 +8588,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -8065,7 +8671,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -8142,7 +8754,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -8219,7 +8837,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -8296,7 +8920,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -8373,7 +9003,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -8450,7 +9086,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -8527,7 +9169,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -8604,7 +9252,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -8681,7 +9335,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -8758,7 +9418,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -8835,7 +9501,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -8912,7 +9584,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -8989,7 +9667,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -9066,7 +9750,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -9143,7 +9833,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -9220,7 +9916,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -9297,7 +9999,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -9374,7 +10082,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -9451,7 +10165,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -9528,7 +10248,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -9605,7 +10331,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -9682,7 +10414,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -9759,7 +10497,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -9836,7 +10580,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -9913,7 +10663,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23
         quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
         citation: 'MCL 168.23(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -9995,7 +10751,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -10077,7 +10839,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -10159,7 +10927,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -10241,7 +11015,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -10323,7 +11103,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -10405,7 +11191,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -10487,7 +11279,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -10569,7 +11367,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -10651,7 +11455,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -10733,7 +11543,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -10815,7 +11631,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -10897,7 +11719,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -10979,7 +11807,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -11061,7 +11895,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -11143,7 +11983,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -11225,7 +12071,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -11307,7 +12159,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -11389,7 +12247,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -11471,7 +12335,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -11553,7 +12423,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -11635,7 +12511,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -11717,7 +12599,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -11799,7 +12687,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -11881,7 +12775,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -11963,7 +12863,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -12045,7 +12951,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -12127,7 +13039,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -12209,7 +13127,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -12291,7 +13215,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -12373,7 +13303,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -12455,7 +13391,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -12537,7 +13479,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -12619,7 +13567,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -12701,7 +13655,13 @@ statewide:
         source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5704
         quote: 'The district court, municipal courts and the common pleas court of Detroit have jurisdiction over summary proceedings to recover possession of premises under this chapter.'
         citation: 'MCL 600.5704'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19174801
+      period: 'year'
+      source_url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf'
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
     pay_range: null
     benefits: null
     eligibility:

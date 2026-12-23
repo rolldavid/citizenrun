@@ -452,26 +452,24 @@ describe('Vermont statute pass, school', () => {
   });
 
   it('statute powers carry their quotes', () => {
-    // Every school board of a school district (union, city and incorporated districts included,
-    // 16 V.S.A. § 11(a)(9), (10)) determines its educational policies (§ 563(1)) and negotiates
-    // salaries through its negotiations council (§ 2004(a)); South Burlington's officers are those
-    // the general law provides (its charter, § 301(1)).
+    // Every school board of a school district (union, city, incorporated, regional CTE center and
+    // interstate boards included, 16 V.S.A. § 11(a)(9), (10)) determines its educational policies
+    // (§ 563(1)) and negotiates salaries through its negotiations council (§ 2004(a)); South
+    // Burlington's officers are those the general law provides (its charter, § 301(1)).
     for (const key of [
       ...TOWN_KEYS,
       'south-burlington-school-directors',
       'city-school-board',
       'incorporated-school-district-prudential-committee',
       'union-school-board',
+      'regional-cte-center-board',
+      'interstate-school-board',
     ]) {
       expect(entryPowers(key), key).toEqual(GENERAL_POWERS);
     }
     // Rutland City's charter: the board appoints the superintendent (§ 31.1(a)) and employs its
     // staff and fixes their pay (§ 30.4(b)).
     expect(entryPowers('rutland-city-school-commissioners')).toEqual(RUTLAND_POWERS);
-    // A career technical center's board and the interstate board are set by their agreements and
-    // compact, which were not read: no list.
-    expect(mergedEntry('regional-cte-center-board').powers).toEqual([]);
-    expect(mergedEntry('interstate-school-board').powers).toEqual([]);
     // The expanded offices carry the entry's rows, page and quote included.
     for (const key of [HARTFORD, SPRINGFIELD, COLCHESTER, HARTLAND, SOUTH_BURLINGTON]) {
       expect(officeRows(key), key).toEqual(GENERAL_POWERS.map((row) => row.slice(0, 4)));
@@ -548,20 +546,16 @@ describe('Vermont statute pass, school', () => {
       ...TOWN_KEYS,
       'south-burlington-school-directors',
       'rutland-city-school-commissioners',
+      'city-school-board',
       'incorporated-school-district-prudential-committee',
       'union-school-board',
+      'regional-cte-center-board',
+      'interstate-school-board',
     ]) {
       expect([mergedEntry(key).pay, mergedEntry(key).pay_range], key).toEqual([
         { local: true },
         null,
       ]);
-    }
-    for (const key of [
-      'city-school-board',
-      'regional-cte-center-board',
-      'interstate-school-board',
-    ]) {
-      expect(mergedEntry(key).pay, key).toBeNull();
     }
     for (const key of [HARTFORD, COLCHESTER, SOUTH_BURLINGTON, RUTLAND_CITY]) {
       const office = unitOffice(key);

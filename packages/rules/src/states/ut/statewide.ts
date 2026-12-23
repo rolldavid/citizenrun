@@ -534,7 +534,12 @@ type FilingContext = {
   readonly holidays: StateHolidays;
 };
 
-function track(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+type PartialWhereTrack = Omit<TrackOut, 'whereToFile'>;
+
+function track(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -543,9 +548,7 @@ function track(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -557,7 +560,7 @@ function track(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
  * convention (20A-9-408(12)), a day no statute fixes, so `petitionDue` is null. The fee is $50
  * plus a share of the term's total salary (20A-9-201(8)(a)), which `FeeRule` cannot state.
  */
-function partyPrimary(ctx: FilingContext): TrackOut {
+function partyPrimary(ctx: FilingContext): PartialWhereTrack {
   const year = yearOf(ctx.contest.date);
   const period = selectVersion(DECLARATION_PERIOD, ctx.contest.date)(
     year,
@@ -704,7 +707,7 @@ const UNAFFILIATED_STATEWIDE_SIGNATURES =
  * 300 or 5% of the district's registered voters, whichever is less, which `SignatureRule` cannot
  * state, so only the statewide count is given.
  */
-function unaffiliated(ctx: FilingContext): TrackOut {
+function unaffiliated(ctx: FilingContext): PartialWhereTrack {
   if (ctx.office.templateKey === RUNNING_MATE_KEY && ctx.contest.date < W2024) {
     throw new RangeError(
       `${STATE}: no unaffiliated running mate rule read for ${ctx.contest.date}`,
@@ -780,7 +783,7 @@ const WRITE_IN: readonly Versioned<WriteInRule>[] = versions(
  * 65 days before the general election: to 6 May 2025 moved to the following business day by
  * 20A-1-104; from 7 May 2025 the last business day at least 65 calendar days before.
  */
-function writeIn(ctx: FilingContext): TrackOut {
+function writeIn(ctx: FilingContext): PartialWhereTrack {
   const rule = selectVersion(WRITE_IN, ctx.contest.date);
   const day = daysBefore(ctx.contest.date, 65);
   const closes =
@@ -794,7 +797,7 @@ function writeIn(ctx: FilingContext): TrackOut {
   };
 }
 
-function filingTracks(ctx: FilingContext): readonly TrackOut[] {
+function filingTracks(ctx: FilingContext): readonly PartialWhereTrack[] {
   if (ctx.office.trackSet !== UT_QPP) {
     return [];
   }

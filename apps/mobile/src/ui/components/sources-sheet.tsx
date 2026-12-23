@@ -93,7 +93,11 @@ export function SourcesSheet({
   }
   return (
     <Sheet open={open} onClose={onClose} title={title} detents={DETENTS} testID={testID}>
-      <ScrollView style={SCROLLER} contentContainerStyle={SCROLLED}>
+      <ScrollView
+        style={SCROLLER}
+        contentContainerStyle={SCROLLED}
+        showsVerticalScrollIndicator={false}
+      >
         {sources.map((source) => (
           <View key={source.id} style={BLOCK}>
             <Text role="label">{source.covers}</Text>

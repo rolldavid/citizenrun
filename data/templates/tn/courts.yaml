@@ -59,7 +59,13 @@ statewide:
         source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
         quote: 'The court may recommit offenders in state cases, when it may appear necessary, and remand them to the inferior court from which their cases were brought to the supreme court, taking recognizances from the defendants, when the offense charged is bailable, with the security that the court judges proper.'
         citation: 'Tenn. Code Ann. 16-3-203, Tennessee Code Annotated release 76 (2021)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23475600
+      period: 'year'
+      source_url: 'https://www.capitol.tn.gov/Bills/114/Fiscal/SB2329.pdf'
+      quote: 'Associate Justices of the Supreme Court ,756 ,888 ,578 ,738 4 ,688'
+      citation: 'Tennessee General Assembly Fiscal Review Committee, SB 2329 / HB 2494 Fiscal Note (March 8, 2026), Associate Justice salary as of Feb. 21, 2026 (Tenn. Code Ann. § 8-23-103; excludes Chief Justice ,760)'
     pay_range: null
     benefits: null
     eligibility:
@@ -127,7 +133,13 @@ statewide:
         source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
         quote: "The jurisdiction of the court of appeals is appellate only, and extends to all civil cases except workers' compensation cases and appeals pursuant to § 37-10-304(g)."
         citation: 'Tenn. Code Ann. § 16-4-108 (UniCourt TN Code r76)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22694400
+      period: 'year'
+      source_url: 'https://www.capitol.tn.gov/Bills/114/Fiscal/SB2329.pdf'
+      quote: 'Judges (COA & CCA) ,944 ,740 ,578 ,269 22 ,586'
+      citation: 'Tennessee General Assembly Fiscal Review Committee, SB 2329 / HB 2494 Fiscal Note (March 8, 2026), Court of Appeals and Court of Criminal Appeals Judge salary as of Feb. 21, 2026 (Tenn. Code Ann. § 8-23-103; excludes Chief Judge ,452)'
     pay_range: null
     benefits: null
     eligibility:
@@ -200,7 +212,13 @@ statewide:
         source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
         quote: 'The jurisdiction of the court of criminal appeals shall be appellate only, and shall extend to review of the final judgments of trial courts in: Criminal cases, both felony and misdemeanor; Habeas corpus and Post-Conviction Procedure Act proceedings attacking the validity of a final judgment of conviction or the sentence in a criminal case'
         citation: 'Tenn. Code Ann. 16-5-108, Tennessee Code Annotated release 76 (2021)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22694400
+      period: 'year'
+      source_url: 'https://www.capitol.tn.gov/Bills/114/Fiscal/SB2329.pdf'
+      quote: 'Judges (COA & CCA) ,944 ,740 ,578 ,269 22 ,586'
+      citation: 'Tennessee General Assembly Fiscal Review Committee, SB 2329 / HB 2494 Fiscal Note (March 8, 2026), Court of Appeals and Court of Criminal Appeals Judge salary as of Feb. 21, 2026 (Tenn. Code Ann. § 8-23-103; excludes Chief Judge ,452)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2581,7 +2599,13 @@ government_types:
             source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.29.html'
             quote: 'The action for the recovery of the possession of land, given in this chapter, may also be originally instituted in the circuit court'
             citation: 'Tenn. Code Ann. 29-18-108, Tennessee Code Annotated release 76 (2021)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 21912000
+          period: 'year'
+          source_url: 'https://www.capitol.tn.gov/Bills/114/Fiscal/SB2329.pdf'
+          quote: 'Chancellors, Circuit Court, and Criminal Court Judges ,120 ,191 ,578 ,800 168 ,899,256'
+          citation: 'Tennessee General Assembly Fiscal Review Committee, SB 2329 / HB 2494 Fiscal Note (March 8, 2026), Chancellor, Circuit Court, and Criminal Court Judge salary as of Feb. 21, 2026 (Tenn. Code Ann. § 8-23-103)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2646,7 +2670,13 @@ government_types:
             source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
             quote: 'The chancery court has concurrent jurisdiction, with the circuit court, of all civil causes of action, triable in the circuit court, except for unliquidated damages for injuries to person or character, and except for unliquidated damages for injuries to property not resulting from a breach of oral or written contract;'
             citation: 'Tenn. Code Ann. § 16-11-102(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 21912000
+          period: 'year'
+          source_url: 'https://www.capitol.tn.gov/Bills/114/Fiscal/SB2329.pdf'
+          quote: 'Chancellors, Circuit Court, and Criminal Court Judges ,120 ,191 ,578 ,800 168 ,899,256'
+          citation: 'Tennessee General Assembly Fiscal Review Committee, SB 2329 / HB 2494 Fiscal Note (March 8, 2026), Chancellor, Circuit Court, and Criminal Court Judge salary as of Feb. 21, 2026 (Tenn. Code Ann. § 8-23-103)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2711,7 +2741,8 @@ government_types:
             source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
             quote: 'all jurisdiction relating to the probate of wills and the administration of estates of every nature, including the estates of decedents and of wards under guardianships or conservatorships'
             citation: 'Tenn. Code Ann. § 16-16-201(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2771,7 +2802,13 @@ government_types:
             source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.40.html'
             quote: 'sentences in felony and misdemeanor cases shall be imposed by the court.'
             citation: 'Tenn. Code Ann. 40-35-203(a), Tennessee Code Annotated release 76 (2021)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 21912000
+          period: 'year'
+          source_url: 'https://www.capitol.tn.gov/Bills/114/Fiscal/SB2329.pdf'
+          quote: 'Chancellors, Circuit Court, and Criminal Court Judges ,120 ,191 ,578 ,800 168 ,899,256'
+          citation: 'Tennessee General Assembly Fiscal Review Committee, SB 2329 / HB 2494 Fiscal Note (March 8, 2026), Chancellor, Circuit Court, and Criminal Court Judge salary as of Feb. 21, 2026 (Tenn. Code Ann. § 8-23-103)'
         pay_range: null
         benefits: null
         eligibility:

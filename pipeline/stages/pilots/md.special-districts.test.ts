@@ -428,9 +428,10 @@ describe('Maryland statute pass, special-district', () => {
 
   it('school and district pay and ceilings', () => {
     // Neither chapter sets a member's pay or a ceiling (the election judges' pay of §§ 66-4(d) and
-    // 65-5 is not the board's), so no pay is written and the offices carry no pay columns.
+    // 65-5 is not the board's), so each board entry is marked local (`{ local: true }`) and the
+    // expanded offices carry no pay columns.
     for (const [blockKey, officeKey, unit] of BOARDS) {
-      expect(entry(blockKey, officeKey).pay, officeKey).toBeNull();
+      expect(entry(blockKey, officeKey).pay, officeKey).toEqual({ local: true });
       expect(entry(blockKey, officeKey).pay_range, officeKey).toBeNull();
       const office = board(unit);
       expect(

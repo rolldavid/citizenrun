@@ -2919,7 +2919,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2995,7 +3001,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3071,7 +3083,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3147,7 +3165,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3223,7 +3247,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3299,7 +3329,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3375,7 +3411,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3451,7 +3493,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3527,7 +3575,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3603,7 +3657,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3679,7 +3739,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3755,7 +3821,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3831,7 +3903,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3907,7 +3985,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3983,7 +4067,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4059,7 +4149,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4135,7 +4231,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4211,7 +4313,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4287,7 +4395,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4363,7 +4477,13 @@ statewide:
         source_url: 'https://www.flsenate.gov/Laws/Constitution'
         quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
         citation: 'Art. V, s. 17, Fla. Const.'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4434,7 +4554,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4500,7 +4626,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4566,7 +4698,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4632,7 +4770,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4698,7 +4842,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4764,7 +4914,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4830,7 +4986,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4896,7 +5058,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4962,7 +5130,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5028,7 +5202,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5094,7 +5274,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5160,7 +5346,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5226,7 +5418,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5292,7 +5490,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5358,7 +5562,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5424,7 +5634,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5490,7 +5706,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5556,7 +5778,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5622,7 +5850,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5688,7 +5922,13 @@ statewide:
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22331800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
     pay_range: null
     benefits: null
     eligibility:

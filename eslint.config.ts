@@ -71,7 +71,12 @@ export default defineConfig([
   ...restrictedImports,
   { files: TESTS, rules: citizenrun.configs.tests },
   {
-    files: ['apps/mobile/*.config.ts', 'apps/mobile/app.config.test.ts', 'apps/mobile/e2e/**/*.ts'],
+    files: [
+      'apps/mobile/*.config.ts',
+      'apps/mobile/app.config.test.ts',
+      'apps/mobile/e2e/**/*.ts',
+      'apps/mobile/store/**/*.ts',
+    ],
     languageOptions: {
       parserOptions: {
         projectService: false,

@@ -243,6 +243,7 @@ export function FormSheet({ data, t, ctx }: BlockProps): JSX.Element {
             contentContainerStyle={SHEET_SCROLL_CONTENT}
             keyboardShouldPersistTaps="handled"
             onFocus={passFocusOn}
+            showsVerticalScrollIndicator={false}
           >
             <View style={PARTS}>
               <Notice kind="info" text={t('common:device.pdf.stayOnDevice')} />

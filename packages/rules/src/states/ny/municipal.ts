@@ -750,7 +750,7 @@ function designatingTrack(
     petitionOpens: signing,
     // The designating petition is itself the filing (P6 item 4).
     petitionDue: computed(due.date, due.citation),
-    fee: null,
+    fee: computed({ kind: 'none' }, window),
     signatures: signers.designating,
     alternatives: [],
     whereToFile,
@@ -795,7 +795,7 @@ function opportunityTrack(
       reviewed ? OPPORTUNITY_SIGNING : OTB_SIGNING,
     ),
     petitionDue: computed(due.date, due.citation),
-    fee: null,
+    fee: computed({ kind: 'none' }, due.citation),
     signatures:
       signers.designating === null
         ? null
@@ -837,7 +837,7 @@ function independentTrack(
     closesTime: petitionClosingHour(office, 'independent', contest.date),
     petitionOpens: computed(daysBefore(due.date, SIX_WEEKS_DAYS), INDEPENDENT_SIGNING),
     petitionDue: computed(due.date, due.citation),
-    fee: null,
+    fee: computed({ kind: 'none' }, INDEPENDENT_WINDOW),
     signatures: signers.independent,
     alternatives: [],
     whereToFile,
@@ -946,7 +946,7 @@ function villageTrack(office: OfficeRef, contest: ContestRef, holidays: StateHol
     closesTime: contest.date >= REGULAR_FROM ? computed('17:00', FILING_HOURS_1_106) : null,
     petitionOpens: computed(daysBefore(due.date, SIX_WEEKS_DAYS), VILLAGE_INDEPENDENT_SIGNING),
     petitionDue: computed(due.date, dueCitation),
-    fee: null,
+    fee: computed({ kind: 'none' }, window),
     signatures: villageSigners(office, contest),
     alternatives: [],
     whereToFile: computed('the office of the village clerk', VILLAGE_WHERE_TO_FILE),

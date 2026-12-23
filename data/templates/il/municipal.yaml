@@ -695,7 +695,8 @@ government_types:
             source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-1.htm'
             quote: 'The corporate authorities of each municipality may pass and enforce all necessary police ordinances.'
             citation: '65 ILCS 5/11-1-1'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2268,7 +2269,8 @@ government_types:
             source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-1.htm'
             quote: 'The corporate authorities of each municipality may pass and enforce all necessary police ordinances.'
             citation: '65 ILCS 5/11-1-1'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

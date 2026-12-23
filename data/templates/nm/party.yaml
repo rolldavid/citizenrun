@@ -49,8 +49,14 @@ party_committee:
         source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
         quote: delegates to the convention shall be elected according to state party rules filed in the office of the secretary of state.
         citation: NMSA 1978, § 1-8-21.1(B)
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'that meetings to elect any party officers, including delegates, shall be held at a public place during the week specified by the state party chairman;'
+          citation: 'NMSA 1978, § 1-7-3(H)'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility: []
@@ -81,8 +87,14 @@ party_committee:
         source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
         quote: The county or state central committee members making the appointment pursuant to Subsection A of this section shall be as provided for in the rules of the respective party;
         citation: NMSA 1978, § 1-8-8(C)
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'The county or state central committee members making the appointment pursuant to Subsection A of this section shall be as provided for in the rules of the respective party;'
+          citation: 'NMSA 1978, § 1-8-8(C)'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility: []

@@ -425,7 +425,15 @@ describe('Texas statute pass, municipal', () => {
         expect(p.source_url.startsWith(CODES), p.source_url).toBe(true);
       }
     }
+    const GENERAL_GOVERNING_BODY: readonly PowerRow[] = [
+      ['zoning-land-use', 3],
+      ['property-tax-levy', 3],
+      ['tax-abatements', 3],
+      ['police-jail-budget', 2],
+      ['public-health-programs', 2],
+    ];
     expect(found).toEqual({
+      'city-governing-body': GENERAL_GOVERNING_BODY,
       'houston-council-district': COUNCIL,
       ...Object.fromEntries(
         [1, 2, 3, 4, 5].map((n) => [`houston-council-at-large-position-${String(n)}`, COUNCIL]),
@@ -499,7 +507,27 @@ describe('Texas statute pass, municipal', () => {
     expect(powerRows(HOUSTON, 'Houston City Controller')).toEqual([
       ['public-fund-investment', 2, null, null],
     ]);
-    expect(entry('city-governing-body').powers).toEqual([]);
+    // The placeholder governing-body entry carries Texas municipal statutory powers in the template,
+    // while its expanded placeholder office takes no power rows (PIPE-expand step 2).
+    expect(
+      entry('city-governing-body').powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.citation,
+        p.source_url,
+      ]),
+    ).toEqual([
+      ['zoning-land-use', 3, "Tex. Local Gov't Code § 211.003(a)(5)", `${CODES}LG/htm/LG.211.htm`],
+      ['property-tax-levy', 3, 'Tex. Tax Code § 26.05(a)', `${CODES}TX/htm/TX.26.htm`],
+      ['tax-abatements', 3, 'Tex. Tax Code § 312.204(a)', `${CODES}TX/htm/TX.312.htm`],
+      ['police-jail-budget', 2, "Tex. Local Gov't Code § 102.007(a)", `${CODES}LG/htm/LG.102.htm`],
+      [
+        'public-health-programs',
+        2,
+        'Tex. Health & Safety Code § 121.031',
+        `${CODES}HS/htm/HS.121.htm`,
+      ],
+    ]);
     expect(powerRows(QUINTANA, 'Quintana town Governing Body')).toEqual([]);
   });
 

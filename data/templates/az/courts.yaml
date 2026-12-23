@@ -110,7 +110,13 @@ statewide:
         source_url: 'https://www.azleg.gov/const/6/5.htm'
         quote: 'Appellate jurisdiction in all actions and proceedings except civil and criminal actions originating in courts not of record, unless the action involves the validity of a tax, impost, assessment, toll, statute or municipal ordinance.'
         citation: 'Ariz. Const. art. VI, § 5(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22500000
+      period: 'year'
+      source_url: 'https://www.azjlbc.gov/27AR/425.pdf'
+      quote: 'Other Supreme Court Justices $205,000 $215,000 $225,000 $235,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Other Supreme Court Justices, annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -190,7 +196,13 @@ statewide:
         source_url: 'https://www.azleg.gov/ars/12/00120-21.htm'
         quote: 'Appellate jurisdiction in all actions and proceedings originating in or permitted by law to be appealed from the superior court, except criminal actions involving crimes for which a sentence of death has actually been imposed.'
         citation: 'A.R.S. § 12-120.21(A)(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 21000000
+      period: 'year'
+      source_url: 'https://www.azjlbc.gov/27AR/425.pdf'
+      quote: 'Appellate Judges $190,000 $200,000 $210,000 $220,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Appellate Judges, annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -281,7 +293,13 @@ statewide:
         source_url: 'https://www.azleg.gov/ars/12/00120-21.htm'
         quote: 'Appellate jurisdiction in all actions and proceedings originating in or permitted by law to be appealed from the superior court, except criminal actions involving crimes for which a sentence of death has actually been imposed.'
         citation: 'A.R.S. § 12-120.21(A)(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 21000000
+      period: 'year'
+      source_url: 'https://www.azjlbc.gov/27AR/425.pdf'
+      quote: 'Appellate Judges $190,000 $200,000 $210,000 $220,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Appellate Judges, annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -372,7 +390,13 @@ statewide:
         source_url: 'https://www.azleg.gov/ars/12/00120-21.htm'
         quote: 'Appellate jurisdiction in all actions and proceedings originating in or permitted by law to be appealed from the superior court, except criminal actions involving crimes for which a sentence of death has actually been imposed.'
         citation: 'A.R.S. § 12-120.21(A)(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 21000000
+      period: 'year'
+      source_url: 'https://www.azjlbc.gov/27AR/425.pdf'
+      quote: 'Appellate Judges $190,000 $200,000 $210,000 $220,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Appellate Judges, annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -463,7 +487,13 @@ statewide:
         source_url: 'https://www.azleg.gov/ars/12/00120-21.htm'
         quote: 'Appellate jurisdiction in all actions and proceedings originating in or permitted by law to be appealed from the superior court, except criminal actions involving crimes for which a sentence of death has actually been imposed.'
         citation: 'A.R.S. § 12-120.21(A)(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 21000000
+      period: 'year'
+      source_url: 'https://www.azjlbc.gov/27AR/425.pdf'
+      quote: 'Appellate Judges $190,000 $200,000 $210,000 $220,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Appellate Judges, annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -1929,7 +1959,8 @@ government_types:
             source_url: https://www.azleg.gov/ars/22/00201.htm
             quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
             citation: 'A.R.S. § 22-201(C)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

@@ -995,7 +995,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1087,7 +1093,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1179,7 +1191,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1271,7 +1289,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1363,7 +1387,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1455,7 +1485,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1547,7 +1583,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1639,7 +1681,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1731,7 +1779,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1823,7 +1877,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1915,7 +1975,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2007,7 +2073,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2099,7 +2171,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2191,7 +2269,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2283,7 +2367,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2375,7 +2465,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2467,7 +2563,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2559,7 +2661,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2651,7 +2759,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2743,7 +2857,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2835,7 +2955,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2927,7 +3053,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3019,7 +3151,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3111,7 +3249,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3203,7 +3347,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3295,7 +3445,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3387,7 +3543,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
         quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
         citation: '19 O.S. § 215.4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16434894
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Beginning July 1, 2003, each district attorney shall receive a salary equal to ninety-eight percent (98%) of the salary of a district judge.'
+      citation: '19 O.S. § 215.30(A) (98% of $167,703 district judge base under 20 O.S. § 92.1A)'
     pay_range: null
     benefits: null
     eligibility:

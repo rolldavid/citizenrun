@@ -364,13 +364,16 @@ describe('Mississippi statute pass, special-district', () => {
   });
 
   it('school and district pay and ceilings', () => {
-    // Mississippi Levee District pay stays null, while Yazoo-Mississippi Delta Levee District
-    // commissioners carry the statutory $67 per meeting per diem (2002 S.B. 2542).
+    // Mississippi Levee District pay is set locally (`{ local: true }`), while Yazoo-Mississippi
+    // Delta Levee District commissioners carry the statutory $67 per meeting per diem (2002 S.B.
+    // 2542).
     const entries = merged.template.template.special_districts.flatMap((b) => b.offices);
     expect(entries).toHaveLength(15);
     const msLeveeEntries = entries.slice(0, 5);
     const yazooEntries = entries.slice(5);
-    expect(msLeveeEntries.map((e) => e.pay)).toEqual(Array.from({ length: 5 }, () => null));
+    expect(msLeveeEntries.map((e) => e.pay)).toEqual(
+      Array.from({ length: 5 }, () => ({ local: true })),
+    );
     for (const entry of yazooEntries) {
       expect(entry.pay, entry.key).toMatchObject({
         kind: 'per_meeting',

@@ -378,7 +378,7 @@ async function nudgeActivityEmpty(page: Page): Promise<void> {
 }
 
 /** From this width on Home has its right column. */
-const RIGHT_COLUMN_FROM_PX = 1024;
+const RIGHT_COLUMN_FROM_PX = 1148;
 
 /**
  * Home with the bar closed and no further page of its feed: the feed goes on as it is scrolled, so
@@ -3518,6 +3518,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'home-home-feed',
     path: '/dev/screens/home/homeFeed',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-feed-store',
+    path: '/dev/screens/home/homeFeedStore',
     auth: 'none',
   },
   {

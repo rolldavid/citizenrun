@@ -382,7 +382,10 @@ const FILE_WITH_SECRETARY = editions('Ark. Code §§ 7-1-101, 7-6-102, 7-7-204, 
   'Must file the party certificate and political practices pledge with the Secretary of State during regular office hours during the party filing period.',
 ]);
 
-function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function blankTrack(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -390,10 +393,7 @@ function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -411,6 +411,8 @@ function partyPrimary(contest: ContestRef, holidays: StateHolidays): TrackOut {
     ...blankTrack('party_primary', period.closes),
     opensOn: period.opens,
     closesTime: computed(NOON, period.text),
+    // Party committee sets the filing fee; no statewide statutory fee.
+    fee: null,
     signatures: computed({ kind: 'none' }, editionOf(FILE_WITH_SECRETARY, year)),
     whereToFile: computed(SECRETARY, editionOf(FILE_WITH_SECRETARY, year)),
   };

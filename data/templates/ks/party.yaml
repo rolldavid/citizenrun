@@ -57,7 +57,8 @@ party_committee:
         quote: 'At each primary election, the members of the party residing in each precinct in each county of the state shall elect a man from such members as precinct committeeman and a woman from such members as precinct committeewoman.'
         citation: 'K.S.A. 25-3801(a)'
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

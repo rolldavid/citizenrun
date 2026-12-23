@@ -187,9 +187,9 @@ describe('District of Columbia party part', () => {
     const third = track(republican, { date: '2038-06-15', kind: 'primary', party: 'republican' });
     expect(third?.opensOn?.value).toBe('2038-02-22');
     expect(out?.whereToFile?.value).toBe('the District of Columbia Board of Elections');
-    expect([out?.fee, out?.signatures, out?.petitionDue?.value]).toEqual([
-      null,
-      null,
+    expect([out?.fee?.value, out?.signatures?.value, out?.petitionDue?.value]).toEqual([
+      { kind: 'none' },
+      { kind: 'range', min: 100, max: 500 },
       '2030-03-20',
     ]);
   });

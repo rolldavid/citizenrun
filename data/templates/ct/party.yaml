@@ -62,7 +62,8 @@ party_committee:
         quote: 'A town committee shall be selected by each party in each town, in accordance with the provisions of sections 9-382 to 9-450, inclusive, not later than July 1, 1956, and thereafter at intervals not greater than twenty-six months.'
         citation: 'Conn. Gen. Stat. § 9-392'
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

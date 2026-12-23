@@ -646,7 +646,12 @@ government_types:
           source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
           quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
           citation: 'MCA 13-10-201(5)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0300/section_0070/0070-0040-0300-0070.html'
+            quote: 'each assessor, before entering the duties of office, shall: (a) take and file with the county clerk the constitutional oath of office; and (b) certify to the county clerk that: (i) the assessor has satisfactorily completed the assessor certification training as provided in 15-7-106(4); or (ii) the assessor intends to take the assessor certification training'
+            citation: 'MCA 7-4-3007(1)'
         pay:
           local: true
         pay_range: null

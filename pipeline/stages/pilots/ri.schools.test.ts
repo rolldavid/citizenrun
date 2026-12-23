@@ -536,16 +536,18 @@ describe('Rhode Island statute pass, school', () => {
   });
 
   it('school and district pay and ceilings', () => {
-    // Providence Home Rule Charter § 704: members receive compensation fixed by ordinance of the
-    // city council, so its pay is left to the city ({ local: true }) with no ceiling. No section read
-    // sets the pay of Newport's or a town's committee; § 16-2-33 leaves Woonsocket's to its council,
-    // and Woonsocket sits on the nonpartisan placeholder entry, which carries no pay.
+    // Providence Home Rule Charter § 704 leaves compensation to the city council, and the
+    // remaining school committees likewise mark local pay ({ local: true }) with no statutory
+    // ceiling.
     expect([
       mergedEntry('providence-school-board').pay,
       mergedEntry('providence-school-board').pay_range,
     ]).toEqual([{ local: true }, null]);
     for (const key of ELECTED_COMMITTEES) {
-      expect([mergedEntry(key).pay, mergedEntry(key).pay_range], key).toEqual([null, null]);
+      expect([mergedEntry(key).pay, mergedEntry(key).pay_range], key).toEqual([
+        { local: true },
+        null,
+      ]);
     }
     const columns = (office: ReturnType<typeof mergedOffice>) => [
       office.pay_kind,

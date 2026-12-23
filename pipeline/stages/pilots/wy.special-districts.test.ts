@@ -471,14 +471,16 @@ const CITED: Record<string, Cited[]> = {
     ['public-employee-bargaining', 3, '11', 'W.S. 11-16-122(b)(i)'],
     ['property-tax-levy', 1, '11', 'W.S. 11-16-134(b)'],
   ],
-  'cemetery-district-trustees': [],
+  // 35-8-314(b): county commissioners levy the cemetery district tax.
+  'cemetery-district-trustees': [['property-tax-levy', 2, '35', 'W.S. 35-8-314(b)']],
   // 18-15-110(b) the county commissioners levy what the district board determines, up to two mills.
   'senior-citizen-service-district-trustees': [['property-tax-levy', 2, '18', 'W.S. 18-15-110(b)']],
   // 41-8-112(a) the directors govern the district under the conservation district's supervisors.
   'watershed-improvement-district-directors': [
     ['soil-water-conservation', 2, '41', 'W.S. 41-8-112(a)'],
   ],
-  'museum-district-trustees': [],
+  // 18-10-213(b): county commissioners levy up to one mill for the museum district.
+  'museum-district-trustees': [['property-tax-levy', 2, '18', 'W.S. 18-10-213(b)']],
   // 35-2-721 the trustees set the hospital's charges and rates; 35-2-708(c) a levy past two mills
   // is the trustees' vote and the voters'.
   'rural-health-care-district-trustees': [
@@ -618,8 +620,9 @@ describe('Wyoming statute pass, special-district', () => {
 
   it('defaults are replaced only where the statute speaks', () => {
     // Each board type's one default is carried at its relevance, now quoted, with the powers the
-    // statute adds; special-district-other and fire-district-board have no default, so a cemetery
-    // or museum board with no quoted power and a placeholder office have no row.
+    // statute adds; special-district-other and fire-district-board have no default, so cemetery
+    // and museum boards carry only their quoted property-tax-levy statutes and placeholder offices
+    // have no row.
     expect([...(defaults.get('water-district-board') ?? new Map<string, number>())]).toEqual([
       ['water-supply-rates', 3],
     ]);
@@ -658,11 +661,14 @@ describe('Wyoming statute pass, special-district', () => {
       ['public-employee-bargaining', 3],
       ['soil-water-conservation', 3],
     ]);
-    for (const [unit, title] of [
-      [CEMETERY, 'Byron Cemetery District Board of Trustees'],
-      [MUSEUM, 'Little Snake River Museum District Board of Trustees'],
+    for (const [unit, title, titleNum] of [
+      [CEMETERY, 'Byron Cemetery District Board of Trustees', '35'],
+      [MUSEUM, 'Little Snake River Museum District Board of Trustees', '18'],
     ] as const) {
-      expect(powersOf(unit, title), title).toEqual([]);
+      expect(
+        powersOf(unit, title).map((r) => [r.power_id, r.relevance, r.source_url, r.quote !== null]),
+        title,
+      ).toEqual([['property-tax-levy', 2, TITLE(titleNum), true]]);
     }
     for (const [unit, name] of [
       [FIRE_4, 'Big Horn County Fire Protection District 4'],

@@ -483,7 +483,8 @@ government_types:
             source_url: https://www.scstatehouse.gov/code/t05c007.php
             quote: 'including the exercise of powers in relation to roads, streets, markets, law enforcement, health, and order in the municipality'
             citation: 'S.C. Code § 5-7-30'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

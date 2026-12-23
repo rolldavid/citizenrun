@@ -22,6 +22,6 @@ export default defineConfig({
   test: {
     ...base.test,
     setupFiles: [...setupFilesOf(base), path.join(src, 'test', 'setup-unit.ts')],
-    include: ['src/**/*.test.ts', 'app.config.test.ts'],
+    include: ['src/**/*.test.ts', 'app.config.test.ts', 'store/**/*.test.ts'],
   },
 });
