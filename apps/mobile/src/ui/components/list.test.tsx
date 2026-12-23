@@ -33,6 +33,7 @@ import {
 import { loadGestureParts } from './gesture-parts-loader';
 import type { ListProps } from './list';
 import { GROUND, PREVIEW, STATES } from './list.fixtures';
+import { useListSideRoom } from './list-side-room';
 import { InteractionPreview } from './pressable';
 import { Screen } from './screen';
 import { Text } from './text';
@@ -671,6 +672,89 @@ describe('List', () => {
       screen.getByText('Offices').compareDocumentPosition(cells[0] ?? document.body) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it('keeps the room an item asks for beside the feed column, and no more than the shell leaves', () => {
+    /** An item that draws a control past each side of its own box, as a carousel's pager does. */
+    function Asks({ name }: { name: string }): JSX.Element {
+      useListSideRoom(size.columnGap);
+      return <Text role="body">{name}</Text>;
+    }
+    const asking: ListProps<Row> = {
+      ...STATES.ready,
+      renderItem: (item) => <Asks name={item.name} />,
+    };
+    /** The list is laid out `width` wide; a list that has taken room reports that much more. */
+    const layOutWide = (width: number): void => {
+      const onLayout = views.props.findLast(
+        (each) => each['testID'] === asking.testID && typeof each['onLayout'] === 'function',
+      )?.['onLayout'];
+      if (typeof onLayout !== 'function') throw new Error('the list has no onLayout');
+      act(() => {
+        onLayout({ nativeEvent: { layout: { x: 0, y: 0, width, height: 600 } } });
+      });
+    };
+    const room = (): { margin: string; inset: unknown } => ({
+      margin: screen.getByTestId(asking.testID).style.marginLeft,
+      inset: handed<Row>().contentContainerStyle,
+    });
+    flash.standIn = true;
+
+    // [window, the feed column there, the room the shell leaves beside it]
+    for (const [width, height, column, free] of [
+      // A rail of 72 and a column of 600: 74 beside it.
+      [820, 1180, 600, size.columnGap],
+      // 36 beside it: a part of what was asked.
+      [744, 1133, 600, 36],
+      // The column fills the room beside the rail: none.
+      [640, 900, 568, 0],
+      [1440, 900, 600, size.columnGap],
+      // Beside the right column the feed column keeps one column gap on each side.
+      [1024, 768, 388, size.columnGap],
+    ] as const) {
+      const at = String(width);
+      setViewport(width, height);
+      draw(<List<Row> {...asking} />);
+      // Until it is measured it is not known to be the feed column.
+      expect(room(), at).toEqual({ margin: '', inset: undefined });
+      layOutWide(column);
+      if (free === 0) {
+        expect(room(), at).toEqual({ margin: '', inset: undefined });
+      } else {
+        // The scroller reaches that far past the items on each side, and the content is inset by
+        // the same, so the items stand where they stood and what they draw outside is not cut.
+        expect(room(), at).toEqual({
+          margin: `-${String(free)}px`,
+          inset: { paddingHorizontal: free },
+        });
+        expect(screen.getByTestId(asking.testID).style.marginRight, at).toBe(`-${String(free)}px`);
+        // Laid out again with the room it took, it is still the feed column.
+        layOutWide(column + 2 * free);
+        expect(room().margin, at).toBe(`-${String(free)}px`);
+      }
+
+      // A list that is not the feed column (a pane, a page as wide as the room) takes none: its
+      // scroller would lie over what stands beside it.
+      draw(<List<Row> {...asking} />);
+      layOutWide(column - 100);
+      expect(room(), at).toEqual({ margin: '', inset: undefined });
+
+      // A list whose items ask for nothing is as wide as its column.
+      draw(<List<Row> {...STATES.ready} />);
+      layOutWide(column);
+      expect(room(), at).toEqual({ margin: '', inset: undefined });
+
+      // A grid's cells reach its edges: it keeps no room.
+      draw(<List<Row> {...asking} columns={3} />);
+      layOutWide(column);
+      expect(room(), at).toEqual({ margin: '', inset: undefined });
+    }
+
+    // On a phone nothing stands beside a full-bleed item.
+    setViewport(...COMPACT);
+    draw(<List<Row> {...asking} />);
+    layOutWide(COMPACT[0]);
+    expect(room()).toEqual({ margin: '', inset: undefined });
   });
 
   it('leaves the row gap or the feed gap between items, with no line, and nothing by default', () => {

@@ -31,9 +31,10 @@ import { useOnReselect } from '@/ui/shells/reselect';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useShortcut } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, space } from '@/ui/tokens';
+import { radius, rule, size, space } from '@/ui/tokens';
 
 import { FeedRule } from './feed-rule';
+import { ListSideRoomProvider } from './list-side-room';
 import { createListVideoTracker } from './list-video';
 import type { ListVideo, ListVideoTracker } from './list-video';
 import { Notice } from './notice';
@@ -666,6 +667,24 @@ export function List<T>({
   // What the screen draws above its content and lets scroll away: null on most screens.
   const top = useScreenTop();
   const listRef = useRef<FlashListRef<T>>(null);
+  // The most room an item has asked for beside itself. A list cuts what leaves its scroller, so a
+  // one-column list that is the feed column widens the scroller by that much on each side and
+  // insets its content by the same: the items stay where they were, and what they draw outside
+  // shows. It never takes more than the shell leaves free beside the feed column, so the scroller
+  // never lies over the rail or the right column.
+  const [askedRoom, setAskedRoom] = useState(0);
+  const [ownWidth, setOwnWidth] = useState<number | null>(null);
+  const freeRoom =
+    layout.breakpoint === 'expanded'
+      ? size.columnGap
+      : layout.breakpoint === 'medium'
+        ? Math.floor((layout.mainWidth - layout.feedColumnWidth) / 2)
+        : 0;
+  const isFeedColumn = ownWidth !== null && Math.abs(ownWidth - layout.feedColumnWidth) < 1;
+  const sideRoom = columns === 1 && isFeedColumn ? Math.min(askedRoom, freeRoom) : 0;
+  const askSideRoom = (room: number): void => {
+    setAskedRoom((current) => Math.max(current, room));
+  };
   // A thread of messages: the newest item is the last, and older pages arrive before the first.
   const bottom = anchor === 'bottom';
   // MO-tab-restore: the tab this list belongs to is the one that was active when it first drew.
@@ -819,6 +838,7 @@ export function List<T>({
             },
           })}
       {...(pull === null ? {} : { renderScrollComponent: pull.PullScrollView })}
+      {...(sideRoom > 0 ? { contentContainerStyle: { paddingHorizontal: sideRoom } } : {})}
       ListHeaderComponent={
         bottom ? (
           <>
@@ -921,7 +941,7 @@ export function List<T>({
 
   return (
     <View
-      style={ROOT}
+      style={sideRoom > 0 ? [ROOT, { marginHorizontal: -sideRoom }] : ROOT}
       testID={testID}
       onLayout={(event: LayoutChangeEvent) => {
         if (wasAtTop.current === null) {
@@ -929,6 +949,8 @@ export function List<T>({
           onAtTopChange?.(true);
         }
         const hidden = event.nativeEvent.layout.height === 0;
+        // Its width without the room it has taken: what its column gives it.
+        if (!hidden) setOwnWidth(event.nativeEvent.layout.width - 2 * sideRoom);
         const back = shown.current.hidden && !hidden;
         shown.current.hidden = hidden;
         const { offset } = shown.current;
@@ -939,21 +961,23 @@ export function List<T>({
       }}
       {...refreshAction}
     >
-      <ActiveVideoContext.Provider value={activation.activeKey}>
-        {keyboardItems ? (
-          <ListKeyboardScope active={keyboardActive}>
-            {pulled}
-            <ListKeys
-              listRef={listRef}
-              keys={items.map(keyOf)}
-              visibleIndices={visible}
-              enabled={keyboardActive && items.length > 0}
-            />
-          </ListKeyboardScope>
-        ) : (
-          pulled
-        )}
-      </ActiveVideoContext.Provider>
+      <ListSideRoomProvider onAsk={askSideRoom}>
+        <ActiveVideoContext.Provider value={activation.activeKey}>
+          {keyboardItems ? (
+            <ListKeyboardScope active={keyboardActive}>
+              {pulled}
+              <ListKeys
+                listRef={listRef}
+                keys={items.map(keyOf)}
+                visibleIndices={visible}
+                enabled={keyboardActive && items.length > 0}
+              />
+            </ListKeyboardScope>
+          ) : (
+            pulled
+          )}
+        </ActiveVideoContext.Provider>
+      </ListSideRoomProvider>
     </View>
   );
 }
