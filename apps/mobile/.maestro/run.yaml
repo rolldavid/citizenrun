@@ -1,9 +1,9 @@
-# TEST-maestro-run: Run on partisanOffice, the independent line and its deadline, "Add to calendar"
-# with the calendar permission allowed and the app's confirmation, then the push permission asked
-# after Run and allowed, which takes the offer away. With READBACK_URL set, the device calendar is
-# read back while the declaration and its events still exist. The user is withdrawn, as the web
-# journey leaves them, and the flow ends on notification settings, which show this device's push
-# state.
+# TEST-maestro-run: Run on partisanOffice, the independent line and its deadline, the push
+# permission asked after Run and allowed, which takes the offer away, then "Add to calendar" with
+# the calendar permission allowed and the app's confirmation. With READBACK_URL set, the device
+# calendar is read back while the declaration and its events still exist. The user is withdrawn, as
+# the web journey leaves them, and the flow ends on notification settings, which show this device's
+# push state.
 # Targets are found by id; text finds only the system's own prompts. The flow passes with
 # PUSH_CONFIGURED true or false: the device is registered only when the build carries the push
 # inputs.
@@ -11,6 +11,9 @@ appId: ${APP_ID}
 tags:
   - m04
   - run
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
 # Both permissions unset, so both system dialogs appear.
 - launchApp:
@@ -52,6 +55,29 @@ tags:
     direction: UP
 - assertVisible:
     id: 'run.deadline-live'
+# The app asks for notifications after Run, from the alerts block under the ballot lines.
+- scrollUntilVisible:
+    element:
+      id: 'run.push-enable'
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: 'run.push-enable'
+# The system's own dialog. A text match is whole, so "Don't Allow" is never pressed.
+- runFlow:
+    when:
+      visible:
+        text: 'Allow'
+    commands:
+      - tapOn:
+          text: 'Allow'
+# Granted: the offer is gone.
+- extendedWaitUntil:
+    notVisible:
+      id: 'run.push-enable'
+    timeout: 15000
+- assertNotVisible:
+    id: 'run.push-enable'
 # The dates stand under the office's forms, a long way down a small screen.
 - scrollUntilVisible:
     element:
@@ -72,29 +98,6 @@ tags:
     visible:
       id: 'run.calendar-added'
     timeout: 15000
-# The app asks for notifications after Run, from the alerts block near the top of the plan.
-- scrollUntilVisible:
-    element:
-      id: 'run.push-enable'
-    direction: UP
-    timeout: 60000
-- tapOn:
-    id: 'run.push-enable'
-# The system's own dialog. A text match is whole, so "Don't Allow" is never pressed.
-- runFlow:
-    when:
-      visible:
-        text: 'Allow'
-    commands:
-      - tapOn:
-          text: 'Allow'
-# Granted: the offer is gone.
-- extendedWaitUntil:
-    notVisible:
-      id: 'run.push-enable'
-    timeout: 15000
-- assertNotVisible:
-    id: 'run.push-enable'
 # The device-calendar read-back runs here, before the withdrawal below, which deletes the events on
 # Android. It runs only when READBACK_URL names a read-back tool on this machine; without it the
 # flow is TEST-maestro-run as before.
