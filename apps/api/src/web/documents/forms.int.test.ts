@@ -30,7 +30,13 @@ const MINUTE_MS = 60 * SECOND_MS;
 const HOUR_MS = 60 * MINUTE_MS;
 const STATEMENT =
   'I have a good-faith belief that this image of me was published without my consent, and the information in this request is accurate.';
-const NEW_PAGES = ['/child-safety', '/delete-account', '/dmca', '/credits'] as const;
+// Each page with the date its wording last changed.
+const NEW_PAGES = [
+  ['/child-safety', 'December 21, 2026'],
+  ['/delete-account', 'December 23, 2026'],
+  ['/dmca', 'December 21, 2026'],
+  ['/credits', 'December 21, 2026'],
+] as const;
 const FORM_PAGES = ['/support', '/report-intimate-image'] as const;
 const FOOTER_HREFS = LEGAL_PAGES.map((page) => page.path);
 // A Friday, 15:00 in New York (EST).
@@ -179,12 +185,12 @@ async function postStatus(testApp: TestApp, postId: string): Promise<string | un
 describe('the information pages', () => {
   it('each page answers logged out', async () => {
     const testApp = await createTestApp();
-    for (const path of NEW_PAGES) {
+    for (const [path, effective] of NEW_PAGES) {
       const get = await send(testApp, 'GET', path);
       expect(get.status, path).toBe(200);
       expect(get.headers.get('content-type'), path).toBe('text/html; charset=utf-8');
       expect(get.headers.get('cache-control'), path).toBe('public, max-age=300');
-      expect(get.text, path).toContain('<p>Effective date: December 21, 2026</p>');
+      expect(get.text, path).toContain(`<p>Effective date: ${effective}</p>`);
       expect(get.text, path).toContain(`<link rel="canonical" href="${ORIGIN}${path}">`);
       const head = await send(testApp, 'HEAD', path);
       expect(head.status, path).toBe(200);
