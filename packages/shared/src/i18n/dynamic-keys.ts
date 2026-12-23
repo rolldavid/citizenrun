@@ -152,15 +152,6 @@ const AWAITING_READER: readonly string[] = [
   'office:actionCard.noSignatures',
   'onboarding:issues.continueWith',
   'onboarding:issues.showAll',
-  'profile:person.noPostsNamed',
-  'profile:person.runningLine',
-  'profile:person.runningLinePlain',
-  'profile:person.leaves',
-  'profile:person.leavesOpen',
-  'profile:person.tabPosts',
-  'profile:person.tabRecord',
-  'profile:person.tabFunding',
-  'profile:person.tabFilings',
   'record:ui.figure.sideCount',
 ];
 
