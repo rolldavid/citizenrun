@@ -328,7 +328,7 @@ describe('useOnboardingLocationViewModel and the district reveal', () => {
       officeCount: 38,
       approximateCount: 2,
       precision: 'exact',
-      sequence: false,
+      sequence: true,
     });
     expect(reveal.districts).toHaveLength(14);
     await waitFor(() => {

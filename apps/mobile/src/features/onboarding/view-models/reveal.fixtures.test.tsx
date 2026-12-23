@@ -36,8 +36,22 @@ describe('the reveal fixtures', () => {
         'revealMapError',
         'revealNoOutline',
         'revealApproximate',
+        'revealSequence',
       ].sort(),
     );
+  });
+
+  it('every one asks for the sequence, as the builder does', () => {
+    for (const [name, fixture] of Object.entries(revealFixtures)) {
+      expect(fixture.sequence, name).toBe(true);
+    }
+  });
+
+  it('the mid-sequence state is the fourteen, as an object of its own', () => {
+    const { revealFourteen, revealSequence } = revealFixtures;
+    expect(revealSequence).toEqual(revealFourteen);
+    expect(revealSequence).not.toBe(revealFourteen);
+    expect(revealSequence).toMatchObject({ exactDistrictCount: 14, officeCount: 38 });
   });
 
   it('carry the reference numbers', () => {
@@ -47,7 +61,7 @@ describe('the reveal fixtures', () => {
       officeCount: 38,
       approximateCount: 0,
       precision: 'exact',
-      sequence: false,
+      sequence: true,
     });
     expect(revealFourteen.districts).toHaveLength(14);
     expect(revealFourteen.rows).toHaveLength(14);

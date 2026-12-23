@@ -1,11 +1,20 @@
 import { REGIONS, lngLatToMercator, mercatorBoundsToLngLat } from '@citizenrun/shared';
 import type { Level } from '@citizenrun/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { LngLatBounds } from '@/platform/map';
+import { motion } from '@/ui/motion';
 
-import { boundsAtMaxZoom, homeBounds, initialBounds } from './home-bounds';
+import { boundsAtMaxZoom, firstOpenFlight, homeBounds, initialBounds } from './home-bounds';
+import { AUTO_MAX_ZOOM } from './map-constants';
 import type { MapViewerDistrict, OutlineInput } from './office-map.types';
+
+// The motion entry loads Reanimated, which a test without a DOM cannot import. The helper reads only
+// the duration tokens.
+vi.mock('@/ui/motion', async () => {
+  const { motion: tokens } = await import('@citizenrun/shared');
+  return { motion: tokens };
+});
 
 const SQUARE = 'M0 0 L1000 0 L1000 1000 L0 1000 Z';
 const ZERO = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -84,6 +93,63 @@ describe('homeBounds', () => {
       Math.max(a[2], b[2]),
       Math.max(a[3], b[3]),
     ]);
+
+    // The flight of the first open fits that box and nothing closer.
+    const boxA: readonly [number, number, number, number] = [
+      -8_910_000, 4_225_000, -8_890_000, 4_245_000,
+    ];
+    const boxB: readonly [number, number, number, number] = [
+      -8_905_000, 4_230_000, -8_880_000, 4_236_000,
+    ];
+    const exactA: MapViewerDistrict = { ...LOCAL_A, outline: { svg: SQUARE, bbox: boxA } };
+    const exactB: MapViewerDistrict = { ...LOCAL_B, outline: { svg: SQUARE, bbox: boxB } };
+    const home = homeBounds([exactA, exactB, COUNTY], ME_BBOX);
+    if (home === null) throw new Error('No home area.');
+    const padding = { top: 68, right: 12, bottom: 200, left: 12 };
+    const flight = firstOpenFlight(home, padding);
+    const union = mercatorBoundsToLngLat([-8_910_000, 4_225_000, -8_880_000, 4_245_000]);
+    flight.bounds.forEach((edge, index) => {
+      expect(Math.abs(edge - (union[index] ?? Number.NaN))).toBeLessThan(1e-9);
+    });
+    expect(flight.opts.maxZoom).toBe(AUTO_MAX_ZOOM);
+    expect(flight.opts.maxZoom).toBe(12);
+    expect(flight.opts.durationMs).toBe(motion.duration.cameraFly);
+    expect(flight.opts.durationMs).toBe(1200);
+    expect(flight.opts.padding).toBe(padding);
+  });
+
+  it('first-open target falls back to the county, then to the location box', () => {
+    const approximate = viewer(14, 'local', [-80, 34, -79.9, 34.1], false);
+    const fromCounty = homeBounds([approximate, COUNTY], ME_BBOX);
+    expect(fromCounty).toEqual(boxOf(COUNTY));
+    if (fromCounty === null) throw new Error('No home area.');
+    expect(firstOpenFlight(fromCounty, ZERO).bounds).toEqual(boxOf(COUNTY));
+
+    const fromLocation = homeBounds([], ME_BBOX);
+    expect(fromLocation).toBe(ME_BBOX);
+    if (fromLocation === null) throw new Error('No home area.');
+    expect(firstOpenFlight(fromLocation, ZERO).bounds).toBe(ME_BBOX);
+
+    // With neither there is no home area, so no flight is built.
+    expect(homeBounds([], null)).toBeNull();
+  });
+
+  it('an automatic flight never asks for a zoom above 12, even for a tiny district', () => {
+    const [cx, cy] = lngLatToMercator([-78.64, 35.78]);
+    // 50 metres square.
+    const tiny: MapViewerDistrict = {
+      ...LOCAL_A,
+      outline: { svg: SQUARE, bbox: [cx - 25, cy - 25, cx + 25, cy + 25] },
+    };
+    const home = homeBounds([tiny], null);
+    if (home === null) throw new Error('No home area.');
+    expect(fittedZoom(home, PHONE)).toBeGreaterThan(12);
+    const flight = firstOpenFlight(home, ZERO);
+    // The library caps the zoom; the helper neither widens the box nor aims at a point.
+    expect(flight.opts.maxZoom).toBe(12);
+    expect(flight.bounds).toEqual(boxOf(tiny));
+    expect(flight.bounds[0]).toBeLessThan(flight.bounds[2]);
+    expect(flight.bounds[1]).toBeLessThan(flight.bounds[3]);
   });
 });
 
