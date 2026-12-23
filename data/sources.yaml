@@ -5509,36 +5509,32 @@
 
 - id: wi-wec-results
   kind: adapter
-  name: Wisconsin Elections Commission canvass results
-  publisher: Wisconsin Elections Commission
-  url: https://elections.wi.gov/elections/election-results
-  terms_url: null
-  terms_read_on: null
-  basis: 'public records, terms not read: the host challenged automated requests'
+  name: Wisconsin certified general election results (LTSB ArcGIS Feature Services)
+  publisher: Wisconsin State Legislature Legislative Technology Services Bureau (compiled from Wisconsin Elections Commission returns)
+  url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/2024_Election_Data_with_2025_Wards/FeatureServer/0
+  terms_url: https://www.arcgis.com/home/item.html?id=878d8826218f42509e07437a82ef6b6e
+  terms_read_on: 2026-12-23
+  basis: Open and publicly available official ward-level election data published by the Wisconsin State Legislature Legislative Technology Services Bureau (LTSB); the ArcGIS item states no licence restrictions beyond standard public-data disclaimers.
   licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-12-05
+  attribution: Wisconsin State Legislature Legislative Technology Services Bureau
+  robots_checked_on: 2026-12-23
   ci_status: unknown
-  hosts: [elections.wi.gov]
+  hosts: [services1.arcgis.com]
   results_host: true
   state: WI
   robots_decisions:
     - {
-        url: 'https://elections.wi.gov/elections/election-results',
-        decision: allowed,
+        url: 'https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/2024_Election_Data_with_2025_Wards/FeatureServer/0/query',
+        decision: absent,
         rule: null,
-        checked_on: 2026-12-05,
+        checked_on: 2026-12-23,
       }
-  notes: 'Host challenged the check on 2026-12-05. Robots, elections.wi.gov: /robots.txt answered 200 (a Drupal file whose User-agent * group disallows /core/, /profiles/, /admin/, /search/, /user/ paths and similar), and no line matches the results page. The results page answered a challenge page (403), so the host was stopped and nothing more was requested; the canvass files, their format, years and certified label are not known yet, and the terms were not read (wi-elections recorded the same challenge on 2026-11-29). The results page waits for a hand download of its canvass files (OI-local-fetches). Election-night reading: no terms were read, so none is allowed.'
+  notes: 'Robots, services1.arcgis.com: /robots.txt answered 403 ("Invalid URL", not a challenge), so every path is allowed. Uses the Wisconsin State Legislature LTSB public ArcGIS Feature Services for certified 2018, 2020, 2022, and 2024 general election ward-level returns aggregated via server-side outStatistics queries over statewide, congressional, state senate, and state assembly columns (vote totals are grouped by party code and scattered write-ins). elections.wi.gov remains behind a challenge page and is not contacted. Election-night reading: none is allowed.'
   cadence: on_publication
   fetch_class: adapter
-  schedule:
-    { none: 'Not fetched: the host challenged the check, and its files wait for a hand download.' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
-  mode: browser
-  mode_reason: refused_plain_client
-  mode_checked_on: 2026-12-09
 
 - id: oh-sos-results
   kind: adapter
@@ -6544,27 +6540,33 @@
   publisher: District of Columbia Board of Elections
   url: https://electionresults.dcboe.org/
   terms_url: https://dcboe.org/
-  terms_read_on: 2026-12-14
+  terms_read_on: 2026-12-23
   basis: Public records of the Board of Elections; neither the results site nor dcboe.org links a terms of use page, and nothing on them restricts automated reading or reuse.
   licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-12-14
+  attribution: District of Columbia Board of Elections
+  robots_checked_on: 2026-12-23
   ci_status: unknown
   hosts: [electionresults.dcboe.org]
   results_host: true
   state: DC
+  certified_label: Certified Results
   robots_decisions:
     - {
-        url: 'https://electionresults.dcboe.org/',
+        url: 'https://electionresults.dcboe.org/electionResults/getElectionResultsId',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-14,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://electionresults.dcboe.org/Downloads/Reports/November_3_2026_General_Election_Certified_Results.csv',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: "Robots, electionresults.dcboe.org: /robots.txt answered 200 with the site's HTML shell, no robots file. The results site renders by script and its crawl row (dc-boe-results) is registered for browser collection with no terms reading, so the reader makes no request; this reading of 2026-12-14 found no terms page on the results site or on dcboe.org. The certified results reports (Downloads/Reports/<date>_<election>_Certified_Results) wait for a hand save (OI-local-fetches), and the parser is written from a saved file. Election-night reading: none is allowed."
+  notes: "Robots, electionresults.dcboe.org: /robots.txt answered 200 with the site's HTML shell, no robots file. Reads the public JSON index (/electionResults/getElectionResultsId) and per-election metadata (/electionResults/getElectionInfo/<slug>) to download each election's official Certified Results CSV (/Downloads/Reports/*_Certified_Results.csv) from 2018 onward, aggregating precinct rows across federal, citywide, ward, Board of Education, and ANC contests. Election-night reading: none is allowed."
   cadence: on_publication
-  schedule:
-    { none: 'Not fetched: the results site renders by script; its reports wait for a hand save.' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
@@ -6906,22 +6908,34 @@
   kind: adapter
   name: Montana election results
   publisher: Montana Secretary of State
-  url: https://sosmt.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: 'public records, terms not read: the host challenged automated requests'
+  url: https://electionresults.mt.gov/
+  terms_url: https://electionresults.mt.gov/
+  terms_read_on: 2026-12-23
+  basis: Public election records published on the Montana Secretary of State's official election results portal; the portal states no terms of use restricting automated reading or reuse.
   licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-12-08
+  attribution: Montana Secretary of State
+  robots_checked_on: 2026-12-23
   ci_status: unknown
-  hosts: [sosmt.gov, electionresults.mt.gov]
+  hosts: [electionresults.mt.gov]
   results_host: true
   state: MT
-  notes: "Host challenged the check on 2026-12-08. The results of past elections are on sosmt.gov, which answered 403 on 2026-12-06 and 2026-12-08 (robots.txt included), so the robots rules and the terms were not read. The results site of the current election, electionresults.mt.gov, answers, but offers its statewide and county exports (ResultsExport.aspx) only through the page's own form posts, for the current election only. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  robots_decisions:
+    - {
+        url: 'https://electionresults.mt.gov/default.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://electionresults.mt.gov/resultsSW.aspx?type=FED&map=CTY',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  notes: 'Robots, electionresults.mt.gov: /robots.txt answered 404, so every path is allowed. Reads the active election date from default.aspx and fetches the seven server-rendered statewide and district category pages (FED, PSC, SCJ, JUD, SENATE, HOUSE, BQ) via resultsSW.aspx. Legislative districts beyond 1-25 require form postbacks and are not replayed. sosmt.gov remains behind a 403 challenge and is not contacted. Election-night reading: none is allowed.'
   cadence: on_publication
   fetch_class: adapter
-  schedule:
-    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
@@ -6950,24 +6964,36 @@
 
 - id: az-sos-results
   kind: adapter
-  name: Arizona election results and canvasses
+  name: Arizona statewide election results (Enhanced Voting)
   publisher: Arizona Secretary of State
-  url: https://azsos.gov/elections
-  terms_url: null
-  terms_read_on: null
-  basis: 'public records, terms not read: the host challenged automated requests'
+  url: https://app.enhancedvoting.com/results/public/api/jurisdictions/Arizona
+  terms_url: https://www.enhancedvoting.com/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: Official statewide election results published by the Arizona Secretary of State on the Enhanced Voting results application; the vendor links only a privacy policy and nothing on the results application restricts automated reading or reuse.
   licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-12-14
+  attribution: Arizona Secretary of State
+  robots_checked_on: 2026-12-23
   ci_status: unknown
-  hosts: [azsos.gov]
+  hosts: [app.enhancedvoting.com]
   results_host: true
   state: AZ
-  notes: "Host challenged the check on 2026-12-14. The Secretary of State's election results and data pages link each election's canvass; azsos.gov answered the first request with 403, so the robots rules and the terms were not read. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/jurisdictions/Arizona',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/Arizona/110326GeneralElection/data',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  notes: 'Robots, app.enhancedvoting.com: /robots.txt answered 404, so every path is allowed. Lists statewide Arizona elections from /results/public/api/jurisdictions/Arizona and downloads each election''s /data JSON (which includes isOfficialResults certification status, federal, statewide, legislative, judicial, and ballot measure tallies, and qualified/unassigned write-in counts). azsos.gov and results.arizona.vote remain behind Cloudflare challenges and are not contacted. Election-night reading: none is allowed.'
   cadence: on_publication
   fetch_class: adapter
-  schedule:
-    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
@@ -6997,24 +7023,37 @@
 
 - id: mo-sos-results
   kind: adapter
-  name: Missouri election results
+  name: Missouri official election returns
   publisher: Missouri Secretary of State
-  url: https://enr.sos.mo.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: 'public records, terms not read: the host challenged automated requests'
+  url: https://www.sos.mo.gov/elections/s_default/
+  terms_url: https://www.sos.mo.gov/ipolicy
+  terms_read_on: 2026-12-23
+  basis: Public election records published by the Missouri Secretary of State; the site links only an internet privacy policy and places no limit on automated reading or reuse of official election returns.
   licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-12-14
+  attribution: Missouri Secretary of State
+  robots_checked_on: 2026-12-23
   ci_status: unknown
-  hosts: [enr.sos.mo.gov]
+  hosts: [www.sos.mo.gov]
   results_host: true
   state: MO
-  notes: "Host challenged the check on 2026-12-14. The Secretary of State's election night results site and its archive of past elections are on enr.sos.mo.gov, which answered the first request with 403, so the robots rules and the terms were not read. The Secretary of State's own pages link only PDF statements of statewide contests. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  certified_label: Official Election Returns
+  robots_decisions:
+    - {
+        url: 'https://www.sos.mo.gov/elections/s_default/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://www.sos.mo.gov/CMSImages/ElectionResultsStatistics/2024GeneralElection.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  notes: 'Robots, www.sos.mo.gov: /robots.txt answered 200; its User-agent * group disallows only /BusinessEntity/, /utility/Tiff2PDFKit/, and /archives/resources/deathcertificates/, allowing /elections/ and /CMSImages/ElectionResultsStatistics/. Reads certified Grand Totals PDFs ("Official Election Returns") and county-matrix PDFs ("OFFICIAL RESULTS") from 2018 onward across general and primary elections, covering federal, statewide, legislative, judicial retention, and ballot measure contests. enr.sos.mo.gov remains behind a 403 challenge and is not contacted. Election-night reading: none is allowed.'
   cadence: on_publication
   fetch_class: adapter
-  schedule:
-    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
