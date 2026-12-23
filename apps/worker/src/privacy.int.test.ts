@@ -359,7 +359,12 @@ async function accountDeletePaths(ai: FakeAi | null = null): Promise<void> {
   // Held: with a report about each kind of their content open, the runs name counts only.
   const held = await everyKind();
   for (const target of [
-    { targetType: 'post', targetId: held.social.postIds[0] ?? '' },
+    // This reason also holds the address and the sign-in subjects.
+    {
+      targetType: 'post',
+      targetId: held.social.postIds[0] ?? '',
+      reason: 'child_safety',
+    },
     { targetType: 'comment', targetId: held.social.userCommentId },
     { targetType: 'user', targetId: held.user.id },
     { targetType: 'message', targetId: held.social.userPhotoMessageId },

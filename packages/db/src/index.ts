@@ -36,7 +36,13 @@ export {
   recordSystemAdminAction,
   type AdminActionTarget,
 } from './admin-actions.ts';
-export { markAccountDeleting } from './accounts/index.ts';
+export {
+  heldIdentity,
+  isHeldIdentity,
+  isHeldIdentitySql,
+  markAccountDeleting,
+  plainIdentity,
+} from './accounts/index.ts';
 export {
   attachReportContext,
   clearBlockedMessageMedia,

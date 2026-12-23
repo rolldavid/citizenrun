@@ -689,25 +689,36 @@ export function messageReportIsAbout(userId: SQL): SQL {
 }
 
 /**
- * J-account.delete: the messages an open report about the user still needs: the reported message,
- * and each photo message captured with the report, whose photo is signed from the row. The text of
+ * J-account.delete: the messages an open report about the user still needs: the reported message
+ * (`reported`), and each photo message captured with the report, whose photo is signed from the row. The text of
  * the other captured messages is in the report. Never returns a body.
  */
 export async function selectReportedMessages(
   db: Db | Tx,
   userId: string,
-): Promise<Array<{ reportId: string; id: string; conversationId: string; objectKeys: string[] }>> {
+): Promise<
+  Array<{
+    reportId: string;
+    reason: string;
+    reported: boolean;
+    id: string;
+    conversationId: string;
+    objectKeys: string[];
+  }>
+> {
   // index: conversation_members_user, messages_thread, reports_target, messages_pkey
   const rows = await db.execute<{
     report_id: string;
+    reason: string;
+    reported: boolean;
     id: string;
     conversation_id: string;
     media_key: string | null;
     thumb_key: string | null;
   }>(
-    sql`select o.report_id, m.id, m.conversation_id, m.media_key, m.media->>'thumb_key' as thumb_key
+    sql`select o.report_id, o.reason, m.id = o.target_id as reported, m.id, m.conversation_id, m.media_key, m.media->>'thumb_key' as thumb_key
         from (
-          select r.id as report_id, r.context, t.id as target_id, t.conversation_id
+          select r.id as report_id, r.reason, r.context, t.id as target_id, t.conversation_id
           from conversation_members cm
           join conversations c on c.id = cm.conversation_id
           join messages t on t.conversation_id = c.id
@@ -725,6 +736,8 @@ export async function selectReportedMessages(
   );
   return rows.map((row) => ({
     reportId: row.report_id,
+    reason: row.reason,
+    reported: row.reported,
     id: row.id,
     conversationId: row.conversation_id,
     objectKeys: [row.media_key, row.thumb_key].filter((key): key is string => key !== null),

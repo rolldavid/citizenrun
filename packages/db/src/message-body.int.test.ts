@@ -979,9 +979,9 @@ describe('L-message-body: export and retention', () => {
     const reportId = await file(c.userB, 'conversation');
     const found = await selectReportedMessages(db(), c.userA);
     // A conversation report captures nothing after its message, so the later photo is not kept.
-    expect(found.map((row) => [row.reportId, row.id])).toEqual([
-      [reportId, captured.id],
-      [reportId, reported.id],
+    expect(found.map((row) => [row.reportId, row.id, row.reported])).toEqual([
+      [reportId, captured.id, false],
+      [reportId, reported.id, true],
     ]);
     expect(found[0]?.objectKeys).toHaveLength(2);
     expect(found[1]?.objectKeys).toEqual([]);

@@ -7,6 +7,8 @@ import {
   feedEvents,
   feedFeatures,
   follows,
+  isHeldIdentity,
+  isHeldIdentitySql,
   postTags,
   posts,
   rateLimits,
@@ -46,6 +48,9 @@ import {
 import type { ReportHold } from './report-hold.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** While a legal hold is being copied, the job runs again this many seconds later. */
+export const LEGAL_HOLD_WAIT_SECONDS = 300; // J-account.delete step 0
 
 /** `messages/<conversation id>/`: one conversation's photos in `media` (L-object-keys). */
 export function conversationMediaPrefix(conversationId: string): string {
@@ -125,7 +130,8 @@ async function loadDeletingUser(ctx: JobContext, userId: string): Promise<Deleti
     return null;
   }
   return {
-    email: user.email,
+    // A held address (D-1079) is no longer theirs to write to, and a new account may use it.
+    email: user.email === null || isHeldIdentity(userId, user.email) ? null : user.email,
     emailStatus: user.emailStatus,
     handle: user.handle,
     locale: user.locale,
@@ -149,7 +155,14 @@ async function revokeApple(
       clientId: authIdentities.clientId,
     })
     .from(authIdentities)
-    .where(and(eq(authIdentities.userId, userId), eq(authIdentities.provider, 'apple')));
+    .where(
+      and(
+        eq(authIdentities.userId, userId),
+        eq(authIdentities.provider, 'apple'),
+        // A held sign-in method was revoked by the run that held it.
+        sql`not ${isHeldIdentitySql(sql`${authIdentities.userId}`, sql`${authIdentities.subject}`)}`,
+      ),
+    );
   const config = appleRevokeConfig(ctx.env);
   let appleRevoked = 0;
   let appleNotPossible = 0;
@@ -212,6 +225,30 @@ async function alreadyEmptied(ctx: JobContext, userId: string): Promise<boolean>
     'objects',
   );
   return row?.emptied === true;
+}
+
+// True while J-legal.hold has a queued or running job on the user or their content: its snapshot
+// reads the account and its copies read the objects, so nothing is deleted under it.
+async function legalHoldRunning(ctx: JobContext, userId: string): Promise<boolean> {
+  // index: posts_author, comments_author, messages_sender; the queue holds a few jobs
+  const [row] = await ctx.db.execute<{ running: boolean }>(
+    sql`select exists (
+          select 1 from pgboss.job j
+          where j.name = 'legal.hold' and j.state in ('created', 'retry', 'active')
+            and (j.data ->> 'targetId')::uuid in (
+              select ${userId}::uuid
+              union all
+              select id from posts where author_id = ${userId}::uuid
+              union all
+              select pm.id from post_media pm join posts p on p.id = pm.post_id
+              where p.author_id = ${userId}::uuid
+              union all
+              select id from comments where author_id = ${userId}::uuid
+              union all
+              select id from messages where sender_id = ${userId}::uuid)) as running`,
+    'objects',
+  );
+  return row?.running === true;
 }
 
 // Step 3: lowers other people's counters for the rows about to cascade; each
@@ -503,8 +540,9 @@ async function deletePersonObjects(
 }
 
 // Step 6: every object under the user's prefixes in `media`, and under each of their posts' two
-// prefixes; a reported post keeps its media and loses its preview images, and a reported profile
-// keeps its current avatar. Objects an active legal hold names already left the bucket (D-281).
+// prefixes; a reported post keeps its media and loses its preview images, a reported profile
+// keeps its current avatar, and a child-safety report the originals a legal hold would copy. Objects
+// an active legal hold names already left the bucket (D-281).
 async function deleteObjects(
   ctx: JobContext,
   userId: string,
@@ -524,6 +562,7 @@ async function deleteObjects(
   if (hold !== null && hold.avatarPrefix !== null) {
     kept.push(hold.avatarPrefix);
   }
+  kept.push(...(hold?.uploadKeys ?? []));
   let objects = 0;
   for (const prefix of prefixes) {
     objects += await deleteAccountPrefix(ctx, prefix, (key) =>
@@ -546,6 +585,7 @@ async function deleteConversationObjects(
   hold: ReportHold | null,
 ): Promise<number> {
   const kept = new Set(hold?.messageKeys ?? []);
+  const keptUploads = uuids(hold?.uploadIds ?? []);
   // index: conversation_members_user
   const memberships = await ctx.db.execute<{ conversation_id: string }>(
     sql`select conversation_id from conversation_members where user_id = ${userId}::uuid
@@ -568,6 +608,7 @@ async function deleteConversationObjects(
         from messages m join uploads u on u.id = m.upload_id
         where m.conversation_id = any(${sql.param(conversationIds)}::uuid[])
           and m.upload_id is not null and u.object_deleted_at is null
+          and u.id <> all(${keptUploads})
         order by u.id`,
     'objects',
   );
@@ -626,6 +667,10 @@ async function banIdentities(ctx: JobContext, userId: string, user: DeletingUser
     .where(eq(authIdentities.userId, userId));
   const rows: { identityHash: string; kind: 'subject' | 'email'; reason: string }[] = [];
   for (const identity of identities) {
+    // The run that held a sign-in method wrote its ban.
+    if (isHeldIdentity(userId, identity.subject)) {
+      continue;
+    }
     if (!isIdentityProvider(identity.provider)) {
       throw new PermanentJobError('An identity names an unknown provider.');
     }
@@ -725,6 +770,7 @@ async function finishWithHold(
     heldDeclarations: hold.declarationIds.length,
     heldMessages: hold.messageIds.length,
     heldProfiles: hold.profile === 'full' ? 1 : 0,
+    heldIdentities: hold.identity ? 1 : 0,
   });
 }
 
@@ -737,8 +783,9 @@ async function finishWithHold(
  * anywhere leaves a `deleting` account the retry finishes.
  *
  * While a report about the user's content is open, that content alone stays, under a user row that
- * holds nothing else (D-407): the same steps run around it, and the job runs again every hour until
- * the report is decided or the request is 30 days old. Logs counts only, never an id, address or
+ * holds nothing else (D-407), but the identity a child-safety report needs (D-1079): the same steps
+ * run around it, and the job runs again every hour until the report is decided or the request is 30
+ * days old. Logs counts only, never an id, address or
  * handle.
  */
 export const accountDelete: JobDefinition<'account.delete'> = {
@@ -752,6 +799,17 @@ export const accountDelete: JobDefinition<'account.delete'> = {
       return;
     }
     await checkpoint(ctx);
+
+    // The wait ends with the hold's job, which is retried twice and then fails for good.
+    if (await legalHoldRunning(ctx, userId)) {
+      await ctx.enqueue(
+        'account.delete',
+        { userId, skipDeferral },
+        { startAfter: LEGAL_HOLD_WAIT_SECONDS },
+      );
+      ctx.log.info('account.delete.waiting', { reason: 'legal_hold' });
+      return;
+    }
 
     const apple = await revokeApple(ctx, userId);
     await checkpoint(ctx);
