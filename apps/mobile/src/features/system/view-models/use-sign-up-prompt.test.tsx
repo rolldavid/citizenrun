@@ -108,7 +108,7 @@ describe('useSignUpPrompt', () => {
     ['a wide window', EXPANDED],
   ] as const)('asks a visitor in place on %s, and keeps and opens nothing', async (_name, at) => {
     setSessionPresence('absent');
-    setViewport(...at);
+    setViewport(at[0], at[1]);
     press(draw(RUN));
     const prompt = await screen.findByTestId('sign-up-prompt');
     expect(prompt.textContent).toContain('County Clerk');
