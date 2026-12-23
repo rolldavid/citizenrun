@@ -1,5 +1,5 @@
 ---
-version: 2026-12-21
+version: 2026-12-23
 title: Delete your account
 description: How to delete your account, with or without the app, and what happens to your data.
 ---
@@ -10,25 +10,28 @@ You can delete your account at any time, from the app or from this website.
 
 [Sign in](/sign-in?next=%2Fsettings%2Fdelete-account), then confirm Delete account in Settings.
 
-Deletion finishes within 24 hours and cannot be undone.
+Deletion finishes within 24 hours and cannot be undone. Only what is listed under "What is kept" stays longer.
 
 ## What is deleted
 
 Your account is deleted, with your profile and everything you posted.
 
-The people in your conversations lose the thread.
+The people in your conversations lose the conversation too.
 
 ## What is kept
 
 A few records stay after your account is deleted, because the law or the safety of other people needs them:
 
 - Material under a legal hold, until the hold ends.
-- Reports you made that were already resolved, with your account unlinked from them.
-- Reports about your content that are still open, until they are decided, and for at most 30 days.
+- Reports you made, with your account unlinked from them.
+- Content of yours that is under an open report, until the report is decided, and for at most 30 days. The rest of your account does not wait for it.
+- If an open report is about child safety, also your email address, handle, sign-in identifiers and the original files it concerns, for the same time, so that a report to NCMEC can say whose account it was.
+- Copies of messages taken when a conversation was reported, until 90 days after the report is decided.
 - Moderation records of decisions about your content or your account.
 - Keyed hashes of the identity of a suspended account, so it cannot sign up again.
-- Database backups, which keep a copy for up to 27 days.
-- A keyed hash of your account's id in the replay log, for 35 days.
+- Database backups last up to 27 days, and a copy of your account stays in them until then.
+- A keyed hash of a deleted account's id stays in our restore log for 35 days, so that restoring a backup cannot bring the account back.
+- When you delete your account, your photos and videos are deleted at once, with no copy in the holding area. A copy already there, because a moderator or our cleanup removed the item earlier, is deleted within 7 days.
 
 ## If you cannot sign in
 
