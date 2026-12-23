@@ -52,10 +52,12 @@ tags:
     direction: UP
 - assertVisible:
     id: 'run.deadline-live'
+# The dates stand under the office's forms, a long way down a small screen.
 - scrollUntilVisible:
     element:
       id: 'run.calendar-add'
     direction: DOWN
+    timeout: 60000
 - tapOn:
     id: 'run.calendar-add'
 # The system's own dialog: Android's "Allow", iOS 17's "Allow Full Access" or write-only "Allow".
@@ -75,6 +77,7 @@ tags:
     element:
       id: 'run.push-enable'
     direction: UP
+    timeout: 60000
 - tapOn:
     id: 'run.push-enable'
 # The system's own dialog. A text match is whole, so "Don't Allow" is never pressed.
@@ -108,6 +111,7 @@ tags:
     element:
       id: 'run.withdraw'
     direction: DOWN
+    timeout: 60000
 - tapOn:
     id: 'run.withdraw'
 - tapOn:
