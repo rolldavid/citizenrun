@@ -268,7 +268,8 @@ export const funding = {
     screen: { title: 'Funding' },
     entry: { title: 'Funding', subtitle: 'Committee money as filed, each row with its filing.' },
     lead: {
-      raised: 'Raised, {{cycle, cycle}}',
+      raised: 'Raised, {{cycle}}',
+      contributions: 'Contributions reported',
       fromCommittees: 'From committees',
       fromIndividuals: 'From individuals',
       ofTotal: '{{percent}} of the total',

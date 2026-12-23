@@ -1,9 +1,10 @@
 import type { TFunction } from 'i18next';
 import type { CardContext } from '@citizenrun/cards';
-import { formatDate, parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
+import { formatDate, formatMoney, parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
+import { cycleLabel } from '@citizenrun/shared/funding';
 import type { RenderedLine } from '@citizenrun/shared/record';
 
-import type { FundingPeriodProps } from '@/ui/components/funding-period';
+import type { FundingFigure, FundingPeriodProps } from '@/ui/components/funding-period';
 import type { FundingSectionProps } from '@/ui/components/funding-section';
 import type { MoneyRowProps } from '@/ui/components/money-row';
 import type { MoneyRowDetailProps } from '@/ui/components/money-row-detail';
@@ -66,6 +67,8 @@ export function presentFundingScope(
 export type MoneyRowShape = {
   key: string;
   committee: { fecId: string | null; name: string; nameAsFiled: string; hasPage: boolean };
+  recipientCommittee: { fecId: string | null; name: string };
+  amountCents: number | null;
   line: RenderedLine;
   sideLine: RenderedLine | null;
   notes: readonly RenderedLine[];
@@ -90,6 +93,8 @@ export type MoneyGroupShape<Row extends MoneyRowShape, Name extends string> = {
 /** What these presenters read of a period. The API's money period is one. */
 export type MoneyPeriodShape<Row extends MoneyRowShape, Name extends string> = {
   cycle: number;
+  /** The calendar date the period's reports run through. */
+  through: string | null;
   coverageLine: RenderedLine | null;
   raised: RenderedLine | null;
   noCommitteeMoney: RenderedLine | null;
@@ -100,6 +105,8 @@ export type MoneyPeriodShape<Row extends MoneyRowShape, Name extends string> = {
   platformTotals: readonly RenderedLine[];
   groups: readonly MoneyGroupShape<Row, Name>[];
   ieNone: RenderedLine | null;
+  /** Where the individuals' money came from, as sent lines; its total is one of them. */
+  sourceLines?: Pick<MoneySourcesShape, 'lines'> | null;
   /** How the campaign spent in the period, as filed; null or absent with nothing sent. */
   spending?: MoneySpendingShape | null;
 };
@@ -188,6 +195,7 @@ type More = NonNullable<Group['more']>;
 const UNDER_REVIEW = 'money.under_review';
 const IE_NONE = 'money.ie_none';
 const IE_UNCHECKED = 'money.ie_unchecked';
+const SOURCES_INDIVIDUALS = 'money.sources_individuals';
 
 /** The bases of the ids a period derives for its groups, their rows and controls, and its breakdown. */
 const GROUP_ID = 'funding.group';
@@ -201,16 +209,59 @@ const LOBBYING_GROUP = 'lobbying';
 
 const nothing = (): void => undefined;
 
+/** An amount a line was sent with, in cents; null for a line with none, or with nothing to show. */
+function centsOf(line: RenderedLine | null | undefined, value: string): number | null {
+  const cents = line?.values[value];
+  return typeof cents === 'number' && Number.isInteger(cents) && cents >= 0 ? cents : null;
+}
+
+/** A row with the amount its bar is drawn from. */
+type Weighed = { props: MoneyRowProps; cents: number | null };
+
+/**
+ * The rows with their bars: each as long as its amount is against the largest amount among them. An
+ * amount alone has no bar, since there is nothing to compare it with. No row is moved.
+ */
+function withShares(rows: readonly Weighed[]): MoneyRowProps[] {
+  const known = rows.flatMap(({ cents }) => (cents === null ? [] : [cents]));
+  const largest = Math.max(0, ...known);
+  return rows.map(({ props, cents }) =>
+    props.figure === null || cents === null || known.length < 2 || largest === 0
+      ? props
+      : { ...props, figure: { ...props.figure, share: cents / largest } },
+  );
+}
+
+/** The amount a row's own sentence states; null for a row sent with none, and for a held one. */
+function amountOf(row: MoneyRowShape): number | null {
+  const cents = centsOf(row.line, 'amountCents');
+  return row.underReview || cents === null || cents === 0 || cents !== row.amountCents
+    ? null
+    : cents;
+}
+
+/**
+ * Whose row it is. A total over people is sent under the campaign's own name, which gave nothing:
+ * it names no one, and its sentence stands alone.
+ */
+function nameOf(row: MoneyRowShape): string | null {
+  return row.underReview ||
+    (row.committee.fecId !== null && row.committee.fecId === row.recipientCommittee.fecId)
+    ? null
+    : row.committee.name;
+}
+
 /**
  * A money row's props, or null when this build has no words for its sentence. `dropped` counts the
- * lines under the sentence that were left out. No amount is read here.
+ * lines under the sentence that were left out. `cents` is the amount the row's bar is drawn from:
+ * the figure is the one its sentence states, and no other.
  */
 export function presentMoneyRow(
   row: MoneyRowShape,
   t: FundingT,
   ctx: PresentCtx,
   bind: { onOpenReceipt: () => void; focused: boolean; testID: string },
-): { props: MoneyRowProps; dropped: number } | null {
+): { props: MoneyRowProps; cents: number | null; dropped: number } | null {
   const line = presentLine(row.line, t);
   if (line === null) {
     return null;
@@ -223,8 +274,13 @@ export function presentMoneyRow(
     row.through === null
       ? t('funding:ui.receipt.plain')
       : t('funding:ui.receipt.through', { date: row.through });
+  const name = nameOf(row);
+  const cents = name === null ? null : amountOf(row);
   return {
+    cents,
     props: {
+      name,
+      figure: cents === null ? null : { text: formatMoney(cents, ctx.locale), share: null },
       line,
       sideLine,
       notes:
@@ -412,10 +468,19 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
       });
     }
   };
-  const summary = period.cycle === bind.defaultCycle ? text(bind.stateSummary) : null;
-  total('stateSummary', summary);
+  const summaryLine = period.cycle === bind.defaultCycle ? bind.stateSummary : null;
+  const summary = text(summaryLine);
+  const raised = summary === null ? text(period.raised) : null;
+  const figures = figuresOf(period, t, ctx, {
+    summary: summaryLine === null || summary === null ? null : { line: summaryLine, text: summary },
+    raised:
+      period.raised === null || raised === null ? null : { line: period.raised, text: raised },
+  });
+  // A total that leads as a figure carries its sentence there, and is not said twice.
+  const leads = figures?.total?.value != null;
+  if (!leads) total('stateSummary', summary);
   if (bind.asFiled) total('stateAsFiled', t('funding:ui.state.asFiled'), { quiet: true });
-  if (summary === null) total('raised', text(period.raised), { testID: 'funding.raised' });
+  if (!leads) total('raised', raised, { testID: 'funding.raised' });
   const moneyHeld = period.noCommitteeMoney?.template === UNDER_REVIEW;
   total('noCommitteeMoney', text(period.noCommitteeMoney), {
     report: moneyHeld ? null : bind.noneReport('committeeMoney'),
@@ -461,22 +526,23 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
       : open && state !== undefined && state.rows.length > 0
         ? state.rows
         : group.rows;
-    const rows: MoneyRowProps[] = [];
+    const weighed: Weighed[] = [];
     for (const row of sent) {
       const presented = presentMoneyRow(row, t, ctx, {
         onOpenReceipt: () => {
           bind.onOpenRow(row);
         },
         focused: row.key === bind.focusedRowKey,
-        testID: `${GROUP_ID}-${name}-row-${String(rows.length)}`,
+        testID: `${GROUP_ID}-${name}-row-${String(weighed.length)}`,
       });
       if (presented === null) {
         dropped += 1;
       } else {
         dropped += presented.dropped;
-        rows.push(presented.props);
+        weighed.push({ props: presented.props, cents: presented.cents });
       }
     }
+    const rows = withShares(weighed);
 
     let noneLine: Group['noneLine'] = null;
     let uncheckedLine: string | null = null;
@@ -584,16 +650,106 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
   }
 
   // How the campaign spent stands after every group of receipts, and is never added to one.
-  const spending = presentSpendingGroup(period.spending ?? null, t, bind.onOpenPayment ?? null);
+  const spending = presentSpendingGroup(
+    period.spending ?? null,
+    t,
+    ctx,
+    bind.onOpenPayment ?? null,
+  );
   dropped += spending.dropped;
   if (spending.group !== null) {
     groups.push(spending.group);
   }
 
   return {
-    props: { totals, coverageLine: null, groups, testID: bind.testID },
+    props: { figures: figures ?? null, totals, coverageLine: null, groups, testID: bind.testID },
     dropped,
   };
+}
+
+/** A line with the text it is drawn as. */
+type Worded = { line: RenderedLine; text: string };
+
+/** The amount individuals gave in total, where the server sends one that its other lines agree with. */
+function individualsCents(
+  period: Pick<MoneyPeriodShape<MoneyRowShape, string>, 'individualsTotal' | 'sourceLines'>,
+): number | null {
+  const sent = period.sourceLines?.lines.find((line) => line.template === SOURCES_INDIVIDUALS);
+  const cents = centsOf(sent, 'amountCents');
+  if (cents === null || period.individualsTotal === null) {
+    return cents;
+  }
+  const itemised = centsOf(period.individualsTotal, 'itemizedCents');
+  const unitemised = centsOf(period.individualsTotal, 'unitemizedCents');
+  return itemised !== null && unitemised !== null && itemised + unitemised === cents ? cents : null;
+}
+
+/**
+ * The amounts a period leads with, each one a value of a line that was sent: what was raised, with
+ * its whole sentence and the date its reports run through, then what came from committees and from
+ * individuals. Nothing is added up to make one. Where one of the two is sent and the other is not
+ * known, the other says so; where a line says it in two amounts, the line says it. Null when no
+ * amount of the kind was sent.
+ */
+function figuresOf<Row extends MoneyRowShape, Name extends string>(
+  period: MoneyPeriodShape<Row, Name>,
+  t: FundingT,
+  ctx: PresentCtx,
+  lead: { summary: Worded | null; raised: Worded | null },
+): NonNullable<FundingPeriodProps['figures']> | null {
+  const money = (cents: number): string => formatMoney(cents, ctx.locale);
+  // A state's total is of the contributions reported between its own dates: not what was raised.
+  const label =
+    lead.summary === null
+      ? t('funding:ui.lead.raised', { cycle: cycleLabel(period.cycle) })
+      : t('funding:ui.lead.contributions');
+  const through =
+    period.through === null ? null : t('funding:ui.detail.through', { date: period.through });
+  const committees = centsOf(period.typeBreakdown, 'committeeCents');
+  const individuals = individualsCents(period);
+  const said = lead.summary ?? lead.raised;
+  const cents = centsOf(said?.line, 'totalCents');
+
+  const parts: NonNullable<FundingPeriodProps['figures']>['parts'][number][] = [];
+  if (committees !== null || individuals !== null) {
+    if (committees !== null || period.noCommitteeMoney === null) {
+      parts.push({
+        id: 'committees',
+        label: t('funding:ui.lead.fromCommittees'),
+        value: committees === null ? null : money(committees),
+        lines: [],
+        testID: 'funding.from-committees',
+      });
+    }
+    if (individuals !== null || period.individualsTotal === null) {
+      parts.push({
+        id: 'individuals',
+        label: t('funding:ui.lead.fromIndividuals'),
+        value: individuals === null ? null : money(individuals),
+        lines: [],
+        testID: 'funding.from-individuals',
+      });
+    }
+  }
+
+  let total: FundingFigure | null = null;
+  if (said !== null && cents !== null) {
+    total = {
+      label,
+      value: money(cents),
+      // The summary of a state period says its own dates.
+      lines: [said.text, ...(lead.summary !== null || through === null ? [] : [through])],
+      testID: 'funding.raised',
+    };
+  } else if (said === null && (parts.length > 0 || period.individualsTotal !== null)) {
+    total = {
+      label,
+      value: null,
+      lines: through === null ? [] : [through],
+      testID: 'funding.raised',
+    };
+  }
+  return total === null && parts.length === 0 ? null : { total, parts };
 }
 
 /** The ids of the controls a group has no use for still have their places. */
@@ -615,6 +771,20 @@ function filedReceipt(t: FundingT, onPress: () => void): NonNullable<MoneyRowPro
   return { label, accessibilityLabel: t('funding:ui.receipt.open', { label }), onPress };
 }
 
+/** A word a line was sent with; null for a line without it. */
+function wordOf(line: RenderedLine, value: string): string | null {
+  const word = line.values[value];
+  return typeof word === 'string' && word !== '' ? word : null;
+}
+
+/** The name of the purpose a total is of, in the catalog's words. */
+function purposeName(line: RenderedLine, t: FundingT): string | null {
+  const purpose = wordOf(line, 'purpose');
+  return purpose === null
+    ? null
+    : t(`funding:purpose.${purpose}`, { defaultValue: t('funding:purpose.not_categorised') });
+}
+
 /**
  * The group that says how the campaign spent, as filed: under the heading sent, each purpose's
  * subtotal as the first row of its rows, then the organisations paid in the order sent, and last
@@ -625,37 +795,50 @@ function filedReceipt(t: FundingT, onPress: () => void): NonNullable<MoneyRowPro
 export function presentSpendingGroup(
   spending: MoneySpendingShape | null,
   t: FundingT,
+  ctx: PresentCtx,
   onOpenRow: ((key: string) => void) | null,
 ): { group: Group | null; dropped: number } {
   if (spending === null) {
     return { group: null, dropped: 0 };
   }
   let dropped = 0;
-  const rows: MoneyRowProps[] = [];
+  const weighed: Weighed[] = [];
   const parts: number[] = [];
-  const add = (line: RenderedLine, receipt: MoneyRowProps['receipt']): boolean => {
+  // A purpose's total is weighed against the other totals; a payment is part of one, and has no bar.
+  const add = (
+    line: RenderedLine,
+    named: { name: string | null; weigh: boolean },
+    receipt: MoneyRowProps['receipt'],
+  ): boolean => {
     const text = presentLine(line, t);
     if (text === null) {
       dropped += 1;
       return false;
     }
-    rows.push({
-      line: text,
-      sideLine: null,
-      notes: [],
-      receipt,
-      underReview: false,
-      focused: false,
-      testID: `${GROUP_ID}-${SPENDING_GROUP}-row-${String(rows.length)}`,
+    const cents = named.name === null ? null : centsOf(line, 'amountCents');
+    weighed.push({
+      cents: named.weigh ? cents : null,
+      props: {
+        name: named.name,
+        figure: cents === null ? null : { text: formatMoney(cents, ctx.locale), share: null },
+        line: text,
+        sideLine: null,
+        notes: [],
+        receipt,
+        underReview: false,
+        focused: false,
+        testID: `${GROUP_ID}-${SPENDING_GROUP}-row-${String(weighed.length)}`,
+      },
     });
     return true;
   };
   for (const purpose of spending.purposes) {
-    const start = rows.length;
-    add(purpose.total, null);
+    const start = weighed.length;
+    add(purpose.total, { name: purposeName(purpose.total, t), weigh: true }, null);
     for (const row of purpose.rows) {
       add(
         row.line,
+        { name: wordOf(row.line, 'payee'), weigh: false },
         onOpenRow === null || row.links.length === 0
           ? null
           : filedReceipt(t, () => {
@@ -663,16 +846,17 @@ export function presentSpendingGroup(
             }),
       );
     }
-    if (rows.length > start) {
+    if (weighed.length > start) {
       parts.push(start);
     }
   }
   if (spending.people !== null) {
-    const start = rows.length;
-    if (add(spending.people, null)) {
+    const start = weighed.length;
+    if (add(spending.people, { name: null, weigh: false }, null)) {
       parts.push(start);
     }
   }
+  const rows = withShares(weighed);
   if (rows.length === 0) {
     return { group: null, dropped };
   }
@@ -707,31 +891,39 @@ export function presentSpendingGroup(
 export function presentLobbyingGroup(
   lines: readonly LobbyingLineShape[],
   t: FundingT,
+  ctx: PresentCtx,
   bind: { onOpenRow: (key: string) => void },
 ): { group: Group | null; dropped: number } {
   let dropped = 0;
-  const rows: MoneyRowProps[] = [];
+  const weighed: Weighed[] = [];
   for (const each of lines) {
     const text = presentLine(each.line, t);
     if (text === null) {
       dropped += 1;
       continue;
     }
-    rows.push({
-      line: text,
-      sideLine: null,
-      notes: [],
-      receipt:
-        parseSafeUrl(each.sourceUrl, SOURCE_URL_MAX) === null
-          ? null
-          : filedReceipt(t, () => {
-              bind.onOpenRow(each.key);
-            }),
-      underReview: false,
-      focused: false,
-      testID: `${GROUP_ID}-${LOBBYING_GROUP}-row-${String(rows.length)}`,
+    const cents = centsOf(each.line, 'amountCents');
+    weighed.push({
+      cents,
+      props: {
+        name: each.employerName,
+        figure: cents === null ? null : { text: formatMoney(cents, ctx.locale), share: null },
+        line: text,
+        sideLine: null,
+        notes: [],
+        receipt:
+          parseSafeUrl(each.sourceUrl, SOURCE_URL_MAX) === null
+            ? null
+            : filedReceipt(t, () => {
+                bind.onOpenRow(each.key);
+              }),
+        underReview: false,
+        focused: false,
+        testID: `${GROUP_ID}-${LOBBYING_GROUP}-row-${String(weighed.length)}`,
+      },
     });
   }
+  const rows = withShares(weighed);
   if (rows.length === 0) {
     return { group: null, dropped };
   }

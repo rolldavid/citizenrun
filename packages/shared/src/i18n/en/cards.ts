@@ -80,7 +80,6 @@ export const cards = {
     captionYears_one: 'year',
     captionYears_other: 'years',
     filed: 'Filed',
-    candidate: 'Candidate',
   },
   caution: {
     shared: 'Check filing details with your election office.',

@@ -1,6 +1,6 @@
 import type { ColorToken } from '@/ui/tokens';
 
-import type { FundingPeriodProps } from './funding-period';
+import type { FundingFigure, FundingPeriodProps } from './funding-period';
 import type { MoneyRowProps } from './money-row';
 import { STATES as ROWS } from './money-row.fixtures';
 import type { InteractionPreviewState } from './pressable';
@@ -42,6 +42,68 @@ function total(id: Total['id'], text: string, over: Partial<Total> = {}): Total 
   };
 }
 
+/** Whose row a fixture's sentence is, and the amount it states: what the presenter reads from the row. */
+function leadOf(line: string): Pick<MoneyRowProps, 'name' | 'figure'> {
+  const through = /(?:earmarked .*through|earmarked through) (Fixture Committee [A-Z])/.exec(
+    line,
+  )?.[1];
+  const own = /^(.+?)(?:, a super PAC,| gave| reported|: \$| \$)/.exec(line)?.[1] ?? null;
+  const amount = /(?<!under )\$[\d,]*\d/.exec(line)?.[0];
+  return {
+    name: through ?? (own === 'Payments to people' ? null : own),
+    figure:
+      amount === undefined || own === 'Payments to people' ? null : { text: amount, share: null },
+  };
+}
+
+/** The rows of a group with their bars, each against the largest amount among them. */
+function withBars(rows: readonly MoneyRowProps[], weighed = rows): MoneyRowProps[] {
+  const dollars = (each: MoneyRowProps): number =>
+    Number((each.figure?.text ?? '0').replace(/[$,]/g, ''));
+  const largest = Math.max(...weighed.map(dollars));
+  const compared = weighed.filter((each) => each.figure !== null).length > 1;
+  return rows.map((each) =>
+    each.figure === null || !compared || !weighed.includes(each)
+      ? each
+      : { ...each, figure: { ...each.figure, share: dollars(each) / largest } },
+  );
+}
+
+/** The raised amount as the figure a period leads with. */
+function raisedOf(state: string, over: Partial<FundingFigure> = {}): FundingFigure {
+  return {
+    label: 'Raised, 2025-26',
+    value: '$1,250,000',
+    lines: [RAISED, 'Built from reports through Wednesday, September 30, 2026.'],
+    testID: idOf(state, 'raised'),
+    ...over,
+  };
+}
+
+/** What came from committees and from individuals; an amount that is not known is null. */
+function partsOf(
+  state: string,
+  committees: string | null,
+  individuals: string | null,
+): NonNullable<FundingPeriodProps['figures']>['parts'] {
+  return [
+    {
+      id: 'committees',
+      label: 'From committees',
+      value: committees,
+      lines: [],
+      testID: idOf(state, 'from-committees'),
+    },
+    {
+      id: 'individuals',
+      label: 'From individuals',
+      value: individuals,
+      lines: [],
+      testID: idOf(state, 'from-individuals'),
+    },
+  ];
+}
+
 function row(
   state: string,
   group: string,
@@ -51,6 +113,7 @@ function row(
   notes: readonly string[] = [],
 ): MoneyRowProps {
   return {
+    ...leadOf(line),
     line,
     sideLine,
     notes,
@@ -81,7 +144,6 @@ function group(state: string, id: string, heading: Group['heading'], over: Parti
   return {
     id,
     heading,
-    rows: [],
     siteLink: null,
     noneLine: null,
     uncheckedLine: null,
@@ -99,6 +161,13 @@ function group(state: string, id: string, heading: Group['heading'], over: Parti
     },
     testID: idOf(state, `group-${id}`),
     ...over,
+    // A payment is part of its purpose's total, which alone has a bar.
+    rows: withBars(
+      over.rows ?? [],
+      over.parts === undefined
+        ? over.rows
+        : over.rows?.filter((_, index) => over.parts?.includes(index)),
+    ),
   };
 }
 
@@ -176,10 +245,8 @@ function openGroup(
   });
 }
 
-const SUMMARY = total(
-  'stateSummary',
-  "From Wednesday, January 1, 2025 to Wednesday, September 30, 2026, Dana Fixture's campaign reported $184,500 in contributions to the Fixture Disclosure Commission: 30% from organizations, 10% from party and caucus committees and 60% from individuals, by the categories the campaign filed. Organizational contributors of $1,000 or more, by reviewed donor name, in alphabetical order:",
-);
+const SUMMARY =
+  "From Wednesday, January 1, 2025 to Wednesday, September 30, 2026, Dana Fixture's campaign reported $184,500 in contributions to the Fixture Disclosure Commission: 30% from organizations, 10% from party and caucus committees and 60% from individuals, by the categories the campaign filed. Organizational contributors of $1,000 or more, by reviewed donor name, in alphabetical order:";
 const AS_FILED = total('stateAsFiled', 'Totals for this state are shown as filed.', {
   quiet: true,
 });
@@ -216,10 +283,8 @@ function stateGroup(state: string, matched: boolean): Group {
 
 export const STATES = {
   covered: {
-    totals: [
-      total('raised', RAISED, { testID: idOf('covered', 'raised') }),
-      total('individualsTotal', INDIVIDUALS),
-    ],
+    figures: { total: raisedOf('covered'), parts: partsOf('covered', '$180,000', '$850,000') },
+    totals: [total('individualsTotal', INDIVIDUALS)],
     coverageLine: null,
     groups: [
       campaignGroup('covered'),
@@ -277,8 +342,11 @@ export const STATES = {
   },
   // The lead line of committee money, then one quiet line for each kind, in the order sent.
   typeBreakdown: {
+    figures: {
+      total: raisedOf('type-breakdown'),
+      parts: partsOf('type-breakdown', '$180,000', null),
+    },
     totals: [
-      total('raised', RAISED, { testID: idOf('type-breakdown', 'raised') }),
       total(
         'typeBreakdown',
         "Of this, $180,000 came from committees in 2025-26. By the FEC's committee types, in rows the FEC has itemized:",
@@ -308,8 +376,8 @@ export const STATES = {
   },
   // A held "none" in the totals and a held "none" under the heading of spending by others.
   noneHeld: {
+    figures: { total: raisedOf('none-held'), parts: [] },
     totals: [
-      total('raised', RAISED, { testID: idOf('none-held', 'raised') }),
       total('noCommitteeMoney', 'Under review', { underReview: true }),
       total('individualsTotal', INDIVIDUALS),
     ],
@@ -326,7 +394,8 @@ export const STATES = {
   },
   // The short list with "Show all", and the one "none" a group may carry, with its report control.
   groupShort: {
-    totals: [total('raised', RAISED, { testID: idOf('group-short', 'raised') })],
+    figures: { total: raisedOf('group-short'), parts: [] },
+    totals: [],
     coverageLine: null,
     groups: [
       campaignGroup('group-short'),
@@ -347,27 +416,30 @@ export const STATES = {
   },
   // "Show all" open: the pages so far, rows under the floor in their places, and more to load.
   groupAll: {
-    totals: [total('raised', RAISED, { testID: idOf('group-all', 'raised') })],
+    figures: { total: raisedOf('group-all'), parts: [] },
+    totals: [],
     coverageLine: null,
     groups: [openGroup('group-all', 'idle', 5)],
     testID: 'gallery.funding-period-group-all',
   },
   groupLoadingMore: {
-    totals: [total('raised', RAISED, { testID: idOf('group-loading-more', 'raised') })],
+    figures: { total: raisedOf('group-loading-more'), parts: [] },
+    totals: [],
     coverageLine: null,
     groups: [openGroup('group-loading-more', 'loading', 3)],
     testID: 'gallery.funding-period-group-loading-more',
   },
   groupMoreFailed: {
-    totals: [total('raised', RAISED, { testID: idOf('group-more-failed', 'raised') })],
+    figures: { total: raisedOf('group-more-failed'), parts: [] },
+    totals: [],
     coverageLine: null,
     groups: [openGroup('group-more-failed', 'failed', 3)],
     testID: 'gallery.funding-period-group-more-failed',
   },
   // Committee money at zero, with its report control; spending by others that could not be checked.
   groupUnchecked: {
+    figures: { total: raisedOf('group-unchecked'), parts: [] },
     totals: [
-      total('raised', RAISED, { testID: idOf('group-unchecked', 'raised') }),
       total('noCommitteeMoney', 'No committee money in 2025-26.', {
         report: REPORT,
         reportTestID: idOf('group-unchecked', 'no-committee-money-report'),
@@ -387,7 +459,8 @@ export const STATES = {
   },
   // Opened from a topic line: the named committees' rows, the note under them, and Show all.
   groupTopicRows: {
-    totals: [total('raised', RAISED, { testID: idOf('group-topic-rows', 'raised') })],
+    figures: { total: raisedOf('group-topic-rows'), parts: [] },
+    totals: [],
     coverageLine: null,
     groups: [
       group('group-topic-rows', 'campaign', CAMPAIGN_HEADING, {
@@ -399,13 +472,29 @@ export const STATES = {
     testID: 'gallery.funding-period-group-topic-rows',
   },
   stateScope: {
-    totals: [SUMMARY],
+    figures: {
+      total: raisedOf('state-scope', {
+        label: 'Contributions reported',
+        value: '$184,500',
+        lines: [SUMMARY],
+      }),
+      parts: [],
+    },
+    totals: [],
     coverageLine: null,
     groups: [stateGroup('state-scope', false)],
     testID: 'gallery.funding-period-state-scope',
   },
   stateAsFiled: {
-    totals: [SUMMARY, AS_FILED],
+    figures: {
+      total: raisedOf('state-as-filed', {
+        label: 'Contributions reported',
+        value: '$184,500',
+        lines: [SUMMARY],
+      }),
+      parts: [],
+    },
+    totals: [AS_FILED],
     coverageLine: null,
     groups: [stateGroup('state-as-filed', true)],
     testID: 'gallery.funding-period-state-as-filed',
@@ -435,8 +524,8 @@ export const STATES = {
     testID: 'gallery.funding-period-bundled',
   },
   platformTotal: {
+    figures: { total: raisedOf('platform-total'), parts: [] },
     totals: [
-      total('raised', RAISED, { testID: idOf('platform-total', 'raised') }),
       total('individualsTotal', INDIVIDUALS),
       total(
         'platformTotal',
@@ -452,7 +541,8 @@ export const STATES = {
   // How the campaign spent, as filed: each purpose's subtotal begins its payments, with room over
   // it in place of a rule, and the people paid stand last as one total with no name.
   spending: {
-    totals: [total('raised', RAISED, { testID: idOf('spending', 'raised') })],
+    figures: { total: raisedOf('spending'), parts: [] },
+    totals: [],
     coverageLine: null,
     groups: [
       group(
@@ -488,6 +578,30 @@ export const STATES = {
       ),
     ],
     testID: 'gallery.funding-period-spending',
+  },
+  // The largest and the smallest amounts beside each other, under the longest name, and one of the
+  // two sources not known.
+  extremes: {
+    figures: {
+      total: raisedOf('extremes', {
+        value: '$1,250,000,000',
+        lines: ["Dana Fixture's campaign reported raising $1,250,000,000 in 2025-26."],
+      }),
+      parts: partsOf('extremes', '$180,000,000', null),
+    },
+    totals: [],
+    coverageLine: null,
+    groups: [
+      group('extremes', 'campaign', CAMPAIGN_HEADING, {
+        rows: [
+          ROWS.long.line.replace('$12,345,678', '$164,900,000'),
+          'Fixture Committee A PAC gave $1 to Fixture for Congress in 2025-26, net of refunds and voided contributions.',
+          'Fixture Committee B PAC gave $15,099,999 to Fixture for Congress in 2025-26, net of refunds and voided contributions.',
+          'Fixture Committee D PAC gave under $1,000 to Fixture for Congress in 2025-26.',
+        ].map((line, index) => row('extremes', 'campaign', index, line)),
+      }),
+    ],
+    testID: 'gallery.funding-period-extremes',
   },
   // A period that is not covered still draws the group that belongs to the scope.
   scopeGroup: {
