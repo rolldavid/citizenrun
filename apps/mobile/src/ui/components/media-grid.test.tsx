@@ -687,6 +687,19 @@ describe('MediaGrid', () => {
     expect(outlinesIn(draw(STATES.photosThree, 360))).toHaveLength(0);
   });
 
+  it('says which cell the pointer or the focus is on, and when it has left', () => {
+    const onCellHover = vi.fn<(id: string | null) => void>();
+    draw({ ...STATES.explore, onCellHover }, 360);
+    expect(onCellHover).not.toHaveBeenCalled();
+    draw({ ...STATES.explore, onCellHover }, 360, {}, { focused: true });
+    expect(onCellHover.mock.calls.map(([id]) => id)).toEqual(
+      STATES.explore.cells.map((cell) => cell.id),
+    );
+    onCellHover.mockClear();
+    cleanup();
+    expect(onCellHover).toHaveBeenLastCalledWith(null);
+  });
+
   it('the link over the canvas', () => {
     for (const width of [360, 488]) {
       const grid = draw(STATES.explore, width);

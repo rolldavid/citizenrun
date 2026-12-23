@@ -1,4 +1,4 @@
-import { cloneElement, lazy, Suspense, useLayoutEffect, useState } from 'react';
+import { cloneElement, lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { GestureResponderEvent, LayoutChangeEvent, ViewStyle } from 'react-native';
@@ -55,11 +55,14 @@ export type MediaGridProps = {
   /** Of 'tiles'. Default 'x2'. */
   gap?: 'pip' | 'x2';
   cells: readonly (CanvasCell | SlideCell | PhotoCell)[];
+  /** Called with a canvas cell's id while the pointer or the focus is on it, and with null after. */
+  onCellHover?: (id: string | null) => void;
 } & Pick<
   ListProps<unknown>,
   | 'status'
   | 'empty'
   | 'header'
+  | 'end'
   | 'onEndReached'
   | 'onRetryMore'
   | 'onRefresh'
@@ -127,6 +130,17 @@ function PressedReport({
   return null;
 }
 
+/** Tells the grid that the pointer or the focus is on this cell. Draws nothing. */
+function HoverReport({ id, onHover }: { id: string; onHover: (id: string | null) => void }): null {
+  useEffect(() => {
+    onHover(id);
+    return () => {
+      onHover(null);
+    };
+  }, [id, onHover]);
+  return null;
+}
+
 /**
  * A cell that holds its canvas. The canvas is hidden from screen readers, and a link with no text
  * of its own is laid over it, named by the card's alt text: a link that held the canvas would hold
@@ -138,11 +152,13 @@ function CanvasCellView({
   cell,
   width,
   shape,
+  onHover,
   testID,
 }: {
   cell: CanvasCell | SlideCell;
   width: number;
   shape: CellShape;
+  onHover: ((id: string | null) => void) | undefined;
   testID: string;
 }): JSX.Element {
   const theme = useTheme();
@@ -174,6 +190,9 @@ function CanvasCellView({
           {({ pressed: down, hovered, focused }) => (
             <View style={shape.box}>
               <PressedReport pressed={down} onPressed={setPressed} />
+              {(hovered || focused) && onHover !== undefined ? (
+                <HoverReport id={cell.id} onHover={onHover} />
+              ) : null}
               {hovered || focused ? (
                 <View style={[OUTLINE, shape.corners, { borderColor: theme.color.rule }]} />
               ) : null}
@@ -332,9 +351,11 @@ export function MediaGrid({
   columns: asked,
   gap: gapName = 'x2',
   cells,
+  onCellHover,
   status,
   empty,
   header,
+  end,
   onEndReached,
   onRetryMore,
   onRefresh,
@@ -437,6 +458,7 @@ export function MediaGrid({
                     cell={item.cell}
                     width={cellWidth}
                     shape={shapeAt(index)}
+                    onHover={onCellHover}
                     testID={`${testID}-${item.cell.id}`}
                   />
                 )}
@@ -444,6 +466,7 @@ export function MediaGrid({
             )}
             {...(empty === undefined ? {} : { empty })}
             {...(header === undefined ? {} : { header })}
+            {...(end === undefined ? {} : { end })}
             {...(onEndReached === undefined ? {} : { onEndReached })}
             {...(onRetryMore === undefined ? {} : { onRetryMore })}
             {...(onRefresh === undefined ? {} : { onRefresh })}
