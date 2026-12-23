@@ -142,6 +142,28 @@ afterEach(() => {
   resetNavigationState();
 });
 
+/** The roles of everything a person can press, tick, choose, slide or type in. */
+const CONTROL_ROLES = [
+  'button',
+  'link',
+  'checkbox',
+  'radio',
+  'switch',
+  'textbox',
+  'tab',
+  'slider',
+] as const;
+
+/** Every control on the page has a name a screen reader says. */
+function expectNamedControls(said: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(
+      screen.queryAllByRole(role, { name: /\S/u }),
+      `${said}: a ${role} with no name`,
+    ).toHaveLength(screen.queryAllByRole(role).length);
+  }
+}
+
 describe('CreateScreenView', () => {
   it('the fixtures cover the three stages in both forms', () => {
     const stages = new Set(
@@ -177,6 +199,7 @@ describe('CreateScreenView', () => {
         expect(root.getAttribute('aria-label'), where).toBe('New post');
       }
       // Every control has a role, a name and an id a test can find it by.
+      expectNamedControls(where);
       const drawn = controls();
       expect(drawn.length, where).toBeGreaterThan(0);
       for (const control of drawn) {

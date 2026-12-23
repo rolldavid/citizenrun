@@ -276,7 +276,8 @@ function NoData({
             <EmptyState
               kind="error"
               art={art}
-              title={errorSentence(vm.code, t)}
+              title={t('common:states.errorTitle')}
+              body={errorSentence(vm.code, t)}
               action={{
                 label: t('common:ui.retry'),
                 onPress: vm.onRetry,
