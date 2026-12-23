@@ -30,16 +30,17 @@ export async function duringChange<T>(
   change: (tx: Tx) => Promise<unknown>,
   send: () => Promise<T>,
 ): Promise<T> {
-  let sent: Promise<T> | null = null;
+  const sent: Promise<T>[] = [];
   await getTestDb().transaction(async (tx) => {
     await change(tx);
-    sent = send();
+    sent.push(send());
     await untilWaiting(1);
   });
-  if (sent === null) {
+  const [answer] = await Promise.all(sent);
+  if (answer === undefined) {
     throw new Error('The request was never sent.');
   }
-  return sent;
+  return answer;
 }
 
 /**
