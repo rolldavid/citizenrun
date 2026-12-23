@@ -6,9 +6,11 @@ import { useSyncExternalStore } from 'react';
 
 import { navigateTo, signInHref } from '@/lib/navigation';
 import { getSessionPresence } from '@/lib/session-state';
+import { setSignUpRequest } from '@/lib/sign-up-request';
 import type { Href } from '@/lib/view-models/common.types';
 import { storage } from '@/platform/storage';
 import type { PendingAction, PendingActionRecord } from '@/platform/storage';
+import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 
 export type { PendingAction, PendingActionRecord } from '@/platform/storage';
 
@@ -45,11 +47,28 @@ export function returnPathOf(action: AccountAction, from: PendingActionRecord['f
   return from === 'explore' && !opensItsPage ? EXPLORE : pageOfAction(action);
 }
 
-/** Keeps the press and opens sign-in. A later press replaces an earlier one. */
+/** Where a press was made, for the way back to it. */
+export type ReturnOptions = { from?: PendingActionRecord['from'] };
+
+/**
+ * A press that needs an account. With a `subject`, null included, the sign-up prompt asks in place
+ * and keeps nothing until a way in is chosen; a person with an account has the action done at once.
+ * With none, the press is kept and sign-in opens.
+ */
 export function askForAccount(
   action: AccountAction,
-  options: { from?: PendingActionRecord['from'] } = {},
+  options: ReturnOptions & { subject?: SignUpSubject | null } = {},
 ): void {
+  const { subject, ...back } = options;
+  if (subject === undefined) {
+    keepForSignIn(action, back);
+  } else {
+    setSignUpRequest({ action, back, subject });
+  }
+}
+
+/** Keeps the press and opens sign-in. A later press replaces an earlier one. */
+export function keepForSignIn(action: AccountAction, options: ReturnOptions = {}): void {
   const from = options.from ?? 'page';
   if (action.kind === 'post') {
     dropPendingAction();
