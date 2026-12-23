@@ -240,29 +240,28 @@ describe('Maryland municipal family', () => {
     ]);
   });
 
-  it('an unread municipality gets its legislative body placeholder', () => {
-    // No charter of Walkersville or Chevy Chase Section Three was read, so each gets exactly one
-    // office from the `municipal-legislative-body` entry (08 section 5.6 rule 2, PIPE-expand step 2)
-    // and no PIPE-expand step 3 placeholder beside it.
+  it('an unread municipality gets its legislative body and mayor placeholders', () => {
     for (const [key, name, district] of [
       [WALKERSVILLE, 'Walkersville town', 'tiger:place:2481275'],
       [CHEVY_CHASE_3, 'Chevy Chase Section Three village', 'tiger:place:2416730'],
     ] as const) {
       expect(rows(main, key), name).toEqual([
         [`${name} Legislative Body`, 'city-council', 1, true, district],
+        [`${name} Mayor`, 'mayor', 1, true, district],
       ]);
-      const [body] = officesOf(main, key);
-      expect([
-        body?.body_size,
-        body?.seats_up_next,
-        body?.term_years,
-        body?.partisan,
-        body?.pay_annual_cents,
-        body?.filing_fee_cents,
-        body?.signatures_required,
-        body?.where_to_file,
-      ]).toEqual([null, null, null, null, null, null, null, null]);
-      expect(electionsOf(main, body?.slug ?? '')).toEqual([]);
+      for (const body of officesOf(main, key)) {
+        expect([
+          body.body_size,
+          body.seats_up_next,
+          body.term_years,
+          body.partisan,
+          body.pay_annual_cents,
+          body.filing_fee_cents,
+          body.signatures_required,
+          body.where_to_file,
+        ]).toEqual([null, null, null, null, null, null, null, null]);
+        expect(electionsOf(main, body.slug)).toEqual([]);
+      }
     }
     // A municipality with its own council entries gets no placeholder for the body.
     for (const key of [BALTIMORE, FREDERICK, GAITHERSBURG, ROCKVILLE, BOWIE]) {

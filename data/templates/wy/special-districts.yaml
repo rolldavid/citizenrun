@@ -407,7 +407,12 @@ special_districts:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
           citation: 'W.S. 22-29-113(j)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: 'The board of county commissioners, at the time of making the levy for county purposes shall levy a tax for that year upon the taxable property in such district in its county'
+            citation: 'W.S. 35-8-314(b)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -665,7 +670,12 @@ special_districts:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
           citation: 'W.S. 22-29-113(j)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'The board of county commissioners at the same time they levy for county purposes shall levy a tax not exceeding one (1) mill upon the taxable property in the district in its county for its proportionate share based on the assessed valuation and the estimated amount of funds needed by each district.'
+            citation: 'W.S. 18-10-213(b)'
         pay:
           kind: 'none'
           amount_cents: 0

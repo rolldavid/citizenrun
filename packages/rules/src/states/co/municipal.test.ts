@@ -194,7 +194,7 @@ describe('Colorado municipal family', () => {
     expect(track?.withdrawalDeadline?.citation.citation).toBe('C.R.S. 31-10-303(1)');
     expect(track?.closesTime).toBeNull();
     expect(track?.opensOn).toBeNull();
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
   });
 
   it('a filing day on a legal holiday moves to the preceding business day', () => {

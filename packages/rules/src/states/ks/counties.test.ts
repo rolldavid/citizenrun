@@ -191,8 +191,8 @@ describe('Kansas counties family rules', () => {
       '12:00',
       '2026-08-03',
     ]);
-    // 4% of the voters, at least 25 and at most 5,000: no SignatureRule expresses it.
-    expect(track.signatures).toBeNull();
+    // 4% of the voters, at least 25 and at most 5,000.
+    expect(track.signatures?.value).toEqual({ kind: 'range', min: 25, max: 5000 });
     expect(track.fee?.value).toEqual({ kind: 'none' });
   });
 

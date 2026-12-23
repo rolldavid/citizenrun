@@ -61,7 +61,8 @@ party_committee:
           source_url: https://www.revisor.mn.gov/statutes/cite/202A.18
           quote: Upon completion of the counting of votes the chair shall announce the names of persons who are elected, and shall certify the names to the chair of the county or legislative district executive committee and to the chair of the state central committee.
           citation: Minn. Stat. 202A.18, subd. 4
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:
@@ -102,7 +103,8 @@ party_committee:
           source_url: 'https://www.revisor.mn.gov/statutes/cite/202A.14'
           quote: 'and the election of delegates to county or district conventions;'
           citation: 'Minn. Stat. § 202A.14, subd. 2(g)'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

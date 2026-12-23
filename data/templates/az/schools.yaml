@@ -80,7 +80,8 @@ government_types:
             source_url: 'https://www.azleg.gov/ars/15/00502.htm'
             quote: 'The governing board at any time may employ and fix the salaries and benefits of employees necessary for the succeeding year.'
             citation: 'A.R.S. § 15-502(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -181,7 +182,8 @@ government_types:
             source_url: 'https://www.azleg.gov/ars/15/00502.htm'
             quote: 'The governing board at any time may employ and fix the salaries and benefits of employees necessary for the succeeding year.'
             citation: 'A.R.S. § 15-502(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -284,7 +286,8 @@ government_types:
             source_url: 'https://www.azleg.gov/ars/15/00502.htm'
             quote: 'The governing board at any time may employ and fix the salaries and benefits of employees necessary for the succeeding year.'
             citation: 'A.R.S. § 15-502(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -370,7 +373,8 @@ government_types:
             source_url: 'https://www.azleg.gov/ars/15/01444.htm'
             quote: 'Determine the salaries of persons it appoints and employs.'
             citation: 'A.R.S. § 15-1444(A)(7)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -423,7 +427,8 @@ government_types:
             source_url: 'https://www.azleg.gov/ars/15/01444.htm'
             quote: 'Determine the salaries of persons it appoints and employs.'
             citation: 'A.R.S. § 15-1444(A)(7)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -488,7 +493,8 @@ government_types:
             source_url: 'https://www.azleg.gov/ars/15/01444.htm'
             quote: 'Determine the salaries of persons it appoints and employs.'
             citation: 'A.R.S. § 15-1444(A)(7)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -565,7 +571,8 @@ government_types:
             source_url: 'https://www.azleg.gov/ars/15/00393.htm'
             quote: 'The management and control of a career technical education district are vested in the career technical education district governing board, including the content and quality of the courses offered by the district, the quality of teachers who provide instruction on behalf of the district, the salaries of teachers who provide instruction on behalf of the district and the reimbursement of other entities for the facilities used by the district.'
             citation: 'A.R.S. § 15-393(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -646,7 +653,8 @@ government_types:
             source_url: 'https://www.azleg.gov/ars/15/00502.htm'
             quote: 'The governing board at any time may employ and fix the salaries and benefits of employees necessary for the succeeding year.'
             citation: 'A.R.S. § 15-502(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

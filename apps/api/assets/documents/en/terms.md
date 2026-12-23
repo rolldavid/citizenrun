@@ -1,12 +1,12 @@
 ---
-version: 2026-11-25
+version: 2026-12-23
 title: Terms of use
 description: The rules for using {{appName}}.
 ---
 
 ## Accepting these terms
 
-You accept these terms by tapping to agree when you sign up. Each version of these terms has a date. When we publish a new version with a material change, the app shows it to you and asks you to agree before you continue.
+You accept these terms by ticking the box when you sign up. Each version of these terms has a date. When we publish a new version with a material change, the app shows it to you and asks you to agree before you continue.
 
 ## Who can use
 
@@ -30,7 +30,7 @@ We may remove content, suspend an account or end an account that breaks these te
 
 ## Reporting, blocking and appeals
 
-You can report a post, comment, message or account in the app, and you can block anyone. If you think we got a decision wrong, you can appeal by email:
+You can report a post, comment, message or account in the app, and you can block anyone. We aim to decide on every report within 24 hours. [Child safety](/child-safety) explains how to report the sexual abuse or exploitation of a child. If you think we got a decision wrong, you can appeal by email:
 
 - Email: {{supportEmail}}
 
@@ -40,27 +40,27 @@ Direct messages are not end-to-end encrypted. The privacy policy explains when a
 
 ## Copyright and repeat infringers
 
-If you believe content on {{appName}} infringes your copyright, send a notice to:
+If you believe content on {{appName}} infringes your copyright, send a notice to the copyright contact shown on [Copyright](/dmca):
 
 - {{dmcaAgentName}}
-- Email: {{dmcaAgentEmail}}
 - Postal address: {{dmcaAgentAddress}}
+- Email: {{dmcaAgentEmail}}
 
 A notice must identify the work, identify the material and where it appears, give your contact details, include a statement that you believe in good faith that the use is not authorized and a statement, under penalty of perjury, that the notice is accurate and that you are the owner or may act for the owner, and carry your physical or electronic signature.
 
-If your content was removed after a notice and you believe that was a mistake, you can send a counter-notice to the same contact. Unless the person who sent the notice tells us they have filed a court action, we restore the content within 10 to 14 business days after we receive a valid counter-notice.
+If your content was removed after a notice and you believe that was a mistake, send a counter-notice to the same contact. We put material back no sooner than 10 and no later than 14 business days after we forward a valid counter-notice, unless the person who sent the notice tells us they have filed a court action.
 
-We end the accounts of repeat infringers. A third upheld notice against your account within 180 days suspends it.
+An account with three upheld copyright notices within 180 days is suspended. We may end the account of a repeat infringer.
 
 ## Intimate images shared without consent
 
-We remove intimate images shared without the consent of the person shown within 48 hours of a valid request. To ask, report the image in the app, or send an email with a link to the image or a description that lets us find it, a short statement that it was shared without consent, your name as a signature and how to reach you:
+We remove intimate images shared without the consent of the person shown within 48 hours of a valid request. To ask, use [Report an intimate image](/report-intimate-image), which needs no account, report the image in the app, or send an email with a link to the image or a description that lets us find it, a short statement that it was shared without consent, your name as a signature and how to reach you:
 
 - Email: {{supportEmail}}
 
 ## Civic information
 
-Information about offices, elections, deadlines and candidates comes from public records. It may be out of date or wrong, and it is not legal advice. Before you rely on a deadline or a requirement, confirm it with your election office.
+Information about offices, elections, deadlines, candidates, voting records and campaign money comes from public records. Short summaries of a person's record are written by an AI model from those records and are marked as written by AI. Any of this may be out of date or wrong, and it is not legal advice. Before you rely on a deadline or a requirement, confirm it with your election office.
 
 ## Filing forms
 
@@ -89,6 +89,17 @@ These terms are governed by the laws of the United States and of the state in th
 ## Changes to these terms
 
 We may change these terms. A material change takes effect only after the app has shown you the new version and you have agreed to it. The effective date at the top of this page shows when the current version took effect.
+
+## Related pages
+
+- [Privacy policy](/privacy)
+- [Content policy](/content-policy)
+- [Child safety](/child-safety)
+- [Delete your account](/delete-account)
+- [Copyright](/dmca)
+- [Support](/support)
+- [Report an intimate image](/report-intimate-image)
+- [Data and credits](/credits)
 
 ## Contact
 

@@ -961,7 +961,12 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: '5. County and township partisan offices.'
           citation: 'NRS 293.268(5)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-375.html'
+            quote: 'If any deed evidencing a transfer of title or land sale installment contract subject to the tax imposed by NRS 375.020 and 375.023 and, if applicable, NRS 375.026 is offered for recordation, the county recorder shall compute the amount of the tax due and shall collect that amount before acceptance of the deed for recordation.'
+            citation: 'NRS 375.030(1)'
         pay:
           local: true
         pay_range: null
@@ -1176,7 +1181,12 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: '5. County and township partisan offices.'
           citation: 'NRS 293.268(5)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-253.html'
+            quote: 'Public administrators and persons employed or contracted with pursuant to NRS 253.125, as applicable, may administer on the estates of any deceased persons in any cases where by law they are entitled to administer by virtue of their position.'
+            citation: 'NRS 253.040(1)'
         pay:
           local: true
         pay_range: null

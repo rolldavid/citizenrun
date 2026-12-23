@@ -425,11 +425,56 @@ describe('Wisconsin statute pass, court', () => {
 
   it('defaults are replaced only where the statute speaks', async () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
-    // The appellate entries give no powers, and their type has no national default.
+    // `state-appellate-judge` has no national default; the Supreme Court (Wis. Const. art. VII,
+    // § 3(2)) and Court of Appeals (Wis. Stat. § 752.01(1)) carry their grounded appellate
+    // jurisdiction powers at relevance 2.
     expect(defaults.get('state-appellate-judge')).toBeUndefined();
-    for (const key of APPELLATE) {
-      expect(entry(key).powers, key).toEqual([]);
-      expect(powersOf(key), key).toEqual([]);
+    expect(entry('supreme-court-justice').powers).toEqual([
+      {
+        power: 'bail-and-sentencing',
+        relevance: 2,
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf',
+        quote:
+          'The supreme court has appellate jurisdiction over all courts and may hear original actions and proceedings. The supreme court may issue all writs necessary in aid of its jurisdiction.',
+        citation: 'Wis. Const. art. VII, § 3(2)',
+      },
+    ]);
+    expect(
+      powersOf('supreme-court-justice').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.quote,
+        p.source_url,
+      ]),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        2,
+        'The supreme court has appellate jurisdiction over all courts and may hear original actions and proceedings. The supreme court may issue all writs necessary in aid of its jurisdiction.',
+        'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf',
+      ],
+    ]);
+    for (const key of APPELLATE.filter((k) => k !== 'supreme-court-justice')) {
+      expect(entry(key).powers, key).toEqual([
+        {
+          power: 'bail-and-sentencing',
+          relevance: 2,
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/752/01',
+          quote: 'The court of appeals has appellate jurisdiction as provided by law.',
+          citation: 'Wis. Stat. § 752.01(1)',
+        },
+      ]);
+      expect(
+        powersOf(key).map((p) => [p.power_id, p.relevance, p.quote, p.source_url]),
+        key,
+      ).toEqual([
+        [
+          'bail-and-sentencing',
+          2,
+          'The court of appeals has appellate jurisdiction as provided by law.',
+          'https://docs.legis.wisconsin.gov/statutes/statutes/752/01',
+        ],
+      ]);
     }
     // A circuit's list replaces the trial-judge defaults: housing-court at the statute's 3, not
     // the default's 2, and every row quoted.

@@ -187,7 +187,8 @@ government_types:
             source_url: 'https://le.utah.gov/xcode/Title17/Chapter64/C17-64-S406_2025110620251206.html'
             quote: 'All county hospitals are under the jurisdiction of the legislative body.'
             citation: 'Utah Code 17-64-406(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -561,7 +562,12 @@ government_types:
           source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
           quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
           citation: 'Utah Code 20A-1-201.5(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter69/C17-69-S302_2025110620251206.html'
+            quote: 'a county auditor may audit the financial records and accounts of a: (i) county office; (ii) county department; (iii) county division; (iv) county justice court; or (v) county entity.'
+            citation: 'Utah Code 17-69-302(1)(a)'
         pay:
           local: true
         pay_range: null
@@ -710,7 +716,12 @@ government_types:
           source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
           quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
           citation: 'Utah Code 20A-1-201.5(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter71/C17-71-S302_2026050620260506.html'
+            quote: 'The county recorder shall: (a) upon acceptance and recording of an instrument: (i) endorse on the instrument: (A) an entry number corresponding with the acceptance and recording; (B) the date of acceptance and recording, including the hour, day, month, and year; and (C) the recording fee'
+            citation: 'Utah Code 17-71-302(1)(a)'
         pay:
           local: true
         pay_range: null
@@ -859,7 +870,12 @@ government_types:
           source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
           quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
           citation: 'Utah Code 20A-1-201.5(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter73/C17-73-S301_2025110620251206.html'
+            quote: 'Except as provided in Subsection (2), each county surveyor shall: (a) provide all maps necessary for the county or any county officer; and (b) file those maps and all data the county surveyor obtains'
+            citation: 'Utah Code 17-73-301(1)'
         pay:
           local: true
         pay_range: null

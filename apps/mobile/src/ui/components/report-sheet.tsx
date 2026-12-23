@@ -162,7 +162,12 @@ export function ReportSheet({
         />
       }
     >
-      <ScrollView style={scroller} keyboardShouldPersistTaps="handled" onFocus={passFocusOn}>
+      <ScrollView
+        style={scroller}
+        keyboardShouldPersistTaps="handled"
+        onFocus={passFocusOn}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={FORM}>
           {note === null ? null : (
             <Text role="caption" tone="secondary" testID={`${testID}-note`}>

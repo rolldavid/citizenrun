@@ -853,7 +853,37 @@ government_types:
         schedule: 'ak_muni_charter'
         track_set: 'ak_muni_local'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.010&secEnd=29.45.710'
+            quote: 'A home rule or first class city may levy a property tax subject to AS 29.45.550 — 29.45.560.'
+            citation: 'AS 29.45.010(b)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.010&secEnd=29.45.710'
+            quote: 'A municipality may by ordinance partially or totally exempt all or some types of economic development property from taxation for a designated period.'
+            citation: 'AS 29.45.050(m)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A municipality may, by ordinance, require a sprinkler fire protection system to be included in the construction of all new single-family residential buildings, in the construction of all new residential buildings with not more than two dwelling units, or in both types of buildings.'
+            citation: 'AS 29.35.144(b)'
+          - power: 'utility-rates'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'The assembly acting for the area outside all cities in the borough and the council acting for the area in a city may regulate, fix, establish, and change the rates and charges imposed for a utility service provided to the municipality or its inhabitants by a utility that is not subject to regulation under AS 42.05'
+            citation: 'AS 29.35.070(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=23.40.070&secEnd=23.40.260'
+            quote: 'AS 23.40.070 — 23.40.260 is applicable to organized boroughs and political subdivisions of the state, home rule or otherwise, unless the legislative body of the political subdivision, by ordinance or resolution, rejects having the provisions of AS 23.40.070 — 23.40.260 apply.'
+            citation: 'AS 23.40.255(a)'
+          - power: 'local-campaign-finance'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.13.010&secEnd=15.13.012'
+            quote: 'This chapter does not prohibit a municipality from regulating by ordinance election campaign contributions and expenditures in municipal elections, or from regulating those campaign contributions and expenditures more strictly than provided in this chapter.'
+            citation: 'AS 15.13.010(c)'
         pay:
           local: true
         pay_range: null

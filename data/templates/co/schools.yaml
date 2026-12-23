@@ -265,7 +265,8 @@ government_types:
             source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
             quote: 'Employ a chief executive officer to administer the affairs and the programs of the district, pursuant to a contract;'
             citation: 'C.R.S. 23-71-122(1)(f)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

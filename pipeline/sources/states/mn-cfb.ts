@@ -37,6 +37,7 @@ import {
   NO_CATEGORY,
   countColumnReadable,
   organisationProposal,
+  safeOrganisationName,
   textColumnReadable,
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
@@ -692,7 +693,7 @@ export function parseMnRow(
   }
   let organisationName: string | null = null;
   if (category === 'organisation' || category === 'party_caucus') {
-    organisationName = optional(record, cols.at('Contributor'));
+    organisationName = safeOrganisationName(optional(record, cols.at('Contributor')));
   }
   return {
     kind: 'named',

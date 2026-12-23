@@ -282,8 +282,24 @@ government_types:
         schedule: 'nh_school_local'
         track_set: 'nh_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://gc.nh.gov/rsa/html/XV/189/189-mrg.htm'
+            quote: 'Elected school boards shall be responsible for establishing the structure, accountability, advocacy, and delivery of instruction in each school operated and governed in its district.'
+            citation: 'RSA 189:1-a, II'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XV/198/198-mrg.htm'
+            quote: 'The school board of each district in its annual report shall state in detail the additional sums of money, if any, which will be required during the ensuing fiscal year for the support of the public schools'
+            citation: 'RSA 198:4'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -315,8 +331,24 @@ government_types:
         schedule: 'nh_school_local'
         track_set: 'nh_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://gc.nh.gov/rsa/html/XV/189/189-mrg.htm'
+            quote: 'Elected school boards shall be responsible for establishing the structure, accountability, advocacy, and delivery of instruction in each school operated and governed in its district.'
+            citation: 'RSA 189:1-a, II'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XV/198/198-mrg.htm'
+            quote: 'The school board of each district in its annual report shall state in detail the additional sums of money, if any, which will be required during the ensuing fiscal year for the support of the public schools'
+            citation: 'RSA 198:4'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

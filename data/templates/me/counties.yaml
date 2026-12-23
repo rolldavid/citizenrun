@@ -5139,7 +5139,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec283.html'
             quote: "the district attorney or someone acting under the district attorney's direction shall prosecute all criminal cases and shall be present at the trial of any such case before the District Court of any of the counties within the district."
             citation: '30-A M.R.S. §283'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -5203,7 +5204,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec283.html'
             quote: "the district attorney or someone acting under the district attorney's direction shall prosecute all criminal cases and shall be present at the trial of any such case before the District Court of any of the counties within the district."
             citation: '30-A M.R.S. §283'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -5267,7 +5269,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec283.html'
             quote: "the district attorney or someone acting under the district attorney's direction shall prosecute all criminal cases and shall be present at the trial of any such case before the District Court of any of the counties within the district."
             citation: '30-A M.R.S. §283'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -5332,7 +5335,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec283.html'
             quote: "the district attorney or someone acting under the district attorney's direction shall prosecute all criminal cases and shall be present at the trial of any such case before the District Court of any of the counties within the district."
             citation: '30-A M.R.S. §283'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -5397,7 +5401,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec283.html'
             quote: "the district attorney or someone acting under the district attorney's direction shall prosecute all criminal cases and shall be present at the trial of any such case before the District Court of any of the counties within the district."
             citation: '30-A M.R.S. §283'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -5462,7 +5467,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec283.html'
             quote: "the district attorney or someone acting under the district attorney's direction shall prosecute all criminal cases and shall be present at the trial of any such case before the District Court of any of the counties within the district."
             citation: '30-A M.R.S. §283'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -5527,7 +5533,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec283.html'
             quote: "the district attorney or someone acting under the district attorney's direction shall prosecute all criminal cases and shall be present at the trial of any such case before the District Court of any of the counties within the district."
             citation: '30-A M.R.S. §283'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -5592,7 +5599,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec283.html'
             quote: "the district attorney or someone acting under the district attorney's direction shall prosecute all criminal cases and shall be present at the trial of any such case before the District Court of any of the counties within the district."
             citation: '30-A M.R.S. §283'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

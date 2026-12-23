@@ -162,7 +162,7 @@ describe('DC school and education rules', () => {
     expect(ward?.closesTime?.value).toBe('17:00');
     expect(ward?.closesTime?.citation.citation).toBe('D.C. Code § 1-1001.08(q)');
     expect(ward?.petitionDue?.value).toBe('2026-08-05');
-    expect(ward?.fee).toBeNull();
+    expect(ward?.fee?.value).toEqual({ kind: 'none' });
     expect(ward?.withdrawalDeadline?.value).toBe('2026-09-10');
     expect(ward?.withdrawalDeadline?.citation.citation).toBe('3 DCMR § 603.4');
   });

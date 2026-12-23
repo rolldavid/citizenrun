@@ -425,6 +425,7 @@ describe('the Texas template beyond the pilot scope', () => {
   const POWERED: Readonly<Record<string, readonly string[]>> = {
     governor: ['state-legislation'],
     'lieutenant-governor': ['state-legislation'],
+    'attorney-general': ['charging-decisions'],
     comptroller: ['public-fund-investment'],
     'land-commissioner': ['state-land-leasing'],
     'county-judge': COUNTY_COURT,
@@ -481,9 +482,21 @@ describe('the Texas template beyond the pilot scope', () => {
   });
 
   it('offices whose statutes grant no listed power keep an empty list', () => {
-    // The Attorney General, the district clerk and El Paso's mayor (a non-voting member of the
-    // council): no section read grants them a power of data/powers.yaml.
-    for (const key of ['attorney-general', 'district-clerk', 'el-paso-mayor']) {
+    // The Attorney General carries the constitutional civil-enforcement authority under
+    // Tex. Const. art. 4, § 22.
+    expect(entryByKey('attorney-general').powers).toEqual([
+      {
+        power: 'charging-decisions',
+        relevance: 2,
+        source_url: 'https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm',
+        quote:
+          'The Attorney General shall represent the State in all suits and pleas in the Supreme Court of the State in which the State may be a party, and shall especially inquire into the charter rights of all private corporations, and from time to time, in the name of the State, take such action in the courts as may be proper and necessary to prevent any private corporation from exercising any power or demanding or collecting any species of taxes, tolls, freight or wharfage not authorized by law.',
+        citation: 'Tex. Const. art. 4, § 22',
+      },
+    ]);
+    // The district clerk and El Paso's mayor (a non-voting member of the council): no section read
+    // grants them a power of data/powers.yaml.
+    for (const key of ['district-clerk', 'el-paso-mayor']) {
       expect(entryByKey(key).powers, key).toEqual([]);
     }
   });

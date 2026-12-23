@@ -276,7 +276,8 @@ function signatures(table: Readonly<Record<Level, Signatures>>, office: OfficeRe
 function track(
   kind: TrackKind,
   closesOn: Computed<IsoDate>,
-  rest: Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
+  rest: Pick<TrackOut, 'fee' | 'signatures' | 'whereToFile'> &
+    Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
 ): TrackOut {
   return {
     track: kind,
@@ -285,10 +286,7 @@ function track(
     closesTime: computed(FIVE_PM, closesOn.citation),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
     ...rest,
   };

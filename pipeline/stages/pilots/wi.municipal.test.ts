@@ -254,6 +254,7 @@ describe('Wisconsin municipal family', () => {
 type PowerRow = [power: string, relevance: number];
 
 const STATUTES = 'https://docs.legis.wisconsin.gov/statutes/statutes/';
+const DOC_STATUTES = 'https://docs.legis.wisconsin.gov/document/statutes/';
 const MERGED = join(repoRoot(), 'data', 'templates', 'wi');
 
 // 61.35 gives the village board the council's powers under 62.23; 61.34(4) the levy; 61.46(2) the
@@ -276,6 +277,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
     ['police-jail-budget', 2],
     ['poll-worker-appointments', 1],
   ],
+  // 62.23(7)(am): the common council regulates buildings and land use by zoning ordinance.
+  'wi-muni-city-alderpersons': [['zoning-land-use', 3]],
   // 61.35: the mayor's part of 62.23 (appointing the plan commission); 61.24: the village jail.
   'wi-muni-village-president': [
     ['zoning-land-use', 1],
@@ -369,14 +372,27 @@ describe('Wisconsin statute pass, municipal', () => {
         for (const p of o.powers) {
           expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
           expect(p.citation.startsWith('Wis. Stat. '), `${o.key} ${p.power}`).toBe(true);
-          expect(p.source_url.startsWith(STATUTES), p.source_url).toBe(true);
+          expect(
+            p.source_url.startsWith(STATUTES) || p.source_url.startsWith(DOC_STATUTES),
+            p.source_url,
+          ).toBe(true);
         }
       }
     }
     expect(found).toEqual(STATUTE_POWERS);
-    // The common council each city districts is a placeholder, and the expand stage gives a
-    // placeholder office no powers; the constable's duties match no power id.
-    expect(entry('wi-muni-city-alderpersons').powers).toEqual([]);
+    // The common council each city districts carries 62.23(7)(am)'s zoning power on its template
+    // entry while remaining a placeholder (so the expand stage gives its placeholder office no
+    // powers); the constable's duties match no power id.
+    expect(entry('wi-muni-city-alderpersons').powers).toEqual([
+      {
+        power: 'zoning-land-use',
+        relevance: 3,
+        source_url: `${DOC_STATUTES}62.23`,
+        quote:
+          'For the purpose of promoting health, safety, morals or the general welfare of the community, the council may regulate and restrict by ordinance, subject to par. (hm), the height, number of stories and size of buildings and other structures',
+        citation: 'Wis. Stat. § 62.23(7)(am)',
+      },
+    ]);
     expect(entry('wi-muni-village-constable').powers).toEqual([]);
 
     // The expanded offices carry the entry's quoted rows in place of the national defaults.

@@ -107,6 +107,9 @@ type Status = ListProps<unknown>['status'];
 type LoadingShape = NonNullable<ListProps<unknown>['loadingShape']>;
 
 const VIDEO_VISIBILITY = { itemVisiblePercentThreshold: video.visibleThreshold };
+// An item taller than the list never shows that share of itself: it is in view once it fills the
+// same share of the list.
+const VIDEO_COVERAGE = { viewAreaCoveragePercentThreshold: video.visibleThreshold };
 // The feed tracker times its own continuous second. FlashList otherwise delays each change.
 const ITEM_VISIBILITY = { itemVisiblePercentThreshold: 50, minimumViewTime: 0 };
 
@@ -411,27 +414,43 @@ function useVideoActivation<T>(
   );
   const latestVideos = useRef(videos);
   const hasVideo = videoOf !== undefined;
+  // What each of the two measures last reported: an item is in view by either.
+  const inView = useRef<{ shown: readonly number[]; filling: readonly number[] }>({
+    shown: [],
+    filling: [],
+  });
   // React Native refuses a pairs array that changes between renders: it is made once.
-  const [pairs] = useState<VideoPairs<T> | null>(() =>
-    hasVideo
-      ? [
-          {
-            viewabilityConfig: VIDEO_VISIBILITY,
-            onViewableItemsChanged: ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
-              const indices: number[] = [];
-              for (const token of viewableItems) {
-                if (token.index !== null) indices.push(token.index);
-              }
-              if (tracker.current === null) {
-                early.current = indices;
-              } else {
-                tracker.current.viewableChanged(indices);
-              }
-            },
-          },
-        ]
-      : null,
-  );
+  const [pairs] = useState<VideoPairs<T> | null>(() => {
+    if (!hasVideo) return null;
+    const heard = (measure: 'shown' | 'filling', viewableItems: ViewToken<T>[]): void => {
+      const reported: number[] = [];
+      for (const token of viewableItems) {
+        if (token.index !== null) reported.push(token.index);
+      }
+      inView.current = { ...inView.current, [measure]: reported };
+      const { shown, filling } = inView.current;
+      const indices = [...new Set([...shown, ...filling])].sort((a, b) => a - b);
+      if (tracker.current === null) {
+        early.current = indices;
+      } else {
+        tracker.current.viewableChanged(indices);
+      }
+    };
+    return [
+      {
+        viewabilityConfig: VIDEO_VISIBILITY,
+        onViewableItemsChanged: ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
+          heard('shown', viewableItems);
+        },
+      },
+      {
+        viewabilityConfig: VIDEO_COVERAGE,
+        onViewableItemsChanged: ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
+          heard('filling', viewableItems);
+        },
+      },
+    ];
+  });
 
   useEffect(() => {
     if (!hasVideo) return undefined;
@@ -969,6 +988,7 @@ export function List<T>({
         restore.current = null;
         if (offset > 0) listRef.current?.scrollToOffset({ offset, animated: false });
       }}
+      showsVerticalScrollIndicator={false}
     />
   );
 

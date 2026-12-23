@@ -459,16 +459,17 @@ describe('Alabama statute pass, school', () => {
       CODE('45-22-100.03'),
       'Code of Ala. 1975, § 45-22-100.03',
     ]);
-    // Every other county board's pay is its own county's (§ 16-8-5 gives two rates by population,
-    // and local laws vary): the placeholder entry writes none. The superintendents' pay is not read.
-    expect(mergedEntry('county-board-of-education').pay).toBeNull();
+    // Every other county board's pay and each county superintendent's pay is set locally (§ 16-8-5
+    // gives two rates by population, and local laws vary): each entry marks pay as local, and the
+    // expanded pay columns stay null.
+    expect(mergedEntry('county-board-of-education').pay).toEqual({ local: true });
     const baldwin = mergedOffice(
       BALDWIN,
       'County Board of Education, Baldwin County School District',
     );
     expect([baldwin.pay_kind, baldwin.pay_amount_cents]).toEqual([null, null]);
     for (const key of SUPERINTENDENT_KEYS) {
-      expect(mergedEntry(key).pay, key).toBeNull();
+      expect(mergedEntry(key).pay, key).toEqual({ local: true });
     }
   });
 

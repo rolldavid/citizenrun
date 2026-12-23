@@ -454,16 +454,19 @@ describe('Oklahoma statute pass, school', () => {
     }
   });
 
-  it('school board pay stays not known yet', () => {
-    // The only statute that pays a member is 70 O.S. § 5-118(D), a $25 stipend a meeting the
-    // district may pay where its average daily attendance exceeds 15,000 or its population
-    // 100,000, which no saved unit carries; no section says members serve without pay.
+  it('school board pay is left to each district', () => {
+    // 70 O.S. § 5-118(D) authorizes a $25 meeting stipend only where a district meets the
+    // enrollment/population threshold; each board entry marks local pay ({ local: true }) with no
+    // statutory range, so expanded numeric pay columns stay null.
     for (const key of [
       'independent-board-of-education',
       'elementary-board-of-education',
       'technology-center-board-of-education',
     ]) {
-      expect([mergedEntry(key).pay, mergedEntry(key).pay_range], key).toEqual([null, null]);
+      expect([mergedEntry(key).pay, mergedEntry(key).pay_range], key).toEqual([
+        { local: true },
+        null,
+      ]);
     }
     for (const title of [NORMAN_BOARD, ROBIN_HILL_BOARD, TECH_BOARD]) {
       const office = mergedOffice(title);

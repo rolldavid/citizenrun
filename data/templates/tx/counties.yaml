@@ -1066,7 +1066,12 @@ government_types:
           source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
           quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
           citation: Tex. Elec. Code § 172.001
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm'
+            quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
+            citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1159,7 +1164,12 @@ government_types:
           source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
           quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
           citation: Tex. Elec. Code § 172.001
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm'
+            quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
+            citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1252,7 +1262,12 @@ government_types:
           source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
           quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
           citation: Tex. Elec. Code § 172.001
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm'
+            quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
+            citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -2321,7 +2336,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2417,7 +2438,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2513,7 +2540,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2609,7 +2642,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2705,7 +2744,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2801,7 +2846,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2897,7 +2948,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2993,7 +3050,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3089,7 +3152,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3185,7 +3254,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3281,7 +3356,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3377,7 +3458,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3473,7 +3560,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3569,7 +3662,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3665,7 +3764,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3761,7 +3866,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3857,7 +3968,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3953,7 +4070,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4049,7 +4172,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4145,7 +4274,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4241,7 +4376,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4337,7 +4478,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4433,7 +4580,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4529,7 +4682,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4625,7 +4784,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4721,7 +4886,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4817,7 +4988,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4913,7 +5090,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5009,7 +5192,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5105,7 +5294,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5201,7 +5396,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5297,7 +5498,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5393,7 +5600,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5489,7 +5702,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5585,7 +5804,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5681,7 +5906,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5777,7 +6008,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5873,7 +6110,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5969,7 +6212,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6065,7 +6314,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6161,7 +6416,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6257,7 +6518,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6353,7 +6620,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6449,7 +6722,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6545,7 +6824,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6641,7 +6926,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6737,7 +7028,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6833,7 +7130,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6929,7 +7232,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7025,7 +7334,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7121,7 +7436,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7217,7 +7538,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7313,7 +7640,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7409,7 +7742,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7505,7 +7844,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7601,7 +7946,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7697,7 +8048,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7793,7 +8150,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7889,7 +8252,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7985,7 +8354,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8081,7 +8456,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8177,7 +8558,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8273,7 +8660,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8369,7 +8762,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8465,7 +8864,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8561,7 +8966,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8657,7 +9068,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8753,7 +9170,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8849,7 +9272,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8945,7 +9374,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -9041,7 +9476,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -9233,7 +9674,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -9329,7 +9776,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -9425,7 +9878,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -9521,7 +9980,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -9713,7 +10178,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -9809,7 +10280,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -9905,7 +10382,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -10001,7 +10484,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:
@@ -10097,7 +10586,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.2A.htm
         quote: "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases."
         citation: 'Tex. Code Crim. Proc. art. 2A.102(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf'
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
     pay_range: null
     benefits: null
     eligibility:

@@ -504,12 +504,34 @@ describe('West Virginia statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // § 51-2A-2 grants the family courts neither default power; an empty list keeps the national
-    // defaults, at low with no quote.
-    expect(entry('family-court-judge-11').powers).toEqual([]);
+    // Family court judges ground civil-contempt alternatives to incarceration (§ 51-2A-9(c),
+    // relevance 2) and domestic-violence protective orders granting possession of the residence
+    // (§ 48-27-503(1) via § 51-2A-2(a)(12), relevance 1), replacing the unquoted trial-judge
+    // national defaults (3 and 2).
+    const familyContempt =
+      'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.';
+    const familyProtectiveOrder =
+      'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;';
+    expect(entry('family-court-judge-11').powers).toEqual([
+      {
+        power: 'bail-and-sentencing',
+        relevance: 2,
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/',
+        quote: familyContempt,
+        citation: 'W. Va. Code § 51-2A-9(c)',
+      },
+      {
+        power: 'housing-court',
+        relevance: 1,
+        source_url: 'https://code.wvlegislature.gov/48-27-503/',
+        quote: familyProtectiveOrder,
+        citation:
+          'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)',
+      },
+    ]);
     expect(powersOf(STATE_KEY, 'Family Court Judge, Eleventh Family Court Circuit')).toEqual([
-      ['bail-and-sentencing', 3, null, null],
-      ['housing-court', 2, null, null],
+      ['bail-and-sentencing', 2, familyContempt, 'https://code.wvlegislature.gov/51-2A-9/'],
+      ['housing-court', 1, familyProtectiveOrder, 'https://code.wvlegislature.gov/48-27-503/'],
     ]);
     const slug = office(STATE_KEY, 'Family Court Judge, Eleventh Family Court Circuit').slug;
     expect(

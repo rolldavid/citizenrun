@@ -244,7 +244,11 @@ function Control({
           detents={options.length > SHORT_LIST ? TALL_SHEET : SHORT_SHEET}
           testID={`${testID}-sheet`}
         >
-          <ScrollView nativeID={listId} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            nativeID={listId}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
             <RadioGroup
               label={label}
               labelHidden={true}

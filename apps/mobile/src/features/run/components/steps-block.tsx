@@ -238,6 +238,7 @@ export function StepsBlock(props: StepsProps): JSX.Element {
             contentContainerStyle={SHEET_SCROLL_CONTENT}
             keyboardShouldPersistTaps="handled"
             onFocus={passFocusOn}
+            showsVerticalScrollIndicator={false}
           >
             {conflict === null && deadline === null && amount === null ? null : (
               <View style={SUMMARY}>

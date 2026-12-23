@@ -363,7 +363,8 @@ function lastDay(
 
 function track(
   kind: TrackKind,
-  fields: Partial<Omit<TrackOut, 'track' | 'closesOn'>> & { closesOn: Computed<IsoDate> },
+  fields: Partial<Omit<TrackOut, 'track' | 'closesOn' | 'fee' | 'signatures' | 'whereToFile'>> &
+    Pick<TrackOut, 'closesOn' | 'fee' | 'signatures' | 'whereToFile'>,
 ): TrackOut {
   return {
     track: kind,
@@ -371,10 +372,7 @@ function track(
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
     ...fields,
   };

@@ -819,7 +819,8 @@ government_types:
             source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
             quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
             citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -907,7 +908,8 @@ government_types:
             source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
             quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
             citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -992,7 +994,8 @@ government_types:
             source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
             quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
             citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1077,7 +1080,8 @@ government_types:
             source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
             quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
             citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1162,7 +1166,8 @@ government_types:
             source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
             quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
             citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1238,7 +1243,8 @@ government_types:
             source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
             quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
             citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

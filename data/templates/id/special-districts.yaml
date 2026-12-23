@@ -138,7 +138,8 @@ special_districts:
             source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH32/SECT42-3213/'
             quote: 'In addition to the other means providing revenue for such districts as herein provided, the board shall have power and authority to levy and collect ad valorem taxes on and against all taxable property within the district.'
             citation: 'Idaho Code § 42-3213'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

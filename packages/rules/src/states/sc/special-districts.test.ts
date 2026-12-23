@@ -134,7 +134,7 @@ describe('SC special-district rules', () => {
       closesTime: { value: '12:00' },
       petitionDue: { value: '2026-07-15' },
       fee: { value: { kind: 'none' } },
-      signatures: null,
+      signatures: { value: { kind: 'fixed', count: 100 } },
       whereToFile: { value: 'the county election commission' },
       withdrawalDeadline: { value: '2026-10-04' },
     });

@@ -472,8 +472,9 @@ describe('Oklahoma statute pass, special-district', () => {
       fire.pay_max_period,
     ]).toEqual(['none', 0, 'year', null, null]);
     // 27A O.S. § 3-3-201(G): a per diem of at most $50 a meeting, as the Commission sets it. The
-    // entry writes no amount; the maximum belongs to the statute pay file, which this harness does
-    // not join, so no pay or maximum column of a conservation director is set here.
+    // entry marks local pay ({ local: true }) with no numeric amount; the maximum belongs to the
+    // statute pay file, which this harness does not join, so no pay or maximum column of a
+    // conservation director is set here.
     for (const n of [1, 2, 3] as const) {
       const office = mergedOffice(mergedMain, POSITION(n));
       expect(
@@ -488,7 +489,10 @@ describe('Oklahoma statute pass, special-district', () => {
       ).toEqual([null, null, null, null, null]);
     }
     for (const key of CONSERVATION_KEYS) {
-      expect([mergedEntry(key).pay, mergedEntry(key).pay_range], key).toEqual([null, null]);
+      expect([mergedEntry(key).pay, mergedEntry(key).pay_range], key).toEqual([
+        { local: true },
+        null,
+      ]);
     }
   });
 });

@@ -298,7 +298,8 @@ special_districts:
             citation: '27A O.S. § 3-3-103(A)'
         # A per diem of at most $50 a meeting, as the Commission sets it (§ 3-3-201(G)): no amount.
         # The maximum belongs to the statute pay file (D-942 O-C), not to this entry.
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -376,7 +377,8 @@ special_districts:
             citation: '27A O.S. § 3-3-103(A)'
         # A per diem of at most $50 a meeting, as the Commission sets it (§ 3-3-201(G)): no amount.
         # The maximum belongs to the statute pay file (D-942 O-C), not to this entry.
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -454,7 +456,8 @@ special_districts:
             citation: '27A O.S. § 3-3-103(A)'
         # A per diem of at most $50 a meeting, as the Commission sets it (§ 3-3-201(G)): no amount.
         # The maximum belongs to the statute pay file (D-942 O-C), not to this entry.
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

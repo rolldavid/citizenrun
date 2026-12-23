@@ -215,9 +215,9 @@ describe('District of Columbia municipal family', () => {
     expect([
       petition?.petitionOpens,
       petition?.opensOn,
-      petition?.fee,
+      petition?.fee?.value,
       petition?.withdrawalDeadline?.value,
-    ]).toEqual([null, null, null, '2026-09-10']);
+    ]).toEqual([null, null, { kind: 'none' }, '2026-09-10']);
     expect(petition?.withdrawalDeadline?.citation.citation).toBe('3 DCMR § 603.4');
   });
 

@@ -1,6 +1,7 @@
 import type { PublicPageMeta } from '@citizenrun/shared';
 import { sha256Source } from '../config/csp.ts';
 import { escapeHtml, isSafeHref, jsonForScript } from './escape.ts';
+import { holdAppScripts } from './hero-first.ts';
 
 /** The marker a shell response replaces with its head tags (L-web-shell). */
 export const HEAD_MARKER = '<!--os:head-->';
@@ -10,6 +11,8 @@ export const BODY_MARKER = '<!--os:body-->';
 /** The parsed shell: the template text and the hashes of its inline styles and scripts (L-csp). */
 export type ShellTemplate = {
   html: string;
+  /** The template of a page whose hero has an image: the app starts once the image is painted. */
+  heroHtml: string;
   scriptHashes: readonly string[];
   styleHashes: readonly string[];
 };
@@ -90,6 +93,7 @@ export function parseShellTemplate(indexHtml: string): ShellTemplate {
     .replace(META_ELEMENT, (element) => (DESCRIPTION_NAME.test(element) ? '' : element));
   return Object.freeze({
     html,
+    heroHtml: holdAppScripts(html),
     scriptHashes: unique(scriptHashes),
     styleHashes: unique(styleHashes),
   });
@@ -170,7 +174,16 @@ export function pageDataBlock(data: unknown): string {
   return `<script type="application/json" id="os-page-data">${jsonForScript(data)}</script>`;
 }
 
-/** A shell response whose head and body are already rendered (the head through renderPageHead). */
-export function fillShellParts(template: ShellTemplate, head: string, body: string): string {
-  return replaceOnce(replaceOnce(template.html, HEAD_MARKER, head), BODY_MARKER, body);
+/**
+ * A shell response whose head and body are already rendered (the head through renderPageHead). With
+ * `heroImage`, the app starts once the hero's image is painted.
+ */
+export function fillShellParts(
+  template: ShellTemplate,
+  head: string,
+  body: string,
+  heroImage = false,
+): string {
+  const html = heroImage ? template.heroHtml : template.html;
+  return replaceOnce(replaceOnce(html, HEAD_MARKER, head), BODY_MARKER, body);
 }

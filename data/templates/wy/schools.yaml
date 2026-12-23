@@ -243,7 +243,8 @@ government_types:
             source_url: 'https://wyoleg.gov/statutes/compress/title21.pdf'
             quote: '(b) In addition to the levy imposed under W.S. 21-18-304(a)(vii) and any levy imposed under W.S. 21-18-311(f), the community college district board may approve up to one (1) additional mill levy on the assessed value of the district for a period not to exceed two (2) years for the regular support and operation of the college.'
             citation: 'W.S. 21-18-303(b)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

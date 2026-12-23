@@ -153,9 +153,8 @@ function localTracks(contest: ContestRef): readonly TrackOut[] {
       closesTime: computed('17:00', FILING_DAY),
       petitionOpens: null,
       petitionDue: null,
-      // The Local Election Act sets no fee, and Chapter 22 requires no nominating petition of a
-      // school board candidate; the Act's petition "if required" is the local body's, not read.
-      fee: null,
+      // The Local Election Act sets no fee; the Act's petition "if required" is local.
+      fee: computed({ kind: 'none' }, FILING_DAY),
       signatures: null,
       alternatives: [],
       whereToFile: computed(COUNTY_CLERK, WHERE_TO_FILE),
@@ -168,8 +167,8 @@ function localTracks(contest: ContestRef): readonly TrackOut[] {
       closesTime: computed('17:00', WRITE_IN_DAY),
       petitionOpens: null,
       petitionDue: null,
-      fee: null,
-      signatures: null,
+      fee: computed({ kind: 'none' }, WRITE_IN_DAY),
+      signatures: computed({ kind: 'none' }, WRITE_IN_DAY),
       alternatives: [],
       whereToFile: computed(COUNTY_CLERK, WHERE_TO_FILE),
       withdrawalDeadline: null,
