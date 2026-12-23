@@ -1,7 +1,12 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { SEARCH_RERANK_MODEL, isRerankHoldout, normalizeQuery } from '@citizenrun/shared';
+import {
+  GetMyDistrictsResponseSchema,
+  SEARCH_RERANK_MODEL,
+  isRerankHoldout,
+  normalizeQuery,
+} from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
   COORDINATE_BUDGETS,
@@ -523,8 +528,8 @@ function harness(
         return json(200, { onboardingStep: 'done' });
       }
       if (method === 'GET' && path === '/v1/me/districts') {
-        const items = Array.from({ length: overrides.districts ?? 1 }, () => ({ exact: true }));
-        return json(200, { items });
+        const districts = Array.from({ length: overrides.districts ?? 1 }, () => ({ exact: true }));
+        return json(200, { districts });
       }
       if (method === 'GET' && path === '/v1/feed' && url.search === '?refresh=1') {
         if (needsLocation) return error(403, 'onboarding_incomplete');
@@ -2537,6 +2542,8 @@ describe('search-model runs (L-search-rerank)', () => {
   });
 
   it('a viewer with no district is located once', async () => {
+    // The scripted answer's key is the contract's.
+    expect(Object.keys(GetMyDistrictsResponseSchema.shape)).toEqual(['districts']);
     const { h } = searchStandIn({ districts: 0 });
     expect(await main(ON_ARGS, h.deps)).toBe(0);
     expect(h.counts.get('location')).toBe(1);

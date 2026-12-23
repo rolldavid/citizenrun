@@ -2313,8 +2313,12 @@ function watchSearches(
 
 /** Gives a viewer with no district the first measurement point, so search reads their districts. */
 async function ensureLocated(client: Client): Promise<void> {
-  const districts = await client.expect(200, 'GET', '/v1/me/districts', '/v1/me/districts');
-  if (itemsOf(districts.body).length > 0) {
+  const answer = await client.expect(200, 'GET', '/v1/me/districts', '/v1/me/districts');
+  const districts = field(answer.body, 'districts');
+  if (!Array.isArray(districts)) {
+    throw new MeasureError('GET /v1/me/districts answered without districts');
+  }
+  if (districts.length > 0) {
     return;
   }
   const point = PERF_POINTS[0];
