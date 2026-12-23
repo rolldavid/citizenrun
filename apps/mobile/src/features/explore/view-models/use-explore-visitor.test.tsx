@@ -1,0 +1,389 @@
+import type {
+  ExploreItemPage,
+  OfficeListPage,
+  OfficeSummary,
+  PersonSummary,
+  SearchResult,
+  ZipPlace,
+} from '@citizenrun/shared';
+import { act } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { resetPendingAction, takePendingAction } from '@/lib/pending-action';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { clearVisitorZip, setVisitorZip } from '@/lib/visitor-zip';
+import { queryClient } from '@/platform/query-client';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub, RecordedRequest, StubRoute } from '@/test/api-stub';
+import { storageFake } from '@/test/platform/storage';
+import { renderHookWithClient } from '@/test/render-hook';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
+
+import {
+  FIXTURE_COVERAGE_ONE,
+  FIXTURE_ISSUES,
+  FIXTURE_MAP_META,
+  FIXTURE_OFFICE_TYPES,
+} from '../map/__fixtures__/office-map.fixtures';
+
+import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
+import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
+import type { ExploreReadyData } from './explore.types';
+import { clearFirstOpenSession } from './first-open-session';
+import { useExploreViewModel } from './use-explore-view-model';
+
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a view-model test loads no asset');
+  },
+}));
+
+// SCR-explore for a visitor with no account (D-1088).
+
+const ZIP = '00034';
+const [TREASURER, WARD_3] = FIXTURE_EXPLORE_OFFICES as [
+  OfficeSummary,
+  OfficeSummary,
+  ...OfficeSummary[],
+];
+
+const LEE: PersonSummary = {
+  id: '01890000-0000-7000-8000-000000001901',
+  slug: 'fixture-candidate-lee',
+  name: 'Fixture Candidate Lee',
+  party: null,
+  partyLabel: {
+    kind: 'unknown',
+    key: null,
+    name: null,
+    lines: [],
+    sourceUrl: null,
+    asOf: null,
+    stale: false,
+    conflict: false,
+  },
+  photo: null,
+  photoCredit: null,
+  claimed: false,
+  rosterOnly: false,
+  retiredAt: null,
+  viewer: { following: false },
+};
+
+const PLACE: ZipPlace = {
+  state: 'ZZ',
+  placeName: 'Fixture City',
+  districts: [
+    {
+      district: {
+        id: '01890000-0000-7000-8000-000000000501',
+        tileId: 501,
+        name: 'Fixture City',
+        level: 'local',
+        geometryQuality: 'exact',
+      },
+      approximate: false,
+      outline: null,
+      labelPoint: [-80, 35.5],
+    },
+  ],
+  bbox: [-80.1, 35.4, -79.9, 35.6],
+  officeCount: 3,
+  precision: 'approx',
+};
+
+function mixPage(office: OfficeSummary, nextCursor: string | null = null): ExploreItemPage {
+  return { items: [{ kind: 'office', office }], nextCursor };
+}
+
+const LIST: OfficeListPage = { items: [WARD_3], nextCursor: null, total: 12 };
+const SEARCH: SearchResult = {
+  searchId: null,
+  intent: 'name',
+  powers: [],
+  items: [
+    { kind: 'office', office: WARD_3, via: 'name', powerId: null },
+    { kind: 'person', person: LEE, office: null },
+  ],
+};
+
+let stub: ApiStub;
+
+function useRoutes(overrides: Partial<Record<string, StubRoute['reply']>> = {}): void {
+  const all: Partial<Record<string, StubRoute['reply']>> = {
+    'GET /v1/issues': json(200, { items: FIXTURE_ISSUES, nextCursor: null }),
+    'GET /v1/office-types': json(200, { items: FIXTURE_OFFICE_TYPES, nextCursor: null }),
+    'GET /v1/map/meta': json(200, FIXTURE_MAP_META),
+    'GET /v1/coverage': json(200, FIXTURE_COVERAGE_ONE),
+    'GET /v1/explore': json(200, mixPage(TREASURER)),
+    'POST /v1/explore/query': json(200, mixPage(WARD_3)),
+    'GET /v1/offices': json(200, LIST),
+    'POST /v1/offices/query': json(200, LIST),
+    'GET /v1/search': json(200, SEARCH),
+    'POST /v1/geo/zip': json(200, PLACE),
+    ...overrides,
+  };
+  stub.use(
+    Object.entries(all).flatMap(([name, reply]) => {
+      if (reply === undefined) return [];
+      const [method, path] = name.split(' ') as [StubRoute['method'], string];
+      return [{ method, path, reply }];
+    }),
+  );
+}
+
+function requests(method: string, path: string): RecordedRequest[] {
+  return stub.requests.filter((request) => request.method === method && request.path === path);
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+  stub = installApiStub([]);
+  configureTestApiClient();
+  markNavigationReady();
+  useRoutes();
+  clearFirstOpenSession();
+  setSessionPresence('absent');
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  clearVisitorZip();
+  takePendingAction();
+  resetPendingAction();
+  resetSessionPresence();
+  resetRouterMock();
+  resetNavigationState();
+});
+
+async function tick(ms = 0): Promise<void> {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+}
+
+async function until(check: () => boolean): Promise<void> {
+  for (let step = 0; step < 100; step += 1) {
+    if (check()) return;
+    await tick(5);
+  }
+  throw new Error('the condition never held');
+}
+
+function mount(view: 'map' | null = null) {
+  const mapRef = { current: null };
+  return renderHookWithClient(() => useExploreViewModel({ office: null, view, mapRef }), {
+    initialProps: undefined,
+  });
+}
+
+type Hook = ReturnType<typeof mount>;
+
+function dataOf(hook: Hook): ExploreReadyData {
+  const vm = hook.result.current;
+  if (vm.status !== 'ready') throw new Error(`expected ready, got ${vm.status}`);
+  return vm.data;
+}
+
+function visitorOf(hook: Hook) {
+  const { visitor } = dataOf(hook);
+  if (visitor === null) throw new Error('expected a visitor');
+  return visitor;
+}
+
+async function loaded(view: 'map' | null = null): Promise<Hook> {
+  const hook = mount(view);
+  await until(() => hook.result.current.status === 'ready');
+  return hook;
+}
+
+function officeIds(hook: Hook): string[] {
+  return dataOf(hook).grid.items.flatMap((cell) =>
+    cell.kind === 'office' ? [cell.office.office.id] : [],
+  );
+}
+
+describe('Explore for a visitor', () => {
+  it('shows the nation and asks nothing that needs a session', async () => {
+    const hook = await loaded('map');
+    await until(() => dataOf(hook).map.props !== null);
+    expect(officeIds(hook)).toEqual([TREASURER.id]);
+    expect(dataOf(hook).map.props?.level).toBe('federal');
+    expect(visitorOf(hook).zip).toMatchObject({ status: 'none', place: null });
+    expect(visitorOf(hook).signUpHref).toBe('/sign-in?next=%2Fexplore');
+    expect(stub.requests.filter((request) => request.path.startsWith('/v1/me'))).toEqual([]);
+  });
+
+  it('a press on a card asks for an account and comes back to Explore', async () => {
+    const hook = await loaded();
+    const cell = dataOf(hook).grid.items[0];
+    if (cell?.kind !== 'office') throw new Error('expected an office');
+    act(() => {
+      cell.office.actions.onToggleBookmark();
+    });
+    expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Fexplore' }]);
+    expect(takePendingAction()).toMatchObject({
+      action: { kind: 'bookmark_office', officeId: TREASURER.id, slug: TREASURER.slug },
+      from: 'explore',
+    });
+    act(() => {
+      cell.office.actions.onRun();
+    });
+    expect(takePendingAction()?.action.kind).toBe('run');
+    expect(stub.requests.filter((request) => request.path.includes('/bookmark'))).toEqual([]);
+  });
+
+  it('a ZIP code in the search field moves the grid and the map, and is in no address and no key', async () => {
+    const hook = await loaded('map');
+    act(() => {
+      dataOf(hook).search.onQueryChange('000');
+    });
+    await tick(1000);
+    act(() => {
+      dataOf(hook).search.onQueryChange(ZIP);
+    });
+    await until(() => stub.requests.some((request) => request.path === '/v1/explore/query'));
+    await until(() => visitorOf(hook).zip.status === 'ready' && officeIds(hook)[0] === WARD_3.id);
+    expect(visitorOf(hook).zip.place).toEqual(PLACE);
+    expect(requests('POST', '/v1/geo/zip').map((request) => request.body)).toEqual([{ zip: ZIP }]);
+    expect(requests('POST', '/v1/explore/query')[0]?.body).toEqual({ zip: ZIP });
+    expect(dataOf(hook).map.props?.level).toBe('local');
+    expect(dataOf(hook).map.props?.cameraRequest).toMatchObject({
+      kind: 'bounds',
+      bounds: PLACE.bbox,
+    });
+    // Neither the code nor its start was searched for, and no place was suggested.
+    expect(requests('GET', '/v1/search')).toEqual([]);
+    expect(requests('POST', '/v1/geo/autocomplete')).toEqual([]);
+    for (const request of stub.requests) {
+      expect(`${request.path}${JSON.stringify(request.query)}`).not.toContain(ZIP);
+    }
+    const keys = queryClient
+      .get()
+      .getQueryCache()
+      .getAll()
+      .map((query) => query.queryHash);
+    expect(keys.length).toBeGreaterThan(0);
+    expect(keys.join(' ')).not.toContain(ZIP);
+    expect(storageFake.calls.filter((call) => call.op === 'set')).toEqual([]);
+  });
+
+  it('a ZIP code kept from before opens Explore on it, and clearing it shows the nation', async () => {
+    setVisitorZip(ZIP);
+    const hook = await loaded();
+    expect(officeIds(hook)).toEqual([WARD_3.id]);
+    expect(requests('GET', '/v1/explore')).toEqual([]);
+    act(() => {
+      visitorOf(hook).zip.onClear();
+    });
+    await until(() => officeIds(hook)[0] === TREASURER.id);
+    expect(visitorOf(hook).zip.status).toBe('none');
+  });
+
+  it('a code we do not hold leaves the nation, and a failed request can be tried again', async () => {
+    useRoutes({
+      'POST /v1/geo/zip': apiError(400, 'invalid_request', { fields: { zip: 'invalid_value' } }),
+    });
+    const hook = await loaded();
+    act(() => {
+      expect(visitorOf(hook).zip.onSubmit('Fixture City')).toBe(false);
+    });
+    act(() => {
+      expect(visitorOf(hook).zip.onSubmit(ZIP)).toBe(true);
+    });
+    await until(() => visitorOf(hook).zip.status === 'unknown');
+    await until(() => officeIds(hook)[0] === TREASURER.id);
+    expect(requests('POST', '/v1/explore/query')).toEqual([]);
+
+    useRoutes({ 'POST /v1/geo/zip': { kind: 'network_error' } });
+    act(() => {
+      visitorOf(hook).zip.onSubmit('00035');
+    });
+    await until(() => visitorOf(hook).zip.status === 'failed');
+    useRoutes();
+    act(() => {
+      visitorOf(hook).zip.onSubmit('00035');
+    });
+    await until(() => visitorOf(hook).zip.status === 'ready');
+  });
+
+  it('filters and their count go with the ZIP code; without one a home scope is the nation', async () => {
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).onApplyFilters({ ...DEFAULT_EXPLORE_FILTERS, scope: 'mine', sort: 'pay' });
+    });
+    await until(() => requests('GET', '/v1/offices').length > 0);
+    expect(requests('GET', '/v1/offices')[0]?.query).toEqual({ sort: 'pay', limit: '20' });
+    expect(dataOf(hook).filters.scope).toBeNull();
+    act(() => {
+      visitorOf(hook).zip.onSubmit(ZIP);
+    });
+    await until(() => requests('POST', '/v1/offices/query').length > 0);
+    expect(requests('POST', '/v1/offices/query')[0]?.body).toEqual({
+      scope: 'mine',
+      sort: 'pay',
+      limit: 20,
+      zip: ZIP,
+    });
+    act(() => {
+      dataOf(hook).onOpenFilters();
+    });
+    await until(() => dataOf(hook).pendingTotal === 12);
+    expect(requests('POST', '/v1/offices/query').at(-1)?.body).toMatchObject({
+      limit: 1,
+      zip: ZIP,
+    });
+  });
+
+  it('search finds offices and people; following a person asks for an account', async () => {
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).search.onQueryChange('fixture');
+    });
+    await tick(400);
+    await until(() => dataOf(hook).search.status === 'ready');
+    const { offices, people, users } = dataOf(hook).search;
+    expect(offices).toHaveLength(1);
+    expect(users).toEqual([]);
+    act(() => {
+      people[0]?.onToggleFollow?.();
+    });
+    expect(takePendingAction()?.action).toEqual({
+      kind: 'follow_person',
+      personId: LEE.id,
+      slug: LEE.slug,
+    });
+    act(() => {
+      dataOf(hook).search.onOpenOffice(WARD_3.id);
+    });
+    expect(routerCalls.at(-1)?.path).toBe(`/office/${WARD_3.slug}`);
+    expect(stub.requests.filter((request) => request.path.includes('/click'))).toEqual([]);
+  });
+
+  it('tells the end of the list from the most a visitor reads', async () => {
+    useRoutes({
+      'GET /v1/explore': (_request, index) =>
+        json(200, mixPage(TREASURER, index < 19 ? `c${String(index)}` : null)),
+    });
+    const hook = await loaded();
+    expect(visitorOf(hook).reachedLimit).toBe(false);
+    for (let page = 1; page < 20; page += 1) {
+      act(() => {
+        dataOf(hook).grid.onEndReached();
+      });
+      await until(() => requests('GET', '/v1/explore').length === page + 1);
+      await tick(5);
+    }
+    await until(() => dataOf(hook).grid.status === 'end');
+    expect(visitorOf(hook).reachedLimit).toBe(true);
+  });
+});

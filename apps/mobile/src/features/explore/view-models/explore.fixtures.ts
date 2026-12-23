@@ -389,6 +389,7 @@ const SEARCH: ExploreSearch = {
 const GRID_DATA: ExploreReadyData = {
   mode: 'grid',
   issues: ISSUES,
+  visitor: null,
   viewerIssueIds: VIEWER_ISSUE_IDS,
   selectedIssueId: null,
   filters: DEFAULT_EXPLORE_FILTERS,
@@ -686,5 +687,6 @@ export const exploreSortImpactNoIssues = ready({
     'impact',
     sortedBy((office) => office.impact),
   ),
+  visitor: null,
   viewerIssueIds: [],
 }) satisfies ExploreViewModel;
