@@ -49,7 +49,10 @@ export type TypeRole =
   | 'numeralHeading'
   | 'initialsSm'
   | 'initialsMd'
-  | 'initialsLg';
+  | 'initialsLg'
+  | 'displayHeroMedium'
+  | 'lead'
+  | 'leadCompact';
 
 export type TypeRoleSpec = {
   face: FontFace;
@@ -197,6 +200,31 @@ export const typeRoles: Readonly<Record<TypeRole, TypeRoleSpec>> = {
     lineHeight: 32,
     tracking: 0,
     uppercase: true,
+    capped: false,
+  },
+  // The landing's headline at medium, and the sentence under it from medium up and on a phone.
+  displayHeroMedium: {
+    face: 'bold',
+    size: 44,
+    lineHeight: 48,
+    tracking: -0.03,
+    uppercase: false,
+    capped: true,
+  },
+  lead: {
+    face: 'regular',
+    size: 20,
+    lineHeight: 28,
+    tracking: -0.01,
+    uppercase: false,
+    capped: false,
+  },
+  leadCompact: {
+    face: 'regular',
+    size: 17,
+    lineHeight: 24,
+    tracking: 0,
+    uppercase: false,
     capped: false,
   },
 };
