@@ -23,6 +23,7 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 import type * as ToastModule from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
+import { size } from '@/ui/tokens';
 
 import { RunPlanScreenView } from './run-plan-screen';
 
@@ -77,6 +78,18 @@ const FIXTURES: Readonly<Record<string, RunPlanViewModel>> = fixtures;
 // The fixtures' dates are counted from the day this file loads.
 const NOW = new Date();
 const COMPACT = [390, 844] as const;
+/** The roles of everything a person can press, tick, choose or type in. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on the page has a name a screen reader says. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(
+      screen.queryAllByRole(role, { name: /\S/u }),
+      `${fixture}: a ${role} with no name`,
+    ).toHaveLength(screen.queryAllByRole(role).length);
+  }
+}
 const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 const OFFICE = '/office/fixture-county-treasurer';
@@ -170,11 +183,12 @@ afterEach(() => {
 });
 
 describe('RunPlanScreenView', () => {
-  it('renders every state', { timeout: 30_000 }, () => {
+  it('renders every fixture with named controls', { timeout: 60_000 }, () => {
     expect(Object.keys(FIXTURES).length).toBeGreaterThan(25);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       draw(vm);
       expect(screen.getByTestId('run.sheet'), name).toBeTruthy();
+      expectNamedControls(name);
       // The bar names the plan: the page's one level 1 heading.
       expect(screen.getByRole('heading', { level: 1, name: 'Your run plan' }), name).toBeTruthy();
       for (const control of controls()) {
@@ -1544,6 +1558,30 @@ describe('RunPlanScreenView', () => {
     expect(screen.getByTestId('run.cost-fee').textContent).not.toMatch(/\d/u);
     expect(screen.getByTestId('run.cost-time').textContent).not.toMatch(/\b0\b/u);
     expect(screen.queryByTestId('run.fee-source')).toBeNull();
+  });
+
+  it('an unknown deadline says not known yet once', () => {
+    draw(fixtures.runPlanAllUnknown);
+    const block = screen.getByTestId('run.deadline-live');
+    // The field's name heads the block, the tag under it says what is true of it, and the caution
+    // stays with it.
+    expect(block.textContent.startsWith('Filing deadline')).toBe(true);
+    expect(block.textContent.toLowerCase().split('not known yet')).toHaveLength(2);
+    expect(block.textContent).toContain(english('common:confirmBeforeFiling'));
+    expect(block.textContent).not.toMatch(/\d/u);
+    // A date that is known keeps the headline that counts to it.
+    draw(fixtures.runPlanOpen);
+    expect(screen.getByTestId('run.deadline-live').textContent).toMatch(
+      /Filing closes in \d+ days/u,
+    );
+  });
+
+  it("the office's name is a target of 44 points", () => {
+    draw(fixtures.runPlanOpen);
+    const link = screen.getByTestId('run.office-link');
+    expect(link.getAttribute('role') ?? link.tagName.toLowerCase()).toMatch(/^(link|a)$/u);
+    const box = link.querySelector<HTMLElement>('[style*="min-height"]');
+    expect(Number.parseFloat(box?.style.minHeight ?? '0')).toBeGreaterThanOrEqual(size.target);
   });
 
   it('votes to win and its source', () => {
