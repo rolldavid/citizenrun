@@ -57666,7 +57666,6 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
-
 - id: wa-ev-pcos
   kind: crawl_host
   name: 'Washington Statewide Certified Precinct Committee Officers (Aug 4, 2026 Primary)'

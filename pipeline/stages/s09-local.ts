@@ -4645,34 +4645,34 @@ export function placeDirectoryRows(input: {
             ? uniqueStateUnitKey
             : meMpaAnchor !== null
               ? directoryUnit({ unit_name: meMpaAnchor, unit_kind: 'county' }, input.units)
-          : numbered
-            ? numbered.unit(row, input.units, input.today)
-            : txBatch5
-              ? txBatch5Unit(row, input.units, input.today)
-              : txBatch6
-                ? txBatch6Unit(row, input.units, input.today)
-                : sangamon
-                  ? sangamonUnit(row, input.units, input.today)
-                  : mchenry
-                    ? mchenryUnit(row, input.units, input.today)
-                    : waLd38
-                      ? waBatch3Unit(row, input.units, input.today)
-                      : waIsland
-                        ? waBatch5Unit(row, input.units, input.today)
-                        : committee
-                          ? ohioCommitteeUnit(committee, row, input.units, input.today)
-                          : partyChair
-                            ? (texas ? texasChairUnit : southCarolinaChairUnit)(
-                                row,
-                                input.units,
-                                input.today,
-                              )
-                            : vaSchool
-                              ? vaSchoolUnit(row, input.units)
-                              : mdSchool
-                                ? (mdSchoolUnit(row, input.units) ??
-                                  directoryUnit(row, input.units))
-                                : directoryUnit(row, input.units);
+              : numbered
+                ? numbered.unit(row, input.units, input.today)
+                : txBatch5
+                  ? txBatch5Unit(row, input.units, input.today)
+                  : txBatch6
+                    ? txBatch6Unit(row, input.units, input.today)
+                    : sangamon
+                      ? sangamonUnit(row, input.units, input.today)
+                      : mchenry
+                        ? mchenryUnit(row, input.units, input.today)
+                        : waLd38
+                          ? waBatch3Unit(row, input.units, input.today)
+                          : waIsland
+                            ? waBatch5Unit(row, input.units, input.today)
+                            : committee
+                              ? ohioCommitteeUnit(committee, row, input.units, input.today)
+                              : partyChair
+                                ? (texas ? texasChairUnit : southCarolinaChairUnit)(
+                                    row,
+                                    input.units,
+                                    input.today,
+                                  )
+                                : vaSchool
+                                  ? vaSchoolUnit(row, input.units)
+                                  : mdSchool
+                                    ? (mdSchoolUnit(row, input.units) ??
+                                      directoryUnit(row, input.units))
+                                    : directoryUnit(row, input.units);
     if (unitKey === null) {
       if (texasPrecinct) {
         noteDrop(row, 'directory_out_of_scope');
