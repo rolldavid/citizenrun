@@ -4,7 +4,8 @@
 // then the root tsconfig), each with --incremental and its own tsBuildInfo file in <folder>, so a
 // restored cache re-checks only what changed. tsc keys each file by a hash of its text, so a
 // stale cache can only cost time, never hide an error. When a typecheck script is anything but
-// `tsc -p <config>` steps joined by &&, it runs `pnpm typecheck` unchanged instead.
+// `tsc -p <config>` steps joined by &&, after at most one step that exports a heap for them, it
+// runs `pnpm typecheck` unchanged instead.
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,12 +19,25 @@ export const ROOT_SCRIPT = 'pnpm -r --if-present run typecheck && tsc -p tsconfi
 /** pnpm's default workspace concurrency, which `pnpm -r run` uses. */
 const CONCURRENCY = 4;
 
-export type TscStep = { readonly dir: string; readonly config: string };
+export type TscStep = {
+  readonly dir: string;
+  readonly config: string;
+  /** The heap flag the package's script exports for its tsc steps; absent when it states none. */
+  readonly heap?: string;
+};
 
-/** The tsconfig files of a script made only of `tsc -p <config>` steps, or null. */
+/** A script's first step when it gives tsc a heap, keeping any options already set. */
+const HEAP_STEP = /^export NODE_OPTIONS="\$NODE_OPTIONS (--max-old-space-size=\d+)"$/;
+
+/** The heap flag a script exports in its first step, or null. */
+export function tscHeap(script: string): string | null {
+  return HEAP_STEP.exec((script.split('&&')[0] ?? '').trim())?.[1] ?? null;
+}
+
+/** The tsconfig files of a script made only of `tsc -p <config>` steps and its heap, or null. */
 export function tscConfigs(script: string): string[] | null {
   const configs: string[] = [];
-  for (const part of script.split('&&')) {
+  for (const part of script.split('&&').slice(tscHeap(script) === null ? 0 : 1)) {
     const match = /^tsc -p (\S+)$/.exec(part.trim());
     if (match?.[1] === undefined) {
       return null;
@@ -94,10 +108,18 @@ export function typecheckSteps(root: string): TscStep[] | null {
     if (configs === null) {
       return null;
     }
-    steps.push(...configs.map((config) => ({ dir, config })));
+    const heap = tscHeap(script);
+    steps.push(...configs.map((config) => ({ dir, config, ...(heap === null ? {} : { heap }) })));
   }
   steps.push({ dir: '.', config: 'tsconfig.json' });
   return steps;
+}
+
+/** The environment of a step: its heap comes after any options already set, so it wins. */
+export function stepEnv(step: TscStep, env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return step.heap === undefined
+    ? env
+    : { ...env, NODE_OPTIONS: `${env['NODE_OPTIONS'] ?? ''} ${step.heap}`.trim() };
 }
 
 /** The tsBuildInfo file of a step: one per package folder and config. */
@@ -140,7 +162,7 @@ async function main(argv: readonly string[]): Promise<number> {
           '--tsBuildInfoFile',
           join(cache, buildInfoName(step)),
         ],
-        { cwd: join(root, step.dir), env: process.env },
+        { cwd: join(root, step.dir), env: stepEnv(step, process.env) },
       );
       const seconds = ((performance.now() - started) / 1000).toFixed(1);
       const label = `${step.dir} tsc -p ${step.config}`;
