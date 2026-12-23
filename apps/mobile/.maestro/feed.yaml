@@ -24,6 +24,11 @@ onFlowComplete:
 - launchApp:
     stopApp: true
     clearState: false
+# The posts first: a swipe over the empty Home would carry the first photo off the screen as it arrives.
+- extendedWaitUntil:
+    visible:
+      id: 'feed.item'
+    timeout: 30000
 - scrollUntilVisible:
     element:
       id: 'feed.item-media'
