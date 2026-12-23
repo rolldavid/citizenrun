@@ -31,3 +31,11 @@ appId: ${APP_ID}
     id: 'auth.code-field'
 # The field sends the code at the sixth digit.
 - inputText: ${output.code}
+# Signed in: Home shows. The keys typed above leave Android in its keyboard mode, where a new page
+# gives the focus to a control and scrolls to it; a touch puts the phone back as a person holds it.
+- extendedWaitUntil:
+    visible:
+      id: 'shell.tab-home'
+    timeout: 30000
+- tapOn:
+    id: 'shell.tab-home'

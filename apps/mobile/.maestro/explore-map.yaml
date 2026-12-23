@@ -6,6 +6,9 @@ appId: ${APP_ID}
 tags:
   - m03
   - explore-map
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
 - launchApp:
     clearState: true
@@ -47,9 +50,11 @@ tags:
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 6000
-# A tap on the element presses its centre.
+# A press on open ground selects its district. The map's centre is the person's home, where a group of
+# pins can stand on a small screen, and a press on a group only zooms in.
 - tapOn:
     id: 'explore.map'
+    point: '30%,65%'
 - extendedWaitUntil:
     visible:
       id: 'explore.map-sheet'

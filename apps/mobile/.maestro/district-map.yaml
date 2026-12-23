@@ -1,6 +1,9 @@
 appId: ${APP_ID}
 tags:
   - district-map
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
 - launchApp:
     clearState: true
@@ -17,8 +20,12 @@ tags:
     optional: true
 - extendedWaitUntil:
     visible:
-      id: 'office.deal-line'
+      id: 'office.run-button'
     timeout: 30000
+# Below the first screen on a small phone.
+- scrollUntilVisible:
+    element:
+      id: 'office.deal-line'
 - scrollUntilVisible:
     element:
       id: 'office.mini-map'
