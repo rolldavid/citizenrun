@@ -21,7 +21,7 @@ import {
   SignInLine,
   TagRows,
 } from './post-comments';
-import { PostMedia } from './post-media';
+import { PostMediaBox } from './post-media';
 import { PostOverlays, isOverlayOpen, usePostMenu } from './post-menus';
 import type { MenuAnchor } from './post-menus';
 import { PostShortcuts } from './post-shortcuts';
@@ -58,11 +58,13 @@ function typeOf(item: CommentItem): string {
 function Card({
   data,
   active,
+  heroKey,
   onOpenMenu,
   anchor,
 }: {
   data: PostData;
   active: boolean;
+  heroKey: string | null;
   onOpenMenu: (anchor: MenuAnchor) => void;
   anchor: MenuAnchor;
 }): JSX.Element {
@@ -71,7 +73,7 @@ function Card({
   return (
     <PostCard
       {...presentPostCard(data.entry, t, ctx, {
-        media: <PostMedia data={data} active={active} />,
+        media: <PostMediaBox data={data} active={active} heroKey={heroKey} />,
         onOpenMenu: () => {
           onOpenMenu(anchor);
         },
@@ -90,9 +92,19 @@ function Card({
  * card keeps the gutter. All of it is the words and pictures of accounts, so one view holds it
  * that search engines are told not to quote (INV-19). For a visitor with no session on the web the
  * footer is the public footer, and the line that asks to sign in ends the comments, so one bar
- * stands at the bottom.
+ * stands at the bottom. The card's media box is where a photo that grows from a grid lands
+ * (MO-grid-to-post).
  */
-export function PostPageBody({ vm, onBack }: { vm: ReadyPost; onBack: () => void }): JSX.Element {
+export function PostPageBody({
+  vm,
+  onBack,
+  heroKey,
+}: {
+  vm: ReadyPost;
+  onBack: () => void;
+  /** The key the post shares with the grid cells that open it; null on no route of a post. */
+  heroKey: string | null;
+}): JSX.Element {
   const { data } = vm;
   const { t } = usePostT();
   const layout = useBreakpoint();
@@ -117,7 +129,13 @@ export function PostPageBody({ vm, onBack }: { vm: ReadyPost; onBack: () => void
   const header = (
     <View>
       <View>
-        <Card data={data} active={active} onOpenMenu={openPost} anchor={cardMenu} />
+        <Card
+          data={data}
+          active={active}
+          heroKey={heroKey}
+          onOpenMenu={openPost}
+          anchor={cardMenu}
+        />
         <View ref={cardMenu} collapsable={false} pointerEvents="none" style={MENU_ANCHOR} />
       </View>
       {data.tags.length === 0 ? null : (

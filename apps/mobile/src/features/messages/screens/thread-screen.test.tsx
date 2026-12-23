@@ -6,11 +6,13 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
+import { hapticsFake } from '@/test/platform/haptics';
 import { headFake } from '@/test/platform/head';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
 import type * as ToastModule from '@/ui/components/toast';
+import { resetHapticGap } from '@/ui/haptic';
 
 import * as inboxFixtures from '../view-models/inbox.fixtures';
 import * as fixtures from '../view-models/thread.fixtures';
@@ -814,6 +816,58 @@ describe('ThreadScreenView', () => {
     await draw('threadSharedUnavailable');
     expect(screen.getByText('No longer available.')).toBeTruthy();
     expect(within(screen.getByTestId('messages.thread')).queryAllByRole('link')).toHaveLength(0);
+  });
+
+  it('a message that was not sent plays the warning haptic once, as it fails', async () => {
+    const WARNING = { method: 'notify', kind: 'warning' };
+    const failed = readyOf(fixtures.threadFailed);
+    /** The failed thread with the sends named by `ids` still on their way. */
+    const sending = (ids: readonly string[]): Ready => ({
+      ...failed,
+      data: {
+        ...failed.data,
+        messages: {
+          ...failed.data.messages,
+          items: failed.data.messages.items.map((entry) =>
+            entry.local === 'failed' && ids.includes(entry.message.id)
+              ? { ...entry, local: 'pending' as const }
+              : entry,
+          ),
+        },
+      },
+    });
+    const unsentIds = failed.data.messages.items
+      .filter((entry) => entry.local === 'failed')
+      .map((entry) => entry.message.id);
+    expect(unsentIds).toHaveLength(2);
+    const [first = '', second = ''] = unsentIds;
+    hapticsFake.reset();
+    resetHapticGap();
+
+    // A thread opened with a message that had already failed says nothing new.
+    const view = await drawView(<ThreadScreenView vm={sending([second])} />);
+    expect(hapticsFake.calls).toEqual([]);
+    // The send on its way fails: felt once.
+    resetHapticGap();
+    view.rerender(at(failed));
+    expect(hapticsFake.calls).toEqual([WARNING]);
+    // The same thread drawn again is not felt again.
+    resetHapticGap();
+    view.rerender(at({ ...failed, data: { ...failed.data } }));
+    expect(hapticsFake.calls).toEqual([WARNING]);
+    // A retry is a send on its way, which plays nothing; failing again is felt again.
+    resetHapticGap();
+    view.rerender(at(sending([first])));
+    expect(hapticsFake.calls).toEqual([WARNING]);
+    resetHapticGap();
+    view.rerender(at(failed));
+    expect(hapticsFake.calls).toEqual([WARNING, WARNING]);
+
+    // A thread with nothing unsent plays nothing.
+    hapticsFake.reset();
+    resetHapticGap();
+    await draw('threadActive');
+    expect(hapticsFake.calls).toEqual([]);
   });
 
   it('photos are named by whose they are, and shared items are cards', async () => {

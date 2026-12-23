@@ -12,6 +12,10 @@ vi.mock('./shared-item-card', () => ({ SharedItemCard: (): null => null }));
 vi.mock('./skeleton', () => ({ Skeleton: (): null => null }));
 vi.mock('@/ui/theme', () => ({ useTheme: (): null => null }));
 vi.mock('@/ui/motion', () => ({ usePressMotion: (): null => null }));
+vi.mock('@/ui/transition', () => ({
+  HeroSourceView: (): null => null,
+  useHeroSource: (): null => null,
+}));
 vi.mock('react-native-reanimated', () => ({ default: { View: (): null => null } }));
 
 describe('mediaGridLayout', () => {

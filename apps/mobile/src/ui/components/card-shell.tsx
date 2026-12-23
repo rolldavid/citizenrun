@@ -3,12 +3,13 @@ import { Children, isValidElement } from 'react';
 import type { JSX, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { GestureResponderEvent, ViewStyle } from 'react-native';
 
 import { elevationStyle } from '@/ui/elevation';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
+import { HeroSourceView, useHeroSource } from '@/ui/transition';
 
 import { DoubleTapHeart } from './double-tap-heart';
 import { IconButton } from './icon-button';
@@ -164,7 +165,9 @@ function MediaBox({ media, href, onDoubleTap, onOpen, width, testID }: MediaBoxP
  * press target itself; neither is a carousel's, a group named by the position whose pages own
  * their presses. A repost or a shared office has its one line above the header. The box and the
  * header's link tell the screen they were opened before they go anywhere. The card is whole in its
- * first frame: nothing in it fades or rises as it arrives (MO-feed-enter).
+ * first frame: nothing in it fades or rises as it arrives (MO-feed-enter). In a list that marks its
+ * cards as sources, the canvas of a box that opens an office's page grows into that page's hero
+ * (MO-card-to-page): the transition takes the press, and any other box navigates as it always has.
  */
 export function CardShell({
   repost,
@@ -181,6 +184,13 @@ export function CardShell({
   const theme = useTheme();
   const layout = useBreakpoint();
   const { t } = useTranslation('common');
+  // Called for every card, whatever its box: a recycled cell may hold a post next. Only a canvas
+  // that is drawn can fly, so a media box, a pager and a card that still loads hand it nothing.
+  const hero = useHeroSource({
+    kind: 'cardToPage',
+    href,
+    content: !loading && box.kind === 'canvas' ? box.canvas : null,
+  });
   // The card is as wide as its canvas: the feed gap inside each edge of a phone, the feed column's
   // width from medium up. Its header and its meta rows keep the card's own padding.
   const width = layout.canvasWidth;
@@ -252,7 +262,7 @@ export function CardShell({
         accessibilityElementsHidden={true}
         importantForAccessibility="no-hide-descendants"
       >
-        {box.canvas}
+        <HeroSourceView binding={hero}>{box.canvas}</HeroSourceView>
       </View>
     );
     if (href === undefined && onOpen === undefined) {
@@ -263,6 +273,12 @@ export function CardShell({
         </View>
       );
     }
+    // The screen is told first. A transition that takes the press opens the page itself, so the
+    // link is kept from following its address as well; any other press is the link's own.
+    const openBox = (event: GestureResponderEvent): void => {
+      onOpen?.();
+      if (hero.open(event)) event.preventDefault();
+    };
     return (
       <View>
         {canvas}
@@ -272,7 +288,7 @@ export function CardShell({
           <Pressable
             role={href === undefined ? 'button' : 'link'}
             {...(href === undefined ? {} : { href })}
-            {...(onOpen === undefined ? {} : { onPress: onOpen })}
+            {...(onOpen === undefined && !hero.enabled ? {} : { onPress: openBox })}
             label={box.altText}
             feedback="none"
             hover="none"

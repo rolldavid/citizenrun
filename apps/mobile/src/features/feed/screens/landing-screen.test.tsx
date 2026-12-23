@@ -8,6 +8,7 @@ import type { OfficeEntry } from '@/lib/view-models/common.types';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type * as ListModule from '@/ui/components/list';
 import { FontsProvider } from '@/ui/fonts';
+import { HeroTransitionProvider } from '@/ui/transition';
 
 import { LandingPageView } from '../components/landing-page';
 import {
@@ -148,6 +149,46 @@ describe('LandingScreenView', () => {
     expect(screen.getByText(t('feed:landing.end'))).toBeTruthy();
     expect(screen.getByTestId('landing.sign-up-end')).toBeTruthy();
     expect(screen.getByTestId('landing.list').getAttribute('data-separator')).toBe('dotted');
+  });
+
+  it('landing cards are hero sources', () => {
+    /** The page under the provider the app mounts round every screen. */
+    const drawInApp = (vm: LandingViewModel): void => {
+      cleanup();
+      setViewport(PHONE[0], PHONE[1]);
+      renderWithProviders(
+        <HeroTransitionProvider
+          push={() => undefined}
+          release={() => undefined}
+          pathname="/"
+          viewTransitionsSupported={false}
+          runViewTransition={() => Promise.resolve('skipped')}
+        >
+          <LandingPageView vm={vm} />
+        </HeroTransitionProvider>,
+      );
+    };
+    drawInApp(landingSample);
+    // Each office of the sample opens its public page: the canvas of each card is a source.
+    const sources = screen.getAllByTestId('landing.card-hero');
+    expect(sources).toHaveLength(12);
+    const cards = screen.getAllByTestId('landing.sample-card');
+    for (const [index, card] of cards.entries()) {
+      const source = within(card).getByTestId('landing.card-hero');
+      expect(source).toBe(sources[index]);
+      // The wrapper is the canvas and nothing else, in the box's ground, under the box's link.
+      expect(source.parentElement).toBe(canvasOf(card));
+      expect(source.querySelector('svg')).not.toBeNull();
+      expect(within(card).getByTestId('landing.sample-card-box').getAttribute('href')).toBe(
+        landingSample.sample?.[index]?.href,
+      );
+    }
+    // Nothing outside the list is one: the header, the end and the footer hold no card.
+    const list = screen.getByTestId('landing.list');
+    expect(sources.every((source) => list.contains(source))).toBe(true);
+
+    drawInApp(landingNoSample);
+    expect(screen.queryByTestId('landing.card-hero')).toBeNull();
   });
 
   it('no sample, no section and no end', () => {
