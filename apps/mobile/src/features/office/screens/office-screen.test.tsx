@@ -126,6 +126,8 @@ const COMPACT = [390, 844] as const;
 const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 const CAUTION = 'Confirm with your election office.';
+/** The roles of everything a person can press, tick, choose or type in. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
 // The typed t accepts catalog keys of one namespace; the sentences read here are in several.
 const english = createI18n().getFixedT('en') as unknown as TFunction;
 
@@ -242,10 +244,23 @@ beforeAll(async () => {
 
 describe('OfficeScreenView', () => {
   /** Draws every fixture at one window size and checks what holds for each of them. */
-  function drawsEveryFixture(viewport: readonly [number, number], theme: 'light' | 'dark'): void {
+  function drawsEveryFixture(
+    viewport: readonly [number, number],
+    theme: 'light' | 'dark',
+    named = false,
+  ): void {
     setViewport(...viewport);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       draw(vm, { theme });
+      if (named) {
+        // Everything a person can press, tick, choose or type in has a name a screen reader says.
+        for (const role of CONTROL_ROLES) {
+          expect(
+            screen.queryAllByRole(role, { name: /\S/u }),
+            `${name}: a ${role} with no name`,
+          ).toHaveLength(screen.queryAllByRole(role).length);
+        }
+      }
       const root =
         vm.status === 'loading'
           ? screen.getByTestId('office.loading')
@@ -287,9 +302,9 @@ describe('OfficeScreenView', () => {
     setViewport(...COMPACT);
   }
 
-  it('renders every fixture', { timeout: 90_000 }, () => {
+  it('renders every fixture with named controls', { timeout: 180_000 }, () => {
     expect(Object.keys(FIXTURES).length).toBeGreaterThanOrEqual(32);
-    drawsEveryFixture(COMPACT, 'light');
+    drawsEveryFixture(COMPACT, 'light', true);
   });
 
   it('renders every fixture beside the action card', { timeout: 90_000 }, () => {
@@ -1288,6 +1303,89 @@ describe('OfficeScreenView', () => {
     expect(block.textContent).toContain('5 days to file');
     // Never a day count without its date.
     expect(block.textContent).toMatch(/Closes \w{3}, Nov 20/u);
+  });
+
+  it('shows not known yet once per unknown fact', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeAllUnknown);
+    const unknown = english('common:notKnownYet');
+    const fields = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-testid^="office.field-"]'),
+    );
+    // Never passed over an empty set: the pay, the budget and the deadline are among the fields.
+    const ids = fields.map((field) => field.getAttribute('data-testid'));
+    for (const field of ['payAmountCents', 'budget', 'filingDeadline', 'filingFeeCents']) {
+      expect(ids, field).toContain(`office.field-${field}`);
+    }
+    for (const field of fields) {
+      const id = field.getAttribute('data-testid') ?? '';
+      // Said once: a headline, a label or a caption never says it again beside the tag.
+      expect(field.textContent.split(unknown), id).toHaveLength(2);
+      // No zero, no dash and no stand-in figure where a value is not known.
+      expect(field.textContent, id).not.toMatch(/\d/u);
+      expect(field.textContent, id).not.toMatch(/[\u2012-\u2015]|N\/A|TBD/u);
+    }
+  });
+
+  it('prefixes low-confidence figures with about', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeLowConfidence);
+    const about = english('common:about');
+    // The pay, stated large: the word stands before the figure, on its line.
+    const pay = screen.getByTestId('office.field-payAmountCents');
+    expect(pay.textContent.startsWith(`${about}$52,900`)).toBe(true);
+    expect(nameOf(pay)).toBe(`Pays ${about} $52,900 a year.`);
+    // The pay and the votes on the hero's tiles, and in the deal's sentences.
+    const hero = screen.getByTestId('office.hero-surface');
+    expect(hero.textContent).toContain(`${about} $52,900`);
+    expect(hero.textContent).toContain(`${about} 2,100`);
+    const deal = screen.getByTestId('office.deal-line').textContent;
+    expect(deal).toContain(`Pays ${about} $52,900 a year`);
+    expect(deal.toLowerCase()).toContain(`${about} 2,100 votes win it.`);
+    // The word comes with the confidence: the same pay with a high one is stated plain.
+    draw(fixtures.officeReady);
+    expect(
+      screen.getByTestId('office.field-payAmountCents').textContent.startsWith('$52,900'),
+    ).toBe(true);
+    expect(screen.getByTestId('office.deal-line').textContent).toContain('Pays $52,900 a year');
+  });
+
+  it('names both dates on a deadline conflict', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeDeadlineConflict);
+    const block = screen.getByTestId('office.field-filingDeadline');
+    // The warning stands in the block, above the ring, and names each date with where it is from.
+    const warning = within(block).getByText(/^Two sources give different dates/u);
+    expect(warning.textContent).toContain('Fri, Nov 27 under Fixture Code 10-2');
+    expect(warning.textContent).toContain('Mon, Nov 30 from elections.wrencounty.example');
+    // The earlier date is the one shown and counted.
+    expect(block.textContent).toContain('Filing closes in 12 days');
+    expect(block.textContent).toContain('Closes Fri, Nov 27');
+    expect(block.textContent).not.toContain('Closes Mon, Nov 30');
+    // The date shown keeps its own source row under it, which opens that source's link.
+    const source = within(block).getByTestId('office.source-link-deadline');
+    expect(nameOf(source)).toContain('wrencounty.example');
+    fireEvent.click(source);
+    const sheet = screen.getByTestId('office.sources-sheet');
+    expect(sheet.textContent).toContain('Filing deadline');
+    expect(within(sheet).getAllByRole('link')).toHaveLength(1);
+  });
+
+  it('keeps the caution sentence with every deadline', () => {
+    setViewport(...COMPACT);
+    const caution = english('common:confirmBeforeFiling');
+    const dated = [
+      ['officeReady', fixtures.officeReady],
+      ['officeDeadlineSoon', fixtures.officeDeadlineSoon],
+      ['officeDeadlineConflict', fixtures.officeDeadlineConflict],
+    ] as const;
+    for (const [name, vm] of dated) {
+      draw(vm);
+      const block = screen.getByTestId('office.field-filingDeadline');
+      // Once, in the block that states the date.
+      expect(block.textContent.split(caution), name).toHaveLength(2);
+      expect(block.textContent, name).toMatch(/Closes \w{3}, Nov \d{2}/u);
+    }
   });
 
   it('opening the sources sheet', () => {

@@ -8,7 +8,6 @@ import { WordSpace } from '@/ui/components/fact-row';
 import { Pressable } from '@/ui/components/pressable';
 import { Tag } from '@/ui/components/tag';
 import { TextScaleLimit } from '@/ui/components/text';
-import { formatList } from '@/ui/present/list';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
@@ -132,12 +131,13 @@ export function PersonTags({ tags, onOpenParty }: PersonTagsProps): JSX.Element 
             <View style={PARTY}>
               <Pressable
                 role="button"
+                // The name holds the tags' words as they are drawn, in their order, so what a
+                // person reads on the target is in what it is called.
                 label={t('common:ui.factRow.label', {
                   label: t('profile:facts.party'),
-                  value: formatList(
-                    party.map((tag) => tag.text),
-                    t,
-                  ),
+                  value: party
+                    .map((tag) => tag.text)
+                    .reduce((head, next) => t('common:list.joiner', { head, next })),
                 })}
                 hint={t('common:proof.hint')}
                 radius={radius.full}

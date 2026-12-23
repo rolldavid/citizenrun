@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { systemError } from '@/features/system/view-models/system-error.fixtures';
+import * as fixtures from '@/features/system/view-models/system-error.fixtures';
 import type { SystemErrorViewModel } from '@/features/system/view-models/system-error.types';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
@@ -42,12 +42,32 @@ function draw(vm: SystemErrorViewModel, options: RenderWithProvidersOptions = {}
   return screen.getByTestId('system.error');
 }
 
+/** The roles a person works a screen by. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      screen.queryAllByRole(role).length,
+    );
+  }
+}
+
 describe('SystemErrorScreenView', () => {
+  // One case per fixture, so none of them has to draw the whole set inside one time limit.
+  describe('renders every fixture with named controls', () => {
+    it.each(Object.entries(fixtures))('%s', (name, vm) => {
+      draw(vm);
+      expectNamedControls(name);
+    });
+  });
+
   it('renders', () => {
     for (const viewport of VIEWPORTS) {
       sized(viewport);
       for (const theme of ['light', 'dark'] as const) {
-        const root = draw(systemError, { theme });
+        const root = draw(fixtures.systemError, { theme });
         expect(root.textContent).not.toContain('{{');
         const titles = screen.getAllByRole('heading', { level: 1 });
         expect(titles.map((title) => title.textContent)).toEqual(['Something went wrong.']);
