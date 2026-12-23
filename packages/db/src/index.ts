@@ -37,7 +37,13 @@ export {
   recordSystemAdminAction,
   type AdminActionTarget,
 } from './admin-actions.ts';
-export { markAccountDeleting } from './accounts/index.ts';
+export {
+  heldIdentity,
+  isHeldIdentity,
+  isHeldIdentitySql,
+  markAccountDeleting,
+  plainIdentity,
+} from './accounts/index.ts';
 export {
   attachReportContext,
   clearBlockedMessageMedia,
@@ -47,8 +53,10 @@ export {
   insertMessage,
   markMessageBlocked,
   markMessageDelivered,
+  messageReportIsAbout,
   readMessageForLegalHold,
   readReportContext,
+  reassignConversations,
   removeMessage,
   restoreMessage,
   selectExportMessages,
@@ -56,7 +64,9 @@ export {
   selectMessagesByIds,
   selectPurgeableRemovedMessages,
   selectPushPreview,
+  selectReportedMessages,
   selectThreadPage,
+  trimHeldConversations,
 } from './message-body.ts';
 export type {
   MessageMediaJson,
