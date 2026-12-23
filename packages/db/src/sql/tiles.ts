@@ -117,6 +117,39 @@ function perIssueOutputs(issues: readonly string[], legend: MapLegend): SQL[] {
   ]);
 }
 
+/**
+ * One row per group and issue of `rows` (issue_id, placeholder, opp, ease, pay_band,
+ * next_filing_deadline): the issue's count and its metrics. Placeholders count and never score.
+ */
+function issueMetrics(rows: SQL, keys: SQL): SQL {
+  return sql`select ${keys}, issue_id, count(*)::int as n,
+         max(opp) filter (where not placeholder) as o,
+         max(ease) filter (where not placeholder) as e,
+         max(pay_band) filter (where not placeholder) as p,
+         min(next_filing_deadline) filter (where not placeholder) - date '1970-01-01' as d
+  from ${rows} group by ${keys}, issue_id`;
+}
+
+/**
+ * One row per group of `metrics`, the rows of issueMetrics, with five columns an issue. The offices
+ * are grouped by issue first because a filtered aggregate is tried on every row it reads, and a tile
+ * of the whole country has some hundred of them.
+ */
+function issuePivot(metrics: SQL, keys: SQL, issues: readonly string[]): SQL {
+  const columns = issues.flatMap((issue) => {
+    const only = sql`filter (where issue_id = ${issue}::text)`;
+    return [
+      sql`max(o) ${only} as ${alias(`o_raw:${issue}`)}`,
+      sql`max(e) ${only} as ${alias(`e_raw:${issue}`)}`,
+      sql`max(p) ${only} as ${alias(issueKey(METRIC_P, issue))}`,
+      sql`min(d) ${only} as ${alias(issueKey(METRIC_D, issue))}`,
+      sql`max(n) ${only} as ${alias(countKey(issue))}`,
+    ];
+  });
+  return sql`select ${joinList([keys, sql`max(o) as o_all`, ...columns])}
+  from ${metrics} group by ${keys}`;
+}
+
 // The nation's district and offices are never in a tile (L-tile-districts, L-tile-offices, D-943).
 function drawnDistrict(d: SQL): SQL {
   return sql`not starts_with(${d}.source_key, ${UNDRAWN_DISTRICT_KEY_PREFIX}::text)`;
@@ -157,17 +190,6 @@ function filterCountCtes(members: SQL): SQL {
 export function districtTileFeatures(p: DistrictTileParams): SQL {
   assertIssueIds(p.issues);
   const { z, x, y } = p;
-  const perIssueAggregates = p.issues.flatMap((issue) => {
-    const k = sql`${issue}::text`;
-    const scored = sql`not m.placeholder and m.issue_id = ${k}`;
-    return [
-      sql`max(m.opp) filter (where ${scored}) as ${alias(`o_raw:${issue}`)}`,
-      sql`max(m.ease) filter (where ${scored}) as ${alias(`e_raw:${issue}`)}`,
-      sql`max(m.pay_band) filter (where ${scored}) as ${alias(issueKey(METRIC_P, issue))}`,
-      sql`min(m.next_filing_deadline) filter (where ${scored}) - date '1970-01-01' as ${alias(issueKey(METRIC_D, issue))}`,
-      sql`nullif(count(*) filter (where m.issue_id = ${k}), 0)::int as ${alias(countKey(issue))}`,
-    ];
-  });
   const outputs = [
     sql`g.tile_id`,
     sql`g.geom`,
@@ -206,6 +228,8 @@ export function districtTileFeatures(p: DistrictTileParams): SQL {
   select o.district_id, oi.issue_id, o.placeholder, o.ease, o.pay_band, o.next_filing_deadline,
          ${opportunitySql(sql`oi.relevance`, sql`o.spt`, sql`o.ease`)} as opp
   from o join office_issues oi on oi.office_id = o.id
+), im as (
+  ${issueMetrics(sql`m`, sql`district_id`)}
 ), a as (
   select o.district_id,
          count(*) as n,
@@ -214,8 +238,7 @@ export function districtTileFeatures(p: DistrictTileParams): SQL {
          min(o.next_filing_deadline) filter (where not o.placeholder) - date '1970-01-01' as d
   from o group by o.district_id
 ), ai as (
-  select ${joinList([sql`m.district_id`, sql`max(m.opp) filter (where not m.placeholder) as o_all`, ...perIssueAggregates])}
-  from m group by m.district_id
+  ${issuePivot(sql`im`, sql`district_id`, p.issues)}
 ), ${filterCountCtes(sql`select g.id as gid, g.id as district_id from g`)}
 select ${joinList(outputs)}
 from g
@@ -277,21 +300,6 @@ function placeAndOfficeCtes(p: OfficeTileParams, plCte: SQL, poExtra: SQL | null
 )`;
 }
 
-// The per-issue aggregates of `ai` over `pi`, the per-issue office count included.
-function officePerIssueAggregates(issues: readonly string[]): SQL[] {
-  return issues.flatMap((issue) => {
-    const k = sql`${issue}::text`;
-    const scored = sql`not placeholder and issue_id = ${k}`;
-    return [
-      sql`max(opp) filter (where ${scored}) as ${alias(`o_raw:${issue}`)}`,
-      sql`max(ease) filter (where ${scored}) as ${alias(`e_raw:${issue}`)}`,
-      sql`max(pay_band) filter (where ${scored}) as ${alias(issueKey(METRIC_P, issue))}`,
-      sql`min(next_filing_deadline) filter (where ${scored}) - date '1970-01-01' as ${alias(issueKey(METRIC_D, issue))}`,
-      sql`nullif(count(*) filter (where issue_id = ${k}), 0)::int as ${alias(countKey(issue))}`,
-    ];
-  });
-}
-
 // The metric outputs both office statements share: o, e, p, d, then per issue n, o, e, p, d.
 function officeMetricOutputs(p: OfficeTileParams): SQL[] {
   return [
@@ -346,9 +354,10 @@ function officePlaceFeatures(p: OfficeTileParams): SQL {
          (array_agg(office_type_id order by rank_base desc nulls last, office_id))[1] as top_type,
          min(office_id::text) as one_id, min(slug) as one_slug, min(title) as one_title
   from po group by place_id
+), im as (
+  ${issueMetrics(sql`pi`, sql`place_id`)}
 ), ai as (
-  select ${joinList([sql`place_id`, sql`max(opp) filter (where not placeholder) as o_all`, ...officePerIssueAggregates(p.issues)])}
-  from pi group by place_id
+  ${issuePivot(sql`im`, sql`place_id`, p.issues)}
 )
 select ${joinList(outputs)}
 from pl cross join b
@@ -402,9 +411,10 @@ function officeClusterFeatures(p: OfficeTileParams): SQL {
 ), a as (
   select cx, cy, ${OFFICE_METRIC_AGGREGATES}
   from po group by cx, cy
+), im as (
+  ${issueMetrics(sql`pi`, sql`cx, cy`)}
 ), ai as (
-  select ${joinList([sql`cx`, sql`cy`, sql`max(opp) filter (where not placeholder) as o_all`, ...officePerIssueAggregates(p.issues)])}
-  from pi group by cx, cy
+  ${issuePivot(sql`im`, sql`cx, cy`, p.issues)}
 )
 select ${joinList(outputs)}
 from c cross join b
