@@ -318,10 +318,31 @@ describe('Pennsylvania municipal family', () => {
       { kind: 'fixed', cents: 2500 },
     ]);
     const philadelphia = trackOf(PHILADELPHIA_COUNCIL, PRIMARY_2027, 'party_primary');
-    expect([philadelphia.signatures, philadelphia.fee?.value]).toEqual([
-      null,
+    expect([philadelphia.signatures?.value, philadelphia.fee?.value]).toEqual([
+      { kind: 'fixed', count: 750 },
       { kind: 'fixed', cents: 10000 },
     ]);
+    expect(philadelphia.signatures?.citation.citation).toBe('25 P.S. § 2872.1(31)');
+    const philadelphiaAtLarge = trackOf(
+      office({
+        templateKey: 'philadelphia-council-at-large',
+        trackSet: PA_MUNI_FIRST_CLASS_CITY,
+      }),
+      PRIMARY_2027,
+      'party_primary',
+    );
+    expect(philadelphiaAtLarge.signatures?.value).toEqual({ kind: 'fixed', count: 1000 });
+    expect(philadelphiaAtLarge.signatures?.citation.citation).toBe('25 P.S. § 2872.1(17)');
+    const philadelphiaMayor = trackOf(
+      office({
+        templateKey: 'philadelphia-mayor',
+        officeTypeId: 'mayor',
+        trackSet: PA_MUNI_FIRST_CLASS_CITY,
+      }),
+      PRIMARY_2027,
+      'party_primary',
+    );
+    expect(philadelphiaMayor.signatures?.value).toEqual({ kind: 'fixed', count: 1000 });
     // An office of a city this family does not place keeps the windows with no fee or count.
     const other = trackOf(PLACEHOLDER_MAYOR, PRIMARY_2027, 'party_primary');
     expect([other.closesOn.value, other.signatures, other.fee]).toEqual(['2027-03-09', null, null]);

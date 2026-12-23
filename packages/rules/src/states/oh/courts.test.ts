@@ -127,6 +127,8 @@ describe('Ohio courts part', () => {
         ['party_primary', '2026-02-04', '16:00'],
         ['write_in', '2026-02-23', '16:00'],
       ]);
+      expect(primary[1]?.signatures?.value).toEqual({ kind: 'none' });
+      expect(primary[1]?.signatures?.citation.citation).toBe('R.C. 3513.041');
       const general = rules.filingTracks({ office: appeals, contest: GENERAL_2026 });
       expect(general.map((t) => [t.track, t.closesOn.value, t.closesTime?.value])).toEqual([
         ['independent', '2026-05-04', '16:00'],
