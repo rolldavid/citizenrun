@@ -152,6 +152,7 @@ export function officeMapProps(overrides?: Partial<OfficeMapProps>): OfficeMapPr
     onSelectionChange: nothing,
     onNearMe: nothing,
     onViewportChange: nothing,
+    onCameraRequestEnd: nothing,
     onStateChange: nothing,
     onRetry: nothing,
     ...overrides,

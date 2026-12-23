@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requestNudge } from '@/features/nudges';
 import * as fixtures from '@/features/run/view-models/run-plan.fixtures';
 import type {
   RunCalendarTexts,
@@ -13,9 +14,13 @@ import type {
 } from '@/features/run/view-models/run-plan.types';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
+import { setViewerPresence } from '@/lib/viewer';
+import { resetNudgeVisitForTests } from '@/test/nudges';
+import { linksFake } from '@/test/platform/links';
+import { storageFake } from '@/test/platform/storage';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { resetRouterMock, routerCalls } from '@/test/router-mock';
+import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 import type * as ToastModule from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
 
@@ -1715,5 +1720,96 @@ describe('RunPlanScreenView', () => {
         expect(part.style.animationName, name).toBe('');
       }
     }
+  });
+});
+
+describe('the nudge after Run', () => {
+  const NUDGE = 'nudge.after_run';
+  const PLAN = `${OFFICE}/run`;
+
+  /** Every nudge on the page and every part of one, by the ids they carry. */
+  function nudges(): Element[] {
+    return [...document.querySelectorAll('[data-testid^="nudge."]')];
+  }
+
+  beforeEach(() => {
+    resetNudgeVisitForTests();
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedIn');
+    // The announcement bar was closed: nothing holds an inline nudge back.
+    storageFake.seed({ 'appBar.closedAt': new Date().toISOString() });
+    setRoute(PLAN);
+  });
+
+  afterEach(() => {
+    cleanup();
+    resetNudgeVisitForTests();
+    setViewerPresence('unknown');
+  });
+
+  it('web: the run nudge leads block 4', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      resetNudgeVisitForTests();
+      setViewport(viewport[0], viewport[1]);
+      requestNudge('after_run', PLAN);
+      draw(fixtures.runPlanWeb);
+      const where = String(viewport[0]);
+      const nudge = screen.getByTestId(NUDGE);
+      const row = screen.getByTestId('run.alerts-email');
+      expect(screen.getAllByTestId(NUDGE), where).toHaveLength(1);
+      expect(precedes(nudge, row), where).toBe(true);
+      // Both stand in the block of the alerts: one stack of two, the nudge first, and no more.
+      let block: HTMLElement | null = nudge.parentElement;
+      while (block !== null && !block.contains(row)) {
+        block = block.parentElement;
+      }
+      expect(block?.children, where).toHaveLength(2);
+      expect(block?.children[0]?.contains(nudge), where).toBe(true);
+      expect(block?.children[1]?.contains(row), where).toBe(true);
+      // The block stays in the plan's column: at the widest only the calendar stands beside it.
+      expect(precedes(screen.getByTestId('run.office-link'), nudge), where).toBe(true);
+      // One sentence and two buttons, each named; the row under it still leads to the settings.
+      expect(within(nudge).getByText('Get deadline alerts on your phone.'), where).toBeTruthy();
+      expect(within(nudge).getByRole('button', { name: 'Get the app' }), where).toBeTruthy();
+      expect(nameOf(within(nudge).getByTestId('nudge.dismiss')), where).toBe('Close');
+      expect(row.getAttribute('href'), where).toBe('/settings/notifications');
+      for (const control of controls()) {
+        expect(nameOf(control), where).not.toBe('');
+        expect(control.getAttribute('data-testid') ?? '', where).not.toBe('');
+      }
+    }
+  });
+
+  it('web: no request, no nudge', () => {
+    draw(fixtures.runPlanWeb);
+    expect(nudges()).toEqual([]);
+    // The block holds the row and nothing else that is drawn.
+    const row = screen.getByTestId('run.alerts-email');
+    expect(row.parentElement?.children).toHaveLength(1);
+  });
+
+  it('phones: no slot', () => {
+    linksFake.appPromotionSupported = false;
+    requestNudge('after_run', PLAN);
+    draw(fixtures.runPlanPushOffer);
+    expect(nudges()).toEqual([]);
+    expect(screen.getByText(english('run:alerts.offer'))).toBeTruthy();
+    expect(screen.getByTestId('run.push-enable')).toBeTruthy();
+    // A phone's block holds no slot at all, whatever the registry would answer.
+    linksFake.appPromotionSupported = true;
+    requestNudge('after_run', PLAN);
+    draw(fixtures.runPlanPushOffer);
+    expect(nudges()).toEqual([]);
+    expect(screen.getByTestId('run.push-enable')).toBeTruthy();
+    draw(fixtures.runPlanPushBlocked);
+    expect(nudges()).toEqual([]);
+    expect(screen.getByTestId('run.push-settings')).toBeTruthy();
+  });
+
+  it('not running: no slot', () => {
+    requestNudge('after_run', PLAN);
+    draw(fixtures.runPlanNotRunning);
+    expect(nudges()).toEqual([]);
+    expect(screen.queryByTestId('run.alerts-email')).toBeNull();
   });
 });

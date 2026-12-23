@@ -1,7 +1,13 @@
-import { expect } from '@playwright/test';
-import type { Locator, Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
+import { expect } from '@playwright/test';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
+
+import { closeAppBar } from '../web/helpers/app-bar.ts';
 import { afterMapIdle } from '../web/helpers/map.ts';
+import { nudge, pressRun, unfollowOffice, withdrawRun } from '../web/helpers/nudges.ts';
+import { readSeedFacts } from '../web/helpers/seed-facts.ts';
+import { seedUser, signedInState } from '../web/helpers/session.ts';
 
 /** A viewport of the capture, as its projects name it. */
 export type ScreenViewport = '360x740' | '430x932' | '820x1180' | '1440x900';
@@ -303,6 +309,99 @@ const EXPLORE_MAP_READY = '[data-testid="explore.map"][data-map-state="ready"]';
 /** Explore's live map has drawn; the first tiles of a cold stack can take a while. */
 async function exploreMapReady(page: Page): Promise<void> {
   await page.locator(EXPLORE_MAP_READY).waitFor({ timeout: 20000 });
+}
+
+/** The live page of the seeded office, not followed and not run for, with the bar closed. */
+async function openSeededOffice(page: Page): Promise<void> {
+  const { officeWithDeadline } = readSeedFacts();
+  await unfollowOffice(page, officeWithDeadline);
+  await withdrawRun(page, officeWithDeadline);
+  await page.goto(`/office/${officeWithDeadline}`);
+  await expect(page.getByTestId('office.run-button')).toBeEnabled();
+  await expect(page.getByTestId('appbar.close')).toBeVisible();
+  await closeAppBar(page);
+}
+
+/** The office page once its Follow has gone through, with the nudge that follows it. */
+async function nudgeAfterFollowOffice(page: Page): Promise<void> {
+  await openSeededOffice(page);
+  await page.getByTestId('office.follow-button').click();
+  await expect(nudge(page, 'after_follow_office')).toBeVisible();
+}
+
+/** The run plan just opened by Run, with the nudge that follows it. */
+async function nudgeAfterRun(page: Page): Promise<void> {
+  await openSeededOffice(page);
+  await pressRun(page);
+  await expect(nudge(page, 'after_run')).toBeVisible();
+}
+
+/** The inbox with its nudge over the first conversation. */
+async function nudgeMessagesInbox(page: Page): Promise<void> {
+  await closeAppBar(page);
+  await expect(nudge(page, 'messages_inbox')).toBeVisible();
+}
+
+/** Activity as the seeded account with no notification sees it, with the nudge under the empty state. */
+async function nudgeActivityEmpty(page: Page): Promise<void> {
+  const context = page.context();
+  const browser = context.browser();
+  if (browser === null) {
+    throw new Error('The page has no browser to sign in with');
+  }
+  const file = await signedInState(
+    browser,
+    new URL(page.url()).origin,
+    seedUser(readSeedFacts().userEmptyActivity),
+  );
+  const state = JSON.parse(readFileSync(file, 'utf8')) as {
+    cookies: Parameters<BrowserContext['addCookies']>[0];
+  };
+  await context.clearCookies();
+  await context.addCookies(state.cookies);
+  await page.reload();
+  await expect(page.getByTestId('activity.empty-explore')).toBeVisible();
+  await closeAppBar(page);
+  await expect(nudge(page, 'activity_empty')).toBeVisible();
+}
+
+/** From this width on Home has its right column. */
+const RIGHT_COLUMN_FROM_PX = 1024;
+
+/**
+ * Home with the bar closed and no further page of its feed: the feed goes on as it is scrolled, so
+ * a capture of its parts would never reach an end. The requests for more are left unanswered.
+ */
+async function openHome(page: Page): Promise<void> {
+  await page.route(
+    (url) => url.pathname === '/v1/feed' && url.searchParams.has('cursor'),
+    () => undefined,
+  );
+  await closeAppBar(page);
+}
+
+/** Home with the bar closed: on a wide window the get-app card ends the right column. */
+async function homeGetAppCard(page: Page): Promise<void> {
+  await openHome(page);
+  if ((page.viewportSize()?.width ?? 0) >= RIGHT_COLUMN_FROM_PX) {
+    await expect(
+      page.getByTestId('feed.right-column').getByTestId('nudge.right_rail'),
+    ).toBeVisible();
+  }
+}
+
+/** Home with the keyboard focus on its first item. */
+async function homeKeyboardFocus(page: Page): Promise<void> {
+  await openHome(page);
+  await page.keyboard.press('j');
+  await expect(page.locator('[data-testid="feed.list-cell"]:focus')).toBeVisible();
+}
+
+/** The list of Home's live keys, opened from a focused item. */
+async function homeShortcutsDialog(page: Page): Promise<void> {
+  await homeKeyboardFocus(page);
+  await page.keyboard.press('?');
+  await layerAtRest(page.getByTestId('shortcuts.dialog'));
 }
 
 /** Explore's live map at the county level, with the county under its centre pressed and its sheet open. */
@@ -7481,4 +7580,18 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'landing-live', path: '/', auth: 'none' },
   // The announcement bar above the signed-in shell.
   { id: 'app-bar-home-live', path: '/', auth: 'user' },
+  // The nudges in their slots, the get-app card and Home's keys, on the live pages. They change what
+  // the signed-in account follows and runs for, so they stay after every other entry.
+  {
+    id: 'nudge-slot-after-follow-office',
+    path: '/',
+    auth: 'user',
+    prepare: nudgeAfterFollowOffice,
+  },
+  { id: 'nudge-slot-after-run', path: '/', auth: 'user', prepare: nudgeAfterRun },
+  { id: 'nudge-slot-messages-inbox', path: '/messages', auth: 'user', prepare: nudgeMessagesInbox },
+  { id: 'nudge-slot-activity-empty', path: '/activity', auth: 'user', prepare: nudgeActivityEmpty },
+  { id: 'home-get-app-card', path: '/', auth: 'user', prepare: homeGetAppCard },
+  { id: 'home-keyboard-focus', path: '/', auth: 'user', prepare: homeKeyboardFocus },
+  { id: 'home-shortcuts-dialog', path: '/', auth: 'user', prepare: homeShortcutsDialog },
 ];

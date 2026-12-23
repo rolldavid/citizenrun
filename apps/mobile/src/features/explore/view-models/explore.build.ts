@@ -313,7 +313,7 @@ export function officeEntryOf(
         runOffice(office, { openPlan: true });
       },
       onToggleFollow: () => {
-        toggles.setFollowing(office.id, !office.viewer.following);
+        toggles.setFollowing(office, !office.viewer.following);
       },
       onToggleBookmark: () => {
         toggles.setBookmarked(office.id, !office.viewer.bookmarked);

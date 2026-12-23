@@ -357,6 +357,7 @@ const MAP_PROPS: MapProps = {
   onSelectionChange: noop,
   onNearMe: noop,
   onViewportChange: noop,
+  onCameraRequestEnd: noop,
   onStateChange: noop,
   onRetry: noop,
 };

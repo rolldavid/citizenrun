@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { useNow } from '@/lib/now';
+import { NudgeSlot } from '@/features/nudges';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { FollowButton } from '@/ui/components/follow-button';
@@ -43,6 +44,9 @@ const TOP: ViewStyle = { paddingTop: space.x4 };
 // A day's head after the rows of the day before: with the room under a row, one section apart.
 const DAY_AFTER: ViewStyle = { paddingTop: space.x4 };
 const END_ROOM: ViewStyle = { height: space.x6 };
+// The empty state, then the nudge a section under it. The stack is laid out from the top and the
+// gap stands only between what is drawn, so the empty state keeps its place with or without one.
+const EMPTY: ViewStyle = { gap: space.x6 };
 
 function keyOf(item: Item): string {
   switch (item.kind) {
@@ -167,18 +171,24 @@ function ActivityList({ vm }: { vm: ReadyActivity }): JSX.Element {
         empty={
           <View style={[TOP, cell]}>
             {notice}
-            <EmptyState
-              kind="empty"
-              art="chair"
-              title={t('activity:empty.title')}
-              body={t('activity:empty.body')}
-              action={{
-                label: t('activity:empty.action'),
-                href: data.exploreHref,
-                variant: 'primary',
-                testID: 'activity.empty-explore',
-              }}
-            />
+            <View style={EMPTY}>
+              <EmptyState
+                kind="empty"
+                art="chair"
+                title={t('activity:empty.title')}
+                body={t('activity:empty.body')}
+                action={{
+                  label: t('activity:empty.action'),
+                  href: data.exploreHref,
+                  variant: 'primary',
+                  testID: 'activity.empty-explore',
+                }}
+              />
+              <NudgeSlot
+                slot="activity_empty"
+                eligible={data.pinned.length === 0 && data.days.length === 0}
+              />
+            </View>
           </View>
         }
         end={<View style={END_ROOM} />}

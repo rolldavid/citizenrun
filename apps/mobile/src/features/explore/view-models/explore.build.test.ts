@@ -552,13 +552,13 @@ describe('sheetPlaceOf', () => {
 
 describe('officeEntryOf', () => {
   it('office entries can be run', () => {
-    const calls: [string, boolean][] = [];
+    const calls: [string, string, boolean][] = [];
     const runs: [string, boolean][] = [];
     const open = office(3, { filingStatus: 'open' });
     const entry = officeEntryOf(
       open,
       {
-        setFollowing: (officeId, following) => calls.push([officeId, following]),
+        setFollowing: (target, following) => calls.push([target.id, target.slug, following]),
         setBookmarked: () => undefined,
       },
       (target, options) => runs.push([target.id, options.openPlan]),
@@ -568,7 +568,7 @@ describe('officeEntryOf', () => {
     expect(entry.href).toBe(`/office/${open.slug}`);
     expect(entry.itemKey).toBe(`office:${open.id}`);
     entry.actions.onToggleFollow();
-    expect(calls).toEqual([[open.id, true]]);
+    expect(calls).toEqual([[open.id, open.slug, true]]);
     entry.actions.onRun();
     expect(runs).toEqual([[open.id, true]]);
   });

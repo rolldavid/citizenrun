@@ -26,6 +26,7 @@ import { noSnippet } from '@/ui/web-attrs';
 import { CommentListRow, CommentsHeading, PostComposer, TagRows } from './post-comments';
 import { PostMedia } from './post-media';
 import { PostOverlays, isDialogOpen, isOverlayOpen, usePostMenu } from './post-menus';
+import { PostShortcuts } from './post-shortcuts';
 import { commentItems } from './present-comment';
 import type { CommentItem } from './present-comment';
 import { useGuardedClose } from './use-guarded-close';
@@ -118,6 +119,11 @@ function Panes({
 
   return (
     <>
+      {/* In the dialog this is the dialog's layer, so the key waits while a menu stands over it. */}
+      <PostShortcuts
+        onToggleLike={entry.onToggleLike}
+        enabled={data.state === 'live' && !vm.stale && focused}
+      />
       <View ref={row} style={ROW}>
         <View style={[MEDIA_PANE, { backgroundColor: theme.color.well }]}>
           {/* Never wider than a canvas of the feed, so its height stays inside the window. */}
