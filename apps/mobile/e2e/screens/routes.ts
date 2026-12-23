@@ -816,6 +816,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-field-proof-sheet',
+    path: '/dev/gallery?only=field-proof-sheet',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-prose',
     path: '/dev/gallery?only=prose',
     auth: 'none',
@@ -860,6 +866,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-meter-inputs',
     path: '/dev/gallery?only=meter-inputs',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-win-path',
+    path: '/dev/gallery?only=win-path',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-position-summary',
+    path: '/dev/gallery?only=position-summary',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1808,6 +1826,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-field-proof-sheet-x130',
+    path: '/dev/gallery?only=field-proof-sheet&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-prose-x130',
     path: '/dev/gallery?only=prose&textScale=1.3',
     auth: 'none',
@@ -1852,6 +1876,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-meter-inputs-x130',
     path: '/dev/gallery?only=meter-inputs&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-win-path-x130',
+    path: '/dev/gallery?only=win-path&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-position-summary-x130',
+    path: '/dev/gallery?only=position-summary&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },

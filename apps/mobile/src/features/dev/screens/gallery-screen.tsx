@@ -50,6 +50,8 @@ import { EmptyState } from '@/ui/components/empty-state';
 import { FactRow } from '@/ui/components/fact-row';
 import { FactTile, FactTiles } from '@/ui/components/fact-tile';
 import { FamilyLines } from '@/ui/components/family-lines';
+import { FieldProofSheet } from '@/ui/components/field-proof-sheet';
+import type { FieldProofSheetProps } from '@/ui/components/field-proof-sheet';
 import { FeaturedCard } from '@/ui/components/featured-card';
 import { FeedEnd } from '@/ui/components/feed-end';
 import { FeedRule } from '@/ui/components/feed-rule';
@@ -113,6 +115,8 @@ import { PetitionTracker } from '@/ui/components/petition-tracker';
 import { PhotoCredit } from '@/ui/components/photo-credit';
 import { Pill } from '@/ui/components/pill';
 import { Popover } from '@/ui/components/popover';
+import { PositionSummary } from '@/ui/components/position-summary';
+import type { PositionSummaryProps } from '@/ui/components/position-summary';
 import { PostCard } from '@/ui/components/post-card';
 import { PostStateBlock } from '@/ui/components/post-state-block';
 import { InteractionPreview, Pressable } from '@/ui/components/pressable';
@@ -169,6 +173,8 @@ import { UploadProgress } from '@/ui/components/upload-progress';
 import { VideoPlayer } from '@/ui/components/video-player';
 import { VoteRow } from '@/ui/components/vote-row';
 import { VoteRowDetail } from '@/ui/components/vote-row-detail';
+import { WinPath } from '@/ui/components/win-path';
+import type { WinPathProps } from '@/ui/components/win-path';
 import { Wordmark } from '@/ui/components/wordmark';
 import { useElevation } from '@/ui/elevation';
 import { CompactShell } from '@/ui/shells/compact-shell';
@@ -287,6 +293,7 @@ import * as familyLinesFixtures from '@/ui/components/family-lines.fixtures';
 import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
 import * as feedEndFixtures from '@/ui/components/feed-end.fixtures';
 import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
+import * as fieldProofSheetFixtures from '@/ui/components/field-proof-sheet.fixtures';
 import * as filingCardFixtures from '@/ui/components/filing-card.fixtures';
 import * as filingTimelineFixtures from '@/ui/components/filing-timeline.fixtures';
 import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
@@ -346,6 +353,7 @@ import * as petitionTrackerFixtures from '@/ui/components/petition-tracker.fixtu
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
 import * as pillFixtures from '@/ui/components/pill.fixtures';
 import * as popoverFixtures from '@/ui/components/popover.fixtures';
+import * as positionSummaryFixtures from '@/ui/components/position-summary.fixtures';
 import * as postCardFixtures from '@/ui/components/post-card.fixtures';
 import * as postStateBlockFixtures from '@/ui/components/post-state-block.fixtures';
 import * as pressableFixtures from '@/ui/components/pressable.fixtures';
@@ -403,6 +411,7 @@ import * as uploadProgressFixtures from '@/ui/components/upload-progress.fixture
 import * as videoPlayerFixtures from '@/ui/components/video-player.fixtures';
 import * as voteRowDetailFixtures from '@/ui/components/vote-row-detail.fixtures';
 import * as voteRowFixtures from '@/ui/components/vote-row.fixtures';
+import * as winPathFixtures from '@/ui/components/win-path.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
 import { motion, ReducedMotionOverride } from '@/ui/motion';
 import { AppBar, AppBarInset } from '@/ui/shells/app-bar';
@@ -703,6 +712,81 @@ function SourcesSheetSpecimen({
   );
 }
 
+/**
+ * One state of C-FieldProofSheet: the button that opens it, and the sheet, closed until then: a
+ * sheet with no proof is closed.
+ */
+function FieldProofSheetSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: FieldProofSheetProps;
+}): JSX.Element {
+  const [open, setOpen] = useState(false);
+  const { proof, testID } = fixture;
+  return (
+    <>
+      <Button
+        variant="secondary"
+        label={`Open ${state}`}
+        testID={`gallery.open-field-proof-sheet-${kebab(state)}`}
+        onPress={() => {
+          setOpen(true);
+        }}
+      />
+      <FieldProofSheet
+        testID={testID}
+        proof={
+          open && proof !== null
+            ? {
+                ...proof,
+                onClose: () => {
+                  setOpen(false);
+                },
+              }
+            : null
+        }
+      />
+    </>
+  );
+}
+
+/** One state of C-WinPath in a column as wide as a feed's, holding the part that is open. */
+function WinPathSpecimen({ fixture }: { fixture: WinPathProps }): JSX.Element {
+  const [open, setOpen] = useState(fixture.parts.find((part) => part.open)?.key ?? null);
+  return (
+    <View style={FEED_COLUMN}>
+      <WinPath
+        {...fixture}
+        parts={fixture.parts.map((part) => ({
+          ...part,
+          open: part.key === open,
+          onToggle: () => {
+            setOpen((held) => (held === part.key ? null : part.key));
+          },
+        }))}
+      />
+    </View>
+  );
+}
+
+/** One state of C-PositionSummary in a column as wide as a feed's, opened and closed by its button. */
+function PositionSummarySpecimen({ fixture }: { fixture: PositionSummaryProps }): JSX.Element {
+  const [open, setOpen] = useState(fixture.open);
+  return (
+    <View style={FEED_COLUMN}>
+      <PositionSummary
+        {...fixture}
+        open={open}
+        onToggle={() => {
+          setOpen((held) => !held);
+        }}
+      />
+    </View>
+  );
+}
+
 /** One state of C-Dialog: the button that opens it, and the dialog, whose every action closes it. */
 function DialogSpecimen({ state, fixture }: { state: string; fixture: DialogProps }): JSX.Element {
   const [open, setOpen] = useState(false);
@@ -838,13 +922,13 @@ function GetAppBarSpecimen({ fixture }: { fixture: GetAppBarProps }): JSX.Elemen
   );
 }
 
-// An inline nudge stands in the column of the screen that draws it: never wider than the feed's.
-const NUDGE_COLUMN: ViewStyle = { maxWidth: size.feedColumn };
+// A block that stands in the column of the screen that draws it is never wider than the feed's.
+const FEED_COLUMN: ViewStyle = { maxWidth: size.feedColumn };
 
 /** One state of C-Nudge in a column as wide as a feed's, where the sentence has its room. */
 function NudgeSpecimen({ fixture }: { fixture: NudgeProps }): JSX.Element {
   return (
-    <View style={NUDGE_COLUMN}>
+    <View style={FEED_COLUMN}>
       <Nudge {...fixture} />
     </View>
   );
@@ -2481,6 +2565,13 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     const fixture = SOURCES_SHEET_STATES[state];
     return fixture === undefined ? null : <SourcesSheetSpecimen state={state} fixture={fixture} />;
   }),
+  fixtureSection<FieldProofSheetProps>(
+    'C-FieldProofSheet',
+    'field-proof-sheet',
+    'wide',
+    fieldProofSheetFixtures,
+    (fixture, state) => <FieldProofSheetSpecimen state={state} fixture={fixture} />,
+  ),
   section('C-Prose', 'prose', 'full', Prose, proseFixtures),
   section('C-PhotoCredit', 'photo-credit', 'narrow', PhotoCredit, photoCreditFixtures),
   section('C-StatRow', 'stat-row', 'wide', StatRow, statRowFixtures),
@@ -2489,6 +2580,16 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   section('C-DealLine', 'deal-line', 'wide', DealLine, dealLineFixtures),
   section('C-Meter', 'meter', 'wide', Meter, meterFixtures),
   section('C-MeterInputs', 'meter-inputs', 'wide', MeterInputs, meterInputsFixtures),
+  fixtureSection<WinPathProps>('C-WinPath', 'win-path', 'full', winPathFixtures, (fixture) => (
+    <WinPathSpecimen fixture={fixture} />
+  )),
+  fixtureSection<PositionSummaryProps>(
+    'C-PositionSummary',
+    'position-summary',
+    'full',
+    positionSummaryFixtures,
+    (fixture) => <PositionSummarySpecimen fixture={fixture} />,
+  ),
   section('C-DeadlineRing', 'deadline-ring', 'narrow', DeadlineRing, deadlineRingFixtures),
   section('C-DeadlineBlock', 'deadline-block', 'wide', DeadlineBlock, deadlineBlockFixtures),
   section('C-DeadlineLine', 'deadline-line', 'wide', DeadlineLine, deadlineLineFixtures),
@@ -2936,6 +3037,7 @@ function ControlRow<T>({
             variant={option.value === selected ? 'primary' : 'secondary'}
             size="sm"
             label={option.label}
+            selected={option.value === selected}
             testID={option.testID}
             onPress={() => {
               onSelect(option.value);
