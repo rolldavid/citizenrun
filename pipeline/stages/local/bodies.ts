@@ -226,7 +226,9 @@ export function bodyOfficeOf(
     officeTypeId: office.office_type_id,
     seats: office.seats,
     label: seatLabel ?? rawLabel,
-    ...(rawLabel !== null && seatLabel === null ? { jurisdictionDistrictLabel: true as const } : {}),
+    ...(rawLabel !== null && seatLabel === null
+      ? { jurisdictionDistrictLabel: true as const }
+      : {}),
   };
 }
 
