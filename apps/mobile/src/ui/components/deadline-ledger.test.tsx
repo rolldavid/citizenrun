@@ -72,15 +72,46 @@ function drawnOf(props: DeadlineLedgerProps): DeadlineLedgerProps['items'] {
   return props.items.slice(0, DEADLINE_LEDGER_MAX_ROWS);
 }
 
-/** The day count of a row: the one text in it set in the numeral role. */
-function countOf(row: HTMLElement): HTMLElement {
-  const count = [...row.querySelectorAll<HTMLElement>('[dir="auto"]')].find(
+/** The texts set in the numeral role under a part, in the order they are drawn. */
+function numeralsIn(part: HTMLElement): HTMLElement[] {
+  return [...part.querySelectorAll<HTMLElement>('[dir="auto"]')].filter(
     (text) => text.style.fontFamily === typography.numeralTitle.style.fontFamily,
   );
+}
+
+/** What moves as one when a row is pressed: the row's link and the day count drawn over it. */
+function moverOf(row: HTMLElement): HTMLElement {
+  const mover = row.parentElement;
+  if (mover === null) {
+    throw new Error('the row stands in nothing');
+  }
+  return mover;
+}
+
+/** The day count a row shows: the one numeral drawn over the row's link, and not in it. */
+function countOf(row: HTMLElement): HTMLElement {
+  const count = numeralsIn(moverOf(row)).find((text) => !row.contains(text));
   if (count === undefined) {
     throw new Error('the row draws no day count');
   }
   return count;
+}
+
+/** The room the link keeps for the day count: a copy of the tile, unseen. */
+function roomOf(row: HTMLElement): HTMLElement {
+  const room = numeralsIn(row)[0]?.parentElement?.parentElement;
+  if (!(room instanceof HTMLElement)) {
+    throw new Error('the link keeps no room for the day count');
+  }
+  return room;
+}
+
+/** The words of a sentence, as a person says them: letters and digits, in order. */
+function said(sentence: string): string[] {
+  return sentence
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word !== '');
 }
 
 afterEach(() => {
@@ -111,6 +142,11 @@ describe('DeadlineLedger', () => {
             expect(column.style.minHeight, name).toBe(`${String(size.dayColumn)}px`);
             expect(column.style.backgroundColor, name).toBe(written(color[theme].tintBlue));
             expect(column.style.borderRadius, name).toBe(`${String(radius.tile)}px`);
+            // The link keeps a room of the same least size for it, with no fill of its own.
+            const kept = roomOf(row).firstElementChild as HTMLElement;
+            expect(kept.style.minWidth, name).toBe(`${String(size.dayColumn)}px`);
+            expect(kept.style.minHeight, name).toBe(`${String(size.dayColumn)}px`);
+            expect(kept.style.backgroundColor, name).toBe('');
             // The office over the line that carries its date; both wrap and neither is cut.
             const office = within(row).getByText(item.office);
             const line = within(row).getByText(item.line);
@@ -195,10 +231,12 @@ describe('DeadlineLedger', () => {
     for (const reducedMotion of [true, false]) {
       for (const state of STATE_NAMES) {
         const root = draw(ALL[state], { reducedMotion });
+        // The room a link keeps for its day count is unseen from the first frame, and stays so.
+        const rooms = new Set(rowsOf(ALL[state]).map(roomOf));
         for (const part of [root, ...root.querySelectorAll<HTMLElement>('*')]) {
           expect(AT_REST, state).toContain(part.style.transform);
           expect(part.style.animationName, state).toBe('');
-          expect(part.style.opacity, state).toBe('');
+          expect(part.style.opacity, state).toBe(rooms.has(part) ? '0' : '');
         }
       }
     }
@@ -286,6 +324,67 @@ describe('DeadlineLedger', () => {
         );
       }
     }
+  });
+
+  it('draws the day count over the link, so the words in the link are the words its name begins with', () => {
+    for (const state of STATE_NAMES) {
+      const props = ALL[state];
+      draw(props);
+      for (const [place, row] of rowsOf(props).entries()) {
+        const item = drawnOf(props)[place];
+        if (item === undefined) {
+          throw new Error('a row without its item');
+        }
+        // The count a person sees stands outside the link, where no press and no reader meets it.
+        const count = countOf(row);
+        expect(row.contains(count), state).toBe(false);
+        const over = count.parentElement?.parentElement;
+        if (!(over instanceof HTMLElement)) {
+          throw new Error('the day count stands in nothing');
+        }
+        expect(over.parentElement, state).toBe(moverOf(row));
+        expect(over.getAttribute('aria-hidden'), state).toBe('true');
+        expect(over.style.position, state).toBe('absolute');
+        expect(window.getComputedStyle(over).pointerEvents, state).toBe('none');
+        // It lies where the link keeps its room: the row's own padding from the edge.
+        expect(over.style.left, state).toBe(`${String(space.rowPadding)}px`);
+        const room = roomOf(row);
+        expect(row.contains(room), state).toBe(true);
+        expect(room.style.opacity, state).toBe('0');
+        expect(room.getAttribute('aria-hidden'), state).toBe('true');
+        expect(room.style.marginRight, state).toBe(`${String(space.x3)}px`);
+        // The room is the tile again, with the same count, so the two are one size.
+        expect(
+          numeralsIn(room).map((text) => text.textContent),
+          state,
+        ).toEqual([String(item.daysLeft)]);
+        expect(numeralsIn(row), state).toHaveLength(1);
+        // What the link shows, in order: the office, then its line. Its name begins with them.
+        const shown = [...row.querySelectorAll<HTMLElement>('[dir="auto"]')]
+          .filter((text) => !room.contains(text))
+          .map((text) => text.textContent)
+          .join('');
+        expect(said(shown), state).toEqual(said(`${item.office} ${item.line}`));
+        const name = said(row.getAttribute('aria-label') ?? '');
+        expect(name.slice(0, said(shown).length), state).toEqual(said(shown));
+        // The count is said after them, with what it counts.
+        expect(name.slice(said(shown).length)[0], state).toBe(String(item.daysLeft));
+      }
+    }
+  });
+
+  it('a row and its day count stand in one part, the one a press moves', () => {
+    const props = STATES.threeRows;
+    draw(props);
+    const row = rowsOf(props)[0] as HTMLElement;
+    const mover = moverOf(row);
+    expect(AT_REST).toContain(mover.style.transform);
+    // The link moves nothing itself: what holds it and the count does.
+    for (const part of row.querySelectorAll<HTMLElement>('*')) {
+      expect(AT_REST).toContain(part.style.transform);
+    }
+    expect(mover.contains(countOf(row))).toBe(true);
+    expect(mover.parentElement?.style.rowGap).toBe(`${String(space.x2)}px`);
   });
 
   it('draws the caution line it is given', () => {
