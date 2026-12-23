@@ -143,36 +143,122 @@ describe('Ohio public central committee report', () => {
 
 describe('county-specific committee headings', () => {
   const headings = [
-    ['39001', 'CENTRAL COMMITTEE DEM EXAMPLE A', 'CENTRAL COMMITTEE REP EXAMPLE A'],
-    ['39009', 'EXAMPLE A DEM CENTRAL COMM', 'EXAMPLE A REP CENTRAL COMM'],
+    ['39001', 'CENTRAL COMMITTEE DEM EXAMPLE A', 'CENTRAL COMMITTEE REP EXAMPLE A', 'EXAMPLE A'],
+    ['39009', 'EXAMPLE A DEM CENTRAL COMM', 'EXAMPLE A REP CENTRAL COMM', 'EXAMPLE A'],
+    [
+      '39011',
+      'Democratic - Member of County Central Committee - Example A',
+      'Republican - Member of County Central Committee - Example A',
+      'EXAMPLE A',
+    ],
     [
       '39015',
       'MEMBER OF COUNTY CENTRAL COMMITTEE - DEMOCRATIC - EXAMPLE A',
       'MEMBER OF COUNTY CENTRAL COMMITTEE-REPUBLICAN-EXAMPLE A',
+      'EXAMPLE A',
     ],
-    ['39029', 'DEM CENT COMM EXAMPLE A', 'REP CENT COMM EXAMPLE A'],
-    ['39077', 'CENTRAL COMMITTEE DEM - EXAMPLE A', 'CENTRAL COMMITTEE REP - EXAMPLE A'],
+    [
+      '39019',
+      'PRECINCT CENTRAL COMMITTEE - DEMOCRAT - EXAMPLE A',
+      'PRECINCT CENTRAL COMMITTEE - REPUBLICAN -EXAMPLE A',
+      'EXAMPLE A',
+    ],
+    [
+      '39027',
+      'PCT 01:Example A - Democratic Central Committee',
+      'PCT 02:Example A - Republican Central Committee',
+      'EXAMPLE A',
+    ],
+    ['39029', 'DEM CENT COMM EXAMPLE A', 'REP CENT COMM EXAMPLE A', 'EXAMPLE A'],
+    ['39047', 'EXAMPLE A (D) CENTRAL COMM', 'EXAMPLE A (R) CENTRAL COMM', 'EXAMPLE A'],
+    ['39051', 'EXAMPLE/WEST DEM CC', 'EXAMPLE/WEST REP CC', 'EXAMPLE/WEST'],
+    ['39059', 'EXAMPLE/WEST CENTRAL COMM. DEM', 'EXAMPLE/WEST CENTRAL COMM REP', 'EXAMPLE/WEST'],
+    [
+      '39073',
+      'DEMOCRATIC CENTRAL COMMITTEE EXAMPLE A',
+      'REPUBLICAN CENTRAL COMMITTEE EXAMPLE A',
+      'EXAMPLE A',
+    ],
+    [
+      '39075',
+      'Example A DEM Member of County Central Committee',
+      'Example A REP Member of County Central Committee',
+      'EXAMPLE A',
+    ],
+    [
+      '39077',
+      'CENTRAL COMMITTEE DEM - EXAMPLE A',
+      'CENTRAL COMMITTEE REP - EXAMPLE A',
+      'EXAMPLE A',
+    ],
     [
       '39081',
       'MEMBER OF COUNTY CENTRAL COMMITTEE, DEMOCRATIC, EXAMPLE A',
       'MEMBER OF COUNTY CENTRAL COMMITTEE, REPUBLICAN, EXAMPLE A',
+      'EXAMPLE A',
     ],
-    ['39083', 'EXAMPLE A DEM CENTRAL COMM.', 'EXAMPLE A REP CENTRAL COMM'],
-    ['39087', 'EXAMPLE A - DEM CENTRAL COMMITTEE', 'EXAMPLE A - REP CENTRAL COMMITTEE'],
-    ['39101', 'EXAMPLE A DEM CC', 'EXAMPLE A REP CC'],
+    ['39083', 'EXAMPLE A DEM CENTRAL COMM.', 'EXAMPLE A REP CENTRAL COMM', 'EXAMPLE A'],
+    [
+      '39087',
+      'EXAMPLE A - DEM CENTRAL COMMITTEE',
+      'EXAMPLE A - REP CENTRAL COMMITTEE',
+      'EXAMPLE A',
+    ],
+    ['39101', 'EXAMPLE A DEM CC', 'EXAMPLE A REP CC', 'EXAMPLE A'],
     [
       '39109',
       'DEM MEMBER OF COUNTY CENTRAL COMMITTEE EXAMPLE A',
       'REP MEMBER OF COUNTY CENTRAL COMMITTEE EXAMPLE A',
+      'EXAMPLE A',
     ],
-    ['39145', 'DEM CC EXAMPLE A', 'REP CC EXAMPLE A'],
+    [
+      '39111',
+      'Member of County Central Committee - Dem - Example A',
+      'Member of County Central Committee - Rep - Example A',
+      'PRECINCT EXAMPLE A',
+    ],
+    [
+      '39121',
+      'EXAMPLE/WEST PRECINCT CENTRAL COMMITEE MEMBER - DEMOCRAT',
+      'EXAMPLE/WEST PRECINCT CENTRAL COMMITTEE MEMBER - REPUBLICAN',
+      'EXAMPLE/WEST',
+    ],
+    ['39125', 'Example Twp & West DCC', 'Example Twp & West RCC', 'EXAMPLE TWP & WEST'],
+    [
+      '39127',
+      'Member of County Central Committee - Democratic - Example A/B',
+      'Member of County Central Committee - Republican - Example A/B',
+      'Example A/B',
+    ],
+    ['39131', 'EXAMPLE A DEM CENTRAL COMM', 'EXAMPLE A REP CENTRAL COMM', 'EXAMPLE A'],
+    ['39145', 'DEM CC EXAMPLE A', 'REP CC EXAMPLE A', 'EXAMPLE A'],
+    [
+      '39159',
+      'MEMBER OF COUNTY CENTRAL COMMITTEE - DEM - EXAMPLE A',
+      'MEMBER OF COUNTY CENTRAL COMMITTEE - REP - EXAMPLE A',
+      'EXAMPLE A',
+    ],
+    ['39161', 'Example 1A Dem CC', 'Example 1A REP CC', 'PRECINCT EXAMPLE 1A'],
+    [
+      '39163',
+      'PRECINCT CENTRAL (DEMOCRATIC) Example South',
+      'PRECINCT CENTRAL COMMITTEE (REPUBLICAN) Example South',
+      'PRECINCT EXAMPLE SOUTH',
+    ],
+    [
+      '39167',
+      'MEMBER OF COUNTY CENTRAL COMMITTEE - DEMOCRAT - EXAMPLE 1A',
+      'MEMBER OF COUNTY CENTRAL COMMITTEE - REPUBLICAN - EXAMPLE 1A',
+      'Example 1A',
+    ],
     [
       '39153',
       'MEMBER COUNTY CENTRAL COMMITTEE - DEMOCRAT - EXAMPLE A',
       'MEMBER OF COUNTY CENTRAL COMMITTEE - REPUBLICAN - EXAMPLE A',
+      'EXAMPLE A',
     ],
   ] as const;
-  for (const [fips, dem, rep] of headings) {
+  for (const [fips, dem, rep, precinct] of headings) {
     it('requires an explicit matching party, single seat and original proof in ' + fips, () => {
       const d = card.replace(title, dem);
       const r = card
@@ -181,8 +267,8 @@ describe('county-specific committee headings', () => {
         .replace('Alex Example', 'Jamie Sample');
       const got = parseCommittee(page(d + r), day, fips);
       expect(got.rows).toMatchObject([
-        { party: 'democratic', precinct: 'EXAMPLE A', quote: expect.stringContaining(dem) },
-        { party: 'republican', precinct: 'EXAMPLE A', quote: expect.stringContaining(rep) },
+        { party: 'democratic', precinct, quote: expect.stringContaining(dem) },
+        { party: 'republican', precinct, quote: expect.stringContaining(rep) },
       ]);
       expect(parseCommittee(page(d), day, '39023').rows).toEqual([]);
       for (const invalid of [
@@ -190,8 +276,8 @@ describe('county-specific committee headings', () => {
         d.replace('Seats:1', 'Seats:2'),
         d + d,
         r + r,
-        d.replace('EXAMPLE A', 'WARD 2'),
-        d.replace('DEM', 'LIB'),
+        d.replace(/EXAMPLE[^ -]*/iu, 'WARD 2'),
+        d.replace(/DEM(?:OCRATIC|OCRAT)?|\(D\)|DCC/iu, 'LIB'),
       ]) {
         expect(parseCommittee(page(invalid), day, fips).rows).toEqual([]);
       }
@@ -254,5 +340,30 @@ describe('Delaware County paired central committee report', () => {
     ])
       expect(read(cards).rows).toEqual([]);
     expect(read(dem + rep + dem.replace('EXAMPLE A', 'EXAMPLE B')).counts.accepted).toBe(2);
+  });
+});
+
+describe('Seneca County paired central committee report', () => {
+  const label = 'Member of County Central Committee EXAMPLE 1-A';
+  const dem = card.replace(title, label);
+  const rep = dem.replace('Alex Example (D) *Appointed*', 'Jamie Sample (R)');
+  const read = (cards: string) => parseCommittee(page(cards), day, '39147');
+  it('accepts only complete (D)/(R) pairs with the 2020 PRECINCT prefix and withholds singles', () => {
+    const result = read(dem + rep);
+    expect(result.rows).toMatchObject([
+      {
+        party: 'democratic',
+        precinct: 'PRECINCT EXAMPLE 1-A',
+        quote: label + ' … Alex Example (D) *Appointed* … ' + terms,
+      },
+      {
+        party: 'republican',
+        precinct: 'PRECINCT EXAMPLE 1-A',
+        quote: label + ' … Jamie Sample (R) … ' + terms,
+      },
+    ]);
+    expect(read(dem).rows).toEqual([]);
+    expect(read(dem + rep.replace('Seats:1', 'Seats:1 Vacancies:1')).rows).toEqual([]);
+    expect(read(dem + rep + card).rows).toEqual([]);
   });
 });

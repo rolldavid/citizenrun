@@ -47,6 +47,22 @@ describe('discovery priorities', () => {
       ),
     ).toEqual([4, 5, 1, 3, 2].map(unit));
   });
+  it('pushes chronically zero-yield cooled units behind untried units while keeping imminent deadlines first', () => {
+    const offices = new Map<string, Observation>([
+      ['cooled-old', { ...sample, unit: unit(1) }],
+      ['untried-fresh', { ...sample, unit: unit(2) }],
+      ['deadline-unit', { ...sample, unit: unit(3), due: '2026-12-20' }],
+    ]);
+    const oldest = new Map([
+      [unit(1), '2026-10-01'],
+      [unit(2), '2026-12-14'],
+    ]);
+    expect(discoveryUnits(offices, new Map(), oldest, new Set([unit(1)]))).toEqual([
+      unit(3),
+      unit(2),
+      unit(1),
+    ]);
+  });
   it('caps the sorted units after considering the whole state', () => {
     const offices = new Map<string, Observation>();
     for (let i = 0; i <= 2000; i++) offices.set(String(i), { ...sample, unit: unit(i) });

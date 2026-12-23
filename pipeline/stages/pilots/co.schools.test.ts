@@ -434,9 +434,11 @@ describe('Colorado statute pass, school', () => {
     expect(powersOf(`${denver}, District 3`)).toEqual(listed('denver-board-director-districts'));
     expect(powersOf(`${denver}, At Large`)).toEqual(listed('denver-board-at-large'));
     expect(powersOf(`${denver}, At Large`)).toHaveLength(4);
-    // A local college district's trustees: financial and educational policy, the budget and tuition
-    // (C.R.S. 23-71-123(1)); the type has no national default.
+    // A local college district's trustees: financial and educational policy, tax levy
+    // certification, and executive employment (C.R.S. 23-71-123(1), 23-71-402(1), 23-71-122(1)(f)).
     expect(listed('board-of-trustees').map((p) => [p[0], p[1], p[3]])).toEqual([
+      ['property-tax-levy', 2, TITLE_23],
+      ['public-employee-bargaining', 2, TITLE_23],
       ['school-governance', 3, TITLE_23],
     ]);
     // The placeholder boards (Greeley's, sized by the district; Aims's, sized by its board) carry
@@ -452,12 +454,16 @@ describe('Colorado statute pass, school', () => {
         title,
       ).toEqual([]);
     }
-    // The Regents appoint the university's officers and fix their salaries (C.R.S. 23-20-112(1)).
+    // The Regents appoint officers, fix salaries, and control all university funds
+    // (C.R.S. 23-20-112(1), 23-20-117.5(1)).
     for (const key of REGENTS) {
       expect(
         listed(key).map((p) => [p[0], p[1], p[3]]),
         key,
-      ).toEqual([['public-employee-bargaining', 2, TITLE_23]]);
+      ).toEqual([
+        ['public-employee-bargaining', 2, TITLE_23],
+        ['public-fund-investment', 3, TITLE_23],
+      ]);
     }
     expect(listed('cu-regent-district-2')[0]?.[2]).toBe(
       'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers',

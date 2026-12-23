@@ -1,0 +1,423 @@
+import { describe, expect, it } from 'vitest';
+import { emptyStateReport } from '../crawl/report.ts';
+import type { CrawlReport } from '../crawl/report.ts';
+import type { StageMeta } from '../lib/runner.ts';
+import type { RosterRead, StoredDirectories } from '../stages/local/state.ts';
+import type { ResultRoute } from './collection/contest-feedback.ts';
+import {
+  classifyAdapterHealth,
+  comparisonFromMoneyStageMeta,
+  comparisonsFromCrawlReports,
+  comparisonsFromResultRoutes,
+  comparisonsFromStoredDirectories,
+  renderAdapterHealthMarkdown,
+} from './adapter-health.ts';
+import type { AdapterComparison } from './adapter-health.ts';
+
+const TODAY = '2026-12-22';
+
+describe('adapter drift and failure auto-classifier', () => {
+  it('classifies row_drop_drift for >25% drops and drops to zero while ignoring mild jitter', () => {
+    const comparisons: AdapterComparison[] = [
+      {
+        current: {
+          sourceKey: 'pa-dced-local-officials',
+          state: 'PA',
+          lane: 'local',
+          observedOn: TODAY,
+          outcome: 'ok',
+          rowCount: 60,
+        },
+        previous: {
+          sourceKey: 'pa-dced-local-officials',
+          state: 'PA',
+          lane: 'local',
+          observedOn: '2026-12-15',
+          outcome: 'ok',
+          rowCount: 100,
+        },
+      },
+      {
+        current: {
+          sourceKey: 'ca-roster',
+          state: 'CA',
+          lane: 'local',
+          observedOn: TODAY,
+          outcome: 'ok',
+          rowCount: 0,
+        },
+        previous: {
+          sourceKey: 'ca-roster',
+          state: 'CA',
+          lane: 'local',
+          observedOn: '2026-12-15',
+          outcome: 'ok',
+          rowCount: 3,
+        },
+      },
+      {
+        current: {
+          sourceKey: 'oh-stable',
+          state: 'OH',
+          lane: 'local',
+          observedOn: TODAY,
+          outcome: 'ok',
+          rowCount: 80,
+        },
+        previous: {
+          sourceKey: 'oh-stable',
+          state: 'OH',
+          lane: 'local',
+          observedOn: '2026-12-15',
+          outcome: 'ok',
+          rowCount: 100,
+        },
+      },
+    ];
+
+    const report = classifyAdapterHealth(comparisons);
+    expect(report.summary.totalSources).toBe(3);
+    expect(report.summary.healthySources).toBe(1);
+    expect(report.summary.affectedSources).toBe(2);
+    expect(report.summary.byCategory.row_drop_drift).toBe(2);
+
+    const caIssue = report.issues.find((i) => i.sourceKey === 'ca-roster');
+    expect(caIssue?.severity).toBe('critical');
+    expect(caIssue?.lostRows).toBe(3);
+    expect(caIssue?.dropRatio).toBe(1);
+
+    const paIssue = report.issues.find((i) => i.sourceKey === 'pa-dced-local-officials');
+    expect(paIssue?.severity).toBe('high');
+    expect(paIssue?.lostRows).toBe(40);
+    expect(paIssue?.dropRatio).toBe(0.4);
+    expect(paIssue?.remediation).toBe('investigate-row-drop');
+  });
+
+  it('classifies url_moved_or_gone, waf_or_access_change, and schema_or_column_drift', () => {
+    const comparisons: AdapterComparison[] = [
+      {
+        current: {
+          sourceKey: 'tx-city-roster',
+          state: 'TX',
+          lane: 'local',
+          observedOn: TODAY,
+          httpStatus: 410,
+          outcome: 'not_found',
+          rowCount: 0,
+        },
+        previous: {
+          sourceKey: 'tx-city-roster',
+          state: 'TX',
+          lane: 'local',
+          observedOn: '2026-12-15',
+          outcome: 'ok',
+          rowCount: 150,
+        },
+      },
+      {
+        current: {
+          sourceKey: 'il-comptroller',
+          state: 'IL',
+          lane: 'local',
+          observedOn: TODAY,
+          httpStatus: 403,
+          accessReason: 'challenge',
+          outcome: 'refused',
+          rowCount: 0,
+        },
+        previous: {
+          sourceKey: 'il-comptroller',
+          state: 'IL',
+          lane: 'local',
+          observedOn: '2026-12-15',
+          outcome: 'ok',
+          rowCount: 90,
+        },
+      },
+      {
+        current: {
+          sourceKey: 'wa-pdc',
+          state: 'WA',
+          lane: 'money',
+          observedOn: TODAY,
+          outcome: 'format',
+          missingHeaders: ['Candidate Name', 'Ending Cash'],
+          parseErrors: 18,
+          collectedRows: 100,
+          rowCount: 82,
+        },
+      },
+    ];
+
+    const report = classifyAdapterHealth(comparisons);
+    const categories = new Set(report.issues.map((i) => i.category));
+    expect(categories.has('url_moved_or_gone')).toBe(true);
+    expect(categories.has('waf_or_access_change')).toBe(true);
+    expect(categories.has('schema_or_column_drift')).toBe(true);
+
+    const schemaIssue = report.issues.find((i) => i.category === 'schema_or_column_drift');
+    expect(schemaIssue?.severity).toBe('critical');
+    expect(schemaIssue?.remediation).toBe('repair-schema-parser');
+    expect(schemaIssue?.evidence['missingHeaders']).toBe('candidate_name,ending_cash');
+
+    const wafIssue = report.issues.find((i) => i.category === 'waf_or_access_change');
+    expect(wafIssue?.remediation).toBe('review-access-policy');
+    expect(wafIssue?.evidence['httpStatus']).toBe(403);
+  });
+
+  it('classifies stale_edition when edition is unchanged past expected refresh cadence', () => {
+    const comparisons: AdapterComparison[] = [
+      {
+        current: {
+          sourceKey: 'ma-ocpf',
+          state: 'MA',
+          lane: 'money',
+          observedOn: '2026-12-22',
+          edition: '2026-11-10',
+          lastChangedOn: '2026-11-10',
+          expectedCadenceDays: 14,
+          outcome: 'written',
+          rowCount: 500,
+        },
+        previous: {
+          sourceKey: 'ma-ocpf',
+          state: 'MA',
+          lane: 'money',
+          observedOn: '2026-12-01',
+          edition: '2026-11-10',
+          lastChangedOn: '2026-11-10',
+          outcome: 'written',
+          rowCount: 500,
+        },
+      },
+      {
+        current: {
+          sourceKey: 'tx-tec',
+          state: 'TX',
+          lane: 'money',
+          observedOn: '2026-12-22',
+          edition: '2026-12-18',
+          lastChangedOn: '2026-12-18',
+          expectedCadenceDays: 14,
+          outcome: 'written',
+          rowCount: 500,
+        },
+      },
+    ];
+
+    const report = classifyAdapterHealth(comparisons);
+    expect(report.issues).toHaveLength(1);
+    expect(report.issues[0]?.category).toBe('stale_edition');
+    expect(report.issues[0]?.sourceKey).toBe('ma-ocpf');
+    expect(report.issues[0]?.severity).toBe('high');
+    expect(report.issues[0]?.remediation).toBe('verify-source-cadence');
+    expect(report.issues[0]?.evidence['ageDays']).toBe(42);
+    expect(report.issues[0]?.evidence['overdueDays']).toBe(28);
+  });
+
+  it('classifies unmapped_contest_spike and unplaced_row_spike', () => {
+    const comparisons: AdapterComparison[] = [
+      {
+        current: {
+          sourceKey: 'mi-sos-results',
+          state: 'MI',
+          lane: 'results',
+          observedOn: TODAY,
+          outcome: 'loaded',
+          rowCount: 40,
+          contestsTotal: 100,
+          contestsUnmapped: 60,
+        },
+        previous: {
+          sourceKey: 'mi-sos-results',
+          state: 'MI',
+          lane: 'results',
+          observedOn: '2026-12-01',
+          outcome: 'loaded',
+          rowCount: 85,
+          contestsTotal: 100,
+          contestsUnmapped: 15,
+        },
+      },
+      {
+        current: {
+          sourceKey: 'ny-municipal-roster',
+          state: 'NY',
+          lane: 'local',
+          observedOn: TODAY,
+          outcome: 'ok',
+          rowCount: 120,
+          collectedRows: 200,
+          placedRows: 120,
+        },
+      },
+    ];
+
+    const report = classifyAdapterHealth(comparisons);
+    const unmapped = report.issues.find((i) => i.category === 'unmapped_contest_spike');
+    expect(unmapped?.sourceKey).toBe('mi-sos-results');
+    expect(unmapped?.severity).toBe('critical');
+    expect(unmapped?.lostRows).toBe(60);
+    expect(unmapped?.remediation).toBe('expand-contest-map');
+
+    const unplaced = report.issues.find((i) => i.category === 'unplaced_row_spike');
+    expect(unplaced?.sourceKey).toBe('ny-municipal-roster');
+    expect(unplaced?.severity).toBe('high');
+    expect(unplaced?.lostRows).toBe(80);
+    expect(unplaced?.dropRatio).toBe(0.4);
+    expect(unplaced?.remediation).toBe('repair-seat-placement');
+  });
+
+  it('converts StoredDirectories, CrawlReport, ResultRoute, and money StageMeta seamlessly', () => {
+    const baseRow = {
+      directory: 'wi-clerks',
+      unit_name: 'Madison',
+      unit_kind: 'city' as const,
+      office_title: 'Mayor',
+      body_name: null,
+      seat: null,
+      name: 'Pat Doe',
+      first: 'Pat',
+      middle: null,
+      last: 'Doe',
+      suffix: null,
+      role: null,
+      term_start: null,
+      term_end: null,
+      term_years: null,
+      body_size: null,
+      meeting_schedule: null,
+      unit_site: null,
+      body_page: null,
+      source_url: 'https://elections.wi.gov/clerks',
+      quote: 'Mayor Pat Doe',
+      read_on: TODAY,
+    };
+
+    const prevDir: RosterRead<StoredDirectories> = {
+      state: 'WI',
+      source: 'directories',
+      read_on: '2026-12-10',
+      read_at: '2026-12-10T10:00:00Z',
+      payload: {
+        outcomes: { 'wi-clerks': 'ok', 'wi-counties': 'ok' },
+        rows: [
+          baseRow,
+          { ...baseRow, unit_name: 'Milwaukee' },
+          { ...baseRow, unit_name: 'Green Bay' },
+          { ...baseRow, unit_name: 'Kenosha' },
+          { ...baseRow, directory: 'wi-counties', unit_name: 'Dane County' },
+        ],
+      },
+    };
+    const currDir: RosterRead<StoredDirectories> = {
+      state: 'WI',
+      source: 'directories',
+      read_on: TODAY,
+      read_at: '2026-12-22T10:00:00Z',
+      payload: {
+        outcomes: { 'wi-clerks': 'ok', 'wi-counties': 'refused' },
+        rows: [baseRow],
+      },
+    };
+
+    const dirComparisons = comparisonsFromStoredDirectories({
+      state: 'WI',
+      current: currDir,
+      previous: prevDir,
+      today: TODAY,
+      stageChecks: [{ name: 'rosters', detail: 'no_unit=12 seat_unknown=6 ok=1' }],
+    });
+
+    const prevStateCrawl = emptyStateReport();
+    prevStateCrawl.pages_checked = 50;
+    prevStateCrawl.results.unchanged = 48;
+    const currStateCrawl = emptyStateReport();
+    currStateCrawl.pages_checked = 50;
+    currStateCrawl.results.unchanged = 10;
+    currStateCrawl.results.gone = 15;
+    currStateCrawl.refused_pages.challenge = 25;
+
+    const prevCrawl: CrawlReport = {
+      day: '2026-12-20',
+      shard: 'a',
+      started_at: '2026-12-20T01:00:00Z',
+      finished_at: '2026-12-20T01:10:00Z',
+      elapsed_minutes: 10,
+      budget_minutes: 30,
+      requests: 50,
+      pages_retried: 0,
+      hosts: 5,
+      held_hosts: [],
+      states: { WI: prevStateCrawl },
+    };
+    const currCrawl: CrawlReport = {
+      ...prevCrawl,
+      day: TODAY,
+      started_at: '2026-12-22T01:00:00Z',
+      finished_at: '2026-12-22T01:10:00Z',
+      states: { WI: currStateCrawl },
+    };
+
+    const crawlComparisons = comparisonsFromCrawlReports(currCrawl, prevCrawl);
+
+    const routes: ResultRoute[] = [
+      {
+        state: 'WI',
+        source: 'wi-wec-2026',
+        checked: '2026-12-22T02:00:00Z',
+        dates: 1,
+        contests: 40,
+        mapped: 20,
+        unmapped: 20,
+        skipped: 0,
+        next: 'inspect-map',
+        movement: 'fewer-mapped',
+      },
+    ];
+    const resultComparisons = comparisonsFromResultRoutes(routes, [], TODAY);
+
+    const moneyMeta: Pick<StageMeta, 'finished_at' | 'checks' | 'files'> = {
+      finished_at: '2026-12-22T03:05:00Z',
+      checks: [{ name: 'adapter_contract', passed: false, detail: 'missing column' }],
+      files: [{ name: 'money_receipts', rows: 0, sha256: 'a'.repeat(64) }],
+    };
+    const prevMoneyMeta: Pick<StageMeta, 'finished_at' | 'checks' | 'files'> = {
+      finished_at: '2026-12-15T03:05:00Z',
+      checks: [{ name: 'adapter_contract', passed: true, detail: 'ok' }],
+      files: [{ name: 'money_receipts', rows: 1200, sha256: 'b'.repeat(64) }],
+    };
+    const moneyComparison = comparisonFromMoneyStageMeta({
+      sourceKey: 'wi-ethics',
+      scope: 'WI',
+      current: moneyMeta,
+      previous: prevMoneyMeta,
+      today: TODAY,
+    });
+
+    const combined = [
+      ...dirComparisons,
+      ...crawlComparisons,
+      ...resultComparisons,
+      moneyComparison,
+    ];
+    const reportA = classifyAdapterHealth(combined);
+    const reportB = classifyAdapterHealth([...combined].reverse());
+
+    // Strictly deterministic regardless of input order.
+    expect(reportA).toEqual(reportB);
+    expect(reportA.summary.byLane.local).toBeGreaterThan(0);
+    expect(reportA.summary.byLane.crawl).toBeGreaterThan(0);
+    expect(reportA.summary.byLane.results).toBeGreaterThan(0);
+    expect(reportA.summary.byLane.money).toBeGreaterThan(0);
+    expect(reportA.summary.byCategory.unplaced_row_spike).toBeGreaterThan(0);
+    expect(reportA.summary.byCategory.unmapped_contest_spike).toBe(1);
+    expect(reportA.summary.byCategory.schema_or_column_drift).toBe(1);
+
+    const markdown = renderAdapterHealthMarkdown(reportA, { maxIssues: 10 });
+    expect(markdown).toContain('### Adapter drift & failure classification');
+    expect(markdown).toContain('wi-ethics');
+    expect(markdown).not.toContain('Pat Doe');
+    expect(markdown).not.toContain('https://');
+  });
+});

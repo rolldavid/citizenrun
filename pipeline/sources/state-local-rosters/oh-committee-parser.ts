@@ -66,17 +66,36 @@ function date(raw: string): string | null {
   return valid(day) ? day : null;
 }
 
+function titleCasePrecinct(raw: string): string {
+  return raw.replace(
+    /(?<![0-9])[A-Za-z]{2,}/gu,
+    (w) => w.slice(0, 1).toUpperCase() + w.slice(1).toLowerCase(),
+  );
+}
+
 // Only accept an abbreviation in its board's observed title position. The
 // separate party on the member line must agree. Keep the printed title in proof.
-function boardLabel(title: string, fips: string): { party: string; precinct: string } | null {
+function boardLabel(
+  title: string,
+  fips: string,
+): { party: string; precinct: string; mixedCase?: boolean } | null {
   let prefix: RegExpExecArray | null = null;
   let suffix: RegExpExecArray | null = null;
+  let upper = false;
+  let precinctPrefix = '';
+  let mixedCase = false;
+  let toTitle = false;
   switch (fips) {
     case '39001':
       prefix = /^CENTRAL COMMITTEE (DEM|REP) (.+)$/u.exec(title);
       break;
     case '39009':
+    case '39131':
       suffix = /^(.+) (DEM|REP) CENTRAL COMM$/u.exec(title);
+      break;
+    case '39011':
+      prefix = /^(Democratic|Republican) - Member of County Central Committee - (.+)$/u.exec(title);
+      upper = true;
       break;
     case '39015':
       prefix =
@@ -84,8 +103,31 @@ function boardLabel(title: string, fips: string): { party: string; precinct: str
           title,
         );
       break;
+    case '39019':
+      prefix = /^PRECINCT CENTRAL COMMITTEE - (DEMOCRAT|REPUBLICAN) -\s*(.+)$/u.exec(title);
+      break;
+    case '39027':
+      suffix = /^PCT \d+:\s*(.+) - (Democratic|Republican) Central Committee$/u.exec(title);
+      upper = true;
+      break;
     case '39029':
       prefix = /^(DEM|REP) CENT COMM (.+)$/u.exec(title);
+      break;
+    case '39047':
+      suffix = /^(.+) \((D|R)\) CENTRAL COMM$/u.exec(title);
+      break;
+    case '39051':
+      suffix = /^(.+) (DEM|REP) CC$/u.exec(title);
+      break;
+    case '39059':
+      suffix = /^(.+) CENTRAL COMM\.? (DEM|REP)$/u.exec(title);
+      break;
+    case '39073':
+      prefix = /^(DEMOCRAT(?:IC)?|REPUBLICAN) CENTRAL COMMITTEE (.+)$/u.exec(title);
+      break;
+    case '39075':
+      suffix = /^(.+) (DEM|REP) Member of County Central Committee$/u.exec(title);
+      upper = true;
       break;
     case '39077':
       prefix = /^CENTRAL COMMITTEE (DEM|REP) - (.+)$/u.exec(title);
@@ -105,6 +147,23 @@ function boardLabel(title: string, fips: string): { party: string; precinct: str
     case '39109':
       prefix = /^(DEM|REP) MEMBER OF COUNTY CENTRAL COMMITTEE (.+)$/u.exec(title);
       break;
+    case '39111':
+      prefix = /^Member of County Central Committee - (Dem|Rep) - (.+)$/u.exec(title);
+      upper = true;
+      precinctPrefix = 'PRECINCT ';
+      break;
+    case '39121':
+      suffix = /^(.+) PRECINCT CENTRAL COMMITT?EE MEMBER - (DEMOCRAT|REPUBLICAN)$/u.exec(title);
+      break;
+    case '39125': {
+      const m = /^(.+) (DCC|RCC)$/u.exec(title);
+      if (!m?.[1] || !m[2]) return null;
+      return { party: m[2] === 'DCC' ? 'DEM' : 'REP', precinct: m[1].trim().toUpperCase() };
+    }
+    case '39127':
+      prefix = /^Member of County Central Committee - (Democratic|Republican) - (.+)$/u.exec(title);
+      mixedCase = true;
+      break;
     case '39145':
       prefix = /^(DEM|REP) CC (.+)$/u.exec(title);
       break;
@@ -113,12 +172,37 @@ function boardLabel(title: string, fips: string): { party: string; precinct: str
         title,
       );
       break;
+    case '39159':
+      prefix = /^MEMBER OF COUNTY CENTRAL COMMITTEE - (DEM|REP) - (.+)$/u.exec(title);
+      break;
+    case '39161':
+      suffix = /^(.+) (DEM|REP|Dem|Rep) CC$/u.exec(title);
+      upper = true;
+      precinctPrefix = 'PRECINCT ';
+      break;
+    case '39163':
+      prefix = /^PRECINCT CENTRAL(?: COMMITTEE)? \((DEMOCRATIC|REPUBLICAN)\) (.+)$/u.exec(title);
+      upper = true;
+      precinctPrefix = 'PRECINCT ';
+      break;
+    case '39167':
+      prefix = /^MEMBER OF COUNTY CENTRAL COMMITTEE - (DEMOCRAT|REPUBLICAN) - (.+)$/u.exec(title);
+      mixedCase = true;
+      toTitle = true;
+      break;
     default:
       return null;
   }
-  const party = prefix?.[1] ?? suffix?.[2],
-    precinct = prefix?.[2] ?? suffix?.[1];
-  return party && precinct ? { party, precinct } : null;
+  const rawParty = prefix?.[1] ?? suffix?.[2];
+  const rawPrecinct = (prefix?.[2] ?? suffix?.[1])?.trim();
+  if (!rawParty || !rawPrecinct) return null;
+  const party = rawParty.toUpperCase();
+  const formatted = toTitle
+    ? titleCasePrecinct(rawPrecinct)
+    : upper
+      ? rawPrecinct.toUpperCase()
+      : rawPrecinct;
+  return { party, precinct: precinctPrefix + formatted, mixedCase };
 }
 
 function office(title: string, fips: string) {
@@ -128,16 +212,19 @@ function office(title: string, fips: string) {
   const board = match ? null : boardLabel(title, fips);
   const precinct = match?.[2] ?? board?.precinct;
   const label = match?.[1] ?? board?.party;
-  return seat(precinct, label);
+  return seat(precinct, label, board?.mixedCase ?? false);
 }
 
-function seat(precinct?: string, label?: string) {
+function seat(precinct?: string, label?: string, mixedCase = false) {
+  const allowed = mixedCase
+    ? /^[A-Za-z0-9][A-Za-z0-9 .'/&-]{0,69}$/u
+    : /^[A-Z0-9][A-Z0-9 .'/&-]{0,69}$/u;
   if (
     !precinct ||
     !label ||
     !/^(?:D|R|DEM|REP|DEMOCRAT(?:IC)?|REPUBLICAN)$/u.test(label) ||
-    !/^[A-Z0-9][A-Z0-9 .'-]{0,69}$/u.test(precinct) ||
-    /\d{5}|\b(?:DEMOCRAT(?:IC)?|REPUBLICAN|COUNTY|WARD|VACANT)\b/u.test(precinct)
+    !allowed.test(precinct) ||
+    /\d{5}|\b(?:DEMOCRAT(?:IC)?|REPUBLICAN|COUNTY|WARD|VACANT)\b/iu.test(precinct)
   )
     return null;
   const party: CommitteeRow['party'] =
@@ -145,9 +232,23 @@ function seat(precinct?: string, label?: string) {
   return { party, precinct };
 }
 
-// Delaware prints the same office heading for both parties. Require two independent
+// These boards print the same office heading for both parties. Require two independent
 // single-seat cards, one explicit (D) and one (R). Never infer a party from order.
-const delawareTitle = 'MEMBER OF COUNTY CENTRAL COMMITTEE - ';
+const pairedBoards = new Set(['39041', '39147']);
+function pairedPrecinct(title: string, fips: string): string | null {
+  switch (fips) {
+    case '39041':
+      return title.startsWith('MEMBER OF COUNTY CENTRAL COMMITTEE - ')
+        ? title.slice('MEMBER OF COUNTY CENTRAL COMMITTEE - '.length)
+        : null;
+    case '39147': {
+      const m = /^Member of County Central Committee (.+)$/u.exec(title);
+      return m?.[1] ? 'PRECINCT ' + m[1].trim() : null;
+    }
+    default:
+      return null;
+  }
+}
 function completePair(
   row: CommitteeRow,
   counts: ReadonlyMap<string, number>,
@@ -201,7 +302,7 @@ export function parseCommittee(
   const seen = new Set<string>();
   const accepted = new Map<string, CommitteeRow>();
   const cardsOf = project ? new Map<CommitteeRow, CommitteeProof>() : null;
-  const pairs = fips === '39041' ? new Map<string, number>() : null;
+  const pairs = pairedBoards.has(fips) ? new Map<string, number>() : null;
   for (const card of cards.toArray()) {
     const heading = $(card).find('.officeHeader h2');
     const label = heading.find('span');
@@ -216,12 +317,13 @@ export function parseCommittee(
       );
     let key: ReturnType<typeof seat>;
     if (pairs) {
-      if (heading.length !== 1 || label.length !== 1 || !title.startsWith(delawareTitle)) {
+      const precinct =
+        heading.length === 1 && label.length === 1 ? pairedPrecinct(title, fips) : null;
+      if (precinct === null) {
         counts.invalid = cards.length;
         return { rows, asOf: null, counts };
       }
       // Include extra, vacant and malformed cards before considering the member line.
-      const precinct = title.slice(delawareTitle.length);
       pairs.set(precinct, (pairs.get(precinct) ?? 0) + 1);
       key = /\b(?:DEM|REP|LIB)\b/u.test(precinct) ? null : seat(precinct, member?.[2]);
     } else {

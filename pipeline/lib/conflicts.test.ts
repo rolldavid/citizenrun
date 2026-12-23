@@ -131,6 +131,17 @@ describe('the conflicts file', () => {
     ]);
   });
 
+  it("the derived holders' file is read after every other stage's", async () => {
+    const bucket = createMemoryBucket();
+    await writeConflicts({ bucket }, 's10-derive', 'ZZ', [conflict('fixture-derived', 'since')]);
+    await writeConflicts({ bucket }, 's11-lean', 'ZZ', [conflict('fixture-lean', 'since')]);
+    const read = await readConflicts({ bucket }, 'ZZ');
+    expect(read.map((found) => [found.stage, found.row_key])).toEqual([
+      ['s11-lean', 'fixture-lean'],
+      ['s10-derive', 'fixture-derived'],
+    ]);
+  });
+
   it('a count is a conflict value; a signed, decimal or zero-led number is not', () => {
     const counted = (value: string) =>
       conflict('tiger:county:99001', 'registered', {

@@ -10,6 +10,7 @@ WORKDIR /app
 # Dependency layer: changes only when the lockfile or workspace settings change.
 FROM base AS fetch
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 RUN pnpm fetch
 
 # Build layer: web export and service bundles.

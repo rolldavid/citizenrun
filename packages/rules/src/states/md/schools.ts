@@ -325,7 +325,7 @@ function primaryTracks(
       petitionOpens: null,
       petitionDue: null,
       fee: computed({ kind: 'fixed', cents: FEE_CENTS }, FILING_FEE),
-      signatures: null,
+      signatures: computed({ kind: 'none' } as const, closes.citation),
       // The waiver for inability to pay (§ 5-401(c)) is not a petition in lieu of the fee.
       alternatives: [],
       whereToFile: computed('the local board of elections of the county', WHERE_TO_FILE),
@@ -347,7 +347,7 @@ function generalTracks(contest: ContestRef, cal: HolidayCalendar): readonly Trac
       petitionOpens: null,
       petitionDue: null,
       fee: computed({ kind: 'none' } as const, WRITE_IN_NO_FEE),
-      signatures: null,
+      signatures: computed({ kind: 'none' } as const, WRITE_IN),
       alternatives: [],
       whereToFile: computed('the local board of elections of the county', WHERE_TO_FILE),
       withdrawalDeadline: null,

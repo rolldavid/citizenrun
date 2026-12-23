@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "cli": "tsx --env-file-if-exists=.env cli.ts",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "export NODE_OPTIONS=\"$NODE_OPTIONS --max-old-space-size=7168\" && tsc -p tsconfig.json",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.int.config.ts"
   },

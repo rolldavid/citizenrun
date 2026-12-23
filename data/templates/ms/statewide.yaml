@@ -486,7 +486,12 @@ statewide:
       source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
-    powers: []
+    powers:
+      - power: soil-water-conservation
+        relevance: 2
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2016/html/SB/2300-2399/SB2361IN.htm'
+        quote: 'State Soil and Water Conservation Commission shall be constituted as follows: (a) Eleven (11) voting members: (i) The Commissioner of Agriculture and Commerce;'
+        citation: 'Miss. Code Ann. § 69-27-9(1)(a)(i)'
     pay:
       kind: 'salary'
       amount_cents: 12000000

@@ -294,6 +294,10 @@ function notification(office: OfficeRef, year: number, holidays: StateHolidays):
     closesTime: computed(NOON, NOTIFICATION_DAY),
     // The party's state or county chair sets the fee, at most 1% of the term's salary (§ 3103(b)):
     // no amount the code fixes.
+    signatures: computed(
+      { kind: 'none' },
+      isDistrict(office) ? DISTRICT_NOTICE_PLACE : STATE_NOTICE_PLACE,
+    ),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',
@@ -341,6 +345,7 @@ function writeIn(office: OfficeRef, contest: ContestRef, holidays: StateHolidays
   const last = roll(`${String(year)}-09-20`, 'next_business_day', holidays(year));
   return track('write_in', computed(last, WRITE_IN_DAY), {
     closesTime: computed(HALF_PAST_FOUR, WRITE_IN_DAY),
+    signatures: computed({ kind: 'none' }, WRITE_IN_DAY),
     whereToFile: computed(
       isDistrict(office)
         ? 'The Department of Elections office for the county in which the election is held'

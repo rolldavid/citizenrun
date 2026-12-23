@@ -164,7 +164,7 @@ describe('Nebraska courts part', () => {
     expect(track?.track).toBe('incumbent');
     expect(track?.opensOn).toBeNull();
     expect(track?.fee).toBeNull();
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.whereToFile?.value).toBe('the Secretary of State');
     expect(track?.whereToFile?.citation.citation).toBe('Neb. Rev. Stat. 24-814(1)');
     // 32-206(3) states the hour: 5 p.m.

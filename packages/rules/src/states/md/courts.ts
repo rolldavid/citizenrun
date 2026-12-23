@@ -531,6 +531,7 @@ function certificate(office: OfficeRef, contestDate: IsoDate, holidays: StateHol
     closesOn: closes,
     closesTime: computed('21:00', hour),
     fee: computed({ kind: 'fixed', cents: 2500 }, FEE),
+    signatures: computed({ kind: 'none' }, closes.citation),
     whereToFile: whereToFile(office),
     withdrawalDeadline: withdrawalDay(year, primary, closes.value, holidays),
   });
@@ -561,6 +562,7 @@ function writeIn(office: OfficeRef, election: IsoDate, holidays: StateHolidays):
     closesOn: closes,
     closesTime: computed('17:00', oneTime === undefined ? WRITE_IN : oneTime.citation),
     fee: computed({ kind: 'none' }, NO_FEE_WRITE_IN),
+    signatures: computed({ kind: 'none' }, closes.citation),
     whereToFile: computed(whereToFile(office).value, WRITE_IN_WHERE),
   });
 }

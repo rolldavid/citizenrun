@@ -147,8 +147,9 @@ const D165_THROTTLING = {
   uploadThroughputKbps: 750,
   cpuSlowdownMultiplier: 4,
 };
-const LIGHTHOUSE_TEST_TIMEOUT_MS = 240_000;
-const LIGHTHOUSE_SPAWN_TIMEOUT_MS = 220_000;
+/** The runner's three attempts at a run, each stopped after 180 seconds, and its own start. */
+const LIGHTHOUSE_SPAWN_TIMEOUT_MS = 3 * 180_000 + 30_000;
+const LIGHTHOUSE_TEST_TIMEOUT_MS = LIGHTHOUSE_SPAWN_TIMEOUT_MS + 30_000;
 const NO_CANDIDACY = {
   type: 'owner-check',
   description:
@@ -194,6 +195,9 @@ const LighthouseRecordSchema = z
                 lcpElement: z
                   .object({ selector: z.string().nullable(), snippet: z.string().nullable() })
                   .nullable(),
+                lcpPaint: z
+                  .object({ nodeName: z.string().nullable(), imageUrl: z.string().nullable() })
+                  .nullable(),
               })
               .loose(),
           ),
@@ -203,13 +207,15 @@ const LighthouseRecordSchema = z
   })
   .loose();
 
-/** The failed runs of each page of a record, read when the runner exits non-zero. */
+/** Every failed attempt of each page of a record, read when the runner exits non-zero. */
 const LighthouseFailuresSchema = z
   .object({
     pages: z.array(
       z
         .object({
-          failedRuns: z.array(z.object({ run: z.number(), reason: z.string() }).loose()),
+          failedAttempts: z.array(
+            z.object({ run: z.number(), attempt: z.number(), reason: z.string() }).loose(),
+          ),
         })
         .loose(),
     ),
@@ -309,6 +315,28 @@ async function signedInContext(browser: Browser, testInfo: TestInfo): Promise<Br
     storageState: await signedInState(browser, baseUrlOf(testInfo), SIGNED_IN),
     extraHTTPHeaders: { 'x-real-ip': SIGNED_IN.address },
   });
+}
+
+/** The paths of the images the server's #os-hero offers on a page, for either color scheme. */
+async function heroImages(browser: Browser, path: string): Promise<string[]> {
+  const context = await visitorContext(browser);
+  try {
+    const answer = await context.request.get(path);
+    expect(answer.status(), path).toBe(200);
+    const page = await context.newPage();
+    const sources = await page.evaluate(
+      (html) =>
+        [
+          ...new DOMParser()
+            .parseFromString(html, 'text/html')
+            .querySelectorAll('#os-hero img, #os-hero source'),
+        ].map((each) => each.getAttribute('src') ?? each.getAttribute('srcset') ?? ''),
+      await answer.text(),
+    );
+    return sources.map((source) => new URL(source, answer.url()).pathname);
+  } finally {
+    await context.close();
+  }
 }
 
 /** Sums every layout shift without recent input into a test-only global the page never reads. */
@@ -672,7 +700,10 @@ test.describe('the public pages are taken over from the server', () => {
     }
   });
 
-  test("the office page passes D-165's Lighthouse preset", async ({ baseURL }, testInfo) => {
+  test("the office page passes D-165's Lighthouse preset", async ({
+    browser,
+    baseURL,
+  }, testInfo) => {
     test.setTimeout(LIGHTHOUSE_TEST_TIMEOUT_MS);
     if (baseURL === undefined) {
       throw new Error('The project has no base URL');
@@ -709,15 +740,15 @@ test.describe('the public pages are taken over from the server', () => {
         resolveRun(exitCode);
       });
     });
-    // A failed run's reason (the end of Lighthouse's error output) names why it exited non-zero.
+    // A failed attempt's reason (the end of Lighthouse's error output) names why it gave no result.
     const failed = existsSync(out)
       ? JSON.stringify(
           LighthouseFailuresSchema.parse(JSON.parse(readFileSync(out, 'utf8'))).pages.map(
-            (each) => each.failedRuns,
+            (each) => each.failedAttempts,
           ),
         )
       : 'no record';
-    expect(code, `perf:lighthouse exits 0; failed runs: ${failed}`).toBe(0);
+    expect(code, `perf:lighthouse exits 0; failed attempts: ${failed}`).toBe(0);
     await testInfo.attach('lighthouse.json', { path: out, contentType: 'application/json' });
     const record = LighthouseRecordSchema.parse(JSON.parse(readFileSync(out, 'utf8')));
     expect(record.settings).toEqual({
@@ -731,9 +762,23 @@ test.describe('the public pages are taken over from the server', () => {
     const [run] = runs;
     expect(run?.lcpMs, 'largest paint').toBeLessThan(LCP_MAX_MS);
     expect(run?.cls, 'layout shift').toBeLessThan(LAYOUT_SHIFT_MAX);
-    // The largest paint is the injected hero.
-    const element = `${run?.lcpElement?.selector ?? ''} ${run?.lcpElement?.snippet ?? ''}`;
-    expect(element).toContain('os-hero');
+    // The largest paint is the injected hero. The app removes the hero when it takes over, and once
+    // the browser has also freed it Lighthouse cannot look it up; the trace, written at the paint,
+    // still gives the element's class or its image, which only the hero draws.
+    const found = `${run?.lcpElement?.selector ?? ''} ${run?.lcpElement?.snippet ?? ''}`.trim();
+    const image = run?.lcpPaint?.imageUrl ?? null;
+    if (image !== null) {
+      expect(
+        await heroImages(browser, path),
+        'the largest paint is an image of the hero',
+      ).toContain(new URL(image).pathname);
+    }
+    if (found !== '' || image === null) {
+      expect(
+        found === '' ? run?.lcpPaint?.nodeName : found,
+        'the largest paint is in the hero',
+      ).toContain('os-hero');
+    }
   });
 
   test('information links open the server pages', async ({ browser }, testInfo) => {

@@ -223,7 +223,7 @@ function statementTracks(contest: ContestRef): readonly TrackOut[] {
       petitionOpens: null,
       petitionDue: null,
       fee: null,
-      signatures: null,
+      signatures: computed({ kind: 'none' }, STATEMENT),
       alternatives: [],
       whereToFile: computed(
         'the authority responsible by law for conducting the election',
@@ -339,6 +339,12 @@ const PETITION_STATEWIDE = cite(
   'The petition must be certified to the State Election Commission in the case of national, state, circuit, and multicounty district offices; with the county board of voter registration and elections in the case of countywide or less than countywide offices with the exception of municipal offices',
   '1984-05-24',
 );
+const PETITION_NO_FEE = cite(
+  'South Carolina Election Commission, Candidates',
+  'https://scvotes.gov/candidates/',
+  'Generally, there are no filing fees for petition candidates. However, it is possible for a local jurisdiction, such as a municipality, to require a filing fee in addition to a petition.',
+  ACT_142_FROM,
+);
 
 function isStatewide(office: OfficeRef): boolean {
   return office.jurisdictionKind === 'state';
@@ -382,7 +388,7 @@ function partyPrimaryTrack(
     petitionOpens: null,
     petitionDue: null,
     fee: primaryFee(office, window.fee),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, window.window),
     alternatives: [],
     whereToFile: isStatewide(office)
       ? computed('the State Election Commission', window.statewide)
@@ -400,7 +406,7 @@ function independentTrack(office: OfficeRef, contest: ContestRef): TrackOut {
     closesTime: computed(NOON, PETITION_DUE),
     petitionOpens: null,
     petitionDue: due,
-    fee: null,
+    fee: computed({ kind: 'none' }, PETITION_NO_FEE),
     // Five percent of the registered electors, at most ten thousand (the cap is in the citation).
     signatures: computed<SignatureRule>(
       { kind: 'percent_of_registered', percent: 5 },

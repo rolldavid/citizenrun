@@ -197,7 +197,7 @@ describe('New Hampshire municipal family', () => {
     expect(track?.withdrawalDeadline?.value).toBe('2026-01-30');
     expect(track?.whereToFile?.value).toBe('the town clerk');
     expect(track?.fee).toBeNull();
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
   });
 
   it('a town on the unofficial ballot files nothing', () => {

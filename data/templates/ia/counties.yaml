@@ -43,7 +43,52 @@ government_types:
           source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
           quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
           citation: 'Iowa Code § 43.3'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/335.3.pdf'
+            quote: 'Subject to section 335.2, the board of supervisors may by ordinance regulate and restrict the height, number of structures, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes, and may regulate, restrict, and prohibit the use for residential purposes of tents, trailers, and portable or potentially portable structures.'
+            citation: 'Iowa Code § 335.3(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.304.pdf'
+            quote: 'The power to adopt, administer, and enforce the state building code shall be exercised in accordance with chapter 103A. The power to adopt by ordinance, administer, and enforce a county building code, is subject to the following restrictions:'
+            citation: 'Iowa Code § 331.304(2)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/427B.1.pdf'
+            quote: 'A city council, or a county board of supervisors as authorized by section 427B.2, may provide by ordinance for a partial exemption from property taxation of the actual value added to industrial real estate by the new construction of industrial real estate, research-service facilities, warehouses, distribution centers and the acquisition of or improvement to machinery and equipment assessed as real estate pursuant to section 427A.1, subsection 1, paragraph “e”.'
+            citation: 'Iowa Code § 427B.1(2)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.658.pdf'
+            quote: 'The county shall pay the costs of the board and care of the prisoners in the county jail, which costs, in the board’s judgment, are necessary to enable the sheriff to carry out the sheriff’s duties under this section.'
+            citation: 'Iowa Code § 331.658(2)'
+          - power: 'public-health-programs'
+            relevance: 1
+            source_url: 'https://www.legis.iowa.gov/docs/code/137.105.pdf'
+            quote: 'All members of a county board shall be appointed by the county board of supervisors.'
+            citation: 'Iowa Code § 137.105(1)(b) (the county board of health)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/309.67.pdf'
+            quote: 'The county board of supervisors is charged with the duty of establishing policies and providing adequate funds to properly maintain the secondary road system.'
+            citation: 'Iowa Code § 309.67'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.423.pdf'
+            quote: 'Annually, the board may certify basic levies, subject to the following limits:'
+            citation: 'Iowa Code § 331.423'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/20.9.pdf'
+            quote: 'For negotiations regarding a bargaining unit that does not have at least thirty percent of members who are public safety employees, the public employer and the employee organization shall meet at reasonable times, including meetings reasonably in advance of the public employer’s budget-making process, to negotiate in good faith with respect to base wages and other matters mutually agreed upon.'
+            citation: 'Iowa Code § 20.9(1); a county is a public employer (§ 20.3(10)), and a power of a county is vested in the board (§ 331.301(2))'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.383.pdf'
+            quote: 'The board shall ensure that the county commissioner of elections conducts primary, general, city, school, and special elections in accordance with applicable state law.'
+            citation: 'Iowa Code § 331.383'
         pay: null
         pay_range: null
         benefits: null

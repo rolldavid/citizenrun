@@ -282,6 +282,7 @@ function writeIn(general: IsoDate, holidays: StateHolidays): TrackOut {
     opensOn: computed(daysBefore(primary, 84), rule.citation),
     closesOn: lastDay(daysBefore(general, rule.lastDayBefore), rule.citation, holidays),
     closesTime: computed('17:00', WRITE_IN_HOUR),
+    signatures: computed<SignatureRule>({ kind: 'none' }, rule.citation),
     whereToFile: computed('the filing office for the office sought', WRITE_IN_WHERE),
   });
 }

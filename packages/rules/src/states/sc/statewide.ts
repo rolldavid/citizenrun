@@ -216,6 +216,17 @@ const PETITION_FILED_WITH = cite(
   CODE_T7C11,
   'The petition must be certified to the State Election Commission in the case of national, state, circuit, and multicounty district offices;',
 );
+const SEC_CANDIDATES = 'https://scvotes.gov/candidates/';
+const PETITION_NO_FEE = cite(
+  'South Carolina Election Commission, Candidates',
+  SEC_CANDIDATES,
+  'Generally, there are no filing fees for petition candidates. However, it is possible for a local jurisdiction, such as a municipality, to require a filing fee in addition to a petition.',
+);
+const PETITION_LEGISLATIVE_WHERE = cite(
+  'South Carolina Election Commission, Candidates',
+  SEC_CANDIDATES,
+  'All petition candidates for State Senate, State House of Representatives, and Solicitor file with the State Election Commission, regardless of whether they are multi-county or not.',
+);
 const WITHDRAWAL = cite(
   'S.C. Code § 7-13-390',
   CODE_T7C13,
@@ -377,6 +388,7 @@ function partyPrimaryTrack(office: OfficeRef, c: ContestRef, holidays: StateHoli
       citation: period.citation,
     },
     fee: fee(office, period.fee),
+    signatures: { value: { kind: 'none' }, citation: period.citation },
     whereToFile: legislative
       ? {
           value:
@@ -405,10 +417,10 @@ function petitionTrack(office: OfficeRef, c: ContestRef): TrackOut {
   return {
     ...emptyTrack('independent', { value: due, citation: PETITION_DUE }, PETITION_DUE),
     petitionDue: { value: due, citation: PETITION_DUE },
+    fee: { value: { kind: 'none' }, citation: PETITION_NO_FEE },
     signatures,
-    // A legislative district within one county files with that county's board (§ 7-11-70).
     whereToFile: legislative
-      ? null
+      ? { value: 'The State Election Commission', citation: PETITION_LEGISLATIVE_WHERE }
       : { value: 'The State Election Commission', citation: PETITION_FILED_WITH },
     withdrawalDeadline: { value: addDays(c.date, -30), citation: WITHDRAWAL },
   };

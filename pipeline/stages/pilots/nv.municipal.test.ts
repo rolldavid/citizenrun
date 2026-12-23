@@ -536,9 +536,11 @@ describe('Nevada statute pass, municipal', () => {
       ['zoning-land-use', 2, YERINGTON_CHARTER],
       ['property-tax-levy', 2, YERINGTON_CHARTER],
     ]);
-    // Reno's city attorney has no powers written; Sparks's carries its charter criminal and
-    // contract-approval duties (§§ 3.055, 3.050(1)(e)).
-    expect(entry('reno-city-attorney').powers).toEqual([]);
+    // Reno's city attorney carries NRS 7.105(1)(a) prosecution authority; Sparks's carries its
+    // charter criminal and contract-approval duties (§§ 3.055, 3.050(1)(e)).
+    expect(
+      entry('reno-city-attorney').powers.map((p): PowerRow => [p.power, p.relevance, p.source_url]),
+    ).toEqual([['charging-decisions', 2, `${LEG}/NRS/NRS-007.html`]]);
     expect(
       entry('sparks-city-attorney').powers.map((p): PowerRow => [
         p.power,

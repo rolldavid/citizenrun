@@ -61,3 +61,7 @@ export const revealApproximate = reveal(
   fixtureLocationResult([...FIXTURE_REVEAL_DISTRICTS, ...FIXTURE_REVEAL_APPROXIMATE], 38, 'approx'),
   LIVE_MAP,
 ) satisfies DistrictRevealViewModel;
+
+// Mid-sequence: 6 of the 14 drawn. A view-model holds no step, so this is the fourteen as an object
+// of its own, and the screen registry holds the reveal at its sixth district.
+export const revealSequence: DistrictRevealViewModel = { ...revealFourteen };

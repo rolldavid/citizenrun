@@ -200,7 +200,7 @@ describe('Kansas party part', () => {
         petitionOpens: null,
         petitionDue: null,
         fee: { value: { kind: 'none' }, citation: NO_FEE },
-        signatures: null,
+        signatures: { value: { kind: 'none' }, citation: DEADLINE },
         alternatives: [],
         whereToFile: { value: 'the office of the county election officer', citation: WHERE },
         withdrawalDeadline: { value: '2026-06-01', citation: WITHDRAWAL },

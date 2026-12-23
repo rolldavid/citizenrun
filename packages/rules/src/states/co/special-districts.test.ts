@@ -65,7 +65,7 @@ describe('CO special-district rules', () => {
     expect(nomination?.closesOn.value).toBe('2027-02-26');
     expect(nomination?.closesOn.citation.citation).toBe('C.R.S. 1-13.5-303(1)');
     expect(nomination?.closesTime).toBeNull();
-    expect(nomination?.signatures).toBeNull();
+    expect(nomination?.signatures?.value).toEqual({ kind: 'none' });
     expect(nomination?.whereToFile?.citation.citation).toBe('C.R.S. 1-13.5-303(4)');
     // 1-13.5-305: sixty-four days before is Monday 1 March 2027.
     expect(tracks.find((t) => t.track === 'write_in')?.closesOn.value).toBe('2027-03-01');
@@ -210,7 +210,7 @@ describe('CO special-district rules', () => {
       closesOn: { value: '2027-03-01' },
       closesTime: null,
       fee: null,
-      signatures: null,
+      signatures: { value: { kind: 'none' } },
       whereToFile: {
         value: 'the designated election official',
         citation: { quote: expect.stringContaining('an affidavit of intent') },

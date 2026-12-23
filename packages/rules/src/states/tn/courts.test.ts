@@ -224,11 +224,10 @@ describe('Tennessee courts part', () => {
       expect(
         track?.closesOn.citation.sourceUrl.startsWith('https://www.electionsshelbytn.gov/'),
       ).toBe(true);
-      // No value the calendar does not state.
-      expect(track?.signatures).toBeNull();
-      expect(track?.fee).toBeNull();
-      expect(track?.whereToFile).toBeNull();
-      expect(track?.petitionDue).toBeNull();
+      expect(track?.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
+      expect(track?.fee?.value).toEqual({ kind: 'none' });
+      expect(track?.whereToFile?.value).toBe('the county election commission');
+      expect(track?.petitionDue?.value).toBe(e.qualifyingDeadline);
     }
   });
 

@@ -253,6 +253,13 @@ const NEW_WRITE_IN_CLERK = cite(
   'The declaration of intent must be filed with the secretary of state or election administrator, depending on where a declaration of nomination for the desired office is required to be filed under 13-10-201, or with the school district clerk for a school district office.',
   HB_406_FROM,
 );
+const OLD_NO_TRUSTEE_FEE = cite(
+  'MCA 20-3-311; MCA 13-10-202(6)',
+  'https://archive.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0110/0200-0030-0030-0110.html',
+  'The members of the trustees of any district may not receive compensation for their services as trustees … (6) for officers of political parties, presidential electors, and officers who receive no salary or fees, no filing fee is required.',
+  SERVED_FROM,
+  BEFORE_HB_406,
+);
 const NO_TRUSTEE_FEE = cite(
   'Yellowstone County Elections, Candidate Filing, School District Elections',
   YELLOWSTONE,
@@ -277,7 +284,7 @@ const TRUSTEE_RULES: readonly Versioned<TrusteeRule>[] = [
       writeInTime: OLD_WRITE_IN,
       whereToFile: computed('the clerk of the district', OLD_FILES_WITH_CLERK),
       writeInWhereToFile: computed('the clerk of the district', OLD_WRITE_IN_CLERK),
-      fee: null,
+      fee: computed({ kind: 'none' }, OLD_NO_TRUSTEE_FEE),
     },
   },
   {

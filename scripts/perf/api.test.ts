@@ -20,16 +20,37 @@ import {
   fundingSchedule,
   locationSchedule,
   main,
+  MODEL_ARM_WAIT_MS,
+  MODEL_SOURCE_BUCKET,
+  PerfStop,
+  STANDIN_DATA_BUCKET,
+  SYNTHETIC_MODELS_SOURCE,
+  assertLocalStore,
+  assertStandInDatabase,
+  checkMeasuringAccount,
+  feedOnlySchedule,
   mineStateCheck,
+  modelObjectKeys,
   nearestRankP95,
   parsePerfApiArgs,
   readPeopleFile,
   recordPathFor,
   recordsSchedule,
+  rankerVersionString,
   serverTimingMs,
+  snapshotArmMatches,
+  withFeedArm,
   writeRecordFile,
 } from './api.ts';
-import type { PartStat, PerfDeps, RunMeta } from './api.ts';
+import type {
+  FeedArmDb,
+  FeedArmPorts,
+  FeedArmStore,
+  PartStat,
+  PerfDeps,
+  QueryRow,
+  RunMeta,
+} from './api.ts';
 import { PERF_ACCOUNT_PATTERN as SHARED_PATTERN } from './perf-account.ts';
 import { CAPITOLS, PERF_POINTS } from './points.ts';
 
@@ -395,7 +416,12 @@ type Overrides = {
   officeDur?: (index: number) => number;
   locationTiming?: boolean;
   searchStatus?: (index: number) => number;
+  me?: { id: string; personalize: boolean };
 };
+
+/** An account id outside the permanent holdout, and one inside it (L-feed-arm). */
+const SERVED_ID = '01960000-0000-7000-8000-000000000001';
+const HOLDOUT_ID = '01960000-0000-7000-8000-000000000008';
 
 function slugOf(i: number): string {
   return `fixture-office-${String(i).padStart(3, '0')}`;
@@ -475,7 +501,11 @@ function harness(
         return error(401, 'unauthenticated');
       }
       if (method === 'GET' && path === '/v1/me') {
-        return json(200, { onboardingStep: needsLocation ? 'location' : 'done' });
+        return json(200, {
+          id: overrides.me?.id ?? SERVED_ID,
+          personalize: overrides.me?.personalize ?? true,
+          onboardingStep: needsLocation ? 'location' : 'done',
+        });
       }
       if (method === 'POST' && path === '/v1/me/onboarding/skip' && raw === '{"step":"location"}') {
         needsLocation = false;
@@ -1379,5 +1409,791 @@ describe('the records run (PC12C-39, E-REC-01)', () => {
       pass: false,
       route: 'E-REC-01',
     });
+  });
+});
+
+describe('feed-arm runs (L-feed-arm)', () => {
+  const VERSION = '20270316-aaaaaaa';
+  const ARM_OUT = '/p/m13-api-feed-model.json';
+
+  it('the feed arm takes one output', () => {
+    const args = parsePerfApiArgs([
+      '--base-url',
+      BASE,
+      '--feed-arm',
+      'rules',
+      '--out',
+      '/tmp/a.json',
+    ]);
+    expect(args).toMatchObject({
+      feedArm: 'rules',
+      out: '/tmp/a.json',
+      outDir: null,
+      modelSetup: true,
+      modelsVersion: null,
+      listDataModels: false,
+      budgets: ['BUD-api-feed'],
+      databaseUrl: 'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_standin',
+    });
+    const dir = parsePerfApiArgs([
+      '--base-url',
+      BASE,
+      '--feed-arm',
+      'rules',
+      '--out-dir',
+      '/tmp/x',
+      '--prefix',
+      'm13-',
+    ]);
+    expect(recordPathFor(dir, 'BUD-api-feed')).toBe('/tmp/x/m13-BUD-api-feed.json');
+    expect(argsError(['--base-url', BASE, '--feed-arm', 'rules']).message).toContain('--out');
+    expect(
+      argsError([
+        '--base-url',
+        BASE,
+        '--feed-arm',
+        'rules',
+        '--out',
+        '/tmp/a.json',
+        '--out-dir',
+        '/tmp/x',
+      ]).message,
+    ).toContain('--out-dir');
+    expect(argsError(['--base-url', BASE, '--feed-arm', 'both', '--out', 'a.json']).message).toBe(
+      '--feed-arm must be rules or model',
+    );
+  });
+
+  it('the model arm needs a version', () => {
+    const missing = argsError(['--base-url', BASE, '--feed-arm', 'model', '--out', '/tmp/a.json']);
+    expect(missing.message).toContain('--models-version');
+    const malformed = argsError([
+      '--base-url',
+      BASE,
+      '--feed-arm',
+      'model',
+      '--out',
+      '/tmp/a.json',
+      '--models-version',
+      '2027-03-16',
+    ]);
+    expect(malformed.message).toContain('--models-version');
+    expect(malformed.message).not.toContain('2027-03-16');
+    const onRules = argsError([
+      '--base-url',
+      BASE,
+      '--feed-arm',
+      'rules',
+      '--out',
+      '/tmp/a.json',
+      '--models-version',
+      VERSION,
+    ]);
+    expect(onRules.message).toContain('--models-version');
+    expect(
+      argsError(['--base-url', BASE, '--out', OUT, '--models-version', VERSION]).message,
+    ).toContain('--models-version');
+  });
+
+  it('the feed arm is local unless the owner set the models up', () => {
+    const staging = [
+      '--feed-arm',
+      'model',
+      '--models-version',
+      VERSION,
+      '--out',
+      '/tmp/a.json',
+      '--base-url',
+      'https://staging.example.test',
+    ];
+    const error = argsError(staging);
+    expect(error.message).toContain('--base-url');
+    expect(error.message).not.toContain('staging.example.test');
+    const args = parsePerfApiArgs([...staging, '--no-model-setup']);
+    expect(args.modelSetup).toBe(false);
+    expect(args.feedArm).toBe('model');
+    expect(args.modelsVersion).toBe(VERSION);
+    expect(
+      argsError(['--base-url', 'http://127.0.0.1:8080', '--feed-arm', 'rules', '--out', 'a.json'])
+        .message,
+    ).toContain('--base-url');
+    expect(
+      parsePerfApiArgs(['--base-url', `${BASE}/`, '--feed-arm', 'rules', '--out', 'a.json'])
+        .baseUrl,
+    ).toBe(BASE);
+    const otherDb = argsError([
+      '--base-url',
+      BASE,
+      '--feed-arm',
+      'rules',
+      '--out',
+      'a.json',
+      '--database-url',
+      'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_e2e',
+    ]);
+    expect(otherDb.message).toContain('--database-url');
+    expect(
+      argsError(['--base-url', BASE, '--out', OUT, '--database-url', 'postgresql://localhost/x'])
+        .message,
+    ).toContain('--database-url');
+  });
+
+  it('no setup only on the model arm', () => {
+    expect(
+      argsError(['--base-url', BASE, '--feed-arm', 'rules', '--no-model-setup', '--out', 'a.json'])
+        .message,
+    ).toContain('--no-model-setup');
+    expect(argsError(['--base-url', BASE, '--no-model-setup', '--out', OUT]).message).toContain(
+      '--no-model-setup',
+    );
+  });
+
+  it('the feed arm and the address run exclude each other', () => {
+    const error = argsError([
+      '--base-url',
+      BASE,
+      '--feed-arm',
+      'rules',
+      '--address',
+      '--out',
+      'a.json',
+    ]);
+    expect(error.message).toContain('--feed-arm');
+    expect(error.message).toContain('--address');
+    expect(
+      argsError([
+        '--base-url',
+        BASE,
+        '--feed-arm',
+        'rules',
+        '--budgets',
+        'BUD-api-feed',
+        '--out-dir',
+        '/tmp/x',
+      ]).message,
+    ).toContain('--budgets');
+  });
+
+  it('the stand-in database only', () => {
+    for (const url of [
+      'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_e2e',
+      'postgresql://citizenrun:secretpass@db.example.test:5432/citizenrun_standin',
+    ]) {
+      let caught: unknown = null;
+      try {
+        assertStandInDatabase(url);
+      } catch (error) {
+        caught = error;
+      }
+      expect(caught).toBeInstanceOf(PerfArgsError);
+      const message = (caught as Error).message;
+      expect(message).not.toContain('citizenrun_e2e');
+      expect(message).not.toContain('db.example.test');
+      expect(message).not.toContain('secretpass');
+    }
+    expect(() => {
+      assertStandInDatabase('postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_standin');
+    }).not.toThrow();
+    expect(() => {
+      assertStandInDatabase('postgres://citizenrun:citizenrun@127.0.0.1:55432/citizenrun_standin');
+    }).not.toThrow();
+  });
+
+  it('the local store only', () => {
+    expect(() => {
+      assertLocalStore('https://t3.storageapi.dev');
+    }).toThrow(PerfArgsError);
+    expect(() => {
+      assertLocalStore('http://localhost:8333');
+    }).not.toThrow();
+  });
+
+  it('listing takes nothing else', () => {
+    const args = parsePerfApiArgs(['--list-data-models']);
+    expect(args.listDataModels).toBe(true);
+    expect(argsError(['--list-data-models', '--feed-arm', 'rules']).message).toContain(
+      '--list-data-models',
+    );
+    expect(argsError(['--list-data-models', '--base-url', BASE]).message).toContain(
+      '--list-data-models',
+    );
+  });
+
+  it('the feed-only schedule', () => {
+    const calls = feedOnlySchedule();
+    expect(calls.filter((call) => call.kind === 'location')).toHaveLength(10);
+    expect(calls.filter((call) => call.kind === 'feed')).toHaveLength(60);
+    expect(calls).toEqual(locationSchedule(20).slice(0, 70));
+    for (let point = 0; point < 10; point += 1) {
+      const group = calls.slice(point * 7, point * 7 + 7);
+      expect(group[0]).toMatchObject({ kind: 'location', pointIndex: point });
+      for (let build = 1; build < 7; build += 1) {
+        expect(group[build]).toMatchObject({ kind: 'feed', pointIndex: point });
+        if (build > 1) {
+          expect((group[build]?.atMs ?? 0) - (group[build - 1]?.atMs ?? 0)).toBe(31_000);
+        }
+      }
+    }
+    const locations = calls.filter((call) => call.kind === 'location').map((call) => call.atMs);
+    for (let i = 1; i < locations.length; i += 1) {
+      expect((locations[i] ?? 0) - (locations[i - 1] ?? 0)).toBeGreaterThanOrEqual(6_000);
+    }
+  });
+
+  it('the measuring account', () => {
+    const stopOf = (me: { id: string; personalize: boolean }, arm: 'rules' | 'model') => {
+      try {
+        checkMeasuringAccount(me, arm);
+      } catch (error) {
+        return error;
+      }
+      return null;
+    };
+    const holdout = stopOf({ id: HOLDOUT_ID, personalize: true }, 'model');
+    expect(holdout).toBeInstanceOf(PerfStop);
+    expect((holdout as PerfStop).reason).toBe('holdout_account');
+    const off = stopOf({ id: SERVED_ID, personalize: false }, 'model');
+    expect(off).toBeInstanceOf(PerfStop);
+    expect((off as PerfStop).reason).toBe('personalize_off');
+    expect(stopOf({ id: SERVED_ID, personalize: true }, 'model')).toBeNull();
+    expect(stopOf({ id: HOLDOUT_ID, personalize: true }, 'rules')).toBeNull();
+  });
+
+  it('the copied keys', () => {
+    const keys = modelObjectKeys(VERSION);
+    expect(keys).toHaveLength(9);
+    const expected = ['feed_engage', 'feed_deep', 'feed_hide'].flatMap((name) =>
+      ['model', 'metrics', 'parity'].map((file) => `models/${name}/${VERSION}/${file}.json`),
+    );
+    expect(keys).toEqual(expected);
+    expect(rankerVersionString(VERSION)).toBe(`${VERSION}+${VERSION}+${VERSION}`);
+  });
+
+  it('the arm of a snapshot', () => {
+    const model = { arm: 'model' as const, modelVersion: rankerVersionString(VERSION) };
+    const rules = { arm: 'rules' as const, modelVersion: null };
+    expect(
+      snapshotArmMatches(model, { arm: 'model', model_version: rankerVersionString(VERSION) }),
+    ).toBe(true);
+    expect(
+      snapshotArmMatches(model, {
+        arm: 'model',
+        model_version: rankerVersionString('20270317-bbbbbbb'),
+      }),
+    ).toBe(false);
+    expect(snapshotArmMatches(model, { arm: 'rules', model_version: null })).toBe(false);
+    expect(snapshotArmMatches(rules, { arm: 'rules', model_version: null })).toBe(true);
+  });
+
+  it('a feed-arm record holds no account', () => {
+    const meta: RunMeta = {
+      date: '2027-03-16T10:00:00.000Z',
+      gitSha: 'b'.repeat(40),
+      environment: 'local',
+      device: { kind: 'host', model: 'Fixture1,1', cpu: 'Fixture CPU', memoryGb: 16 },
+      notes: ['run as load_14'],
+    };
+    const samples = Array.from({ length: 60 }, (_, i) => 100 + i);
+    const sized = { version: VERSION, bytes: 4_200_000, trees: 300 };
+    const record = withFeedArm(buildRecord('BUD-api-feed', samples, meta), {
+      arm: 'model',
+      modelVersion: rankerVersionString(VERSION),
+      models: { feed_engage: sized, feed_deep: sized, feed_hide: sized },
+      armCheck: 'feed_snapshots',
+      modelsSource: SYNTHETIC_MODELS_SOURCE,
+      modelsBytesSource: 'stored',
+    });
+    const text = JSON.stringify(record);
+    expect(text).not.toContain('@');
+    expect(text).not.toContain('123456');
+    expect(record).toMatchObject({
+      arm: 'model',
+      modelVersion: rankerVersionString(VERSION),
+      models: { feed_engage: sized },
+      sampleSize: 60,
+      statistic: { valueMs: 156 },
+    });
+    const keys = Object.keys(record);
+    expect(keys.slice(-6)).toEqual([
+      'arm',
+      'modelVersion',
+      'models',
+      'armCheck',
+      'modelsSource',
+      'modelsBytesSource',
+    ]);
+    expect(keys.slice(0, 2)).toEqual(['budget', 'date']);
+  });
+
+  // A stand-in in memory: model_versions, feed_snapshots, users, the two buckets and the clock.
+
+  type ModelRow = {
+    id: string;
+    name: string;
+    version: string;
+    status: 'candidate' | 'active' | 'retired';
+    hasModel: boolean;
+    retiredAt: number | null;
+  };
+
+  function standIn(
+    h: ReturnType<typeof harness>,
+    options: {
+      snapshot?: (build: number) => { arm: string; model_version: string | null } | null;
+      registers?: boolean;
+      rows?: ModelRow[];
+      userId?: string;
+      source?: boolean;
+    } = {},
+  ) {
+    const rows: ModelRow[] = options.rows ?? [];
+    const buckets = new Map<string, Map<string, Uint8Array>>([
+      [MODEL_SOURCE_BUCKET, new Map()],
+      [STANDIN_DATA_BUCKET, new Map()],
+    ]);
+    const encode = (text: string) => new TextEncoder().encode(text);
+    if (options.source ?? true) {
+      for (const key of modelObjectKeys(VERSION)) {
+        const body = key.endsWith('/model.json')
+          ? JSON.stringify({ format: 'gbdt-v1', trees: Array.from({ length: 300 }, () => ({})) })
+          : '{}';
+        buckets.get(MODEL_SOURCE_BUCKET)?.set(key, encode(body));
+      }
+    }
+    const log: string[] = [];
+    let dbOpen = 0;
+    let dbClosed = 0;
+    let enqueued = 0;
+    let signalHandler: (() => Promise<void>) | null = null;
+    let uninstalled = 0;
+    let snapshotBuild = 0;
+    const nowMs = () => h.deps.nowMs();
+
+    const query = (text: string, params: readonly unknown[] = []) => {
+      const sql = text.replace(/\s+/g, ' ').trim();
+      log.push(sql);
+      const result = (list: QueryRow[], rowCount = list.length) =>
+        Promise.resolve({ rows: list, rowCount });
+      if (sql.includes('clock_timestamp()')) return result([{ ms: nowMs() }]);
+      if (sql.startsWith("select name, version from model_versions where status = 'active'")) {
+        return result(rows.filter((r) => r.status === 'active').map((r) => ({ ...r })));
+      }
+      if (sql.startsWith('select id from users')) {
+        return result(
+          options.userId === undefined ? [{ id: SERVED_ID }] : [{ id: options.userId }],
+        );
+      }
+      if (sql.includes('max(retired_at)')) {
+        const times = rows.map((r) => r.retiredAt).filter((t): t is number => t !== null);
+        return result([{ ms: times.length === 0 ? null : Math.max(...times) }]);
+      }
+      if (sql.startsWith('select model is not null as has_model')) {
+        const row = rows.find((r) => r.name === params[0] && r.version === params[1]);
+        return result(row === undefined ? [] : [{ has_model: row.hasModel }]);
+      }
+      if (sql.startsWith('select name, version, status, id from model_versions')) {
+        return result(rows.filter((r) => r.version === params[1]).map((r) => ({ ...r })));
+      }
+      if (sql.includes('from feed_snapshots')) {
+        snapshotBuild += 1;
+        const row =
+          options.snapshot !== undefined
+            ? options.snapshot(snapshotBuild)
+            : rows.some((r) => r.status === 'active')
+              ? { arm: 'model', model_version: rankerVersionString(VERSION) }
+              : { arm: 'rules', model_version: null };
+        return result(row === null ? [] : [row]);
+      }
+      if (sql.includes("set status = 'retired'") && sql.includes('name = any($1)')) {
+        const names = params[0] as string[];
+        const hit = rows.filter((r) => names.includes(r.name) && r.status === 'active');
+        for (const r of hit) {
+          r.status = 'retired';
+          r.retiredAt = nowMs();
+        }
+        return result([], hit.length);
+      }
+      if (sql.includes("set status = 'retired'") && sql.includes('name = $1')) {
+        const hit = rows.filter((r) => r.name === params[0] && r.status === 'active');
+        for (const r of hit) {
+          r.status = 'retired';
+          r.retiredAt = nowMs();
+        }
+        return result([], hit.length);
+      }
+      if (sql.includes("set status = 'active'")) {
+        const row = rows.find((r) => r.name === params[0] && r.version === params[1]);
+        if (row === undefined || !row.hasModel) return result([], 0);
+        row.status = 'active';
+        row.retiredAt = null;
+        return result([], 1);
+      }
+      if (sql.includes('jsonb_array_length')) return result([{ trees: 300, bytes: 4_000_000 }]);
+      throw new Error(`unexpected statement: ${sql}`);
+    };
+    const db: FeedArmDb = {
+      query,
+      transaction: async (body) => {
+        await body(query);
+      },
+      close: () => {
+        dbClosed += 1;
+        return Promise.resolve();
+      },
+    };
+    const store: FeedArmStore = {
+      get: (bucket, key) => Promise.resolve(buckets.get(bucket)?.get(key) ?? null),
+      put: (bucket, key, body) => {
+        buckets.get(bucket)?.set(key, body);
+        return Promise.resolve();
+      },
+      remove: (bucket, keys) => {
+        for (const key of keys) buckets.get(bucket)?.delete(key);
+        return Promise.resolve();
+      },
+      list: (bucket, prefix) =>
+        Promise.resolve(
+          [...(buckets.get(bucket)?.keys() ?? [])].filter((k) => k.startsWith(prefix)),
+        ),
+    };
+    const ports: FeedArmPorts = {
+      openDb: () => {
+        dbOpen += 1;
+        return db;
+      },
+      openStore: () => store,
+      enqueueModelsPoll: () => {
+        enqueued += 1;
+        if (options.registers ?? true) {
+          for (const [i, name] of ['feed_engage', 'feed_deep', 'feed_hide'].entries()) {
+            if (!rows.some((r) => r.name === name && r.version === VERSION)) {
+              rows.push({
+                id: `row-${String(i)}`,
+                name,
+                version: VERSION,
+                status: 'candidate',
+                hasModel: true,
+                retiredAt: null,
+              });
+            }
+          }
+        }
+        return Promise.resolve();
+      },
+      onSignal: (handler) => {
+        signalHandler = handler;
+        return () => {
+          uninstalled += 1;
+        };
+      },
+    };
+    h.deps.feedArm = ports;
+    return {
+      rows,
+      buckets,
+      log,
+      dataKeys: () => [...(buckets.get(STANDIN_DATA_BUCKET)?.keys() ?? [])],
+      dbOpen: () => dbOpen,
+      dbClosed: () => dbClosed,
+      enqueued: () => enqueued,
+      signal: () => signalHandler,
+      uninstalled: () => uninstalled,
+    };
+  }
+
+  const MODEL_ARGS = [
+    '--base-url',
+    BASE,
+    '--feed-arm',
+    'model',
+    '--models-version',
+    VERSION,
+    '--email',
+    'load_14@example.test',
+    '--out',
+    ARM_OUT,
+  ];
+
+  function expectNothingPrivate(h: ReturnType<typeof harness>): void {
+    const text = [...h.printed, ...h.written.values()].join('\n');
+    expect(text).not.toMatch(/@[a-z]/);
+    expect(text).not.toContain(CODE);
+    expect(text).not.toContain(TOKEN);
+    expect(text).not.toContain(SERVED_ID);
+    expect(text).not.toContain('fixture-snapshot');
+    expect(text).not.toMatch(/"lat"|"lng"/);
+  }
+
+  it('a staging base URL exits 2 before any request', async () => {
+    const h = harness();
+    let calls = 0;
+    h.deps.fetch = () => {
+      calls += 1;
+      return Promise.reject(new Error('no network in this test'));
+    };
+    const argv = [
+      '--base-url',
+      'https://staging.example.test',
+      '--feed-arm',
+      'model',
+      '--models-version',
+      VERSION,
+      '--out',
+      '/tmp/x.json',
+    ];
+    expect(await main(argv, h.deps)).toBe(2);
+    expect(calls).toBe(0);
+  });
+
+  it('a model run copies, registers, activates, checks every build and cleans up', async () => {
+    const h = harness();
+    const s = standIn(h);
+    expect(await main(MODEL_ARGS, h.deps)).toBe(0);
+    expect(s.enqueued()).toBe(1);
+    expect(h.feedPoints).toHaveLength(60);
+    expect(s.log.filter((sql) => sql.includes('from feed_snapshots'))).toHaveLength(60);
+    // Every build starts after the cache has had its minute.
+    const activatedAt = h.printed.findIndex((line) => line.startsWith('perf.activated'));
+    expect(activatedAt).toBeGreaterThan(-1);
+    expect(h.sleeps).toContain(MODEL_ARM_WAIT_MS);
+    const record = JSON.parse(h.written.get(ARM_OUT) ?? '{}') as Record<string, unknown>;
+    expect(record).toMatchObject({
+      budget: 'BUD-api-feed',
+      environment: 'local',
+      sampleSize: 60,
+      arm: 'model',
+      modelVersion: rankerVersionString(VERSION),
+      armCheck: 'feed_snapshots',
+      modelsSource: SYNTHETIC_MODELS_SOURCE,
+      models: { feed_engage: { version: VERSION, trees: 300 } },
+    });
+    expect(record.modelsBytesSource).toBeUndefined();
+    expect(s.rows.every((r) => r.status === 'retired')).toBe(true);
+    expect(s.dataKeys()).toEqual([]);
+    expect(h.printed).toContain('perf.teardown deactivated=3 removed=9 data_model_keys=0');
+    expect(s.uninstalled()).toBe(1);
+    expect(s.dbClosed()).toBe(1);
+    expect(h.printed.every((line) => line.startsWith('perf.'))).toBe(true);
+    expectNothingPrivate(h);
+  });
+
+  it('a version already registered is activated from its rows and sized from the store', async () => {
+    const h = harness();
+    const rows: ModelRow[] = ['feed_engage', 'feed_deep', 'feed_hide'].map((name, i) => ({
+      id: `kept-${String(i)}`,
+      name,
+      version: VERSION,
+      status: 'retired',
+      hasModel: true,
+      retiredAt: -120_000,
+    }));
+    const s = standIn(h, { rows, source: false });
+    expect(await main(MODEL_ARGS, h.deps)).toBe(0);
+    expect(s.enqueued()).toBe(0);
+    const record = JSON.parse(h.written.get(ARM_OUT) ?? '{}') as Record<string, unknown>;
+    expect(record.modelsBytesSource).toBe('stored');
+    expect(record.models).toMatchObject({ feed_hide: { trees: 300, bytes: 4_000_000 } });
+    expect(h.printed).toContain('perf.teardown deactivated=3 removed=0 data_model_keys=0');
+  });
+
+  it('a holdout or unpersonalised account stops with exit 5 before anything changes', async () => {
+    for (const me of [
+      { id: HOLDOUT_ID, personalize: true },
+      { id: SERVED_ID, personalize: false },
+    ]) {
+      const h = harness({ me });
+      const s = standIn(h);
+      expect(await main(MODEL_ARGS, h.deps)).toBe(5);
+      expect(h.printed.at(-1)).toBe(
+        `perf.stop reason=${me.id === HOLDOUT_ID ? 'holdout_account' : 'personalize_off'}`,
+      );
+      expect(s.dbOpen()).toBe(0);
+      expect(s.dataKeys()).toEqual([]);
+      expect(h.counts.get('location') ?? 0).toBe(0);
+      expect(h.written.size).toBe(0);
+    }
+  });
+
+  it('an active feed model or another database stops the preflight', async () => {
+    const active = harness();
+    standIn(active, {
+      rows: [
+        {
+          id: 'x',
+          name: 'feed_engage',
+          version: '20270101-ccccccc',
+          status: 'active',
+          hasModel: true,
+          retiredAt: null,
+        },
+      ],
+    });
+    expect(await main(MODEL_ARGS, active.deps)).toBe(2);
+    expect(active.printed.at(-1)).toBe('perf.failed step=preflight reason=models_active');
+
+    const other = harness();
+    const s = standIn(other, { userId: '01960000-0000-7000-8000-0000000000ff' });
+    expect(await main(MODEL_ARGS, other.deps)).toBe(2);
+    expect(other.printed.at(-1)).toBe('perf.failed step=preflight reason=api_database_mismatch');
+    expect(s.dataKeys()).toEqual([]);
+  });
+
+  it('an arm mismatch keeps no sample and tears down first', async () => {
+    const h = harness();
+    const s = standIn(h, {
+      snapshot: (build) =>
+        build === 4
+          ? { arm: 'rules', model_version: null }
+          : { arm: 'model', model_version: rankerVersionString(VERSION) },
+    });
+    expect(await main(MODEL_ARGS, h.deps)).toBe(1);
+    const teardown = h.printed.findIndex((line) => line.startsWith('perf.teardown'));
+    const failure = h.printed.findIndex(
+      (line) => line === 'perf.failed step=measure reason=arm_mismatch build=4',
+    );
+    expect(teardown).toBeGreaterThan(-1);
+    expect(failure).toBeGreaterThan(teardown);
+    expect(h.written.size).toBe(0);
+    expect(s.rows.every((r) => r.status === 'retired')).toBe(true);
+    expect(s.dataKeys()).toEqual([]);
+
+    const missing = harness();
+    standIn(missing, { snapshot: () => null });
+    expect(await main(MODEL_ARGS, missing.deps)).toBe(1);
+    expect(missing.printed.at(-1)).toBe('perf.failed step=measure reason=arm_mismatch build=1');
+  });
+
+  it('a missing source, a differing target or a registration that never comes fails after the teardown', async () => {
+    const source = harness();
+    const s1 = standIn(source, { source: false });
+    expect(await main(MODEL_ARGS, source.deps)).toBe(1);
+    expect(source.printed.at(-1)).toBe(
+      'perf.failed step=copy reason=source_missing name=feed_engage',
+    );
+    expect(s1.dataKeys()).toEqual([]);
+
+    const differs = harness();
+    const s2 = standIn(differs);
+    const key = modelObjectKeys(VERSION)[3] ?? '';
+    s2.buckets.get(STANDIN_DATA_BUCKET)?.set(key, new TextEncoder().encode('{"other":1}'));
+    expect(await main(MODEL_ARGS, differs.deps)).toBe(1);
+    expect(differs.printed.at(-1)).toBe(
+      'perf.failed step=copy reason=target_differs name=feed_deep',
+    );
+    // The first model's copies are removed; the differing file is not this run's.
+    expect(s2.dataKeys()).toEqual([key]);
+
+    const silent = harness();
+    const s3 = standIn(silent, { registers: false });
+    expect(await main(MODEL_ARGS, silent.deps)).toBe(1);
+    expect(silent.printed.at(-1)).toBe('perf.failed step=register reason=timeout');
+    expect(s3.dataKeys()).toEqual([]);
+
+    const rejected = harness();
+    const s4 = standIn(rejected, { registers: false });
+    s4.buckets
+      .get(STANDIN_DATA_BUCKET)
+      ?.set(`models/feed_hide/${VERSION}/rejected.json`, new TextEncoder().encode('{}'));
+    expect(await main(MODEL_ARGS, rejected.deps)).toBe(1);
+    expect(rejected.printed.at(-1)).toBe(
+      'perf.failed step=register reason=rejected name=feed_hide',
+    );
+    expect(s4.dataKeys()).toEqual([]);
+  });
+
+  it('a signal during the run runs the teardown', async () => {
+    const h = harness();
+    const s = standIn(h);
+    let fired = false;
+    const sleep = h.deps.sleep;
+    h.deps.sleep = async (ms) => {
+      const handler = s.signal();
+      if (!fired && ms === MODEL_ARM_WAIT_MS && handler !== null) {
+        fired = true;
+        await handler();
+      }
+      return sleep(ms);
+    };
+    await main(MODEL_ARGS, h.deps);
+    expect(fired).toBe(true);
+    expect(h.printed.filter((line) => line.startsWith('perf.teardown'))).toEqual([
+      'perf.teardown deactivated=3 removed=9 data_model_keys=0',
+    ]);
+  });
+
+  it('a rules run waits out a recent retirement and checks every build on the rules arm', async () => {
+    const h = harness();
+    const s = standIn(h, {
+      rows: [
+        {
+          id: 'r',
+          name: 'feed_deep',
+          version: VERSION,
+          status: 'retired',
+          hasModel: true,
+          retiredAt: -1_000,
+        },
+      ],
+    });
+    const argv = [
+      '--base-url',
+      BASE,
+      '--feed-arm',
+      'rules',
+      '--email',
+      'load_14@example.test',
+      '--out',
+      '/p/r.json',
+    ];
+    expect(await main(argv, h.deps)).toBe(0);
+    expect(h.sleeps[0]).toBeGreaterThanOrEqual(MODEL_ARM_WAIT_MS - 1_000 - 100);
+    expect(s.enqueued()).toBe(0);
+    expect(s.log.filter((sql) => sql.includes('from feed_snapshots'))).toHaveLength(60);
+    const record = JSON.parse(h.written.get('/p/r.json') ?? '{}') as Record<string, unknown>;
+    expect(record).toMatchObject({ arm: 'rules', modelVersion: null, armCheck: 'feed_snapshots' });
+    expect(record.models).toBeUndefined();
+    expect(record.modelsSource).toBeUndefined();
+    expectNothingPrivate(h);
+  });
+
+  it('a run without model setup checks the arm by rule and touches no database', async () => {
+    const h = harness();
+    const s = standIn(h);
+    const argv = [
+      '--base-url',
+      'https://staging.example.test',
+      '--feed-arm',
+      'model',
+      '--models-version',
+      VERSION,
+      '--no-model-setup',
+      '--out',
+      ARM_OUT,
+    ];
+    expect(await main(argv, h.deps)).toBe(0);
+    expect(s.dbOpen()).toBe(0);
+    const record = JSON.parse(h.written.get(ARM_OUT) ?? '{}') as Record<string, unknown>;
+    expect(record).toMatchObject({
+      environment: 'staging',
+      arm: 'model',
+      modelVersion: rankerVersionString(VERSION),
+      armCheck: 'by-rule',
+    });
+    expect(record.models).toBeUndefined();
+    expect(record.modelsSource).toBeUndefined();
+  });
+
+  it('lists the model keys of the data bucket', async () => {
+    const h = harness({}, {});
+    const s = standIn(h);
+    expect(await main(['--list-data-models'], h.deps)).toBe(0);
+    expect(h.printed).toEqual(['perf.data_models keys=0']);
+    s.buckets.get(STANDIN_DATA_BUCKET)?.set('models/feed_engage/x/model.json', new Uint8Array());
+    expect(await main(['--list-data-models'], h.deps)).toBe(0);
+    expect(h.printed.at(-1)).toBe('perf.data_models keys=1');
+    const remote = harness({}, { DATA_ENDPOINT: 'https://t3.storageapi.dev' });
+    standIn(remote);
+    expect(await main(['--list-data-models'], remote.deps)).toBe(2);
+    expect(remote.printed).toEqual(['perf.failed step=args reason=store_not_local']);
   });
 });

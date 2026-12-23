@@ -299,6 +299,7 @@ function writeIn(contest: ContestRef, holidays: StateHolidays): readonly TrackOu
   const citation = contest.kind === 'primary' ? PRIMARY_WRITE_IN : GENERAL_WRITE_IN;
   return [
     track('write_in', lastDay(thursdayBefore(contest.date), holidays, citation), {
+      signatures: computed({ kind: 'none' }, citation),
       whereToFile: computed(WRITE_IN_OFFICE, citation),
     }),
   ];

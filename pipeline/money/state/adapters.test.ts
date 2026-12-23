@@ -61,7 +61,7 @@ import { STATE_ADAPTER_ID_PATTERN } from './types.ts';
 import type { StateAdapterEntry, StateScopeEntry, StateWindowRule } from './types.ts';
 
 // The registered scopes with no entry in data/funding/scopes.yaml, ascending; [] when none.
-const STATES_AWAITING_SCOPE_ENTRY: readonly string[] = ['LA', 'NY', 'PA', 'TX-AUS'];
+const STATES_AWAITING_SCOPE_ENTRY: readonly string[] = ['NY'];
 
 // The states with a data/funding/scopes.yaml entry and no registered adapter, ascending; [] when
 // none. Each such entry says `statewide: true` with no adapter to list a statewide filer.
@@ -414,7 +414,7 @@ describe('the state funding registry', () => {
       .filter((scope) => scope.local !== undefined)
       .map((scope) => scope.scope)
       .sort();
-    expect(withLocal).toEqual(['CA-LAC', 'CA-SF', 'DC', 'NY-NYC', 'WA']);
+    expect(withLocal).toEqual(['CA-LAC', 'CA-SF', 'DC', 'NY-NYC', 'TX-AUS', 'WA']);
   });
 
   it('a state with no adapter whose campaign finance source was not usable has its entry recorded adapter none with the reason, and no scope entry', async () => {

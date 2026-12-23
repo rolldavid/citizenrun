@@ -449,7 +449,9 @@ jobs:
     needs: [plan, web]
     if: needs.plan.outputs.reuse == '' && needs.plan.outputs.scope == 'full'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # The journeys compare pictures softly and run to their end, so a failing journey runs every
+    # step and its retry before the verdict reads the report.
+    timeout-minutes: 60
     container: mcr.microsoft.com/playwright:v1.65.1-noble
     services:
       postgres:

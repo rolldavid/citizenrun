@@ -17,6 +17,7 @@ import {
 } from '@citizenrun/shared';
 import type {
   CashBenchmark,
+  CompiledVotesModels,
   EaseProofs,
   FieldMeta,
   FreshnessTable,
@@ -549,7 +550,13 @@ async function readPowers(tx: Tx, ids: readonly string[]): Promise<PowerRow[]> {
  */
 export async function loadScoringBatch(
   tx: Tx,
-  args: { afterId: string | null; limit: number; now: Date },
+  args: {
+    afterId: string | null;
+    limit: number;
+    now: Date;
+    /** The run's active votes models (D-638); null scores with the turnout table. */
+    votesModels: CompiledVotesModels | null;
+  },
 ): Promise<ScoringBatch> {
   const offices = await readOffices(tx, args.afterId, args.limit);
   const inputs = new Map<string, OfficeBatchEntry>();
@@ -653,6 +660,8 @@ export async function loadScoringBatch(
       powers: (powers.get(office.id) ?? []).map(toPower),
       recordActivity: office.record_activity,
       cashBenchmark,
+      state: office.state,
+      votesModels: args.votesModels,
     };
     inputs.set(office.id, {
       input,

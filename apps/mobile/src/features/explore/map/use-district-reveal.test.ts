@@ -1,8 +1,11 @@
-import { outlineBoxArea } from '@citizenrun/shared';
+import { mercatorBoundsToLngLat, outlineBoxArea } from '@citizenrun/shared';
 import type { Level } from '@citizenrun/shared';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+import { motion } from '@/ui/motion';
+import { space } from '@/ui/tokens';
 
 import {
   FIXTURE_REVEAL_APPROXIMATE,
@@ -13,9 +16,24 @@ import {
   FIXTURE_REVEAL_ORDER,
   FIXTURE_REVEAL_SCHOOL_DISTRICT,
 } from './__fixtures__/district-reveal.fixtures';
+import { AUTO_MAX_ZOOM } from './map-constants';
 import type { MapViewerDistrict } from './office-map.types';
-import { revealOrder, revealState, useDistrictReveal } from './use-district-reveal';
+import {
+  REVEAL_PADDING,
+  revealBounds,
+  revealFit,
+  revealOrder,
+  revealState,
+  useDistrictReveal,
+} from './use-district-reveal';
 import type { DistrictReveal } from './use-district-reveal';
+
+// The motion entry loads Reanimated, which a test without a DOM cannot import. The reveal reads only
+// the duration tokens.
+vi.mock('@/ui/motion', async () => {
+  const { motion: tokens } = await import('@citizenrun/shared');
+  return { motion: tokens };
+});
 
 /** An exact fixture district whose box is `side` metres square. */
 function square(name: string, level: Level, side: number): MapViewerDistrict {
@@ -108,8 +126,80 @@ describe('revealOrder', () => {
   });
 });
 
+/** The box of a fixture district in degrees. */
+function boxOf(district: MapViewerDistrict): readonly [number, number, number, number] {
+  if (district.outline === null) throw new Error('the fixture district has no outline');
+  return mercatorBoundsToLngLat(district.outline.bbox);
+}
+
+/** The smallest box around these boxes, worked out here and not by the code under test. */
+function around(
+  boxes: readonly (readonly [number, number, number, number])[],
+): [number, number, number, number] {
+  return [
+    Math.min(...boxes.map((box) => box[0])),
+    Math.min(...boxes.map((box) => box[1])),
+    Math.max(...boxes.map((box) => box[2])),
+    Math.max(...boxes.map((box) => box[3])),
+  ];
+}
+
+describe('revealBounds', () => {
+  it('revealBounds is the union of the districts drawn so far', () => {
+    const order = FIXTURE_REVEAL_ORDER;
+    const [city, school, county] = order.map(boxOf);
+    if (city === undefined || school === undefined || county === undefined) {
+      throw new Error('three fixture districts');
+    }
+    const two = revealBounds(order, 2);
+    const expected = around([city, school]);
+    expect(two).not.toBeNull();
+    two?.forEach((value, index) => {
+      expect(Math.abs(value - (expected[index] ?? Number.NaN))).toBeLessThan(1e-9);
+    });
+    // The school district is not wholly around the city on every side, so this is a real union.
+    expect(two).not.toEqual(city);
+    expect(revealBounds(order, 1)).toEqual([...city]);
+    expect(revealBounds(order, 0)).toBeNull();
+    expect(revealBounds(order, -1)).toBeNull();
+    expect(revealBounds([], 3)).toBeNull();
+    const all = around([city, school, county]);
+    revealBounds(order, 9)?.forEach((value, index) => {
+      expect(Math.abs(value - (all[index] ?? Number.NaN))).toBeLessThan(1e-9);
+    });
+    expect(revealBounds(order, 9)).toEqual(revealBounds(order, 3));
+  });
+});
+
+describe('revealFit', () => {
+  it('each reveal step fits the drawn districts and never asks for a zoom above 12', () => {
+    const order = FIXTURE_REVEAL_ORDER;
+    expect(AUTO_MAX_ZOOM).toBe(12);
+    for (const shown of [1, 2, 3]) {
+      const fit = revealFit(order, shown, 240);
+      expect(fit, String(shown)).toEqual({
+        bounds: revealBounds(order, shown),
+        opts: {
+          durationMs: 240,
+          padding: { top: space.x6, right: space.x6, bottom: space.x6, left: space.x6 },
+          maxZoom: 12,
+        },
+      });
+      expect(fit?.opts.padding).toEqual(REVEAL_PADDING);
+    }
+    // A jump is the same fit with no duration.
+    expect(revealFit(order, 3, 0)?.opts).toEqual({
+      durationMs: 0,
+      padding: REVEAL_PADDING,
+      maxZoom: 12,
+    });
+    expect(revealFit(order, 0, 240)).toBeNull();
+    expect(revealFit([], 1, 240)).toBeNull();
+  });
+});
+
 describe('useDistrictReveal', () => {
-  it('every district at once, whatever sequence and ready are', () => {
+  it('on its first render, every district at once without the sequence and none with it', () => {
     const all = [
       ...FIXTURE_REVEAL_DISTRICTS,
       FIXTURE_REVEAL_APPROXIMATE,
@@ -122,14 +212,27 @@ describe('useDistrictReveal', () => {
       stepMs: 0,
     };
     expect(revealState(all)).toEqual(final);
-    for (const sequence of [false, true]) {
-      for (const ready of [false, true]) {
-        const answer = hookAnswer(all, sequence, ready);
-        expect(answer, `${String(sequence)} ${String(ready)}`).toEqual(final);
-        expect(answer.shown).toBe(answer.order.length);
-      }
+    for (const ready of [false, true]) {
+      const answer = hookAnswer(all, false, ready);
+      expect(answer, String(ready)).toEqual(final);
+      expect(answer.shown).toBe(answer.order.length);
     }
-    // Nothing to draw is the final form too.
-    expect(hookAnswer([], false, false)).toEqual({ order: [], shown: 0, done: true, stepMs: 0 });
+    // The sequence draws nothing before the map is ready, and its camera steps take a sheet's time.
+    expect(hookAnswer(all, true, false)).toEqual({
+      order: final.order,
+      shown: 0,
+      done: false,
+      stepMs: motion.duration.sheet,
+    });
+    expect(motion.duration.sheet).toBe(240);
+    // Nothing to draw is the final form, with or without the sequence.
+    for (const sequence of [false, true]) {
+      expect(hookAnswer([], sequence, false)).toEqual({
+        order: [],
+        shown: 0,
+        done: true,
+        stepMs: 0,
+      });
+    }
   });
 });

@@ -309,7 +309,7 @@ describe('Arizona party part', () => {
               },
             },
             fee: null,
-            signatures: null,
+            signatures: { value: { kind: 'none' }, citation: WRITE_IN_DEADLINE },
             petitionOpens: null,
             petitionDue: null,
           });

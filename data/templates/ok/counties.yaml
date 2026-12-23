@@ -971,6 +971,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -1052,6 +1063,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -1133,6 +1155,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -1214,6 +1247,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -1295,6 +1339,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -1376,6 +1431,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -1457,6 +1523,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -1538,6 +1615,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -1619,6 +1707,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -1700,6 +1799,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -1781,6 +1891,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -1862,6 +1983,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -1943,6 +2075,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -2024,6 +2167,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -2105,6 +2259,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -2186,6 +2351,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -2267,6 +2443,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -2348,6 +2535,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -2429,6 +2627,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -2510,6 +2719,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -2591,6 +2811,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -2672,6 +2903,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -2753,6 +2995,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -2834,6 +3087,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -2915,6 +3179,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -2996,6 +3271,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:
@@ -3077,6 +3363,17 @@ statewide:
       quote: "there shall be nominated and elected in each and every district attorney's district in the State of Oklahoma, a district attorney, who shall hold office for a term of four (4) years"
       citation: '19 O.S. § 215.20'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)'
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)'
     schedule: 'ok_county_partisan'
     track_set: 'ok_county_partisan'
     partisan:

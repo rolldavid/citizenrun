@@ -221,4 +221,61 @@ describe('county committee membership', () => {
     );
     expect(requests).toHaveLength(2);
   });
+  it('normalizes multi-word county slugs and trailing commas in page titles', async () => {
+    const vanWert = ohioCommitteeSource('oh-van-wert-central-committee');
+    const washington = ohioCommitteeSource('oh-washington-central-committee');
+    if (!vanWert || !washington) throw Error('Missing batch 3 county directories');
+    expect(vanWert.url).toBe('https://lookup.boe.ohio.gov/vtrapp/vanwert/cnm.aspx');
+    expect(washington.url).toBe('https://lookup.boe.ohio.gov/vtrapp/washington/cnm.aspx');
+    const bucket = createMemoryBucket();
+    const form =
+      '<form method="post" action="./cnm.aspx"><select name="cmbDistrictCat"><option value="21">CENTRAL COMMITTEE MEMBERS</option></select><input type="radio" name="output" value="rdo_screen"><input type="submit" name="btnsubmit" value="Display Officials">' +
+      ['__VIEWSTATE', '__VIEWSTATEGENERATOR', '__EVENTVALIDATION']
+        .map((name) => '<input type="hidden" name="' + name + '" value="example">')
+        .join('') +
+      '</form>';
+    const report =
+      '<title>Elected Officials - Washington , Ohio,</title>' +
+      form.replace('value="21">', 'value="21" selected>') +
+      '<p>The Elected Official Information was last updated: 12/17/26 09:00:00 PM</p>' +
+      '<div class="officeWrap"><div class="officeHeader"><h2><span>MEMBER OF COUNTY CENTRAL COMMITTEE - DEMOCRAT - EXAMPLE 1A</span> (4 Year Term) Total Seats:1</h2></div>' +
+      '<div class="officeData"><div>Alex Example (D)</div><div>Private St</div><div>a@example.test</div><div>Commences: 5/1/2026 Expires: 4/30/2030 Next Election: 3/21/2030</div></div></div>';
+    const fetcher: Fetcher = {
+      ...fakeFetcher(bucket, {}),
+      async stream(request, consume) {
+        const bytes = Buffer.from(
+          request.method === 'POST'
+            ? report
+            : '<title>Elected Officials - Washington , Ohio,</title>' + form,
+        );
+        const done = await consume(Readable.from([bytes]), {
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes.length,
+        });
+        return {
+          kind: 'streamed',
+          bytes: bytes.length,
+          finalUrl: washington.url,
+          status: 200,
+          aborted: done === 'abort',
+        };
+      },
+    };
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date(checkedAt) });
+    const res = await readOhioCommittee(ctx, washington);
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+    expect(res.counts.droppedContact).toBe(0);
+    expect(res.rows).toMatchObject([
+      {
+        seat: 'Example 1A',
+        officeTitle: 'County Central Committee Member, Precinct Example 1A',
+        party: 'Democratic',
+      },
+    ]);
+  });
 });

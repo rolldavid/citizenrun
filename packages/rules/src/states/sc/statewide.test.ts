@@ -128,12 +128,14 @@ describe('SC statewide part', () => {
         minimumCents: 10_000,
       });
       expect(track.whereToFile?.citation.citation).toBe('S.C. Code § 7-11-15(A)(2)');
+      expect(track.signatures?.value).toEqual({ kind: 'none' });
       const governor = only(rules.filingTracks({ office: office(GOVERNOR), contest: primary }));
       expect(governor.fee?.value).toEqual({
         kind: 'percent_of_annual_pay',
         percent: 4,
         minimumCents: 10_000,
       });
+      expect(governor.signatures?.value).toEqual({ kind: 'none' });
       expect(governor.whereToFile?.value).toBe('The State Election Commission');
     });
   });
@@ -150,9 +152,14 @@ describe('SC statewide part', () => {
         '12:00',
       ]);
       expect(track.petitionDue?.citation.citation).toBe('S.C. Code § 7-13-351');
+      expect(track.fee?.value).toEqual({ kind: 'none' });
+      expect(track.fee?.citation.sourceUrl).toBe('https://scvotes.gov/candidates/');
+      expect(track.whereToFile?.value).toBe('The State Election Commission');
+      expect(track.whereToFile?.citation.sourceUrl).toBe('https://scvotes.gov/candidates/');
       expect(track.signatures?.value).toEqual({ kind: 'percent_of_registered', percent: 5 });
       // A statewide office's five percent can pass the ten-thousand cap, so no rule is given.
       const governor = only(rules.filingTracks({ office: office(GOVERNOR), contest: general }));
+      expect(governor.fee?.value).toEqual({ kind: 'none' });
       expect(governor.signatures).toBeNull();
       expect(governor.whereToFile?.value).toBe('The State Election Commission');
     });

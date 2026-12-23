@@ -667,11 +667,15 @@ describe('Utah statute pass, merged', () => {
       ],
       ['housing-court', 2, `${XCODE}Title78B/Chapter6/C78B-6-S811_2026050620260506.html`, true],
     ]);
-    // 78A-6-103 grants neither default; the template cannot state "no power", so the type's
-    // defaults stand at low with no quote.
+    // 78A-6-103 grants the juvenile court quoted jurisdiction over delinquency proceedings,
+    // replacing the unquoted national defaults.
     expect(powers(r, STATE, 'Judge of the Juvenile Court, Second Judicial District')).toEqual([
-      ['bail-and-sentencing', 3, null, false],
-      ['housing-court', 2, null, false],
+      [
+        'bail-and-sentencing',
+        3,
+        `${XCODE}Title78A/Chapter6/C78A-6-S103_2025110120250507.html`,
+        true,
+      ],
     ]);
     // 78A-5-105(1)(b): a judge retained on 3 November 2026 begins the new term on 4 January 2027;
     // 20A-12-201(5)(a): more yes than no votes.
