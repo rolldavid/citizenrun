@@ -144,13 +144,16 @@ export {
   powerOfficesInViewerDistricts,
   scorePowers,
   searchPeopleSql,
+  searchRerankFacts,
   searchUsersSql,
+  toSearchRerankOffice,
   viewerSearchState,
   type NameOfficeRow,
   type PowerHitRow,
   type PowerName,
   type PowerOfficeRow,
   type PowerScoreRow,
+  type SearchRerankFact,
 } from './sql/search.ts';
 export { recomputeHeadlineDeadlines } from './sql/headline-deadline.ts';
 export { buildSuggestionsFor } from './sql/suggestions.ts';
