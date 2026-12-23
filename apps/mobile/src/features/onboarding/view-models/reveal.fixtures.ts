@@ -1,5 +1,6 @@
 import { FIXTURE_LIVE_STYLE_URL } from '@/features/explore/fixtures';
 import { noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 
 import {
   FIXTURE_REVEAL_APPROXIMATE,
@@ -32,6 +33,22 @@ export const revealFourteen = reveal(
   fixtureLocationResult(FIXTURE_REVEAL_DISTRICTS, 38, 'exact'),
   LIVE_MAP,
 ) satisfies DistrictRevealViewModel;
+
+/** The fourteen with a long name each, and both counts at their longest. */
+export const revealLongText = {
+  ...reveal(
+    fixtureLocationResult(
+      FIXTURE_REVEAL_DISTRICTS.map((item) => ({
+        ...item,
+        district: { ...item.district, name: LONG_TEXT.placeName },
+      })),
+      LONG_NUMBERS.count,
+      'exact',
+    ),
+    LIVE_MAP,
+  ),
+  exactDistrictCount: LONG_NUMBERS.count,
+} satisfies DistrictRevealViewModel;
 
 export const revealOne = reveal(
   fixtureLocationResult(FIXTURE_REVEAL_DISTRICTS.slice(0, 1), 1, 'exact'),
