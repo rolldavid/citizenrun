@@ -210,7 +210,6 @@ export const record = {
       empty: 'No executive actions are listed for this person yet.',
     },
     screen: { title: 'Record' },
-    entry: { title: 'Record', subtitle: 'Recorded votes, each with its source.' },
     footer: {
       method: 'How votes are selected and counted',
       coverage: 'Which bodies are covered',

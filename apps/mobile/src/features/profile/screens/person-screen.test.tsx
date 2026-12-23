@@ -910,7 +910,6 @@ describe('Funding on the person page', () => {
 
   const SECTION_FIXTURES: Readonly<Record<string, PersonViewModel>> = sections;
   const ENTRY_TITLE = 'Funding';
-  const ENTRY_SUBTITLE = 'Committee money as filed, each row with its filing.';
 
   it('renders every fixture', () => {
     expect(Object.keys(SECTION_FIXTURES)).toEqual([
@@ -990,13 +989,13 @@ describe('Funding on the person page', () => {
     expect(dataOf(sections.personFundingEntry).soliciting).toBe(true);
     expect(tabWords()).toEqual(['Posts', 'Filings']);
     const entry = screen.getByTestId('person.funding-entry');
-    // After the tabs and none of them: it opens another screen, and says what that screen holds.
+    // After the tabs and none of them: it opens another screen, by the word that is drawn.
     expect(screen.getByRole('tablist').contains(entry)).toBe(false);
     expect(
       screen.getByRole('tablist').compareDocumentPosition(entry) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).not.toBe(0);
     expect(entry.textContent).toBe(ENTRY_TITLE);
-    expect(nameOf(entry)).toBe(`${ENTRY_TITLE}. ${ENTRY_SUBTITLE}`);
+    expect(nameOf(entry)).toBe(ENTRY_TITLE);
     expect(screen.getAllByRole('link')).toContain(entry);
     expect(entry.getAttribute('href')).toBe('/c/carol-wynn/funding');
     // No section, and no amount anywhere on the page, whichever tab is open.
@@ -1128,7 +1127,6 @@ describe('The Record on the person page', () => {
   });
 
   const ENTRY_TITLE = 'Record';
-  const ENTRY_SUBTITLE = 'Recorded votes, each with its source.';
 
   /** True when `after` stands later on the page than `before`. */
   function follows(before: Element, after: Element): boolean {
@@ -1167,7 +1165,7 @@ describe('The Record on the person page', () => {
     expect(follows(record, funding)).toBe(true);
     // The Record's link, with its fixed words, leads to the Record's own screen.
     expect(record.textContent).toBe(ENTRY_TITLE);
-    expect(nameOf(record)).toBe(`${ENTRY_TITLE}. ${ENTRY_SUBTITLE}`);
+    expect(nameOf(record)).toBe(ENTRY_TITLE);
     expect(screen.getAllByRole('link')).toContain(record);
     expect(record.getAttribute('href')).toBe('/c/carol-wynn/record');
     expect(within(funding).getByText('Funding')).toBeTruthy();

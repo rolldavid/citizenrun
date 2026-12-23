@@ -2,15 +2,7 @@ import type { ErrorCode, TFunction } from '@citizenrun/shared';
 import { useTranslation } from 'react-i18next';
 import type { UseTranslationResponse } from 'react-i18next';
 
-const PERSON_NAMESPACES = [
-  'profile',
-  'explore',
-  'funding',
-  'record',
-  'common',
-  'errors',
-  'post',
-] as const;
+const PERSON_NAMESPACES = ['profile', 'explore', 'common', 'errors', 'post'] as const;
 
 /** The page's translate function as the presenters take it. */
 export function usePersonT(): TFunction {
