@@ -11,7 +11,7 @@ import { parseAdminEmails } from '../../middleware/gates.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { answerSignIn } from '../../services/auth/complete-sign-in.ts';
-import { restoreSession } from '../../services/auth/restore.ts';
+import { endUnansweredSession, restoreSession } from '../../services/auth/restore.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
@@ -84,6 +84,7 @@ export function restoreSessionHandler(deps: Deps): Handler<RouterEnv, string, Re
         publicUrl: deps.env.PUBLIC_URL,
       });
     } catch (error) {
+      await endUnansweredSession(deps, session.sessionId);
       // The new session ended before it was answered (a logout everywhere at the same moment), and its
       // key with it. This route never answers 401, which a client reads as its own session ending.
       if (error instanceof ApiError && error.code === 'unauthenticated') {

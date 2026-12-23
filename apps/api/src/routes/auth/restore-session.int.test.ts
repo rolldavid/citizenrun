@@ -11,7 +11,8 @@ import type { ErrorCode, SessionInfo } from '@citizenrun/shared';
 import { sha256Hex } from '@citizenrun/shared/crypto';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as completeSignIn from '../../services/auth/complete-sign-in.ts';
 import { createSession, deleteAllSessions, deleteSession } from '../../services/auth/sessions.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { insertIdentity } from '../../testing/factories.ts';
@@ -31,6 +32,16 @@ import {
 } from '../../testing/restore-keys.ts';
 import type { SignedInPhone } from '../../testing/restore-keys.ts';
 
+const answer = vi.hoisted(() => ({ isFailing: false }));
+vi.mock('../../services/auth/complete-sign-in.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof completeSignIn>();
+  return {
+    ...actual,
+    answerSignIn: (...input: Parameters<typeof actual.answerSignIn>) =>
+      answer.isFailing ? Promise.reject(new Error('fixture')) : actual.answerSignIn(...input),
+  };
+});
+
 // E-AUTH-13: TEST-api-AUTH, CTL-16, CTL-17 and CTL-18 for POST /v1/auth/restore.
 const PATH = '/v1/auth/restore';
 const SECOND_MS = 1000;
@@ -45,6 +56,7 @@ let testApp: TestApp;
 let identity: FakeIdentityProviders;
 
 beforeEach(async () => {
+  answer.isFailing = false;
   const clock = new FakeClock();
   identity = new FakeIdentityProviders(clock);
   testApp = await createRestoreKeyApp({ clock, identity, env: identity.appleEnv() });
@@ -201,6 +213,25 @@ describe('POST /v1/auth/restore', () => {
     await expectError(await sendRestore(testApp, phone.key, { nonce, tweaks }), code);
     expect(await sessionsOf(phone.userId)).toHaveLength(1);
     await expectRestored(await sendRestore(testApp, phone.key, { nonce }));
+  });
+
+  it('another challenge is refused alike for a stored id and an unknown one', async () => {
+    const phone = await signedInPhone(testApp);
+    const tweaks = { challenge: 'A'.repeat(43) };
+    await expectError(await sendRestore(testApp, phone.key, { tweaks }), 'nonce_invalid');
+    await expectError(
+      await sendRestore(testApp, new FakeRestoreKey(), { tweaks }),
+      'nonce_invalid',
+    );
+  });
+
+  it('a session that cannot be answered is ended, and the key restores later', async () => {
+    const phone = await signedInPhone(testApp);
+    answer.isFailing = true;
+    await expectError(await sendRestore(testApp, phone.key), 'internal');
+    expect((await sessionsOf(phone.userId)).map((row) => row.id)).toEqual([phone.sessionId]);
+    answer.isFailing = false;
+    await expectRestored(await sendRestore(testApp, phone.key));
   });
 
   it('a good key under a wrong certificate setting answers 503, signs nobody in and works once it is right', async () => {

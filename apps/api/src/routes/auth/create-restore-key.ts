@@ -24,7 +24,10 @@ export const createRestoreKeyRoute = defineRoute({
     204: { description: 'The key is stored, in place of the one the session had.' },
     400: { description: 'The request is not valid.', content: ERROR_RESPONSE },
     401: { description: 'There is no session.', content: ERROR_RESPONSE },
-    403: { description: 'The request-forgery check failed.', content: ERROR_RESPONSE },
+    403: {
+      description: 'The request-forgery check failed, or the session is over 24 hours old.',
+      content: ERROR_RESPONSE,
+    },
     422: { description: 'The nonce or the key cannot be used.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
     503: { description: 'Restore keys are not configured.', content: ERROR_RESPONSE },
@@ -34,6 +37,7 @@ export const createRestoreKeyRoute = defineRoute({
     'invalid_request',
     'unauthenticated',
     'origin_rejected',
+    'recent_sign_in_required',
     'nonce_invalid',
     'identity_token_invalid',
     'rate_limited',
@@ -60,6 +64,7 @@ export function createRestoreKeyHandler(
       body: c.req.valid('json'),
       viewer,
       platform: client.value.platform,
+      now: deps.clock.now(),
     });
     return c.body(null, 204);
   };

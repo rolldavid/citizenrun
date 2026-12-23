@@ -21445,6 +21445,7 @@
           "invalid_request",
           "unauthenticated",
           "origin_rejected",
+          "recent_sign_in_required",
           "nonce_invalid",
           "identity_token_invalid",
           "rate_limited",
@@ -21493,7 +21494,7 @@
             }
           },
           "403": {
-            "description": "The request-forgery check failed.",
+            "description": "The request-forgery check failed, or the session is over 24 hours old.",
             "content": {
               "application/json": {
                 "schema": {

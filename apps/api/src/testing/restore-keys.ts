@@ -1,5 +1,7 @@
+import { sessions } from '@citizenrun/db';
 import { insertUser } from '@citizenrun/db/testing';
 import type { FakeClock } from '@citizenrun/shared/testing';
+import { eq } from 'drizzle-orm';
 import type { FakeIdentityProviders } from './fakes/identity.ts';
 import { createTestApp } from './app.ts';
 import type { TestApp } from './app.ts';
@@ -88,8 +90,8 @@ export type SignedInPhone = {
 };
 
 /**
- * A user signed in on an Android phone whose restore key is stored, by E-AUTH-12 itself. `session`
- * sets the times of the session; `user` any column of the user.
+ * A user signed in on an Android phone whose restore key is stored, by E-AUTH-12 itself, at the sign-in.
+ * `session` then sets the times of the session, as if they had passed since; `user` any column of the user.
  */
 export async function signedInPhone(
   testApp: TestApp,
@@ -105,13 +107,15 @@ export async function signedInPhone(
     platform: 'android',
     authenticatedAt: now,
     createdAt: now,
-    ...options.session,
   });
   const auth: TestAuth = { kind: 'bearer', token };
   const key = new FakeRestoreKey();
   const response = await sendRestoreKey(testApp, auth, key);
   if (response.status !== 204) {
     throw new Error(`The restore key was refused with ${String(response.status)}.`);
+  }
+  if (options.session !== undefined) {
+    await testApp.deps.db.update(sessions).set(options.session).where(eq(sessions.id, row.id));
   }
   return { userId: user.id, sessionId: row.id, auth, key };
 }

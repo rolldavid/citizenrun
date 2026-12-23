@@ -1,8 +1,9 @@
-import { authChallenges, restoreCredentials } from '@citizenrun/db';
+import { authChallenges, restoreCredentials, sessions } from '@citizenrun/db';
 import { insertRateCounter, insertUser } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { sha256Hex } from '@citizenrun/shared/crypto';
+import { FakeClock } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { deleteSession } from '../../services/auth/sessions.ts';
@@ -23,7 +24,9 @@ import {
 
 // E-AUTH-12: TEST-api-AUTH and CTL-18 for POST /v1/auth/restore-key.
 const PATH = '/v1/auth/restore-key';
-const HOUR_MS = 60 * 60 * 1000;
+const SECOND_MS = 1000;
+const HOUR_MS = 60 * 60 * SECOND_MS;
+const DAY_MS = 24 * HOUR_MS;
 // auth.restoreKey: 20 an hour per user.
 const PER_USER_HOUR = 20;
 
@@ -219,6 +222,107 @@ describe('POST /v1/auth/restore-key', () => {
     );
     await expectError(response, 'unauthenticated');
     expect(await storedKeys()).toEqual([]);
+  });
+
+  describe('near the start of the session only', () => {
+    let clock: FakeClock;
+
+    beforeEach(async () => {
+      clock = new FakeClock();
+      testApp = await createRestoreKeyApp({ clock });
+    });
+
+    it('a session older than 24 hours registers no key and keeps the one it has', async () => {
+      const phone = await signedInPhone(testApp);
+      const before = await storedKeys();
+
+      // The holder of nothing but the session token, once the 24 hours are over.
+      clock.advance(DAY_MS + 1);
+      const own = new FakeRestoreKey();
+      const nonce = await restoreNonce(testApp);
+      await expectError(
+        await sendRestoreKey(testApp, phone.auth, own, { nonce }),
+        'recent_sign_in_required',
+      );
+
+      expect(await storedKeys()).toEqual(before);
+      expect(await nonceUsed(nonce)).toBe(false);
+      await expectError(await sendRestore(testApp, own), 'identity_token_invalid');
+      expect((await sendRestore(testApp, phone.key)).status).toBe(200);
+    });
+
+    it('24 hours to the millisecond is still in time', async () => {
+      const phone = await signedInPhone(testApp);
+      clock.advance(DAY_MS);
+      const own = new FakeRestoreKey();
+      expect((await sendRestoreKey(testApp, phone.auth, own)).status).toBe(204);
+      expect((await storedKeys()).map((row) => row.credentialId)).toEqual([own.id]);
+    });
+
+    it('a restored session has 24 hours of its own, whatever its sign-in time', async () => {
+      const phone = await signedInPhone(testApp);
+      clock.advance(40 * DAY_MS);
+      const restored = await sendRestore(testApp, phone.key);
+      const { token } = await restored.json<{ token: string }>();
+      const auth: TestAuth = { kind: 'bearer', token };
+      clock.advance(DAY_MS);
+      expect((await sendRestoreKey(testApp, auth, new FakeRestoreKey())).status).toBe(204);
+      clock.advance(1);
+      await expectError(
+        await sendRestoreKey(testApp, auth, new FakeRestoreKey()),
+        'recent_sign_in_required',
+      );
+    });
+
+    it('using the session does not move its 24 hours', async () => {
+      const phone = await signedInPhone(testApp);
+      for (let hour = 0; hour < 25; hour += 1) {
+        clock.advance(HOUR_MS);
+        expect((await testApp.request.get('/v1/me', { auth: phone.auth })).status).toBe(200);
+      }
+      await expectError(
+        await sendRestoreKey(testApp, phone.auth, new FakeRestoreKey()),
+        'recent_sign_in_required',
+      );
+    });
+
+    it('reads the age again once the session is locked', async () => {
+      const { sessionId, auth } = await phoneSession();
+      await testApp.deps.db
+        .update(sessions)
+        .set({ createdAt: clock.now() })
+        .where(eq(sessions.id, sessionId));
+      const nonce = await restoreNonce(testApp);
+      const response = await duringChange(
+        (tx) =>
+          tx
+            .update(sessions)
+            .set({ createdAt: new Date(clock.now().getTime() - DAY_MS - SECOND_MS) })
+            .where(eq(sessions.id, sessionId)),
+        () => sendRestoreKey(testApp, auth, new FakeRestoreKey(), { nonce }),
+      );
+      await expectError(response, 'recent_sign_in_required');
+      expect(await storedKeys()).toEqual([]);
+      expect(await nonceUsed(nonce)).toBe(false);
+    });
+
+    it('is the answer for an old session where a certificate is missing or another one too', async () => {
+      const phone = await signedInPhone(testApp);
+      clock.advance(DAY_MS + 1);
+      const tweaks = { origin: `android:apk-key-hash:${'A'.repeat(43)}` };
+      await expectError(
+        await sendRestoreKey(testApp, phone.auth, new FakeRestoreKey(), { tweaks }),
+        'recent_sign_in_required',
+      );
+      const unset = await createRestoreKeyApp({
+        clock,
+        env: { ANDROID_CERT_FINGERPRINTS: undefined },
+      });
+      await expectError(
+        await sendRestoreKey(unset, phone.auth, new FakeRestoreKey()),
+        'recent_sign_in_required',
+      );
+    });
   });
 
   it('a suspended user may store one', async () => {

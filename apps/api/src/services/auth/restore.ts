@@ -9,6 +9,7 @@ import { restoreCredentials, sessions, users } from '@citizenrun/db';
 import {
   ADMIN_RECENT_SIGNIN_MS,
   ApiError,
+  RESTORE_KEY_CREATE_WINDOW_MS,
   RESTORE_KEY_RP_ID,
   SESSION_ABSOLUTE_MAX_MS,
 } from '@citizenrun/shared';
@@ -18,7 +19,7 @@ import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
 import { consumeNonce, findUsableNonce } from './nonces.ts';
-import { createSession } from './sessions.ts';
+import { createSession, deleteSession } from './sessions.ts';
 import type { NewSession } from './sessions.ts';
 
 const ANDROID: Platform = 'android';
@@ -91,9 +92,11 @@ async function claimedOrigin(clientDataJSON: string, rawNonce: string): Promise<
   return origin;
 }
 
-// Runs only once everything else about the credential is proven, so a forged one never gets this far.
-// An origin outside the list then points at a wrong ANDROID_CERT_FINGERPRINTS: the answer is the one of
-// an unset list, on which the app keeps its key, and the log says so without naming the origin.
+// Runs only once everything else about the credential is checked. For a restore that includes the
+// signature, so a forged credential never gets this far. A new key is not signed: whoever holds a session
+// and a nonce can name any origin here, and gets the same answer. An origin outside the list otherwise
+// points at a wrong ANDROID_CERT_FINGERPRINTS: the answer is the one of an unset list, on which the app
+// keeps its key, and the log says so without naming the origin.
 function requireAcceptedOrigin(config: RestoreKeyConfig, origin: string, log: Logger): void {
   if (!config.origins.includes(origin)) {
     log.warn('auth.restore_origin_not_accepted');
@@ -168,18 +171,40 @@ export async function verifyRestoreSignature(
   requireAcceptedOrigin(config, origin, log);
 }
 
+// D-1081: a session stores a key only near its own creation, which no request moves. `authenticated_at`
+// would not do: a restore dates it back.
+function requireNewSession(session: { createdAt: Date } | undefined, now: Date): void {
+  // A logout that ran since the request began has ended the session, so there is nothing to restore.
+  if (session === undefined) {
+    throw new ApiError('unauthenticated');
+  }
+  if (now.getTime() - session.createdAt.getTime() > RESTORE_KEY_CREATE_WINDOW_MS) {
+    throw new ApiError('recent_sign_in_required');
+  }
+}
+
 /**
- * E-AUTH-12: stores the restore key of the session, in place of the one it had. A credential id that
- * another session holds is refused, never taken over. Never logs the nonce or the credential.
+ * E-AUTH-12: stores the restore key of the session, in place of the one it had, within 24 hours of the
+ * session's creation (D-1081). A credential id that another session holds is refused, never taken over.
+ * Never logs the nonce or the credential.
  */
 export async function createRestoreKey(
   deps: Deps,
   env: ApiEnv,
-  input: { body: CreateRestoreKeyBody; viewer: Viewer; platform: Platform },
+  input: { body: CreateRestoreKeyBody; viewer: Viewer; platform: Platform; now: Date },
 ): Promise<void> {
-  const config = requireConfig(env);
+  const { now } = input;
   const { nonce, credential } = input.body;
   const { sessionId } = input.viewer;
+  // First, so an app that a missing certificate or another refusal makes try again hears the final answer
+  // once the 24 hours are over. The transaction below decides.
+  // index: sessions_pkey
+  const [current] = await deps.db
+    .select({ createdAt: sessions.createdAt })
+    .from(sessions)
+    .where(eq(sessions.id, sessionId));
+  requireNewSession(current, now);
+  const config = requireConfig(env);
   const secretHash = await requireAndroidNonce(deps, nonce, [
     input.platform,
     input.viewer.platform,
@@ -190,15 +215,12 @@ export async function createRestoreKey(
     if (!(await consumeNonce(tx, secretHash))) {
       throw new ApiError('nonce_invalid');
     }
-    // A logout that ran since the request began has ended the session, so there is nothing to restore.
     const [session] = await tx
-      .select({ id: sessions.id })
+      .select({ createdAt: sessions.createdAt })
       .from(sessions)
       .where(eq(sessions.id, sessionId))
       .for('update');
-    if (session === undefined) {
-      throw new ApiError('unauthenticated');
-    }
+    requireNewSession(session, now);
     // index: restore_credentials_session_id_key
     await tx.delete(restoreCredentials).where(eq(restoreCredentials.sessionId, sessionId));
     // index: restore_credentials_pkey
@@ -229,6 +251,8 @@ export async function restoreSession(
   const { nonce, credential } = input.body;
   const { id } = credential;
   const secretHash = await requireAndroidNonce(deps, nonce, [input.platform]);
+  // Before the lookup, so the answer to another challenge does not tell whether the id is stored.
+  await claimedOrigin(credential.response.clientDataJSON, nonce);
 
   // index: restore_credentials_pkey
   const [key] = await deps.db
@@ -295,4 +319,16 @@ export async function restoreSession(
     });
   });
   return { userId: key.userId, session };
+}
+
+/**
+ * Ends a restored session whose token never reached the phone, because the answer could not be made.
+ * Best effort: a failure is logged and the session is left to its expiry.
+ */
+export async function endUnansweredSession(deps: Deps, sessionId: string): Promise<void> {
+  try {
+    await deps.db.transaction((tx) => deleteSession(tx, sessionId));
+  } catch {
+    deps.logger.warn('auth.restore_session_left');
+  }
 }
