@@ -72,6 +72,29 @@ function valueOf(testID: string): string {
   return field.value;
 }
 
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  let drawn = 0;
+  for (const role of CONTROL_ROLES) {
+    const controls = screen.queryAllByRole(role);
+    drawn += controls.length;
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      controls.length,
+    );
+  }
+  // Every state has a control: a bare page would pass for a named one.
+  expect(drawn, fixture).toBeGreaterThan(0);
+}
+
+describe('renders every fixture with named controls', () => {
+  it.each(Object.entries(FIXTURES))('%s', (name, vm) => {
+    draw(vm);
+    expectNamedControls(name);
+  });
+});
+
 describe('SettingsProfileScreenView', () => {
   it('renders every fixture', () => {
     expect(Object.keys(FIXTURES)).toHaveLength(15);
