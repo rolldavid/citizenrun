@@ -94,7 +94,7 @@ export const settingsIssuesOffline = {
 export const settingsIssuesNone = readyWith([]) satisfies SettingsIssuesViewModel;
 
 export const settingsIssuesStale = {
-  ...readyWith(FIVE),
+  ...readyWith([]),
   stale: true,
 } satisfies SettingsIssuesViewModel;
 

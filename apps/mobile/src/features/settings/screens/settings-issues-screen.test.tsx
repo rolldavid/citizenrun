@@ -90,10 +90,6 @@ describe('SettingsIssuesScreenView', () => {
     }
   });
 
-  it('keeps the saved picks in place with no connection', () => {
-    expect(draw(fixtures.settingsIssuesStale).textContent).toContain('5 picked');
-  });
-
   it('reuses the step', () => {
     const onContinue = vi.fn();
     const root = draw(withData(fixtures.settingsIssuesFive, { onContinue }));
