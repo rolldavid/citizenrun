@@ -990,6 +990,8 @@ export type OfficeListFilters = {
   q: string | null;
   /** Leave out the offices of this user's districts (L-explore-mix's state phase); absent is no filter. */
   excludeDistrictsOf?: string | null;
+  /** Leave out the offices of these districts, a visitor's ZIP code's (D-1088); absent is no filter. */
+  excludeDistrictIds?: readonly string[] | null;
   /** Leave out the offices of these states (L-explore-mix's nation phase); absent is no filter. */
   excludeStates?: readonly string[] | null;
 };
@@ -1028,6 +1030,8 @@ export type OfficeListNear = {
 /** The parts of the set path's candidate set (step 2), intersected; null (or absent) is not given. */
 export type OfficeListSet = {
   mineUserId: string | null;
+  /** The districts of a ZIP code, in place of a user's own (D-1088). */
+  mineDistrictIds?: readonly string[] | null;
   districtId: string | null;
   includeContained: boolean;
   jurisdictionId: string | null;
@@ -1234,6 +1238,11 @@ function setPredicate(set: OfficeListSet, keepPlaceholders: boolean): SQL {
                             where ud.user_id = ${set.mineUserId}::uuid)`,
     );
   }
+  const mineDistrictIds = set.mineDistrictIds ?? null;
+  if (mineDistrictIds !== null) {
+    // index: offices_district
+    parts.push(sql`o.district_id = any(${sql.param(mineDistrictIds)}::uuid[])`);
+  }
   if (set.districtId !== null) {
     const district = sql`${set.districtId}::uuid`;
     // index: offices_district, district_fallbacks_via
@@ -1347,6 +1356,10 @@ export function officeListFilterSql(
       sql`not exists (select 1 from user_districts ud
                       where ud.user_id = ${excludeDistrictsOf}::uuid and ud.district_id = o.district_id)`,
     );
+  }
+  const excludeDistrictIds = filters.excludeDistrictIds ?? null;
+  if (excludeDistrictIds !== null && excludeDistrictIds.length > 0) {
+    parts.push(sql`o.district_id <> all(${sql.param(excludeDistrictIds)}::uuid[])`);
   }
   const excludeStates = filters.excludeStates ?? null;
   if (excludeStates !== null && excludeStates.length > 0) {

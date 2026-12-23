@@ -34,9 +34,9 @@ import { signIn } from '../testing/auth.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import type { TestAuth, TestResponse } from '../testing/request.ts';
-import { checkRateLimitPolicyIn } from './rate-limit.ts';
+import { addressHashOf, checkRateLimitPolicyIn } from './rate-limit.ts';
 import type { RateLimitPolicyTable } from './rate-limit.ts';
-import { readWindow, userKey } from './rate-limit-store.ts';
+import { addrKey, readWindow, userKey } from './rate-limit-store.ts';
 
 // TEST-rate-limits (D-240): the db store through POST /v1/client-errors, whose user rule allows 20
 // a minute in rate_limits and whose ip rule allows 20 a minute in memory, 10 per replica.
@@ -205,13 +205,22 @@ describe('rate limits in rate_limits', () => {
     // The count is per address, and the logged-out rule lives in memory only.
     const other = await testApp.request.get(`/v1/offices/${office.slug}`, { ip: '203.0.113.8' });
     expect(other.status).toBe(200);
-    expect(await rowCount(testApp)).toBe(0);
+    // All those reads left one row, the first address's daily count (D-1088), and no read its own.
+    const daily = addrKey(
+      addressHashOf(testApp.deps.keyRing, address, testApp.deps.clock.now()),
+      'page_day',
+      '1d',
+    );
+    const before = await db.select({ key: rateLimits.key }).from(rateLimits);
+    expect(before).toEqual([{ key: daily }]);
     // A signed-in request from the same address is counted per user, in rate_limits.
     const signedIn = await testApp.request.get(`/v1/offices/${office.slug}`, { auth, ip: address });
     expect(signedIn.status).toBe(200);
     const rows = await db.select().from(rateLimits);
-    expect(rows.map((row) => [row.key, row.count])).toEqual([[userKey(user.id, 'civic', '1m'), 1]]);
-    expect(rows.filter((row) => row.key.startsWith('ip:'))).toEqual([]);
+    const others = rows.filter((row) => row.key !== daily);
+    expect(others.map((row) => [row.key, row.count])).toEqual([
+      [userKey(user.id, 'civic', '1m'), 1],
+    ]);
     // The next window starts afresh.
     testApp.fakes.clock.set(new Date('2027-03-05T12:01:00.000Z'));
     const later = await testApp.request.get(`/v1/offices/${office.slug}`, { ip: address });

@@ -1,3 +1,4 @@
+import { ApiError } from '@citizenrun/shared';
 import type { OfficeDetailPublic } from '@citizenrun/shared';
 import { useQuery } from '@tanstack/react-query';
 import { act, screen, waitFor } from '@testing-library/react';
@@ -5,7 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetNudgeVisitForTests } from '@/features/nudges';
 import { GetAppBarSlot } from '@/features/nudges/root';
+import { dailyLimit, resetDailyLimit } from '@/lib/daily-limit';
 import { peekRememberedNext, rememberNext, resetNavigationState } from '@/lib/navigation';
+import { resetPendingAction } from '@/lib/pending-action';
 import { resetPublicPageDataForTests } from '@/lib/public-page-data';
 import { resetPushRegistration } from '@/lib/push-registration';
 import { resetPushWiring } from '@/lib/push-wiring';
@@ -91,6 +94,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
+  resetPendingAction();
   resetSessionPresence();
   resetSystemState();
   resetColdStartAgeCheck();
@@ -176,6 +180,41 @@ describe('useRootViewModel', () => {
       expect(result.current.boot).toBe('ready');
     });
     expect(splash.hidden).toBe(1);
+  });
+
+  it('what a visitor pressed is sent once after they land, and not before', async () => {
+    const path = '/v1/posts/01890000-0000-7000-8000-000000009901/like';
+    // As the app starts again after a provider's sign-in page.
+    storageFake.seed({
+      'action.pending': {
+        action: { kind: 'like_post', postId: '01890000-0000-7000-8000-000000009901' },
+        from: 'page',
+        savedAt: new Date().toISOString(),
+      },
+    });
+    setRoute('/');
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute(), { method: 'POST', path, reply: json(200, {}) }]);
+    const { rerender } = await readyHook();
+    await waitFor(() => {
+      expect(requestsTo('POST', path)).toHaveLength(1);
+    });
+    rerender();
+    await settle();
+    expect(requestsTo('POST', path)).toHaveLength(1);
+  });
+
+  it('a read past the daily limit is known to every screen', async () => {
+    await readyHook();
+    const used = new ApiError('daily_limit_reached', { retryAfterSeconds: 60 });
+    await act(async () => {
+      await queryClient
+        .get()
+        .query({ queryKey: ['fixture'], queryFn: () => Promise.reject(used), retry: false })
+        .catch(() => undefined);
+    });
+    expect(dailyLimit()).not.toBeNull();
+    resetDailyLimit();
   });
 
   it('reads the theme from storage', async () => {

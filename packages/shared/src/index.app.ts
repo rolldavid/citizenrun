@@ -51,6 +51,8 @@ export * from './schemas/civic.ts';
 export type {
   ExploreItem,
   ExploreItemPage,
+  LandingHighlights,
+  LandingStripItem,
   OfficeExploreItem,
   PostExploreItem,
 } from './schemas/explore.ts';

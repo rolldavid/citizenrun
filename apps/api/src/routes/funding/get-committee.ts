@@ -6,7 +6,9 @@ import {
   ErrorEnvelopeSchema,
 } from '@citizenrun/shared';
 import type { CommitteeParams } from '@citizenrun/shared';
+import { PAGE_READ_UNITS } from '../../config/rate-limits.ts';
 import type { Deps } from '../../deps.ts';
+import { countReadUnits } from '../../middleware/daily-reads.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
@@ -42,6 +44,7 @@ export const getCommitteeRoute = defineRoute({
     'not_found',
     'upgrade_required',
     'rate_limited',
+    'daily_limit_reached',
   ],
 });
 
@@ -59,6 +62,7 @@ export function getCommitteeHandler(deps: Deps): Handler<RouterEnv, string, GetC
     if (detail === 'not_found') {
       throw new ApiError('not_found');
     }
+    countReadUnits(c, PAGE_READ_UNITS);
     return respond(c, CommitteeDetailSchema, detail);
   };
 }
