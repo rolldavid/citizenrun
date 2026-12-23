@@ -20,7 +20,8 @@ import {
   fixtureVideoMedia,
 } from '@/lib/view-models/__fixtures__/social';
 
-import type { MapSelection } from '../map/office-map.types';
+import type { MapCameraRequest, MapSelection } from '../map/office-map.types';
+import { selectionForOffice } from '../map/office-selection';
 
 import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
 import {
@@ -29,6 +30,7 @@ import {
   cellsOf,
   exploreParams,
   filtersForSortChip,
+  firstOpenSequenceOf,
   gridSourceOf,
   highlightOf,
   initialLevel,
@@ -41,8 +43,9 @@ import {
   toExploreCell,
   usersOf,
 } from './explore.build';
+import * as exploreFixtures from './explore.fixtures';
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
-import type { ExploreCell, ExploreFilters } from './explore.types';
+import type { ExploreCell, ExploreFilters, ExploreViewModel } from './explore.types';
 
 /** The office id of an office cell, the post id of a post cell, the candidacy id of a candidate cell. */
 function idOf(cell: ExploreCell | undefined): string | undefined {
@@ -449,6 +452,55 @@ describe('initialLevel', () => {
   });
 });
 
+describe('firstOpenSequenceOf', () => {
+  const HOME = [-80.1, 35.4, -79.9, 35.6] as const;
+  const owed = { firstOpenOwed: true, homeBounds: HOME, selection: null, cameraRequest: null };
+
+  it('the first map open of the session asks for the sequence', () => {
+    expect(firstOpenSequenceOf(owed)).toBe(true);
+  });
+
+  it('no sequence once it has been used', () => {
+    expect(firstOpenSequenceOf({ ...owed, firstOpenOwed: false })).toBe(false);
+  });
+
+  it('no sequence without a home area', () => {
+    // No district and no location box: homeBounds is null.
+    expect(firstOpenSequenceOf({ ...owed, homeBounds: null })).toBe(false);
+  });
+
+  it('no sequence when the map opens on an office or a place', () => {
+    const office = FIXTURE_EXPLORE_OFFICES.find((each) => each.outline !== null);
+    if (office === undefined) throw new Error('No fixture office has an outline.');
+    const opened = selectionForOffice(office, 1);
+    expect(opened.cameraRequest).not.toBeNull();
+    expect(
+      firstOpenSequenceOf({
+        ...owed,
+        selection: opened.selection,
+        cameraRequest: opened.cameraRequest,
+      }),
+    ).toBe(false);
+    expect(firstOpenSequenceOf({ ...owed, selection: opened.selection })).toBe(false);
+
+    const place: MapCameraRequest = { seq: 2, kind: 'point', point: [-80, 35.5], zoom: 10 };
+    expect(firstOpenSequenceOf({ ...owed, cameraRequest: place })).toBe(false);
+  });
+
+  it('no Explore fixture asks for the sequence', () => {
+    const all: Readonly<Record<string, ExploreViewModel>> = exploreFixtures;
+    const withMap = Object.entries(all).flatMap(([name, vm]) =>
+      vm.status === 'ready' && vm.data.map.props !== null
+        ? [{ name, props: vm.data.map.props }]
+        : [],
+    );
+    expect(withMap.length).toBeGreaterThan(0);
+    for (const { name, props } of withMap) {
+      expect(props.firstOpenSequence, name).toBe(false);
+    }
+  });
+});
+
 describe('highlightOf', () => {
   it('highlights only drawn levels', () => {
     const county = office(1, {
@@ -500,13 +552,13 @@ describe('sheetPlaceOf', () => {
 
 describe('officeEntryOf', () => {
   it('office entries can be run', () => {
-    const calls: [string, boolean][] = [];
+    const calls: [string, string, boolean][] = [];
     const runs: [string, boolean][] = [];
     const open = office(3, { filingStatus: 'open' });
     const entry = officeEntryOf(
       open,
       {
-        setFollowing: (officeId, following) => calls.push([officeId, following]),
+        setFollowing: (target, following) => calls.push([target.id, target.slug, following]),
         setBookmarked: () => undefined,
       },
       (target, options) => runs.push([target.id, options.openPlan]),
@@ -516,7 +568,7 @@ describe('officeEntryOf', () => {
     expect(entry.href).toBe(`/office/${open.slug}`);
     expect(entry.itemKey).toBe(`office:${open.id}`);
     entry.actions.onToggleFollow();
-    expect(calls).toEqual([[open.id, true]]);
+    expect(calls).toEqual([[open.id, open.slug, true]]);
     entry.actions.onRun();
     expect(runs).toEqual([[open.id, true]]);
   });

@@ -342,6 +342,7 @@ function partyPrimary(office: OfficeRef, contest: ContestRef): TrackOut {
       inForce(DECLARATION_OPENS, contest.date),
     ),
     fee: cents === null ? null : computed({ kind: 'fixed', cents }, FEE),
+    signatures: computed({ kind: 'none' }, closes.citation),
     alternatives:
       cents === null
         ? []
@@ -439,6 +440,7 @@ function writeIn(contest: ContestRef): TrackOut {
   const text = inForce(WRITE_IN, contest.date);
   return {
     ...blankTrack('write_in', computed(daysBefore(novemberElectionDay(year), 11), text)),
+    signatures: computed({ kind: 'none' }, text),
     whereToFile: computed(SECRETARY, text),
   };
 }

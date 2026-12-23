@@ -2,6 +2,8 @@
 // of the map: the level crossfade, the slot flips, the pulse, today, the viewport throttle and the
 // hover delay. A pure core that the hook wraps, so the timers are tested without rendering a map.
 // Camera values are kept in memory for the life of the map only and leave it through the callback.
+// MAP-first-open-sequence is a pure reducer here, driven by the core's two timers and the surface's
+// events as OfficeMap passes them on.
 import {
   mapToday,
   mercatorBoundsToLngLat,
@@ -9,9 +11,16 @@ import {
   outlineToGeoJson,
 } from '@citizenrun/shared';
 import type { MapArea } from '@citizenrun/shared';
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
-import type { LngLat, MapFeatureCollection, MapGeoJsonFeature, ScreenPoint } from '@/platform/map';
+import type {
+  LngLat,
+  LngLatBounds,
+  MapCamera,
+  MapFeatureCollection,
+  MapGeoJsonFeature,
+  ScreenPoint,
+} from '@/platform/map';
 import { motion, useReducedMotion } from '@/ui/motion';
 import { gesture } from '@/ui/tokens';
 
@@ -27,6 +36,40 @@ import type {
 
 export const VIEWPORT_THROTTLE_MS = 250; // MAP-office-map: onViewportChange at most once every 250 ms
 export const TODAY_TICK_MS = 60_000; // PC7B-15
+export const SAME_CAMERA_ZOOM_EPSILON = 0.01; // MAP-first-open-sequence
+export const SAME_CAMERA_DEGREE_EPSILON = 0.000001; // MAP-first-open-sequence
+
+export type FirstOpenPhase = 'off' | 'waiting' | 'flying' | 'districts' | 'done';
+
+export type FirstOpenState = {
+  phase: FirstOpenPhase;
+  start: MapCamera | null; // the camera read just before the sequence's own fitBounds; null otherwise
+  replaced: boolean; // another camera move took the flight's place
+  jumpOnReady: boolean; // the sequence ended before `ready`; jump to the home area when it comes
+};
+
+export type FirstOpenEvent =
+  | { type: 'flightStarted'; start: MapCamera }
+  | { type: 'otherMove' }
+  | { type: 'idle'; camera: MapCamera }
+  | { type: 'watchdog' }
+  | { type: 'pinsDue' }
+  | { type: 'finishNow' }
+  | { type: 'jumped' };
+
+/** What OfficeMap reads of the sequence and tells it. */
+export type FirstOpenControls = {
+  phase: FirstOpenPhase;
+  jumpOnReady: boolean;
+  /** Call after OfficeMap has read the camera and issued the sequence's fitBounds. */
+  flightStarted(start: MapCamera): void;
+  /** Call before any other camera move the map starts (requests, handle methods, Jump, zoom buttons, a bubble press, a selection fit). */
+  otherMove(): void;
+  /** Call from onCameraIdle before anything else; returns whether the idle counts as a viewport (false while waiting, and for the stale idle that flying ignores). */
+  idle(camera: MapCamera): boolean;
+  /** Call after the jump that jumpOnReady asked for. */
+  jumped(): void;
+};
 
 export type HoverTarget =
   | { kind: 'district'; name: string | null; count: number | null }
@@ -43,6 +86,8 @@ export type ControllerInput = {
   zoom: number | null; // the last camera-idle zoom
   focused: boolean; // the screen is focused and the app is in the foreground
   reducedMotion: boolean;
+  firstOpenSequence: boolean; // MAP-first-open-sequence: read once, when the core is created
+  homeBounds: LngLatBounds | null; // MAP-first-open: read once, with firstOpenSequence
   clusterBelowZoom: number;
   youLabel: string; // explore:map.youTag
 };
@@ -53,6 +98,7 @@ export type ControllerSnapshot = {
   activeSlot: ColorSlot; // what the fills show now: the legend's colors
   surfaceKey: 'motion' | 'reduced';
   tooltip: { target: HoverTarget; point: ScreenPoint } | null;
+  firstOpen: { phase: FirstOpenPhase; jumpOnReady: boolean }; // MAP-first-open-sequence
 };
 
 export type ControllerClock = {
@@ -70,6 +116,11 @@ export type MapControllerCore = {
   subscribe(listener: () => void): () => void;
   cameraIdle(viewport: MapViewport, report: (viewport: MapViewport) => void): void;
   hover(target: HoverTarget | null, point: ScreenPoint | null): void;
+  // MAP-first-open-sequence: what the surface did, as FirstOpenControls words it.
+  flightStarted(start: MapCamera): void;
+  otherMove(): void;
+  idle(camera: MapCamera): boolean;
+  jumped(): void;
   dispose(): void;
 };
 
@@ -108,6 +159,74 @@ export function colorModeFor(
   return { kind: 'all' };
 }
 
+/** True when two cameras are the same place: zoom within 0.01 and centre within 1e-6 degrees. */
+export function sameCamera(a: MapCamera, b: MapCamera): boolean {
+  return (
+    Math.abs(a.zoom - b.zoom) <= SAME_CAMERA_ZOOM_EPSILON &&
+    Math.abs(a.center[0] - b.center[0]) <= SAME_CAMERA_DEGREE_EPSILON &&
+    Math.abs(a.center[1] - b.center[1]) <= SAME_CAMERA_DEGREE_EPSILON
+  );
+}
+
+/** Phase 'waiting' when the sequence runs for this mount, else 'off'. */
+export function firstOpenStart(runs: boolean): FirstOpenState {
+  return { phase: runs ? 'waiting' : 'off', start: null, replaced: false, jumpOnReady: false };
+}
+
+/** The one transition function of MAP-first-open-sequence. A pair it does not name leaves the state as it is. */
+export function firstOpenReduce(state: FirstOpenState, event: FirstOpenEvent): FirstOpenState {
+  const { phase } = state;
+  if (phase === 'waiting') {
+    if (event.type === 'flightStarted') {
+      return { ...state, phase: 'flying', start: event.start, replaced: false };
+    }
+    // The sequence makes no fitBounds of its own afterwards.
+    if (event.type === 'otherMove') {
+      return { ...state, phase: 'flying', start: null, replaced: true };
+    }
+    if (event.type === 'finishNow') return { ...state, phase: 'done', jumpOnReady: true };
+    return state;
+  }
+  if (phase === 'flying') {
+    if (event.type === 'idle') {
+      // An idle at the starting camera is the stale idle of the initial camera.
+      const ends = state.replaced || state.start === null || !sameCamera(event.camera, state.start);
+      return ends ? { ...state, phase: 'districts', start: null } : state;
+    }
+    if (event.type === 'watchdog') return { ...state, phase: 'districts', start: null };
+    if (event.type === 'otherMove') return state.replaced ? state : { ...state, replaced: true };
+    if (event.type === 'finishNow') return { ...state, phase: 'done', start: null };
+    return state;
+  }
+  if (phase === 'districts') {
+    return event.type === 'pinsDue' || event.type === 'finishNow'
+      ? { ...state, phase: 'done' }
+      : state;
+  }
+  if (phase === 'done') {
+    return event.type === 'jumped' && state.jumpOnReady ? { ...state, jumpOnReady: false } : state;
+  }
+  return state;
+}
+
+/** What the layer state shows in a phase. */
+export function firstOpenShows(phase: FirstOpenPhase): {
+  level: boolean;
+  pins: boolean;
+  viewer: boolean;
+} {
+  switch (phase) {
+    case 'waiting':
+    case 'flying':
+      return { level: false, pins: false, viewer: false };
+    case 'districts':
+      return { level: true, pins: false, viewer: true };
+    case 'done':
+    case 'off':
+      return { level: true, pins: true, viewer: true };
+  }
+}
+
 /** Structural equality of plain data: primitives, arrays and plain objects. */
 function same(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;
@@ -129,9 +248,12 @@ function otherSlot(slot: Slot): Slot {
   return slot === 'a' ? 'b' : 'a';
 }
 
-function startLevels(level: MapLevel): Record<MapLevel, LevelState> {
+/** The level visible and, unless the first open holds it back, shown; no other level visible. */
+function startLevels(level: MapLevel, shown: boolean): Record<MapLevel, LevelState> {
   const levels = {} as Record<MapLevel, LevelState>;
-  for (const each of MAP_LEVELS) levels[each] = { visible: each === level, shown: each === level };
+  for (const each of MAP_LEVELS) {
+    levels[each] = { visible: each === level, shown: shown && each === level };
+  }
   return levels;
 }
 
@@ -159,8 +281,11 @@ function pointFeature(
   return { type: 'Feature', id: null, geometry: { type: 'Point', coordinates: point }, properties };
 }
 
-/** MAP-layers' cr-overlay: the selection's outline and label, and one You tag on the smallest of the viewer's districts (PC7B-25). */
-function buildOverlay(input: ControllerInput): MapFeatureCollection {
+/**
+ * MAP-layers' cr-overlay: the selection's outline and label, and one You tag on the smallest of the
+ * viewer's districts (PC7B-25). `you` is false until the first open draws the viewer's districts.
+ */
+function buildOverlay(input: ControllerInput, you: boolean): MapFeatureCollection {
   const features: MapGeoJsonFeature[] = [];
   const { selection, selectionLabel } = input;
   if (selection?.kind === 'district' && selection.outline !== null) {
@@ -176,7 +301,7 @@ function buildOverlay(input: ControllerInput): MapFeatureCollection {
   }
   // The smallest outline's box wins; a tie keeps the earlier in the list.
   let smallest: { labelPoint: LngLat | null; outline: OutlineInput; area: number } | null = null;
-  for (const district of viewerDistrictsOf(input.viewerDistricts, input.level)) {
+  for (const district of you ? viewerDistrictsOf(input.viewerDistricts, input.level) : []) {
     if (district.outline === null) continue;
     const area = outlineBoxArea(district.outline.bbox);
     if (smallest === null || area < smallest.area) {
@@ -208,8 +333,14 @@ export function createMapControllerCore(
   let input = initial;
   // Whether the core runs its timers: false after dispose, until the next update.
   let running = true;
+  // MAP-first-open-sequence: decided once, here. A later change of firstOpenSequence is ignored,
+  // because it turns false right after the first open and must not cancel a running sequence.
+  const runs = initial.firstOpenSequence && initial.homeBounds !== null && !initial.reducedMotion;
+  let firstOpen = firstOpenStart(runs);
+  let watchdogTimer: unknown = null;
+  let pinsTimer: unknown = null;
   let level = initial.level;
-  let levels = startLevels(initial.level);
+  let levels = startLevels(initial.level, !runs);
   let slots: { a: ColorSlot; b: ColorSlot; active: Slot } = {
     a: initial.slot,
     b: initial.slot,
@@ -235,16 +366,17 @@ export function createMapControllerCore(
     return input.reducedMotion ? motion.duration.fade : motion.duration.levelCrossfade;
   }
 
-  function currentOverlay(): MapFeatureCollection {
+  function currentOverlay(you: boolean): MapFeatureCollection {
     const inputs = [
       input.selection,
       input.selectionLabel,
       input.viewerDistricts,
       input.level,
       input.youLabel,
+      you,
     ];
     if (!same(inputs, overlayInputs)) {
-      const next = buildOverlay(input);
+      const next = buildOverlay(input, you);
       overlayInputs = inputs;
       if (!same(next, overlay)) overlay = next;
     }
@@ -252,10 +384,11 @@ export function createMapControllerCore(
   }
 
   function build(): ControllerSnapshot {
+    const shows = firstOpenShows(firstOpen.phase);
     const selectedDistrict = selectedDistrictOf(input.selection, input.level);
-    const own = viewerDistrictsOf(input.viewerDistricts, input.level).map(
-      (district) => district.tileId,
-    );
+    const own = shows.viewer
+      ? viewerDistrictsOf(input.viewerDistricts, input.level).map((district) => district.tileId)
+      : [];
     const viewerTileIds = {} as Record<MapLevel, readonly number[]>;
     for (const each of MAP_LEVELS) viewerTileIds[each] = each === input.level ? own : [];
     const layerState: MapLayerState = {
@@ -271,16 +404,17 @@ export function createMapControllerCore(
       selectedPlaceTileId: input.selection?.kind === 'place' ? input.selection.tileId : null,
       viewerTileIds,
       today,
-      pinsShown: true,
+      pinsShown: shows.pins,
       pulse,
       reducedMotion: input.reducedMotion,
     };
     return {
       layerState,
-      overlay: currentOverlay(),
+      overlay: currentOverlay(shows.viewer),
       activeSlot: slots[slots.active],
       surfaceKey: input.reducedMotion ? 'reduced' : 'motion',
       tooltip,
+      firstOpen: { phase: firstOpen.phase, jumpOnReady: firstOpen.jumpOnReady },
     };
   }
 
@@ -302,6 +436,47 @@ export function createMapControllerCore(
   function stopInterval(handle: unknown): null {
     if (handle !== null) time.clearInterval(handle);
     return null;
+  }
+
+  /**
+   * MAP-first-open-sequence: one event through the reducer, with what a new phase brings. The
+   * watchdog runs from the start of the flight to the districts; the pins follow one crossfade
+   * after them. The caller publishes.
+   */
+  function applyFirstOpen(event: FirstOpenEvent): void {
+    const before = firstOpen;
+    firstOpen = firstOpenReduce(before, event);
+    if (firstOpen.phase === before.phase) return;
+    watchdogTimer = stopTimeout(watchdogTimer);
+    pinsTimer = stopTimeout(pinsTimer);
+    // The districts fade in under the level's own crossfade; the You outline and tag cut in with them.
+    if (!firstOpenShows(before.phase).level && firstOpenShows(firstOpen.phase).level) {
+      levels = { ...levels, [level]: { visible: true, shown: true } };
+    }
+    if (firstOpen.phase === 'flying') {
+      watchdogTimer = time.setTimeout(() => {
+        watchdogTimer = null;
+        applyFirstOpen({ type: 'watchdog' });
+        publish();
+      }, motion.duration.cameraFly + motion.duration.levelCrossfade);
+    } else if (firstOpen.phase === 'districts') {
+      pinsTimer = time.setTimeout(() => {
+        pinsTimer = null;
+        applyFirstOpen({ type: 'pinsDue' });
+        publish();
+      }, motion.duration.levelCrossfade);
+    }
+  }
+
+  // MAP-first-open-sequence: a level change before the districts are drawn swaps the visible level
+  // with no crossfade; the sequence then shows the new one.
+  function swapLevel(to: MapLevel): void {
+    levels = {
+      ...levels,
+      [level]: { visible: false, shown: false },
+      [to]: { visible: true, shown: false },
+    };
+    level = to;
   }
 
   // MAP-level-switch, step 3 at once: the outgoing level stops drawing and loading.
@@ -448,6 +623,8 @@ export function createMapControllerCore(
     finishSlotRun();
     flushViewport();
     tooltipTimer = stopTimeout(tooltipTimer);
+    watchdogTimer = stopTimeout(watchdogTimer);
+    pinsTimer = stopTimeout(pinsTimer);
     pulseTimer = stopInterval(pulseTimer);
     tickTimer = stopInterval(tickTimer);
     pulse = 'high';
@@ -462,8 +639,16 @@ export function createMapControllerCore(
       const previous = input;
       input = next;
       running = true;
-      if (wasAwake && !next.focused) sleep();
-      if (next.level !== level) switchLevel(next.level);
+      if (wasAwake && !next.focused) {
+        sleep();
+        // Nobody returns to a half-run sequence.
+        applyFirstOpen({ type: 'finishNow' });
+      }
+      if (next.reducedMotion) applyFirstOpen({ type: 'finishNow' });
+      if (next.level !== level) {
+        if (firstOpenShows(firstOpen.phase).level) switchLevel(next.level);
+        else swapLevel(next.level);
+      }
       requestSlot(next.slot);
       if (next.area !== previous.area || (next.focused && !wasAwake)) refreshToday();
       syncIntervals();
@@ -495,6 +680,29 @@ export function createMapControllerCore(
       }
       publish();
     },
+    flightStarted(start) {
+      applyFirstOpen({ type: 'flightStarted', start });
+      publish();
+    },
+    otherMove() {
+      applyFirstOpen({ type: 'otherMove' });
+      publish();
+    },
+    idle(camera) {
+      // Before the flight, and before the jump that takes its place, the map still stands on the
+      // region's box: that view is never the session's.
+      const before = firstOpen;
+      if (before.phase === 'waiting' || before.jumpOnReady) return false;
+      if (before.phase !== 'flying') return true;
+      applyFirstOpen({ type: 'idle', camera });
+      publish();
+      // The reducer hands back the same state for the stale idle of the opening camera.
+      return firstOpen !== before;
+    },
+    jumped() {
+      applyFirstOpen({ type: 'jumped' });
+      publish();
+    },
     dispose() {
       sleep();
       running = false;
@@ -503,10 +711,14 @@ export function createMapControllerCore(
   };
 }
 
+/** What the hook hands OfficeMap: the snapshot, the core, and the sequence with its four calls. */
+export type MapController = Omit<ControllerSnapshot, 'firstOpen'> & {
+  core: MapControllerCore;
+  firstOpen: FirstOpenControls;
+};
+
 /** MAP-controller as a hook: the map's one read of reduced motion (MAP-reduced-motion). */
-export function useMapController(
-  input: Omit<ControllerInput, 'reducedMotion'>,
-): ControllerSnapshot & { core: MapControllerCore } {
+export function useMapController(input: Omit<ControllerInput, 'reducedMotion'>): MapController {
   const reducedMotion = useReducedMotion();
   // Created once and unfocused, so no timer starts during render; the first effect brings it in.
   const [core] = useState(() =>
@@ -523,6 +735,8 @@ export function useMapController(
     focused,
     clusterBelowZoom,
     youLabel,
+    firstOpenSequence,
+    homeBounds,
   } = input;
   useEffect(() => {
     core.update({
@@ -537,6 +751,8 @@ export function useMapController(
       reducedMotion,
       clusterBelowZoom,
       youLabel,
+      firstOpenSequence,
+      homeBounds,
     });
   }, [
     core,
@@ -551,6 +767,8 @@ export function useMapController(
     reducedMotion,
     clusterBelowZoom,
     youLabel,
+    firstOpenSequence,
+    homeBounds,
   ]);
   useEffect(
     () => () => {
@@ -561,5 +779,23 @@ export function useMapController(
   const subscribe = useCallback((listener: () => void) => core.subscribe(listener), [core]);
   const getSnapshot = useCallback(() => core.getSnapshot(), [core]);
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
-  return { ...snapshot, core };
+  const { phase, jumpOnReady } = snapshot.firstOpen;
+  const firstOpen = useMemo<FirstOpenControls>(
+    () => ({
+      phase,
+      jumpOnReady,
+      flightStarted: (start) => {
+        core.flightStarted(start);
+      },
+      otherMove: () => {
+        core.otherMove();
+      },
+      idle: (camera) => core.idle(camera),
+      jumped: () => {
+        core.jumped();
+      },
+    }),
+    [core, phase, jumpOnReady],
+  );
+  return { ...snapshot, core, firstOpen };
 }

@@ -8,7 +8,8 @@
 // (contributions received from political committees) are organisations, named as filed; Parts B and
 // D (all other contributions) are individuals, summed in memory per filer, class and category: the
 // name and ZIP code are hashed and the employer and occupation classified inside the reading
-// function, then dropped (12b invariant 6; D-946). Schedule II (in-kind contributions) is not read.
+// function, then dropped (12b invariant 6; D-946). Schedule II Parts F and G (in-kind
+// contributions) are counted as unclassified receipts with no published name.
 // A later report of a filer for the same year and report cycle supersedes the earlier one (for a
 // special election's cycle, the one bringing forward the same balance). The filer file's own
 // totals are not the reports' contributions lines, so the adapter has no second source (D-944).
@@ -120,6 +121,8 @@ export const PA_VALID_CYCLES: ReadonlySet<string> = new Set([
   ...PA_REGULAR_CYCLES,
   ...PA_SPECIAL_CYCLES,
 ]);
+/** The filer type code for political committees (excluding per-election candidate statements and lobbyists). */
+export const PA_COMMITTEE_FILER_TYPE = '2';
 /** The report form's Schedule II, Parts F and G: in-kind contributions, counted as unclassified receipts. */
 export const PA_IN_KIND_SECTIONS: readonly string[] = ['IIF', 'IIG'];
 
@@ -184,6 +187,7 @@ export const PA_FILER_COLUMNS = [
   'EYEAR',
   'SubmittedDate',
   'CYCLE',
+  'FILERTYPE',
   'FILERNAME',
   'OFFICE',
   'DISTRICT',
@@ -193,6 +197,7 @@ const PA_FILER_CORE_COLUMNS = [
   'FILERID',
   'EYEAR',
   'CYCLE',
+  'FILERTYPE',
   'FILERNAME',
   'OFFICE',
   'DISTRICT',
@@ -509,6 +514,8 @@ export type PaReport = {
   readonly submitted: string | null;
   /** True when the filer row carries `AMMEND = Y` (used to order legacy 2017–2022 rows). */
   readonly amended?: boolean;
+  /** The filed filer type code (`1` candidate statement, `2` political committee, `3` lobbyist). */
+  readonly filerType?: string | null;
   readonly name: string | null;
   readonly office: string | null;
   readonly district: string | null;
@@ -545,6 +552,7 @@ export function parsePaReport(record: readonly string[], cols: Columns): ReportO
       cycle,
       submitted: submittedDate(cell(record, cols.at('SubmittedDate'))),
       amended: cell(record, cols.at('AMMEND')).toUpperCase() === 'Y',
+      filerType: optional(record, cols.at('FILERTYPE')),
       name: optional(record, cols.at('FILERNAME')),
       office: optional(record, cols.at('OFFICE'))?.toUpperCase() ?? null,
       district: optional(record, cols.at('DISTRICT')),
@@ -653,6 +661,9 @@ export function paFilersOf(reports: Iterable<PaReport>): {
   const filers: StateFiler[] = [];
   let variants = 0;
   for (const [filerId, list] of byFiler) {
+    if (!list.some((report) => report.filerType === PA_COMMITTEE_FILER_TYPE)) {
+      continue;
+    }
     let latestOffice: PaReport | null = null;
     let newest: { report: PaReport; name: string } | null = null;
     const names = new Map<string, number>();
@@ -672,6 +683,20 @@ export function paFilersOf(reports: Iterable<PaReport>): {
     if (latestOffice === null || !paSeatOffice(latestOffice.office) || newest === null) {
       continue;
     }
+    let district = latestOffice.district;
+    if (district === null) {
+      let latestWithDistrict: PaReport | null = null;
+      for (const report of list) {
+        if (
+          report.office === latestOffice.office &&
+          report.district !== null &&
+          (latestWithDistrict === null || newerReport(report, latestWithDistrict))
+        ) {
+          latestWithDistrict = report;
+        }
+      }
+      district = latestWithDistrict?.district ?? null;
+    }
     variants += names.size - 1;
     let name = newest.name;
     let most = names.get(name) ?? 0;
@@ -684,7 +709,7 @@ export function paFilersOf(reports: Iterable<PaReport>): {
     filers.push({
       filerId,
       officeText: latestOffice.office,
-      district: latestOffice.district,
+      district,
       candidateName: name,
       electionYear: null,
     });

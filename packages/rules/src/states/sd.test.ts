@@ -581,9 +581,9 @@ describe('South Dakota courts through the composed module, statute pass', () => 
         expect(
           sdRules
             .filingTracks({ office: seat, contest: { date, kind: 'retention', party: null } })
-            .map((t) => [t.track, t.closesOn.value, t.whereToFile?.value, t.signatures]),
+            .map((t) => [t.track, t.closesOn.value, t.whereToFile?.value, t.signatures?.value]),
           `${String(n)} ${String(year)}`,
-        ).toEqual([['incumbent', due, 'the Secretary of State', null]]);
+        ).toEqual([['incumbent', due, 'the Secretary of State', { kind: 'none' }]]);
         // A general contest on the seat's track set files nothing.
         expect(
           sdRules.filingTracks({ office: seat, contest: { date, kind: 'general', party: null } }),

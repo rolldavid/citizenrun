@@ -372,7 +372,7 @@ function partyPrimaryTrack(
       current && fee !== undefined
         ? computed<FeeRule>({ kind: 'fixed', cents: fee[0] }, fee[1])
         : null,
-    signatures: null,
+    signatures: computed({ kind: 'none' } as const, closes.citation),
     alternatives: [],
     whereToFile: current
       ? computed('the Baltimore City Board of Elections', BALTIMORE_BOARD)
@@ -443,7 +443,7 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: current ? computed({ kind: 'none' } as const, WRITE_IN_NO_FEE) : null,
-    signatures: null,
+    signatures: computed({ kind: 'none' } as const, closes.citation),
     alternatives: [],
     whereToFile: current
       ? computed('the Baltimore City Board of Elections', BALTIMORE_BOARD)

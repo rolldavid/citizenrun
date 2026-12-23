@@ -624,12 +624,20 @@ describe('Massachusetts statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The Lieutenant Governor and the State Auditor have no power the pass could name by an id,
-    // and their type has no default: no rows.
-    expect(powerRows('Lieutenant Governor of Massachusetts')).toEqual([[]]);
-    expect(powerRows('State Auditor of Massachusetts')).toEqual([[]]);
-    expect(statewideEntry('lieutenant-governor').powers).toEqual([]);
-    expect(statewideEntry('state-auditor').powers).toEqual([]);
+    // The Lieutenant Governor sits on the Council and exercises its constitutional warrant power;
+    // the State Auditor audits state accounts under M.G.L. c. 11, § 12.
+    expect(powerRows('Lieutenant Governor of Massachusetts')).toEqual([
+      [['public-fund-investment', 1, CONSTITUTION]],
+    ]);
+    expect(powerRows('State Auditor of Massachusetts')).toEqual([
+      [['public-fund-investment', 2, `${LAWS}PartI/TitleII/Chapter11/Section12`]],
+    ]);
+    expect(statewideEntry('lieutenant-governor').powers.map((p) => [p.power, p.relevance])).toEqual(
+      [['public-fund-investment', 1]],
+    );
+    expect(statewideEntry('state-auditor').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['public-fund-investment', 2],
+    ]);
     // Both chambers carry their constitutional lawmaking powers with quotes.
     expect(chamber('state-senate').powers.map((p) => [p.power, p.relevance])).toEqual([
       ['state-legislation', 2],

@@ -1,0 +1,849 @@
+# DATA-funding-state-donors
+state: PA
+reviewed_on: 2026-12-22
+donors:
+  - key: state:PA:1776-pac
+    name: 1776 PAC
+    spellings:
+      - 1776 PAC
+      - 1776 COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:PA:2999-group
+    name: 2999 GROUP
+    spellings:
+      - 2999 GROUP
+      - 2999 Group
+      - 2999 GROUP PAC
+      - 2999 Group PAC
+      - 2999  Group
+      - PAC 2999 GROUP
+    decided_on: 2026-12-22
+  - key: state:PA:afscme
+    name: AFSCME
+    spellings:
+      - AFSCME
+      - AFSCME PAC
+      - AFSCME PENNSYLVANIA
+    decided_on: 2026-12-22
+  - key: state:PA:afscme-council-13
+    name: AFSCME Council 13
+    spellings:
+      - AFSCME COUNCIL 13
+      - AFSCME Council 13
+      - AFSCME COUNCIL 13 PAC
+      - AFSCME STATE COUNCIL 13
+      - AFSCME Council 13 PAC
+      - 'AFSCME COUNCIL #13'
+      - AFSCME State Council 13
+      - AFSCME COUNCIL 13 POL & LEG ACCT
+    decided_on: 2026-12-22
+  - key: state:PA:afscme-people
+    name: AFSCME PEOPLE
+    spellings:
+      - AFSCME PEOPLE
+      - AFSCME People
+    decided_on: 2026-12-22
+  - key: state:PA:apscuf-cap-pa
+    name: APSCUF/CAP-PA
+    spellings:
+      - APSCUF/CAP-PA
+      - APSCUF/CAP
+      - APSCUF/CAP PA
+      - APSCUF / CAP-PA
+      - APSCUF / CAP - PA
+      - APSCUF / CAP
+      - APSCUF / CAP PA
+      - APSCUF CAP-PA
+      - APSCUF/CAP - PA
+      - APSCUF/cap-PA
+      - APSCUF/ CAP PA
+    decided_on: 2026-12-22
+  - key: state:PA:build-pa-pac
+    name: BUILD PA PAC
+    spellings:
+      - BUILD PA PAC
+      - Build PA PAC
+    decided_on: 2026-12-22
+  - key: state:PA:building-together-pac
+    name: BUILDING TOGETHER PAC
+    spellings:
+      - BUILDING TOGETHER PAC
+      - Building Together PAC
+      - Building  Together  PAC
+    decided_on: 2026-12-22
+  - key: state:PA:chamber-pac
+    name: CHAMBER PAC
+    spellings:
+      - CHAMBER PAC
+      - Chamber PAC
+      - PA CHAMBER PAC
+      - PENNSYLVANIA CHAMBER PAC
+      - PA Chamber PAC
+      - PAC - CHAMBER PAC
+    decided_on: 2026-12-22
+  - key: state:PA:change-pa
+    name: CHANGE PA
+    spellings:
+      - CHANGE PA
+      - Change PA
+      - Change Pa.
+    decided_on: 2026-12-22
+  - key: state:PA:citizens-for-hughes
+    name: CITIZENS FOR HUGHES
+    spellings:
+      - CITIZENS FOR HUGHES
+      - Citizens for Hughes
+      - Citizens For Hughes
+    decided_on: 2026-12-22
+  - key: state:PA:citizens-for-pat-browne
+    name: CITIZENS FOR PAT BROWNE
+    spellings:
+      - CITIZENS FOR PAT BROWNE
+      - Citizens for Pat Browne
+    decided_on: 2026-12-22
+  - key: state:PA:committee-for-a-better-tomorrow
+    name: COMMITTEE FOR A BETTER TOMORROW
+    spellings:
+      - COMMITTEE FOR A BETTER TOMORROW
+      - Committee for a Better Tomorrow
+      - Committee For A Better Tomorrow
+      - Committee For A  Better Tomorrow
+      - Committee For a Better Tomorrow
+      - COMMITTEE FOR A BETTER TOMORROW PAC
+      - Committee for a Better TOmorrow
+    decided_on: 2026-12-22
+  - key: state:PA:commonwealth-children-s-choice-fund
+    name: Commonwealth Children's Choice Fund
+    spellings:
+      - Commonwealth Children's Choice Fund
+      - COMMONWEALTH CHILDREN'S CHOICE FUND
+      - COMMONWEALTH CHILDRENS CHOICE FUND
+      - Commonwealth Childrens Choice Fund
+      - COMMONWEALTH CHILDRENS CHOICE FUND.
+      - COMMONWEALTH CHILDRENS CHOICE
+    decided_on: 2026-12-22
+  - key: state:PA:commonwealth-leaders-fund
+    name: Commonwealth Leaders Fund
+    spellings:
+      - Commonwealth Leaders Fund
+      - COMMONWEALTH LEADERS FUND
+      - COMMONWEALTH LEADERS
+    decided_on: 2026-12-22
+  - key: state:PA:democracy-fund
+    name: DEMOCRACY FUND
+    spellings:
+      - DEMOCRACY FUND
+      - Democracy Fund
+      - DEMOCRACY
+    decided_on: 2026-12-22
+  - key: state:PA:duquesne-light-co-pac
+    name: Duquesne Light Co. PAC
+    spellings:
+      - Duquesne Light Co. PAC
+      - DUQUESNE LIGHT CO PAC
+      - Duquesne Light Co PAC
+      - DUQUESNE LIGHT COMPANY PAC
+      - Duquesne Light PAC
+      - Duquesne Light Committee
+      - Duquesne Light Company PAC
+      - DUQUESNE LIGHT CO. PAC
+      - PA DUQUESNE LIGHT PAC
+      - DUQUESNE LIGHT PAC
+      - DUQUESNE LIGHT COMPANY
+      - Duquesne Light Company
+      - Duquesne Light Co Political Action Committee
+      - DUQUESNE LIGHT
+      - DUQUESNE LIGHT COMPANY PA PAC
+      - DUQUESNE LIGHT CO POLITICAL ACTION COMMITTEE
+      - DUQUESNE LIGHT CO
+      - Duquesne Light CO PAC
+      - DUQUESNE LIGHT CO. POLITICAL ACTION COMMITTEE
+      - Duquesne Light
+      - DUQUESNE LIGHT COMPANY, PAC
+      - DUQUESNE LIGHT COMMITTEE
+      - Duquesne Light CO
+      - Duquesne Light Co - Political Action Committee
+      - PENNSYLVANIA DUQUESNE LIGHT POLITICAL ACTION COMMITTEE
+      - PA DUQUESNE LIGHT
+      - PA DUQUESNE LIGHT CO PAC
+    decided_on: 2026-12-22
+  - key: state:PA:education-opportunity-pac
+    name: EDUCATION OPPORTUNITY PAC
+    spellings:
+      - EDUCATION OPPORTUNITY PAC
+      - Education Opportunity PAC
+    decided_on: 2026-12-22
+  - key: state:PA:erie-insurance-pac
+    name: ERIE INSURANCE PAC
+    spellings:
+      - ERIE INSURANCE PAC
+      - Erie Insurance PAC
+      - ERIE INSURANCE POLITICAL ACTION COMMITTEE
+      - Erie Insurance Political Action Committee
+      - ERIE INSURANCE
+      - ERIE INSURANCE COMPANY
+      - Erie  Insurance PAC
+      - ERIE INSURANCE COMPANY PAC
+    decided_on: 2026-12-22
+  - key: state:PA:fairness-pa
+    name: FAIRNESS PA
+    spellings:
+      - FAIRNESS PA
+      - Fairness PAC
+      - FAIRNESS PA PAC
+      - FAIRNESS PAC
+      - Fairness PA
+      - FAIRNESS PA POLITICAL ACTION COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:PA:for-ward-pac
+    name: FOR-WARD PAC
+    spellings:
+      - FOR-WARD PAC
+      - FORWARD PAC
+      - PA FORWARD PAC
+    decided_on: 2026-12-22
+  - key: state:PA:friends-of-joe-pittman
+    name: FRIENDS OF JOE PITTMAN
+    spellings:
+      - FRIENDS OF JOE PITTMAN
+      - Friends of Joe Pittman
+    decided_on: 2026-12-22
+  - key: state:PA:friends-of-kim-ward
+    name: FRIENDS OF KIM WARD
+    spellings:
+      - FRIENDS OF KIM WARD
+      - Friends of Kim Ward
+    decided_on: 2026-12-22
+  - key: state:PA:friends-of-matt-bradford
+    name: Friends of Matt Bradford
+    spellings:
+      - Friends of Matt Bradford
+      - FRIENDS OF MATT BRADFORD
+      - Friends Of Matt Bradford
+    decided_on: 2026-12-22
+  - key: state:PA:friends-of-scott-martin
+    name: FRIENDS OF SCOTT MARTIN
+    spellings:
+      - FRIENDS OF SCOTT MARTIN
+      - Friends of Scott Martin
+    decided_on: 2026-12-22
+  - key: state:PA:greater-pa-carpenters-pec
+    name: Greater PA Carpenters PEC
+    spellings:
+      - GREATER PA CARPENTERS PEC
+      - Greater PA Carpenters PEC
+      - GREATER PAC CARPENTERS PEC
+      - Greater Carpenters PEC
+      - Greater Pa. Carpenters PEC
+      - GREATER PA. CARPENTERS PEC
+      - Greater Pennsylvania Carpenters PEC
+      - GREATER PA CARPENTERS PAC
+      - Greater PA Carpenters PAC
+      - GREATER CARPENTERS PAC
+      - GREATER PA CARPENTERS
+      - Greater PA Carpenters
+    decided_on: 2026-12-22
+  - key: state:PA:hapac-state
+    name: HAPAC-STATE
+    spellings:
+      - HAPAC-STATE
+      - HAPAC-State
+      - HAPAC - STATE
+      - HAPAC
+      - HAPAC - State
+      - HAPAC STATE
+      - HAPAC State
+      - HAPAC- STATE
+      - HAPAC -STATE
+      - HAPAC+STATE
+      - HAPAC -State
+      - HAPAC- State
+      - PAC - HAPAC - STATE
+    decided_on: 2026-12-22
+  - key: state:PA:highmark-pac
+    name: HIGHMARK PAC
+    spellings:
+      - HIGHMARK PAC
+      - Highmark PAC
+      - HIGHMARK
+      - HIGHMARK, PAC
+      - Highmark Pac
+      - Highmark  PAC
+      - HIGHMARK PA
+      - HIGHMARK INC. PAC
+      - HighMark PAC
+      - HIghmark PAC
+    decided_on: 2026-12-22
+  - key: state:PA:house-democratic-campaign-committee
+    name: HOUSE DEMOCRATIC CAMPAIGN COMMITTEE
+    spellings:
+      - HOUSE DEMOCRATIC CAMPAIGN COMMITTEE
+      - PA House Democratic Campaign Committee
+      - House Democratic Campaign Committee
+    decided_on: 2026-12-22
+  - key: state:PA:ibew-local-5
+    name: IBEW LOCAL 5
+    spellings:
+      - IBEW LOCAL 5
+      - IBEW Local 5
+      - 'IBEW Local #5 PAC'
+      - IBEW LOCAL 5 PAC
+      - IBEW Local 5 PAC
+      - 'IBEW LOCAL #5'
+      - 'IBEW LOCAL #5 PAC'
+    decided_on: 2026-12-22
+  - key: state:PA:ibew-local-98-cope
+    name: IBEW Local 98 COPE
+    spellings:
+      - 'LOCAL UNION #98 I.B.E.W. COMMITTEE ON POLITICAL EDUCATION'
+      - 'Local Union #98 I.B.E.W. Committee on Political Education'
+      - 'Local Union #98 I.B.E.W. Committee On Political Education'
+      - 'LOCAL UNION #98 I.B.E.W COMMITTEE ON POLITICAL EDUCATION'
+      - 'Local Union #98 I.B.E.W Committee on Political Education'
+      - Local Union 98 IBEW Committee on Political Education
+      - 'LOCAL UNION #98 IBEW COMMITTEE ON POLITICAL EDUCATION'
+      - 'LOCAL UNION # 98 IBEW COMMITTEE ON POLITICAL EDUCATION'
+      - 'Local Union #98 IBEW Committee on Political Education'
+      - LOCAL UNION 98 IBEW COMMITTEE ON POLITICAL EDUCATION
+      - IBEW Local 98
+      - 'IBEW LOCAL #98'
+      - IBEW LOCAL 98
+      - IBEW LOCAL 98 PAC
+      - 'IBEW Local # 98'
+    decided_on: 2026-12-22
+  - key: state:PA:ibew-pac-voluntary-fund
+    name: IBEW PAC VOLUNTARY FUND
+    spellings:
+      - IBEW PAC VOLUNTARY FUND
+      - IBEW PAC Voluntary Fund
+      - IBEW VOLUNTARY FUND PAC
+    decided_on: 2026-12-22
+  - key: state:PA:insulators-international-pac
+    name: INSULATORS INTERNATIONAL PAC
+    spellings:
+      - INSULATORS INTERNATIONAL PAC
+      - Insulators International PAC
+      - Insulators International Political Action Committee
+      - INSULATORS INTERNATIONAL POLITICAL ACTION COMMITTEE
+      - INSULATORS INTERNATIONAL
+      - Insulators International Political Action Fund
+      - insulators international pac
+      - insulators international PAC
+      - Insulators International
+      - INSULATORS INTERNATIONAL POLITICAL ACTION COMMITTEE (PAC)
+      - Insulators International Pac
+    decided_on: 2026-12-22
+  - key: state:PA:international-union-of-operating-engineers-local-542
+    name: INTERNATIONAL UNION OF OPERATING ENGINEERS LOCAL 542
+    spellings:
+      - INTERNATIONAL UNION OF OPERATING ENGINEERS LOCAL 542
+      - International Union of Operating Engineers Local 542
+      - International Union of Operating Engineers Local 542 Political Action Fund
+      - INTERNATIONAL UNION OF OPERATING ENGINEERS LOCAL 542 PAC
+      - International Union of Operating Engineers Local 542 PAC
+      - International Union of Operating Engineers, Local 542 Political Action Fund
+      - International Union of Operating Engineers Local 542 Political action Fund
+      - INTERNATIONAL UNION OF OPERATING ENGINEERS Local 542 PAC
+      - 'INTERNATIONAL UNION OF OPERATING ENGINEERS LOCAL #542 POLITICAL ACTION FUND'
+      - INTERNATIONAL UNION OF OPERATING ENGINEERS Local 542
+      - INTERNATIONAL UNION OF OPERATING ENGINEERS LOCAL 542 PA
+      - INTERNATIONAL UNION OF OPERATING ENGINEERS LOCAL 542 POLITICAL ACTION FUND
+      - International Union of Operating Engineers local 542
+      - INTERNATIONAL UNION OF OPERATING ENGINEERS Local 542 Political Action Fund
+      - INTERNATIONAL UNION OF OPERATING ENGINEERS LOCAL 542 PAC FUND
+      - International Union of Operating Engineers Local 542 Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:PA:iupat-dc21-pac
+    name: IUPAT DC21 PAC
+    spellings:
+      - IUPAT DC21 PAC
+      - IUPAT DC21 Political Action Fund
+      - IUPAT DC21 POLITICAL ACTION FUND
+      - IUPAT DC21
+      - Iupat DC21 Political Action Fund
+      - IUPAT DC21  POLITICAL ACTION FUND
+      - IUPAT DC21 PAC FUND
+    decided_on: 2026-12-22
+  - key: state:PA:keystone-seniors-pac
+    name: KEYSTONE SENIORS PAC
+    spellings:
+      - KEYSTONE SENIORS PAC
+      - Keystone Seniors PAC
+      - KEYSTONE SENIORS
+    decided_on: 2026-12-22
+  - key: state:PA:laborers-district-council-pac-fund
+    name: LABORERS DISTRICT COUNCIL PAC FUND
+    spellings:
+      - LABORERS DISTRICT COUNCIL PAC FUND
+      - Laborers District Council PAC Fund
+      - Laborers District Council PAC
+      - PENNSYLVANIA LABORERS' DISTRICT COUNCIL PAC FUND
+      - LABORERS DISTRICT COUNCIL
+      - PENNSYLVANIA LABORERS DISTRICT COUNCIL PAC FUND
+      - Pennsylvania Laborers' District Council PAC Fund
+      - LABORERS DISTRICT COUNCIL PAC
+      - Laborers' District Council
+      - Laborers District Council
+      - LABORERS DISTRICT COUNCIL - PAC FUND
+      - PA LABORERS' DISTRICT COUNCIL PAC FUND
+      - LABORERS DISTRICT Council
+      - LABORERS' DISTRICT COUNCIL
+      - Laborers' District Council - PAC Fund
+      - Laborers' District Council PAC
+      - LABORERS DISTRICT COUNCIL, PAC FUND
+      - LABORERS' DISTRICT COUNCIL - PAC FUND
+      - Laborers District Council PAC fund
+      - PA Laborers' District Council PAC Fund
+      - Laborers District Council PAC FUND
+      - PENNSYLVANIA LABORERS' DISTRICT COUNCIL PAC
+      - PA LABORERS' DISTRICT COUNCIL
+    decided_on: 2026-12-22
+  - key: state:PA:lawpac
+    name: LAWPAC
+    spellings:
+      - LAWPAC
+      - lawpac
+      - The LAWPAC
+      - Lawpac
+      - LawPac
+      - LawPAC
+      - LAWPAC (PA ASSOC. FOR JUSTICE)
+      - LAWPAC (PA Assn for Justice)
+      - LAWPAC (PA ASSN FOR JUSTICE)
+      - LAWPAC (PA Assoc. For Justice)
+      - LAWPAC (PA ASSOC. FOR JUSTICE
+      - LAWPAC PA Association for Justice
+      - LAW PAC
+      - Law PAC
+      - law pac
+    decided_on: 2026-12-22
+  - key: state:PA:local-66-pac-club
+    name: LOCAL 66 PAC CLUB
+    spellings:
+      - LOCAL 66 PAC CLUB
+      - Local 66 PAC Club
+      - Local 66 Pac Club
+    decided_on: 2026-12-22
+  - key: state:PA:make-a-difference-pac
+    name: Make a Difference PAC
+    spellings:
+      - Make a Difference PAC
+      - MAKE A DIFFERENCE PAC
+    decided_on: 2026-12-22
+  - key: state:PA:mcnees-pac
+    name: MCNEES PAC
+    spellings:
+      - MCNEES PAC
+      - McNees PAC
+      - McNees Pac
+      - MCNEES PA PAC
+      - McNEES PAC
+      - McNees, PAC
+    decided_on: 2026-12-22
+  - key: state:PA:mid-atlantic-laborers-political-league
+    name: Mid-Atlantic Laborers' Political League
+    spellings:
+      - Mid-Atlantic Laborers' Political League
+      - MID-ATLANTIC LABORERS' POLITICAL LEAGUE
+      - MID ATLANTIC LABORERS POLITICAL LEAGUE
+      - MID-ATLANTIC LABORERS POLITICAL LEAGUE
+      - MID-ATLANTIC LABORERS' Political League
+      - Mid Atlantic Laborers' Political League
+      - MID-ATLANTIC LABORERS; POLITICAL LEAGUE
+      - MID ATLANTIC LABORERS' POLITICAL LEAGUE
+    decided_on: 2026-12-22
+  - key: state:PA:msoa-pac
+    name: MSOA PAC
+    spellings:
+      - MSOA PAC
+      - MSOA
+      - MSOA - PAC
+      - MSOA  PAC
+    decided_on: 2026-12-22
+  - key: state:PA:northeast-leadership-fund
+    name: NORTHEAST LEADERSHIP FUND
+    spellings:
+      - NORTHEAST LEADERSHIP FUND
+      - Northeast Leadership Fund
+      - Northeast Pennsylvania Leadership Fund
+    decided_on: 2026-12-22
+  - key: state:PA:operators-for-skill-pac
+    name: OPERATORS FOR SKILL PAC
+    spellings:
+      - OPERATORS FOR SKILL PAC
+      - Operators for Skill PAC
+      - Operators For Skill PAC
+      - OPERATORS FOR SKILL
+      - Operators For Skill, PAC
+      - OPERATORS FOR SKILL, PAC
+      - PAC - OPERATORS FOR SKILL PAC
+      - Operators for Skill
+      - OPERATORS FOR SKILL - PAC
+      - OPERATORS FOR SKILL PA
+      - OPERATORS OF SKILL PAC
+      - OPERATORS SKILL PAC
+      - Operators for Skill Pac
+    decided_on: 2026-12-22
+  - key: state:PA:pa-education-choice-fund
+    name: PA EDUCATION CHOICE FUND
+    spellings:
+      - PA EDUCATION CHOICE FUND
+    decided_on: 2026-12-22
+  - key: state:PA:pa-future-fund
+    name: PA FUTURE FUND
+    spellings:
+      - PA FUTURE FUND
+      - PA Future Fund
+      - PA FUTURE
+      - PA Future  Fund
+      - PA FUTURE FUND PAC
+    decided_on: 2026-12-22
+  - key: state:PA:pa-laborers-jobs-pac
+    name: PA Laborers Jobs PAC
+    spellings:
+      - PA Laborers Jobs PAC
+      - PA LABORERS JOBS PAC
+      - PA LABORERS' JOBS PAC
+      - Pennsylvania Laborers Jobs PAC
+      - pa laborers jobs pac
+    decided_on: 2026-12-22
+  - key: state:PA:pa-realtors-pac
+    name: PA REALTORS PAC
+    spellings:
+      - PA REALTORS PAC
+      - PA Realtors PAC
+      - PA REALTORS POLITICAL ACTION COMMITTEE
+      - Pennsylvania Realtors Political Action Committee
+      - Pennsylvania Realtors PAC
+      - PENNSYLVANIA REALTORS PAC
+      - PA Realtors Political Action Committee
+      - PA REALTORS
+      - PENNSYLVANIA REALTORS POLITICAL ACTION COMMITTEE
+      - PA REALTORS POLITICAL ACTION
+      - PA Realtors
+      - PENNA REALTORS PAC
+      - PA REALTORS PA
+      - Pennsylvania Realtors
+      - Realtors Political Action Committee
+      - REALTORS PAC
+      - PA REALTORS POLITICAL COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:PA:pa-senate-democratic-campaign-committee
+    name: PA Senate Democratic Campaign Committee
+    spellings:
+      - PA SDCC
+      - PA Senate Democratic Campaign Committee
+      - PA SENATE DEMOCRATIC CAMPAIGN COMMITTEE
+      - Pennsylvania Senate Democratic Campaign Committee
+      - Senate Democratic Campaign Committee
+    decided_on: 2026-12-22
+  - key: state:PA:pa-tha-pac
+    name: PA-THA-PAC
+    spellings:
+      - PA-THA-PAC
+      - PA THA PAC
+      - PA-THA PAC
+      - PA- THA- PAC
+      - PA-THA-Pac
+      - PA - THA - PAC
+      - PA-THA- PAC
+    decided_on: 2026-12-22
+  - key: state:PA:paa-pac
+    name: PAA PAC
+    spellings:
+      - PAA PAC
+      - PAA-PAC
+      - PAA - PAC
+      - PAA, PAC
+      - PAA Pac
+      - PAA  PAC
+      - PAA
+      - PAA- PAC
+      - PAA -PAC
+      - PAA-Pac
+      - PAA-PA
+      - PAA/PAC
+      - PAA PA
+    decided_on: 2026-12-22
+  - key: state:PA:pennsylvania-bankers-public-affairs-committee
+    name: PENNSYLVANIA BANKERS PUBLIC AFFAIRS COMMITTEE
+    spellings:
+      - PENNSYLVANIA BANKERS PUBLIC AFFAIRS COMMITTEE
+      - Pennsylvania Bankers Public Affairs Committee
+      - Pennsylvania Bankers Public Affairs Committee PAC
+      - PA BANKERS PUBLIC AFFAIRS COMMITTEE
+      - PA BANKERS PUBLIC AFFAIRS COMMITTEE PAC
+      - PA Bankers Public Affairs Committee PAC
+      - PENNSYLVANIA BANKERS PUBLIC AFFAIRS COMMITTEE PAC
+      - PA Bankers Public Affairs Committee
+      - PENNA BANKERS PUBLIC AFFAIRS COMMITTEE
+      - PA BANKERS PUBLIC AFFAIRS
+      - Pennsylvania Bankers  Public Affairs Committee
+      - Pennsylvania Bankers Public Affairs
+    decided_on: 2026-12-22
+  - key: state:PA:pennsylvania-optometric-pac
+    name: PENNSYLVANIA OPTOMETRIC PAC
+    spellings:
+      - PENNSYLVANIA OPTOMETRIC PAC
+      - PA OPTOMETRIC PAC
+      - Pennsylvania Optometric PAC
+      - PA Optometric PAC
+      - PENNSYLVANIA OPTOMETRIC POLITICAL ACTION COMMITTEE
+      - Pennsylvania Optometric Political Action Committee
+      - PA OPTOMETRIC POLITICAL ACTION COMMITTEE
+      - PENNSYLVANIA OPTOMETRIC POLITICAL ACTION
+      - Pennsylvania Optometric
+      - PA OPTOMETRIC
+      - Pennsylvania Optometric Pac
+      - PA Optometric
+      - PENNSYLVANIA OPTOMETRIC
+      - PENNA OPTOMETRIC PAC
+      - PA Optometric Political Action Committee
+      - PENN OPTOMETRIC PAC
+      - PA. OPTOMETRIC PAC
+      - PA OPTOMETRIC PA
+      - PA. OPTOMETRIC
+    decided_on: 2026-12-22
+  - key: state:PA:pennsylvania-seiu-cope
+    name: Pennsylvania SEIU COPE
+    spellings:
+      - Pennsylvania SEIU COPE
+      - PENNSYLVANIA SEIU COPE
+      - PA SEIU COPE
+      - Pennsylvania SEIU Cope
+      - SEIU COPE
+      - Pennsylvania SEIU  COPE
+      - PA  SEIU COPE
+      - Pennsylvania Seiu Cope
+      - PA SEIU Cope
+      - Penn Seiu Cope
+    decided_on: 2026-12-22
+  - key: state:PA:plumbers-union-local-690-election-political-action-fund
+    name: Plumbers Union Local 690 Election Political Action Fund
+    spellings:
+      - PLUMBERS UNION LOCAL 690 ELECTION POLITICAL ACTION FUND
+      - Plumbers Union Local 690 Election Political Action Fund
+      - PLUMBERS UNION LOCAL 690 ELECTION POLITICAL ACTION
+      - PLUMBERS UNION LOCAL 690 ELECTION PAC
+      - Plumbers Union Local 690 Election Political Action Committee
+      - Plumbers Union Local 690 Election Political Action
+      - Plumbers Union Local 690 Election PAC
+      - PLUMBERS UNION LOCAL 690 ELECTION PAC FUND
+      - Plumbers Union Local 690 Election Political Fund
+      - Plumbers Union Local 690 Election Political Action fund
+      - Plumbers Local 690
+      - PLUMBERS LOCAL 690 PAC
+      - PLUMBERS LOCAL 690
+      - Plumbers Local 690 PAC
+    decided_on: 2026-12-22
+  - key: state:PA:pscoa-pac
+    name: PSCOA PAC
+    spellings:
+      - PSCOA PAC
+      - PSCOA
+      - PSCOA-PAC
+      - PSCOA PA
+      - PSCOA  PAC
+    decided_on: 2026-12-22
+  - key: state:PA:psea-pace
+    name: PSEA PACE
+    spellings:
+      - PSEA PACE
+      - PSEA-PACE
+      - PSEA - PACE
+      - PSEA-PACE PAC
+      - PSEA Pace
+      - PENNSYLVANIA STATE EDUCATION ASSOCIATION PACE
+      - Pennsylvania State Education Association PACE
+      - PSEA-PACE FOR STATE ELECTIONS
+      - PSEA-PACE for State Elections
+    decided_on: 2026-12-22
+  - key: state:PA:represent-pac
+    name: Represent PAC
+    spellings:
+      - Represent PAC
+      - REPRESENT PAC
+      - REPRESENT! PAC
+      - REPRESENT PAC STATE
+      - Represent PA PAC
+      - Represent! PAC
+      - REPRESENT PA
+      - Represent PA
+      - Represent Pac
+      - REPRESENT PA PAC
+      - represent PAC
+    decided_on: 2026-12-22
+  - key: state:PA:seiu-healthcare-pa-cope
+    name: SEIU HEALTHCARE PA COPE
+    spellings:
+      - SEIU HEALTHCARE PA COPE
+      - SEIU Healthcare PA COPE
+      - SEIU Healthcare PA Cope
+    decided_on: 2026-12-22
+  - key: state:PA:senate-republican-campaign-committee
+    name: Senate Republican Campaign Committee
+    spellings:
+      - SENATE REPUBLICAN CAMPAIGN COMMITTEE
+      - PA Senate Republican Campaign Committee
+      - Senate Republican Campaign Committee
+      - SENATE REP CAMPAIGN COM
+    decided_on: 2026-12-22
+  - key: state:PA:shapiro-for-pennsylvania
+    name: SHAPIRO FOR PENNSYLVANIA
+    spellings:
+      - SHAPIRO FOR PENNSYLVANIA
+      - SHAPIRO FOR PA
+      - Shapiro for Pennsylvania
+    decided_on: 2026-12-22
+  - key: state:PA:sheet-metal-workers-union-local-19
+    name: SHEET METAL WORKERS UNION LOCAL 19
+    spellings:
+      - SHEET METAL WORKERS UNION LOCAL 19
+      - Sheet Metal Workers Union Local 19
+      - SHEET METAL WORKERS UNION LOCAL 19 PAC
+      - Sheet Metal Workers Union Local 19 PAC
+      - Sheet Metal Workers Union local 19
+      - Sheet metal workers union local 19
+      - SHEET METAL WORKERS UNION LOCAL 19 - PAC
+      - SHEET METAL WORKERS UNION  LOCAL 19
+      - Sheet metal Workers Union Local 19
+    decided_on: 2026-12-22
+  - key: state:PA:sprinkler-fitters-local-union-692-pac-fund
+    name: 'SPRINKLER FITTERS LOCAL UNION #692 PAC FUND'
+    spellings:
+      - 'SPRINKLER FITTERS LOCAL UNION #692 PAC FUND'
+      - 'Sprinkler Fitters Local Union #692 PAC Fund'
+      - Sprinkler Fitters Local Union 692
+      - SPRINKLER FITTERS LOCAL UNION 692 PAC FUND
+      - Sprinkler Fitters Local Union 692 PAC
+      - 'SPRINKLER FITTERS LOCAL UNION #692'
+      - Sprinkler Fitters Local Union 692 PAC Fund
+      - SPRINKLER FITTERS LOCAL UNION 692
+      - 'SPRINKLER FITTERS LOCAL UNION #692 PAC'
+      - 'Sprinkler Fitters Local Union #692'
+      - 'SPRINKLER FITTERS LOCAL UNION #692. PAC FUND'
+      - SPRINKLER FITTERS LOCAL UNION 692 PAC
+      - 'Sprinkler Fitters Local Union #692 Political Action Committee Fund'
+      - Sprinkler Fitters Local Union 692 PAC fund
+      - 'sprinkler fitters local Union #692'
+      - SPRINKLER FITTERS LOCAL UNION 692/PAC FUND
+      - 'Sprinkler Fitters Local Union #692 PAC'
+    decided_on: 2026-12-22
+  - key: state:PA:steamfitters-local-union-449-pac-fund
+    name: Steamfitters Local Union 449 PAC Fund
+    spellings:
+      - STEAMFITTERS LOCAL UNION 449 PAC FUND
+      - STEAMFITTERS LOCAL UNION 449
+      - Steamfitters Local Union 449 PAC Fund
+      - STEAMFITTERS LOCAL UNION 449 PAC
+      - Steamfitters Local Union 449 PAC
+      - Steamfitters Local Union 449
+      - 'STEAMFITTERS LOCAL UNION #449'
+      - 'STEAMFITTERS LOCAL UNION #449 PAC'
+      - Steamfitters local union 449
+      - Steamfitters Local 449 PAC Fund
+      - STEAMFITTERS LOCAL 449
+      - Steamfitters Local 449 PAC
+      - STEAMFITTERS LOCAL 449 PAC
+      - Steamfitters Local 449
+      - 'Steamfitters Local #449 PAC'
+      - STEAMFITTERS LOCAL 449 PAC FUND
+      - SteamFitters Local 449 PAC Fund
+    decided_on: 2026-12-22
+  - key: state:PA:students-first-pac
+    name: STUDENTS FIRST PAC
+    spellings:
+      - STUDENTS FIRST PAC
+      - Students First PAC
+    decided_on: 2026-12-22
+  - key: state:PA:the-dt-pac
+    name: THE DT PAC
+    spellings:
+      - THE DT PAC
+      - The DT PAC
+      - DT PAC
+      - THe DT PAC
+      - THE DT LLC
+    decided_on: 2026-12-22
+  - key: state:PA:the-pac-for-america-s-future-pa
+    name: THE PAC FOR AMERICA'S FUTURE-PA
+    spellings:
+      - THE PAC FOR AMERICA'S FUTURE-PA
+      - PAC for America's Future
+      - PAC For America's Future
+      - The PAC for America's Future - PA
+      - The PAC for America's Future
+      - The PAC For America's Future
+    decided_on: 2026-12-22
+  - key: state:PA:the-pennsylvania-insurance-pac
+    name: The Pennsylvania Insurance PAC
+    spellings:
+      - The Pennsylvania Insurance PAC
+      - THE PENNSYLVANIA INSURANCE PAC
+      - PA INSURANCE PAC
+      - THE PENNSYLVANIA INSURANCE POLITICAL ACTION COMMITTEE
+      - Pennsylvania Insurance PAC
+      - The PA Insurance PAC
+      - The Pennsylvania Insurance Political Action Committee
+      - PENNSYLVANIA INSURANCE PAC
+      - PA Insurance PAC
+      - The Pennsylvania Insurance-PAC
+      - THE PA INSURANCE PAC
+      - The Pennsylvania Insurance Pac
+      - PA INSURANCE POLITICAL ACTION COMMITTEE
+      - Pennsylvania Insurance Political Action Committee
+      - THE PENNSYLVANIA INSURANCE
+      - PA INSURANCE PA
+      - PENNSYLVANIA INSURANCE COMPANY POLITICAL ACTION COMMITTEE
+      - THE PA INSURANCE POLITICAL ACTION COMMITTEE
+      - pa insurance pac
+      - the Pennsylvania Insurance PAC
+      - INSURANCE PAC
+      - PA. INSURANCE PAC
+      - The Pennsylvania insurance PAC
+      - LP PA INSURANCE PAC
+      - PAC THE PA INSURANCE PAC
+      - PENNSYLVANIA INSURANCE POLITICAL ACTION COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:PA:transportation-construction-industries-pac
+    name: Transportation Construction Industries PAC
+    spellings:
+      - Transportation Construction Industries PAC
+      - TRANSPORTATION CONSTRUCTION INDUSTRIES PAC
+      - Transportation Construction Industries
+      - TRANSPORTATION CONSTRUCTION INDUSTRIES
+      - Transportation Construction Industries  PAC
+      - TRANSPORTATION CONSTRUCTION INDUSTRIES POLITICAL ACTION COMMITTEE
+      - Transportation Construction Industries Political Action Committee
+      - TRANSPORTATION CONSTRUCTION INDUSTRIES POLITICAL ACTION
+    decided_on: 2026-12-22
+  - key: state:PA:volunteers-for-argall
+    name: VOLUNTEERS FOR ARGALL
+    spellings:
+      - VOLUNTEERS FOR ARGALL
+      - Volunteers for Argall
+    decided_on: 2026-12-22
+  - key: state:PA:western-pennsylvania-laborers-2019-pac
+    name: WESTERN PENNSYLVANIA LABORERS 2019 PAC
+    spellings:
+      - WESTERN PENNSYLVANIA LABORERS 2019 PAC
+      - Western Pennsylvania Laborers 2019 PAC
+      - WESTERN PA LABORERS 2019 PAC
+    decided_on: 2026-12-22
+  - key: state:PA:wojdak-for-the-commonwealth-pac
+    name: WOJDAK FOR THE COMMONWEALTH PAC
+    spellings:
+      - WOJDAK FOR THE COMMONWEALTH PAC
+      - Wojdak for the Commonwealth PAC
+      - Wojdak For The Commonwealth PAC
+      - WOJDAK FOR THE COMMONWEALTH
+      - WOJDAK FOR COMMONWEALTH PAC
+      - WOJDAK FOR THE THE COMMONWEALTH PAC
+      - WOJDAK FOR THE COMMONWEALTH OF PAC
+      - WOJDAK COMMONWEALTH PAC
+      - Wojdak for Commonwealth PAC
+      - Wojdak for the Commonwealth
+      - Wojdak for the commonwealth
+      - WOJDAK FOR FOR THE COMMONWEALTH PAC
+      - WOJDAK for the Commonwealth PAC
+    decided_on: 2026-12-22

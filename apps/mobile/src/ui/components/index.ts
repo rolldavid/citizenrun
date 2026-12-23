@@ -19,8 +19,8 @@ export * from './skeleton';
 export * from './empty-state';
 export * from './screen';
 // C-List's file also exports the pure parts of its rules for its own test; `@/ui` takes these.
-export { List, useIsActiveVideo } from './list';
-export type { ListProps } from './list';
+export { List, useIsActiveVideo, useListItemFocus } from './list';
+export type { ListItemFocus, ListProps } from './list';
 // C-PullToRefresh's file also exports its gesture for C-List's scroll view; `@/ui` takes the
 // component alone.
 export { PullToRefresh } from './pull-to-refresh';

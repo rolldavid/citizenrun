@@ -95,11 +95,60 @@ describe('ne-sos-results parse', () => {
   it('an unknown header throws ResultsFormatError', async () => {
     const renamed = TEXT.replace('Fixture Vote For', 'Fixture Seats');
     expect(() => parseNeText(renamed, [FIXTURE_LAYOUT])).toThrow(ResultsFormatError);
-    // No layout has been read from a saved export yet, so the source refuses every file.
-    expect(NE_RESULTS_LAYOUTS).toEqual([]);
+    expect(NE_RESULTS_LAYOUTS).toHaveLength(1);
     await expect(
       SOURCE.parse(new Uint8Array(readFileSync(join(DIR, 'zz-export.csv'))), '2024-11-05'),
     ).rejects.toThrow(ResultsFormatError);
+  });
+
+  it('parses the official MediaNebraska CSV layout with trailing commas and skips ballot questions', async () => {
+    const media = [
+      'RaceID,RaceName,PartyCode,AreaType,AreaNum,OfficeSeqNo,BallotOrder,CandidateID,CandidateName,CurrentDateTime,VoteFor,CandidateVotes,CandidatePercentage,PrecinctsReporting',
+      '13224,"For United States Senator - 6  Year Term","REP","SW","",102,,3012,"Alex Rivera ",12/22/2026 2:23:15 PM,1,382401,0.498435874776135,="1322/1322",',
+      '13224,"For United States Senator - 6  Year Term","DEM","SW","",102,,3013,"Jordan Patel ",12/22/2026 2:23:15 PM,1,365100,0.475890123456789,="1322/1322",',
+      '13224,"For United States Senator - 6  Year Term","","SW","",102,,3014,"Write-in",12/22/2026 2:23:15 PM,1,19700,0.025674001767076,="1322/1322",',
+      '14001,"Member of the Legislature - District 2","NON","LD","02",210,,4011,"Morgan Chen",12/22/2026 2:23:15 PM,1,12450,0.520000000000000,="45/45",',
+      '14001,"Member of the Legislature - District 2","NON","LD","02",210,,4012,"Taylor Brooks",12/22/2026 2:23:15 PM,1,11492,0.480000000000000,="45/45",',
+      '14050,"Board of Regents - District 1","NON","RG","01",250,,4051,"Casey Morales",12/22/2026 2:23:15 PM,2,8200,0.410000000000000,="80/80",',
+      '14050,"Board of Regents - District 1","NON","RG","01",250,,4052,"Avery Grant",12/22/2026 2:23:15 PM,2,7800,0.390000000000000,="80/80",',
+      '14050,"Board of Regents - District 1","NON","RG","01",250,,4053,"Quinn Foster",12/22/2026 2:23:15 PM,2,4000,0.200000000000000,="80/80",',
+      '15001,"Proposed Amendment No. 1","","SW","",900,,5001,"For",12/22/2026 2:23:15 PM,0,410000,0.550000000000000,="1322/1322",',
+      '15001,"Proposed Amendment No. 1","","SW","",900,,5002,"Against",12/22/2026 2:23:15 PM,0,335000,0.450000000000000,="1322/1322",',
+      '15002,"Retain Judge Samira Ortiz","","SW","",910,,5011,"Retain",12/22/2026 2:23:15 PM,0,390000,0.650000000000000,="1322/1322",',
+      '15002,"Retain Judge Samira Ortiz","","SW","",910,,5012,"Do Not Retain",12/22/2026 2:23:15 PM,0,210000,0.350000000000000,="1322/1322",',
+      '15003,"Initiative Measure 440","","SW","",920,,5021,"Yes",12/22/2026 2:23:15 PM,0,320000,0.510000000000000,="1322/1322",',
+      '15003,"Initiative Measure 440","","SW","",920,,5022,"No",12/22/2026 2:23:15 PM,0,307000,0.490000000000000,="1322/1322",',
+    ].join('\r\n');
+
+    const list = await SOURCE.parse(new TextEncoder().encode(media), '2026-11-03');
+    expect(list.map((t) => [t.contestName, t.districtText, t.magnitude])).toEqual([
+      ['Board of Regents - District 1', '01', 2],
+      ['For United States Senator - 6  Year Term', null, 1],
+      ['Member of the Legislature - District 2', '02', 1],
+    ]);
+
+    const senate = contest(list, 'For United States Senator - 6  Year Term');
+    expect(senate.writeInTotal).toBe(19700);
+    expect(senate.candidates).toEqual([
+      { name: 'Alex Rivera', partyText: 'REP', votes: 382401, writeIn: false },
+      { name: 'Jordan Patel', partyText: 'DEM', votes: 365100, writeIn: false },
+    ]);
+
+    const regents = contest(list, 'Board of Regents - District 1');
+    expect(regents.magnitude).toBe(2);
+    expect(regents.candidates).toEqual([
+      { name: 'Avery Grant', partyText: 'NON', votes: 7800, writeIn: false },
+      { name: 'Casey Morales', partyText: 'NON', votes: 8200, writeIn: false },
+      { name: 'Quinn Foster', partyText: 'NON', votes: 4000, writeIn: false },
+    ]);
+  });
+
+  it('rejects extra non-empty trailing cells in MediaNebraska exports', () => {
+    const bad = [
+      'RaceID,RaceName,PartyCode,AreaType,AreaNum,OfficeSeqNo,BallotOrder,CandidateID,CandidateName,CurrentDateTime,VoteFor,CandidateVotes,CandidatePercentage,PrecinctsReporting',
+      '13224,"For United States Senator","REP","SW","",102,,3012,"Alex Rivera",12/22/2026 2:23:15 PM,1,382401,0.5,="10/10",extra',
+    ].join('\n');
+    expect(() => parseNeText(bad)).toThrow(ResultsFormatError);
   });
 
   it('a row with fewer fields than the header throws ResultsFormatError', () => {
@@ -131,7 +180,7 @@ describe('ne-sos-results source', () => {
 
   it('resolves through the inventory and carries the certified label of its data/sources.yaml entry', async () => {
     expect(SOURCE_IDS).toEqual([SOURCE.id]);
-    expect(SOURCE).toMatchObject({ state: 'NE', resolver: 'inventory', parserVersion: 1 });
+    expect(SOURCE).toMatchObject({ state: 'NE', resolver: 'inventory', parserVersion: 2 });
     const entry = (await loadSources()).find((source) => source.id === SOURCE.id);
     expect(entry).toMatchObject({ state: 'NE', results_host: true });
     expect(entry?.certified_label).toBe('Official Results');

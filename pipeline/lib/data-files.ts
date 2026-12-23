@@ -325,7 +325,7 @@ export type SourceEntry = z.infer<typeof SourceEntrySchema>;
 
 export const SourcesFileSchema = z
   .array(SourceEntrySchema)
-  .max(2000)
+  .max(10_000)
   .superRefine((entries, ctx) => {
     const seen = new Set<string>();
     const keyedHosts = new Set<string>();
@@ -539,11 +539,7 @@ export function sourceHosts(entry: SourceEntry): readonly string[] {
 /** The fetcher's host rules and, when a row sets a mode or a mode reason, its URL-to-mode rules. */
 export type RegisterHostRules = SourceHostRules & { readonly modeRules?: ModeRules };
 
-/** The URL-to-mode rule of a row that sets a mode or a mode reason (D-1005); null for any other. */
-function modeRuleOf(entry: SourceEntry): ModeRule | null {
-  if (entry.mode === 'http' && entry.mode_reason === undefined) {
-    return null;
-  }
+function buildModeRule(entry: SourceEntry): ModeRule {
   return Object.freeze({
     sourceId: entry.id,
     mode: entry.mode,
@@ -552,18 +548,28 @@ function modeRuleOf(entry: SourceEntry): ModeRule | null {
     url: entry.url,
     urlTemplate: entry.url_template ?? null,
     hosts: entry.kind === 'crawl_host' ? sourceHosts(entry) : [],
+    termsReadOn: entry.terms_read_on,
+    forbidden: entry.forbidden,
+    linkOnly: entry.link_only === true,
   });
+}
+
+function modeRuleOf(entry: SourceEntry): ModeRule | null {
+  if (entry.mode === 'http' && entry.mode_reason === undefined) {
+    return null;
+  }
+  return buildModeRule(entry);
 }
 
 /**
  * The fetcher's host rules from the register: forbidden and link-only hosts, results hosts, the
- * hosts of keyed public APIs that are read (D-981), and the URL-to-mode rules of the rows that set
- * a mode (D-1005).
+ * hosts of keyed public APIs that are read, and the URL-to-mode rules of the rows that set
+ * a mode, plus reviewed plain-HTTP siblings sharing those hosts so path specificity can resolve.
  */
 export function sourceHostRules(entries: readonly SourceEntry[]): RegisterHostRules {
   const collect = (keep: (entry: SourceEntry) => boolean): readonly string[] =>
     Object.freeze([...new Set(entries.filter(keep).flatMap(sourceHosts))]);
-  // Results hosts whose terms allow reading live returns on election night (D-945).
+  // Results hosts whose terms allow reading live returns on election night.
   const electionNightHosts = entries.flatMap((entry) => {
     const close = entry.polls_close_local;
     if (!entry.results_host || !entry.election_night_reads || close === undefined) {
@@ -571,10 +577,47 @@ export function sourceHostRules(entries: readonly SourceEntry[]): RegisterHostRu
     }
     return sourceHosts(entry).map((host) => Object.freeze({ host, pollsCloseLocal: close }));
   });
-  const modeRules = entries.flatMap((entry) => {
+  const baseModeRules = entries.flatMap((entry) => {
     const rule = modeRuleOf(entry);
     return rule === null ? [] : [rule];
   });
+  const nonHttpHosts = new Set<string>();
+  for (const rule of baseModeRules) {
+    if (rule.mode === 'http') {
+      continue;
+    }
+    for (const host of rule.hosts) {
+      nonHttpHosts.add(host.toLowerCase());
+    }
+    try {
+      nonHttpHosts.add(new URL(rule.url).hostname.toLowerCase());
+    } catch {
+      // Malformed URLs cannot match any host.
+    }
+  }
+  const modeRules: ModeRule[] = [];
+  for (const entry of entries) {
+    const explicit = modeRuleOf(entry);
+    if (explicit !== null) {
+      modeRules.push(explicit);
+      continue;
+    }
+    if (nonHttpHosts.size === 0) {
+      continue;
+    }
+    const matchingHosts = sourceHosts(entry).filter((host) => nonHttpHosts.has(host.toLowerCase()));
+    if (matchingHosts.length === 0) {
+      continue;
+    }
+    if (entry.forbidden || entry.link_only === true || entry.terms_read_on !== null) {
+      modeRules.push(
+        Object.freeze({
+          ...buildModeRule(entry),
+          hosts: entry.kind === 'crawl_host' ? matchingHosts : [],
+        }),
+      );
+    }
+  }
   return Object.freeze({
     ...(electionNightHosts.length === 0
       ? {}

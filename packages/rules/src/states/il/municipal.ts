@@ -366,14 +366,13 @@ function nonpartisanPrimaryTracks(
     office.countyGeoid === '17031' &&
     office.partisan !== true &&
     CHICAGO_TYPES.get(office.templateKey) === office.officeTypeId;
+  const writeInCitation = chicagoCalendar ? CHICAGO_WRITE_IN : WRITE_IN;
   const writeIn: TrackOut = {
     ...emptyTrack(
       'write_in',
-      computed(
-        businessDay(daysBefore(contest.date, 61), holidays),
-        chicagoCalendar ? CHICAGO_WRITE_IN : WRITE_IN,
-      ),
+      computed(businessDay(daysBefore(contest.date, 61), holidays), writeInCitation),
     ),
+    signatures: computed({ kind: 'none' }, writeInCitation),
     whereToFile: chicagoCalendar
       ? computed(
           'the Board of Election Commissioners of the City of Chicago',

@@ -151,7 +151,42 @@ government_types:
           source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
           quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
           citation: 'Utah Code 20A-1-201.5(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter79/C17-79-S501_2026050620260506.html'
+            quote: 'Only a legislative body, as the body authorized to weigh policy considerations, may enact a land use regulation.'
+            citation: 'Utah Code 17-79-501(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://le.utah.gov/xcode/Title59/Chapter2/C59-2-S909_1800010118000101.html'
+            quote: 'The county legislative body of each county shall adopt a proposed or, if the tax rate is not more than the certified tax rate, a final tax rate on the taxable property of the county before June 22 to provide funds for county purposes.'
+            citation: 'Utah Code 59-2-909'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter63/C17-63-S305_2025110620251206.html'
+            quote: 'On or before the last day of each fiscal period, the governing body by resolution shall adopt the final budget.'
+            citation: 'Utah Code 17-63-305(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter77/C17-77-S301_2025110620251206.html'
+            quote: 'In each county other than a county described in Subsection (1)(a)(ii) or (iii), the county legislative body is the local mental health authority.'
+            citation: 'Utah Code 17-77-301(1)(a)(i)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title72/Chapter3/C72-3-S103_1800010118000101.html'
+            quote: 'The county legislative body may expend funds allocated to each county from the Transportation Fund under rules made by the department.'
+            citation: 'Utah Code 72-3-103(6)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter64/C17-64-S407_2025110620251206.html'
+            quote: 'The legislative body shall perform the duties as a county board of equalization that are provided by law.'
+            citation: 'Utah Code 17-64-407'
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter64/C17-64-S406_2025110620251206.html'
+            quote: 'All county hospitals are under the jurisdiction of the legislative body.'
+            citation: 'Utah Code 17-64-406(1)'
         pay: null
         pay_range: null
         benefits: null

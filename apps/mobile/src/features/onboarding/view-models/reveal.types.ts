@@ -16,6 +16,6 @@ export type DistrictRevealViewModel = {
     styleUrlDark: string | null; // SCR-onboarding-reveal: MapMeta.styles.dark, the same way
     sources: MapMeta['sources'];
   };
-  sequence: boolean; // false until the one-by-one sequence is built
+  sequence: boolean; // true: the districts are drawn one by one, where motion is not reduced
   onDone: () => void; // writes the held Me; guard row 10 then leaves the step
 };

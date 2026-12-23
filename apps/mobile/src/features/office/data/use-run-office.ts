@@ -10,6 +10,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { requestNudge } from '@/features/nudges';
 import { navigateTo, signInHref } from '@/lib/navigation';
 import { reportActionFailure } from '@/lib/optimistic-failures';
 import { useSessionPresence } from '@/lib/session-state';
@@ -100,6 +101,8 @@ export function useRunOffice(): RunOffice {
       runForOffice(office.id, {}).then(
         (detail) => {
           settle();
+          // A 201 or the 200 of the open declaration; asked before the plan can first render.
+          requestNudge('after_run', planHref(office.slug));
           client.setQueryData(getGetDeclarationQueryKey(detail.declaration.id), detail);
           patchOfficeViewerEverywhere(client, office.id, {
             running: true,

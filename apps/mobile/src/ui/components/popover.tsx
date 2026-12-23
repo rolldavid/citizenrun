@@ -9,6 +9,7 @@ import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
 import { useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
 
@@ -128,6 +129,7 @@ export function Popover({
   const [contentHeight, setContentHeight] = useState<number | null>(null);
   const [wasOpen, setWasOpen] = useState(open);
   useOnePopover(open, onClose);
+  const layer = useShortcutLayer(open);
 
   // Each opening measures its anchor again: the page may have moved it since the last one.
   if (open !== wasOpen) {
@@ -218,7 +220,10 @@ export function Popover({
                 setContentHeight(height);
               }}
             >
-              {children}
+              {/* What the popover holds registers its shortcuts in the popover's layer. */}
+              <ShortcutLayerContext.Provider value={layer}>
+                {children}
+              </ShortcutLayerContext.Provider>
             </ScrollView>
             {/* Focus starts on the first thing inside that takes it. A popover that holds no such
               thing gives it this place, so focus is inside the popover and never on the window

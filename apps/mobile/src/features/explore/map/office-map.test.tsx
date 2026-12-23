@@ -1,10 +1,16 @@
-import { ALASKA_MAX_CLAMPED, MAP_WEB_CSS, REGIONS } from '@citizenrun/shared';
+import {
+  ALASKA_MAX_CLAMPED,
+  MAP_WEB_CSS,
+  REGIONS,
+  lngLatToMercator,
+  mercatorBoundsToLngLat,
+} from '@citizenrun/shared';
 import { act, fireEvent, screen } from '@testing-library/react';
-import { createRef } from 'react';
+import { createRef, useState } from 'react';
 import type { JSX } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { MapCamera, MapFeature, MapHit } from '@/platform/map';
+import type { LngLatBounds, MapCamera, MapFeature, MapHit, MapLayerSpec } from '@/platform/map';
 import { hapticsFake } from '@/test/platform/haptics';
 import { mapFake } from '@/test/platform/map';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -17,6 +23,7 @@ import {
   FIXTURE_VIEWER_DISTRICTS,
   officeMapProps,
 } from './__fixtures__/office-map.fixtures';
+import { boundsAtMaxZoom } from './home-bounds';
 import { dataLayerIds, interactiveLayerIds } from './layers';
 import { OfficeMap } from './office-map';
 import type { MapSelection, OfficeMapHandle, OfficeMapProps } from './office-map.types';
@@ -40,6 +47,9 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 const PHONE = [390, 844] as const;
 const DESKTOP = [1440, 900] as const;
+/** The width of the Web Mercator world, and of the square it is drawn in at zoom 0. */
+const WORLD_METRES = 40_075_016.68557849;
+const TILE_POINTS = 512;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 
 /** A fixture camera over the fixture districts. */
@@ -180,6 +190,34 @@ function callsOf<Op extends (typeof mapFake.calls)[number]['op']>(
   );
 }
 
+/**
+ * Where the library puts a new surface: its bounds fitted inside its padding (Web Mercator, 512-point
+ * tiles), and the bounds of the whole map there, as the library reports them.
+ */
+function surfaceCamera([width, height]: readonly [number, number]): MapCamera {
+  const { initialBounds, initialPadding: pad } = lastProps();
+  const [x0, y0] = lngLatToMercator([initialBounds[0], initialBounds[1]]);
+  const [x1, y1] = lngLatToMercator([initialBounds[2], initialBounds[3]]);
+  const metresPerPoint = Math.max(
+    (x1 - x0) / (width - pad.left - pad.right),
+    (y1 - y0) / (height - pad.top - pad.bottom),
+  );
+  const cx = (x0 + x1) / 2 - ((pad.left - pad.right) / 2) * metresPerPoint;
+  const cy = (y0 + y1) / 2 + ((pad.top - pad.bottom) / 2) * metresPerPoint;
+  const bounds = mercatorBoundsToLngLat([
+    cx - (width / 2) * metresPerPoint,
+    cy - (height / 2) * metresPerPoint,
+    cx + (width / 2) * metresPerPoint,
+    cy + (height / 2) * metresPerPoint,
+  ]);
+  const [lng, lat] = mercatorBoundsToLngLat([cx, cy, cx, cy]);
+  return {
+    center: [lng, lat],
+    zoom: Math.log2(WORLD_METRES / (TILE_POINTS * metresPerPoint)),
+    bounds,
+  };
+}
+
 beforeEach(() => {
   resetRouterMock();
 });
@@ -210,6 +248,11 @@ describe('OfficeMap', () => {
     expect(props.webStyle?.css).toBe(MAP_WEB_CSS);
     expect(props.webStyle?.cssVariables['--cr-map-attrib-label']).toBe('"Map data"');
     expect(props.accessibilityLabel).toBe('Map of districts and offices');
+  });
+
+  it('the Explore map passes the render mode the container check chose', () => {
+    draw();
+    expect(lastProps().renderMode).toBe('default');
   });
 
   it('builds no hover layer where the surface has no pointer', () => {
@@ -844,5 +887,422 @@ describe('OfficeMap', () => {
       zoom: 9,
       area: 'lower48',
     });
+  });
+});
+
+describe('OfficeMap, mounted again', () => {
+  const HOME: LngLatBounds = [-79.02, 35.86, -78.7, 36.24];
+  /** Where the camera request of these cases ends. */
+  const ASKED: LngLatBounds = [-82, 35, -81, 36];
+
+  /** The part of Explore that outlives the map: the last view and the open request. */
+  function Explore({ shown, asks = false }: { shown: boolean; asks?: boolean }): JSX.Element {
+    const [viewport, setViewportSeen] = useState<OfficeMapProps['sessionViewport']>(null);
+    const [request, setRequest] = useState<OfficeMapProps['cameraRequest']>(
+      asks ? { seq: 1, kind: 'bounds', bounds: ASKED, maxZoom: 14 } : null,
+    );
+    const props = officeMapProps({
+      homeBounds: HOME,
+      sessionViewport: viewport,
+      cameraRequest: request,
+      onViewportChange: setViewportSeen,
+      onCameraRequestEnd: (seq) => {
+        setRequest((current) => (current?.seq === seq ? null : current));
+      },
+    });
+    return shown ? <OfficeMap {...props} /> : <></>;
+  }
+
+  async function open(container: HTMLElement): Promise<MapCamera> {
+    layOut(container, PHONE);
+    const camera = surfaceCamera(PHONE);
+    mapFake.scriptCamera(camera);
+    await settle(ready);
+    return camera;
+  }
+
+  it('shows the view it was left at, however many times it is left', async () => {
+    setViewport(PHONE[0], PHONE[1]);
+    const view = renderWithProviders(<Explore shown={true} />);
+    const first = await open(view.container);
+    act(() => {
+      mapFake.emitCameraIdle(first);
+    });
+    for (let turn = 0; turn < 5; turn += 1) {
+      view.rerender(<Explore shown={false} />);
+      view.rerender(<Explore shown={true} />);
+      const again = await open(view.container);
+      expect(again.zoom).toBeCloseTo(first.zoom, 9);
+      expect(again.center[0]).toBeCloseTo(first.center[0], 9);
+      expect(again.center[1]).toBeCloseTo(first.center[1], 9);
+      act(() => {
+        mapFake.emitCameraIdle(again);
+      });
+    }
+    expect(mapFake.mountCount()).toBe(6);
+  });
+
+  it('makes a camera request once, and again only when the map was left before the move ended', async () => {
+    setViewport(PHONE[0], PHONE[1]);
+    const view = renderWithProviders(<Explore shown={true} asks={true} />);
+    await open(view.container);
+    expect(callsOf('fitBounds').map((call) => call.bounds)).toEqual([ASKED]);
+
+    view.rerender(<Explore shown={false} asks={true} />);
+    view.rerender(<Explore shown={true} asks={true} />);
+    await open(view.container);
+    expect(callsOf('fitBounds').map((call) => call.bounds)).toEqual([ASKED, ASKED]);
+
+    act(() => {
+      mapFake.emitCameraIdle(CAMERA);
+    });
+    view.rerender(<Explore shown={false} asks={true} />);
+    view.rerender(<Explore shown={true} asks={true} />);
+    const again = await open(view.container);
+    expect(callsOf('fitBounds')).toHaveLength(2);
+    expect(again.zoom).toBeCloseTo(CAMERA.zoom, 9);
+  });
+});
+
+describe('OfficeMap, the first open', () => {
+  /** The fixture city's box: a home area in the lower 48. */
+  const HOME: LngLatBounds = mercatorBoundsToLngLat([-8_910_000, 4_225_000, -8_890_000, 4_245_000]);
+  /** The camera the surface opens on: the whole region. */
+  const C0: MapCamera = { center: [-98.5, 39.5], zoom: 3, bounds: [-124.9, 24.4, -66.9, 49.4] };
+  /** A fixture camera over the home area, where the flight ends. */
+  const C1: MapCamera = { center: [-79.95, 35.5], zoom: 11, bounds: [-80.2, 35.3, -79.7, 35.7] };
+  const NO_VIEWER = ['==', ['id'], -1];
+  /** The viewer filter over the fixture's two exact local districts. */
+  const VIEWER = ['match', ['id'], 101, true, 102, true, false];
+  const TIMERS = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] as const;
+
+  function firstOpen(overrides: Partial<OfficeMapProps> = {}): Partial<OfficeMapProps> {
+    return {
+      level: 'local',
+      viewerDistricts: FIXTURE_VIEWER_DISTRICTS,
+      homeBounds: HOME,
+      firstOpenSequence: true,
+      ...overrides,
+    };
+  }
+
+  function layerOf(id: string): MapLayerSpec {
+    const layer = lastProps().layers.find((each) => each.id === id);
+    if (layer === undefined) throw new Error(`no layer ${id}`);
+    return layer;
+  }
+
+  function localDistrict(id: number): MapFeature {
+    return {
+      layerId: 'cr-local-fill-a',
+      sourceId: 'cr-districts-local',
+      id,
+      properties: {
+        district_id: `d_fixture_district_${String(id)}`,
+        name: `Fixture Ward ${String(id)}`,
+        n: 2,
+      },
+      point: null,
+      bounds: [-80.0, 35.45, -79.9, 35.55],
+    };
+  }
+
+  function idle(camera: MapCamera): void {
+    act(() => {
+      mapFake.emitCameraIdle(camera);
+    });
+  }
+
+  function pass(ms: number): void {
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+  }
+
+  /** A case under the fake clock; the real one comes back whatever the case does. */
+  async function timed(run: () => Promise<void>): Promise<void> {
+    vi.useFakeTimers({ toFake: [...TIMERS] });
+    try {
+      await run();
+    } finally {
+      vi.useRealTimers();
+    }
+  }
+
+  beforeEach(() => {
+    mapFake.scriptCamera(C0);
+  });
+
+  it('first open creates the surface on the region’s fit box with nothing drawn', () => {
+    draw(firstOpen());
+    expect(lastProps().initialBounds).toEqual(REGIONS.lower48.fit);
+    expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(0);
+    expect(layerOf('cr-local-fill-a').layout['visibility']).toBe('visible');
+    expect(layerOf('cr-local-line').paint['line-opacity']).toBe(0);
+    expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(0);
+    expect(layerOf('cr-bubbles-0-disc').paint['circle-opacity']).toBe(0);
+    expect(layerOf('cr-local-you-line').filter).toEqual(NO_VIEWER);
+    expect(
+      lastProps().geojson['cr-overlay']?.features.filter(
+        (feature) => feature.properties['kind'] === 'you',
+      ),
+    ).toEqual([]);
+    expect(lastProps().layerIds).toEqual(dataLayerIds(true));
+    expect(callsOf('fitBounds')).toEqual([]);
+  });
+
+  it('first open flies to the home area when the surface is ready', async () => {
+    draw(firstOpen());
+    await settle(ready);
+    const fits = callsOf('fitBounds');
+    expect(fits).toHaveLength(1);
+    expect(fits[0]?.bounds).toEqual(HOME);
+    expect(fits[0]?.opts).toEqual({
+      durationMs: 1200,
+      maxZoom: 12,
+      padding: lastProps().initialPadding,
+    });
+    expect(callsOf('flyTo')).toEqual([]);
+    expect(callsOf('jumpTo')).toEqual([]);
+
+    // A style that loads again during the flight starts no second one.
+    await settle(ready);
+    expect(callsOf('fitBounds')).toHaveLength(1);
+  });
+
+  it('first open shows the districts at the idle and the pins after them', async () => {
+    await timed(async () => {
+      draw(firstOpen());
+      await settle(ready);
+      // The opening camera's own idle, arriving late, draws nothing.
+      idle(C0);
+      expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(0);
+      expect(layerOf('cr-local-you-line').filter).toEqual(NO_VIEWER);
+
+      idle(C1);
+      expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(1);
+      expect(layerOf('cr-local-fill-b').paint['fill-opacity']).toBe(0);
+      expect(layerOf('cr-local-line').paint['line-opacity']).toBe(1);
+      expect(layerOf('cr-local-you-line').filter).toEqual(VIEWER);
+      expect(
+        lastProps().geojson['cr-overlay']?.features.filter(
+          (feature) => feature.properties['kind'] === 'you',
+        ),
+      ).toHaveLength(1);
+      expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(0);
+
+      pass(299);
+      expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(0);
+      pass(1);
+      expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
+      expect(layerOf('cr-bubbles-0-disc').paint['circle-opacity']).toBe(1);
+    });
+  });
+
+  it('first open shows the districts without an idle, when the flight cannot move', async () => {
+    await timed(async () => {
+      draw(firstOpen());
+      await settle(ready);
+      pass(1499);
+      expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(0);
+      pass(1);
+      expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(1);
+      pass(300);
+      expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
+    });
+  });
+
+  it('idles before the flight are not reported as viewports', async () => {
+    await timed(async () => {
+      const onViewportChange = vi.fn();
+      draw(firstOpen({ onViewportChange }));
+      idle(C0);
+      pass(250);
+      expect(onViewportChange).not.toHaveBeenCalled();
+
+      await settle(ready);
+      // Nor is the stale idle of the opening camera.
+      idle(C0);
+      pass(250);
+      expect(onViewportChange).not.toHaveBeenCalled();
+
+      idle(C1);
+      pass(250);
+      expect(onViewportChange).toHaveBeenCalledTimes(1);
+      expect(onViewportChange).toHaveBeenCalledWith({
+        bounds: C1.bounds,
+        zoom: 11,
+        area: 'lower48',
+      });
+    });
+  });
+
+  it('a press during the flight still selects', async () => {
+    const onSelectionChange = vi.fn();
+    draw(firstOpen({ onSelectionChange }));
+    await settle(ready);
+    expect(callsOf('fitBounds')).toHaveLength(1);
+    await settle(() => {
+      mapFake.emitPress(hitOn([localDistrict(7)], [-79.95, 35.5]));
+    });
+    expect(onSelectionChange).toHaveBeenCalledTimes(1);
+    expect(onSelectionChange).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'district', tileId: 7, level: 'local' }),
+      'press',
+    );
+    // The selection's own camera move takes the flight's place, so its idle counts wherever it ends.
+    expect(
+      mapFake.calls.filter((call) => call.op === 'fitBounds' || call.op === 'flyTo'),
+    ).toHaveLength(2);
+    idle(C0);
+    expect(layerOf('cr-local-line').paint['line-opacity']).toBe(1);
+  });
+
+  it('hover waits for the districts', async () => {
+    draw(firstOpen());
+    await settle(ready);
+    act(() => {
+      mapFake.emitHover(hitOn([localDistrict(7)], [-79.95, 35.5]));
+    });
+    expect(callsOf('setFeatureState')).toEqual([]);
+
+    // Hover resumes with the next pointer move, not with the idle.
+    idle(C1);
+    expect(callsOf('setFeatureState')).toEqual([]);
+    act(() => {
+      mapFake.emitHover(hitOn([localDistrict(7)], [-79.95, 35.5]));
+    });
+    expect(callsOf('setFeatureState')).toEqual([
+      {
+        op: 'setFeatureState',
+        target: { sourceId: 'cr-districts-local', sourceLayer: 'districts', id: 7 },
+        state: { hover: true },
+      },
+    ]);
+  });
+
+  it('the highlight of a list row is applied once the districts are drawn', async () => {
+    draw(firstOpen({ highlight: { tileId: 101, level: 'local' } }));
+    await settle(ready);
+    expect(callsOf('setFeatureState')).toEqual([]);
+    idle(C1);
+    expect(callsOf('setFeatureState')).toEqual([
+      {
+        op: 'setFeatureState',
+        target: { sourceId: 'cr-districts-local', sourceLayer: 'districts', id: 101 },
+        state: { hover: true },
+      },
+    ]);
+  });
+
+  it('asks for no closer view before the districts are drawn', async () => {
+    draw(firstOpen());
+    // The whole region is below the local level's first zoom.
+    await settle(ready);
+    expect(screen.queryByTestId('explore.map-notice')).toBeNull();
+    idle({ ...C1, zoom: 4 });
+    expect(screen.getByTestId('explore.map-notice').getAttribute('aria-label')).toBe(
+      'Zoom to offices',
+    );
+  });
+
+  it('the map reports loading when it mounts', () => {
+    const onStateChange = vi.fn();
+    const drawn = draw({ onStateChange });
+    expect(onStateChange).toHaveBeenCalledTimes(1);
+    expect(onStateChange).toHaveBeenCalledWith('loading');
+
+    // Once per mount, whatever the callback's identity.
+    const next = vi.fn();
+    drawn.redraw({ onStateChange: next });
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('a remount after the sequence starts at the last camera', async () => {
+    const props = officeMapProps(firstOpen());
+    function Probe({ reduced }: { reduced: boolean }): JSX.Element {
+      return (
+        <ReducedMotionOverride value={reduced}>
+          <OfficeMap {...props} />
+        </ReducedMotionOverride>
+      );
+    }
+    setViewport(PHONE[0], PHONE[1]);
+    const view = renderWithProviders(<Probe reduced={false} />);
+    layOut(view.container, PHONE);
+    expect(lastProps().initialBounds).toEqual(REGIONS.lower48.fit);
+    await settle(ready);
+    idle(C1);
+
+    view.rerender(<Probe reduced={true} />);
+    expect(mapFake.mountCount()).toBe(2);
+    const again = surfaceCamera(PHONE);
+    expect(again.zoom).toBeCloseTo(C1.zoom, 9);
+    expect(again.center[0]).toBeCloseTo(C1.center[0], 9);
+    expect(again.center[1]).toBeCloseTo(C1.center[1], 2);
+    expect(lastProps().initialBounds).not.toEqual(REGIONS.lower48.fit);
+    // The sequence is over: everything is drawn, and the new surface gets no flight.
+    expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(1);
+    expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
+    await settle(ready);
+    expect(callsOf('fitBounds')).toHaveLength(1);
+  });
+
+  it('reduced motion turned on before the surface is ready jumps to the home area', async () => {
+    const props = officeMapProps(firstOpen());
+    function Probe({ reduced }: { reduced: boolean }): JSX.Element {
+      return (
+        <ReducedMotionOverride value={reduced}>
+          <OfficeMap {...props} />
+        </ReducedMotionOverride>
+      );
+    }
+    setViewport(PHONE[0], PHONE[1]);
+    const view = renderWithProviders(<Probe reduced={false} />);
+    layOut(view.container, PHONE);
+
+    view.rerender(<Probe reduced={true} />);
+    expect(mapFake.mountCount()).toBe(2);
+    // No idle has counted yet: the new surface opens on the home area, never on the region's box again.
+    expect(lastProps().initialBounds).toEqual(
+      boundsAtMaxZoom(HOME, { width: PHONE[0], height: PHONE[1] }, lastProps().initialPadding, 12),
+    );
+    expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(1);
+    expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
+
+    await settle(ready);
+    const fits = callsOf('fitBounds');
+    expect(fits).toHaveLength(1);
+    expect(fits[0]?.bounds).toEqual(HOME);
+    expect(fits[0]?.opts.durationMs).toBe(0);
+    expect(fits[0]?.opts.maxZoom).toBe(12);
+    await settle(ready);
+    expect(callsOf('fitBounds')).toHaveLength(1);
+  });
+
+  it('no first open under reduced motion', async () => {
+    draw(firstOpen(), { reducedMotion: true });
+    expect(lastProps().initialBounds).toEqual(
+      boundsAtMaxZoom(HOME, { width: PHONE[0], height: PHONE[1] }, lastProps().initialPadding, 12),
+    );
+    expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(1);
+    expect(layerOf('cr-local-line').paint['line-opacity']).toBe(1);
+    expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
+    expect(layerOf('cr-local-you-line').filter).toEqual(VIEWER);
+    await settle(ready);
+    expect(callsOf('fitBounds')).toEqual([]);
+    expect(callsOf('flyTo')).toEqual([]);
+  });
+
+  it('no first open when it is not asked for', async () => {
+    const onViewportChange = vi.fn();
+    draw(firstOpen({ firstOpenSequence: false, onViewportChange }));
+    expect(lastProps().initialBounds).toEqual(
+      boundsAtMaxZoom(HOME, { width: PHONE[0], height: PHONE[1] }, lastProps().initialPadding, 12),
+    );
+    expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(1);
+    expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
+    await settle(ready);
+    expect(callsOf('fitBounds')).toEqual([]);
   });
 });

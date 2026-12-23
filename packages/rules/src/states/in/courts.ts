@@ -418,6 +418,7 @@ function nonpartisanTrack(year: number, holidays: StateHolidays): TrackOut {
       NONPARTISAN_DECLARATION,
     ),
     opensOn: computed(daysBefore(primary, DECLARATION_OPENS), NONPARTISAN_DECLARATION),
+    signatures: computed({ kind: 'none' }, NONPARTISAN_DECLARATION),
     whereToFile: computed(ELECTION_DIVISION, NONPARTISAN_WHERE),
   };
 }
@@ -448,6 +449,7 @@ function writeInTrack(year: number, holidays: StateHolidays): TrackOut {
       year >= 2026
         ? computed(daysBefore(primaryDate(year), DECLARATION_OPENS), WRITE_IN_FIRST_DAY)
         : null,
+    signatures: computed({ kind: 'none' }, WRITE_IN),
     whereToFile: computed(ELECTION_DIVISION, WRITE_IN_WHERE),
     withdrawalDeadline: computed(onDay(year, WITHDRAWAL_DUE, holidays), WRITE_IN_WITHDRAWN),
   };
@@ -469,6 +471,7 @@ function retentionStatementTrack(
       computed(onDay(year, RETENTION_STATEMENT_DUE, holidays), statement),
       statement,
     ),
+    signatures: computed({ kind: 'none' }, statement),
     whereToFile: computed(SECRETARY_OF_STATE, statement),
   };
 }
@@ -483,6 +486,7 @@ function marionStatementTrack(year: number, holidays: StateHolidays): TrackOut {
       MARION_WINDOW,
     ),
     opensOn: computed(daysBefore(primary, DECLARATION_OPENS), MARION_WINDOW),
+    signatures: computed({ kind: 'none' }, MARION_STATEMENT),
     whereToFile: computed(MARION_STATEMENT_WHERE, MARION_STATEMENT),
   };
 }

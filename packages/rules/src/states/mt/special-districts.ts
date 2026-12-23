@@ -274,6 +274,12 @@ const CONSERVATION_OPENS = cite(
   null,
   CALENDAR_2026,
 );
+const CONSERVATION_WHERE = cite(
+  'title_0130/chapter_0010/part_0050/section_0050/0130-0010-0050-0050.html',
+  'MCA 76-15-303(1); MCA 13-1-505(1)-(2)',
+  '(1) An election for supervisors must be conducted in accordance with Title 13, chapter 1, part 5. … (1) A special purpose district election must be conducted by a county election administrator. (2) If a special purpose district lies in more than one county, the county election administrator in the county with the largest percentage of qualified electors in the district shall conduct the election.',
+  HB207_FROM,
+);
 const CONSERVATION_CLOSES = cite(
   '',
   "MCA 13-1-502(1), (2), Secretary of State's 2026 Primary and General Election Calendar",
@@ -307,9 +313,9 @@ function conservationTracks(contestRef: ContestRef, holidays: StateHolidays): re
       petitionOpens: null,
       petitionDue: null,
       fee: null,
-      signatures: null,
+      signatures: computed({ kind: 'none' }, CONSERVATION_CLOSES),
       alternatives: [],
-      whereToFile: null,
+      whereToFile: computed(ELECTION_ADMINISTRATOR, CONSERVATION_WHERE),
       withdrawalDeadline: computed(closes, CONSERVATION_CLOSES),
     },
   ];

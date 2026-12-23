@@ -1,8 +1,13 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { createElement, useEffect } from 'react';
+import type { JSX } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { linksFake } from '@/test/platform/links';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { useActiveShortcuts } from '@/ui/shortcuts';
+import type { ActiveShortcut } from '@/ui/shortcuts';
 import { color, radius, rule, size, space, z } from '@/ui/tokens';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
@@ -561,5 +566,390 @@ describe('Table', () => {
     });
     layOutTable(results, 328, 328);
     expect(results.querySelectorAll('[tabindex]')).toHaveLength(0);
+  });
+});
+
+/** Reports the shortcuts the registry lists each time they change. */
+function ActiveProbe({ onList }: { onList: (list: readonly ActiveShortcut[]) => void }): null {
+  const list = useActiveShortcuts();
+  useEffect(() => {
+    onList(list);
+  }, [list, onList]);
+  return null;
+}
+
+/** A key as the page hears it, outside a text field and with no modifier down. */
+function pressKey(key: string): void {
+  act(() => {
+    linksFake.emitKey({
+      key,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      inTextField: false,
+      preventDefault: () => undefined,
+    });
+  });
+}
+
+const KEYED_ID = 'probe.table';
+const KEYED_COLUMNS = [
+  { id: 'name', header: 'Name' },
+  { id: 'count', header: 'Count', numeric: true },
+] as const satisfies TableProps['columns'];
+
+type KeyedRow = { id: string; opens: boolean };
+
+/** Whether the screen passes the prop, passes null, or leaves it out. */
+type KeyboardCase = 'given' | 'null' | 'absent';
+
+const THREE_ROWS: readonly KeyedRow[] = [
+  { id: 'a', opens: true },
+  { id: 'b', opens: true },
+  { id: 'c', opens: true },
+];
+
+const BOTH_KEYS = [
+  { key: 'j', description: 'Next row' },
+  { key: 'k', description: 'Previous row' },
+] as const;
+
+type Keyed = {
+  table: () => HTMLElement;
+  row: (id: string) => HTMLElement;
+  /** The button that stands after the table. */
+  outside: () => HTMLElement;
+  /** The table's own entries in the list of shortcuts, and Enter's if anything holds it. */
+  keys: () => readonly ActiveShortcut[];
+  /** What the screen was told of the focused row, in order. */
+  changes: (string | null)[];
+  /** The rows that were opened, in order. */
+  opened: string[];
+  redraw: (rows: readonly KeyedRow[], keyboard: KeyboardCase) => void;
+};
+
+/** One table, a button after it and a probe of the registry, in place of whatever was drawn before. */
+function drawKeyed(
+  rows: readonly KeyedRow[],
+  keyboard: KeyboardCase,
+  more: Partial<TableProps> = {},
+  options: RenderWithProvidersOptions = {},
+): Keyed {
+  cleanup();
+  const changes: (string | null)[] = [];
+  const opened: string[] = [];
+  const lists: (readonly ActiveShortcut[])[] = [];
+  const onList = (list: readonly ActiveShortcut[]): void => {
+    lists.push(list);
+  };
+  const onFocusedRowChange = (rowId: string | null): void => {
+    changes.push(rowId);
+  };
+  const tree = (now: readonly KeyedRow[], keys: KeyboardCase): JSX.Element => {
+    const props: TableProps = {
+      columns: KEYED_COLUMNS,
+      rows: now.map(({ id, opens }) => ({
+        id,
+        cells: { name: { text: `Row ${id}`, about: false }, count: { text: '3', about: false } },
+        ...(opens
+          ? {
+              onPress: () => {
+                opened.push(id);
+              },
+            }
+          : {}),
+      })),
+      caption: 'Rows to walk',
+      testID: KEYED_ID,
+      ...more,
+      ...(keys === 'absent'
+        ? {}
+        : {
+            keyboard:
+              keys === 'null'
+                ? null
+                : { nextLabel: 'Next row', previousLabel: 'Previous row', onFocusedRowChange },
+          }),
+    };
+    return (
+      <>
+        <Table {...props} />
+        {createElement('button', { type: 'button', 'data-testid': 'probe.outside' })}
+        <ActiveProbe onList={onList} />
+      </>
+    );
+  };
+  const view = renderWithProviders(tree(rows, keyboard), options);
+  return {
+    table: () => screen.getByTestId(KEYED_ID),
+    row: (id) => screen.getByTestId(`${KEYED_ID}-${id}`),
+    outside: () => screen.getByTestId('probe.outside'),
+    keys: () =>
+      (lists.at(-1) ?? []).filter(
+        (entry) => entry.key === 'j' || entry.key === 'k' || entry.key === 'Enter',
+      ),
+    changes,
+    opened,
+    redraw: (now, keys) => {
+      view.rerender(tree(now, keys));
+    },
+  };
+}
+
+describe('Table keyboard', () => {
+  it('no keyboard prop, no keys', () => {
+    setViewport(...COMPACT);
+    const without = drawKeyed(THREE_ROWS, 'absent');
+    expect(without.keys()).toEqual([]);
+    pressKey('j');
+    pressKey('k');
+    expect(document.activeElement).toBe(document.body);
+    // Focus still moves the bar, and nothing is told to anyone.
+    focus(without.row('b'));
+    expect(barsOf(without.table())).toHaveLength(1);
+    expect(without.changes).toEqual([]);
+
+    const off = drawKeyed(THREE_ROWS, 'null');
+    expect(off.keys()).toEqual([]);
+    pressKey('j');
+    expect(document.activeElement).toBe(document.body);
+    focus(off.row('b'));
+    expect(off.changes).toEqual([]);
+
+    // A screen that is no longer the one in front passes null, and the keys go.
+    const on = drawKeyed(THREE_ROWS, 'given');
+    expect(on.keys()).toEqual(BOTH_KEYS);
+    on.redraw(THREE_ROWS, 'null');
+    expect(on.keys()).toEqual([]);
+    pressKey('j');
+    expect(document.activeElement).toBe(document.body);
+    on.redraw(THREE_ROWS, 'given');
+    expect(on.keys()).toEqual(BOTH_KEYS);
+  });
+
+  it('J and K walk the rows', () => {
+    setViewport(...COMPACT);
+    const keyed = drawKeyed(THREE_ROWS, 'given');
+    expect(keyed.keys()).toEqual(BOTH_KEYS);
+    expect(keyed.changes).toEqual([]);
+    pressKey('j');
+    expect(document.activeElement).toBe(keyed.row('a'));
+    pressKey('j');
+    expect(document.activeElement).toBe(keyed.row('b'));
+    pressKey('k');
+    expect(document.activeElement).toBe(keyed.row('a'));
+    // At the first row K does nothing.
+    pressKey('k');
+    expect(document.activeElement).toBe(keyed.row('a'));
+    expect(keyed.changes).toEqual(['a', 'b', 'a']);
+    // At the last row J does nothing; the letter counts in either case.
+    pressKey('J');
+    pressKey('J');
+    expect(document.activeElement).toBe(keyed.row('c'));
+    pressKey('j');
+    expect(document.activeElement).toBe(keyed.row('c'));
+    pressKey('K');
+    expect(document.activeElement).toBe(keyed.row('b'));
+    expect(keyed.changes).toEqual(['a', 'b', 'a', 'b', 'c', 'b']);
+    // Nothing was opened on the way.
+    expect(keyed.opened).toEqual([]);
+  });
+
+  it('K takes the first row when none has focus', () => {
+    setViewport(...COMPACT);
+    const keyed = drawKeyed(THREE_ROWS, 'given');
+    pressKey('k');
+    expect(document.activeElement).toBe(keyed.row('a'));
+    expect(keyed.changes).toEqual(['a']);
+  });
+
+  it('rows that open nothing are skipped', () => {
+    setViewport(...COMPACT);
+    const keyed = drawKeyed(
+      [
+        { id: 'a', opens: true },
+        { id: 'b', opens: false },
+        { id: 'c', opens: true },
+      ],
+      'given',
+    );
+    pressKey('j');
+    expect(document.activeElement).toBe(keyed.row('a'));
+    pressKey('j');
+    expect(document.activeElement).toBe(keyed.row('c'));
+    pressKey('k');
+    expect(document.activeElement).toBe(keyed.row('a'));
+    expect(keyed.changes).toEqual(['a', 'c', 'a']);
+  });
+
+  it('Enter opens the focused row once', () => {
+    setViewport(...COMPACT);
+    const keyed = drawKeyed(THREE_ROWS, 'given');
+    pressKey('j');
+    pressKey('j');
+    const second = keyed.row('b');
+    expect(document.activeElement).toBe(second);
+    // The key on the row is the row's own press, as a browser makes it of a focused button; the
+    // page hears the same key and holds nothing for it.
+    fireEvent.keyDown(second, { key: 'Enter' });
+    pressKey('Enter');
+    fireEvent.keyUp(second, { key: 'Enter' });
+    fireEvent.click(second);
+    expect(keyed.opened).toEqual(['b']);
+    expect(keyed.keys()).toEqual(BOTH_KEYS);
+    // The row keeps its focus, and the screen is told nothing more.
+    expect(document.activeElement).toBe(second);
+    expect(keyed.changes).toEqual(['a', 'b']);
+  });
+
+  it('the focused row draws its bar', () => {
+    setViewport(...COMPACT);
+    for (const theme of ['light', 'dark'] as const) {
+      const keyed = drawKeyed(THREE_ROWS, 'given', {}, { theme });
+      const table = keyed.table();
+      expect(barsOf(table)).toHaveLength(0);
+      pressKey('j');
+      const bars = barsOf(table);
+      expect(bars).toHaveLength(1);
+      const bar = bars[0] as HTMLElement;
+      // 4 points wide, in the text color, down the whole row, at its left edge.
+      expect(keyed.row('a').contains(bar)).toBe(true);
+      expect(keyed.row('b').contains(bar)).toBe(false);
+      expect(bar.style.width).toBe(`${String(rule.active)}px`);
+      expect(bar.style.backgroundColor).toBe(written(color[theme].text));
+      expect(bar.style.top).toBe('0px');
+      expect(bar.style.bottom).toBe('0px');
+      // The focused row stands over its neighbours.
+      expect(keyed.row('a').closest<HTMLElement>('[role="row"]')?.style.zIndex).toBe(
+        String(z.sticky),
+      );
+      // The bar goes with the focus.
+      pressKey('j');
+      const moved = barsOf(table);
+      expect(moved).toHaveLength(1);
+      expect(keyed.row('b').contains(moved[0] as HTMLElement)).toBe(true);
+      expect(keyed.row('a').closest<HTMLElement>('[role="row"]')?.style.zIndex).toBe('');
+    }
+  });
+
+  it('leaving the table clears focus', () => {
+    setViewport(...COMPACT);
+    const keyed = drawKeyed(THREE_ROWS, 'given');
+    pressKey('j');
+    focus(keyed.outside());
+    expect(keyed.changes).toEqual(['a', null]);
+    expect(barsOf(keyed.table())).toHaveLength(0);
+    // With no row focused the next key starts from the first row again.
+    pressKey('j');
+    expect(document.activeElement).toBe(keyed.row('a'));
+    // Focus that leaves for nowhere clears it too.
+    act(() => {
+      keyed.row('a').blur();
+    });
+    expect(keyed.changes).toEqual(['a', null, 'a', null]);
+  });
+
+  it('focus that a pointer or Tab gives a row is told, and the keys go on from it', () => {
+    setViewport(...COMPACT);
+    const keyed = drawKeyed(THREE_ROWS, 'given');
+    focus(keyed.row('b'));
+    expect(keyed.changes).toEqual(['b']);
+    pressKey('j');
+    expect(document.activeElement).toBe(keyed.row('c'));
+    // The arrow keys move the same focus.
+    fireEvent.keyDown(keyed.row('c'), { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(keyed.row('b'));
+    pressKey('k');
+    expect(document.activeElement).toBe(keyed.row('a'));
+    expect(keyed.changes).toEqual(['b', 'c', 'b', 'a']);
+  });
+
+  it('a focused row that leaves the table clears focus', () => {
+    setViewport(...COMPACT);
+    const keyed = drawKeyed(THREE_ROWS, 'given');
+    pressKey('j');
+    pressKey('j');
+    expect(keyed.changes).toEqual(['a', 'b']);
+    keyed.redraw(
+      THREE_ROWS.filter((row) => row.id !== 'b'),
+      'given',
+    );
+    expect(keyed.changes).toEqual(['a', 'b', null]);
+    pressKey('j');
+    expect(document.activeElement).toBe(keyed.row('a'));
+    // A row that stops opening anything is no longer one the keys reach.
+    keyed.redraw(
+      [
+        { id: 'a', opens: false },
+        { id: 'c', opens: true },
+      ],
+      'given',
+    );
+    expect(keyed.changes).toEqual(['a', 'b', null, 'a', null]);
+    pressKey('j');
+    expect(document.activeElement).toBe(keyed.row('c'));
+  });
+
+  it('a screen that listens again hears where focus is', () => {
+    setViewport(...COMPACT);
+    const keyed = drawKeyed(THREE_ROWS, 'given');
+    pressKey('j');
+    expect(keyed.changes).toEqual(['a']);
+    // While the screen is not the one in front, focus leaves the table unheard.
+    keyed.redraw(THREE_ROWS, 'null');
+    focus(keyed.outside());
+    expect(keyed.changes).toEqual(['a']);
+    keyed.redraw(THREE_ROWS, 'given');
+    expect(keyed.changes).toEqual(['a', null]);
+    // A row focused meanwhile is the one it hears of.
+    keyed.redraw(THREE_ROWS, 'null');
+    focus(keyed.row('c'));
+    keyed.redraw(THREE_ROWS, 'given');
+    expect(keyed.changes).toEqual(['a', null, 'c']);
+    pressKey('k');
+    expect(document.activeElement).toBe(keyed.row('b'));
+  });
+
+  it('no rows, no keys', () => {
+    setViewport(...COMPACT);
+    const empty = drawKeyed([], 'given');
+    expect(empty.keys()).toEqual([]);
+    pressKey('j');
+    expect(document.activeElement).toBe(document.body);
+    // Rows that open nothing give the keys nowhere to go either.
+    const still = drawKeyed(
+      [
+        { id: 'a', opens: false },
+        { id: 'b', opens: false },
+      ],
+      'given',
+    );
+    expect(still.keys()).toEqual([]);
+    // The keys come with the first row that opens something.
+    still.redraw(
+      [
+        { id: 'a', opens: false },
+        { id: 'b', opens: true },
+      ],
+      'given',
+    );
+    expect(still.keys()).toEqual(BOTH_KEYS);
+    pressKey('j');
+    expect(document.activeElement).toBe(still.row('b'));
+  });
+
+  it('the keys walk the rows of a table drawn as cards', () => {
+    setViewport(...COMPACT);
+    const keyed = drawKeyed(THREE_ROWS, 'given', { reflow: true });
+    // Narrower than its columns, the table stacks each row into a card of its own.
+    layOutTable(keyed.table(), 150, 150);
+    expect(keyed.table().getAttribute('role')).toBe('region');
+    expect(keyed.keys()).toEqual(BOTH_KEYS);
+    pressKey('j');
+    expect(document.activeElement).toBe(keyed.row('a'));
+    pressKey('j');
+    expect(document.activeElement).toBe(keyed.row('b'));
+    focus(keyed.outside());
+    expect(keyed.changes).toEqual(['a', 'b', null]);
   });
 });

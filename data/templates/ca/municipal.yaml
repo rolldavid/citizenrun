@@ -612,7 +612,12 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.longbeach.gov/officials/'
+            quote: 'The mayor and city council, the legislative branch of city government, are responsible for appointing two officials, the city manager and the city clerk.'
+            citation: 'City of Long Beach, Long Beach City Officials'
         pay:
           local: true
         pay_range: null

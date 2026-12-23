@@ -13,7 +13,7 @@ export type {
 export type { MapLevel, MapMetric } from './map/layers';
 export { boundsAtMaxZoom, homeBounds } from './map/home-bounds';
 export { selectionForOffice } from './map/selection';
-export { useDistrictReveal } from './map/use-district-reveal';
+export { DistrictRevealPin, useDistrictReveal } from './map/use-district-reveal';
 export type { DistrictReveal } from './map/use-district-reveal';
 export { ExploreScreen, ExploreScreenView } from './screens/explore-screen';
 export type { ExploreScreenProps } from './screens/explore-screen';

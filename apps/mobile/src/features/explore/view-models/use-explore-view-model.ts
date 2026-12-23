@@ -56,6 +56,7 @@ import {
   cellsOf,
   exploreParams,
   filtersForSortChip,
+  firstOpenSequenceOf,
   gridSourceOf,
   highlightOf,
   initialLevel,
@@ -74,6 +75,7 @@ import type {
   ExploreSearch,
   ExploreViewModel,
 } from './explore.types';
+import { markFirstOpenPlayed, useFirstOpenOwed } from './first-open-session';
 import { toMapViewerDistricts } from './map-viewer-districts';
 import { nearMeDecision } from './near-me';
 import type { NearMeDecision, NearMeInput } from './near-me';
@@ -386,6 +388,10 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     update({ chosenLevel: decidedLevel });
   }
   const level = chosenLevel ?? decidedLevel;
+  // MAP-first-open-sequence: owed once per signed-in user in an app session, and used up by the
+  // first mount of the map.
+  const userId = me?.id ?? null;
+  const firstOpenOwed = useFirstOpenOwed(userId);
 
   useEffect(() => {
     if (preloadOnMount) void map.preload();
@@ -631,7 +637,12 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         highlight: state.highlight,
         cameraRequest: state.cameraRequest,
         isOffline: !online,
-        firstOpenSequence: false,
+        firstOpenSequence: firstOpenSequenceOf({
+          firstOpenOwed,
+          homeBounds: home,
+          selection,
+          cameraRequest: state.cameraRequest,
+        }),
         onLevelChange: (next) => {
           forgetOffice();
           update({ ...NO_SELECTION, chosenLevel: next });
@@ -645,7 +656,13 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         onViewportChange: (viewport) => {
           update({ sessionViewport: viewport });
         },
+        // Done with: the next mount of the map must not make the same move again.
+        onCameraRequestEnd: (seq) => {
+          update((current) => (current.cameraRequest?.seq === seq ? { cameraRequest: null } : {}));
+        },
         onStateChange: (mapState) => {
+          // Every mount of the map reports a state: the first one uses the first open up.
+          if (userId !== null) markFirstOpenPlayed(userId);
           update((current) => ({
             mapStatus: mapState,
             mapUnsupported: current.mapUnsupported || mapState === 'unsupported',

@@ -877,7 +877,10 @@ describe('IL deadline rules: the cases of the state', () => {
             value: 'the proper election authority or authorities',
             citation: { citation: '10 ILCS 5/7-59' },
           },
-          signatures: null,
+          signatures: {
+            value: { kind: 'none' },
+            citation: { citation: '10 ILCS 5/7-59' },
+          },
           petitionDue: null,
           petitionOpens: null,
           fee: null,

@@ -177,9 +177,13 @@ describe('buildDistrictReveal', () => {
     );
   });
 
-  it('never a sequence before its milestone', () => {
+  it('the reveal plays its sequence', () => {
     const result = fixtureLocationResult(FIXTURE_REVEAL_DISTRICTS, 38, 'exact');
-    expect(buildDistrictReveal(result, NO_META, noop).sequence).toBe(false);
+    expect(result.outcome).toBe('matched');
+    expect(buildDistrictReveal(result, NO_META, noop).sequence).toBe(true);
+    // Whatever the map's addresses are doing: the screen decides what can play.
+    expect(buildDistrictReveal(result, { status: 'ready', data: META }, noop).sequence).toBe(true);
+    expect(buildDistrictReveal(result, { status: 'error', data: null }, noop).sequence).toBe(true);
   });
 
   it('passes the done callback through', () => {

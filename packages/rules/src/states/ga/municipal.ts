@@ -302,7 +302,7 @@ function consolidatedTracks(contest: ContestRef): readonly TrackOut[] {
       petitionOpens: null,
       petitionDue: null,
       fee: computed({ kind: 'percent_of_annual_pay', percent: 3 }, MUNICIPAL_FEE),
-      signatures: null,
+      signatures: computed({ kind: 'none' }, NONPARTISAN_QUALIFYING),
       alternatives: [
         {
           kind: 'petition_in_lieu_of_fee',
@@ -407,7 +407,7 @@ function filingTracks(input: {
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'percent_of_annual_pay', percent: 3 }, MUNICIPAL_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, WHERE_TO_QUALIFY),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',
@@ -431,7 +431,7 @@ function filingTracks(input: {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     whereToFile: computed(
       "the municipality's election superintendent, with the notice published in the municipality's official gazette",

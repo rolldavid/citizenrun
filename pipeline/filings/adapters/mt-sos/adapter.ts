@@ -1,19 +1,31 @@
 // The Montana Secretary of State's candidate list (the Online Candidate Portal): one list per
-// election, each exported from the portal's grid as CSV. The portal serves the pipeline's agent a
-// page without its postback script, so no control of the grid works for it; the lists arrive only
-// as exports the owner saved and stored with `filings seed`, read by `filings --from-archive`.
+// election, each exported from the portal's ASP.NET WebForms grid as CSV over plain HTTP.
 //
 // The export carries the candidates' mailing addresses, email or web addresses and phone numbers.
-// `combineParts` keeps only the allow-listed columns, so the stored snapshot never holds them
-// (D-084); the portal's own notice (MCA 2-6-1017) bars using the lists for mailings and calls.
+// Every download is read in memory and `combineMtParts` keeps only the allow-listed columns,
+// so the stored snapshot never holds personal contact data; the portal's own notice (MCA 2-6-1017)
+// bars using the lists for mailings and calls.
 import { parse as parseCsv } from 'csv-parse/sync';
 import type { AllowedFilingRow, CandidacyStatusFromFiling, ElectionKind } from '@citizenrun/shared';
+import { findExportTarget } from '../../../collect/recipes/named/aspnet.ts';
+import { PAGE_MAX_BYTES } from '../../../lib/fetch/fetcher.ts';
+import {
+  exportFields,
+  formBody,
+  pageHasTarget,
+  readAspnetForm,
+} from '../../../lib/fetch/recipes/aspnet-export.ts';
+import { hostOf, readInMemory } from '../../../lib/fetch/recipes/json-export.ts';
+import type { InMemoryAnswer } from '../../../lib/fetch/recipes/json-export.ts';
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
+import { putRawSnapshot } from '../../raw-snapshot.ts';
+import { mergeParts } from '../../state-files.ts';
 import { UnmappedStatusError, filingParty, mapStatus } from '../../status-map.ts';
 import type { StatusMap } from '../../status-map.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type {
+  AdapterContext,
   FilingAdapter,
   MultiPartSource,
   ParseResult,
@@ -22,9 +34,12 @@ import type {
   RawSnapshot,
 } from '../../types.ts';
 import { electionOfLabel } from '../election-label.ts';
+import { electionOptions } from '../wa-sos/export.ts';
 
 export const MT_SOS_SOURCE_ID = 'mt-sos';
 export const MT_STATE = 'MT';
+export const MT_LIST_URL = 'https://candidatefiling.mt.gov/candidatefiling/CandidateList.aspx';
+const MT_EXPORT_MAX_BYTES = 10_000_000;
 
 /** The export's column headings, in file order. */
 export const MT_SOS_COLUMNS: readonly string[] = [
@@ -290,11 +305,101 @@ export function parseMtLists(raw: Uint8Array): ParseResult {
   };
 }
 
-/** The adapter's fetch: no request. The portal's grid does not work for the pipeline's agent. */
-export function fetchMtLists(): Promise<RawSnapshot> {
-  return Promise.reject(
-    new FilingFetchError('disallowed', 'the list is read only from owner-saved exports'),
+/** One election's candidate list URL on the Montana portal. */
+export function mtPartUrl(electionId: string): string {
+  return `${MT_LIST_URL}?e=${encodeURIComponent(electionId)}`;
+}
+
+function asFetchError(answer: Exclude<InMemoryAnswer, { kind: 'read' }>): FilingFetchError {
+  switch (answer.kind) {
+    case 'challenge':
+      return new FilingFetchError('challenge');
+    case 'disallowed':
+      return new FilingFetchError('disallowed');
+    case 'not_modified':
+    case 'error':
+      return new FilingFetchError('fetch_failed');
+  }
+}
+
+/**
+ * Fetches every listed election from the Montana Online Candidate Portal via stateless HTTP
+ * WebForms CSV postback in memory, strips all personal contact columns through `combineMtParts`,
+ * and stores only the contact-free combined CSV snapshot.
+ */
+export async function fetchMtLists(ctx: AdapterContext): Promise<RawSnapshot> {
+  const purpose = `filings:${MT_SOS_SOURCE_ID}`;
+  const landing = await readInMemory(
+    ctx.run.fetcher,
+    { url: MT_LIST_URL, class: 'adapter', method: 'GET', state: MT_STATE, purpose },
+    PAGE_MAX_BYTES,
   );
+  if (landing.kind !== 'read') {
+    throw asFetchError(landing);
+  }
+  const landingHtml = Buffer.from(landing.bytes).toString('utf8');
+  const elections = electionOptions(landingHtml).filter(
+    (option) => electionOfLabel(option.label) !== null,
+  );
+  if (elections.length === 0) {
+    throw new FilingFormatError('no recognized elections on the Montana candidate list page');
+  }
+  const fetchedAt = ctx.run.now.toISOString();
+  const parts: RawPart[] = [];
+  for (const option of elections) {
+    const url = mtPartUrl(option.id);
+    const page = await readInMemory(
+      ctx.run.fetcher,
+      { url, class: 'adapter', method: 'GET', state: MT_STATE, purpose },
+      PAGE_MAX_BYTES,
+    );
+    if (page.kind !== 'read') {
+      throw asFetchError(page);
+    }
+    const pageHtml = Buffer.from(page.bytes).toString('utf8');
+    const target = findExportTarget(pageHtml);
+    if (target === null || !pageHasTarget(pageHtml, target)) {
+      throw new FilingFormatError('Montana candidate list page lacks the CSV export control');
+    }
+    const form = readAspnetForm(pageHtml, page.finalUrl);
+    if (form === null || hostOf(form.action) !== hostOf(page.finalUrl)) {
+      throw new FilingFormatError('Montana candidate list page lacks a valid same-host form');
+    }
+    const exported = await readInMemory(
+      ctx.run.fetcher,
+      {
+        url: form.action,
+        class: 'adapter',
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: formBody(exportFields(form, target, 'grid')),
+        state: MT_STATE,
+        purpose,
+      },
+      MT_EXPORT_MAX_BYTES,
+    );
+    if (exported.kind !== 'read') {
+      throw asFetchError(exported);
+    }
+    parts.push({ url, label: option.label, fetchedAt, body: exported.bytes });
+  }
+
+  await mergeParts(
+    ctx.run.bucket,
+    MT_SOS_SOURCE_ID,
+    parts.map((part) => ({ url: part.url, label: part.label, seenAt: fetchedAt })),
+  );
+
+  return putRawSnapshot(ctx.run.bucket, {
+    state: MT_STATE,
+    source: MT_SOS_SOURCE_ID,
+    now: ctx.run.now,
+    ext: 'csv',
+    body: combineMtParts(parts),
+    url: MT_LIST_URL,
+    status: 200,
+    parts: parts.map((part) => part.url),
+  });
 }
 
 /** The Montana adapter. */

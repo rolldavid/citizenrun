@@ -362,13 +362,16 @@ function formTrack(
   holidays: StateHolidays,
   withdrawalDeadline: Computed<IsoDate> | null = null,
 ): TrackOut {
-  return track(
-    office,
-    kind,
-    dateOf(year, FIRST_FILING_DAY.month, FIRST_FILING_DAY.day),
-    computed(businessDay(dateOf(year, close.month, close.day), holidays), citation),
-    withdrawalDeadline,
-  );
+  return {
+    ...track(
+      office,
+      kind,
+      dateOf(year, FIRST_FILING_DAY.month, FIRST_FILING_DAY.day),
+      computed(businessDay(dateOf(year, close.month, close.day), holidays), citation),
+      withdrawalDeadline,
+    ),
+    signatures: computed({ kind: 'none' }, citation),
+  };
 }
 
 /** The write-in affidavit: January 5 to the second Friday before the election (32-615(1)). */
@@ -380,12 +383,15 @@ function writeInTrack(
   if (contest.date < WRITE_IN.validFrom) {
     return null;
   }
-  return track(
-    office,
-    'write_in',
-    dateOf(yearOf(contest.date), FIRST_FILING_DAY.month, FIRST_FILING_DAY.day),
-    computed(businessDay(secondFridayBefore(contest.date), holidays), WRITE_IN),
-  );
+  return {
+    ...track(
+      office,
+      'write_in',
+      dateOf(yearOf(contest.date), FIRST_FILING_DAY.month, FIRST_FILING_DAY.day),
+      computed(businessDay(secondFridayBefore(contest.date), holidays), WRITE_IN),
+    ),
+    signatures: computed({ kind: 'none' }, WRITE_IN),
+  };
 }
 
 /** The petition for a nonpartisan office on the general election ballot, due September 1 (32-617(1)). */

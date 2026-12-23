@@ -228,7 +228,12 @@ government_types:
           source_url: https://codes.ohio.gov/ohio-revised-code/section-3513.01
           quote: or any municipal corporation having a population of less than two thousand,
           citation: R.C. 3513.01(C)
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-733.28'
+            quote: 'The village clerk shall keep the books of the village, exhibit accurate statements of all moneys received and expended, of all the property owned by the village and the income derived therefrom, and of all taxes and assessments.'
+            citation: 'R.C. 733.28'
         pay:
           local: true
         pay_range: null
@@ -502,7 +507,12 @@ government_types:
         schedule: oh_municipal_primary
         track_set: oh_partisan
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-733.28'
+            quote: 'The village clerk shall keep the books of the village, exhibit accurate statements of all moneys received and expended, of all the property owned by the village and the income derived therefrom, and of all taxes and assessments.'
+            citation: 'R.C. 733.28'
         pay:
           local: true
         pay_range: null
@@ -3424,7 +3434,57 @@ government_types:
         schedule: oh_city_charter
         track_set: oh_city_charter
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-713.07'
+            quote: 'certifies to the legislative authority of the municipal corporation any plan for the districting or zoning thereof according to the uses of buildings and other structures and of premises, such legislative authority, in the interest of the promotion of the public health, safety, convenience, comfort, prosperity, or general welfare, may regulate and restrict the location of buildings and other structures and of premises to be used for trade, industry, residence, or other specified uses'
+            citation: 'R.C. 713.07'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3781.01'
+            quote: 'Chapters 3781. and 3791. of the Revised Code do not prevent the legislative authority of a municipal corporation from making further and additional regulations, not in conflict with those chapters or with the rules the board of building standards adopts.'
+            citation: 'R.C. 3781.01(A)'
+          - power: utility-rates
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-743.26'
+            quote: 'The legislative authority of a municipal corporation in which electric lighting companies, natural or artificial gas companies, gaslight or coke companies, sewage disposal system companies, or companies for supplying water for public or private consumption, are established, or into which their wires, mains, or pipes are conducted, may regulate the price which such companies may charge for electric light, or for gas for lighting or fuel purposes, or for the disposal of sewage, industrial wastes, or other wastes, or for water for public or private consumption'
+            citation: 'R.C. 743.26'
+          - power: tax-abatements
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5709.40'
+            quote: 'The legislative authority of a municipal corporation, by ordinance, may declare improvements to certain parcels of real property located in the municipal corporation to be a public purpose.'
+            citation: 'R.C. 5709.40(B)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-737.05'
+            quote: 'The police department of each city shall be composed of a chief of police and such other officers, patrolmen, and employees as the legislative authority thereof provides by ordinance.'
+            citation: 'R.C. 737.05'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3709.05'
+            quote: 'the legislative authority of each city constituting a city health district shall establish a board of health.'
+            citation: 'R.C. 3709.05(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-723.01'
+            quote: 'the legislative authority of a municipal corporation shall have the care, supervision, and control of the public highways, streets, avenues, alleys, sidewalks, public grounds, bridges, aqueducts, and viaducts within the municipal corporation.'
+            citation: 'R.C. 723.01'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5705.03'
+            quote: 'The taxing authority of each subdivision may levy taxes annually, subject to the limitations of sections 5705.01 to 5705.47 of the Revised Code, on the real and personal property within the subdivision for the purpose of paying the current operating expenses of the subdivision and acquiring or constructing permanent improvements.'
+            citation: 'R.C. 5705.03(A); taxing authority: R.C. 5705.01(C)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+            quote: 'the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+            citation: 'R.C. 731.08'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-135.14'
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay: null
         pay_range: null
         benefits: null
