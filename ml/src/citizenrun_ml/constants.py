@@ -22,8 +22,8 @@ LGB_COMMON = {  # D-290: deterministic, a fixed seed, 4 threads, row-wise (ML-tr
 }
 LGB_ROUNDS = 300  # passed as num_boost_round, never inside params; no early stopping
 VALID_SHARE = 0.2
-MIN_ROWS = {"feed": 50, "votes": 50, "ease": 20, "matcher": 20}
-MIN_KEYS_FOR_SPLIT = 5  # distinct groups (feed) or offices (votes)
+MIN_ROWS = {"feed": 50, "votes": 50, "ease": 20, "matcher": 20, "search": 50}
+MIN_KEYS_FOR_SPLIT = 5  # distinct groups (feed), offices (votes) or queries (search)
 MIN_ROWS_FOR_SPLIT = 50  # rows (matcher)
 
 FEED_LABELS = ("engage", "deep", "hide")
