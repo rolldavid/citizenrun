@@ -136,10 +136,7 @@ function Handle({
     };
   }, [live, id, name, across, down, width, height, scale]);
   return (
-    <Animated.View
-      style={[TARGET, { cursor: CURSOR[name] as ViewStyle['cursor'] }, at]}
-      testID={testID}
-    >
+    <Animated.View style={[TARGET, { cursor: CURSOR[name] } as ViewStyle, at]} testID={testID}>
       <Knob name={name} />
     </Animated.View>
   );
