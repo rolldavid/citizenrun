@@ -9,6 +9,7 @@ import { focusRingStyle, focusTarget } from '@/ui/focus';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
+import { WordSpace } from './fact-row';
 import { FieldProofSheet } from './field-proof-sheet';
 import type { FieldProofProps } from './field-proof-sheet';
 import { Icon } from './icon';
@@ -184,9 +185,12 @@ function PartWords({ part }: { part: Part }): JSX.Element {
       <Text role="eyebrow" tone="secondary">
         {part.label}
       </Text>
+      {/* Each stands in a box of its own: a space keeps the page's text reading as the name does. */}
+      <WordSpace />
       <View style={UNDER}>
         <Text role="body">{part.summary}</Text>
       </View>
+      {part.mark === null ? null : <WordSpace />}
       {part.mark === null ? null : (
         <View style={UNDER}>
           <Text role="caption" tone="secondary">
