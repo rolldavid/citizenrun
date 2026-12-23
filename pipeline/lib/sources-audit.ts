@@ -105,6 +105,22 @@ export const SHARED_CRAWL_ADAPTER_URLS: Readonly<Record<string, readonly string[
     'pa-erie-democratic-committee',
     'pa-erie-republican-committee',
   ],
+  'https://www.berkspa.gov/getmedia/3b6ee6f8-7498-47d9-bf3c-ab7203d0517e/Summary-Report-5-19-2026.pdf':
+    ['pa-berks-democratic-committee', 'pa-berks-republican-committee'],
+  'https://www.chesco.org/DocumentCenter/View/85012/CHESTER_2026-PRIMARY_OFFICIAL-SUMMARY-RESULTS':
+    ['pa-chester-democratic-committee', 'pa-chester-republican-committee'],
+  'https://www.norcopa.gov/corecode/uploads/document6/uploaded_pdfs/corecode/PE26%20Summary%20Results_2320.pdf':
+    ['pa-northampton-democratic-committee', 'pa-northampton-republican-committee'],
+  'https://www.baycountymi.gov/Documents/Departments/Clerk/Elections/Election%20Results/August%204,%202026%20Primary%20Summary%20Official.pdf':
+    ['mi-bay-democratic-delegates', 'mi-bay-republican-delegates'],
+  'https://www.williamsoncountyil.gov/wp-content/uploads/2026/11/NUMBER-KEY-CANVASS-002.txt': [
+    'il-williamson-democratic-committeepersons',
+    'il-williamson-republican-committeepersons',
+  ],
+  'https://costshare.iowaagriculture.gov/districts': [
+    'ia-idals-swcd-commissioners',
+    'ia-idals-swcd-websites',
+  ],
 };
 
 export type DuplicateAdapterUrl = {

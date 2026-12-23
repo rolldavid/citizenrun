@@ -79,6 +79,11 @@ export const ND_LIST_MAX_BYTES = 50_000_000;
 export const ND_MAX_BYTES = 500_000_000;
 /** The data type of the contributions files, as the list names it. */
 export const ND_CONTRIBUTIONS_TYPE = 'Contributions';
+/**
+ * The first year the Campaign Finance Reporting System holds reports for; earlier years live only
+ * in the agency's archive search and are never requested from the CFRS download list.
+ */
+export const ND_FIRST_YEAR = 2025;
 
 /** The address of one listed file's download (a POST that answers with the file's address). */
 export function ndDownloadFileUrl(id: number): string {
@@ -320,17 +325,24 @@ export function zipOf(address: string | null): string | null {
   return address === null ? null : (ZIP.exec(address)?.[1] ?? null);
 }
 
-/** The years of contributions the run reads: from the floor's cycle's first year to today's year. */
+/**
+ * The years of contributions the run reads: from the 2025 system floor (or the global floor's
+ * cycle's first year, if later) to today's year.
+ */
 export function ndYears(today: string): { first: number; last: number } {
-  return { first: cycleOfYear(STATE_MONEY_FIRST_YEAR) - 1, last: Number(today.slice(0, 4)) };
+  return {
+    first: Math.max(ND_FIRST_YEAR, cycleOfYear(STATE_MONEY_FIRST_YEAR) - 1),
+    last: Number(today.slice(0, 4)),
+  };
 }
 
 /** One listed file. */
 export type NdDownload = { readonly id: number; readonly dataType: string; readonly year: number };
 
 /**
- * The contributions files of the list the run reads, by year ascending: years from the floor's
- * cycle's first to today's, never later (a year the list shows ahead of today has no contributions).
+ * The contributions files of the list the run reads, by year ascending: years from the 2025
+ * system floor to today's year, never earlier (prior years live only in the archive search) and
+ * never later (a year the list shows ahead of today has no contributions).
  */
 export function ndContributionFiles(listed: readonly NdDownload[], today: string): NdDownload[] {
   const { first, last } = ndYears(today);
@@ -486,7 +498,7 @@ export async function readNdCsv(
     }
     onRecord(record);
   }
-  return null;
+  return width < 0 ? onHeader([]) : null;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -540,6 +552,7 @@ export function parseNdRow(
   record: readonly string[],
   cols: Columns,
   reader: NdReader,
+  fileYear?: number,
 ): NdRowOutcome {
   if (oneSpace(cell(record, cols.at('TransactionType'))) !== ND_CONTRIBUTION_TYPE) {
     return { kind: 'drop', reason: 'not_contribution' };
@@ -566,7 +579,13 @@ export function parseNdRow(
   }
   const filedType = oneSpace(cell(record, cols.at('ContributorPayeeType')));
   const type = filedType === '' ? ND_UNCLASSIFIED : filedType;
-  const reportId = `filed ${filed}`;
+  // The Contributions export contains 12 columns (RegistrantID, CommitteeName, CandidateName,
+  // TransactionType, TransactionCategory, TransactionDate, TransactionAmount,
+  // ContributorPayeeType, ContributorPayeeName, ContributorAddress, EmployerName, FiledDate)
+  // with no report id or filing-period column; key each report by export year, registrant id and
+  // filed date so distinct registrants and yearly exports stay separate.
+  const reportYear = fileYear ?? Number(filed.slice(0, 4));
+  const reportId = `${String(reportYear)}:${filerId}:${filed}`;
   const repeatOf = (who: string): string =>
     [filerId, date, String(amountCents), category, type, who].join('\u0000');
   const contributorClass = Object.hasOwn(CLASSES, type) ? CLASSES[type] : undefined;
@@ -829,10 +848,10 @@ export function makeNdSosAdapter(deps: NdAdapterDeps = {}): NdSosAdapter {
       const named = new Map<number, StateContributionRow[]>();
       const sums = new Map<number, IndividualSums>();
       const counts: CsvCounts = { malformed: 0, csvErrors: 0 };
+      const kept: Kept[] = [];
       for (const file of ndContributionFiles(listed, ctx.today)) {
         const started = performance.now();
         const address = await fileUrl(ctx, file.id);
-        const kept: Kept[] = [];
         let rows = 0;
         await stream(ctx, { url: address }, ND_MAX_BYTES, async (body) => {
           let cols: Columns | null = null;
@@ -859,7 +878,7 @@ export function makeNdSosAdapter(deps: NdAdapterDeps = {}): NdSosAdapter {
                 bump(dropped, 'filer_not_covered');
                 return;
               }
-              const outcome = parseNdRow(record, cols, reader);
+              const outcome = parseNdRow(record, cols, reader, file.year);
               if (outcome.kind === 'drop') {
                 bump(dropped, outcome.reason);
                 return;
@@ -871,53 +890,53 @@ export function makeNdSosAdapter(deps: NdAdapterDeps = {}): NdSosAdapter {
             throw new NdFieldsChanged(ND_DATASET_ID, missing);
           }
         });
-        const once = dropRepeatsAcrossReports(
-          kept,
-          (row) => row.repeatKey,
-          (row) => row.reportId,
-        );
-        duplicatesRemoved += once.dropped;
-        for (const outcome of once.kept) {
-          const rowCycle = cycleOfDate(outcome.date);
-          if (outcome.kind === 'named') {
-            if (outcome.organisationName === null) bump(dropped, 'entity_unnamed');
-            const list = named.get(rowCycle) ?? [];
-            list.push({
-              filerId: outcome.filerId,
-              reportId: outcome.reportId,
-              date: outcome.date,
-              amountCents: outcome.amountCents,
-              contributorClass: outcome.contributorClass,
-              organisationName: outcome.organisationName,
-              industryKey: outcome.industryKey,
-              contributorsCapped: null,
-            });
-            named.set(rowCycle, list);
-            continue;
-          }
-          let sum = sums.get(rowCycle);
-          if (sum === undefined) {
-            sum = new IndividualSums(tally, byteOrder);
-            sums.set(rowCycle, sum);
-          }
-          sum.add({
-            filerId: outcome.filerId,
-            contributorClass: outcome.contributorClass,
-            reportId: outcome.reportId,
-            date: outcome.date,
-            amountCents: outcome.amountCents,
-            category: outcome.category,
-            classified: outcome.classified,
-            contributor: outcome.contributor,
-            counted: outcome.counted,
-          });
-        }
         rowsRead += rows;
         ctx.log.info('nd_sos.pass', {
           dataset: ND_DATASET_ID,
           year: file.year,
           rows_read: rows,
           seconds: Math.round((performance.now() - started) / 1000),
+        });
+      }
+      const once = dropRepeatsAcrossReports(
+        kept,
+        (row) => row.repeatKey,
+        (row) => row.reportId,
+      );
+      duplicatesRemoved += once.dropped;
+      for (const outcome of once.kept) {
+        const rowCycle = cycleOfDate(outcome.date);
+        if (outcome.kind === 'named') {
+          if (outcome.organisationName === null) bump(dropped, 'entity_unnamed');
+          const list = named.get(rowCycle) ?? [];
+          list.push({
+            filerId: outcome.filerId,
+            reportId: outcome.reportId,
+            date: outcome.date,
+            amountCents: outcome.amountCents,
+            contributorClass: outcome.contributorClass,
+            organisationName: outcome.organisationName,
+            industryKey: outcome.industryKey,
+            contributorsCapped: null,
+          });
+          named.set(rowCycle, list);
+          continue;
+        }
+        let sum = sums.get(rowCycle);
+        if (sum === undefined) {
+          sum = new IndividualSums(tally, byteOrder);
+          sums.set(rowCycle, sum);
+        }
+        sum.add({
+          filerId: outcome.filerId,
+          contributorClass: outcome.contributorClass,
+          reportId: outcome.reportId,
+          date: outcome.date,
+          amountCents: outcome.amountCents,
+          category: outcome.category,
+          classified: outcome.classified,
+          contributor: outcome.contributor,
+          counted: outcome.counted,
         });
       }
       bump(dropped, 'malformed_line', counts.malformed);
@@ -949,6 +968,9 @@ export function makeNdSosAdapter(deps: NdAdapterDeps = {}): NdSosAdapter {
         throw new NdSosError('window_rule_unsupported');
       }
       const { cycles } = await indexed(ctx);
+      if (window.cycle < cycleOfYear(ND_FIRST_YEAR)) {
+        return;
+      }
       const wanted = new Set(window.filerIds);
       const rows = cycles.get(window.cycle);
       if (rows === undefined) {

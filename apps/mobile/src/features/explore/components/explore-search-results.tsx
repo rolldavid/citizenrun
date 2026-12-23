@@ -238,7 +238,11 @@ function NoMatches({
     { id: 'rates', title: t('explore:search.rates'), illustration: null },
   ];
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={EXAMPLES}>
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={EXAMPLES}
+      showsVerticalScrollIndicator={false}
+    >
       <Text role="heading" testID={EXPLORE_TEST_IDS.searchEmpty}>
         {t('explore:search.empty')}
       </Text>
@@ -305,7 +309,7 @@ export function ExploreSearchResults({
   // Nothing was asked yet: the field has focus and too little text.
   if (search.status === 'idle' && rows.length === 0) {
     return (
-      <ScrollView contentContainerStyle={EXAMPLES}>
+      <ScrollView contentContainerStyle={EXAMPLES} showsVerticalScrollIndicator={false}>
         <Text role="label">{t('explore:search.prompt')}</Text>
         <Text role="caption" tone="secondary">
           {t('explore:search.hint')}

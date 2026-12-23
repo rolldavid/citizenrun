@@ -219,6 +219,7 @@ export function Popover({
               onContentSizeChange={(_width, height) => {
                 setContentHeight(height);
               }}
+              showsVerticalScrollIndicator={false}
             >
               {/* What the popover holds registers its shortcuts in the popover's layer. */}
               <ShortcutLayerContext.Provider value={layer}>

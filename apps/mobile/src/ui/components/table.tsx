@@ -454,6 +454,7 @@ export function Table({
           setRowsWidth(width);
         }}
         contentContainerStyle={opens.length === 0 ? CONTENT : [CONTENT, RING_ROOM]}
+        showsHorizontalScrollIndicator={false}
       >
         <View
           role="row"

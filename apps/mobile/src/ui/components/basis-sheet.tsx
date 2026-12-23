@@ -103,7 +103,7 @@ export function BasisSheet({
       testID={testID}
       {...(foot === undefined ? {} : { footer: foot })}
     >
-      <ScrollView style={SCROLLER}>
+      <ScrollView style={SCROLLER} showsVerticalScrollIndicator={false}>
         <Text role="label">{topic}</Text>
         <View style={BASIS}>
           {underReview !== null ? (

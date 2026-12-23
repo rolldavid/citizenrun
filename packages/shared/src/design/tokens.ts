@@ -588,6 +588,8 @@ export const size = {
   rail: 220,
   railIcon: 72,
   feedColumn: 600,
+  feedColumnWide: 630, // the feed column at expanded, where the window has the room
+  feedCardMin: 500, // the right column leaves before a feed card is narrower than this
   rightColumn: 320,
   columnGap: 48,
   contentMax: 1280,
@@ -603,7 +605,6 @@ export const size = {
   qrPopover: 240,
   toastMax: 480,
   tooltipMax: 240,
-  desktopCanvasReserve: 224, // the canvas is min(feedColumn, 0.8 x (viewport height - this)) wide at expanded
   // map marks
   pin: { large: 36, medium: 28, small: 20 },
   pinGlyphShare: 0.6,

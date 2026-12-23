@@ -163,7 +163,12 @@ export function LinksSheet({ owner, person, state, t }: LinksSheetProps): JSX.El
       }
       testID={PERSON_TEST_IDS.linksSheet}
     >
-      <ScrollView style={SCROLLS} keyboardShouldPersistTaps="handled" onFocus={passFocusOn}>
+      <ScrollView
+        style={SCROLLS}
+        keyboardShouldPersistTaps="handled"
+        onFocus={passFocusOn}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={FORM}>
           {field('website', t('profile:links.website'), PERSON_TEST_IDS.linksWebsite)}
           {field('donateUrl', t('profile:links.donate'), PERSON_TEST_IDS.linksDonate)}

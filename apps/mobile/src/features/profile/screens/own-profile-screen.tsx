@@ -133,7 +133,11 @@ function EmptyTab({
   after?: ReactNode;
 }): JSX.Element {
   return (
-    <ScrollView style={FILL} contentContainerStyle={[pad, EMPTY_END]}>
+    <ScrollView
+      style={FILL}
+      contentContainerStyle={[pad, EMPTY_END]}
+      showsVerticalScrollIndicator={false}
+    >
       {top}
       <EmptyState kind="empty" art="chair" title={title} body={body} action={action} />
       {after}

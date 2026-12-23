@@ -220,6 +220,53 @@ describe('ky-sbe-results', () => {
     await expect(SOURCE.certifiedStored?.(stored, pdf)).resolves.toBe(true);
   });
 
+  it('skips constitutional amendment prose headers without emitting oversized candidate names', async () => {
+    const longProse =
+      'Are you in favor of amending Sections 145 and 155 of the Constitution of Kentucky to prohibit persons who are not citizens of the United States from being allowed to vote in the Commonwealth of Kentucky?';
+    const pdf = await syntheticKyPdf([
+      [
+        { x: 300, y: 383, text: 'Commonwealth of Kentucky' },
+        { x: 268, y: 301, text: 'Official 2024 General Election Results' },
+        { x: 342, y: 251, text: 'For the office of' },
+        { x: 320, y: 235, text: 'Constitutional Amendment 1' },
+      ],
+      [
+        { x: 36, y: 547, text: 'Commonwealth of Kentucky' },
+        { x: 584, y: 547, text: '2024 General Election Results' },
+        { x: 100, y: 490, text: longProse },
+        { x: 100, y: 475, text: longProse },
+        { x: 310, y: 430, text: 'YES' },
+        { x: 420, y: 430, text: 'NO' },
+        { x: 180, y: 400, text: 'County One' },
+        { x: 315, y: 400, text: '12,000' },
+        { x: 425, y: 400, text: '8,000' },
+        { x: 180, y: 380, text: 'Total Votes' },
+        { x: 315, y: 380, text: '12,000' },
+        { x: 425, y: 380, text: '8,000' },
+      ],
+      [
+        { x: 300, y: 383, text: 'Commonwealth of Kentucky' },
+        { x: 342, y: 251, text: 'For the office of' },
+        { x: 320, y: 235, text: 'United States Senator' },
+      ],
+      [
+        { x: 36, y: 547, text: 'Commonwealth of Kentucky' },
+        { x: 584, y: 547, text: '2024 General Election Results' },
+        { x: 365, y: 453, text: 'Republican Party' },
+        { x: 390, y: 426, text: 'Fixture' },
+        { x: 390, y: 415, text: 'CAND' },
+        { x: 245, y: 395, text: 'County One' },
+        { x: 395, y: 395, text: '5,000' },
+        { x: 245, y: 375, text: 'Total Votes' },
+        { x: 395, y: 375, text: '5,000' },
+      ],
+    ]);
+    const parsed = await parseKyPdf(pdf);
+    expect(parsed.tallies).toHaveLength(1);
+    expect(parsed.tallies[0]?.contestName).toBe('United States Senator');
+    expect(parsed.tallies.every((t) => t.candidates.every((c) => c.name.length <= 240))).toBe(true);
+  });
+
   it('rejects non-PDF bytes', async () => {
     await expect(SOURCE.parse(new Uint8Array(), '2024-11-05')).rejects.toThrow(ResultsFormatError);
     await expect(SOURCE.parse(new TextEncoder().encode('not a pdf'), '2024-11-05')).rejects.toThrow(

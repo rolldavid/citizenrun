@@ -152,6 +152,7 @@ function PageScroll({ scrollRef, area, inside, children }: PageScrollProps): JSX
       contentContainerStyle={[CONTENT, inside]}
       keyboardShouldPersistTaps="handled"
       {...(told ?? {})}
+      showsVerticalScrollIndicator={false}
     >
       {children}
     </ScrollView>

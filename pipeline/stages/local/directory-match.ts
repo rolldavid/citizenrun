@@ -129,8 +129,9 @@ function specialDistrictRelaxedBag(name: string): string {
   if (tokens.length < 2) return '';
   const hasConservation = tokens.includes('conservation');
   const hasHospital = tokens.includes('hospital');
+  const hasPort = tokens.includes('port');
   const filtered = tokens.filter((token) => {
-    if (hasConservation && token === 'county') return false;
+    if ((hasConservation || hasPort) && token === 'county') return false;
     if (hasHospital && token === 'public') return false;
     return true;
   });
@@ -414,6 +415,23 @@ export function matchDirectoryUnit(
 
   // Disambiguate collisions when multiple kinds share a name (e.g., city vs township, city vs county).
   if (found.length > 1) {
+    // Disambiguate first by explicit Census legal-class suffix (e.g., NY/NJ/PA/WI towns vs villages/townships).
+    const classSuffix =
+      row.unit_kind === 'town'
+        ? /\s+town$/iu
+        : row.unit_kind === 'village'
+          ? /\s+village$/iu
+          : row.unit_kind === 'city'
+            ? /\s+city$/iu
+            : row.unit_kind === 'borough'
+              ? /\s+borough$/iu
+              : row.unit_kind === 'township'
+                ? /\s+(?:charter\s+)?township$/iu
+                : null;
+    if (classSuffix !== null) {
+      const byClass = found.filter((unit) => classSuffix.test(unit.name));
+      if (byClass.length === 1) return byClass[0]?.source_key ?? null;
+    }
     if (row.unit_kind === 'city' || row.unit_kind === 'village' || row.unit_kind === 'borough') {
       const cities = found.filter((unit) => unit.kind === 'city');
       if (cities.length === 1) return cities[0]?.source_key ?? null;

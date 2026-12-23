@@ -93,6 +93,9 @@ const ROW: ViewStyle = { flex: 1, flexDirection: 'row' };
 const OFFLINE: ViewStyle = { paddingVertical: space.x3 };
 // Under the shell's banner where a list's first item follows it: the band of ground between feed items.
 const UNDER_BANNER: ViewStyle = { height: space.feedGap };
+// Above the first item of a feed that has no bar over it: the room the right column keeps above its
+// first module, so the two start on one line. It scrolls away with the feed.
+const FEED_TOP: ViewStyle = { height: space.x6 };
 /**
  * The scroll area fills the box that clips it, so its focus ring is drawn inside its edge, with the
  * ring's gap between the two.
@@ -450,12 +453,12 @@ export function Screen({
   // The landmark comes and goes with the shell's mode, and the content stays mounted through it.
   useMainLandmark(contentRef, !shell.mainProvided);
 
-  // Only the two widths that leave room for a right column draw one, and only at expanded.
+  // Only the two widths that leave room for a right column draw one, and only at expanded: a page
+  // always there, a feed while the column it is left is wide enough for a card.
   const showsAside =
     aside !== undefined &&
     aside !== null &&
-    layout.showsRightColumn &&
-    (width === 'feed' || width === 'page');
+    ((width === 'feed' && layout.showsFeedAside) || (width === 'page' && layout.showsRightColumn));
   const frame = frameFor(width, layout, insets, showsAside);
 
   // A hero is as wide as the screen only on a phone. There, with nothing above the content, it
@@ -564,6 +567,17 @@ export function Screen({
         {offlineLine}
       </View>
     ) : null;
+  // A feed with no bar and no offline line over it, from medium up, starts clear of the window's
+  // top edge. The room is the list's to draw, so the first card scrolls up through it and is never
+  // cut by a band.
+  const feedTop =
+    width === 'feed' &&
+    !scroll &&
+    layout.breakpoint !== 'compact' &&
+    (appBar === undefined || appBar === null) &&
+    offlineLine === null ? (
+      <View style={FEED_TOP} />
+    ) : null;
 
   return (
     // A touch held anywhere on the screen holds the ambient motion of its gradient surfaces (MO-drift).
@@ -598,6 +612,7 @@ export function Screen({
                           testID={`${testID}-scroll`}
                           onScroll={watchesScroll ? onScroll : undefined}
                           scrollEventThrottle={SCROLL_EVENTS_MS}
+                          showsVerticalScrollIndicator={false}
                         >
                           {barScrolls ? bar : null}
                           {shellBanner}
@@ -612,7 +627,7 @@ export function Screen({
                           {listTop === null ? shellBanner : null}
                           {listTop === null ? offlineLine : null}
                           <View style={[frame.box, FILL]}>
-                            <ScreenTopContext.Provider value={listTop}>
+                            <ScreenTopContext.Provider value={listTop ?? feedTop}>
                               {children}
                             </ScreenTopContext.Provider>
                           </View>

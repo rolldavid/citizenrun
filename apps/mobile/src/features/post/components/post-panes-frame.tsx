@@ -2,7 +2,8 @@ import type { JSX, ReactNode, RefObject } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { canvasWidthWithin, useBreakpoint } from '@/ui/shells/use-breakpoint';
+import type { Layout } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { rule, size } from '@/ui/tokens';
 
@@ -15,6 +16,16 @@ const MEDIA_PANE: ViewStyle = {
 };
 const MEDIA_BOX: ViewStyle = { width: '100%' };
 const SIDE: ViewStyle = { width: size.messagesList };
+/** The media's box is at most this share of the screen's height: its dialog and its page hold it. */
+const BOX_HEIGHT_SHARE = 0.8;
+
+/**
+ * The widest the media's 4:5 box is beside the pane of the words: a canvas of the feed, and
+ * narrower in a short window. A post's dialog and page and the dialog that makes a post share it.
+ */
+export function panesBoxWidth(layout: Layout): number {
+  return canvasWidthWithin(layout, BOX_HEIGHT_SHARE * layout.freeHeight);
+}
 // The pane is as tall as the media beside it: what it holds never makes the row taller.
 const SIDE_FILL: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -29,9 +40,10 @@ export type PanesFrameProps = {
 
 /**
  * The two panes of a post at expanded: at the left the media's box on the well, never wider than a
- * canvas of the feed so its height stays inside the window, then a hairline, then the pane of the
- * words, as tall as the media. The loaded post and the blocks that stand for it while it loads are
- * laid out by this one frame, so the box is in the same place in both.
+ * canvas of the feed and never taller than four fifths of the screen, so its height stays inside
+ * the dialog and the window, then a hairline, then the pane of the words, as tall as the media. The
+ * loaded post and the blocks that stand for it while it loads are laid out by this one frame, so
+ * the box is in the same place in both.
  */
 export function PanesFrame({ media, side, row }: PanesFrameProps): JSX.Element {
   const theme = useTheme();
@@ -39,7 +51,7 @@ export function PanesFrame({ media, side, row }: PanesFrameProps): JSX.Element {
   return (
     <View ref={row} style={ROW}>
       <View style={[MEDIA_PANE, { backgroundColor: theme.color.well }]}>
-        <View style={[MEDIA_BOX, { maxWidth: layout.canvasWidth }]}>{media}</View>
+        <View style={[MEDIA_BOX, { maxWidth: panesBoxWidth(layout) }]}>{media}</View>
       </View>
       <View style={{ width: rule.hairline, backgroundColor: theme.color.rule }} />
       <View style={SIDE}>

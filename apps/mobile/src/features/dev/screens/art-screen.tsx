@@ -482,6 +482,7 @@ function ArtPage({ theme, textScale, onTheme, onTextScale }: ArtPageProps): JSX.
           paddingTop: space.x6,
           paddingBottom: space.x12,
         }}
+        showsVerticalScrollIndicator={false}
       >
         <View role="main">
           <Text role="title" heading={1}>

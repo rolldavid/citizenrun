@@ -61,7 +61,11 @@ export function TracksSheet({
       detents={DETENTS}
       testID={OFFICE_TEST_IDS.stepsSheet}
     >
-      <ScrollView style={scroller} contentContainerStyle={SHEET_SCROLL_CONTENT}>
+      <ScrollView
+        style={scroller}
+        contentContainerStyle={SHEET_SCROLL_CONTENT}
+        showsVerticalScrollIndicator={false}
+      >
         {runSteps.map((step, index) => (
           <View key={step.key} style={index === 0 ? null : TRACK} testID={step.testID}>
             <View style={STEP_HEAD}>
