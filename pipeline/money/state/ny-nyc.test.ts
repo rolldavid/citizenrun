@@ -1147,4 +1147,67 @@ describe('the ny-nyccfb entry, the saved files and the contributor classifier', 
     expect(classifier.texts).toEqual([{ kind: 'individual', employer: null, occupation: null }]);
     expect(rows[0]?.industryKey).toBeNull();
   });
+
+  it('records individual categoryCents during each contributions window rather than before windowing', async () => {
+    const row = rowWhere((r) => kept(r) && categoryOf(r) === 'individual', 'individual row');
+    const named = { ...row, EMPNAME: 'Fixture Organisation', OCCUPATION: 'Fixture' };
+    const classifier = recordingClassifier({ 'Fixture Organisation': 'Z9000' });
+    const fetcher = fakeFetcher({ contributions: contributions([named]), analysis: NO_ANALYSIS });
+    const adapter = makeNyNyccfbAdapter({
+      classifier,
+      sources: () => Promise.resolve(register(CONTRIBUTIONS.header)),
+    });
+    const ctx = context(fetcher);
+    const filers = await collect(adapter.filers(ctx));
+    expect(adapter.report().categoryCents).toEqual({ rule: 0, model: 0, none: 0 });
+    const before = adapter.report().categoryCents;
+    await collect(
+      adapter.contributions(
+        ctx,
+        windowOf(
+          filers.map((filer) => filer.filerId),
+          ELECTION,
+        ),
+      ),
+    );
+    const after = adapter.report().categoryCents;
+    expect(after.rule - before.rule).toBe(centsOf(named));
+    expect(after.none - before.none).toBe(0);
+  });
+
+  it('passes conditional validators and skips unchanged election files on not_modified', async () => {
+    const seenConditionals: (FetchRequest['conditional'] | undefined)[] = [];
+    const base = fakeFetcher({
+      contributions: { kind: 'not_modified', finalUrl: LATEST?.contributions ?? '' },
+      analysis: { kind: 'not_modified', finalUrl: LATEST?.summary ?? '' },
+    });
+    const fetcher: Fetcher = {
+      fetch: (req) => base.fetch(req),
+      download: (req, key) => base.download(req, key),
+      stream: (req, consume) => {
+        if (req.url === LATEST?.contributions || req.url === LATEST?.summary) {
+          seenConditionals.push(req.conditional);
+        }
+        return base.stream(req, consume);
+      },
+    };
+    const previous: Record<string, { etag?: string | null; lastModified?: string | null }> = {};
+    if (LATEST?.contributions !== undefined) {
+      previous[LATEST.contributions] = { etag: '"fixture-etag"', lastModified: LAST_MODIFIED };
+    }
+    if (LATEST?.summary !== undefined && LATEST.summary !== null) {
+      previous[LATEST.summary] = { lastModified: LAST_MODIFIED };
+    }
+    const adapter = makeNyNyccfbAdapter({
+      previous,
+      sources: () => Promise.resolve(register(CONTRIBUTIONS.header)),
+    });
+    const ctx = context(fetcher);
+    const filers = await collect(adapter.filers(ctx));
+    expect(filers).toEqual([]);
+    expect(seenConditionals).toContainEqual({
+      etag: '"fixture-etag"',
+      lastModified: LAST_MODIFIED,
+    });
+  });
 });

@@ -37,6 +37,7 @@ import {
   schoolDistrictFallbackKey,
   schoolDistrictKey,
 } from './directory-match.ts';
+import type { DirectoryUnitRef } from './directory-match.ts';
 import { seatLabel } from './match.ts';
 
 const CHECKED_AT = '2026-12-23T10:00:00.000Z';
@@ -1537,5 +1538,485 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       ['fl-jax-d1', 'Taylor Distone', 'District 1', null],
       ['fl-jax-at-large', 'Jamie Atlarge', 'At-Large Group 1', null],
     ]);
+  });
+
+  it('classifies compound Mayor & Council body headings as members and matches state-scoped consolidated units', () => {
+    expect(
+      classifyDirectoryRole({
+        office_title: 'MAYOR & TOWN COUNCIL',
+        body_name: 'MAYOR & TOWN COUNCIL',
+        role: null,
+      }),
+    ).toBe('member');
+    expect(
+      classifyDirectoryRole({
+        office_title: 'MAYOR & CITY COUNCIL',
+        body_name: 'MAYOR & CITY COUNCIL',
+        role: null,
+      }),
+    ).toBe('member');
+    expect(
+      classifyDirectoryRole({
+        office_title: 'Mayor',
+        body_name: 'MAYOR & TOWN COUNCIL',
+        role: 'Mayor',
+      }),
+    ).toBe('mayor');
+
+    const consolidatedUnits: readonly DirectoryUnitRef[] = [
+      {
+        source_key: 'census:183701',
+        kind: 'city',
+        name: 'City and County of Honolulu',
+        state: 'HI',
+      },
+      {
+        source_key: 'census:470001',
+        kind: 'city',
+        name: 'Nashville-Davidson metropolitan government',
+        state: 'TN',
+      },
+      {
+        source_key: 'census:470002',
+        kind: 'city',
+        name: 'Hartsville/Trousdale County',
+        state: 'TN',
+      },
+      {
+        source_key: 'census:470003',
+        kind: 'city',
+        name: 'Lynchburg, Moore County metropolitan government',
+        state: 'TN',
+      },
+      { source_key: 'census:130001', kind: 'city', name: 'Macon-Bibb County', state: 'GA' },
+      {
+        source_key: 'census:130002',
+        kind: 'city',
+        name: 'Athens-Clarke County unified government',
+        state: 'GA',
+      },
+      { source_key: 'census:130003', kind: 'city', name: 'Columbus city', state: 'GA' },
+      {
+        source_key: 'census:180001',
+        kind: 'city',
+        name: 'Indianapolis city (balance)',
+        state: 'IN',
+      },
+      { source_key: 'census:200001', kind: 'city', name: 'Kansas City city', state: 'KS' },
+      {
+        source_key: 'census:210001',
+        kind: 'city',
+        name: 'Louisville/Jefferson County metro government',
+        state: 'KY',
+      },
+      { source_key: 'census:220001', kind: 'city', name: 'Baton Rouge city', state: 'LA' },
+      { source_key: 'census:220002', kind: 'city', name: 'Lafayette city', state: 'LA' },
+      { source_key: 'census:220003', kind: 'city', name: 'Houma city', state: 'LA' },
+      {
+        source_key: 'census:300001',
+        kind: 'city',
+        name: 'Anaconda-Deer Lodge County',
+        state: 'MT',
+      },
+      { source_key: 'census:300002', kind: 'city', name: 'Butte-Silver Bow', state: 'MT' },
+    ];
+
+    expect(
+      matchDirectoryUnit({ unit_name: 'Honolulu', unit_kind: 'city' }, consolidatedUnits),
+    ).toBe('census:183701');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Davidson County', unit_kind: 'county' }, consolidatedUnits),
+    ).toBe('census:470001');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Nashville', unit_kind: 'municipality' }, consolidatedUnits),
+    ).toBe('census:470001');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Trousdale County', unit_kind: 'county' }, consolidatedUnits),
+    ).toBe('census:470002');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Hartsville', unit_kind: 'municipality' }, consolidatedUnits),
+    ).toBe('census:470002');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Moore County', unit_kind: 'county' }, consolidatedUnits),
+    ).toBe('census:470003');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Lynchburg', unit_kind: 'municipality' }, consolidatedUnits),
+    ).toBe('census:470003');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Bibb County', unit_kind: 'county' }, consolidatedUnits),
+    ).toBe('census:130001');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Clarke County', unit_kind: 'county' }, consolidatedUnits),
+    ).toBe('census:130002');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Muscogee County', unit_kind: 'county' }, consolidatedUnits),
+    ).toBe('census:130003');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Marion County', unit_kind: 'county' }, consolidatedUnits),
+    ).toBe('census:180001');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Wyandotte County', unit_kind: 'county' }, consolidatedUnits),
+    ).toBe('census:200001');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Jefferson County', unit_kind: 'county' }, consolidatedUnits),
+    ).toBe('census:210001');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'East Baton Rouge Parish', unit_kind: 'county' },
+        consolidatedUnits,
+      ),
+    ).toBe('census:220001');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Lafayette Parish', unit_kind: 'county' }, consolidatedUnits),
+    ).toBe('census:220002');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Terrebonne Parish', unit_kind: 'county' },
+        consolidatedUnits,
+      ),
+    ).toBe('census:220003');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Deer Lodge County', unit_kind: 'county' },
+        consolidatedUnits,
+      ),
+    ).toBe('census:300001');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Silver Bow County', unit_kind: 'county' },
+        consolidatedUnits,
+      ),
+    ).toBe('census:300002');
+  });
+
+  it('places fallback-exact governing bodies, DC SBOE/Council, Minneapolis/OKC city titles, and lettered DE school districts', () => {
+    const nvCounty = rowJurisdiction('census:320001', {
+      state: 'NV',
+      kind: 'county',
+      name: 'Elko County',
+    });
+    const caLongBeach = rowJurisdiction('census:060001', {
+      state: 'CA',
+      kind: 'city',
+      name: 'Long Beach city',
+    });
+    const mnMinneapolis = rowJurisdiction('census:270001', {
+      state: 'MN',
+      kind: 'city',
+      name: 'Minneapolis city',
+    });
+    const okOkc = rowJurisdiction('census:400001', {
+      state: 'OK',
+      kind: 'city',
+      name: 'Oklahoma City city',
+    });
+    const dcState = rowJurisdiction('state:DC', {
+      state: 'DC',
+      kind: 'state',
+      name: 'District of Columbia',
+    });
+    const dcCity = rowJurisdiction('census:124214', {
+      state: 'DC',
+      kind: 'city',
+      name: 'Washington city',
+    });
+    const deSchool = rowJurisdiction('census:100001', {
+      state: 'DE',
+      kind: 'school_district',
+      name: 'Brandywine School District',
+    });
+
+    const rawOffices: readonly BOffice[] = [
+      rowOffice('nv-elko-commission', {
+        jurisdiction_key: nvCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Elko County Board of County Commissioners',
+        seats: 5,
+        placeholder: false,
+      }),
+      rowOffice('nv-elko-sheriff', {
+        jurisdiction_key: nvCounty.source_key,
+        office_type_id: 'sheriff',
+        title: 'Elko County Sheriff',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('ca-lb-dist-1', {
+        jurisdiction_key: caLongBeach.source_key,
+        office_type_id: 'city-council',
+        title: 'Long Beach City Council Member, District 1',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('ca-lb-attorney', {
+        jurisdiction_key: caLongBeach.source_key,
+        office_type_id: 'city-officer',
+        title: 'Long Beach City Attorney',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('mn-mpls-ward-1', {
+        jurisdiction_key: mnMinneapolis.source_key,
+        office_type_id: 'city-council',
+        title: 'Minneapolis city Council Member, Ward 1',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('ok-okc-ward-2', {
+        jurisdiction_key: okOkc.source_key,
+        office_type_id: 'city-council',
+        title: 'Oklahoma City city Council, Ward 2',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('dc-sboe-ward-3', {
+        jurisdiction_key: dcCity.source_key,
+        office_type_id: 'state-education-board',
+        title: 'State Board of Education, Ward 3',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('dc-sboe-at-large', {
+        jurisdiction_key: dcState.source_key,
+        office_type_id: 'state-education-board',
+        title: 'State Board of Education, At-large Member',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('dc-council-chair', {
+        jurisdiction_key: dcState.source_key,
+        office_type_id: 'state-senate',
+        title: 'Chairman of the Council of the District of Columbia',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('dc-council-at-large', {
+        jurisdiction_key: dcState.source_key,
+        office_type_id: 'state-senate',
+        title: 'At-large Member of the Council of the District of Columbia',
+        seats: 4,
+        placeholder: false,
+      }),
+      rowOffice('dc-council-ward-4', {
+        jurisdiction_key: dcState.source_key,
+        office_type_id: 'state-house',
+        title: 'Council member, Ward 4',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('de-brandywine-board', {
+        jurisdiction_key: deSchool.source_key,
+        office_type_id: 'school-board',
+        title: 'Brandywine School District Board of Education',
+        seats: 7,
+        placeholder: false,
+      }),
+    ];
+
+    const records = new Map(
+      rawOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+
+    const placed = placeDirectoryRows({
+      units: [nvCounty, caLongBeach, mnMinneapolis, okOkc, dcState, dcCity, deSchool],
+      offices: rawOffices.map(bodyOfficeOf),
+      records,
+      outcomes: {
+        'nv-naco-officials': 'ok',
+        'ca-longbeach-council': 'ok',
+        'mn-minneapolis-council': 'ok',
+        'ok-okc-council': 'ok',
+        'dc-sboe-members': 'ok',
+        'dc-council-members': 'ok',
+        'de-school-boards': 'ok',
+      },
+      rows: [
+        holderFrom({
+          directory: 'nv-naco-officials',
+          unit: { state: 'NV', name: 'Elko County', kind: 'county', county: null },
+          officeTitle: 'Board of County Commissioners',
+          bodyName: 'Board of County Commissioners',
+          holder: syntheticHolder('Alex Elko', 'Alex', 'Elko'),
+          sourceUrl: 'https://nvnaco.example.org/dir.pdf',
+          quote: 'Elko County | Commissioner | Alex Elko',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'nv-naco-officials',
+          unit: { state: 'NV', name: 'Elko County', kind: 'county', county: null },
+          officeTitle: 'Sheriff',
+          holder: syntheticHolder('Jordan Elko', 'Jordan', 'Elko'),
+          sourceUrl: 'https://nvnaco.example.org/dir.pdf',
+          quote: 'Elko County | Sheriff | Jordan Elko',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ca-longbeach-council',
+          unit: { state: 'CA', name: 'Long Beach', kind: 'city', county: null },
+          officeTitle: 'City Council Member',
+          bodyName: 'City Council',
+          seat: 'District 1',
+          holder: syntheticHolder('Morgan Beach', 'Morgan', 'Beach'),
+          sourceUrl: 'https://longbeach.example.gov/officials',
+          quote: '1st District | Morgan Beach',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ca-longbeach-council',
+          unit: { state: 'CA', name: 'Long Beach', kind: 'city', county: null },
+          officeTitle: 'City Attorney',
+          holder: syntheticHolder('Taylor Beach', 'Taylor', 'Beach'),
+          sourceUrl: 'https://longbeach.example.gov/officials',
+          quote: 'City Attorney | Taylor Beach',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'mn-minneapolis-council',
+          unit: { state: 'MN', name: 'Minneapolis', kind: 'city', county: null },
+          officeTitle: 'Council Member',
+          bodyName: 'City Council',
+          seat: 'Ward 1',
+          holder: syntheticHolder('Casey North', 'Casey', 'North'),
+          sourceUrl: 'https://minneapolis.example.gov/council',
+          quote: 'Ward 1 | Casey North',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ok-okc-council',
+          unit: { state: 'OK', name: 'Oklahoma City', kind: 'city', county: null },
+          officeTitle: 'City Council',
+          bodyName: 'City Council',
+          seat: 'Ward 2',
+          holder: syntheticHolder('Riley Plains', 'Riley', 'Plains'),
+          sourceUrl: 'https://okc.example.gov/council',
+          quote: 'Ward 2 | Riley Plains',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'dc-sboe-members',
+          unit: {
+            state: 'DC',
+            name: 'District of Columbia',
+            kind: 'school_district',
+            county: null,
+          },
+          officeTitle: 'State Board of Education Member',
+          bodyName: 'District of Columbia State Board of Education',
+          seat: 'Ward 3',
+          holder: syntheticHolder('Quinn Ward', 'Quinn', 'Ward'),
+          sourceUrl: 'https://sboe.dc.example.gov/bios',
+          quote: 'Quinn Ward | Ward 3',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'dc-sboe-members',
+          unit: {
+            state: 'DC',
+            name: 'District of Columbia',
+            kind: 'school_district',
+            county: null,
+          },
+          officeTitle: 'State Board of Education Member',
+          bodyName: 'District of Columbia State Board of Education',
+          seat: 'At-Large',
+          holder: syntheticHolder('Avery District', 'Avery', 'District'),
+          sourceUrl: 'https://sboe.dc.example.gov/bios',
+          quote: 'Avery District | At-Large',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'dc-council-members',
+          unit: { state: 'DC', name: 'District of Columbia', kind: 'municipality', county: null },
+          officeTitle: 'Chairman',
+          bodyName: 'Council of the District of Columbia',
+          seat: 'At-Large',
+          holder: syntheticHolder('Sam Chair', 'Sam', 'Chair'),
+          sourceUrl: 'https://dccouncil.example.gov/members',
+          quote: 'Chairman Sam Chair',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'dc-council-members',
+          unit: { state: 'DC', name: 'District of Columbia', kind: 'municipality', county: null },
+          officeTitle: 'Councilmember',
+          bodyName: 'Council of the District of Columbia',
+          seat: 'At-Large',
+          holder: syntheticHolder('Pat Large', 'Pat', 'Large'),
+          sourceUrl: 'https://dccouncil.example.gov/members',
+          quote: 'At-Large Councilmember Pat Large',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'dc-council-members',
+          unit: { state: 'DC', name: 'District of Columbia', kind: 'municipality', county: null },
+          officeTitle: 'Councilmember',
+          bodyName: 'Council of the District of Columbia',
+          seat: 'Ward 4',
+          holder: syntheticHolder('Jamie Four', 'Jamie', 'Four'),
+          sourceUrl: 'https://dccouncil.example.gov/members',
+          quote: 'Ward 4 Councilmember Jamie Four',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'de-school-boards',
+          unit: {
+            state: 'DE',
+            name: 'Brandywine School District',
+            kind: 'school_district',
+            county: null,
+          },
+          officeTitle: 'Board of Education',
+          bodyName: 'Board of Education',
+          seat: 'District G',
+          holder: syntheticHolder('Drew Brandywine', 'Drew', 'Brandywine'),
+          sourceUrl: 'https://data.delaware.example.gov/gg3c-fpf3.json',
+          quote: 'Brandywine School District | District G | Drew Brandywine',
+          readOn: TODAY,
+        }),
+        // Out-of-range lettered district (`District H` > 7 seats) must still fail closed.
+        holderFrom({
+          directory: 'de-school-boards',
+          unit: {
+            state: 'DE',
+            name: 'Brandywine School District',
+            kind: 'school_district',
+            county: null,
+          },
+          officeTitle: 'Board of Education',
+          bodyName: 'Board of Education',
+          seat: 'District H',
+          holder: syntheticHolder('Robin Overbound', 'Robin', 'Overbound'),
+          sourceUrl: 'https://data.delaware.example.gov/gg3c-fpf3.json',
+          quote: 'Brandywine School District | District H | Robin Overbound',
+          readOn: TODAY,
+        }),
+      ],
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+
+    expect(placed.holdings.map((h) => [h.officeKey, h.name, h.seatLabel])).toEqual([
+      ['nv-elko-commission', 'Alex Elko', null],
+      ['nv-elko-sheriff', 'Jordan Elko', null],
+      ['ca-lb-dist-1', 'Morgan Beach', 'District 1'],
+      ['ca-lb-attorney', 'Taylor Beach', null],
+      ['mn-mpls-ward-1', 'Casey North', 'Ward 1'],
+      ['ok-okc-ward-2', 'Riley Plains', 'Ward 2'],
+      ['dc-sboe-ward-3', 'Quinn Ward', 'Ward 3'],
+      ['dc-sboe-at-large', 'Avery District', 'At Large'],
+      ['dc-council-chair', 'Sam Chair', 'At-Large'],
+      ['dc-council-at-large', 'Pat Large', 'At-Large'],
+      ['dc-council-ward-4', 'Jamie Four', 'Ward 4'],
+      ['de-brandywine-board', 'Drew Brandywine', 'District G'],
+    ]);
+    expect(placed.counts['seat_unknown']).toBe(1);
   });
 });
