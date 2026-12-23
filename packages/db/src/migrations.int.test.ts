@@ -5268,3 +5268,63 @@ describe('the covering index migration', () => {
     expect(key?.def).toBe('PRIMARY KEY (office_id, issue_id) INCLUDE (relevance)');
   });
 });
+
+describe('the restore key migration', () => {
+  it(
+    'applies on a database with sessions in it, which the previous code still writes',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+      const ours = names.filter((name) => name.endsWith('_add_restore_credentials'));
+      expect(ours).toHaveLength(1);
+      const own = ours[0] ?? '';
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      // The previous head: every migration that sorts before this one.
+      for (const name of names.filter((other) => other >= own)) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      // The previous code's session insert and its two deletes; none of them names a restore key.
+      const insertSession = async (userId: string, tokenHash: string): Promise<string> => {
+        const id = newId();
+        await client.query(
+          `insert into sessions (id, user_id, token_hash, platform, last_seen_at, expires_at)
+           values ($1::uuid, $2::uuid, $3, 'android', now(), now() + interval '90 days')`,
+          [id, userId, tokenHash],
+        );
+        return id;
+      };
+      const keyCount = async (): Promise<number | null> =>
+        (await client.query('select 1 from restore_credentials')).rowCount;
+      try {
+        const userId = newId();
+        await client.query('insert into users (id, email) values ($1::uuid, $2)', [
+          userId,
+          'keys@example.test',
+        ]);
+        const before = await insertSession(userId, 'a'.repeat(64));
+        cpSync(join(source, own), join(folder, own), { recursive: true });
+        await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+          applied: 1,
+        });
+        const after = await insertSession(userId, 'b'.repeat(64));
+        await client.query(
+          `insert into restore_credentials (credential_id, session_id, public_key)
+           values ('a2V5LWE', $1::uuid, decode('01', 'hex')), ('a2V5LWI', $2::uuid, decode('02', 'hex'))`,
+          [before, after],
+        );
+        await client.query('delete from sessions where id = $1::uuid', [before]);
+        expect(await keyCount()).toBe(1);
+        await client.query('delete from sessions where user_id = $1::uuid', [userId]);
+        expect(await keyCount()).toBe(0);
+      } finally {
+        await client.end();
+      }
+    },
+  );
+});
