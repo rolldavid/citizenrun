@@ -193,6 +193,65 @@ describe('AppShell', () => {
     expect(labeled.style.width).toBe(`${String(size.rail)}px`);
   });
 
+  it('draws the icon rail at medium and the labeled rail at expanded', () => {
+    const signedIn = { ...STATES.signedInUnread, unread: { messages: 0, activity: 0 } };
+    setViewport(...MEDIUM);
+    drawShell(signedIn);
+    const icons = screen.getByRole('navigation', { name: 'Main' });
+    expect(within(icons).getAllByRole('link')).toHaveLength(5);
+    expect(within(icons).getAllByRole('button')).toHaveLength(1);
+    expect(railItems().every((item) => icons.contains(item))).toBe(true);
+    expect(railItems()).toHaveLength(6);
+    // Icons alone: the item is named for a screen reader and shows no word.
+    expect(within(icons).queryByText('Home')).toBeNull();
+
+    setViewport(...EXPANDED);
+    drawShell(signedIn);
+    const labeled = screen.getByRole('navigation', { name: 'Main' });
+    expect(railItems()).toHaveLength(6);
+    expect(within(labeled).getByText('Home')).toBeDefined();
+  });
+
+  it('shows the rail foot only at expanded and only with a place', () => {
+    const place = { name: 'Wren County', districtCount: 14, officeCount: 38 };
+    setViewport(...EXPANDED);
+    drawShell({ ...STATES.signedInUnread, place });
+    const rail = screen.getByRole('navigation', { name: 'Main' });
+    expect(within(rail).getByText('14 districts')).toBeDefined();
+    expect(within(rail).getByText('38 offices')).toBeDefined();
+    expect(within(rail).getByText('Wren County')).toBeDefined();
+
+    drawShell({ ...STATES.signedInUnread, place: null });
+    expect(screen.queryByText('14 districts')).toBeNull();
+    expect(screen.queryByText('Wren County')).toBeNull();
+
+    // The icons rail has no foot, whatever the place.
+    setViewport(...MEDIUM);
+    drawShell({ ...STATES.signedInUnread, place });
+    expect(screen.queryByText('14 districts')).toBeNull();
+    expect(screen.queryByText('Wren County')).toBeNull();
+  });
+
+  it('marks the active item', () => {
+    for (const [width, height] of [MEDIUM, EXPANDED]) {
+      for (const active of ['home', 'explore', 'messages'] as const) {
+        setViewport(width, height);
+        drawShell({ ...STATES.signedInUnread, active });
+        const marked = railItems().filter((item) => item.getAttribute('aria-current') !== null);
+        const name = `${active} ${String(width)}`;
+        expect(
+          marked.map((item) => item.getAttribute('data-testid')),
+          name,
+        ).toEqual([`shell.rail-${active}`]);
+        expect(marked[0]?.getAttribute('aria-current'), name).toBe('page');
+      }
+    }
+    // A route that belongs to no item marks none.
+    setViewport(...EXPANDED);
+    drawShell({ ...STATES.noActive });
+    expect(railItems().some((item) => item.getAttribute('aria-current') !== null)).toBe(false);
+  });
+
   it('never remounts its children when the breakpoint changes', () => {
     const onMount = vi.fn();
     setViewport(...EXPANDED);
