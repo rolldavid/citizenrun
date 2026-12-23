@@ -164,6 +164,7 @@ describe('KY statewide part', () => {
         '2027-11-03',
         '2028-01-07',
       ]);
+      expect(party2028?.signatures?.value).toEqual({ kind: 'fixed', count: 2 });
     });
   });
 

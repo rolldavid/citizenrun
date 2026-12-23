@@ -783,10 +783,9 @@ describe('Tennessee statute pass, merged', () => {
       ['bail-and-sentencing', 3, RELEASE_76('40'), true],
       ['housing-court', 2, RELEASE_76('29'), true],
     ]);
-    // No section read grants the chancery court either default: they stand, unquoted.
+    // Title 16 concurrent civil jurisdiction gives the chancery court its cited housing-court row.
     expect(powers(r, SHELBY_COUNTY, 'Shelby County Chancery Court Chancellor')).toEqual([
-      ['bail-and-sentencing', 3, null, false],
-      ['housing-court', 2, null, false],
+      ['housing-court', 2, RELEASE_76('16'), true],
     ]);
     // 8-7-103(1), on the 13th district's union.
     expect(powers(r, STATE, 'District Attorney General, Judicial District 13')).toEqual([

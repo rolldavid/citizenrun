@@ -290,7 +290,7 @@ function writeInTrack(c: ContestRef): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: { value: { kind: 'none' }, citation: WRITE_IN_WHERE },
     signatures: { value: { kind: 'none' }, citation: WRITE_IN_WHERE },
     alternatives: [],
     whereToFile: { value: 'Director of Elections', citation: WRITE_IN_WHERE },

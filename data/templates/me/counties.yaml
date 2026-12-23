@@ -74,7 +74,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -148,7 +149,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -222,7 +224,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -296,7 +299,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -370,7 +374,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -444,7 +449,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -518,7 +524,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -592,7 +599,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -666,7 +674,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -740,7 +749,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -814,7 +824,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -888,7 +899,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -962,7 +974,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1036,7 +1049,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1110,7 +1124,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1184,7 +1199,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1258,7 +1274,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1332,7 +1349,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1406,7 +1424,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1480,7 +1499,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1554,7 +1574,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1628,7 +1649,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1702,7 +1724,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1776,7 +1799,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1850,7 +1874,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1924,7 +1949,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1998,7 +2024,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2072,7 +2099,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2146,7 +2174,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2220,7 +2249,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2294,7 +2324,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2368,7 +2399,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2442,7 +2474,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2516,7 +2549,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2590,7 +2624,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2664,7 +2699,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2738,7 +2774,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2812,7 +2849,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2886,7 +2924,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2960,7 +2999,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3034,7 +3074,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3108,7 +3149,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3182,7 +3224,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3256,7 +3299,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3330,7 +3374,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3404,7 +3449,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3478,7 +3524,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3552,7 +3599,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3626,7 +3674,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3700,7 +3749,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3774,7 +3824,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3848,7 +3899,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3922,7 +3974,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3996,7 +4049,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4070,7 +4124,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4144,7 +4199,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4218,7 +4274,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4292,7 +4349,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4366,7 +4424,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4440,7 +4499,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
             quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
             citation: '36 M.R.S. §844(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4619,7 +4679,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec171.html'
             quote: "When, in the treasurer's judgment, there is money in the treasury that is not needed to meet current obligations, the treasurer, with the advice and consent of the county commissioners, may invest any amount considered advisable in bonds, notes, certificates of indebtedness or other obligations of the United States which mature within one year from the date of investment"
             citation: '30-A M.R.S. §171'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4678,7 +4739,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec171.html'
             quote: "When, in the treasurer's judgment, there is money in the treasury that is not needed to meet current obligations, the treasurer, with the advice and consent of the county commissioners, may invest any amount considered advisable in bonds, notes, certificates of indebtedness or other obligations of the United States which mature within one year from the date of investment"
             citation: '30-A M.R.S. §171'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4737,7 +4799,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/33/title33sec605.html'
             quote: 'The deputy register shall receive an annual salary as established by the register and approved by the county commissioners.'
             citation: '33 M.R.S. §605'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -4791,7 +4854,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/33/title33sec605.html'
             quote: 'The deputy register shall receive an annual salary as established by the register and approved by the county commissioners.'
             citation: '33 M.R.S. §605'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -4845,7 +4909,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/33/title33sec605.html'
             quote: 'The deputy register shall receive an annual salary as established by the register and approved by the county commissioners.'
             citation: '33 M.R.S. §605'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -4899,7 +4964,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/33/title33sec605.html'
             quote: 'The deputy register shall receive an annual salary as established by the register and approved by the county commissioners.'
             citation: '33 M.R.S. §605'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

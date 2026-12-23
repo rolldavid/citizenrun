@@ -271,6 +271,7 @@ describe('Kentucky municipal family', () => {
     expect(t?.closesOn.citation.citation).toBe('KRS 83A.045(1)(a) and (2)(a)');
     expect(t?.closesTime?.citation.quote).toContain('4 p.m. local time');
     expect(t?.whereToFile?.value).toBe('the county clerk');
+    expect(t?.signatures?.value).toEqual({ kind: 'fixed', count: 2 });
     expect(t?.fee).toBeNull();
     // The 2022 calendar's one-year deadline (HB 172).
     const t2022 = trackOf(COUNCIL, { ...PRIMARY_2026, date: '2022-05-17' }, 'party_primary');
@@ -288,12 +289,12 @@ describe('Kentucky municipal family', () => {
 
   it("an independent's petition is due in June", () => {
     const t = trackOf(COUNCIL, GENERAL_2026, 'independent');
-    expect([t?.opensOn?.value, t?.closesOn.value, t?.closesTime?.value, t?.signatures]).toEqual([
-      '2025-11-05',
-      '2026-06-02',
-      '16:00',
-      null,
-    ]);
+    expect([
+      t?.opensOn?.value,
+      t?.closesOn.value,
+      t?.closesTime?.value,
+      t?.signatures?.value,
+    ]).toEqual(['2025-11-05', '2026-06-02', '16:00', { kind: 'fixed', count: 2 }]);
     expect(t?.closesOn.citation.citation).toBe('KRS 83A.045(1)(b)');
   });
 

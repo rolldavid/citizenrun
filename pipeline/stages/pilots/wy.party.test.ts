@@ -258,10 +258,15 @@ describe('Wyoming party family', () => {
                     '2026-08-18',
                     'primary',
                     party,
-                    ['party_primary', '2026-05-14', '2026-05-29', null],
+                    ['party_primary', '2026-05-14', '2026-05-29', '17:00'],
                   ],
                 ]),
-            ['2028-08-22', 'primary', party, ['party_primary', '2028-05-18', '2028-06-02', null]],
+            [
+              '2028-08-22',
+              'primary',
+              party,
+              ['party_primary', '2028-05-18', '2028-06-02', '17:00'],
+            ],
           ]);
         }
       }

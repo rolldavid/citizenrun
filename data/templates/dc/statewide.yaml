@@ -446,8 +446,14 @@ statewide:
         source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-711'
         quote: 'There is established, as an independent agency of the government of the District of Columbia, a board of trustees to be known as the District of Columbia Retirement Board which shall have exclusive authority and discretion (subject to the requirements of this chapter) to manage and control the Funds established by this chapter, and for implementation and administration of the retirement program and post employment benefit programs.'
         citation: 'D.C. Code § 1-711(a)'
-    pay: null
-    pay_range: null
+    pay:
+      local: true
+    pay_range:
+      min_cents: 0
+      max_cents: 1500000
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-711'
+      quote: 'the total amount to which a member may be entitled under this subsection during a year may not exceed: (A) Beginning in Fiscal Year 2021, $25,000 for the Chairperson of the Board; and (B) Beginning in Fiscal Year 2021, $15,000 for each member entitled to compensation under this paragraph other than the Chairperson.'
+      citation: 'D.C. Code § 1-711(c)(1)(B)'
     benefits: null
     eligibility: []
     job_restrictions:

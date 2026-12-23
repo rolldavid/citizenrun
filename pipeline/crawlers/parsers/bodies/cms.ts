@@ -45,13 +45,13 @@ export function cmsFamilyFromToken(token: string): CmsFamily | null {
 
 const CIVICPLUS_URL = /\/(?:directory\.aspx|agendacenter|documentcenter|civicalerts|formcenter)\b/i;
 const CIVICPLUS_HTML =
-  /civicplus|civicengage|\/directory\.aspx\?eid=|cp-component|modulecontentnew|class=["'][^"']*\bwidgetBody\b/i;
+  /civicplus|civicengage|\/directory\.aspx\?(?:[^"'\s]*&)?eid=|cp-component|modulecontentnew|class=["'][^"']*\b(?:widgetBody|widgetStaffDirectory|fr-view)\b/i;
 const REVIZE_URL = /(?:^|\.)revize\.com$|\/revize\//i;
 const REVIZE_HTML =
-  /website\s+by\s+revize|powered\s+by\s+revize|revize\.com|\/revize\/|\brz-(?:card|btn|nav|widget|container|header)\b/i;
+  /website\s+by\s+revize|powered\s+by\s+revize|revize\.com|\/revize\/|\brz[-_](?:card|btn|nav|widget|container|header)\b/i;
 const GRANICUS_URL = /(?:^|\.)(?:granicus|legistar|iqm2|swagit)\.com$/i;
 const GRANICUS_HTML =
-  /granicus\.com|legistar\.com|govaccess|visioninternet|class=["'][^"']*\bgranicus\b/i;
+  /granicus\.com|legistar\.com|govaccess|visioninternet|visionlive|opencities|class=["'][^"']*\b(?:granicus|oc-list|oc-card)\b/i;
 const BOARDDOCS_URL = /(?:^|\.)boarddocs\.com$|\/board\.nsf\b/i;
 const BOARDDOCS_HTML = /go\.boarddocs\.com|boarddocs\.com|\/board\.nsf\/public/i;
 const SIMBLI_URL = /(?:^|\.)eboardsolutions\.com$|simbli\./i;

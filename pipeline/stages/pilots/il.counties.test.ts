@@ -127,7 +127,8 @@ const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
   'county-treasurer': ['body_size', 'stagger', 'pay'],
   'states-attorney': ['eligibility'],
   recorder: ['body_size', 'stagger', 'pay'],
-  'cook-county-board': ['schedule'],
+  'cook-county-board': ['schedule', 'pay'],
+  'township-assessor': ['pay'],
 };
 
 /** The fields the statute pass fills on a moved entry, each empty or absent in the single file (D-942). */
@@ -551,17 +552,28 @@ describe('Illinois statute pass, county', () => {
   });
 
   it('defaults are replaced only where the statute speaks', async () => {
-    // Every core-type entry of this family now has statute powers. An entry with no powers whose
-    // type has no national default (the county row offices) has no rows at all.
+    // County row offices have no national defaults; each carries its cited statutory power.
     const defaults = await loadRelevanceDefaults(repoRoot());
     expect(defaults.get('county-row-other')).toBeUndefined();
-    for (const title of [
-      'DeKalb County Recorder',
-      'DeKalb County Auditor',
-      'DeKalb County Clerk of the Circuit Court',
-    ]) {
-      expect(entryOf(DEKALB_COUNTY, title).powers, title).toEqual([]);
-      expect(powerRows(DEKALB_COUNTY, title), title).toEqual([]);
+    const rowExpectations: readonly [string, string, number, string][] = [
+      ['DeKalb County Recorder', 'property-tax-levy', 1, '35 ILCS 200/31-15(a)'],
+      ['DeKalb County Auditor', 'public-fund-investment', 2, '55 ILCS 5/3-1005(a)'],
+      [
+        'DeKalb County Clerk of the Circuit Court',
+        'public-fund-investment',
+        1,
+        '705 ILCS 105/27.1b',
+      ],
+    ];
+    for (const [title, power, relevance, citation] of rowExpectations) {
+      expect(
+        entryOf(DEKALB_COUNTY, title).powers.map((p) => [p.power, p.relevance, p.citation]),
+        title,
+      ).toEqual([[power, relevance, citation]]);
+      expect(
+        powerRows(DEKALB_COUNTY, title).map((r) => [r.power_id, r.relevance]),
+        title,
+      ).toEqual([[power, relevance]]);
     }
     // A default the statutes do not grant is not kept beside the statute rows: the clerk's
     // election-rules-enforcement, the board's wage standards and bargaining.

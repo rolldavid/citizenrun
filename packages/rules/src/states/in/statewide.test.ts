@@ -103,7 +103,7 @@ runStateRulesSuite({
   rules,
   fixtures: IN_STATEWIDE_FIXTURES,
   declaredRules,
-  officialHosts: ['in.gov', 'iga.in.gov'],
+  officialHosts: ['in.gov', 'iga.in.gov', 'www.scstatehouse.gov'],
   // The convention offices (the Lieutenant Governor, the Attorney General, the Secretary of State,
   // the State Comptroller, the Treasurer of State) are left out: every one of them is nominated by
   // a state convention, so none has a party-primary case (PIPE-rules-fixtures rule 2).
@@ -159,7 +159,7 @@ describe('IN statewide part', () => {
         'noon (prevailing local time), eighty-eight (88) days before the primary election',
       );
       expect(declaration?.whereToFile?.value).toBe('the Indiana Election Division');
-      expect(declaration?.fee).toBeNull();
+      expect(declaration?.fee?.value).toEqual({ kind: 'none' });
     });
   });
 

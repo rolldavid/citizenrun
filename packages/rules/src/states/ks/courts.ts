@@ -274,7 +274,7 @@ function independentTrack(year: number): TrackOut {
     closesTime: computed(NOON, KS_COURT_INDEPENDENT),
     petitionOpens: null,
     petitionDue: closes,
-    fee: null,
+    fee: computed({ kind: 'none' }, KS_COURT_INDEPENDENT),
     // 25-303(d): 4% of the qualified voters of the district or county, within bounds no
     // SignatureRule expresses: not known yet.
     signatures: null,
@@ -293,7 +293,7 @@ function writeInTrack(contest: ContestRef): TrackOut {
     closesTime: computed(NOON, WRITE_IN),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, WRITE_IN),
     signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     whereToFile: computed('the appropriate county election office', WRITE_IN),

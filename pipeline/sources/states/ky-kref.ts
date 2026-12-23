@@ -73,6 +73,8 @@ export const KY_MAX_BYTES = 500_000_000;
  * preparation); never retried once any byte has been delivered so no row can be double-counted.
  */
 export const KY_TIMEOUT_RETRIES = 2;
+/** Extended pre-answer headers timeout for slow list endpoints on secure.kentucky.gov. */
+export const KY_LIST_HEADERS_TIMEOUT_MS = 45_000;
 /** Extended pre-answer headers timeout for slow general-election CSV exports on secure.kentucky.gov. */
 export const KY_EXPORT_HEADERS_TIMEOUT_MS = 120_000;
 
@@ -246,10 +248,14 @@ export class KySourceNotCleared extends Error {
 export class KyExportFailed extends Error {
   override readonly name = 'KyExportFailed';
   readonly reason: string;
+  readonly status: number | null;
+  readonly answered: boolean;
 
-  constructor(reason: string) {
+  constructor(reason: string, status: number | null = null, answered = false) {
     super(`export_failed: ${reason}`);
     this.reason = reason;
+    this.status = status;
+    this.answered = answered;
   }
 }
 
@@ -353,8 +359,21 @@ export function kyOfficesUrl(electionDate: string, electionType: string): string
   return `${KY_BASE}/GetOfficeByDate_Type?electionDate=${encodeURIComponent(kyListDate(electionDate))}&electionType=${encodeURIComponent(electionType)}`;
 }
 
-/** The export's address for one office in one election, as the results page's Export link has it. */
-export function kyExportUrl(electionDate: string, electionType: string, office: string): string {
+/** One inclusive receipt-date window (`YYYY-MM-DD`) passed to KREF's MinimalDate / MaximalDate. */
+export type KyDateRange = { readonly from: string; readonly to: string };
+
+/** Format `YYYY-MM-DD` as `MM/DD/YYYY` for KREF's MinimalDate / MaximalDate query fields. */
+function kyRangeDate(iso: string): string {
+  return `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.slice(0, 4)}`;
+}
+
+/** The export's address for one office in one election, optionally bounded by receipt date. */
+export function kyExportUrl(
+  electionDate: string,
+  electionType: string,
+  office: string,
+  range?: KyDateRange,
+): string {
   const date = `${electionDate.slice(5, 7)}/${electionDate.slice(8, 10)}/${electionDate.slice(0, 4)} 00:00:00`;
   const fields: [string, string][] = [
     ['ElectionDate', date],
@@ -362,9 +381,50 @@ export function kyExportUrl(electionDate: string, electionType: string, office: 
     ['OfficeSought', office],
     ['ContributionSearchType', 'Candidate'],
   ];
+  if (range !== undefined) {
+    fields.push(['MinimalDate', kyRangeDate(range.from)], ['MaximalDate', kyRangeDate(range.to)]);
+  }
   return `${KY_EXPORT_URL}?${fields
     .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
     .join('&')}`;
+}
+
+/** Initial non-overlapping inclusive date chunks for a huge office export that hits a gateway 504. */
+export function kyInitialDateChunks(electionDate: string, runToday: string): KyDateRange[] {
+  const year = electionDate.slice(0, 4);
+  const floor = '2000-01-01';
+  const ceiling = runToday > electionDate ? runToday : electionDate;
+  const cuts = [
+    { from: floor, to: `${year}-05-31` },
+    { from: `${year}-06-01`, to: `${year}-09-30` },
+    { from: `${year}-10-01`, to: `${year}-10-31` },
+    { from: `${year}-11-01`, to: ceiling },
+  ];
+  const out: KyDateRange[] = [];
+  for (const cut of cuts) {
+    const to = cut.to > ceiling ? ceiling : cut.to;
+    if (cut.from <= to) {
+      out.push({ from: cut.from, to });
+    }
+  }
+  return out;
+}
+
+/** Bisects an inclusive ISO date range into two non-overlapping adjacent halves; null if single-day. */
+export function bisectKyDateRange(range: KyDateRange): [KyDateRange, KyDateRange] | null {
+  const startMs = Date.parse(`${range.from}T00:00:00Z`);
+  const endMs = Date.parse(`${range.to}T00:00:00Z`);
+  const dayMs = 86_400_000;
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) {
+    return null;
+  }
+  const midDays = Math.floor((endMs - startMs) / dayMs / 2);
+  const leftEnd = new Date(startMs + midDays * dayMs).toISOString().slice(0, 10);
+  const rightStart = new Date(startMs + (midDays + 1) * dayMs).toISOString().slice(0, 10);
+  return [
+    { from: range.from, to: leftEnd },
+    { from: rightStart, to: range.to },
+  ];
 }
 
 /** The first day the run reads: the floor's cycle's first day. */
@@ -806,18 +866,24 @@ export function makeKyKrefAdapter(deps: KyAdapterDeps = {}): KyKrefAdapter {
       case 'not_modified':
         throw new KyExportFailed('not_modified');
       case 'error':
-        throw new KyExportFailed(result.reason);
+        throw new KyExportFailed(result.reason, result.status, state.answered);
     }
   };
 
   /** One of the page's lists; a body that is not a list of strings fails with KyFieldsChanged. */
   const list = async (ctx: RunContext, url: string, what: string): Promise<string[]> => {
     let text = '';
-    await stream(ctx, url, KY_LIST_MAX_BYTES, async (body) => {
-      const chunks: Buffer[] = [];
-      for await (const chunk of body as AsyncIterable<Buffer>) chunks.push(chunk);
-      text = Buffer.concat(chunks).toString('utf8');
-    });
+    await stream(
+      ctx,
+      url,
+      KY_LIST_MAX_BYTES,
+      async (body) => {
+        const chunks: Buffer[] = [];
+        for await (const chunk of body as AsyncIterable<Buffer>) chunks.push(chunk);
+        text = Buffer.concat(chunks).toString('utf8');
+      },
+      KY_LIST_HEADERS_TIMEOUT_MS,
+    );
     const items = parseKyList(text);
     if (items === null) {
       throw new KyFieldsChanged(KY_DATASET_ID, what);
@@ -860,95 +926,145 @@ export function makeKyKrefAdapter(deps: KyAdapterDeps = {}): KyKrefAdapter {
           }
           const offices = listedOffices.filter((office) => officeOf(office) !== null);
           for (const office of offices) {
-            exports += 1;
-            await stream(
-              ctx,
-              kyExportUrl(electionDate, electionType, office),
-              KY_MAX_BYTES,
-              async (body) => {
-                let cols: Columns | null = null;
-                let reader: KyReader | null = null;
-                const missing = await readKyCsv(
-                  body,
-                  counts,
-                  (header) => {
-                    cols = columnsOf(header, KY_EXPORT_COLUMNS);
-                    const present = new Set(header);
-                    reader = {
-                      classifier,
-                      count:
-                        countColumnReadable(KY_COUNT_COLUMNS.first, present, recorded) &&
-                        countColumnReadable(KY_COUNT_COLUMNS.last, present, recorded) &&
-                        countColumnReadable(KY_COUNT_COLUMNS.zip, present, recorded),
-                      text:
-                        textColumnReadable(KY_TEXT_COLUMNS.employer, present, recorded) &&
-                        textColumnReadable(KY_TEXT_COLUMNS.occupation, present, recorded),
-                    };
-                    return cols.missing;
-                  },
-                  (record) => {
-                    if (cols === null || reader === null) {
-                      return;
+            const consumeExport = async (body: Readable): Promise<void> => {
+              let cols: Columns | null = null;
+              let reader: KyReader | null = null;
+              const missing = await readKyCsv(
+                body,
+                counts,
+                (header) => {
+                  cols = columnsOf(header, KY_EXPORT_COLUMNS);
+                  const present = new Set(header);
+                  reader = {
+                    classifier,
+                    count:
+                      countColumnReadable(KY_COUNT_COLUMNS.first, present, recorded) &&
+                      countColumnReadable(KY_COUNT_COLUMNS.last, present, recorded) &&
+                      countColumnReadable(KY_COUNT_COLUMNS.zip, present, recorded),
+                    text:
+                      textColumnReadable(KY_TEXT_COLUMNS.employer, present, recorded) &&
+                      textColumnReadable(KY_TEXT_COLUMNS.occupation, present, recorded),
+                  };
+                  return cols.missing;
+                },
+                (record) => {
+                  if (cols === null || reader === null) {
+                    return;
+                  }
+                  rows += 1;
+                  const outcome = parseKyRow(record, cols, reader);
+                  if (outcome.kind === 'drop') {
+                    bump(dropped, outcome.reason);
+                    return;
+                  }
+                  const { filer } = outcome;
+                  const filerSeen = seen.get(filer.filerId) ?? {
+                    key: filer,
+                    names: new Map<string, number>(),
+                  };
+                  filerSeen.names.set(
+                    filer.candidateName,
+                    (filerSeen.names.get(filer.candidateName) ?? 0) + 1,
+                  );
+                  seen.set(filer.filerId, filerSeen);
+                  const rowCycle = cycleOfDate(outcome.date);
+                  if (outcome.kind === 'named') {
+                    if (outcome.organisationName === null) {
+                      bump(dropped, 'entity_unnamed');
                     }
-                    rows += 1;
-                    const outcome = parseKyRow(record, cols, reader);
-                    if (outcome.kind === 'drop') {
-                      bump(dropped, outcome.reason);
-                      return;
-                    }
-                    const { filer } = outcome;
-                    const filerSeen = seen.get(filer.filerId) ?? {
-                      key: filer,
-                      names: new Map<string, number>(),
-                    };
-                    filerSeen.names.set(
-                      filer.candidateName,
-                      (filerSeen.names.get(filer.candidateName) ?? 0) + 1,
-                    );
-                    seen.set(filer.filerId, filerSeen);
-                    const rowCycle = cycleOfDate(outcome.date);
-                    if (outcome.kind === 'named') {
-                      if (outcome.organisationName === null) {
-                        bump(dropped, 'entity_unnamed');
-                      }
-                      const listed = named.get(rowCycle) ?? [];
-                      listed.push({
-                        filerId: filer.filerId,
-                        reportId: outcome.reportId,
-                        date: outcome.date,
-                        amountCents: outcome.amountCents,
-                        contributorClass: outcome.contributorClass,
-                        organisationName: outcome.organisationName,
-                        industryKey: outcome.industryKey,
-                        contributorsCapped: null,
-                      });
-                      named.set(rowCycle, listed);
-                      return;
-                    }
-                    let sum = sums.get(rowCycle);
-                    if (sum === undefined) {
-                      sum = new IndividualSums(tally, byteOrder);
-                      sums.set(rowCycle, sum);
-                    }
-                    sum.add({
+                    const listed = named.get(rowCycle) ?? [];
+                    listed.push({
                       filerId: filer.filerId,
-                      contributorClass: outcome.contributorClass,
                       reportId: outcome.reportId,
                       date: outcome.date,
                       amountCents: outcome.amountCents,
-                      category: outcome.category,
-                      classified: outcome.classified,
-                      contributor: outcome.contributor,
-                      counted: outcome.counted,
+                      contributorClass: outcome.contributorClass,
+                      organisationName: outcome.organisationName,
+                      industryKey: outcome.industryKey,
+                      contributorsCapped: null,
                     });
-                  },
+                    named.set(rowCycle, listed);
+                    return;
+                  }
+                  let sum = sums.get(rowCycle);
+                  if (sum === undefined) {
+                    sum = new IndividualSums(tally, byteOrder);
+                    sums.set(rowCycle, sum);
+                  }
+                  sum.add({
+                    filerId: filer.filerId,
+                    contributorClass: outcome.contributorClass,
+                    reportId: outcome.reportId,
+                    date: outcome.date,
+                    amountCents: outcome.amountCents,
+                    category: outcome.category,
+                    classified: outcome.classified,
+                    contributor: outcome.contributor,
+                    counted: outcome.counted,
+                  });
+                },
+              );
+              if (missing !== null) {
+                throw new KyFieldsChanged(KY_DATASET_ID, missing);
+              }
+            };
+            const isGatewayTimeout = (error: unknown): boolean =>
+              error instanceof KyExportFailed &&
+              !error.answered &&
+              (error.status === 504 || error.reason === 'timeout');
+            const streamChunk = async (range: KyDateRange): Promise<void> => {
+              exports += 1;
+              try {
+                await stream(
+                  ctx,
+                  kyExportUrl(electionDate, electionType, office, range),
+                  KY_MAX_BYTES,
+                  consumeExport,
+                  KY_EXPORT_HEADERS_TIMEOUT_MS,
                 );
-                if (missing !== null) {
-                  throw new KyFieldsChanged(KY_DATASET_ID, missing);
+              } catch (error) {
+                if (!isGatewayTimeout(error)) {
+                  throw error;
                 }
-              },
-              KY_EXPORT_HEADERS_TIMEOUT_MS,
-            );
+                const halves = bisectKyDateRange(range);
+                if (halves === null) {
+                  throw error;
+                }
+                ctx.log.info('ky_kref.chunk_bisect', {
+                  dataset: KY_DATASET_ID,
+                  election: electionDate,
+                  electionType,
+                  office,
+                  from: range.from,
+                  to: range.to,
+                });
+                await streamChunk(halves[0]);
+                await streamChunk(halves[1]);
+              }
+            };
+            exports += 1;
+            try {
+              await stream(
+                ctx,
+                kyExportUrl(electionDate, electionType, office),
+                KY_MAX_BYTES,
+                consumeExport,
+                KY_EXPORT_HEADERS_TIMEOUT_MS,
+              );
+            } catch (error) {
+              if (!isGatewayTimeout(error)) {
+                throw error;
+              }
+              ctx.log.info('ky_kref.chunk_fallback', {
+                dataset: KY_DATASET_ID,
+                election: electionDate,
+                electionType,
+                office,
+              });
+              for (const chunk of kyInitialDateChunks(electionDate, ctx.today)) {
+                await streamChunk(chunk);
+              }
+            }
           }
         }
         rowsRead += rows;

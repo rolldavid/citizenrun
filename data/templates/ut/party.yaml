@@ -51,7 +51,12 @@ party_committee:
         source_url: https://le.utah.gov/xcode/Title20A/Chapter8/C20A-8-S101_2025101420251206.html
         quote: '"County political party" means, for each registered political party, all of the persons within a single county who, under definitions established by the county political party, are members of the registered political party.'
         citation: Utah Code 20A-8-101(2)
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter8/C20A-8-S401_2025050720250507.html'
+          quote: 'a procedure for selecting party officers that allows active participation by party members; (c) a procedure for selecting party candidates at the federal, state, and county levels that allows active participation by party members;'
+          citation: 'Utah Code § 20A-8-401(2)(b)-(c)'
       pay: null
       pay_range: null
       benefits: null
@@ -88,7 +93,12 @@ party_committee:
         source_url: https://le.utah.gov/xcode/Title20A/Chapter8/C20A-8-S101_2025101420251206.html
         quote: '"County political party" means, for each registered political party, all of the persons within a single county who, under definitions established by the county political party, are members of the registered political party.'
         citation: Utah Code 20A-8-101(2)
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter8/C20A-8-S401_2025050720250507.html'
+          quote: 'a procedure for selecting party officers that allows active participation by party members; (c) a procedure for selecting party candidates at the federal, state, and county levels that allows active participation by party members;'
+          citation: 'Utah Code § 20A-8-401(2)(b)-(c)'
       pay: null
       pay_range: null
       benefits: null

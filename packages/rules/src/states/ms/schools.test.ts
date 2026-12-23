@@ -154,7 +154,7 @@ describe('MS school and education rules', () => {
       expect(track?.petitionDue?.value).toBe('2027-08-19');
       expect(track?.closesTime?.value).toBe('17:00');
       expect(track?.signatures?.value).toEqual({ kind: 'fixed', count: 50 });
-      expect(track?.fee).toBeNull();
+      expect(track?.fee?.value).toEqual({ kind: 'none' });
     }
     expect(weekdayOf('2027-07-20')).toBe(TUESDAY);
     expect(weekdayOf('2027-08-19')).toBe(THURSDAY);

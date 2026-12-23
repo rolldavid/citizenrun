@@ -102,6 +102,34 @@
   found_on_read: 2026-12-14
 - state: CO
   county_fips: null
+  election_date: 2018-06-26
+  kind: '2018 Primary'
+  site_url: https://results.enr.clarityelections.com/CO/75610/
+  found_on: https://results.enr.clarityelections.com/CO/elections.json
+  found_on_read: 2026-12-23
+- state: CO
+  county_fips: null
+  election_date: 2020-03-03
+  kind: '2020 Presidential Primary'
+  site_url: https://results.enr.clarityelections.com/CO/100039/
+  found_on: https://results.enr.clarityelections.com/CO/elections.json
+  found_on_read: 2026-12-23
+- state: CO
+  county_fips: null
+  election_date: 2020-06-30
+  kind: '2020 Primary'
+  site_url: https://results.enr.clarityelections.com/CO/103901/
+  found_on: https://results.enr.clarityelections.com/CO/elections.json
+  found_on_read: 2026-12-23
+- state: CO
+  county_fips: null
+  election_date: 2021-11-02
+  kind: '2021 Coordinated'
+  site_url: https://results.enr.clarityelections.com/CO/111056/
+  found_on: https://results.enr.clarityelections.com/CO/elections.json
+  found_on_read: 2026-12-23
+- state: CO
+  county_fips: null
   election_date: 2022-06-28
   site_url: https://results.enr.clarityelections.com/CO/113964/
   found_on: https://www.mesacounty.us/election-results-past-colorado-elections
@@ -136,6 +164,20 @@
   site_url: https://results.enr.clarityelections.com/CO/122598/
   found_on: https://www.mesacounty.us/election-results-past-colorado-elections
   found_on_read: 2026-12-06
+- state: CO
+  county_fips: null
+  election_date: 2025-11-04
+  kind: '2025 Coordinated'
+  site_url: https://results.enr.clarityelections.com/CO/124409/
+  found_on: https://results.enr.clarityelections.com/CO/elections.json
+  found_on_read: 2026-12-23
+- state: CO
+  county_fips: null
+  election_date: 2026-06-30
+  kind: '2026 Primary'
+  site_url: https://results.enr.clarityelections.com/CO/126592/
+  found_on: https://results.enr.clarityelections.com/CO/elections.json
+  found_on_read: 2026-12-23
 - state: CO
   county_fips: null
   election_date: 2026-11-03

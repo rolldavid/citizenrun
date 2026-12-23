@@ -202,8 +202,8 @@ describe('WI statewide part', () => {
       ]).toEqual([null, '2026-04-15', '2026-06-01', '17:00', '2026-06-01']);
       expect(papers.closesOn.citation.citation).toBe('Wis. Stat. 8.15 (1)');
       expect(papers.whereToFile?.value).toBe('the Wisconsin Elections Commission');
-      // No section read states a filing fee or a withdrawal day: not known yet.
-      expect([papers.fee, papers.withdrawalDeadline]).toEqual([null, null]);
+      // Wisconsin requires nomination papers and no filing fee; no withdrawal day was read.
+      expect([papers.fee?.value, papers.withdrawalDeadline]).toEqual([{ kind: 'none' }, null]);
       const independent = track(HOUSE, general('2026-11-03'), 'independent');
       expect([independent.closesOn.value, independent.closesTime?.value]).toEqual([
         '2026-06-01',

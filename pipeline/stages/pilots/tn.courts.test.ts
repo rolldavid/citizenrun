@@ -605,19 +605,42 @@ describe('Tennessee statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // No id covers a chancery court's equity jurisdiction (16-11-101), a probate court's estates or
-    // the environmental court's code cases: the trial judge's national defaults stand there,
-    // unquoted.
-    for (const title of [
-      'Shelby County Chancery Court Chancellor',
-      'Shelby County Probate Court Judge',
-      'Shelby County Environmental Court Judge',
-    ]) {
-      expect(powersOf(SHELBY, title), title).toEqual([
-        { power_id: 'bail-and-sentencing', relevance: 3, quote: null, source_url: null },
-        { power_id: 'housing-court', relevance: 2, quote: null, source_url: null },
-      ]);
-    }
+    // Shelby County's chancery, probate, and environmental courts each carry their cited statutory
+    // jurisdiction in place of unquoted trial-judge defaults.
+    expect(powersOf(SHELBY, 'Shelby County Chancery Court Chancellor')).toEqual([
+      {
+        power_id: 'housing-court',
+        relevance: 2,
+        quote:
+          'The chancery court has concurrent jurisdiction, with the circuit court, of all civil causes of action, triable in the circuit court, except for unliquidated damages for injuries to person or character, and except for unliquidated damages for injuries to property not resulting from a breach of oral or written contract;',
+        source_url: `${CODE}/gov.tn.tca.title.16.html`,
+      },
+    ]);
+    expect(powersOf(SHELBY, 'Shelby County Probate Court Judge')).toEqual([
+      {
+        power_id: 'public-fund-investment',
+        relevance: 1,
+        quote:
+          'all jurisdiction relating to the probate of wills and the administration of estates of every nature, including the estates of decedents and of wards under guardianships or conservatorships',
+        source_url: `${CODE}/gov.tn.tca.title.16.html`,
+      },
+    ]);
+    expect(powersOf(SHELBY, 'Shelby County Environmental Court Judge')).toEqual([
+      {
+        power_id: 'bail-and-sentencing',
+        relevance: 2,
+        quote:
+          'The court of general sessions is vested with all of the jurisdiction and shall exercise the authority formerly conferred by law upon justices of the peace in civil and criminal cases, suits and actions.',
+        source_url: `${CODE}/gov.tn.tca.title.16.html`,
+      },
+      {
+        power_id: 'housing-court',
+        relevance: 2,
+        quote:
+          'All cases of forcible entry and detainer, forcible detainer, and unlawful detainer, may be tried before any one (1) judge of the court of general sessions of the county in which the acts are committed, who shall decide the particular case, and all questions of law and fact arising.',
+        source_url: `${CODE}/gov.tn.tca.title.29.html`,
+      },
+    ]);
     // The juvenile court carries quoted delinquency jurisdiction under Tenn. Code Ann. § 37-1-103.
     expect(powersOf(SHELBY, 'Shelby County Juvenile Court Judge')).toEqual([
       {

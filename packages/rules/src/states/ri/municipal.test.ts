@@ -308,7 +308,7 @@ describe('RI municipal part', () => {
         'The local board of canvassers of the city or town where the candidate is registered to vote',
       );
       expect(party.withdrawalDeadline?.citation.citation).toBe('R.I. Gen. Laws § 17-14-15');
-      expect(party.fee).toBeNull();
+      expect(party.fee?.value).toEqual({ kind: 'none' });
       // 2024: 24 to 26 June; papers due Friday 12 July; withdrawals Monday 15 July; no § 17-14-4
       // day before P.L. 2024, ch. 122 took effect.
       expect(

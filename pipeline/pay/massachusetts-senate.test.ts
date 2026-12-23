@@ -59,7 +59,15 @@ describe('Massachusetts Senate Annual Rate', () => {
       office_type: 'state-senate',
       pay: { source_url: url, quote, amount_cents: 8204432, kind: 'salary', period: 'year' },
     });
-    expect(template.legislature[1]?.pay).toBeNull();
+    expect(template.legislature[1]).toMatchObject({
+      office_type: 'state-house',
+      pay: {
+        source_url: 'https://malegislature.gov/Laws/Constitution',
+        amount_cents: 8204432,
+        kind: 'salary',
+        period: 'year',
+      },
+    });
     const q = new URL(url).searchParams;
     expect(q.get('$where')).toBe(
       "year='2026' AND department_code='SEN' AND upper(position_title)='SENATOR'",

@@ -280,7 +280,9 @@ describe('West Virginia counties family rules', () => {
     expect(t.closesOn.citation.citation).toContain('3-6-4a(c)(1)');
     expect(t.opensOn).toBeNull();
     expect(t.closesTime).toBeNull();
-    expect(trackOf(SHERIFF, { ...general, date: '2024-11-05' }, 'write_in').whereToFile).toBeNull();
+    expect(
+      trackOf(SHERIFF, { ...general, date: '2024-11-05' }, 'write_in').whereToFile?.value,
+    ).toBe('the clerk of the county commission');
     for (const type of WV_COUNTY_RUN_PLAN_TYPES) {
       const current = rules.runPlan(type, 'write_in', '2026-12-20');
       if (!current) throw Error('Missing county write-in');

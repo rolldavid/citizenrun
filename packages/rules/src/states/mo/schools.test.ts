@@ -68,7 +68,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures: MO_SCHOOLS_FIXTURES,
   declaredRules,
-  officialHosts: ['sos.mo.gov', 'revisor.mo.gov'],
+  officialHosts: ['sos.mo.gov', 'revisor.mo.gov', 'www.stlouis-mo.gov'],
   // School directors and trustees file a declaration for a ballot with no party primary: no office
   // type of the family is nominated at a primary.
   partisanOfficeTypes: [],

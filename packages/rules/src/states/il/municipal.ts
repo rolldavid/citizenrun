@@ -304,6 +304,13 @@ function signatures(office: OfficeRef): Computed<SignatureRule> | null {
     : computed({ kind: 'fixed', count: 12500 }, CITY_SIGNATURES);
 }
 
+const PETITION_CLOSING_HOUR = cite(
+  '10 ILCS 5/1-4(a)',
+  ilcsUrl(ELECTION_CODE, '1-4'),
+  'In any case in which this Act prescribes a period of time within which petitions for nomination must be filed, the office in which petitions must be filed shall remain open for the receipt of such petitions until 5:00 P.M. on the last day of the filing period.',
+  '2021-06-17',
+);
+
 function emptyTrack(kind: TrackOut['track'], closesOn: Computed<IsoDate>): TrackOut {
   return {
     track: kind,
@@ -345,6 +352,7 @@ function nonpartisanPrimaryTracks(
       businessDay(daysBefore(contest.date, window.from), holidays),
       window.citation,
     ),
+    closesTime: computed('17:00', PETITION_CLOSING_HOUR),
     petitionOpens:
       papers !== null && yearOf(contest.date) >= 2023
         ? computed(daysBefore(closesOn.value, 90), ARTICLE_10_CIRCULATION)

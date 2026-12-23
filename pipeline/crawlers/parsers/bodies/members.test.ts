@@ -1722,4 +1722,216 @@ describe('expanded elected roles, seats, nicknames, credentials, and layouts', (
       expect(page(bad).members, bad).toEqual([]);
     }
   });
+
+  it('recovers CivicPlus DID+EID directories, fr-view layout-table card grids, header-outside-main scopes, expanded roles/names/seats, and Streamline special districts', () => {
+    const page = (html: string, url = 'https://www.fixturecity.example.gov/council') =>
+      readBodyPage({ url, html, role: 'members', today: TODAY });
+
+    // 1. CivicPlus Directory.aspx?DID=...&EID=... with separate seat + term columns and reversed EID-on-title row.
+    const cpDidEidHtml = `<main><h1>City Council</h1><table>
+      <tr>
+        <td><a href="/Directory.aspx?DID=12&amp;EID=101">Quill, Avery</a></td>
+        <td>Council President</td>
+        <td>District 1</td>
+        <td>Term Expires: Nov 2028</td>
+        <td>555-0101</td>
+      </tr>
+      <tr>
+        <td><a href="/Directory.aspx?DID=12&amp;EID=102">Mayor Pro Tempore</a></td>
+        <td>Blake Marrow</td>
+        <td>District 2</td>
+        <td>Term Expires: Nov 2026</td>
+        <td><a href="mailto:d2@fixturecity.example.gov">Email</a></td>
+      </tr>
+      <tr>
+        <td><a href="/Directory.aspx?DID=12&amp;EID=103">Pell, Rowan</a></td>
+        <td>City Manager</td>
+        <td></td>
+        <td></td>
+        <td>555-0103</td>
+      </tr>
+    </table></main>`;
+    const cpDidEid = page(
+      cpDidEidHtml,
+      'https://www.fixturecity.example.gov/Directory.aspx?DID=12',
+    );
+    expect(cpDidEid.family).toBe('civicplus_directory');
+    expect(cpDidEid.cmsFamily).toBe('CivicPlus');
+    expect(summary(cpDidEid)).toEqual([
+      {
+        name: 'Avery Quill',
+        role: 'member',
+        seat: 'District 1',
+        start: null,
+        end: '2028-11',
+        page: 'https://www.fixturecity.example.gov/Directory.aspx?DID=12&EID=101',
+      },
+      {
+        name: 'Blake Marrow',
+        role: 'member',
+        seat: 'District 2',
+        start: null,
+        end: '2026-11',
+        page: 'https://www.fixturecity.example.gov/Directory.aspx?DID=12&EID=102',
+      },
+    ]);
+    expectQuotesClean(cpDidEid, cpDidEidHtml);
+
+    // 2. CivicPlus h-card with separate seat .field line (contact-free).
+    const hcardSeatHtml = `<main><h1>City Council</h1>
+      <div class="widgetStaffDirectory"><ol>
+        <li class="widgetItem h-card">
+          <h4 class="p-name">Avery Quill</h4>
+          <div class="p-job-title">Council Member</div>
+          <div class="field">Ward 1</div>
+          <a class="u-email" href="mailto:w1@fixturecity.example.gov">Email</a>
+        </li>
+        <li class="widgetItem h-card">
+          <h4 class="p-name">Blake Marrow</h4>
+          <div class="p-job-title">Council Member</div>
+          <div class="field">Ward 2</div>
+        </li>
+      </ol></div>
+    </main>`;
+    const hcardSeat = page(hcardSeatHtml);
+    expect(hcardSeat.family).toBe('hcard');
+    expect(summary(hcardSeat).map((m) => [m.name, m.seat])).toEqual([
+      ['Avery Quill', 'Ward 1'],
+      ['Blake Marrow', 'Ward 2'],
+    ]);
+    expectQuotesClean(hcardSeat, hcardSeatHtml);
+
+    // 3. CivicPlus fr-view multi-column layout-table member card grid with header-outside-main & "Park" city name.
+    const frViewGridHtml = `<html><head><title>City Council | Town of Estes Park, ZZ</title></head><body>
+      <header><h1>Town Council</h1></header>
+      <main>
+        <div class="fr-view">
+          <table><tbody>
+            <tr>
+              <td><img src="/img/a.jpg" alt=""></td>
+              <td><img src="/img/b.jpg" alt=""></td>
+            </tr>
+            <tr>
+              <td><strong>Avery Quill</strong><br>Mayor<br>Term Expires: April 2028<br>mayor@fixturepark.example.gov</td>
+              <td><strong>J.R. Marrow</strong><br>Trustee, Ward 1<br>Term Expires: April 2028<br>(555) 010-2002</td>
+            </tr>
+            <tr>
+              <td><strong>Maria De Los Santos</strong><br>Mayor Pro Tem<br>Ward 2<br>Term Expires: April 2026</td>
+              <td><strong>Pat Staffson</strong><br>Town Administrator<br>admin@fixturepark.example.gov</td>
+            </tr>
+          </tbody></table>
+        </div>
+      </main>
+    </body></html>`;
+    const frViewGrid = page(frViewGridHtml);
+    expect(frViewGrid.family).toBe('council_roster');
+    expect(frViewGrid.cmsFamily).toBe('CivicPlus');
+    expect(summary(frViewGrid).map((m) => [m.name, m.role, m.seat, m.end])).toEqual([
+      ['Avery Quill', 'mayor', null, '2028-04'],
+      ['J.R. Marrow', 'member', 'Ward 1', '2028-04'],
+      ['Maria De Los Santos', 'member', 'Ward 2', '2026-04'],
+    ]);
+    expectQuotesClean(frViewGrid, frViewGridHtml);
+
+    // 4. Streamline special-district board of directors (non-metropolitan water district).
+    const streamlineWaterHtml = `<html><head><title>Board of Directors | Fixture Valley Water District</title></head><body>
+      <header><h1>Fixture Valley Water District</h1></header>
+      <main>
+        <h2>Board of Directors</h2>
+        <article>
+          <a class="inner" href="/board/avery-quill">
+            <header><h3><span>Avery Quill</span></h3></header>
+            <p class="teaser"><strong>Position:</strong> President, Division 1<br><strong>Term:</strong> Expires December 2028<br><strong>Email:</strong> aquill@fixturewater.example.org<br></p>
+          </a>
+        </article>
+        <article>
+          <a class="inner" href="/board/blake-marrow">
+            <header><h3><span>Blake Marrow</span></h3></header>
+            <p class="teaser"><strong>Position:</strong> Vice President, Division 2<br><strong>Term:</strong> 2024 - 2028<br><strong>Phone:</strong> 555-010-3002<br></p>
+          </a>
+        </article>
+        <article>
+          <a class="inner" href="/board/sam-manager">
+            <header><h3><span>Sam Manager</span></h3></header>
+            <p class="teaser"><strong>Position:</strong> General Manager<br><strong>Email:</strong> gm@fixturewater.example.org<br></p>
+          </a>
+        </article>
+      </main>
+    </body></html>`;
+    const streamlineWater = page(
+      streamlineWaterHtml,
+      'https://fixturewater.getstreamline.com/board-of-directors',
+    );
+    expect(streamlineWater.family).toBe('streamline');
+    expect(summary(streamlineWater)).toEqual([
+      {
+        name: 'Avery Quill',
+        role: 'member',
+        seat: 'Division 1',
+        start: null,
+        end: '2028-12',
+        page: 'https://fixturewater.getstreamline.com/board/avery-quill',
+      },
+      {
+        name: 'Blake Marrow',
+        role: 'member',
+        seat: 'Division 2',
+        start: '2024',
+        end: '2028',
+        page: 'https://fixturewater.getstreamline.com/board/blake-marrow',
+      },
+    ]);
+    expectQuotesClean(streamlineWater, streamlineWaterHtml);
+
+    // 5. Expanded roles, seats, and names (including Pro Tem, Alder, Assemblymember, Police Juror, Director of Division).
+    for (const [title, seat, expected] of [
+      ['President Pro Tem', null, 'member'],
+      ['President Pro Tempore', null, 'member'],
+      ['Chair Pro Tem', null, 'member'],
+      ['1st Vice President', null, 'member'],
+      ['2nd Vice Chair', null, 'member'],
+      ['Presiding Commissioner', null, 'member'],
+      ['Alder', 'District 3', 'member'],
+      ['Assemblymember', 'Seat A', 'member'],
+      ['Police Juror', 'District 4', 'member'],
+      ['Director of Division 3', 'Division 3', 'member'],
+      ['Director of the Board', null, 'member'],
+      ['Borough Assembly', null, 'member'],
+      ['Director of Finance', null, null],
+      ['Director of Public Works', null, null],
+      ['Town Administrator', null, null],
+      ['Staff Liaison', null, null],
+      ['Legal Counsel', null, null],
+      ['Recording Secretary', null, null],
+      ['Clerk-Treasurer', null, null],
+    ] as const) {
+      expect(roleOfTitle(title, seat), title).toBe(expected);
+    }
+
+    expect(seatLabelOf('Div. 3')).toBe('Division 3');
+    expect(seatLabelOf('Sub-Dist. 2')).toBe('Subdistrict 2');
+    expect(seatLabelOf('Subdist. 4')).toBe('Subdistrict 4');
+
+    for (const [raw, expectedFull, expectedTitles] of [
+      ['President Pro Tem Avery Quill', 'Avery Quill', ['President Pro Tem']],
+      ['Chair Pro Tem Blake Marrow', 'Blake Marrow', ['Chair Pro Tem']],
+      ['1st Ward Alderman Dana Okafor-Reyes', 'Dana Okafor-Reyes', ['1st Ward Alderman']],
+      ['Div. 2 Director Emery Vance', 'Emery Vance', ['Div. 2 Director']],
+      ['• Harper Lune — Mayor', 'Harper Lune', ['Mayor']],
+      ['Kendall Ashby [R], District 1', 'Kendall Ashby', ['District 1']],
+      ['De Los Santos, Maria', 'Maria De Los Santos', []],
+    ] as const) {
+      const parsed = memberName(raw);
+      expect(parsed?.name.full, raw).toBe(expectedFull);
+      expect(parsed?.titles, raw).toEqual(expectedTitles);
+    }
+
+    // Reject a page whose <title> says City Council but whose <main> <h1> is Public Works.
+    const mismatchedH1 = `<html><head><title>City Council | Fixture City</title></head><body>
+      <main><h1>Public Works</h1><table>
+        <tr><td><strong>Avery Quill</strong><br>Director</td><td><strong>Blake Marrow</strong><br>Member</td></tr>
+      </table></main>
+    </body></html>`;
+    expect(page(mismatchedH1).members).toEqual([]);
+  });
 });

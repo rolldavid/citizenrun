@@ -189,6 +189,7 @@ export async function downloadExport(
     readonly previous: StoredExport | null;
     /** Statuses that mean the host has no export for the date (default 404; S3 answers 403 for a missing key). */
     readonly notPublished?: readonly number[];
+    readonly maxBytes?: number;
   },
 ): Promise<StoredExport | null> {
   const key = exportKey(source, input.date, ctx.today, storedFileName(input.fileName));
@@ -199,7 +200,7 @@ export async function downloadExport(
       url: input.url,
       class: 'adapter',
       state: source.state,
-      maxBytes: EXPORT_MAX_BYTES,
+      maxBytes: input.maxBytes ?? EXPORT_MAX_BYTES,
       ...(previous === null
         ? {}
         : { conditional: { etag: previous.etag, lastModified: previous.lastModified } }),

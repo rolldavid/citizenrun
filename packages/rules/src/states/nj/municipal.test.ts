@@ -82,7 +82,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures: NJ_MUNICIPAL_FIXTURES,
   declaredRules,
-  officialHosts: ['nj.gov', 'njleg.gov', 'njleg.state.nj.us'],
+  officialHosts: ['nj.gov', 'njleg.gov', 'njleg.state.nj.us', 'dspace.njstatelib.org'],
   // Officers of the general-law forms are nominated at the primary for the general election (19:13-1).
   partisanOfficeTypes: ['mayor', 'city-council', 'township-board'],
   partyPrimaryExempt: false,

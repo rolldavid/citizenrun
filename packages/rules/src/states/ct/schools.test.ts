@@ -142,12 +142,13 @@ describe('CT school and education part', () => {
       ]).toEqual([null, '2025-08-06', '2025-08-06', '16:00']);
       expect(party.signatures?.value).toEqual({ kind: 'percent_of_registered', percent: 5 });
       expect(party.whereToFile?.value).toBe('The registrar of voters of the party in the town');
-      expect(party.fee).toBeNull();
+      expect(party.fee?.value).toEqual({ kind: 'none' });
       // The general carries the nominating petition (the ninetieth day before 4 November, 6
       // August; forms from the first business day of 2025, 2 January) and the write-in.
       const tracks = tracksOf(town(), general('2025-11-04'));
       expect(tracks.map((t) => t.track)).toEqual(['independent', 'write_in']);
       const nominating = byKind(tracks, 'independent');
+      expect(nominating.fee?.value).toEqual({ kind: 'none' });
       expect([
         nominating.petitionOpens?.value,
         nominating.petitionDue?.value,

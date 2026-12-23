@@ -215,6 +215,10 @@ describe('statewide judicial roster parsers (batch 1)', () => {
         <p><strong>Appointed Date:</strong> April 2020</p>
         <p><strong>Term Expires:</strong> January 2029</p>
       </div>
+      <div class="judgeCard">
+        <h3>Honorable Casey Brooks</h3>
+        <p><strong>Term Expires:</strong> January 4, 2029</p>
+      </div>
     `;
     const wyTrialPage = WY_COURT_PAGES[2];
     if (wyTrialPage === undefined) throw new Error('missing page');
@@ -222,9 +226,12 @@ describe('statewide judicial roster parsers (batch 1)', () => {
       sourceUrl: wyTrialPage.url,
       readOn: READ_ON,
     });
-    expect(trial.rows).toHaveLength(1);
-    expect(trial.rows[0]?.holder?.full).toBe('Morgan Patel');
-    expect(trial.rows[0]?.termEnd).toBe('2029-01');
+    expect(trial.rows).toHaveLength(2);
+    expect(trial.rows[0]?.holder?.full).toBe('Casey Brooks');
+    expect(trial.rows[0]?.termEnd).toBe('2029-01-04');
+    expect(trial.rows[1]?.holder?.full).toBe('Morgan Patel');
+    expect(trial.rows[1]?.termEnd).toBeNull();
+    expect(trial.rows[1]?.quote).toContain('Term Expires: January 2029');
     expect(cleanRows(trial.rows).droppedContact).toBe(0);
   });
 

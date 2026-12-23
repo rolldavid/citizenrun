@@ -72,7 +72,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures,
   declaredRules,
-  officialHosts: ['nj.gov'],
+  officialHosts: ['nj.gov', 'dspace.njstatelib.org'],
   partisanOfficeTypes: [...new Set(NJ_COUNTY_OFFICES.map((office) => office.officeTypeId))],
   partyPrimaryExempt: false,
 };

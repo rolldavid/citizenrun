@@ -207,6 +207,16 @@ const SIGNERS_THIRD_CLASS_CITY = cite(
   ELECTION_CODE,
   'Public or party offices to be filled by a vote of the electors in cities of the third class at large: One hundred.',
 );
+const SIGNERS_FIRST_CLASS_AT_LARGE = cite(
+  '25 P.S. § 2872.1(17)',
+  ELECTION_CODE,
+  'Public or party offices to be filled by a vote of the electors in cities of the first class at large: One thousand.',
+);
+const SIGNERS_FIRST_CLASS_DISTRICT = cite(
+  '25 P.S. § 2872.1(31)',
+  ELECTION_CODE,
+  'Office of district council member in a city of the first class: Seven hundred fifty.',
+);
 const NO_FEE = cite(
   '25 P.S. § 2873(b.2)',
   ELECTION_CODE,
@@ -266,8 +276,22 @@ type Terms = {
   readonly paperFee: Computed<FeeRule> | null;
 };
 
-function termsOf(trackSet: string): Terms {
-  switch (trackSet) {
+function firstClassCitySignatures(office: OfficeRef): Computed<SignatureRule> | null {
+  if (
+    office.officeTypeId === 'mayor' ||
+    office.templateKey === 'philadelphia-mayor' ||
+    office.templateKey === 'philadelphia-council-at-large'
+  ) {
+    return computed({ kind: 'fixed', count: 1000 }, SIGNERS_FIRST_CLASS_AT_LARGE);
+  }
+  if (office.templateKey === 'philadelphia-council-district') {
+    return computed({ kind: 'fixed', count: 750 }, SIGNERS_FIRST_CLASS_DISTRICT);
+  }
+  return null;
+}
+
+function termsOf(office: OfficeRef): Terms {
+  switch (office.trackSet) {
     case PA_MUNI_BOROUGH_TOWNSHIP:
       return {
         signatures: computed({ kind: 'fixed', count: 10 }, SIGNERS_OTHER),
@@ -282,17 +306,15 @@ function termsOf(trackSet: string): Terms {
         paperFee: computed({ kind: 'fixed', cents: 2500 }, FEE_THIRD_CLASS_CITY),
       };
     case PA_MUNI_FIRST_CLASS_CITY:
-      // Signers differ for an at-large seat (1,000) and a district seat (750), which an office
-      // reference does not tell apart (§ 2872.1(17) and (31)); the fee is the same.
       return {
-        signatures: null,
+        signatures: firstClassCitySignatures(office),
         petitionFee: computed({ kind: 'fixed', cents: 10000 }, FEE_FIRST_CLASS_CITY),
         paperFee: computed({ kind: 'fixed', cents: 10000 }, FEE_FIRST_CLASS_CITY),
       };
     case PA_MUNI_OTHER:
       return { signatures: null, petitionFee: null, paperFee: null };
     default:
-      throw new RangeError(`pa municipal: unknown track set ${trackSet}`);
+      throw new RangeError(`pa municipal: unknown track set ${office.trackSet}`);
   }
 }
 
@@ -354,7 +376,7 @@ function filingTracks(
   input: { readonly office: OfficeRef; readonly contest: ContestRef },
   holidays: StateHolidays,
 ): readonly TrackOut[] {
-  const terms = termsOf(input.office.trackSet);
+  const terms = termsOf(input.office);
   const { contest } = input;
   if (!isMunicipalYear(yearOf(contest.date))) {
     return [];

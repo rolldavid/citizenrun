@@ -447,8 +447,8 @@ describe('Wyoming composed rules', () => {
 
   it('no closing hour without a source', async () => {
     await eachZone(() => {
-      // 22-5-209 and the other filing sections state no hour; the calendars' "5:00 PM" is not a
-      // statute's, so no track carries a closing time.
+      // Primary filing tracks cite the Secretary of State's election calendar ("ends at 5:00 PM");
+      // other filing tracks carry no closing hour where no source states one.
       let checked = 0;
       for (const fixture of WY_FIXTURES) {
         for (const fixtureCase of fixture.cases) {
@@ -456,7 +456,12 @@ describe('Wyoming composed rules', () => {
             office: fixtureOffice('WY', fixtureCase.office, fixtureCase.id),
             contest: fixtureCase.contest,
           })) {
-            expect(out.closesTime, fixtureCase.id).toBeNull();
+            if (out.track === 'party_primary') {
+              expect(out.closesTime?.value, fixtureCase.id).toBe('17:00');
+              expect(out.closesTime?.citation.quote, fixtureCase.id).toContain('5:00 PM');
+            } else {
+              expect(out.closesTime, fixtureCase.id).toBeNull();
+            }
             checked += 1;
           }
         }

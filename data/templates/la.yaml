@@ -129,7 +129,8 @@ government_types:
             source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81559'
             quote: 'In each parish, the board of election supervisors shall be composed of the registrar of voters, the clerk of court, the chairman of the parish executive committee of each recognized political party or his designee, or an alternate designee if the designee cannot serve, both of whom shall be members of the parish executive committee of the same recognized political party, and one member, or an alternate member if the member cannot serve, appointed by the governor.'
             citation: 'R.S. 18:423(C)(1); board selects precinct commissioners under R.S. 18:434(A)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -481,7 +482,8 @@ government_types:
             source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81559'
             quote: 'In each parish, the board of election supervisors shall be composed of the registrar of voters, the clerk of court, the chairman of the parish executive committee of each recognized political party or his designee, or an alternate designee if the designee cannot serve, both of whom shall be members of the parish executive committee of the same recognized political party, and one member, or an alternate member if the member cannot serve, appointed by the governor.'
             citation: 'R.S. 18:423(C)(1); board selects precinct commissioners under R.S. 18:434(A)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -696,7 +698,8 @@ government_types:
             source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81559'
             quote: 'In each parish, the board of election supervisors shall be composed of the registrar of voters, the clerk of court, the chairman of the parish executive committee of each recognized political party or his designee, or an alternate designee if the designee cannot serve, both of whom shall be members of the parish executive committee of the same recognized political party, and one member, or an alternate member if the member cannot serve, appointed by the governor.'
             citation: 'R.S. 18:423(C)(1); board selects precinct commissioners under R.S. 18:434(A)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4368,8 +4371,14 @@ special_districts:
             source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=85723'
             quote: 'The supervisors may employ such employees and agents, permanent and temporary, as they may require and shall determine their qualifications, duties, and compensation.'
             citation: 'R.S. 3:1207(D)'
-        pay: null
-        pay_range: null
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 70000
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=85723'
+          quote: 'A supervisor may receive compensation for his services not to exceed thirty-five dollars per day for not more than twenty days annually, and he may be paid expenses, including traveling expenses, necessarily incurred in the discharge of his duties. These costs may be paid from either appropriated funds or from local district funds.'
+          citation: 'R.S. 3:1207(B) (up to $35 per day for at most 20 days per year)'
         benefits: null
         eligibility:
           - kind: other

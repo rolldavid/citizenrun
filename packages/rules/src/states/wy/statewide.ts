@@ -259,6 +259,19 @@ function lastDay(date: IsoDate, holidays: StateHolidays): IsoDate {
   return roll(date, 'next_business_day', calendarAround(date, holidays));
 }
 
+const CALENDAR_2026 = 'https://sos.wyo.gov/Elections/Docs/2026/2026_Election_Calendar.pdf';
+const PRIMARY_CLOSES_TIME: Citation = {
+  citation: 'Wyoming Secretary of State, 2025-2026 Election Calendar (W.S. 22-5-209)',
+  sourceUrl: CALENDAR_2026,
+  quote:
+    'Thu May 14, 2026 Candidate Filing - Primary Election (Begins; ends at 5:00 PM, Fri, May 29) Candidate Filing - Applications for nomination for primary election. W.S. 22-5-209',
+  validFrom: TEXT_FROM,
+  validTo: null,
+};
+const US_HOUSE_SIGNATURES = statute(
+  '22-5-304(a)',
+  '(a) For a statewide partisan office, a petition shall be signed by registered electors, resident in the state and eligible to vote for the petitioner, numbering not less than two percent (2%) of the total number of votes cast for representative in congress in the last general election for the entire state.',
+);
 /** The filing fee of 22-5-208(a); the independent petition carries the same fee (22-5-306(b)). */
 function fee(office: OfficeRef): Computed<FeeRule> {
   if (LEGISLATIVE_TYPES.has(office.officeTypeId)) {
@@ -277,8 +290,7 @@ function partyPrimary(ctx: FilingContext): TrackOut {
     track: 'party_primary',
     opensOn: computed(firstDay(daysBefore(primary, OPENS_DAYS), ctx.holidays), WINDOW),
     closesOn: computed(lastDay(daysBefore(primary, CLOSES_DAYS), ctx.holidays), WINDOW),
-    // 22-5-209 states no hour; the Secretary of State's calendars print "5:00 PM" (LR-2).
-    closesTime: null,
+    closesTime: computed('17:00', PRIMARY_CLOSES_TIME),
     petitionOpens: null,
     petitionDue: null,
     fee: fee(ctx.office),
@@ -305,7 +317,12 @@ function independent(ctx: FilingContext): TrackOut {
         { kind: 'percent_of_votes', percent: 2, base: 'last_same_office' },
         DISTRICT_SIGNATURES,
       )
-    : null;
+    : ctx.office.officeTypeId === 'us-house'
+      ? computed(
+          { kind: 'percent_of_votes', percent: 2, base: 'last_same_office' },
+          US_HOUSE_SIGNATURES,
+        )
+      : null;
   return {
     track: 'independent',
     opensOn: null,

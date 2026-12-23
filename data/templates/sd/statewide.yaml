@@ -364,7 +364,22 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/12-5-21.html'
       quote: 'In a year when the Governor is to be elected, the delegates selected to participate in the state convention shall nominate candidates for attorney general, secretary of state, state auditor, state treasurer, commissioner of school and public lands, and public utilities commissioner.'
       citation: 'SDCL 12-5-21'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/4-9-2.html'
+        quote: 'All accounts, claims, and vouchers that are by law directed to be paid out of the state treasury must be presented to, and examined and adjusted by, the state auditor,'
+        citation: 'SDCL § 4-9-2'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/4-9-7.html'
+        quote: 'The state auditor may refuse to issue a warrant if he determines that such issue and payment is or would be illegal, unauthorized, or improper.'
+        citation: 'SDCL § 4-9-7'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/4-1-1.html'
+        quote: 'The State Board of Finance shall consist of the Governor, state treasurer, secretary of state, state auditor, attorney general, commissioner of school and public lands, commissioner of finance and management, and commissioner of human resources and administration, any five of whom shall constitute a quorum.'
+        citation: 'SDCL § 4-1-1'
     pay: null
     pay_range: null
     benefits: null

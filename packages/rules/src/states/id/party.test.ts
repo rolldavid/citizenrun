@@ -222,7 +222,7 @@ describe('Idaho party part', () => {
     expect(writeIn?.closesOn).toEqual({ value: '2028-03-17', citation: WRITE_IN_DEADLINE });
     expect(writeIn?.closesTime?.value).toBe('17:00');
     expect(writeIn?.whereToFile?.value).toBe('the county clerk');
-    expect(writeIn?.fee).toBeNull();
+    expect(writeIn?.fee?.value).toEqual({ kind: 'none' });
     expect(writeIn?.signatures?.value).toEqual({ kind: 'none' });
     expect(writeIn?.withdrawalDeadline).toEqual({ value: '2028-03-17', citation: WITHDRAWAL });
     // The withdrawal deadline of 34-717(3) falls on the same Friday.

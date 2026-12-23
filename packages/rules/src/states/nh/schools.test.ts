@@ -150,7 +150,7 @@ describe('NH school and education rules', () => {
     expect(track?.closesTime?.citation.citation).toBe('RSA 652:20');
     expect(track?.withdrawalDeadline?.value).toBe('2027-01-29');
     expect(track?.whereToFile?.value).toBe('the school district clerk');
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.petitionDue).toBeNull();
     expect(weekdayOf('2027-01-20')).toBe(WEDNESDAY);
