@@ -95,6 +95,23 @@ function faceStyle(role: TypeRole, children: ReactNode): TextStyle {
     : { ...fallback, textTransform: drawn.textTransform };
 }
 
+/** How tall the bundled faces draw a line, in ems: the ascent and the descent of the font files. */
+const FACE_LINE = 1.26;
+
+/**
+ * The room a text needs under its last line. Where a role's line is shorter than its face draws,
+ * the box of the text ends above the tails of the last line, and a phone cuts them there. The room
+ * is taken back from the space after the text, so nothing around it moves. `grows` is the largest
+ * the text is drawn against its style.
+ */
+function roomUnderLastLine(face: TextStyle, grows: number): number {
+  if (face.fontSize === undefined || face.lineHeight === undefined) {
+    return 0;
+  }
+  const short = face.fontSize * FACE_LINE - face.lineHeight;
+  return short > 0 ? Math.ceil((short / 2) * grows) : 0;
+}
+
 /**
  * A level 1 heading takes focus from code only so a screen reader announces a new screen. It is not
  * a control, so it draws no focus ring. A style of its own replaces the browser's ring, which a
@@ -139,6 +156,8 @@ export function Text({
   const largest = largestScale(typography[role].maxFontSizeMultiplier, held);
   const scale = largest === undefined ? theme.textScale : Math.min(theme.textScale, largest);
   const face = faceStyle(role, children);
+  // A phone grows the text with its own text size, up to the limit of the role.
+  const room = roomUnderLastLine(face, Math.max(scale, largest ?? 1));
   const style: TextStyle = {
     ...face,
     fontSize: times(face.fontSize, scale),
@@ -148,6 +167,7 @@ export function Text({
     ...(tabular ? tabularNums : {}),
     ...(align === undefined ? {} : { textAlign: TEXT_ALIGN[align] }),
     ...(heading === 1 ? FOCUS_TARGET : {}),
+    ...(room === 0 ? {} : { paddingBottom: room, marginBottom: -room }),
   };
 
   return (
