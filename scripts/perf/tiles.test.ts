@@ -1,6 +1,7 @@
 import { REGIONS, tileOf, tilesInBox } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
+  ADDED_LAYERS_METHOD,
   TILE_PERF_GROUPS,
   TILE_PERF_POINTS,
   TilesArgsError,
@@ -91,6 +92,7 @@ describe('parseTilesArgs', () => {
       prewarmLog: null,
       requireFreshVersion: false,
       newVersion: false,
+      addedLayers: false,
       adminUrl: 'http://localhost:8070',
     });
     expect(
@@ -144,6 +146,7 @@ describe('parseTilesArgs', () => {
       ['--version', 'v1'],
       ['--prewarm-log', '/tmp/l.log'],
       ['--require-fresh-version'],
+      ['--added-layers'],
     ]) {
       expect(argsError([...argv, ...extra]).message).toContain(extra[0]);
     }
@@ -563,6 +566,24 @@ describe('main', () => {
       readText: (path) => Promise.resolve(run.written.get(path) ?? null),
     });
     expect(again).toBe(3);
+  });
+
+  it('measures the added layers in a record of their own', async () => {
+    const run = fakeDeps((path) =>
+      path.includes('/precincts/') ? { status: 204, headers: ok.headers } : ok,
+    );
+    const args = ['--base-url', BASE, '--out', OUT, '--version', 'abcdef123456', '--added-layers'];
+    expect(await main(args, run.deps)).toBe(0);
+    const layers = new Set(run.tilePaths.map((path) => path.split('/').slice(3, -3).join('/')));
+    expect([...layers]).toEqual(['labels', 'districts/special', 'precincts']);
+    expect(run.tilePaths).toHaveLength(6 * 17);
+    // Denver's zoom 9 tile comes first among the special districts'.
+    expect(run.tilePaths.find((path) => path.includes('/special/'))).toContain(
+      '/special/9/106/194',
+    );
+    const record = JSON.parse(run.written.get(OUT) ?? '{}') as { method: string; notes: string[] };
+    expect(record.method).toBe(ADDED_LAYERS_METHOD);
+    expect(record.notes).toContain('precincts band 3: 17 of 17 tiles are empty');
   });
 
   it('stops on a missing Server-Timing, a version that is not current, and a status other than 200, 204 or 503', async () => {

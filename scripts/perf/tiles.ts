@@ -1,10 +1,11 @@
 // The uncached tile budget's measuring tool (TEST-perf-tiles, BUD-tile-uncached, D-100):
 //   tsx scripts/perf/tiles.ts --base-url <url> --out <file> [--version <v>] [--prewarm-log <file>]
-//     [--require-fresh-version]
+//     [--require-fresh-version] [--added-layers]
 //   tsx scripts/perf/tiles.ts --base-url http://localhost:8080 --new-version [--admin-url <url>]
 // Zooms 9 to 14 are measured over HTTP as the server time of 200 tiles never requested for the
 // version, one at a time; zooms 3 to 8 are read from J-tiles.prewarm's done line (D-710). A record
 // holds durations, sizes, tile numbers, counts and labels only.
+// --added-layers measures the name, special-district and precinct tiles (D-1087) in place of the 200.
 // On the local stand-in only, --require-fresh-version refuses a version that already has a cached
 // tile at zoom 9 or above, and --new-version samples nothing: it reloads the newest loaded full
 // bundle on the local admin server (E-ADM-03, D-801) and waits for the new tile version.
@@ -50,6 +51,8 @@ export type TilesArgs = {
   requireFreshVersion: boolean;
   /** `--new-version`: reload the newest full bundle, wait for its tile version and exit. */
   newVersion: boolean;
+  /** `--added-layers`: measure ADDED_LAYER_GROUPS in place of TILE_PERF_GROUPS. */
+  addedLayers: boolean;
   /** `--admin-url <url>`: the admin server of a `--new-version` run. */
   adminUrl: string;
 };
@@ -60,6 +63,8 @@ export type PerfGroup = {
   band: ZoomBand;
   zooms: readonly number[];
   size: number;
+  /** Where the group's tiles start, for a layer the measurement points hardly meet. */
+  around?: readonly LngLat[];
 };
 
 /** The target of BUD-tile-uncached: p95 under 150 ms. */
@@ -84,6 +89,21 @@ export const TILE_PERF_GROUPS: readonly PerfGroup[] = [
   { layer: 'mask', band: 2, zooms: [9, 10], size: 16 },
 ];
 
+// The middle of Denver and of Chicago: most special districts with a shape are in Colorado, and
+// Illinois has the most precincts.
+const DENVER: LngLat = [-104.99, 39.74];
+const CHICAGO: LngLat = [-87.65, 41.85];
+
+/** The groups of the layers D-1087 added, apart from the 200 tiles of the contract. */
+export const ADDED_LAYER_GROUPS: readonly PerfGroup[] = [
+  { layer: 'labels', band: 2, zooms: [9, 10], size: 17 },
+  { layer: 'labels', band: 3, zooms: [11, 12], size: 17 },
+  { layer: 'labels', band: 'p', zooms: [13], size: 17 },
+  { layer: 'districts-special', band: 2, zooms: [9, 10], size: 17, around: [DENVER] },
+  { layer: 'districts-special', band: 3, zooms: [11, 12], size: 17, around: [DENVER] },
+  { layer: 'precincts', band: 3, zooms: [12], size: 17, around: [CHICAGO] },
+];
+
 /** The 20 measurement points of TEST-perf-api as [lng, lat], in their order. */
 export const TILE_PERF_POINTS: readonly LngLat[] = PERF_POINTS.map((point): LngLat => [
   point.lng,
@@ -103,7 +123,11 @@ const VALUE_FLAGS: ReadonlySet<string> = new Set([
   '--prewarm-log',
   '--admin-url',
 ]);
-const SWITCH_FLAGS: ReadonlySet<string> = new Set(['--require-fresh-version', '--new-version']);
+const SWITCH_FLAGS: ReadonlySet<string> = new Set([
+  '--require-fresh-version',
+  '--new-version',
+  '--added-layers',
+]);
 
 /** PerfArgsError unless the URL is exactly the local stand-in's, http://localhost:8080. */
 export function assertLocalBaseUrl(url: string): void {
@@ -152,7 +176,13 @@ export function parseTilesArgs(argv: readonly string[]): TilesArgs {
   const requireFreshVersion = switches.has('--require-fresh-version');
   const adminUrl = values.get('--admin-url');
   if (switches.has('--new-version')) {
-    for (const flag of ['--out', '--version', '--prewarm-log', '--require-fresh-version']) {
+    for (const flag of [
+      '--out',
+      '--version',
+      '--prewarm-log',
+      '--require-fresh-version',
+      '--added-layers',
+    ]) {
       if (values.has(flag) || switches.has(flag)) {
         throw new TilesArgsError(`${flag} is not allowed with --new-version`);
       }
@@ -171,6 +201,7 @@ export function parseTilesArgs(argv: readonly string[]): TilesArgs {
       prewarmLog: null,
       requireFreshVersion: false,
       newVersion: true,
+      addedLayers: false,
       adminUrl: STANDIN_ADMIN_URL,
     };
   }
@@ -212,6 +243,7 @@ export function parseTilesArgs(argv: readonly string[]): TilesArgs {
     prewarmLog: values.get('--prewarm-log') ?? null,
     requireFreshVersion,
     newVersion: false,
+    addedLayers: switches.has('--added-layers'),
     adminUrl: STANDIN_ADMIN_URL,
   };
 }
@@ -453,10 +485,14 @@ export type RecordInput = {
   groups: readonly { group: PerfGroup; samples: readonly TileSample[] }[];
   prewarm: PrewarmLine | null;
   notes: readonly string[];
+  /** TILE_METHOD when absent. */
+  method?: string;
 };
 
 export const TILE_METHOD =
   "Zooms 9 to 14: server time from Server-Timing of 200 tiles never requested for this version, one at a time; zooms 3 to 8: J-tiles.prewarm's per-layer, per-zoom p95 build time";
+export const ADDED_LAYERS_METHOD =
+  "Names, special districts and precincts: server time from Server-Timing of 17 tiles a layer and zoom band never requested for this version, one at a time, special districts around Denver and precincts around Chicago; zooms 3 to 8: J-tiles.prewarm's per-layer, per-zoom p95 build time";
 
 /** `local` for localhost, 127.0.0.1 or ::1, else `staging` (every deployed host). */
 export function environmentFor(baseUrl: string): Environment {
@@ -541,7 +577,7 @@ export function buildRecord(input: RecordInput): TileRecord {
     baseUrl: input.baseUrl,
     tileVersion: input.tileVersion,
     areas: [...input.areas],
-    method: TILE_METHOD,
+    method: input.method ?? TILE_METHOD,
     target: { statistic: 'p95', ms: TILE_TARGET_MS, rule: 'under' },
     http: { sampleSize: groups.reduce((n, group) => n + group.samples.length, 0), groups },
     prewarm,
@@ -971,7 +1007,7 @@ export async function main(argv: readonly string[], deps: TilesDeps): Promise<nu
     if (error instanceof TilesArgsError) {
       deps.print(`perf:tiles: ${error.message}`);
       deps.print(
-        'usage: tsx scripts/perf/tiles.ts --base-url <url> --out <file> [--version <v>] [--prewarm-log <file>] [--require-fresh-version], or --base-url <url> --new-version [--admin-url <url>]',
+        'usage: tsx scripts/perf/tiles.ts --base-url <url> --out <file> [--version <v>] [--prewarm-log <file>] [--require-fresh-version] [--added-layers], or --base-url <url> --new-version [--admin-url <url>]',
       );
       return EXIT_TOOL;
     }
@@ -996,9 +1032,9 @@ export async function main(argv: readonly string[], deps: TilesDeps): Promise<nu
 
     const groups: { group: PerfGroup; samples: TileSample[] }[] = [];
     let first = true;
-    for (const group of TILE_PERF_GROUPS) {
+    for (const group of args.addedLayers ? ADDED_LAYER_GROUPS : TILE_PERF_GROUPS) {
       const samples: TileSample[] = [];
-      for (const tile of selectTiles(group, TILE_PERF_POINTS, areas)) {
+      for (const tile of selectTiles(group, group.around ?? TILE_PERF_POINTS, areas)) {
         const { sample, cacheControl } = await requestTile(
           deps,
           args.baseUrl,
@@ -1018,6 +1054,12 @@ export async function main(argv: readonly string[], deps: TilesDeps): Promise<nu
       if (failed > 0) {
         notes.push(
           `${group.layer} band ${String(group.band)}: ${String(failed)} of ${String(samples.length)} tiles answered 503`,
+        );
+      }
+      const empty = samples.filter((sample) => sample.status === 204).length;
+      if (args.addedLayers && empty > 0) {
+        notes.push(
+          `${group.layer} band ${String(group.band)}: ${String(empty)} of ${String(samples.length)} tiles are empty`,
         );
       }
       groups.push({ group, samples });
@@ -1052,6 +1094,7 @@ export async function main(argv: readonly string[], deps: TilesDeps): Promise<nu
       groups,
       prewarm,
       notes,
+      ...(args.addedLayers ? { method: ADDED_LAYERS_METHOD } : {}),
     });
     await deps.writeText(out, `${JSON.stringify(record, null, 2)}\n`);
     for (const line of summaryLines(record)) {
