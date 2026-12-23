@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
@@ -12,6 +12,8 @@ const REPO = resolve(PACKAGE, '../..');
 const FULL_ENTRY = join(PACKAGE, 'src/index.ts');
 const APP_ENTRY = join(PACKAGE, 'src/index.app.ts');
 const SCANNED = ['apps/mobile', 'packages/cards'];
+// The store art's scripts run in Node and read the full root; Metro never builds them.
+const NODE_ONLY = join(REPO, 'apps/mobile/store');
 const SKIPPED_FOLDERS = new Set(['node_modules', 'dist', 'ios', 'android', 'web-build']);
 const SOURCE_FILE = /\.(?:[cm]?[jt]s|[jt]sx)$/;
 const ROOT_SPECIFIER = '@citizenrun/shared';
@@ -43,6 +45,9 @@ function sourceFiles(folder: string): string[] {
       continue;
     }
     const path = join(folder, entry.name);
+    if (path === NODE_ONLY) {
+      continue;
+    }
     if (entry.isDirectory()) {
       files.push(...sourceFiles(path));
     } else if (SOURCE_FILE.test(entry.name)) {
@@ -127,6 +132,21 @@ describe('the app entry of @citizenrun/shared', () => {
       types: './src/index.ts',
       default: './src/index.ts',
     });
+  });
+
+  it('no file Metro builds imports the Node-only store scripts', () => {
+    const importers = sourceFiles(join(REPO, 'apps/mobile'))
+      .filter((path) => !/\.test\.tsx?$/.test(path))
+      .filter((path) =>
+        ts
+          .preProcessFile(readFileSync(path, 'utf8'), true, true)
+          .importedFiles.some(
+            ({ fileName }) =>
+              fileName.startsWith('.') &&
+              `${resolve(dirname(path), fileName)}${sep}`.startsWith(`${NODE_ONLY}${sep}`),
+          ),
+      );
+    expect(importers.map((path) => relative(REPO, path))).toEqual([]);
   });
 
   it('holds every name the app and the cards package import from the root', () => {
