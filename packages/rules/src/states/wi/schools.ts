@@ -188,7 +188,7 @@ function springTrack(office: OfficeRef, contestDate: IsoDate, holidays: StateHol
     closesTime: computed('17:00', closing),
     petitionOpens: papers === null ? null : computed(`${String(year - 1)}-12-01`, papers),
     petitionDue: papers === null ? null : computed(closes, papers),
-    fee: null,
+    fee: computed({ kind: 'none' }, closing),
     signatures: signaturesFor(office),
     alternatives: [],
     whereToFile: whereToFile(office),

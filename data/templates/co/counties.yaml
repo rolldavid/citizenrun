@@ -978,7 +978,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 1
+            source_url: 'https://olls.info/crs/crs2026-title-30.htm'
+            quote: 'When there is no sheriff in any county, it is the duty of the coroner to exercise all the powers and duties of the sheriff of his county until a sheriff is appointed or elected and qualified; and when the sheriff for any cause is committed to the jail of his county, the coroner shall be keeper of such jail during the time the sheriff remains a prisoner.'
+            citation: 'C.R.S. § 30-10-604'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -1045,7 +1050,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://olls.info/crs/crs2026-title-30.htm'
+            quote: 'To represent the county in boundary disputes between adjoining counties pursuant to section 30-6-110, and in section or quarter corner disputes pursuant to section 30-10-906, and to locate lost, destroyed, or disputed corners and boundaries pursuant to section 38-44-104;'
+            citation: 'C.R.S. § 30-10-903(1)(a)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -1116,7 +1126,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1181,7 +1192,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1246,7 +1258,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1311,7 +1324,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1376,7 +1390,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1441,7 +1456,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1506,7 +1522,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1571,7 +1588,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1636,7 +1654,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1701,7 +1720,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1766,7 +1786,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1831,7 +1852,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1896,7 +1918,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1961,7 +1984,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2026,7 +2050,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2091,7 +2116,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2156,7 +2182,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2221,7 +2248,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2286,7 +2314,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2351,7 +2380,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2416,7 +2446,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2481,7 +2512,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2548,7 +2580,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
             quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
             citation: 'C.R.S. 16-5-208'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

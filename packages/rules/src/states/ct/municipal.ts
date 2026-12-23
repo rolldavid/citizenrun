@@ -322,7 +322,7 @@ function track(
     closesTime: computed(FOUR_PM, closesOn.citation),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, closesOn.citation),
     signatures: null,
     alternatives: [],
     whereToFile: null,
@@ -368,6 +368,7 @@ function writeIn(election: IsoDate, holidays: StateHolidays): TrackOut {
   const last = early ? daysBefore(daysBefore(election, 15), 14) : daysBefore(election, 14);
   return track('write_in', lastDay(last, holidays, citation), {
     opensOn: computed(daysBefore(election, 90), citation),
+    signatures: computed({ kind: 'none' }, citation),
     whereToFile: computed(SECRETARY, citation),
   });
 }

@@ -146,7 +146,7 @@ describe('North Dakota school and education family rules', () => {
     expect(june?.closesOn.citation.citation).toBe('N.D.C.C. § 15.1-09-08');
     expect(june?.whereToFile?.value).toBe('the school district business manager');
     expect(june?.signatures?.value).toEqual({ kind: 'none' });
-    expect(june?.fee).toBeNull();
+    expect(june?.fee?.value).toEqual({ kind: 'none' });
     // A board's own day: Tuesday, April 14, 2026 less 64 days is Monday, February 9.
     expect(boardTracks(general('2026-04-14'))[0]?.closesOn.value).toBe('2026-02-09');
     // Monday, June 1, 2026 less 64 days is Sunday, March 29: the next business day (1-03-05).

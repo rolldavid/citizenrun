@@ -1,6 +1,8 @@
 export { FakeClock } from './clock.ts';
+export { LAUNCH_EASE_WEIGHTS } from './launch-ease-weights.ts';
 export { TEST_ZONES, eachZone } from './zones.ts';
 export { seededRandom } from './random.ts';
+export * from './synthetic-gbdt.ts';
 export { marker } from './marker.ts';
 export { TOKENS_REFERENCE } from './tokens-reference.ts';
 export { BALLOT_TRACK_CASES } from './ballot-track-cases.ts';

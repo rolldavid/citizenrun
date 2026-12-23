@@ -60,7 +60,7 @@ const ABBREVIATION =
   /\b(?:no|st|dr|mr|mrs|ms|jr|sr|vs|approx|ave|blvd|rd|ln|ct|pl|sq|cir|ter|pkwy|hwy|rte|rt|bldg|rm|ste|twp|boro|mt|ft|gov|mun|muni|inc|co|corp|dept|hon|n|s|e|w|ne|nw|se|sw|p\.o|e\.g|i\.e|u\.s|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)\.$/i;
 const MERIDIEM_END = /\b[ap]\.\s?m\.$/i;
 const MERIDIEM_CONTINUATION =
-  /^(?:(?:mon|tues|wednes|thurs|fri|satur|sun)days?|(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|last|every|each)\b|(?:e|c|m|p)[sd]?t\b)/i;
+  /^(?:(?:mon|tues|wednes|thurs|fri|satur|sun)days?|(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|last|every|each)\b|(?:e|c|m|p)[sd]?t\b|(?:eastern|central|mountain|pacific|alaska|hawaii|local)\s+(?:standard\s+|daylight\s+)?time\b|on\s+(?:the\s+)?(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|last|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)\b)/i;
 const SENTENCE_BREAK = /(?<=[.!?])\s+(?=["“(]?[A-Z0-9$])/u;
 
 /** The sentences of a page text: its lines, each cut after `.`, `!` or `?` before a capital or digit. */
@@ -127,14 +127,15 @@ const IRREGULAR =
 const OTHER_BODY =
   /\b(?:planning|zoning|library|parks?|recreation|historic|preservation|appeals?|adjustment|ethics|advisory|arts?|tree|airport|personnel|civil\s+service|human\s+relations|youth|seniors?|beautification|design|tourism|economic|redevelopment|cemetery|housing|(?<!township\s)(?<!school\s)committees?|subcommittees?|task\s+force|foundation|club|association|chamber|league|neighborhood|support\s+group)\b/i;
 const WEEKDAY_NAME = String.raw`(?:mon|tues|wednes|thurs|fri|satur|sun)day`;
-const ABBREV_WEEKDAY = String.raw`(?:mon|tues?|wed|thurs?|fri)\.?`;
+const ABBREV_WEEKDAY = String.raw`(?:mon|tues?|wed|thurs?|fri|sat|sun)\.?(?![a-z])`;
 const ORDINAL = String.raw`(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|last)`;
 const RECURRENCE = new RegExp(
-  String.raw`\b(?:${WEEKDAY_NAME}s\b|every\b|alternate\s+${WEEKDAY_NAME}s?\b|each\s+(?:month|week|${WEEKDAY_NAME})\b|monthly\b|bi-?monthly\b|semi-?monthly\b|twice\s+monthly\b|weekly\b|bi-?weekly\b|twice\s+(?:a|each|per)\s+month\b|${ORDINAL}(?:,?\s+(?:(?:and|&)\s+)?${ORDINAL})*\s+(?:${WEEKDAY_NAME}|${ABBREV_WEEKDAY}))`,
+  String.raw`\b(?:${WEEKDAY_NAME}s\b|every\b|alternate\s+${WEEKDAY_NAME}s?\b|each\s+(?:month|week|${WEEKDAY_NAME})\b|monthly\b|bi-?monthly\b|semi-?monthly\b|twice\s+monthly\b|weekly\b|bi-?weekly\b|quarterly\b|(?:once|one\s+time|twice|two\s+times)\s+(?:a|each|per)\s+month\b|${ORDINAL}(?:\s*(?:,|\/|\band\b|&)\s*${ORDINAL})*\s+(?:${WEEKDAY_NAME}s?|${ABBREV_WEEKDAY}))`,
   'iu',
 );
-const WEEKEND = /\b(?:saturdays?|sundays?|weekends?)\b/i;
-const WEEKDAY = /\b(?:(?:mon|tues|wednes|thurs|fri)days?|(?:mon|tues?|wed|thurs?|fri)\.)/i;
+const WEEKEND = /\b(?:saturdays?|sundays?|weekends?)\b|\b(?:sat|sun)\.(?![a-z])/i;
+const WEEKDAY =
+  /\b(?:(?:mon|tues|wednes|thurs|fri)days?|(?:mon|tues?|wed|thurs?|fri)\.?)(?![a-z])/i;
 
 // The same time forms the value check of grounding reads for meeting_times.
 const MERIDIEM = String.raw`([ap])(?:\.\s?m\.?|m)(?![a-z])`;
@@ -488,10 +489,109 @@ function benefitsOf(sentence: string): string | null {
 const PAY_CHANGE_MAX = 300;
 
 const MEETING_TIME_FOLLOWUP =
-  /^(?:(?:(?:all|the|regular|board|council|commission|trustee|supervisor|borough|township|town|city|village|district|public|open)\s+){0,3}(?:meetings?|sessions?|business)\s+(?:begin|start|convene|commence|open|are\s+held|is\s+held|take\s+place|are\s+at|is\s+at)|(?:they|it)\s+(?:begin|start|convene|commence|meet)\s+at\b|(?:(?:meeting|start|starting|call\s+to\s+order)\s+)?time\s*(?::|is\b)|(?:beginning|starting|convening|commencing|call\s+to\s+order)\s+(?:is\s+)?at\b|(?:at\s+)?(?:1[0-2]|0?[1-9])(?::[0-5]\d)?(?:\s+o['’]clock)?\s*[ap](?:\.\s?m\.?|m)(?![a-z])|(?:at\s+)?noon\b|(?:at\s+)?(?:[01]\d|2[0-3]):[0-5]\d\b)/i;
+  /^(?:(?:(?:all|the|regular|board|council|commission|trustee|supervisor|borough|township|town|city|village|district|public|open)\s+){0,3}(?:meetings?|sessions?|business)\s+(?:begin|start|convene|commence|open|are\s+held|is\s+held|are\s+scheduled\s+(?:for|at)|is\s+scheduled\s+(?:for|at)|take\s+place|are\s+at|is\s+at)|(?:the\s+)?(?:(?:city|town|village|borough|township|county|school|district)\s+)?(?:council|board(?:\s+of\s+(?:directors|trustees|commissioners|supervisors|education))?|commission|select\s?board)\s+(?:meets?|convenes?|begins?|starts?|commences?|opens?)\s+at\b|(?:they|it)\s+(?:begin|start|convene|commence|meet)\s+at\b|(?:(?:meeting|start|starting|call\s+to\s+order)\s+)?time\s*(?::|\||[-–—]|is\b|at\b)|(?:(?:regular|board|council|commission|business|general|open|public)\s+)?(?:meeting|session)\s*(?::|\||[-–—])\s*(?:at\s+)?(?:(?:1[0-2]|0?[1-9])(?::[0-5]\d)?(?:\s+o['’]clock)?\s*[ap](?:\.\s?m\.?|m)(?![a-z])|noon\b|(?:[01]\d|2[0-3]):[0-5]\d\b)|(?:beginning|starting|convening|commencing|call\s+to\s+order)\s+(?:is\s+)?at\b|(?:at\s+)?(?:1[0-2]|0?[1-9])(?::[0-5]\d)?(?:\s+o['’]clock)?\s*[ap](?:\.\s?m\.?|m)(?![a-z])|(?:at\s+)?noon\b|(?:at\s+)?(?:[01]\d|2[0-3]):[0-5]\d\b)/i;
 const PRECEDING_TIME_LINE =
-  /^(?:(?:(?:meeting|start|starting)\s+)?time\s*:|(?:1[0-2]|0?[1-9])(?::[0-5]\d)?(?:\s+o['’]clock)?\s*[ap](?:\.\s?m\.?|m)(?![a-z])|(?:[01]\d|2[0-3]):[0-5]\d\b|noon\b)/i;
+  /^(?:(?:(?:meeting|start|starting)\s+)?time\s*(?::|\||[-–—])|(?:(?:all|the|regular|board|council|commission|trustee|supervisor|borough|township|town|city|village|district|public|open)\s+){0,3}(?:meetings?|sessions?)\s+(?:begin|start|convene|commence|open|are\s+held|are\s+scheduled\s+(?:for|at)|are\s+at)|(?:(?:regular|board|council|commission)\s+)?(?:meeting|session)\s*(?::|\||[-–—])|(?:1[0-2]|0?[1-9])(?::[0-5]\d)?(?:\s+o['’]clock)?\s*[ap](?:\.\s?m\.?|m)(?![a-z])|(?:[01]\d|2[0-3]):[0-5]\d\b|noon\b)/i;
 const NOT_MEETING_TIME_LINE = /\b(?:office\s+hours|hours\s+of\s+operation|open\s+monday|closed)\b/i;
+const MEETING_SECTION_HEADER =
+  /^(?:(?:20\d{2}\s+)?(?:regular\s+)?(?:(?:city|town|village|borough|township|county|school|district|governing|public)\s+)?(?:(?:council|board(?:\s+of\s+(?:(?:county|township)\s+)?(?:directors|trustees|commissioners|supervisors|education))?|commission|trustee|supervisor|select\s?board)\s+)?(?:meetings?(?:\s+schedule)?|meeting\s+(?:schedule|dates?|times?|info(?:rmation)?|details?|calendar)(?:\s*(?:&|and)\s*(?:times?|locations?|place))?|schedule\s+of\s+meetings?)|when\s+we\s+meet|(?:meeting|schedule)\s*\|\s*(?:days?|dates?|schedule|times?|location)(?:\s*\|\s*(?:times?|location|place|room|notes?)){0,3}):?$/i;
+const TABLE_HEADER_ROW =
+  /^(?:days?|dates?|meeting(?:\s+dates?)?|body|schedule|month)\s*\|\s*(?:days?|dates?|schedule|(?:meeting\s+|start\s+)?times?)(?:\s*\|\s*(?:days?|dates?|(?:meeting\s+|start\s+)?times?|location|place|room|notes?|agendas?|minutes)){0,3}$/i;
+const DATED_ROW_DATE =
+  /\b(?:(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?|\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})\b/i;
+
+function isScheduleContextHeader(line: string | undefined): boolean {
+  if (line === undefined || line.length > 120) return false;
+  if (OTHER_BODY.test(line) || (IRREGULAR.test(line) && !REGULAR.test(line))) return false;
+  if (NON_SCHEDULE_BOILERPLATE.test(line) || NOT_MEETING_TIME_LINE.test(line)) return false;
+  return MEETING_SECTION_HEADER.test(line);
+}
+
+/**
+ * Recovers table-formatted or heading-scoped meeting schedules where the word "Meeting" sits in
+ * the preceding heading/header row (`Regular Meeting Schedule` -> `Day | Time` ->
+ * `1st & 3rd Monday | 7:00 PM`, or a consistent multi-row dated `Date | Time` table).
+ */
+function tableOrSectionMeeting(
+  sentences: readonly string[],
+): { readonly classes: string; readonly quote: string } | null {
+  for (let i = 0; i < sentences.length; i += 1) {
+    const header = sentences[i];
+    if (!isScheduleContextHeader(header)) continue;
+    // Pattern 1: Recurring schedule row within 1-3 lines of the meeting heading/table header.
+    for (let offset = 1; offset <= 3 && i + offset < sentences.length; offset += 1) {
+      const candidate = sentences[i + offset] ?? '';
+      if (offset === 1 && TABLE_HEADER_ROW.test(candidate)) continue;
+      if (
+        candidate.length > 180 ||
+        looksPersonal(candidate) ||
+        OTHER_BODY.test(candidate) ||
+        NOT_MEETING_TIME_LINE.test(candidate) ||
+        (IRREGULAR.test(candidate) && !REGULAR.test(candidate))
+      ) {
+        break;
+      }
+      if (RECURRENCE.test(candidate)) {
+        const direct = meetingClassesOf(candidate);
+        if (!('skip' in direct)) {
+          return { classes: direct.classes, quote: candidate };
+        }
+        if (direct.skip === 'meeting_no_time') {
+          const combined = meetingFollowup(
+            candidate,
+            undefined,
+            sentences[i + offset + 1],
+            sentences[i + offset + 2],
+          );
+          if (combined !== null) {
+            const nextFound = meetingClassesOf(combined);
+            if (!('skip' in nextFound)) {
+              return { classes: nextFound.classes, quote: combined };
+            }
+          }
+        }
+      }
+    }
+    // Pattern 2: Consistent multi-row dated schedule table or list (`Date | Time` or `Date - Time`)
+    // under a meeting heading.
+    let start = i + 1;
+    if (start < sentences.length && TABLE_HEADER_ROW.test(sentences[start] ?? '')) {
+      start += 1;
+    }
+    const datedClasses = new Set<string>();
+    let firstDatedQuote: string | null = null;
+    let datedRows = 0;
+    for (let j = start; j < Math.min(sentences.length, start + 15); j += 1) {
+      const row = sentences[j] ?? '';
+      if (!DATED_ROW_DATE.test(row) || (!row.includes(' | ') && timesOf(row).length === 0)) break;
+      if (
+        row.length > 180 ||
+        looksPersonal(row) ||
+        OTHER_BODY.test(row) ||
+        NOT_MEETING_TIME_LINE.test(row) ||
+        (IRREGULAR.test(row) && !REGULAR.test(row))
+      ) {
+        datedRows = 0;
+        break;
+      }
+      const found = meetingClassesOf(row);
+      if ('skip' in found) {
+        datedRows = 0;
+        break;
+      }
+      datedClasses.add(found.classes);
+      firstDatedQuote ??= row;
+      datedRows += 1;
+    }
+    if (datedRows >= 2 && datedClasses.size === 1 && firstDatedQuote !== null) {
+      const [onlyClass] = datedClasses;
+      if (onlyClass !== undefined) {
+        return { classes: onlyClass, quote: firstDatedQuote };
+      }
+    }
+  }
+  return null;
+}
 
 function isSafeMeetingAdjacent(line: string | undefined, maxLen = 160): line is string {
   if (line === undefined || line.length > maxLen) return false;
@@ -522,7 +622,7 @@ function meetingFollowup(
     }
   }
   if (
-    isSafeMeetingAdjacent(prev, 60) &&
+    isSafeMeetingAdjacent(prev, 120) &&
     !looksPersonal(prev) &&
     PRECEDING_TIME_LINE.test(prev) &&
     timesOf(prev).length > 0
@@ -590,6 +690,19 @@ export function readSentences(
     });
     meetingFound = true;
     break;
+  }
+  if (!meetingFound) {
+    const tableMeeting = tableOrSectionMeeting(sentences);
+    if (tableMeeting !== null) {
+      readings.push({
+        field: 'meeting_times',
+        value: tableMeeting.classes,
+        quote: tableMeeting.quote,
+        target: 'members',
+        group: null,
+      });
+      meetingFound = true;
+    }
   }
   if (!meetingFound) {
     for (const reason of meetingSkips) skip(reason);

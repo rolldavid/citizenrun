@@ -12,9 +12,11 @@ import {
   fieldReports,
   emailCodes,
   legalHolds,
+  markAccountDeleting,
   modelVersions,
   moderationFlags,
   notifications,
+  posts,
   pushTickets,
   pushTokens,
   rateLimits,
@@ -81,6 +83,7 @@ import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { deleteKeys, listKeys } from '../../lib/bucket-ops.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
+import { accountDelete } from '../account/delete.ts';
 import { RETENTION_RULES, cleanupRetention } from './retention.ts';
 import type { RetentionRuleId } from './retention.ts';
 
@@ -151,6 +154,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   users: { rules: ['H9'] },
   email_codes: { rules: ['H3'] },
   sessions: { rules: ['N1'] },
+  restore_credentials: { none: 'ends with its session' },
   auth_challenges: { rules: ['H2'] },
   reserved_handles: { rules: ['N2'] },
   uploads: { rules: ['H4', 'N3'] },
@@ -3129,6 +3133,54 @@ describe('J-cleanup.retention', () => {
     expect(await uploadDeletedAt(stale.id)).toBeNull();
     expect(await objectExists(stale.key)).toBe(true);
     expect(await listTestKeys('media', 'trash/')).toEqual([]);
+  });
+
+  it('content held for an open report outlasts every rule and goes with its report', async () => {
+    const clock = new FakeClock();
+    const author = await insertUser(getTestDb());
+    const post = await insertPost(getTestDb(), { authorId: author.id });
+    const media = await insertPostMedia(getTestDb(), { postId: post.id, withObject: true });
+    const flag = await insertModerationFlag(getTestDb(), {
+      targetType: 'post',
+      targetId: post.id,
+    });
+    const report = await insertReport(getTestDb(), { targetType: 'post', targetId: post.id });
+    await getTestDb().transaction((tx) => markAccountDeleting(tx, author.id));
+    const payload = { userId: author.id, skipDeferral: false };
+    expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
+    const state = async (): Promise<unknown> => ({
+      users: await getTestDb().select().from(users).where(eq(users.id, author.id)),
+      posts: await getTestDb().select().from(posts).where(eq(posts.id, post.id)),
+      flags: await getTestDb()
+        .select()
+        .from(moderationFlags)
+        .where(eq(moderationFlags.id, flag.id)),
+      reports: await getTestDb().select().from(reports).where(eq(reports.id, report.id)),
+      objects: await listTestKeys('media', `posts/${post.id}/`),
+    });
+    const held = await state();
+    expect(held).toMatchObject({ users: [{ email: null }], posts: [{ status: 'held' }] });
+
+    // The emptied row has no age record and no session, as an unfinished sign-up has.
+    clock.advance(29 * DAY_MS);
+    for (const scope of ['hourly', 'nightly'] as const) {
+      expect((await runJob(cleanupRetention, { scope }, { clock })).outcome).toBe('completed');
+    }
+    expect(await state()).toEqual(held);
+    expect(await objectExists(media.objectKey)).toBe(true);
+
+    await getTestDb()
+      .update(reports)
+      .set({ status: 'dismissed', decidedAt: clock.now() })
+      .where(eq(reports.id, report.id));
+    expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
+    expect(await state()).toMatchObject({
+      users: [],
+      posts: [],
+      flags: [],
+      reports: [{ id: report.id, status: 'dismissed' }],
+      objects: [],
+    });
   });
 
   it('every table with a retention rule has a case', async () => {

@@ -53,7 +53,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures: NJ_SCHOOLS_FIXTURES,
   declaredRules,
-  officialHosts: ['nj.gov'],
+  officialHosts: ['nj.gov', 'dspace.njstatelib.org'],
   // School elections are nonpartisan (19:60-1(b)): no office type of this family is partisan.
   partisanOfficeTypes: [],
   partyPrimaryExempt: false,
@@ -137,7 +137,7 @@ describe('NJ school and education rules', () => {
     ]).toEqual(['nonpartisan', null, null, '2030-02-25', '2030-02-25', '16:00', '2030-03-02']);
     expect(petition?.closesTime?.citation.quote).toContain('four p.m.');
     expect(petition?.whereToFile?.value).toBe('the secretary of the board of education');
-    expect(petition?.fee).toBeNull();
+    expect(petition?.fee?.value).toEqual({ kind: 'none' });
   });
 
   it('petition signatures are fixed counts, raised to 25 from 2025', () => {

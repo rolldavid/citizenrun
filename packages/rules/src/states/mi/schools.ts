@@ -247,6 +247,11 @@ const WCCCD_WITHDRAWAL = cite(
   MCL('389-153'),
   'the candidate shall not be permitted to withdraw unless a written notice of withdrawal, signed by the candidate, is served upon the official with whom the nominating petition was filed or his duly authorized agent not later than 4:00 p.m. of the third day after the last day for filing the petition unless the third day falls on a Saturday, Sunday or legal holiday, in which case the notice of withdrawal may be served on the official or his duly authorized agent up to 4:00 p.m. on the next secular day.',
 );
+const QUALIFYING_NO_FEE = cite(
+  'MCL 168.590(2)',
+  MCL('168-590'),
+  'A person may file a qualifying petition for a partisan office or office of justice of the supreme court. A filing fee shall not be tendered instead of a qualifying petition.',
+);
 const QUALIFYING_DEADLINE = cite(
   'MCL 168.590c(2)',
   MCL('168-590c'),
@@ -309,7 +314,7 @@ function boardPetition(office: OfficeRef, election: IsoDate, holidays: StateHoli
     petitionOpens: null,
     petitionDue: null,
     fee,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, BOARD_FEE),
     alternatives:
       petition === null ? [] : [{ kind: 'petition_in_lieu_of_fee', signatures: petition }],
     whereToFile: BOARD_WHERE,
@@ -330,8 +335,8 @@ function wcccdPetition(primary: IsoDate, holidays: StateHolidays): TrackOut {
     closesTime: computed(FOUR_PM, WCCCD_PETITION),
     petitionOpens: null,
     petitionDue: null,
-    // No section read offers a fee in place of these petitions.
-    fee: null,
+    // Petition-only filing; MCL 389.83 sets no fee option for WCCCD trustees.
+    fee: computed({ kind: 'none' }, WCCCD_PETITION),
     signatures: computed({ kind: 'range', min: 250, max: 500 }, WCCCD_PETITION),
     alternatives: [],
     whereToFile: computed(
@@ -355,7 +360,7 @@ function qualifyingPetition(election: IsoDate, holidays: StateHolidays): TrackOu
     closesTime: computed(FOUR_PM, QUALIFYING_DEADLINE),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, QUALIFYING_NO_FEE),
     // MCL 168.590b(2) asks 1% of the last gubernatorial vote, MCL 168.544f and the Bureau's 2022
     // booklet give other counts: not known yet.
     signatures: null,
@@ -377,7 +382,7 @@ function writeIn(election: IsoDate, holidays: StateHolidays): TrackOut {
     closesTime: computed(FOUR_PM, WRITE_IN),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, WRITE_IN),
     signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     whereToFile: computed('the filing official for the elective office', WRITE_IN),

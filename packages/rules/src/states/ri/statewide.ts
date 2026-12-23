@@ -400,8 +400,8 @@ function partisanTracks(
       closesTime: computed(FOUR_PM_TIME, FOUR_PM),
       petitionOpens,
       petitionDue: papersDue,
-      // No section of chapter 17-14 read charges a filing fee.
-      fee: null,
+      // Declaration and nomination papers only; chapter 17-14 charges no filing fee.
+      fee: computed({ kind: 'none' }, DECLARATION_PERIOD),
       signatures: computed(
         { kind: 'fixed', count: signers.count },
         gl(SECTION_17_14_7, `17-14-7${signers.paragraph}`, signers.quote, IN_FORCE_BY),

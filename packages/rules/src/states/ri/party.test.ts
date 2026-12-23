@@ -232,7 +232,7 @@ describe('Rhode Island party part', () => {
         citation: UNENDORSED_SIGNATURES,
       });
       expect(track?.whereToFile).toEqual({ value: LOCAL_BOARD, citation: WHERE_TO_FILE });
-      expect([track?.fee, track?.alternatives]).toEqual([null, []]);
+      expect([track?.fee?.value, track?.alternatives]).toEqual([{ kind: 'none' }, []]);
     }
   });
 

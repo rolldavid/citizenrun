@@ -142,6 +142,15 @@ function lastDay(election: IsoDate, days: number, holidays: StateHolidays): IsoD
   return roll(unrolled, 'next_business_day', holidays(yearOf(unrolled)));
 }
 
+const NO_FEE: Citation = {
+  citation: 'Ariz. Const. art. VII, § 14',
+  sourceUrl: 'https://www.azleg.gov/const/7/14.htm',
+  quote:
+    'No fee shall ever be required in order to have the name of any candidate placed on the official ballot for any election or primary.',
+  validFrom: '1912-02-14',
+  validTo: null,
+};
+
 function nonpartisanTracks(contestRef: ContestRef, holidays: StateHolidays): readonly TrackOut[] {
   if (contestRef.kind !== 'general' || contestRef.date < VALID_FROM) {
     return [];
@@ -158,7 +167,7 @@ function nonpartisanTracks(contestRef: ContestRef, holidays: StateHolidays): rea
     petitionOpens: null,
     // The nomination petition is filed with the nomination paper (16-314(A)).
     petitionDue: computed(closes.value, PETITION),
-    fee: null,
+    fee: computed({ kind: 'none' }, NO_FEE),
     signatures: computed({ kind: 'percent_of_registered', percent: 0.5 }, SIGNATURES),
     alternatives: [],
     whereToFile: where,
@@ -171,8 +180,8 @@ function nonpartisanTracks(contestRef: ContestRef, holidays: StateHolidays): rea
     closesTime: computed('17:00', WRITE_IN_CLOSES),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' }, NO_FEE),
+    signatures: computed({ kind: 'none' }, WRITE_IN_CLOSES),
     alternatives: [],
     whereToFile: computed('the county elections officer', WRITE_IN_WHERE),
     withdrawalDeadline: null,

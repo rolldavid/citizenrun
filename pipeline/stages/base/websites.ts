@@ -3,7 +3,12 @@
 // unit's Wikidata item, kept only when it validates as a listed address does and its home page
 // names the unit. A search engine, a directory or a guessed domain is never a source.
 import type { FieldMetaRow } from '@citizenrun/shared';
-import { namesUnit, unitNameKey } from '../../crawlers/website-confirm.ts';
+import {
+  canonicalDistrictKey,
+  namesUnit,
+  normalizeLocalAbbreviations,
+  unitNameKey,
+} from '../../crawlers/website-confirm.ts';
 import { websiteRequestUrl } from '../../crawlers/website-validate.ts';
 import type { WebsiteVerdict } from '../../crawlers/website-validate.ts';
 import type { DotgovRow } from '../../sources/dotgov.ts';
@@ -115,25 +120,42 @@ type UnitDesignator =
   | 'municipality'
   | 'plantation';
 
-const COUNTY_FRONT = /^(?:the )?(county|parish|borough) of (.+)$/u;
-const COUNTY_END = /^(.+) (county|parish|borough)$/u;
+const COUNTY_FRONT = /^(?:the )?(?:city and )?(county|parish|borough) of (.+)$/u;
+const COUNTY_END = /^(.+) (county|parish|borough)(?: of)?$/u;
 const CITY_CHARTER_FRONT = /^(?:the )?charter (township) of (.+)$/u;
-const CITY_CHARTER_END = /^(.+) charter (township)$/u;
+const CITY_CHARTER_END = /^(.+) charter (township)(?: of)?$/u;
+const CITY_INC_VILLAGE_FRONT = /^(?:the )?incorporated (village) of (.+)$/u;
+const CITY_INC_VILLAGE_END = /^(.+) incorporated (village)(?: of)?$/u;
 const CITY_FRONT =
   /^(?:the )?(city|town|village|township|borough|municipality|plantation) of (.+)$/u;
-const CITY_END = /^(.+) (city|town|village|township|borough|municipality|plantation)$/u;
+const CITY_END = /^(.+) (city|town|village|township|borough|municipality|plantation)(?: of)?$/u;
 const SCHOOL_NAME =
-  /\b(?:school district|schools|unified school|consolidated school|isd|usd|csd)\b/u;
+  /\b(?:school district|schools|unified school|consolidated school|school corporation|board of education|isd|usd|cusd|ccsd|chsd|ufsd|hsd|esd|csd|sd)\b/u;
+const COUNTY_DISTRICT_FOLLOW =
+  /\bco (?=(?:school|water|fire|conservation|soil|hospital|health|library|park|transit|sanitary|sewer|drainage|utility|public|authority|commission|board|service|district)\b)/gu;
 
-function normalizeLabel(name: string): string {
-  return name
+function normalizeLabel(name: string, family?: DomainFamily | null): string {
+  const cleaned = name
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/gu, '')
     .toLowerCase()
     .replaceAll('&', ' and ')
+    .replace(/#(?=\d)/gu, ' ')
     .replace(/[.'’]/gu, '')
-    .replace(/[-,]/gu, ' ')
+    .replace(/[-,/()]/gu, ' ')
     .replace(/[^a-z0-9 ]/gu, '')
     .replace(/\s+/gu, ' ')
     .trim();
+  const withAbbrev = normalizeLocalAbbreviations(cleaned).replace(
+    COUNTY_DISTRICT_FOLLOW,
+    'county ',
+  );
+  return family === 'County'
+    ? withAbbrev
+        .replace(/\bco\b/gu, 'county')
+        .replace(/\s+/gu, ' ')
+        .trim()
+    : withAbbrev;
 }
 
 function extractCountyDesignator(
@@ -157,7 +179,7 @@ function extractCountyDesignator(
 function extractCityDesignator(
   normalized: string,
 ): { readonly designator: UnitDesignator; readonly base: string } | null {
-  for (const pattern of [CITY_CHARTER_FRONT, CITY_FRONT]) {
+  for (const pattern of [CITY_CHARTER_FRONT, CITY_INC_VILLAGE_FRONT, CITY_FRONT]) {
     const front = pattern.exec(normalized);
     if (front !== null) {
       const designator = front[1] as UnitDesignator;
@@ -165,7 +187,7 @@ function extractCityDesignator(
       return base !== '' && /[a-z0-9]/u.test(base) ? { designator, base } : null;
     }
   }
-  for (const pattern of [CITY_CHARTER_END, CITY_END]) {
+  for (const pattern of [CITY_CHARTER_END, CITY_INC_VILLAGE_END, CITY_END]) {
     const end = pattern.exec(normalized);
     if (end !== null) {
       const base = (end[1] ?? '').trim();
@@ -231,28 +253,39 @@ function unitFamily(unit: DiscoveryUnit, normalized: string): DomainFamily | nul
 function typedIdentity(
   family: DomainFamily,
   name: string,
-): { readonly typedKey: string | null; readonly designator: UnitDesignator | null } {
-  const normalized = normalizeLabel(name);
-  if (normalized === '') return { typedKey: null, designator: null };
+): {
+  readonly typedKey: string | null;
+  readonly districtKey: string | null;
+  readonly designator: UnitDesignator | null;
+} {
+  const normalized = normalizeLabel(name, family);
+  if (normalized === '') return { typedKey: null, districtKey: null, designator: null };
   if (family === 'County') {
     const parsed = extractCountyDesignator(normalized);
     return parsed === null
-      ? { typedKey: null, designator: null }
+      ? { typedKey: null, districtKey: null, designator: null }
       : {
           typedKey: `${family}:${parsed.designator}:${parsed.base}`,
+          districtKey: null,
           designator: parsed.designator,
         };
   }
   if (family === 'City') {
     const parsed = extractCityDesignator(normalized);
     return parsed === null
-      ? { typedKey: null, designator: null }
+      ? { typedKey: null, districtKey: null, designator: null }
       : {
           typedKey: `${family}:${parsed.designator}:${parsed.base}`,
+          districtKey: null,
           designator: parsed.designator,
         };
   }
-  return { typedKey: `${family}:${normalized}`, designator: null };
+  const canonical = canonicalDistrictKey(normalized);
+  return {
+    typedKey: `${family}:${normalized}`,
+    districtKey: canonical === null ? null : `${family}:${canonical}`,
+    designator: null,
+  };
 }
 
 function designatorsConflict(a: UnitDesignator | null, b: UnitDesignator | null): boolean {
@@ -262,6 +295,7 @@ function designatorsConflict(a: UnitDesignator | null, b: UnitDesignator | null)
 /** Each unit's candidates in order: the registry's domains, then its item's website. */
 function candidatesOf(input: DiscoveryInput): Map<string, Candidate[]> {
   const byTypedKey = new Map<string, string[]>();
+  const byDistrictKey = new Map<string, string[]>();
   const byFamilyAndKey = new Map<string, string[]>();
   const byUnknownFamilyKey = new Map<string, string[]>();
   const unitDesignators = new Map<string, UnitDesignator | null>();
@@ -269,9 +303,12 @@ function candidatesOf(input: DiscoveryInput): Map<string, Candidate[]> {
     const normalized = normalizeLabel(unit.name);
     const family = unitFamily(unit, normalized);
     const identity =
-      family === null ? { typedKey: null, designator: null } : typedIdentity(family, unit.name);
+      family === null
+        ? { typedKey: null, districtKey: null, designator: null }
+        : typedIdentity(family, unit.name);
     unitDesignators.set(unit.pid6, identity.designator);
     if (identity.typedKey !== null) pushTo(byTypedKey, identity.typedKey, unit.pid6);
+    if (identity.districtKey !== null) pushTo(byDistrictKey, identity.districtKey, unit.pid6);
     const key = unitNameKey(unit.name);
     if (key !== '') {
       if (family !== null) pushTo(byFamilyAndKey, `${family}:${key}`, unit.pid6);
@@ -281,8 +318,9 @@ function candidatesOf(input: DiscoveryInput): Map<string, Candidate[]> {
   const wanted = new Set(input.units.filter((unit) => !unit.listed).map((unit) => unit.pid6));
   const out = new Map<string, Candidate[]>();
 
-  // (a) The .gov registry: pass 1 preserves domainType and explicit kind words; pass 2 falls back
-  // to a unique domainType-compatible unitNameKey match without cross-type or conflicting designators.
+  // (a) The .gov registry: pass 1 preserves domainType and explicit kind words; pass 1.5 matches
+  // unique canonical school/special-district forms preserving numbers and qualifiers; pass 2 falls
+  // back to a unique domainType-compatible unitNameKey match without conflicting designators.
   if (input.dotgov !== null) {
     const { sourceUrl } = input.dotgov;
     const rows = input.dotgov.rows
@@ -297,6 +335,11 @@ function candidatesOf(input: DiscoveryInput): Map<string, Candidate[]> {
         const typedMatches = byTypedKey.get(rowId.typedKey) ?? [];
         if (typedMatches.length > 1) continue;
         if (typedMatches.length === 1) [pid6] = typedMatches;
+      }
+      if (pid6 === undefined && rowId.districtKey !== null) {
+        const districtMatches = byDistrictKey.get(rowId.districtKey) ?? [];
+        if (districtMatches.length > 1) continue;
+        if (districtMatches.length === 1) [pid6] = districtMatches;
       }
       if (pid6 === undefined) {
         const key = unitNameKey(row.organization);

@@ -45,7 +45,7 @@ describe('content security policy', () => {
         "img-src 'self' data: blob: https://media-x.t3.example.test; " +
         "media-src 'self' blob: https://media-x.t3.example.test; " +
         "font-src 'self' data:; " +
-        "connect-src 'self' wss://app.example.test https://media-x.t3.example.test https://accounts.google.com/gsi/; " +
+        "connect-src 'self' blob: wss://app.example.test https://media-x.t3.example.test https://accounts.google.com/gsi/; " +
         'frame-src https://accounts.google.com/gsi/; ' +
         "worker-src 'self' blob:; " +
         "child-src 'self' blob:; " +
@@ -132,7 +132,7 @@ describe('content security policy', () => {
       glyphsOrigin: 'https://glyphs.example.test',
     });
     expect(directive(withMap, 'connect-src')).toBe(
-      "connect-src 'self' wss://app.example.test https://media-x.t3.example.test https://tiles.example.test https://glyphs.example.test https://accounts.google.com/gsi/",
+      "connect-src 'self' blob: wss://app.example.test https://media-x.t3.example.test https://tiles.example.test https://glyphs.example.test https://accounts.google.com/gsi/",
     );
   });
 
@@ -143,7 +143,7 @@ describe('content security policy', () => {
     expect(inputs.scriptHashes).toEqual(["'sha256-x'"]);
     const policy = buildShellCsp(inputs);
     expect(directive(policy, 'connect-src')).toBe(
-      "connect-src 'self' wss://app.example.test http://localhost:8333 https://tiles.openfreemap.org https://accounts.google.com/gsi/",
+      "connect-src 'self' blob: wss://app.example.test http://localhost:8333 https://tiles.openfreemap.org https://accounts.google.com/gsi/",
     );
     expect(policy.split('https://tiles.openfreemap.org')).toHaveLength(2);
   });
@@ -161,7 +161,7 @@ describe('content security policy', () => {
       ),
     );
     expect(directive(local, 'connect-src')).toBe(
-      "connect-src 'self' wss://app.example.test http://localhost:8333 http://localhost:8090 https://accounts.google.com/gsi/",
+      "connect-src 'self' blob: wss://app.example.test http://localhost:8333 http://localhost:8090 https://accounts.google.com/gsi/",
     );
     const others = (policy: string): string[] =>
       policy.split('; ').filter((part) => !part.startsWith('connect-src '));
@@ -177,7 +177,7 @@ describe('content security policy', () => {
       { scriptHashes: [], styleHashes: [] },
     );
     expect(directive(buildShellCsp(inputs), 'connect-src')).toBe(
-      "connect-src 'self' wss://app.example.test http://localhost:8333 https://tiles.example.test https://glyphs.example.test https://accounts.google.com/gsi/",
+      "connect-src 'self' blob: wss://app.example.test http://localhost:8333 https://tiles.example.test https://glyphs.example.test https://accounts.google.com/gsi/",
     );
   });
 
@@ -244,7 +244,7 @@ describe('the enforced policy for a deployed configuration', () => {
       "img-src 'self' data: blob: https://media.s3.example.test",
       "media-src 'self' blob: https://media.s3.example.test",
       "font-src 'self' data:",
-      "connect-src 'self' wss://example.test https://media.s3.example.test https://tiles.example.test https://glyphs.example.test https://accounts.google.com/gsi/",
+      "connect-src 'self' blob: wss://example.test https://media.s3.example.test https://tiles.example.test https://glyphs.example.test https://accounts.google.com/gsi/",
       'frame-src https://accounts.google.com/gsi/',
       "worker-src 'self' blob:",
       "child-src 'self' blob:",

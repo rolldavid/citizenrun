@@ -7,7 +7,10 @@ import { conservationSeats } from '../../stages/local/ky-conservation.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
+import { KY_APPELLATE_JUDGES } from './ky-appellate-judges.ts';
 import { KY_COURTS } from './ky-courts.ts';
+import { KY_KACO_OFFICIALS } from './ky-kaco-officials.ts';
+import { KY_DOR_PVA } from './ky-dor-pva.ts';
 import { KY_COUNTY_WEBSITES } from './ky-websites.ts';
 import { kySources } from './ky.ts';
 import {
@@ -254,7 +257,14 @@ describe('Kentucky conservation district supervisors', () => {
     const reads = await LOCAL_ROSTERS.directories(
       ctx,
       'KY',
-      new Set([...kySources.map((s) => s.key), KY_COURTS.key, KY_COUNTY_WEBSITES.key]),
+      new Set([
+        ...kySources.map((s) => s.key),
+        KY_COURTS.key,
+        KY_APPELLATE_JUDGES.key,
+        KY_COUNTY_WEBSITES.key,
+        KY_DOR_PVA.key,
+        KY_KACO_OFFICIALS.key,
+      ]),
     );
     expect(reads).toHaveLength(1);
     expect(reads[0]).toMatchObject({ kind: 'refused', directory: conservationDay(day) });

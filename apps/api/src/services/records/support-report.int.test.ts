@@ -63,10 +63,11 @@ function input(overrides: Partial<SupportItemInput> = {}): SupportItemInput {
   };
 }
 
-function submit(value: SupportItemInput): Promise<SupportItemResult> {
+async function submit(value: SupportItemInput): Promise<SupportItemResult> {
   const now = testApp.deps.clock.now();
+  const ctx = await resolveRecordContext(testApp.deps, now);
   return testApp.deps.db.transaction((tx) =>
-    createSupportItemRequest(tx, testApp.deps, value, now),
+    createSupportItemRequest(tx, testApp.deps, ctx, value, now),
   );
 }
 
@@ -142,8 +143,9 @@ describe('the /support money kind', () => {
     const now = testApp.deps.clock.now();
     const { kind, ...money } = input();
     expect(kind).toBe('money');
+    const ctx = await resolveRecordContext(testApp.deps, now);
     const result = await testApp.deps.db.transaction((tx) =>
-      createSupportMoneyRequest(tx, testApp.deps, money, now),
+      createSupportMoneyRequest(tx, testApp.deps, ctx, money, now),
     );
     expect(result).toMatchObject({ ok: true });
     expect((await requests()).map((row) => row.kind)).toEqual(['money']);

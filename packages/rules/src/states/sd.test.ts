@@ -123,7 +123,13 @@ runStateRulesSuite({
   declaredRules,
   // The Legislature's statute host, the Secretary of State's host, the City of Sioux Falls's host
   // and the Unified Judicial System's host.
-  officialHosts: ['sdsos.gov', 'sdlegislature.gov', 'siouxfalls.gov', 'sd.gov'],
+  officialHosts: [
+    'sdsos.gov',
+    'sdlegislature.gov',
+    'siouxfalls.gov',
+    'sd.gov',
+    'www.scstatehouse.gov',
+  ],
   // Nominated at the party primaries or by an independent certificate (SDCL 12-6-4, 12-7-1). The
   // convention offices (12-5-21) keep their independent cases and declared rule only
   // (PIPE-rules-fixtures rule 2).
@@ -581,9 +587,9 @@ describe('South Dakota courts through the composed module, statute pass', () => 
         expect(
           sdRules
             .filingTracks({ office: seat, contest: { date, kind: 'retention', party: null } })
-            .map((t) => [t.track, t.closesOn.value, t.whereToFile?.value, t.signatures]),
+            .map((t) => [t.track, t.closesOn.value, t.whereToFile?.value, t.signatures?.value]),
           `${String(n)} ${String(year)}`,
-        ).toEqual([['incumbent', due, 'the Secretary of State', null]]);
+        ).toEqual([['incumbent', due, 'the Secretary of State', { kind: 'none' }]]);
         // A general contest on the seat's track set files nothing.
         expect(
           sdRules.filingTracks({ office: seat, contest: { date, kind: 'general', party: null } }),

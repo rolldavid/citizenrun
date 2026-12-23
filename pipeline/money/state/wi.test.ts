@@ -11,7 +11,7 @@ import { parse as parseCsv } from 'csv-parse/sync';
 import { createLogger, looksPersonal } from '@citizenrun/shared';
 import { ROW_FLOOR_CENTS } from '@citizenrun/shared/funding';
 import { hostAllowed } from '@citizenrun/shared/record';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { SourceEntrySchema } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import type { FetchRequest, FetchResult, Fetcher, StreamResult } from '../../lib/fetch/types.ts';
@@ -555,6 +555,12 @@ describe('the wi-ethics downloads and the source', () => {
       (range) => wiTransactionsUrl(range.from, range.to) === CUT_URL,
     );
     if (cut === undefined) throw new Error('the cut is not a month');
+    // The reader builds one error per skipped line; without stack traces the capped files read fast.
+    const { stackTraceLimit } = Error;
+    onTestFinished(() => {
+      Error.stackTraceLimit = stackTraceLimit;
+    });
+    Error.stackTraceLimit = 0;
     // A download of exactly the cap's number of records (each a line the reader counts and skips).
     const capped = Buffer.concat([headerOnly(), Buffer.from('x\n'.repeat(WI_EXPORT_ROW_CAP))]);
     const first = { from: cut.from, to: `${cut.from.slice(0, 8)}16` };

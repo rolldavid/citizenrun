@@ -266,7 +266,6 @@
 - source: mt-sos
   state: MT
   always: true
-  blocked: true
   recipe:
     kind: collect
     recipe: mt-sos-export

@@ -755,7 +755,12 @@ government_types:
           source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
           quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: 'RCW 29A.52.231'
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=3.66.060'
+            quote: 'The district court shall have jurisdiction: (1) Concurrent with the superior court of all misdemeanors and gross misdemeanors committed in their respective counties and of all violations of city ordinances. It shall in no event impose a greater punishment than a fine of five thousand dollars, or imprisonment for one year in the county or city jail as the case may be, or both such fine and imprisonment, unless otherwise expressly provided by statute.'
+            citation: 'RCW 3.66.060(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -989,7 +994,27 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
           quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: RCW 29A.52.231
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.200'
+            quote: 'The legislative powers of a charter city shall be vested in a mayor and a city council, to consist of such number of members and to have such powers as may be provided for in its charter.'
+            citation: 'RCW 35.22.200; RCW 35.63.080(1)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.280'
+            quote: 'To provide for levying and collecting taxes on real and personal property for its corporate uses and purposes, and to provide for the payment of the debts and expenses of the corporation;'
+            citation: 'RCW 35.22.280(2); RCW 35.22.200'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.280'
+            quote: 'To lay out, establish, open, alter, widen, extend, grade, pave, plank, establish grades, or otherwise improve streets, alleys, avenues, sidewalks, wharves, parks, and other public grounds, and to regulate and control the use thereof, and to vacate the same'
+            citation: 'RCW 35.22.280(7); RCW 35.22.200'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=35.33.051'
+            quote: 'the clerk or other person designated by the charter, by ordinances, or by the chief administrative officer of the city or town shall submit to the chief administrative officer a proposed preliminary budget which shall set forth the complete financial program of the city or town for the ensuing fiscal year, showing the expenditure program requested by each department and the sources of revenue by which each such program is proposed to be financed.'
+            citation: 'RCW 35.33.051'
         pay:
           local: true
         pay_range: null
@@ -4753,7 +4778,8 @@ special_districts:
             source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=54.24.080
             quote: 'The commission of each district which shall have revenue obligations outstanding shall have the power and shall be required to establish, maintain, and collect rates or charges for electric energy and water and other services'
             citation: 'RCW 54.24.080(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -5059,7 +5085,8 @@ special_districts:
             source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=53.36.020
             quote: 'A district may raise revenue by levy of an annual tax not to exceed forty-five cents per thousand dollars of assessed value against the assessed valuation of the taxable property in such port district for general port purposes'
             citation: 'RCW 53.36.020'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

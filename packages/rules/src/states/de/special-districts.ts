@@ -117,7 +117,7 @@ function petitionTrack(date: IsoDate): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: closes,
-    fee: null,
+    fee: computed({ kind: 'none' }, PETITION_WINDOW),
     signatures: computed<SignatureRule>(
       { kind: 'percent_of_votes', percent: 1, base: 'last_same_office' },
       SIGNATURES,

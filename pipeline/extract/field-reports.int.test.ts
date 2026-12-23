@@ -2,6 +2,9 @@
 // full bundle built by the writer, the worker's export of three reports, the real fetcher over a
 // fake transport, the AI runner's submit and collect with FakeAi, the writer again, and the loop's
 // three runs. Every host, slug, report id and value here is a fixture.
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import {
   BFieldReportResolutionSchema,
@@ -32,7 +35,12 @@ import { captureLogger } from '../testing/capture-log.ts';
 import { FakeAi } from '../testing/fakes/ai.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
 import { runCollect } from './collect.ts';
-import { FIELD_REPORT_STATE_KEY, readFieldReportState, runFieldReports } from './field-reports.ts';
+import {
+  FIELD_REPORT_STATE_KEY,
+  FieldReportsFromError,
+  readFieldReportState,
+  runFieldReports,
+} from './field-reports.ts';
 import type { FieldReportRecord } from './field-reports.ts';
 import { readFindings } from './findings-file.ts';
 import { customIdFor } from './prompts.ts';
@@ -54,6 +62,10 @@ const REPORTED_AT = '2026-11-27T12:00:00.000Z';
 const R1 = '00000000-0000-4000-8000-0000000000a1';
 const R2 = '00000000-0000-4000-8000-0000000000a2';
 const R3 = '00000000-0000-4000-8000-0000000000a3';
+/** Reports of another environment, read from a pulled folder. */
+const R4 = '00000000-0000-4000-8000-0000000000a4';
+const R5 = '00000000-0000-4000-8000-0000000000a5';
+const R6 = '00000000-0000-4000-8000-0000000000a6';
 
 /** The official page R1 names: a `.gov` host, admitted by the host rule. */
 const GOV_HOST = 'clerk.fixture.example.gov';
@@ -122,9 +134,9 @@ function context(now: Date, log: Logger = quietLog()): RunContext {
 }
 
 /** The loop's run at `now`, its log kept for the scan of step 6. */
-async function loop(now: Date) {
+async function loop(now: Date, fromDir: string | null = null) {
   const { log, lines } = captureLogger();
-  const result = await runFieldReports(context(now, log), { dryRun: false });
+  const result = await runFieldReports(context(now, log), { dryRun: false, fromDir });
   world.logs.push(...lines);
   return result;
 }
@@ -261,9 +273,48 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await removeStateDirs();
+  await Promise.all(pullDirs.map((dir) => rm(dir, { recursive: true, force: true })));
 });
 
-describe('the field-report correction loop end to end', () => {
+const pullDirs: string[] = [];
+
+/** A folder `field-reports pull` could have written: one export of the rows, and its pull.json. */
+async function pulledFolder(
+  exportId: string,
+  reports: readonly { id: string; url: string | null }[],
+  opts: { pullFile: boolean } = { pullFile: true },
+): Promise<{ dir: string; key: string }> {
+  const dir = await mkdtemp(join(tmpdir(), 'field-reports-from-'));
+  pullDirs.push(dir);
+  const key = bucketKeys.fieldReports(EXPORT_DATE, exportId);
+  const rows = reports.map(({ id, url }) =>
+    JSON.stringify({
+      report_id: id,
+      office_slug: world.office.slug,
+      field: 'filing_fee_cents',
+      source_url: url,
+      created_at: REPORTED_AT,
+    }),
+  );
+  await mkdir(dirname(join(dir, key)), { recursive: true });
+  await writeFile(join(dir, key), gzipSync(`${rows.join('\n')}\n`));
+  if (opts.pullFile) {
+    await writeFile(
+      join(dir, 'pull.json'),
+      JSON.stringify({
+        format: 'citizenrun-field-reports-pull',
+        since: EXPORT_DATE,
+        exports: 1,
+        rows: rows.length,
+        invalidRows: 0,
+      }),
+    );
+  }
+  return { dir, key };
+}
+
+// Each step goes on from the one before it, so the order is never shuffled.
+describe('the field-report correction loop end to end', { shuffle: false }, () => {
   it('step 1: triage, the host rule, the fetch and one pass A entry at the head of the queue', async () => {
     const result = await loop(at(1));
     expect(result.newReports).toBe(3);
@@ -396,5 +447,59 @@ describe('the field-report correction loop end to end', () => {
       expect(line.raw).not.toContain(GOV_HOST);
       expect(line.raw).not.toContain('www.example.com');
     }
+  });
+});
+
+describe('the exports of a pulled folder', () => {
+  let pulled: { dir: string; key: string };
+
+  it('reads pulled exports', async () => {
+    pulled = await pulledFolder('pulled-export-1', [
+      { id: R4, url: OTHER_URL },
+      { id: R5, url: null },
+    ]);
+    const result = await loop(at(7), pulled.dir);
+    expect(result).toMatchObject({ exportsRead: 1, invalidRows: 0, newReports: 2 });
+    expect(await recordOf(R4)).toMatchObject({
+      status: 'host_not_allowed',
+      host: 'www.example.com',
+      url: null,
+      export_key: pulled.key,
+    });
+    expect(await recordOf(R5)).toMatchObject({ status: 'no_link', export_key: pulled.key });
+    expect((await readFieldReportState(world.bucket))?.exports_read).toEqual([
+      bucketKeys.fieldReports(EXPORT_DATE, 'fixture-export-1'),
+      pulled.key,
+    ]);
+    // The pulled file is never copied into the home bucket.
+    expect(await world.bucket.head(pulled.key)).toBeNull();
+  });
+
+  it('skips report ids already handled', async () => {
+    const before = await recordOf(R1);
+    const second = await pulledFolder('pulled-export-2', [
+      { id: R1, url: OTHER_URL },
+      { id: R6, url: null },
+    ]);
+    const result = await loop(at(8), second.dir);
+    expect(result).toMatchObject({ exportsRead: 1, newReports: 1 });
+    expect(await recordOf(R1)).toEqual(before);
+    expect(await recordOf(R6)).toMatchObject({ status: 'no_link', export_key: second.key });
+  });
+
+  it('skips an export already read', async () => {
+    const before = await readFieldReportState(world.bucket);
+    const result = await loop(at(9), pulled.dir);
+    expect(result).toMatchObject({ exportsRead: 0, invalidRows: 0, newReports: 0 });
+    expect(await readFieldReportState(world.bucket)).toEqual(before);
+  });
+
+  it('refuses a folder without pull.json', async () => {
+    const before = await readFieldReportState(world.bucket);
+    const { dir } = await pulledFolder('pulled-export-3', [{ id: R6, url: null }], {
+      pullFile: false,
+    });
+    await expect(loop(at(10), dir)).rejects.toBeInstanceOf(FieldReportsFromError);
+    expect(await readFieldReportState(world.bucket)).toEqual(before);
   });
 });

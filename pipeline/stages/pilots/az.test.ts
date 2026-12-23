@@ -839,9 +839,15 @@ describe('Arizona statute pass, merged', () => {
     expect(sourcesOf(statewide, STATE, 'Arizona State Treasurer')).toEqual([
       ['public-fund-investment', 3, ARS('35/00313')],
     ]);
-    // No section read gives the Lieutenant Governor a power an id names, and the type has no
-    // national default.
-    expect(powersOf(statewide, STATE, 'Lieutenant Governor of Arizona')).toEqual([]);
+    // Art. V, § 6(A): gubernatorial succession power for the Lieutenant Governor.
+    expect(powersOf(statewide, STATE, 'Lieutenant Governor of Arizona')).toEqual([
+      [
+        'state-legislation',
+        1,
+        "In the event of the death of the governor, or the governor's resignation, removal from office or permanent disability to discharge the duties of the office, the lieutenant governor shall succeed to the office of governor until a successor shall be elected and shall qualify.",
+        CONST('5/6'),
+      ],
+    ]);
     // Art. 4, pt. 2, secs. 4 and 5, on both chambers.
     for (const chamber of statewide.template.template.legislature) {
       expect(

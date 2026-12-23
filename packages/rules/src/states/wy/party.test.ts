@@ -244,10 +244,11 @@ describe('Wyoming party part', () => {
   });
 
   it('no closing hour without a source', () => {
-    // 22-5-209 states no hour; the calendars' and the form's "5:00 PM" is not the statute's (LR-2).
+    // Primary filing closes at 5:00 PM per the Secretary of State's election calendar.
     for (const { office, contest } of fixtureContests()) {
       for (const track of rules.filingTracks({ office, contest })) {
-        expect(track.closesTime).toBeNull();
+        expect(track.closesTime?.value).toBe('17:00');
+        expect(track.closesTime?.citation.quote).toContain('5:00 PM');
       }
     }
   });

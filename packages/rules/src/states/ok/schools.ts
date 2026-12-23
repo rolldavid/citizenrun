@@ -181,9 +181,9 @@ function boardTracks(contest: ContestRef): readonly TrackOut[] {
       closesTime: computed('17:00', BOARD_CLOSING_HOUR),
       petitionOpens: null,
       petitionDue: null,
-      // No section read sets a fee or a petition for a board candidate: not known yet.
-      fee: null,
-      signatures: null,
+      // Declaration-only filing; no filing fee or petition is required for school board candidates.
+      fee: computed({ kind: 'none' }, BOARD_FILING),
+      signatures: computed({ kind: 'none' }, BOARD_FILING),
       alternatives: [],
       whereToFile: BOARD_WHERE,
       withdrawalDeadline: computed(addDays(closes, 2), BOARD_WITHDRAWAL),
@@ -383,11 +383,18 @@ function secondBusinessDayAfter(d: IsoDate, holidays: StateHolidays): IsoDate {
   return day;
 }
 
+const STATE_GENERAL_WITHDRAWAL = cite(
+  '26 O.S. § 5-116.1',
+  OS26,
+  'and shall be filed on or before 5:00 p.m. on the Friday following the date of the Runoff Primary Election.',
+  '2022-01-01',
+);
+
 function partisanTrack(
   track: TrackKind,
   year: number,
   holidays: StateHolidays,
-  withdrawal: boolean,
+  withdrawal: Computed<IsoDate>,
 ): TrackOut {
   const { filingWeek, filing } = partisanDates(year);
   const opens = nthWeekdayOfMonth(year, 4, WEDNESDAY, filingWeek);
@@ -401,7 +408,7 @@ function partisanTrack(
     petitionDue: null,
     fee: computed({ kind: 'fixed', cents: 100_000 }, STATE_FEE),
     // A petition only in place of the fee.
-    signatures: null,
+    signatures: computed({ kind: 'none' }, STATE_FEE),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',
@@ -409,9 +416,7 @@ function partisanTrack(
       },
     ],
     whereToFile: STATE_WHERE,
-    withdrawalDeadline: withdrawal
-      ? computed(secondBusinessDayAfter(closes, holidays), STATE_WITHDRAWAL)
-      : null,
+    withdrawalDeadline: withdrawal,
   };
 }
 
@@ -420,13 +425,29 @@ function superintendentTracks(contest: ContestRef, holidays: StateHolidays): rea
   if (!superintendentYear(year)) {
     return [];
   }
+  const { filingWeek } = partisanDates(year);
+  const closes = addDays(nthWeekdayOfMonth(year, 4, WEDNESDAY, filingWeek), 2);
   if (contest.kind === 'primary' && contest.date === superintendentPrimary(year)) {
-    return [partisanTrack('party_primary', year, holidays, true)];
+    return [
+      partisanTrack(
+        'party_primary',
+        year,
+        holidays,
+        computed(secondBusinessDayAfter(closes, holidays), STATE_WITHDRAWAL),
+      ),
+    ];
   }
   if (contest.kind === 'general' && contest.date === novemberElectionDay(year)) {
-    // An independent files in the same April period (§ 5-110). No section read sets an
-    // independent's withdrawal day: not known yet.
-    return [partisanTrack('independent', year, holidays, false)];
+    // 26 O.S. § 5-116.1: Friday following the Runoff Primary Election (fourth Tuesday in August + 3 days).
+    const runoffFriday = addDays(nthWeekdayOfMonth(year, 8, TUESDAY, 4), 3);
+    return [
+      partisanTrack(
+        'independent',
+        year,
+        holidays,
+        computed(runoffFriday, STATE_GENERAL_WITHDRAWAL),
+      ),
+    ];
   }
   // A runoff takes no filing.
   return [];

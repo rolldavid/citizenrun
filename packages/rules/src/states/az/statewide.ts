@@ -267,6 +267,15 @@ type FilingContext = {
   readonly holidays: StateHolidays;
 };
 
+const NO_FEE: Citation = {
+  citation: 'Ariz. Const. art. VII, § 14',
+  sourceUrl: 'https://www.azleg.gov/const/7/14.htm',
+  quote:
+    'No fee shall ever be required in order to have the name of any candidate placed on the official ballot for any election or primary.',
+  validFrom: '1912-02-14',
+  validTo: null,
+};
+
 function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
   return {
     track: kind,
@@ -275,7 +284,7 @@ function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, NO_FEE),
     signatures: null,
     alternatives: [],
     whereToFile: null,
@@ -452,6 +461,7 @@ function writeIn(ctx: FilingContext): TrackOut {
         ? computed(daysBefore(ctx.contest.date, 150), rule.citation)
         : null,
     closesTime: computed('17:00', rule.citation),
+    signatures: computed({ kind: 'none' }, rule.citation),
     whereToFile: destination(ctx.office, '16-312(C)'),
   };
 }

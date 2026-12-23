@@ -388,7 +388,7 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' } as const, WRITE_IN),
   });
 }
 
@@ -448,7 +448,7 @@ function denverTracks(contest: ContestRef): readonly TrackOut[] {
       petitionOpens: null,
       petitionDue: null,
       fee: null,
-      signatures: null,
+      signatures: computed({ kind: 'none' } as const, DENVER_WRITE_IN),
     }),
   ];
 }
@@ -462,13 +462,9 @@ function filingTracks(
   assertServed(Number(contest.date.slice(0, 4)));
   if (office.trackSet === CO_COUNTY_DENVER) {
     const tracks = denverTracks(contest);
-    // Denver's charter governs both routes for its Clerk and Recorder.
-    if (
-      contest.date < '2027-01-01' ||
-      office.officeTypeId !== 'county-clerk' ||
-      office.templateKey !== 'denver-clerk-and-recorder'
-    )
+    if (contest.date < DENVER_PACKET_FROM) {
       return tracks;
+    }
     return tracks.map((t) => ({
       ...t,
       whereToFile: computed(

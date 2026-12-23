@@ -161,6 +161,17 @@ function playwrightPage(
       await page
         .waitForLoadState('networkidle', { timeout: SETTLE_TIMEOUT_MS })
         .catch(() => undefined);
+      // Script-rendered pages can reach initial networkidle before client hydration paints main
+      // text; wait briefly for non-trivial visible text and a follow-up quiet window.
+      const hydrateWaitMs = Math.min(5_000, SETTLE_TIMEOUT_MS);
+      await page
+        .waitForFunction(
+          '(() => { const root = document.querySelector("main") || document.body; return (root && root.innerText ? root.innerText : "").trim().length >= 120; })()',
+          undefined,
+          { timeout: hydrateWaitMs },
+        )
+        .catch(() => undefined);
+      await page.waitForLoadState('networkidle', { timeout: hydrateWaitMs }).catch(() => undefined);
     },
     content: () => page.content(),
     visibleText: () => page.locator('body:visible').innerText({ timeout: SETTLE_TIMEOUT_MS }),

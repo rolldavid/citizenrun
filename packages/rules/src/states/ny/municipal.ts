@@ -36,10 +36,12 @@ import type {
 } from '../../types.ts';
 import { NY_VILLAGE_CENSUS } from './village-census.ts';
 import {
+  FILING_HOURS_1_106,
   OPPORTUNITY_DUE,
   OPPORTUNITY_SIGNING,
   REGULAR_FROM,
   petitionBoard,
+  petitionClosingHour,
   PRIMARY_PARTIES,
 } from './local-petitions.ts';
 import { opportunityPlan } from './opportunity-plan.ts';
@@ -718,6 +720,7 @@ function municipalBoard(office: OfficeRef, contest: ContestRef): TrackOut['where
 
 /** The designating petition: the filing window and the first day to sign (§§ 6-158(1), 6-134(4)). */
 function designatingTrack(
+  office: OfficeRef,
   contest: ContestRef,
   signers: Signers,
   holidays: StateHolidays,
@@ -743,7 +746,7 @@ function designatingTrack(
     track: 'party_primary',
     opensOn: computed(opens, window),
     closesOn: computed(due.date, due.citation),
-    closesTime: null,
+    closesTime: petitionClosingHour(office, 'party_primary', contest.date),
     petitionOpens: signing,
     // The designating petition is itself the filing (P6 item 4).
     petitionDue: computed(due.date, due.citation),
@@ -755,9 +758,17 @@ function designatingTrack(
   };
 }
 
+const OTB_SIGNERS = cite(
+  'N.Y. Election Law § 6-164',
+  ELN_6_164,
+  'Enrolled members of a party entitled to vote in the nomination of a candidate for public office or the election of a candidate for party position in a primary election of such party, and equal in number to at least the number of signers required to designate a candidate for such office or position may file with the officer or board with whom or which are filed designating petitions for such office or position a petition requesting an opportunity to write in the name of a candidate or candidates enrolled in such party, who need not be specified, for such office or position.',
+);
+
 /** The opportunity to ballot petition: a write-in line at the primary (§§ 6-158(4), 6-164). */
 function opportunityTrack(
+  office: OfficeRef,
   contest: ContestRef,
+  signers: Signers,
   holidays: StateHolidays,
   whereToFile: TrackOut['whereToFile'],
 ): TrackOut {
@@ -778,14 +789,21 @@ function opportunityTrack(
     track: 'write_in',
     opensOn: null,
     closesOn: computed(due.date, due.citation),
-    closesTime: null,
+    closesTime: petitionClosingHour(office, 'write_in', contest.date),
     petitionOpens: computed(
       daysBefore(designatingDue, OTB_SIGNING_DAYS),
       reviewed ? OPPORTUNITY_SIGNING : OTB_SIGNING,
     ),
     petitionDue: computed(due.date, due.citation),
     fee: null,
-    signatures: null,
+    signatures:
+      signers.designating === null
+        ? null
+        : computed(signers.designating.value, {
+            ...signers.designating.citation,
+            citation: `${OTB_SIGNERS.citation}; ${signers.designating.citation.citation}`,
+            quote: `${OTB_SIGNERS.quote} … ${signers.designating.citation.quote}`,
+          }),
     alternatives: [],
     whereToFile,
     withdrawalDeadline: null,
@@ -794,6 +812,7 @@ function opportunityTrack(
 
 /** The independent nominating petition: twenty-four to twenty-three weeks before the election. */
 function independentTrack(
+  office: OfficeRef,
   contest: ContestRef,
   signers: Signers,
   holidays: StateHolidays,
@@ -815,7 +834,7 @@ function independentTrack(
     track: 'independent',
     opensOn: computed(opens, INDEPENDENT_WINDOW),
     closesOn: computed(due.date, due.citation),
-    closesTime: null,
+    closesTime: petitionClosingHour(office, 'independent', contest.date),
     petitionOpens: computed(daysBefore(due.date, SIX_WEEKS_DAYS), INDEPENDENT_SIGNING),
     petitionDue: computed(due.date, due.citation),
     fee: null,
@@ -848,6 +867,11 @@ const VILLAGE_CALENDAR_FROM_THIRD_TUESDAY = cite(
   'N.Y. Election Law § 15-104(1)(b)',
   ELN_15_104,
   'Any provision of a resolution adopted pursuant to this subdivision shall not otherwise alter the political calendar for any such election, which shall continue to be computed from the third Tuesday of March.',
+);
+const VILLAGE_WHERE_TO_FILE = cite(
+  'N.Y. Election Law § 15-108(10)',
+  'https://legislation.nysenate.gov/pdf/laws/ELN15-108/',
+  'A written objection to an independent nominating petition, designating petition or certificate of nomination shall be filed in the office of the village clerk no later than one day following the last date upon which such petition or certificate may be filed or within one day after such petition or certificate is received by the village clerk, if such petition or certificate is mailed as provided by law, whichever is later.',
 );
 const VILLAGE_SIGNERS = cite(
   'N.Y. Election Law § 15-108(6)',
@@ -919,13 +943,13 @@ function villageTrack(office: OfficeRef, contest: ContestRef, holidays: StateHol
     track: 'independent',
     opensOn: computed(daysBefore(anchor, VILLAGE_OPEN_DAYS), window),
     closesOn: computed(due.date, dueCitation),
-    closesTime: null,
+    closesTime: contest.date >= REGULAR_FROM ? computed('17:00', FILING_HOURS_1_106) : null,
     petitionOpens: computed(daysBefore(due.date, SIX_WEEKS_DAYS), VILLAGE_INDEPENDENT_SIGNING),
     petitionDue: computed(due.date, dueCitation),
     fee: null,
     signatures: villageSigners(office, contest),
     alternatives: [],
-    whereToFile: null,
+    whereToFile: computed('the office of the village clerk', VILLAGE_WHERE_TO_FILE),
     withdrawalDeadline: computed(decline.date, decline.citation),
   };
 }
@@ -946,12 +970,12 @@ function filingTracks(
       const board = municipalBoard(office, contest);
       if (contest.kind === 'primary') {
         return [
-          designatingTrack(contest, signers, holidays, board),
-          opportunityTrack(contest, holidays, board),
+          designatingTrack(office, contest, signers, holidays, board),
+          opportunityTrack(office, contest, signers, holidays, board),
         ];
       }
       return contest.kind === 'general'
-        ? [independentTrack(contest, signers, holidays, board)]
+        ? [independentTrack(office, contest, signers, holidays, board)]
         : [];
     }
     case NY_MUNI_VILLAGE:

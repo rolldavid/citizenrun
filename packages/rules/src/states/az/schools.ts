@@ -308,6 +308,15 @@ function boardFiling(office: OfficeRef): {
   };
 }
 
+const NO_FEE: Citation = {
+  citation: 'Ariz. Const. art. VII, § 14',
+  sourceUrl: 'https://www.azleg.gov/const/7/14.htm',
+  quote:
+    'No fee shall ever be required in order to have the name of any candidate placed on the official ballot for any election or primary.',
+  validFrom: '1912-02-14',
+  validTo: null,
+};
+
 function boardTracks(
   office: OfficeRef,
   contest: ContestRef,
@@ -335,8 +344,7 @@ function boardTracks(
       petitionOpens: null,
       // The petitions are filed with the nomination paper (15-422(A)).
       petitionDue: closes,
-      // No section read sets a filing fee.
-      fee: null,
+      fee: computed({ kind: 'none' }, NO_FEE),
       signatures: filing.signatures,
       alternatives: [],
       whereToFile: filing.whereToFile,
@@ -350,8 +358,8 @@ function boardTracks(
       closesTime: computed(FIVE_PM, WRITE_IN_CANCELABLE),
       petitionOpens: null,
       petitionDue: null,
-      fee: null,
-      signatures: null,
+      fee: computed({ kind: 'none' }, NO_FEE),
+      signatures: computed({ kind: 'none' }, WRITE_IN_CANCELABLE),
       alternatives: [],
       whereToFile: computed(filing.whereToFile.value, WRITE_IN_SAME_OFFICER),
       withdrawalDeadline: null,
@@ -418,8 +426,8 @@ function partisanWriteIn(office: OfficeRef, election: IsoDate, holidays: StateHo
     closesTime: computed(FIVE_PM, citation),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' }, NO_FEE),
+    signatures: computed({ kind: 'none' }, citation),
     alternatives: [],
     whereToFile: computed(partisanOfficer(office).value, WRITE_IN_SAME_OFFICER),
     withdrawalDeadline: null,
@@ -452,7 +460,7 @@ function partisanTracks(
         petitionOpens: null,
         // The nomination petitions are filed with the nomination paper.
         petitionDue: closesOn,
-        fee: null,
+        fee: computed({ kind: 'none' }, NO_FEE),
         // 16-322(A) counts a share of the qualified signers, which needs the registration counts.
         signatures: null,
         alternatives: [],
@@ -472,7 +480,7 @@ function partisanTracks(
         closesTime: computed(FIVE_PM, officer.citation),
         petitionOpens: null,
         petitionDue: closesOn,
-        fee: null,
+        fee: computed({ kind: 'none' }, NO_FEE),
         // 16-341(E): three percent of the voters registered outside the qualified parties.
         signatures: null,
         alternatives: [],

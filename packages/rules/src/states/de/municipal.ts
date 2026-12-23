@@ -102,6 +102,11 @@ const WHERE_TO_FILE_PRIMARY = cite(
   CHAPTER_31,
   'All candidates for county or countywide office, members of the General Assembly, or municipal office for any municipality holding its election at the time of the general election shall notify the county chair, or the county chair’s designee, in writing, or the city chair, or the city chair’s designee, if applicable for municipal candidates, of their respective political party in their county of residence on forms prescribed by the State Election Commissioner on or before the deadline under § 3101(1) of this title.',
 );
+const INDIGENCY_PETITION = cite(
+  '15 Del. C. § 3103(d)',
+  CHAPTER_31,
+  'A person who establishes indigency to the Commissioner may, in lieu of the filing fee, present a nomination petition by the deadline for notification of candidacy, in a form prescribed by the State Election Commissioner, bearing the signatures, in the manner hereinafter prescribed, of 1% of the persons who, at the time such petition is presented, are registered voters in all of the election districts in which such candidate would appear on the ballot.',
+);
 const UNAFFILIATED_DAY = cite(
   '15 Del. C. § 3002(b)',
   CHAPTER_30,
@@ -227,6 +232,13 @@ function partyFiling(year: number, holidays: StateHolidays): TrackOut {
   return {
     ...emptyTrack('party_primary', computed(closes, FILING_DAY)),
     closesTime: computed(NOON, FILING_DAY),
+    signatures: computed({ kind: 'none' }, WHERE_TO_FILE_PRIMARY),
+    alternatives: [
+      {
+        kind: 'petition_in_lieu_of_fee',
+        signatures: computed({ kind: 'percent_of_registered', percent: 1 }, INDIGENCY_PETITION),
+      },
+    ],
     whereToFile: computed(CITY_CHAIR, WHERE_TO_FILE_PRIMARY),
     withdrawalDeadline: computed(withdrawal, WITHDRAWAL_DAY),
   };
@@ -244,6 +256,7 @@ function unaffiliated(year: number, holidays: StateHolidays): TrackOut {
     closesTime: moved ? computed(HALF_FOUR, DEADLINE_ROLL) : null,
     petitionOpens: computed(`${String(year)}-01-01`, UNAFFILIATED_PETITION_OPENS),
     petitionDue: closes,
+    fee: computed({ kind: 'none' }, UNAFFILIATED_DAY),
     signatures: computed({ kind: 'percent_of_registered', percent: 1 }, UNAFFILIATED_SIGNATURES),
     whereToFile: computed(COUNTY_OFFICE, UNAFFILIATED_DAY),
   };
@@ -259,6 +272,8 @@ function writeIn(election: IsoDate, holidays: StateHolidays): TrackOut {
   return {
     ...emptyTrack('write_in', closes),
     closesTime: computed(HALF_FOUR, citation),
+    fee: computed({ kind: 'none' }, citation),
+    signatures: computed({ kind: 'none' }, citation),
     whereToFile: computed(COUNTY_OFFICE, citation),
     withdrawalDeadline: computed(daysBefore(election, 15), WRITE_IN_WITHDRAWAL),
   };

@@ -434,9 +434,11 @@ describe('Colorado statute pass, school', () => {
     expect(powersOf(`${denver}, District 3`)).toEqual(listed('denver-board-director-districts'));
     expect(powersOf(`${denver}, At Large`)).toEqual(listed('denver-board-at-large'));
     expect(powersOf(`${denver}, At Large`)).toHaveLength(4);
-    // A local college district's trustees: financial and educational policy, the budget and tuition
-    // (C.R.S. 23-71-123(1)); the type has no national default.
+    // A local college district's trustees: financial and educational policy, tax levy
+    // certification, and executive employment (C.R.S. 23-71-123(1), 23-71-402(1), 23-71-122(1)(f)).
     expect(listed('board-of-trustees').map((p) => [p[0], p[1], p[3]])).toEqual([
+      ['property-tax-levy', 2, TITLE_23],
+      ['public-employee-bargaining', 2, TITLE_23],
       ['school-governance', 3, TITLE_23],
     ]);
     // The placeholder boards (Greeley's, sized by the district; Aims's, sized by its board) carry
@@ -452,12 +454,16 @@ describe('Colorado statute pass, school', () => {
         title,
       ).toEqual([]);
     }
-    // The Regents appoint the university's officers and fix their salaries (C.R.S. 23-20-112(1)).
+    // The Regents appoint officers, fix salaries, and control all university funds
+    // (C.R.S. 23-20-112(1), 23-20-117.5(1)).
     for (const key of REGENTS) {
       expect(
         listed(key).map((p) => [p[0], p[1], p[3]]),
         key,
-      ).toEqual([['public-employee-bargaining', 2, TITLE_23]]);
+      ).toEqual([
+        ['public-employee-bargaining', 2, TITLE_23],
+        ['public-fund-investment', 3, TITLE_23],
+      ]);
     }
     expect(listed('cu-regent-district-2')[0]?.[2]).toBe(
       'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers',
@@ -486,14 +492,23 @@ describe('Colorado statute pass, school', () => {
     for (const key of SCHOOL_BOARDS) {
       expect(entries.get(key)?.pay, key).toEqual({ local: true });
     }
-    // No section read sets the trustees' or the Regents' pay.
-    for (const key of ['board-of-trustees', ...REGENTS]) {
-      expect(entries.get(key)?.pay, key).toBeNull();
+    // Junior college trustees' pay stays null; University of Colorado Regents serve without pay
+    // under Regent Policy 2.B.
+    expect(entries.get('board-of-trustees')?.pay).toBeNull();
+    for (const key of REGENTS) {
+      expect(entries.get(key)?.pay, key).toEqual({
+        kind: 'none',
+        amount_cents: 0,
+        period: 'year',
+        source_url: 'https://www.cu.edu/regents/policy/2',
+        quote:
+          'No member of the Board of Regents shall receive any monetary payment from the university, other than reimbursement of reasonable expenses, consistent with university reimbursement policies, without prior approval of the Board.',
+        citation: 'University of Colorado Board of Regents, Regent Policy 2.B',
+      });
     }
     for (const title of [
       'Denver County School District 1 Board of Education, At Large',
       'Denver County School District 1 Board of Education, District 1',
-      'Regent of the University of Colorado, Congressional District 7',
     ]) {
       const office = mergedOffice(title);
       expect(
@@ -507,6 +522,14 @@ describe('Colorado statute pass, school', () => {
         title,
       ).toEqual([null, null, null, null, null]);
     }
+    const regent = mergedOffice('Regent of the University of Colorado, Congressional District 7');
+    expect([
+      regent.pay_kind,
+      regent.pay_amount_cents,
+      regent.pay_period,
+      regent.pay_max_cents,
+      regent.pay_max_period,
+    ]).toEqual(['none', 0, 'year', null, null]);
   });
 
   it('elected superintendents, regents and township officers', () => {

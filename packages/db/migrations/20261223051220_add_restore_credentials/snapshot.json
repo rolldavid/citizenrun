@@ -1,0 +1,176 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "ba5f0380-efcc-4e43-b63f-d10435bd88e1",
+  "prevIds": [
+    "e634d93c-dce6-4542-8553-38071f97646c"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "restore_credentials"
+      ],
+      "writes": [
+        "s|tbl|public.restore_credentials",
+        "n|tbl|public.restore_credentials",
+        "e|tbl|public.restore_credentials",
+        "n|rel|public.restore_credentials",
+        "n|type|public.restore_credentials",
+        "n|rel|public.restore_credentials_pkey",
+        "n|rel|public.restore_credentials_session_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "restore_credentials"
+      ],
+      "writes": [
+        "s|fk|public.restore_credentials.restore_credentials_session_id_fkey",
+        "n|fk|public.restore_credentials.restore_credentials_session_id_fkey",
+        "e|fk|public.restore_credentials.restore_credentials_session_id_fkey",
+        "n|con|public.restore_credentials.restore_credentials_session_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.restore_credentials",
+        "n|sch|public",
+        "n|tbl|public.sessions",
+        "n|sch|public",
+        "n|col|public.restore_credentials.session_id",
+        "n|col|public.sessions.id",
+        "e|uniqueness|public.sessions.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "restore_credentials",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "restore_credentials",
+        "name": "credential_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "restore_credentials",
+        "name": "session_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "restore_credentials",
+        "name": "public_key",
+        "type": "bytea",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "restore_credentials",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "restore_credentials",
+        "name": "restore_credentials_session_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "session_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sessions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "restore_credentials",
+        "name": "restore_credentials_pkey",
+        "columns": [
+          "credential_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "restore_credentials",
+        "name": "restore_credentials_session_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "session_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

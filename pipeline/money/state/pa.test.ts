@@ -1042,6 +1042,85 @@ describe('the pa-dos filers', () => {
     });
   });
 
+  it('lists political committees only and preserves same-office district without carrying districts across offices', async () => {
+    const templateFiler = FILER[2023].rows[0];
+    if (templateFiler === undefined) throw new Error('no filer row');
+    // Candidate personal statement (FILERTYPE=1) and lobbyist (FILERTYPE=3) are excluded.
+    const candidateStatement: Row = {
+      ...templateFiler,
+      CampaignfinanceID: '900000211',
+      FILERID: '2024C9991',
+      EYEAR: '2024',
+      SubmittedDate: '2024-06-01',
+      CYCLE: '2',
+      FILERTYPE: '1',
+      FILERNAME: 'Fixture Candidate Statement',
+      OFFICE: 'STH',
+      DISTRICT: '25',
+    };
+    const lobbyistFiling: Row = {
+      ...candidateStatement,
+      CampaignfinanceID: '900000212',
+      FILERID: '9990212',
+      FILERTYPE: '3',
+      FILERNAME: 'Fixture Lobbyist',
+    };
+    // Committee D: STH district 25 in 2023, then STH with blank district in 2024 -> keeps district 25.
+    const d2023: Row = {
+      ...templateFiler,
+      CampaignfinanceID: '900000213',
+      FILERID: '9990213',
+      EYEAR: '2023',
+      SubmittedDate: '2023-06-01',
+      CYCLE: '2',
+      FILERTYPE: '2',
+      FILERNAME: 'Same Office Blank District Committee',
+      OFFICE: 'STH',
+      DISTRICT: '25',
+    };
+    const d2024: Row = {
+      ...d2023,
+      CampaignfinanceID: '900000214',
+      EYEAR: '2024',
+      SubmittedDate: '2024-06-01',
+      OFFICE: 'STH',
+      DISTRICT: '',
+    };
+    // Committee E: STH district 25 in 2023, then STS with blank district in 2024 -> does not carry STH district 25.
+    const e2023: Row = {
+      ...d2023,
+      CampaignfinanceID: '900000215',
+      FILERID: '9990214',
+      FILERNAME: 'Switched Office Blank District Committee',
+      OFFICE: 'STH',
+      DISTRICT: '25',
+    };
+    const e2024: Row = {
+      ...e2023,
+      CampaignfinanceID: '900000216',
+      EYEAR: '2024',
+      SubmittedDate: '2024-06-01',
+      OFFICE: 'STS',
+      DISTRICT: '',
+    };
+    const out = await run({
+      answers: withContrib(ALL_CONTRIB, {
+        2023: [d2023, e2023],
+        2024: [candidateStatement, lobbyistFiling, d2024, e2024],
+      }),
+    });
+    expect(out.filers.map((f) => f.filerId)).not.toContain('2024C9991');
+    expect(out.filers.map((f) => f.filerId)).not.toContain('9990212');
+    expect(out.filers.find((f) => f.filerId === '9990213')).toMatchObject({
+      officeText: 'STH',
+      district: '25',
+    });
+    expect(out.filers.find((f) => f.filerId === '9990214')).toMatchObject({
+      officeText: 'STS',
+      district: null,
+    });
+  });
+
   it("the current year's zip not yet published is skipped; an earlier year's absence fails", async () => {
     const adapter = makePaDosAdapter({ ...RECORDED, years: () => [2023, 2024, 2026] });
     const ctx = context(fakeFetcher(zips()));

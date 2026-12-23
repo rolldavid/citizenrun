@@ -48,6 +48,7 @@ const BEFORE_ACT_2025_283: IsoDate = '2025-05-05';
 const SOS = 'https://www.sos.alabama.gov/sites/default/files';
 const CALENDAR_2018 = `${SOS}/voter-pdfs/2018/2018AdministrativeCalendar.pdf`;
 const CALENDAR_2026 = `${SOS}/election-2026/AdminCalendar%20-2026.pdf`;
+const CALENDAR_2024 = `${SOS}/election-2024/2024AdminCalendar.pdf`;
 const HANDBOOK =
   'https://alaleg.gov/files/pdf/lsa/ALI/election_handbook/Elect_Hndbk_20th_edition/chapters/law-institute-final-chapter-2.pdf';
 const ACT_2025_283 =
@@ -66,6 +67,20 @@ function cite(
 function computed<T>(value: T, citation: Citation): Computed<T> {
   return { value, citation };
 }
+
+const PRIMARY_WITHDRAWAL_76 = cite(
+  'Ala. Code § 17-6-21(c)',
+  CALENDAR_2024,
+  'The deadline for persons who do not wish to accept nomination in a primary is 76 days before the date of the election. [§ 17-6-21(c)]',
+  SERVED_FROM,
+  '2024-12-31',
+);
+const PRIMARY_WITHDRAWAL_71 = cite(
+  'Ala. Code § 17-6-21(c)',
+  CALENDAR_2026,
+  'The deadline for persons who do not wish to accept nomination in a primary is 71 days before the date of the election. [§ 17-6-21(c)]',
+  '2025-01-01',
+);
 
 /** The 2018 primary, from the Secretary of State's 2018 administrative calendar. */
 const PRIMARY_2018: IsoDate = '2018-06-05';
@@ -154,6 +169,7 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
 }
 
 function partyPrimaryTrack(contest: ContestRef): TrackOut {
+  const year = Number(contest.date.slice(0, 4));
   return {
     track: 'party_primary',
     // Each party opens its own qualifying period; no statute read gives the first day.
@@ -164,13 +180,16 @@ function partyPrimaryTrack(contest: ContestRef): TrackOut {
     petitionDue: null,
     // The party sets its qualifying fee (§ 17-13-47).
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, SAME_MANNER),
     alternatives: [],
     whereToFile: computed(
       'the party’s state or county chairman, as for a candidate for public office',
       SAME_MANNER,
     ),
-    withdrawalDeadline: null,
+    withdrawalDeadline:
+      year <= 2024
+        ? computed(addDays(contest.date, -76), PRIMARY_WITHDRAWAL_76)
+        : computed(addDays(contest.date, -71), PRIMARY_WITHDRAWAL_71),
   };
 }
 

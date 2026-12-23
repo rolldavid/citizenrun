@@ -32,7 +32,42 @@ government_types:
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec4301.html'
+            quote: '"Municipal reviewing authority" means the municipal planning board, agency or office, or if none, the municipal officers.'
+            citation: '30-A M.R.S. 4301(12); municipal officers of a city are the mayor and aldermen or councilors, 30-A M.R.S. 2001(10)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec5721.html'
+            quote: 'A municipality may raise or appropriate money for any public purpose, including, but not limited to, the purposes specified in sections 5722 to 5728.'
+            citation: '30-A M.R.S. 5721'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec2671.html'
+            quote: 'Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.'
+            citation: '30-A M.R.S. 2671(1); municipal officers, 30-A M.R.S. 2001(10)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec2671.html'
+            quote: 'Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.'
+            citation: '30-A M.R.S. 2671(1); municipal officers, 30-A M.R.S. 2001(10)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec503-A.html'
+            quote: 'The municipal officers shall appoint election clerks by May 1st of each general election year to serve at each voting place during the time the polls are open and as counters after the polls close.'
+            citation: '21-A M.R.S. 503-A(3); municipal officers, 21-A M.R.S. 1(26)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec631-A.html'
+            quote: 'The municipal officers may, after public notice and hearing held at least 90 days before an election, and subject to the approval of the Secretary of State, consolidate voting places so that more than one voting district votes in the same voting place.'
+            citation: '21-A M.R.S. 631-A(2); municipal officers, 21-A M.R.S. 1(26)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec5706.html'
+            quote: 'As directed by the municipal officers, the treasurer shall invest all municipal funds, including reserve funds and trust funds'
+            citation: '30-A M.R.S. 5706; municipal officers, 30-A M.R.S. 2001(10)'
         pay: null
         pay_range: null
         benefits: null
@@ -185,7 +220,8 @@ government_types:
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2524.html
             quote: 'As soon as the moderator has been elected and sworn, the moderator shall preside over and supervise the voting at the meeting and may appoint a deputy moderator to assist the moderator.'
             citation: '30-A M.R.S. 2524(3), supervision of town meeting voting, including plantation meetings under 7006(1)(A) where applicable'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -404,7 +440,8 @@ government_types:
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec5603.html
             quote: 'The treasurer shall deposit all cash receipts in the bank within 10 days.'
             citation: '30-A M.R.S. 5603(2)(C), applied to plantations by 7006(1)(B)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -454,7 +491,12 @@ government_types:
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
         partisan: null
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec759.html'
+            quote: "Each tax collector shall, on the last day of each month, pay to the municipal treasurer all moneys collected by the tax collector, and once in 2 months at least shall exhibit to the municipal officers a just and true account of all moneys received on taxes committed to, and excise taxes collected by, the tax collector and produce the treasurer's receipt for money paid by the tax collector."
+            citation: '36 M.R.S. 759, applied to plantations by 30-A M.R.S. 7006(1)(B)'
         pay:
           local: true
         pay_range: null

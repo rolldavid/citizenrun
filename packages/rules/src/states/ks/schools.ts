@@ -277,7 +277,7 @@ function localTracks(
       petitionOpens: null,
       petitionDue: null,
       fee: computed({ kind: 'fixed', cents: 2_000 }, filing.fee),
-      signatures: null,
+      signatures: computed({ kind: 'none' }, filing.fee),
       alternatives: [
         {
           kind: 'petition_in_lieu_of_fee',
@@ -460,6 +460,13 @@ function emptyTrack(track: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
   };
 }
 
+const STATE_NOMINATION_WITHDRAWAL = cite(
+  'K.S.A. 25-306b(a)',
+  `${REVISOR}/ch25/025_003_0006b.html`,
+  'Except as provided by this section, no person who has been nominated by any means for any national, state, county or township office may be withdrawn from nomination after the day of the primary election.',
+  STATE_FROM,
+);
+
 function partyPrimaryTrack(year: number, holidays: StateHolidays): TrackOut {
   const late = LATE_REAPPORTIONMENT_YEARS.has(year);
   const deadline = late ? LATE_REAPPORTIONMENT_DEADLINE : STATE_DEADLINE;
@@ -468,6 +475,7 @@ function partyPrimaryTrack(year: number, holidays: StateHolidays): TrackOut {
     ...emptyTrack('party_primary', computed(closes, deadline)),
     closesTime: computed('12:00', deadline),
     fee: computed({ kind: 'fixed', cents: 2_500 }, STATE_FEE),
+    signatures: computed({ kind: 'none' }, STATE_FEE),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',
@@ -487,9 +495,11 @@ function independentTrack(year: number): TrackOut {
   return {
     ...emptyTrack('independent', computed(closes, INDEPENDENT_DEADLINE)),
     closesTime: computed('12:00', INDEPENDENT_DEADLINE),
+    fee: computed({ kind: 'none' }, INDEPENDENT_DEADLINE),
     // A district's 4% is capped at 5,000 and floored at 25 signers (§ 25-303(d)).
     signatures: computed({ kind: 'percent_of_registered', percent: 4 }, INDEPENDENT_SIGNATURES),
     whereToFile: INDEPENDENT_WHERE,
+    withdrawalDeadline: computed(augustPrimary(year), STATE_NOMINATION_WITHDRAWAL),
   };
 }
 
@@ -497,6 +507,8 @@ function writeInTrack(election: IsoDate): TrackOut {
   return {
     ...emptyTrack('write_in', computed(fourthMondayBefore(election), WRITE_IN_DEADLINE)),
     closesTime: computed('12:00', WRITE_IN_DEADLINE),
+    fee: computed({ kind: 'none' }, WRITE_IN_DEADLINE),
+    signatures: computed({ kind: 'none' }, WRITE_IN_DEADLINE),
     whereToFile: WRITE_IN_WHERE,
   };
 }

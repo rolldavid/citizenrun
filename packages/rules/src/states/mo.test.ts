@@ -219,7 +219,13 @@ const SUITE: StateSuiteInput = {
   declaredRules,
   // The Secretary of State's host, the Revisor of Statutes, and the county clerks whose dated
   // notices the party family's fixtures cite.
-  officialHosts: ['sos.mo.gov', 'revisor.mo.gov', 'carrollcountymo.gov', 'scottcountymo.com'],
+  officialHosts: [
+    'sos.mo.gov',
+    'revisor.mo.gov',
+    'carrollcountymo.gov',
+    'scottcountymo.com',
+    'www.stlouis-mo.gov',
+  ],
   partisanOfficeTypes: [
     ...new Set([
       ...STATEWIDE_PARTISAN_TYPES,

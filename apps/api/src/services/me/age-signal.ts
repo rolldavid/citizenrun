@@ -15,8 +15,8 @@ export type AgeSignalOutcome = { kind: 'adult' } | { kind: 'minor'; deletion: Ac
  * store signal). `adult` replaces the age record with the store's. `under_18` and `under_13`
  * suspend the account with the reason `under_18`, mark it deleting and enqueue account.delete and
  * the replay-log entry `user_suspended` in one transaction (`skipDeferral` only for `under_13`),
- * then log `account.age_minor` with the band. Nothing else of the signal is stored or logged
- * (D-350).
+ * then log `account.age_minor` with the band. For `under_13` the row and the entry also say so,
+ * until the row is deleted. Nothing else of the signal is stored or logged (D-350).
  */
 export async function recordAgeSignal(
   deps: Deps,
@@ -53,7 +53,12 @@ export async function recordAgeSignal(
     // Set before the deletion mark: the deletion job reads suspended_at.
     await tx
       .update(users)
-      .set({ suspendedAt: now, suspendedReason: 'under_18' })
+      .set({
+        suspendedAt: now,
+        suspendedReason: 'under_18',
+        // The finding itself, for a deletion that is restarted or restored (D-492).
+        ...(band === 'under_13' ? { under13: true } : {}),
+      })
       .where(eq(users.id, userId));
     const view = await startAccountDeletion(tx, enqueue, {
       userId,
@@ -64,7 +69,13 @@ export async function recordAgeSignal(
     // the account's suspended_reason for both minor bands.
     await enqueue(
       'replay.log',
-      { kind: 'user_suspended', targetId: userId, adminActionId: null, reason: 'under_18' },
+      {
+        kind: 'user_suspended',
+        targetId: userId,
+        adminActionId: null,
+        reason: 'under_18',
+        ...(band === 'under_13' ? { under13: true } : {}),
+      },
       { tx },
     );
     return view;

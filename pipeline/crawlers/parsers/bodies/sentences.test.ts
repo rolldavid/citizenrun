@@ -758,4 +758,204 @@ describe('sentences', () => {
       expect(only(page(excluded).findings, 'meeting_times'), excluded).toEqual([]);
     }
   });
+
+  it('recovers 1st & 3rd, slash-ordinal, every-2nd, and table-formatted meeting schedules while rejecting ambiguous or other-body tables', () => {
+    for (const [sentence, expected] of [
+      ['The City Council meets on the 1st & 3rd Tue at 6:30 PM.', ['evenings']],
+      ['Regular meetings convene 1st/3rd Mon at 7:00 p.m.', ['evenings']],
+      ['The Board of Trustees meets every 2nd & 4th Thu at 9:00 a.m.', ['daytime']],
+      ['Village Board meetings are held every 2nd Wed at 6:00 p.m.', ['evenings']],
+    ] as const) {
+      const read = page(sentence, 'meetings');
+      expect(only(read.findings, 'meeting_times'), sentence).toEqual([
+        { value: expected, target: 'members' },
+      ]);
+      expect(read.counts['meeting_no_time']).toBeUndefined();
+    }
+
+    // Key-value table rows (`Meeting Day | ...` followed by `Meeting Time | ...`).
+    const kvTableHtml = `<main><h1>City Council</h1><table>
+      <tr><th>Meeting Day</th><td>1st &amp; 3rd Tuesday of each month</td></tr>
+      <tr><th>Meeting Time</th><td>7:00 p.m.</td></tr>
+    </table></main>`;
+    const kvTable = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: kvTableHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(kvTable.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+    expect(readByCode(kvTable)).toBe(true);
+
+    // Heading-scoped schedule table where "Meeting" is in the heading and row has recurrence + time.
+    const scheduleTableHtml = `<main><h2>Regular Meeting Schedule</h2><table>
+      <tr><th>Day</th><th>Time</th><th>Location</th></tr>
+      <tr><td>1st &amp; 3rd Monday</td><td>6:30 PM</td><td>Council Chambers</td></tr>
+    </table></main>`;
+    const scheduleTable = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: scheduleTableHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(scheduleTable.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+    expect(readByCode(scheduleTable)).toBe(true);
+
+    // Consistent multi-row dated regular meeting schedule table (`Date | Time`).
+    const datedTableHtml = `<main><h2>2026 Regular Meeting Schedule</h2><table>
+      <tr><th>Date</th><th>Time</th></tr>
+      <tr><td>January 12, 2026</td><td>7:00 PM</td></tr>
+      <tr><td>February 9, 2026</td><td>7:00 PM</td></tr>
+      <tr><td>March 9, 2026</td><td>7:00 PM</td></tr>
+    </table></main>`;
+    const datedTable = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: datedTableHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(datedTable.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+    expect(readByCode(datedTable)).toBe(true);
+
+    // Rejects other-body tables, single-date tables, and mixed-time dated tables.
+    for (const badHtml of [
+      `<main><h2>Planning Commission Meeting Schedule</h2><table><tr><th>Day</th><th>Time</th></tr><tr><td>1st &amp; 3rd Monday</td><td>7:00 PM</td></tr></table></main>`,
+      `<main><h2>2026 Regular Meeting Schedule</h2><table><tr><th>Date</th><th>Time</th></tr><tr><td>January 12, 2026</td><td>7:00 PM</td></tr></table></main>`,
+      `<main><h2>2026 Regular Meeting Schedule</h2><table><tr><th>Date</th><th>Time</th></tr><tr><td>January 12, 2026</td><td>9:00 AM</td></tr><tr><td>February 9, 2026</td><td>7:00 PM</td></tr></table></main>`,
+      `<main><h2>Special Meetings</h2><table><tr><th>Date</th><th>Time</th></tr><tr><td>January 12, 2026</td><td>7:00 PM</td></tr><tr><td>February 9, 2026</td><td>7:00 PM</td></tr></table></main>`,
+    ]) {
+      const badRead = readBodyPage({
+        url: 'https://www.fixture.example.gov/meetings',
+        html: badHtml,
+        role: 'meetings',
+        today: TODAY,
+      });
+      expect(only(badRead.findings, 'meeting_times'), badHtml).toEqual([]);
+    }
+  });
+
+  it('recovers timezone continuations, once-a-month/quarterly recurrence, preceding/followup time sentences, and bulleted dated regular schedules', () => {
+    for (const [sentence, expected] of [
+      [
+        'The Board of Directors meets at 6:30 p.m. Mountain Time on the 2nd Thursday of each month.',
+        ['evenings'],
+      ],
+      [
+        'The City Council meets at 7:00 p.m. Eastern Standard Time on the 1st and 3rd Mondays.',
+        ['evenings'],
+      ],
+      [
+        'Regular meetings are held at 6:00 p.m. On the first and third Tuesdays of each month.',
+        ['evenings'],
+      ],
+      ['The Board meets once a month at 6:00 p.m.', ['evenings']],
+      ['The Board of Directors holds regular quarterly meetings at 9:00 a.m.', ['daytime']],
+      ['The Town Council meets two times per month at 7 pm.', ['evenings']],
+      [
+        'The City Council meets on the 1st and 3rd Tuesday of each month. The Council convenes at 6:30 p.m.',
+        ['evenings'],
+      ],
+      [
+        'Regular meetings are held on the second Monday of each month. Regular meetings are scheduled for 7:00 PM.',
+        ['evenings'],
+      ],
+      [
+        'All regular meetings begin at 6:00 p.m. Meetings are held on the first and third Tuesday of each month.',
+        ['evenings'],
+      ],
+      [
+        'Regular meetings are held on the second Tuesday of each month. Start Time - 6:30 p.m.',
+        ['evenings'],
+      ],
+    ] as const) {
+      const read = page(sentence, 'meetings');
+      expect(only(read.findings, 'meeting_times'), sentence).toEqual([
+        { value: expected, target: 'members' },
+      ]);
+      expect(read.counts['meeting_no_time']).toBeUndefined();
+    }
+
+    // Labelled follow-up ("Regular Meeting: 7:00 PM") after schedule sentence.
+    const labelledFollowupHtml =
+      '<main><p>Regular Meetings: First and Third Tuesdays of each month.</p><p>Regular Meeting: 7:00 PM</p></main>';
+    const labelledFollowup = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: labelledFollowupHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(labelledFollowup.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+
+    // Board of Directors Meetings heading + 4-column Date | Day | Time | Location table.
+    const fourColHtml = `<main><h2>Board of Directors Meetings</h2><table>
+      <tr><th>Date</th><th>Day</th><th>Time</th><th>Location</th></tr>
+      <tr><td>January 14, 2026</td><td>Wednesday</td><td>6:00 PM</td><td>District Hall</td></tr>
+      <tr><td>February 11, 2026</td><td>Wednesday</td><td>6:00 PM</td><td>District Hall</td></tr>
+    </table></main>`;
+    const fourCol = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: fourColHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(fourCol.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+
+    // Bulleted dated regular meeting schedule under "Meeting Dates & Times".
+    const bulletDatesHtml = `<main><h2>Meeting Dates &amp; Times</h2><ul>
+      <li>January 12, 2026 at 6:30 p.m.</li>
+      <li>February 9, 2026 at 6:30 p.m.</li>
+      <li>March 9, 2026 at 6:30 p.m.</li>
+    </ul></main>`;
+    const bulletDates = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: bulletDatesHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(bulletDates.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+
+    // "When We Meet" heading with intro line + recurrence + time.
+    const whenWeMeetHtml = `<main><h2>When We Meet</h2>
+      <p>All meetings are open to the public.</p>
+      <p>1st and 3rd Tuesday of each month at 7:00 p.m.</p>
+    </main>`;
+    const whenWeMeet = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: whenWeMeetHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(whenWeMeet.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+
+    // Still rejects mixed-time bulleted dates and non-governing schedules.
+    const mixedBulletHtml = `<main><h2>Meeting Dates &amp; Times</h2><ul>
+      <li>January 12, 2026 at 9:00 a.m.</li>
+      <li>February 9, 2026 at 6:30 p.m.</li>
+    </ul></main>`;
+    expect(
+      only(
+        readBodyPage({
+          url: 'https://www.fixture.example.gov/meetings',
+          html: mixedBulletHtml,
+          role: 'meetings',
+          today: TODAY,
+        }).findings,
+        'meeting_times',
+      ),
+    ).toEqual([]);
+  });
 });

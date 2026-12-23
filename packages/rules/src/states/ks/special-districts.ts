@@ -87,6 +87,12 @@ const WATER_ONE_WITHDRAWAL = cite(
   'No candidate shall be permitted to withdraw as a candidate after the deadline for filing such statements of candidacy. There shall be no primary election for members of the water district board.',
   L2015_CH88,
 );
+const WATER_ONE_FEE = cite(
+  'Johnson County Election Office, How to File (Water District)',
+  'https://www.jocoelection.org/candidates/how-file',
+  'Water District Term: 4 year Filing Fee: $20 When Offices are Elected: Odd numbered years in the fall Where to File: Election Office Filing/Withdraw Deadline: June 1st at 12:00-noon',
+  L2019_CH36,
+);
 
 const NOON = '12:00';
 
@@ -129,9 +135,8 @@ function waterOneTracks(contest: ContestRef, holidays: StateHolidays): readonly 
       closesTime: computed(NOON, WATER_ONE_DECLARATION),
       petitionOpens: null,
       petitionDue: null,
-      // No section read sets a filing fee for the water district board: not known yet.
-      fee: null,
-      signatures: null,
+      fee: computed({ kind: 'fixed', cents: 2000 }, WATER_ONE_FEE),
+      signatures: computed({ kind: 'none' }, WATER_ONE_WHERE),
       alternatives: [],
       whereToFile: computed('the county election officer', WATER_ONE_WHERE),
       withdrawalDeadline: computed(closes.value, WATER_ONE_WITHDRAWAL),

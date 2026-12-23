@@ -325,6 +325,7 @@ function partyPrimary(office: OfficeRef, year: number): TrackOut | null {
       ...track('party_primary', { value: published.closesOn, citation: published.citation }),
       opensOn: { value: published.opensOn, citation: published.citation },
       fee: feeOf(office),
+      signatures: { value: { kind: 'none' }, citation: published.citation },
     };
   }
   if (year < 2025) {
@@ -337,6 +338,7 @@ function partyPrimary(office: OfficeRef, year: number): TrackOut | null {
     opensOn: { value: opensOn, citation: ANNOUNCEMENT_WINDOW },
     closesTime: { value: SOS_CLOSES_AT, citation: SOS_HOURS },
     fee: feeOf(office),
+    signatures: { value: { kind: 'none' }, citation: ANNOUNCEMENT_WINDOW },
     whereToFile: { value: 'Secretary of State', citation: FILE_WITH_SOS },
     withdrawalDeadline: {
       value: addDays(closesOn, WITHDRAWAL_DAYS_AFTER_CLOSE),
@@ -396,7 +398,10 @@ function writeIn(office: OfficeRef, general: IsoDate): TrackOut {
       ? writeInRecipient(general, 'Secretary of State', FILE_WITH_SOS)
       : null,
     fee: year >= 2026 ? { value: { kind: 'none' }, citation: WRITE_IN_NO_FEE } : null,
-    signatures: year >= 2026 ? { value: { kind: 'none' }, citation: WRITE_IN_NO_FEE } : null,
+    signatures:
+      year >= 2026
+        ? { value: { kind: 'none' }, citation: WRITE_IN_NO_FEE }
+        : { value: { kind: 'none' }, citation: WRITE_IN_DUE },
   };
 }
 

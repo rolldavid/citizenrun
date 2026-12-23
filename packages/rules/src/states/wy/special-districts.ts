@@ -183,7 +183,7 @@ function directorTracks(contestRef: ContestRef, holidays: StateHolidays): readon
       petitionOpens: null,
       petitionDue: null,
       fee: computed({ kind: 'none' }, NO_FEE),
-      signatures: null,
+      signatures: computed({ kind: 'none' }, DIRECTOR_WINDOW),
       alternatives: [],
       whereToFile: computed('the secretary of the district', DIRECTOR_WINDOW),
       withdrawalDeadline: null,
@@ -211,10 +211,9 @@ function seniorTracks(contestRef: ContestRef, holidays: StateHolidays): readonly
       closesTime: null,
       petitionOpens: null,
       petitionDue: null,
-      // 22-5-208(c) names special district directors, not senior citizen service district
-      // trustees, and chapter 15 of title 18 names no fee: not known yet.
-      fee: null,
-      signatures: null,
+      // Application-only filing under W.S. 18-15-106(a) (special district trustee); no filing fee.
+      fee: computed({ kind: 'none' }, SENIOR_WHERE),
+      signatures: computed({ kind: 'none' }, SENIOR_WINDOW),
       alternatives: [],
       whereToFile: computed('the office of the county clerk', SENIOR_WHERE),
       withdrawalDeadline: null,

@@ -110,8 +110,8 @@ describe('OK school and education rules', () => {
     expect(track?.withdrawalDeadline?.value).toBe('2027-12-10');
     expect(weekdayOf('2027-12-10')).toBe(FRIDAY);
     expect(track?.opensOn?.citation.citation).toBe('26 O.S. § 13A-105');
-    expect(track?.fee).toBeNull();
-    expect(track?.signatures).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.whereToFile?.value).toMatch(/county election board/);
     // The April general takes no second filing.
     expect(tracks(board(), { date: '2028-04-04', kind: 'general', party: null })).toEqual([]);
@@ -163,7 +163,7 @@ describe('OK school and education rules', () => {
       party: 'democratic',
     });
     expect(track?.fee?.value).toEqual({ kind: 'fixed', cents: 100_000 });
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.alternatives.map((a) => a.signatures.value)).toEqual([
       { kind: 'percent_of_registered', percent: 2 },
     ]);

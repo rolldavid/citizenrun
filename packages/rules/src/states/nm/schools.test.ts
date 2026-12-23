@@ -367,6 +367,7 @@ describe('NM school and education rules', () => {
       base: 'last_governor',
     });
     expect(party?.signatures?.citation.citation).toBe('NMSA 1978, § 1-8-33(C)');
+    expect(party?.fee?.value).toEqual({ kind: 'none' });
     expect(party?.whereToFile?.value).toBe(
       'the county clerk of the county in which the candidate resides',
     );
@@ -382,7 +383,9 @@ describe('NM school and education rules', () => {
       ['independent', '2028-06-29', '2028-06-29', '2028-08-29'],
       ['write_in', '2028-06-29', '2028-06-29', '2028-08-29'],
     ]);
+    expect(general[0]?.fee?.value).toEqual({ kind: 'none' });
     expect(general[0]?.signatures).toBeNull();
+    expect(general[1]?.fee?.value).toEqual({ kind: 'none' });
     expect(general[1]?.signatures?.value).toEqual({
       kind: 'percent_of_votes',
       percent: 1,
@@ -393,6 +396,7 @@ describe('NM school and education rules', () => {
       { date: '2022-06-07', kind: 'primary', party: 'democratic' },
       PEC_2,
     );
+    expect(party2022?.fee).toBeNull();
     expect(party2022?.signatures).toBeNull();
   });
 

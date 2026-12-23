@@ -195,7 +195,24 @@ describe('WY statewide part', () => {
         percent: 2,
         base: 'last_same_office',
       });
-      // A statewide office's base (2% of the vote for representative in Congress) has no rule kind.
+      // For U.S. House, 2% of the votes cast for representative in Congress is last_same_office.
+      const [usHouse] = rules.filingTracks({
+        office: office({
+          templateKey: 'us-house',
+          officeTypeId: 'us-house',
+          jurisdictionKind: 'state',
+          partisan: true,
+          schedule: 'wy_state_even',
+          trackSet: 'wy_partisan',
+        }),
+        contest: general('2026-11-03'),
+      });
+      expect(usHouse?.signatures?.value).toEqual({
+        kind: 'percent_of_votes',
+        percent: 2,
+        base: 'last_same_office',
+      });
+      // Other statewide offices use 2% of the U.S. House vote, which has no rule kind.
       const [officer] = rules.filingTracks({ office: treasurer, contest: general('2026-11-03') });
       expect(officer?.closesOn.value).toBe('2026-08-24');
       expect(officer?.signatures).toBeNull();
@@ -204,13 +221,19 @@ describe('WY statewide part', () => {
   });
 
   it('no closing hour without a source', () => {
-    // 22-5-209 and 22-5-307 state no hour; the calendars' "5:00 PM" is not the cited text (LR-2).
+    // Primary filing closes at 5:00 PM per the Secretary of State's election calendar; independent
+    // petitions carry no closing hour where no source states one.
     for (const fixtureCase of WY_STATEWIDE_FIXTURES.flatMap((f) => f.cases)) {
       for (const track of rules.filingTracks({
         office: office(fixtureCase.office),
         contest: fixtureCase.contest,
       })) {
-        expect(track.closesTime, fixtureCase.id).toBeNull();
+        if (track.track === 'party_primary') {
+          expect(track.closesTime?.value, fixtureCase.id).toBe('17:00');
+          expect(track.closesTime?.citation.quote, fixtureCase.id).toContain('5:00 PM');
+        } else {
+          expect(track.closesTime, fixtureCase.id).toBeNull();
+        }
       }
     }
   });

@@ -94,7 +94,8 @@ export function cspInputs(
 
 /** The shell's policy, its directives in the table's order (L-csp). */
 export function buildShellCsp(inputs: CspInputs): string {
-  const connect = ["'self'", inputs.wsOrigin, inputs.mediaOrigin];
+  // blob: is the prepared photo, which the uploader reads back with fetch (D-1076).
+  const connect = ["'self'", 'blob:', inputs.wsOrigin, inputs.mediaOrigin];
   if (inputs.tilesOrigin !== null) {
     connect.push(inputs.tilesOrigin);
   }

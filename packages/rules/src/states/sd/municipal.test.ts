@@ -49,7 +49,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures: SD_MUNICIPAL_FIXTURES,
   declaredRules,
-  officialHosts: ['sdsos.gov', 'sdlegislature.gov', 'siouxfalls.gov'],
+  officialHosts: ['sdsos.gov', 'sdlegislature.gov', 'siouxfalls.gov', 'www.scstatehouse.gov'],
   // Municipal ballots carry no party designation (SDCL 9-13-21).
   partisanOfficeTypes: [],
   partyPrimaryExempt: false,

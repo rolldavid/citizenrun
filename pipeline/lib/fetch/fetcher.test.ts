@@ -1936,6 +1936,37 @@ describe('collection modes (D-1005)', () => {
     expect(logged?.raw).not.toContain('/page');
   });
 
+  it('a provisional unread browser crawl_host on another path does not block a reviewed plain-HTTP directory adapter', async () => {
+    const charterUrl = `https://${HOST}/government/charter`;
+    const dirUrl = `https://${HOST}/directory`;
+    const { fetcher, transport } = await modeFetcher({
+      rules: [
+        {
+          ...modeRule('browser', charterUrl),
+          sourceId: 'provisional-charter',
+          hosts: [HOST],
+          reason: 'refused_plain_client',
+          termsReadOn: null,
+        },
+        {
+          ...modeRule('http', dirUrl),
+          sourceId: 'reviewed-directory',
+          hosts: [HOST],
+          reason: null,
+          termsReadOn: '2026-12-22',
+        },
+      ],
+      browser: false,
+      termsUnread: ['provisional-charter'],
+    });
+    expect((await fetcher.fetch({ url: dirUrl, class: 'adapter' })).kind).toBe('ok');
+    expect(transport.pages(HOST).map((req) => req.path)).toEqual(['/directory']);
+    expect(await fetcher.fetch({ url: charterUrl, class: 'crawl' })).toEqual({
+      kind: 'disallowed',
+      reason: 'terms_unread',
+    });
+  });
+
   it("with a browser it calls the path's render, and download for a download", async () => {
     const { path, calls } = fakePath();
     const { fetcher, transport, opened } = await modeFetcher({
@@ -2600,5 +2631,146 @@ describe('per-request pre-answer headers timeout', () => {
     );
     expect(extended).toMatchObject({ kind: 'streamed', status: 200 });
     expect(bodyText).toBe('col\nval\n');
+  });
+});
+
+describe('live fetch soft-block and magic-byte guard', () => {
+  it('blocks HTTP 200 Cloudflare, Akamai, and DataDome soft-block HTML and never caches them', async () => {
+    const responses: Record<
+      string,
+      { body: Uint8Array; contentType: string; withLength?: boolean }
+    > = {
+      '/cf.pdf': {
+        body: Buffer.from(
+          '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body>Enable JavaScript and cookies to continue</body></html>',
+          'utf8',
+        ),
+        contentType: 'text/html',
+      },
+      '/akamai.xlsx': {
+        body: Buffer.from(
+          '<html><body><h1>Access Denied</h1><p>Reference #18.abc123</p></body></html>',
+          'utf8',
+        ),
+        contentType: 'text/html',
+      },
+      '/datadome.json': {
+        body: Buffer.from(
+          '<!DOCTYPE html><html><head><script src="https://geo.captcha-delivery.com/captcha/"></script></head><body>DataDome</body></html>',
+          'utf8',
+        ),
+        contentType: 'text/html',
+      },
+      '/maintenance.csv': {
+        body: Buffer.from('<!DOCTYPE html><html><body><h1>Maintenance</h1></body></html>', 'utf8'),
+        contentType: 'text/html',
+      },
+      '/valid.pdf': {
+        body: Buffer.from('%PDF-1.7\n%valid\n', 'utf8'),
+        contentType: 'application/pdf',
+      },
+      '/valid.xlsx': {
+        body: new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00]),
+        contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      },
+    };
+
+    const makeTestFetcher = async (host: string) => {
+      const stateDir = await tempStateDir();
+      const bucket = createMemoryBucket();
+      const { log } = captureLogger();
+      const fetcher = createFetcher({
+        transport: {
+          send: (req) => {
+            const path = new URL(req.url).pathname;
+            if (path === '/robots.txt') {
+              return Promise.resolve({ status: 404, headers: new Headers(), body: null });
+            }
+            const entry = responses[path];
+            if (entry === undefined) {
+              return Promise.resolve({ status: 404, headers: new Headers(), body: null });
+            }
+            const headers = new Headers({ 'content-type': entry.contentType });
+            if (entry.withLength) {
+              headers.set('content-length', String(entry.body.byteLength));
+            }
+            return Promise.resolve({
+              status: 200,
+              headers,
+              body: (async function* () {
+                await Promise.resolve();
+                yield entry.body;
+              })(),
+            });
+          },
+        },
+        clock: new TestClock(),
+        bucket,
+        log,
+        isCi: false,
+        userAgent: userAgent('0.0.0-test'),
+        repoRoot: repoRoot(),
+        hostRules: { forbiddenHosts: [], resultsHosts: [], keyedApis: [] },
+        apiKeys: {},
+        zoneForState: () => null,
+        electionDatesForState: () => [],
+        stateDir,
+      });
+      return { fetcher, bucket, url: (p: string) => `https://${host}${p}` };
+    };
+
+    // 1. Cloudflare soft-block HTML disguised as HTTP 200 PDF via fetch()
+    const cf = await makeTestFetcher('cf.example.gov');
+    expect(
+      await cf.fetcher.fetch({ url: cf.url('/cf.pdf'), class: 'adapter', expectedKind: 'pdf' }),
+    ).toEqual({ kind: 'challenge', status: 200, marker: 'cloudflare' });
+    expect(cf.bucket.keys().filter((k) => k.startsWith('cache/raw/'))).toEqual([]);
+
+    // 2. Akamai soft-block HTML disguised as HTTP 200 XLSX via chunked download() (no Content-Length)
+    const ak = await makeTestFetcher('ak.example.gov');
+    expect(
+      await ak.fetcher.download(
+        { url: ak.url('/akamai.xlsx'), class: 'dataset', expectedKind: 'xlsx' },
+        'datasets/ak/2026/file.xlsx',
+      ),
+    ).toEqual({ kind: 'challenge', status: 200, marker: 'akamai' });
+    expect(await ak.bucket.head('datasets/ak/2026/file.xlsx')).toBeNull();
+
+    // 3. DataDome soft-block HTML disguised as HTTP 200 JSON via fetch()
+    const dd = await makeTestFetcher('dd.example.gov');
+    expect(
+      await dd.fetcher.fetch({
+        url: dd.url('/datadome.json'),
+        class: 'adapter',
+        expectedKind: 'json',
+      }),
+    ).toEqual({ kind: 'challenge', status: 200, marker: 'datadome' });
+    expect(dd.bucket.keys().filter((k) => k.startsWith('cache/raw/'))).toEqual([]);
+
+    // 4. Generic maintenance HTML disguised as CSV returns unexpected_payload without caching or stopping host
+    const okHost = await makeTestFetcher('ok.example.gov');
+    expect(
+      await okHost.fetcher.fetch({
+        url: okHost.url('/maintenance.csv'),
+        class: 'adapter',
+        expectedKind: 'csv',
+      }),
+    ).toEqual({ kind: 'error', status: 200, reason: 'unexpected_payload' });
+    expect(okHost.bucket.keys().filter((k) => k.startsWith('cache/raw/'))).toEqual([]);
+
+    // 5. Valid PDF and XLSX on the same host succeed and are stored cleanly
+    const pdfRes = await okHost.fetcher.fetch({
+      url: okHost.url('/valid.pdf'),
+      class: 'adapter',
+      expectedKind: 'pdf',
+    });
+    expect(pdfRes.kind).toBe('ok');
+
+    const xlsxRes = await okHost.fetcher.download(
+      { url: okHost.url('/valid.xlsx'), class: 'dataset', expectedKind: 'xlsx' },
+      'datasets/ok/2026/valid.xlsx',
+    );
+    expect(xlsxRes.kind).toBe('ok');
+    expect(await okHost.bucket.head('datasets/ok/2026/valid.xlsx')).not.toBeNull();
   });
 });

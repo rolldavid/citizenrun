@@ -383,15 +383,22 @@ describe('South Carolina statute pass, statewide', () => {
       const rows = powersOf(entry.title)
         .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
         .sort();
-      const own = entry.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort();
+      const seen = new Set<string>();
+      const own = entry.powers
+        .filter((p) => {
+          if (seen.has(p.power)) return false;
+          seen.add(p.power);
+          return true;
+        })
+        .map((p) => [p.power, p.relevance, p.quote, p.source_url])
+        .sort();
       expect(rows, entry.key).toEqual(own);
     }
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // Chapter 5 of title 1 and title 7 give the Secretary of State no power an id names (the State
-    // Election Commission runs elections, 7-3-10 and 7-3-20): the list stays empty, so the type's
-    // two defaults stay, unquoted.
+    // The Secretary of State carries its cited S.C. Code § 7-17-300 canvass-recording duty in
+    // place of the two unquoted national defaults.
     expect(
       powersOf('Secretary of State of South Carolina').map((p) => [
         p.power_id,
@@ -399,13 +406,31 @@ describe('South Carolina statute pass, statewide', () => {
         p.quote,
       ]),
     ).toEqual([
-      ['election-administration', 3, null],
-      ['election-rules-enforcement', 3, null],
+      [
+        'election-administration',
+        1,
+        'The Secretary of State shall record in his office, in a book to be kept by him for that purpose, each certified statement and determination which shall be delivered to him by the Board of State Canvassers and every dissent or protest that shall have been delivered to him by a canvasser.',
+      ],
     ]);
-    // The Lieutenant Governor (1-3-620, a part-time office) and the Commissioner of Agriculture
-    // (chapter 3 of title 46) hold no power an id names, and their type has no default.
-    expect(powersOf('Lieutenant Governor of South Carolina')).toEqual([]);
-    expect(powersOf('South Carolina Commissioner of Agriculture')).toEqual([]);
+    // The Lieutenant Governor and Commissioner of Agriculture carry their cited constitutional and
+    // statutory powers.
+    expect(
+      powersOf('Lieutenant Governor of South Carolina').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+      ]),
+    ).toEqual([['state-legislation', 1, 'https://www.scstatehouse.gov/scconstitution/A04.pdf']]);
+    expect(
+      powersOf('South Carolina Commissioner of Agriculture').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+      ]),
+    ).toEqual([
+      ['public-health-programs', 2, CODE('t46c003')],
+      ['soil-water-conservation', 1, CODE('t46c003')],
+    ]);
   });
 
   it('uses the current annual base salary and its chamber citation on every district', async () => {

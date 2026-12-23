@@ -84,6 +84,11 @@ const CLOSING_HOUR = cite(
   `${REVISOR}204B.09`,
   'No affidavit or petition shall be accepted later than 5:00 p.m. on the last day for filing.',
 );
+const COUNTY_FEE = cite(
+  'Minn. Stat. 204B.11, subd. 1; Minn. Stat. 383B.68, subd. 3',
+  `${REVISOR}204B.11`,
+  '(4) for a county office, $50',
+);
 const SWCD_FEE = cite(
   'Minn. Stat. 204B.11, subd. 1',
   `${REVISOR}204B.11`,
@@ -264,6 +269,7 @@ function writeIn(general: IsoDate, primary: IsoDate): TrackOut {
     opensOn: computed(daysBefore(primary, 84), rule.citation),
     closesOn: computed(daysBefore(general, rule.lastDayBefore), rule.citation),
     closesTime: computed('17:00', WRITE_IN_HOUR),
+    signatures: computed<SignatureRule>({ kind: 'none' }, rule.citation),
     whereToFile: computed('the filing office for the office sought', WRITE_IN_WHERE),
   });
 }
@@ -292,6 +298,7 @@ function countyFilingTracks(office: OfficeRef, contest: ContestRef): readonly Tr
         const closes = daysBefore(contest.date, 70);
         return [
           affidavit(contest.date, COUNTY_PERIOD, {
+            fee: computed({ kind: 'fixed', cents: 5000 }, COUNTY_FEE),
             signatures: computed<SignatureRule>({ kind: 'none' }, BY_PRIMARY),
             whereToFile: computed('the county auditor', COUNTY_AUDITOR),
             withdrawalDeadline: computed(addDays(closes, 2), WITHDRAWAL),

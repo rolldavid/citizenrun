@@ -35,8 +35,10 @@ import {
   LAWS_2023_FROM,
   OTHER_FILING_DAY,
   OTHER_SIGNATURES,
+  PETITION_OFFICE_NO_FEE,
   PRIMARY_WITHDRAWAL,
   PRIMARY_WRITE_IN,
+  PRIMARY_WRITE_IN_PETITION,
   partisanContests,
   twentyThirdDayAfterPrimary,
 } from './statewide.ts';
@@ -238,7 +240,7 @@ function pecPartyPrimary(contest: ContestRef): TrackOut {
     closesTime: computed(PEC_CLOSE, OTHER_FILING_DAY),
     petitionOpens: null,
     petitionDue: day,
-    fee: null,
+    fee: contest.date >= LAWS_2023_FROM ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
     signatures:
       contest.date < LAWS_2023_FROM
         ? null
@@ -261,18 +263,23 @@ function pecWriteIn(contest: ContestRef, holidays: StateHolidays): TrackOut {
     ? nthWeekdayOfMonth(year, 3, TUESDAY, 3)
     : twentyThirdDayAfterPrimary(year, holidays);
   const day = computed(date, citation);
-  const generalPetition = !primary && contest.date >= LAWS_2023_FROM;
+  const after2023 = contest.date >= LAWS_2023_FROM;
   return {
     track: 'write_in',
     opensOn: day,
     closesOn: day,
     closesTime: computed(PEC_CLOSE, citation),
     petitionOpens: null,
-    petitionDue: generalPetition ? day : null,
-    fee: null,
-    signatures: generalPetition
-      ? computed({ kind: 'percent_of_votes', percent: 1, base: 'last_governor' }, citation)
-      : null,
+    petitionDue: after2023 ? day : null,
+    fee: after2023 ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
+    signatures: !after2023
+      ? null
+      : primary
+        ? computed(
+            { kind: 'percent_of_votes', percent: 2, base: 'last_governor' },
+            PRIMARY_WRITE_IN_PETITION,
+          )
+        : computed({ kind: 'percent_of_votes', percent: 1, base: 'last_governor' }, citation),
     alternatives: [],
     whereToFile: PEC_WHERE,
     withdrawalDeadline: primary
@@ -295,7 +302,7 @@ function pecIndependent(contest: ContestRef, holidays: StateHolidays): TrackOut 
     closesTime: computed(PEC_CLOSE, INDEPENDENT_DAY),
     petitionOpens: null,
     petitionDue: day,
-    fee: null,
+    fee: contest.date >= LAWS_2023_FROM ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
     signatures: null,
     alternatives: [],
     whereToFile: PEC_WHERE,

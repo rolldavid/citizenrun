@@ -1,7 +1,8 @@
-import type { Tx } from '@citizenrun/db';
+import type { FlagsAhead, Tx } from '@citizenrun/db';
 import { newId } from '@citizenrun/shared';
 import type { PersonReply } from '@citizenrun/shared';
 import { replyShown } from '@citizenrun/shared/record';
+import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
@@ -39,12 +40,24 @@ async function issueExists(tx: Tx, issueId: string): Promise<boolean> {
 }
 
 /** Whether the person's tools state has candidate tools on; no tools state is off. */
-async function candidateToolsOn(deps: Deps, toolsState: string | null): Promise<boolean> {
+async function candidateToolsOn(flags: FlagsAhead, toolsState: string | null): Promise<boolean> {
   if (toolsState === null) {
     return false;
   }
-  const rule = await flagsOf(deps).stateRule(toolsState);
+  const rule = await flags.stateRule(toolsState);
   return rule?.candidateTools === true;
+}
+
+/** What putPersonReply reads on the pool, so it is read before the caller's transaction opens. */
+export type ReplyAhead = { ctx: RecordContext; flags: FlagsAhead };
+
+/** Reads the record context and the state rules for putPersonReply; call it outside a transaction. */
+export async function readReplyAhead(deps: Deps, now: Date): Promise<ReplyAhead> {
+  const [ctx, flags] = await Promise.all([
+    resolveRecordContext(deps, now),
+    flagsOf(deps).readAhead(),
+  ]);
+  return { ctx, flags };
 }
 
 /**
@@ -54,10 +67,9 @@ async function candidateToolsOn(deps: Deps, toolsState: string | null): Promise<
  */
 export async function putPersonReply(
   tx: Tx,
-  deps: Deps,
+  { ctx, flags }: ReplyAhead,
   input: { viewerId: string; personId: string; issueId: string; text: string; now: Date },
 ): Promise<ReplyResult> {
-  const ctx = await resolveRecordContext(deps, input.now);
   // L-person-resolve inside: unknown and roster-only are not found, a merged id is its survivor.
   const section = await resolveRecordSection(tx, ctx, input.personId);
   if (section === 'not_found' || !(await issueExists(tx, input.issueId))) {
@@ -66,7 +78,7 @@ export async function putPersonReply(
   if (section.person.claimedBy !== input.viewerId) {
     return FORBIDDEN;
   }
-  const toolsOn = await candidateToolsOn(deps, section.person.toolsState);
+  const toolsOn = await candidateToolsOn(flags, section.person.toolsState);
   if (!replyShown(ctx, section.scope.scope, toolsOn)) {
     return { ok: false, status: 403, code: 'candidate_tools_off' };
   }

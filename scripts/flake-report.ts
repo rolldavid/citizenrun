@@ -1,15 +1,19 @@
 // Flaky end-to-end tests made visible (TEST-flake-report):
 //   tsx scripts/flake-report.ts [--report <path>]
-// Reads Playwright's JSON report and prints one GitHub warning line per test that passed only on
-// a retry. It exits 0 whatever it finds, since the suite's own exit code already says whether it
-// failed, and 1 only when the report cannot be read.
+// Reads Playwright's JSON report and prints one GitHub warning line per flaky test: one that
+// passed only on a retry, or one whose final attempt failed only on screenshot comparisons after an
+// earlier attempt failed another way (the e2e verdict forgives it as screenshot-only). It exits 0
+// whatever it finds, since the suite's own exit code already says whether it failed, and 1 only
+// when the report cannot be read.
 import { existsSync, realpathSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { judgeUnexpected } from './ci-timing/e2e-verdict.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
-export type FlakyTest = { file: string; title: string; project: string };
+/** A flaky test; `cause` is what an earlier attempt failed on when the final one differed only in screenshots. */
+export type FlakyTest = { file: string; title: string; project: string; cause?: string };
 
 const DEFAULT_REPORT = 'apps/mobile/test-results/results.json';
 
@@ -25,18 +29,28 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-/** Every test of the report whose status is `flaky`, with its spec's file and title, in report order. */
+/**
+ * Every flaky test of the report, with its spec's file and title, in report order: each test whose
+ * status is `flaky`, and each `unexpected` one whose final attempt failed only on screenshots after
+ * an earlier attempt failed another way.
+ */
 export function flakyTests(report: unknown): FlakyTest[] {
   const found: FlakyTest[] = [];
   const walk = (suite: Record<string, unknown>): void => {
     for (const spec of records(suite.specs)) {
       for (const test of records(spec.tests)) {
+        const named = {
+          file: text(spec.file),
+          title: text(spec.title),
+          project: text(test.projectName),
+        };
         if (test.status === 'flaky') {
-          found.push({
-            file: text(spec.file),
-            title: text(spec.title),
-            project: text(test.projectName),
-          });
+          found.push(named);
+        } else if (test.status === 'unexpected') {
+          const judgement = judgeUnexpected(test);
+          if (judgement.kind === 'screenshots' && judgement.earlierCause !== null) {
+            found.push({ ...named, cause: judgement.earlierCause });
+          }
         }
       }
     }
@@ -53,7 +67,8 @@ export function flakyTests(report: unknown): FlakyTest[] {
 }
 
 export function warningLine(test: FlakyTest): string {
-  return `::warning title=Flaky test::${test.file} > ${test.title} [${test.project}]`;
+  const cause = test.cause === undefined ? '' : `: an earlier attempt failed: ${test.cause}`;
+  return `::warning title=Flaky test::${test.file} > ${test.title} [${test.project}]${cause}`;
 }
 
 export async function main(argv: readonly string[]): Promise<number> {

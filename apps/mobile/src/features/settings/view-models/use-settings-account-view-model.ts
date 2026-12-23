@@ -1,7 +1,7 @@
 import type { SessionInfo } from '@citizenrun/shared';
 import { useEffect, useRef } from 'react';
 
-import { useEmailCodeFlow, useLogoutEverywhere } from '@/features/auth';
+import { useEmailCodeFlow, useLogoutEverywhere, useReauth } from '@/features/auth';
 import { useMe, writeMeToCache } from '@/features/system';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
@@ -22,7 +22,12 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
     closeFlow.current?.();
   };
 
-  const flow = useEmailCodeFlow({ intent: 'add_email', onVerified });
+  const reauth = useReauth();
+  const flow = useEmailCodeFlow({
+    intent: 'add_email',
+    onVerified,
+    onRecentSignInRequired: reauth.openFor,
+  });
   const logoutAll = useLogoutEverywhere();
 
   useEffect(() => {
@@ -45,7 +50,13 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
         ? null
         : {
             me,
-            addEmail: { stage: flow.stage, email: flow.email, code: flow.code },
+            addEmail: {
+              // One sheet at a time: this one comes back, with its code, once the other closes.
+              stage: reauth.vm.open ? 'closed' : flow.stage,
+              email: flow.email,
+              code: flow.code,
+            },
+            reauth: reauth.vm,
             logoutAll: { status: logoutAll.status, errorCode: logoutAll.errorCode },
             onOpenAddEmail: flow.open,
             onCloseAddEmail: flow.close,

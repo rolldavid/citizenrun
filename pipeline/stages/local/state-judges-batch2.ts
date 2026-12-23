@@ -1,0 +1,203 @@
+// Places sitting judges from the batch-2 statewide appellate and trial-court directory adapters
+// onto their exact non-placeholder judicial offices in `s09-local`.
+import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
+import { z } from 'zod';
+import { AZ_APPELLATE_JUDGES } from '../../sources/state-local-rosters/az-appellate-judges.ts';
+import { AZ_MARICOPA_JUDGES } from '../../sources/state-local-rosters/az-maricopa-judges.ts';
+import { GA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ga-appellate-judges.ts';
+import { ID_TRIAL_JUDGES } from '../../sources/state-local-rosters/id-trial-judges.ts';
+import { IL_SUPREME_COURT } from '../../sources/state-local-rosters/il-supreme-court.ts';
+import { KY_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ky-appellate-judges.ts';
+import { MT_SUPREME_COURT } from '../../sources/state-local-rosters/mt-supreme-court.ts';
+import { OH_SUPREME_COURT } from '../../sources/state-local-rosters/oh-supreme-court.ts';
+import { OR_JUDGES } from '../../sources/state-local-rosters/or-judges.ts';
+import { PA_MDJ } from '../../sources/state-local-rosters/pa-magisterial-judges.ts';
+import { SD_SUPREME_COURT } from '../../sources/state-local-rosters/sd-supreme-court.ts';
+import { WA_COURTS } from '../../sources/state-local-rosters/wa-courts.ts';
+import type { RosterHolding } from '../s09-local.ts';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
+import type { DirectoryHolder, RosterRead, StoredDirectories } from './state.ts';
+
+const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
+  AZ: [AZ_APPELLATE_JUDGES.key, AZ_MARICOPA_JUDGES.key],
+  GA: [GA_APPELLATE_JUDGES.key],
+  ID: [ID_TRIAL_JUDGES.key],
+  IL: [IL_SUPREME_COURT.key],
+  KY: [KY_APPELLATE_JUDGES.key],
+  MT: [MT_SUPREME_COURT.key],
+  OH: [OH_SUPREME_COURT.key],
+  OR: [OR_JUDGES.key],
+  PA: [PA_MDJ.key],
+  SD: [SD_SUPREME_COURT.key],
+  WA: [WA_COURTS.key],
+};
+
+const ALL_BATCH2_KEYS: ReadonlySet<string> = new Set(Object.values(BATCH2_KEYS_BY_STATE).flat());
+
+const JUDICIAL_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'state-appellate-judge',
+  'trial-judge',
+  'justice-of-the-peace',
+]);
+
+const IsoDateSchema = z.iso.date();
+
+/** True when `directory` is one of the batch-2 judicial roster directory keys. */
+export function isStateJudgeBatch2Directory(directory: string): boolean {
+  return ALL_BATCH2_KEYS.has(directory);
+}
+
+/** True when `state` has one or more batch-2 judicial roster readers. */
+export function hasStateJudgeBatch2(state: string): boolean {
+  return BATCH2_KEYS_BY_STATE[state] !== undefined;
+}
+
+function fullIsoDate(value: string | null | undefined): string | null {
+  return value !== null && value !== undefined && IsoDateSchema.safeParse(value).success
+    ? value
+    : null;
+}
+
+export type StateJudgesBatch2Input = {
+  readonly read: RosterRead<StoredDirectories>;
+  readonly now: Date;
+  readonly refs: readonly OfficeRefRow[];
+  readonly records: ReadonlyMap<string, BOffice>;
+  readonly units: readonly BJurisdiction[];
+  readonly blocked: ReadonlySet<string>;
+};
+
+/**
+ * Matches stored batch-2 judicial directory rows onto their exact non-placeholder judicial offices
+ * for `read.state`. Never overfills an office's seat count and skips blocked or ambiguous offices.
+ */
+export function stateJudgeSeatsBatch2(input: StateJudgesBatch2Input): RosterHolding[] {
+  const { read, now, refs, records, units, blocked } = input;
+  if (read.source !== 'directories') return [];
+
+  const keys = BATCH2_KEYS_BY_STATE[read.state];
+  if (!keys || keys.length === 0) return [];
+
+  const readAtMs = Date.parse(read.read_at);
+  if (!Number.isFinite(readAtMs) || readAtMs > now.getTime()) return [];
+
+  const activeCountyByKey = new Map<string, string>();
+  for (const unit of units) {
+    if (unit.state === read.state && unit.kind === 'county' && unit.census_active) {
+      activeCountyByKey.set(unit.source_key, unit.name);
+    }
+  }
+
+  const stateOfficesByTitle = new Map<string, OfficeRefRow[]>();
+  const countyOfficesByKey = new Map<string, OfficeRefRow[]>();
+
+  for (const ref of refs) {
+    if (!JUDICIAL_OFFICE_TYPES.has(ref.office_type_id)) continue;
+    const office = records.get(ref.slug);
+    if (
+      !office ||
+      office.placeholder ||
+      office.slug !== ref.slug ||
+      office.source_key !== ref.slug ||
+      office.office_type_id !== ref.office_type_id ||
+      ref.seats < 1 ||
+      office.seats !== ref.seats
+    ) {
+      continue;
+    }
+
+    if (ref.jurisdiction_kind === 'state' && ref.jurisdiction_key === `state:${read.state}`) {
+      const list = stateOfficesByTitle.get(office.title) ?? [];
+      list.push(ref);
+      stateOfficesByTitle.set(office.title, list);
+      continue;
+    }
+
+    if (ref.jurisdiction_kind === 'county') {
+      const countyName = activeCountyByKey.get(ref.jurisdiction_key);
+      if (!countyName) continue;
+      const mapKey = `${countyName}|${office.title}`;
+      const list = countyOfficesByKey.get(mapKey) ?? [];
+      list.push(ref);
+      countyOfficesByKey.set(mapKey, list);
+    }
+  }
+
+  const { payload } = read;
+  const out: RosterHolding[] = [];
+  const placedOffices = new Set<string>();
+
+  for (const key of keys) {
+    if (payload.outcomes[key] !== 'ok') continue;
+    if (payload.retained_checks?.[key] !== undefined) continue;
+
+    const at = payload.attempted_at?.[key] ?? read.read_at;
+    const atMs = Date.parse(at);
+    if (!Number.isFinite(atMs) || atMs > readAtMs) continue;
+
+    const groups = new Map<
+      string,
+      { readonly target: OfficeRefRow; readonly rows: DirectoryHolder[] }
+    >();
+
+    for (const row of payload.rows) {
+      if (row.directory !== key || !row.office_title || !row.name) continue;
+      const candidates =
+        row.unit_kind === 'county'
+          ? countyOfficesByKey.get(`${row.unit_name}|${row.office_title}`)
+          : row.unit_kind === null
+            ? stateOfficesByTitle.get(row.office_title)
+            : undefined;
+      if (!candidates || candidates.length !== 1) continue;
+      const target = candidates[0];
+      if (!target || blocked.has(target.slug) || placedOffices.has(target.slug)) continue;
+
+      const existing = groups.get(target.slug);
+      if (existing) existing.rows.push(row);
+      else groups.set(target.slug, { target, rows: [row] });
+    }
+
+    for (const { target, rows } of groups.values()) {
+      const deduped = new Map<string, DirectoryHolder>();
+      for (const row of rows) {
+        const personKey = nameKey(row.first, row.last);
+        if (!personKey || !row.name) continue;
+        if (!deduped.has(personKey)) deduped.set(personKey, row);
+      }
+
+      if (deduped.size === 0 || deduped.size > target.seats) continue;
+      placedOffices.add(target.slug);
+
+      for (const row of deduped.values()) {
+        if (!row.name) continue;
+        const proof = {
+          source_url: row.source_url,
+          quote: row.quote,
+          confidence: 'medium' as const,
+          checked_at: at,
+        };
+        const since = fullIsoDate(row.term_start);
+        const termEnd = fullIsoDate(row.term_end);
+
+        out.push({
+          kind: 'directory',
+          officeKey: target.slug,
+          name: row.name,
+          first: row.first,
+          middle: row.middle,
+          last: row.last,
+          suffix: row.suffix,
+          seatLabel: null,
+          since,
+          termEnd,
+          website: null,
+          proof,
+          sinceProof: since ? proof : null,
+          termEndProof: termEnd ? proof : null,
+        });
+      }
+    }
+  }
+
+  return out;
+}

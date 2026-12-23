@@ -169,13 +169,19 @@ const FEE = cite(
   statute('gel', '5-401'),
   '(12) any other public office $25',
 );
+const BALTIMORE_CITY_FEE = cite(
+  'Md. Code, Election Law § 5-401(b)(11)',
+  statute('gel', '5-401'),
+  '(11) offices of the City of Baltimore, not specified in items (8), (9), and (10) of this subsection, that are voted on by the voters of the entire City of Baltimore … $150',
+);
 const WRITE_IN_NO_FEE = cite(
   'Md. Code, Election Law § 5-401(a)(1)',
   statute('gel', '5-401'),
   'This section does not apply to a write–in candidate.',
 );
 const COUNTY_FEE_CENTS = 2500;
-/** Baltimore City's offices: § 5-401(b)(11) and (12) name no fee for them by title; not known yet. */
+const BALTIMORE_CITY_FEE_CENTS = 15_000;
+/** Baltimore City's citywide county-level offices (§ 5-401(b)(11)). */
 const BALTIMORE_CITY_PREFIX = 'baltimore-city-';
 
 // Nomination by petition.
@@ -291,9 +297,12 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   );
 }
 
-function fee(office: OfficeRef): Computed<FeeRule> | null {
+function fee(office: OfficeRef): Computed<FeeRule> {
   if (office.templateKey.startsWith(BALTIMORE_CITY_PREFIX)) {
-    return null;
+    return computed(
+      { kind: 'fixed', cents: BALTIMORE_CITY_FEE_CENTS } as const,
+      BALTIMORE_CITY_FEE,
+    );
   }
   return computed({ kind: 'fixed', cents: COUNTY_FEE_CENTS } as const, FEE);
 }
@@ -339,7 +348,7 @@ function partyPrimaryTrack(office: OfficeRef, primary: IsoDate, holidays: StateH
     petitionOpens: null,
     petitionDue: null,
     fee: fee(office),
-    signatures: null,
+    signatures: computed({ kind: 'none' } as const, deadline.citation),
     alternatives: [],
     whereToFile: computed('the local board of elections of the county', WHERE_TO_FILE),
     withdrawalDeadline: withdrawal(deadline.date, holidays),
@@ -382,7 +391,7 @@ function writeInTrack(general: IsoDate): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'none' } as const, WRITE_IN_NO_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' } as const, WRITE_IN),
     alternatives: [],
     whereToFile: computed('the local board of elections of the county', WHERE_TO_FILE),
     withdrawalDeadline: null,

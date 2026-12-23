@@ -42,8 +42,9 @@ concurrency:
   cancel-in-progress: false
   queue: max
 
-# Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561).
-# Logs print counts only, and no job uploads an artifact (D-116).
+# Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561), but
+# field-reports-pull, which reads production's and runs once production exists. Logs print counts
+# only, and no job but field-reports-pull uploads an artifact (D-116).
 jobs:
   plan:
     # The daily schedule, or a dispatch of the crawl command.
@@ -118,13 +119,41 @@ jobs:
         env:
           STATE: ${{ matrix.state }}
 
+  # Production's field-report exports of the last two days, for the job below (PIPE-promote): report
+  # ids, office slugs, fields, links and times only, never a message or a user id (D-116).
+  field-reports-pull:
+    if: vars.RAILWAY_PRODUCTION_READY == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    env:
+      PIPELINE_HOST_DAILY_CAP: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm run pipeline field-reports pull --since-days 2 --out "$RUNNER_TEMP/field-reports-production"
+        env:
+          DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+          DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+          DATA_REGION: ${{ vars.DATA_REGION }}
+          DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+          DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+          PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: field-reports-${{ github.run_id }}
+          path: ${{ runner.temp }}/field-reports-production
+          retention-days: 1
+          if-no-files-found: error
+
   # The field-report correction loop (PIPE-field-report-loop) after the day's crawl: it reads the
-  # worker's new exports and fetches admitted links through the plain fetcher, so it has no browser,
-  # no AI key and no artifact. It writes the AI queue, so it joins the AI jobs' group. A failed
-  # crawl leg skips it that day; the next run reads the same exports.
+  # worker's new exports, production's pulled ones included, and fetches admitted links through the
+  # plain fetcher, so it has no browser and no AI key. It writes the AI queue, so it joins the AI
+  # jobs' group. A failed crawl leg skips it that day; the next run reads the same exports. A pull
+  # that was skipped or failed never stops it: the next day's pull covers both days.
   field-reports:
-    needs: [crawl]
-    if: vars.RAILWAY_STAGING_READY == 'true'
+    needs: [crawl, field-reports-pull]
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.crawl.result == 'success' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 60
@@ -140,7 +169,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm run pipeline field-reports
+      - if: needs.field-reports-pull.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: field-reports-${{ github.run_id }}
+          path: ${{ runner.temp }}/field-reports-production
+      - run: |
+          if [ -d "$RUNNER_TEMP/field-reports-production" ]; then
+            pnpm run pipeline field-reports --from "$RUNNER_TEMP/field-reports-production"
+          else
+            pnpm run pipeline field-reports
+          fi
 
   # On-demand filing forms collection for the listed states (or all). Dispatch only.
   forms:

@@ -12,8 +12,19 @@ import type { DataBucket } from '../bucket.ts';
 import type { RefusePath } from './browser.ts';
 import { createManifestWriter } from './browser-manifest.ts';
 import { storeRawBody } from './cache.ts';
-import { classifyChallenge, isRateLimitAnswer, isStrikeMarker } from './challenge.ts';
-import type { ChallengeMarker } from './challenge.ts';
+import {
+  classifyChallenge,
+  detectDisguisedBlockPage,
+  isRateLimitAnswer,
+  isSoftBlockVendor,
+  isStrikeMarker,
+} from './challenge.ts';
+import type {
+  ChallengeMarker,
+  DisguisedBlockResult,
+  DisguisedBlockVendor,
+  ExpectedPayloadKind,
+} from './challenge.ts';
 import type { Clock } from './clock.ts';
 import { FetchRequestError, ForbiddenHostError } from './errors.ts';
 import { SCHOOL_ASSETS, schoolPageUrl } from './school-page.ts';
@@ -39,6 +50,7 @@ import { DailyCapError, HostLimiter, MIN_GAP_MS } from './rate.ts';
 import { readHostModes, recordHostResult, repairHostState } from './host-modes.ts';
 import { NO_MODE_RULES, effectiveMode } from './modes.ts';
 import type { HostModes, ModeRules } from './modes.ts';
+import { isUrlTermsUnread } from './policy.ts';
 import { ROBOTS_MAX_BYTES, RobotsCache, robotsDecision } from './robots.ts';
 import type { RobotsRecord, RobotsVerdict } from './robots.ts';
 import type { Transport, TransportResponse } from './transport.ts';
@@ -108,7 +120,8 @@ export const AUTHORIZATION_HOSTS: readonly string[] = [
   ...GITHUB_TOKEN_HOSTS,
 ];
 
-export { FetchRequestError, ForbiddenHostError };
+export { FetchRequestError, ForbiddenHostError, detectDisguisedBlockPage };
+export type { DisguisedBlockResult, DisguisedBlockVendor, ExpectedPayloadKind };
 
 export type FetcherDeps = {
   transport: Transport;
@@ -399,6 +412,24 @@ function scanSmallBody(status: number, headers: Headers, body: Uint8Array): Chal
     bodyHead: Buffer.from(body).toString('utf8'),
     setCookies: headers.getSetCookie(),
   });
+}
+
+function guardExpectedPayload(
+  status: number,
+  bytes: Uint8Array,
+  expectedKind: ExpectedPayloadKind | undefined,
+): Attempt | null {
+  if (expectedKind === undefined) {
+    return null;
+  }
+  const detected = detectDisguisedBlockPage(bytes, expectedKind);
+  if (detected === null) {
+    return null;
+  }
+  if (isSoftBlockVendor(detected.vendor)) {
+    return { kind: 'block', status, reason: 'challenge', marker: detected.vendor };
+  }
+  return { kind: 'final', result: { kind: 'error', status, reason: 'unexpected_payload' } };
 }
 
 /** The fetcher. Refuses to start without the public crawl policy (D-331). */
@@ -749,6 +780,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     trace: Trace,
     fetchClass: FetchClass,
     headersTimeoutMs: number,
+    expectedKind: ExpectedPayloadKind | undefined,
   ): Promise<Attempt> => {
     // The status of an earlier hop or attempt is not this request's answer.
     trace.status = null;
@@ -877,6 +909,10 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         if (marker !== null) {
           return { kind: 'block', status, reason: 'challenge', marker };
         }
+        const guarded = guardExpectedPayload(status, read.bytes, expectedKind);
+        if (guarded !== null) {
+          return guarded;
+        }
         return { kind: 'body', status, headers: response.headers, body: read.bytes };
       }
       if (mode.kind === 'stream') {
@@ -900,6 +936,10 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         if (marker !== null) {
           return { kind: 'block', status, reason: 'challenge', marker };
         }
+        const guarded = guardExpectedPayload(status, read.bytes, expectedKind);
+        if (guarded !== null) {
+          return guarded;
+        }
         const contentType = response.headers.get('content-type');
         const written = await bucket.putBytes(
           mode.key,
@@ -922,8 +962,15 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
           },
         };
       }
-      return await streamToBucket(response, mode, target, controller, abortForTime, trace, () =>
-        transportFailure(),
+      return await streamToBucket(
+        response,
+        mode,
+        target,
+        controller,
+        abortForTime,
+        trace,
+        () => transportFailure(),
+        expectedKind,
       );
     } finally {
       if (totalTimer !== null) {
@@ -941,34 +988,101 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     onIdle: () => void,
     trace: Trace,
     transportFailure: () => Attempt,
+    expectedKind: ExpectedPayloadKind | undefined,
   ): Promise<Attempt> => {
     const { status } = response;
     const source = response.body;
     let idle: ReturnType<typeof setTimeout> | null = null;
-    const resetIdle = () => {
+    const clearIdle = () => {
       if (idle !== null) {
         clearTimeout(idle);
+        idle = null;
       }
+    };
+    const resetIdle = () => {
+      clearIdle();
       idle = setTimeout(onIdle, DOWNLOAD_IDLE_TIMEOUT_MS);
     };
     let counted = 0;
+    const prefetched: Uint8Array[] = [];
+    let iterator: AsyncIterator<Uint8Array> | null = null;
+    let streamDone = source === null;
+
+    if (expectedKind !== undefined && source !== null) {
+      iterator = source[Symbol.asyncIterator]();
+      const probeLimit = Math.min(CHALLENGE_SCAN_BYTES, mode.maxBytes);
+      resetIdle();
+      try {
+        while (counted < probeLimit) {
+          const step = await iterator.next();
+          if (step.done === true) {
+            streamDone = true;
+            break;
+          }
+          const chunk = step.value;
+          counted += chunk.byteLength;
+          if (counted > mode.maxBytes) {
+            controller.abort();
+            return { kind: 'final', result: { kind: 'error', status, reason: 'too_large' } };
+          }
+          resetIdle();
+          prefetched.push(chunk);
+        }
+      } catch {
+        return transportFailure();
+      } finally {
+        clearIdle();
+      }
+      const headBytes = new Uint8Array(Buffer.concat(prefetched));
+      if (streamDone) {
+        const marker = scanSmallBody(status, response.headers, headBytes);
+        if (marker !== null) {
+          return { kind: 'block', status, reason: 'challenge', marker };
+        }
+      }
+      const guarded = guardExpectedPayload(status, headBytes, expectedKind);
+      if (guarded !== null) {
+        controller.abort();
+        return guarded;
+      }
+    }
+
     // Set inside the generator, read after the upload fails.
     const failure = { tooLarge: false, bodyFailed: false };
     async function* limited(): AsyncGenerator<Uint8Array> {
+      for (const chunk of prefetched) {
+        yield chunk;
+      }
+      if (streamDone || source === null) {
+        return;
+      }
       resetIdle();
       try {
-        if (source === null) {
-          return;
-        }
-        for await (const chunk of source) {
-          counted += chunk.byteLength;
-          if (counted > mode.maxBytes) {
-            failure.tooLarge = true;
-            controller.abort();
-            throw new TooLargeError('too_large');
+        if (iterator !== null) {
+          for (;;) {
+            const step = await iterator.next();
+            if (step.done === true) break;
+            const chunk = step.value;
+            counted += chunk.byteLength;
+            if (counted > mode.maxBytes) {
+              failure.tooLarge = true;
+              controller.abort();
+              throw new TooLargeError('too_large');
+            }
+            resetIdle();
+            yield chunk;
           }
-          resetIdle();
-          yield chunk;
+        } else {
+          for await (const chunk of source) {
+            counted += chunk.byteLength;
+            if (counted > mode.maxBytes) {
+              failure.tooLarge = true;
+              controller.abort();
+              throw new TooLargeError('too_large');
+            }
+            resetIdle();
+            yield chunk;
+          }
         }
       } catch (error) {
         if (!failure.tooLarge) {
@@ -976,9 +1090,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         }
         throw error;
       } finally {
-        if (idle !== null) {
-          clearTimeout(idle);
-        }
+        clearIdle();
       }
     }
     const contentType = response.headers.get('content-type');
@@ -1031,10 +1143,14 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     const { status } = response;
     const source = response.body;
     let idle: ReturnType<typeof setTimeout> | null = null;
-    const resetIdle = () => {
+    const clearIdle = () => {
       if (idle !== null) {
         clearTimeout(idle);
+        idle = null;
       }
+    };
+    const resetIdle = () => {
+      clearIdle();
       idle = setTimeout(onIdle, DOWNLOAD_IDLE_TIMEOUT_MS);
     };
     let counted = 0;
@@ -1062,9 +1178,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         }
         throw error;
       } finally {
-        if (idle !== null) {
-          clearTimeout(idle);
-        }
+        clearIdle();
       }
     }
     const body = Readable.from(counting(), { objectMode: false });
@@ -1296,6 +1410,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
             trace,
             req.class,
             effectiveHeadersTimeoutMs(req.headersTimeoutMs),
+            req.expectedKind,
           );
         } finally {
           release();
@@ -1451,10 +1566,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     if (unread === undefined || unread.size === 0) {
       return false;
     }
-    const governing = effectiveMode(url, deps.modeRules ?? NO_MODE_RULES, {});
-    return (
-      governing.mode === 'browser' && governing.sourceId !== null && unread.has(governing.sourceId)
-    );
+    return isUrlTermsUnread(url, deps.modeRules ?? NO_MODE_RULES, unread);
   };
 
   /**

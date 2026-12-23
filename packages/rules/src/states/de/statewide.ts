@@ -294,6 +294,10 @@ function notification(office: OfficeRef, year: number, holidays: StateHolidays):
     closesTime: computed(NOON, NOTIFICATION_DAY),
     // The party's state or county chair sets the fee, at most 1% of the term's salary (§ 3103(b)):
     // no amount the code fixes.
+    signatures: computed(
+      { kind: 'none' },
+      isDistrict(office) ? DISTRICT_NOTICE_PLACE : STATE_NOTICE_PLACE,
+    ),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',
@@ -325,6 +329,7 @@ function unaffiliated(office: OfficeRef, year: number, holidays: StateHolidays):
     closesTime: moved ? computed(HALF_PAST_FOUR, DE_COMPUTATION_OF_TIME) : null,
     petitionOpens: computed(`${String(year)}-01-01`, PETITION_CIRCULATION),
     petitionDue: computed(last, citation),
+    fee: computed({ kind: 'none' }, UNAFFILIATED_DAY),
     signatures: computed({ kind: 'percent_of_registered', percent: 1 }, UNAFFILIATED_SIGNATURES),
     whereToFile: computed(
       isDistrict(office)
@@ -341,6 +346,8 @@ function writeIn(office: OfficeRef, contest: ContestRef, holidays: StateHolidays
   const last = roll(`${String(year)}-09-20`, 'next_business_day', holidays(year));
   return track('write_in', computed(last, WRITE_IN_DAY), {
     closesTime: computed(HALF_PAST_FOUR, WRITE_IN_DAY),
+    fee: computed({ kind: 'none' }, WRITE_IN_DAY),
+    signatures: computed({ kind: 'none' }, WRITE_IN_DAY),
     whereToFile: computed(
       isDistrict(office)
         ? 'The Department of Elections office for the county in which the election is held'

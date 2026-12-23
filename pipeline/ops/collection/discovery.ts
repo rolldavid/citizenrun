@@ -48,6 +48,7 @@ export function discoveryUnits(
   offices: ReadonlyMap<string, Observation>,
   scores: ReadonlyMap<string, number>,
   oldest: ReadonlyMap<string, string> = new Map(),
+  cooledUnits: ReadonlySet<string> = new Set(),
 ): string[] {
   const gaps = new Map<string, { due: string; missing: number; score: number }>();
   for (const { unit, type, due, hits } of offices.values()) {
@@ -66,6 +67,7 @@ export function discoveryUnits(
     .sort(
       ([a, x], [b, y]) =>
         x.due.localeCompare(y.due) ||
+        Number(cooledUnits.has(a)) - Number(cooledUnits.has(b)) ||
         (oldest.get(a) ?? '9999-12-31').localeCompare(oldest.get(b) ?? '9999-12-31') ||
         y.score - x.score ||
         y.missing - x.missing ||

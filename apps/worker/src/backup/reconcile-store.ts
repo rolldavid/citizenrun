@@ -8,7 +8,7 @@ import {
   users,
 } from '@citizenrun/db';
 import type { Db, Enqueue, Tx } from '@citizenrun/db';
-import type { SuspendedReason } from '@citizenrun/shared';
+import type { JobPayload, SuspendedReason } from '@citizenrun/shared';
 import { and, asc, eq, gt, inArray, sql } from 'drizzle-orm';
 import { fromDrizzle } from 'pg-boss';
 import type { PgBoss } from 'pg-boss';
@@ -17,6 +17,7 @@ import { MEDIA_TRASH_PREFIX } from '../lib/media-delete.ts';
 import { OUTBOUND_TIMEOUT_MS } from '../lib/outbound-fetch.ts';
 import type { ModerationReplayEntry } from '../lib/replay.ts';
 import type { Bucket } from '../lib/storage.ts';
+import { isUnderThirteen } from '../lib/under-thirteen.ts';
 import { NIL_ADMIN_ID } from './reconcile-run.ts';
 import type {
   DeletionOutcome,
@@ -117,18 +118,30 @@ export function createReconcileStore(deps: {
   }
 
   // J-account.delete for the user, unless a job this reconciliation queued for them is unfinished:
-  // the queue's standard policy does not refuse a second job with the same singleton key.
+  // the queue's standard policy does not refuse a second job with the same singleton key. An
+  // under-13 account's job keeps nothing (D-492), so one that would keep reported content does not
+  // stand for it.
   async function enqueueDeletion(tx: Tx, userId: string): Promise<void> {
     const key = singletonKeyOf(userId);
-    const queued = await boss.findJobs('account.delete', {
+    const queued = await boss.findJobs<JobPayload<'account.delete'>>('account.delete', {
       key,
       limit: 100,
       db: fromDrizzle(tx, sql),
     });
-    if (queued.some((job) => UNFINISHED_STATES.has(job.state))) {
+    // index: users_pkey
+    const [row] = await tx.execute<{ under_13: boolean }>(
+      sql`select ${isUnderThirteen()} as under_13 from users u where u.id = ${userId}::uuid`,
+      'objects',
+    );
+    const skipDeferral = row?.under_13 === true;
+    if (
+      queued.some(
+        (job) => UNFINISHED_STATES.has(job.state) && (!skipDeferral || job.data.skipDeferral),
+      )
+    ) {
       return;
     }
-    await enqueue('account.delete', { userId, skipDeferral: false }, { tx, singletonKey: key });
+    await enqueue('account.delete', { userId, skipDeferral }, { tx, singletonKey: key });
   }
 
   // The deletion change of step 2: `deleting` from the entry's time, sessions ended, the job queued.
@@ -137,7 +150,7 @@ export function createReconcileStore(deps: {
     tx: Tx,
     userId: string,
     at: Date,
-    suspension: { at: Date; reason: SuspendedReason | null } | null,
+    suspension: { at: Date; reason: SuspendedReason | null; under13: boolean } | null,
   ): Promise<void> {
     await tx
       .update(users)
@@ -146,7 +159,11 @@ export function createReconcileStore(deps: {
         deletionRequestedAt: at,
         ...(suspension === null
           ? {}
-          : { suspendedAt: suspension.at, suspendedReason: suspension.reason }),
+          : {
+              suspendedAt: suspension.at,
+              suspendedReason: suspension.reason,
+              under13: suspension.under13,
+            }),
       })
       .where(eq(users.id, userId));
     // index: sessions_user
@@ -160,6 +177,7 @@ export function createReconcileStore(deps: {
         status: users.status,
         suspendedAt: users.suspendedAt,
         suspendedReason: users.suspendedReason,
+        under13: users.under13,
       })
       .from(users)
       .where(eq(users.id, userId))
@@ -263,24 +281,38 @@ export function createReconcileStore(deps: {
     tx: Tx,
     userId: string,
     at: Date,
-    reason: SuspendedReason | null,
+    entry: Pick<ModerationReplayEntry, 'reason' | 'under13'>,
     apply: boolean,
   ): Promise<ModerationOutcome> {
+    const { reason } = entry;
+    // Never unset by an entry that does not say so: the backup's own row may already.
+    const under13 = entry.under13 === true;
     const row = await lockUser(tx, userId);
     if (row === undefined) {
       return 'target_missing';
     }
-    const same = sameInstant(row.suspendedAt, at) && row.suspendedReason === reason;
+    const same =
+      sameInstant(row.suspendedAt, at) &&
+      row.suspendedReason === reason &&
+      (row.under13 || !under13);
     if (row.status === 'deleting') {
-      // CTL-65: never leaves deleting; only the suspension columns follow the entry.
+      // CTL-65: never leaves deleting; only the suspension columns follow the entry, and an
+      // under-13 finding queues the deletion that keeps nothing.
       if (same) {
         return 'unchanged';
       }
       if (apply) {
         await tx
           .update(users)
-          .set({ suspendedAt: at, suspendedReason: reason })
+          .set({
+            suspendedAt: at,
+            suspendedReason: reason,
+            ...(under13 ? { under13 } : {}),
+          })
           .where(eq(users.id, userId));
+        if (under13) {
+          await enqueueDeletion(tx, userId);
+        }
         await audit(tx, 'user', userId);
       }
       return 'applied';
@@ -288,7 +320,7 @@ export function createReconcileStore(deps: {
     if (reason === 'under_18') {
       // The suspension that also started a deletion (E-ME-12, E-ADM-21).
       if (apply) {
-        await startDeletion(tx, userId, at, { at, reason });
+        await startDeletion(tx, userId, at, { at, reason, under13: row.under13 || under13 });
         await audit(tx, 'user', userId);
       }
       return 'applied';
@@ -323,6 +355,7 @@ export function createReconcileStore(deps: {
           ...(suspended ? { status: 'active' as const } : {}),
           suspendedAt: null,
           suspendedReason: null,
+          under13: false,
         })
         .where(eq(users.id, userId));
       await audit(tx, 'user', userId);
@@ -431,9 +464,7 @@ export function createReconcileStore(deps: {
               ? 'target_missing'
               : commentRestored(tx, entry.targetId, apply);
           case 'user_suspended':
-            return userId === null
-              ? 'target_missing'
-              : userSuspended(tx, userId, at, entry.reason, apply);
+            return userId === null ? 'target_missing' : userSuspended(tx, userId, at, entry, apply);
           case 'user_restored':
             return userId === null ? 'target_missing' : userRestored(tx, userId, apply);
         }

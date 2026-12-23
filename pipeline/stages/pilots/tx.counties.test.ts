@@ -234,10 +234,13 @@ describe('Texas counties fragment', () => {
       ...ROW_OFFICE_KEYS,
     ]);
     const treasurer = fragmentCounty?.offices.find((o) => o.key === 'county-treasurer');
-    // Tex. Const. art. XVI, § 44(a): a treasurer in each county for four years; § 44(d): none in
-    // Galveston County; Local Gov't Code § 83.001: elected with the governor (2026, 2030).
+    // Tex. Const. art. XVI, § 44(a): a treasurer in each county for four years; § 44(b), (d),
+    // Appendix Note 1(k), and TLC Constamend1876.pdf: ten counties abolished the office;
+    // Local Gov't Code § 83.001: elected with the governor (2026, 2030).
     expect(treasurer?.office_type).toBe('county-treasurer');
-    expect(treasurer?.applies_to?.name_pattern).toBe('^(?!Galveston County$)');
+    expect(treasurer?.applies_to?.name_pattern).toBe(
+      '^(?!(?:Andrews|Bee|Bexar|Collin|El Paso|Fayette|Galveston|Gregg|Nueces|Tarrant) County$)',
+    );
     expect(treasurer?.term_years?.value).toBe(4);
     expect(treasurer?.term_years?.citation).toBe('Tex. Const. art. 16, § 44(a)');
     expect(treasurer?.stagger).toEqual([{ group: 'A', seats: 1, every: 4, first: 2026 }]);

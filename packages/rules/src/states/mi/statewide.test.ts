@@ -210,7 +210,7 @@ describe('MI statewide part', () => {
   it('the Governor files a petition and pays no fee', () => {
     const [petition] = rules.filingTracks({ office: office(GOVERNOR), contest: PRIMARY_2026 });
     // MCL 168.53: with the Secretary of State; MCL 168.544f's statewide row: 15,000 to 30,000.
-    expect(petition?.fee).toBeNull();
+    expect(petition?.fee?.value).toEqual({ kind: 'none' });
     expect(petition?.signatures?.value).toEqual({ kind: 'range', min: 15_000, max: 30_000 });
     expect(petition?.whereToFile?.value).toBe('Secretary of State');
     expect(petition?.withdrawalDeadline?.citation.citation).toBe('MCL 168.54');
@@ -226,7 +226,7 @@ describe('MI statewide part', () => {
       ]);
       const [qualifying] = rules.filingTracks({ office: SENATOR_REF, contest: GENERAL_2026 });
       expect(qualifying?.signatures?.value).toEqual({ kind: 'range', min: 1_500, max: 3_000 });
-      expect(qualifying?.fee).toBeNull();
+      expect(qualifying?.fee?.value).toEqual({ kind: 'none' });
       // A statewide qualifying petition's count is left unknown.
       const [governor] = rules.filingTracks({ office: office(GOVERNOR), contest: GENERAL_2026 });
       expect(governor?.signatures).toBeNull();

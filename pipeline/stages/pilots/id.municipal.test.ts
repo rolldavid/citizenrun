@@ -204,7 +204,7 @@ describe('Idaho municipal family', () => {
       [],
       null,
       ID_MUNI_GENERAL,
-      null,
+      { local: true },
     ]);
   });
 

@@ -264,8 +264,8 @@ function townBallotTrack(election: IsoDate): TrackOut {
     closesTime: computed(FIVE_PM, END_OF_DAY),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' }, DECLARATION),
+    signatures: computed({ kind: 'none' }, DECLARATION),
     alternatives: [],
     whereToFile: computed('the town clerk', DECLARATION),
     withdrawalDeadline: computed(closes, NO_WITHDRAWAL),
@@ -282,7 +282,7 @@ function concordTrack(election: IsoDate): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'fixed', cents: 500 }, CONCORD_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, CONCORD_FEE),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',

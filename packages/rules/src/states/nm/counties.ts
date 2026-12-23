@@ -40,6 +40,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { PETITION_OFFICE_NO_FEE, PRIMARY_WRITE_IN_PETITION } from './statewide.ts';
 
 export const NM_COUNTY_ROW = 'nm_county_row';
 export const NM_COUNTY_COMMISSION = 'nm_county_commission';
@@ -429,7 +430,7 @@ function partyTrack(office: OfficeRef, contest: ContestRef): TrackOut {
       ...common,
       // The nominating petition is filed with the declaration on the filing day (1-8-30(B)).
       petitionDue: computed(day.value, PETITION_WITH_DECLARATION),
-      fee: null,
+      fee: contest.date >= CH_39_FROM ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
       signatures,
       alternatives: [],
     };
@@ -448,15 +449,21 @@ function partyTrack(office: OfficeRef, contest: ContestRef): TrackOut {
 function primaryWriteInTrack(contest: ContestRef): TrackOut {
   const year = Number(contest.date.slice(0, 4));
   const day = computed(nthWeekdayOfMonth(year, 3, TUESDAY, 3), DA_WRITE_IN_PRIMARY);
+  const after2023 = contest.date >= CH_39_FROM;
   return {
     track: 'write_in',
     opensOn: day,
     closesOn: day,
     closesTime: computed(FIVE_PM, DA_WRITE_IN_PRIMARY),
     petitionOpens: null,
-    petitionDue: null,
-    fee: null,
-    signatures: null,
+    petitionDue: after2023 ? day : null,
+    fee: after2023 ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
+    signatures: after2023
+      ? computed(
+          { kind: 'percent_of_votes', percent: 3, base: 'last_governor' },
+          PRIMARY_WRITE_IN_PETITION,
+        )
+      : null,
     alternatives: [],
     whereToFile: computed(COUNTY_CLERK, FILING_OFFICER),
     withdrawalDeadline: computed(nthWeekdayOfMonth(year, 4, TUESDAY, 1), WITHDRAWAL),
@@ -478,7 +485,7 @@ function independentTrack(contest: ContestRef): TrackOut {
     closesTime: computed(FIVE_PM, INDEPENDENT_DAY),
     petitionOpens: null,
     petitionDue: day,
-    fee: null,
+    fee: contest.date >= CH_39_FROM ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
     signatures:
       contest.date >= CH_39_FROM
         ? computed(
@@ -502,7 +509,7 @@ function generalWriteInTrack(contest: ContestRef): TrackOut {
     closesTime: computed(FIVE_PM, WRITE_IN_GENERAL),
     petitionOpens: null,
     petitionDue: contest.date >= CH_39_FROM ? day : null,
-    fee: null,
+    fee: contest.date >= CH_39_FROM ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
     signatures:
       contest.date >= CH_39_FROM
         ? computed(

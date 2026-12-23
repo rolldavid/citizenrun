@@ -230,7 +230,8 @@ describe('Arizona party part', () => {
     expect(paper?.closesOn).toEqual({ value: '2024-04-01', citation: WINDOW });
     expect(paper?.petitionDue).toEqual({ value: '2024-04-01', citation: PETITION_WITH_PAPER });
     expect(paper?.signatures).toBeNull();
-    expect(paper?.fee).toBeNull();
+    expect(paper?.fee?.value).toEqual({ kind: 'none' });
+    expect(paper?.fee?.citation.citation).toBe('Ariz. Const. art. VII, § 14');
   });
 
   it('the 2026 window opens on the next business day', () => {
@@ -308,8 +309,8 @@ describe('Arizona party part', () => {
                 citation: expect.stringContaining('via § 16-312(C)'),
               },
             },
-            fee: null,
-            signatures: null,
+            fee: { value: { kind: 'none' } },
+            signatures: { value: { kind: 'none' }, citation: WRITE_IN_DEADLINE },
             petitionOpens: null,
             petitionDue: null,
           });

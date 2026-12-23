@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
@@ -5,12 +6,14 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { textSha256 } from '../crawlers/text-store.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import type { FetchRequest, FetchResult, Fetcher } from '../lib/fetch/types.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { fakeFetcher, fixtureContext } from './__fixtures__/zz-fake-fetcher.ts';
 import type { FakeAnswer } from './__fixtures__/zz-fake-fetcher.ts';
 import { ForbiddenHostError } from '../lib/fetch/errors.ts';
-import { LARGE_DOCUMENT_MAX_BYTES, groundCited } from './ground.ts';
+import { AL_GRAPHQL_URL } from './al-law.ts';
+import { LARGE_DOCUMENT_MAX_BYTES, TEMPLATE_PDF_MAX_BYTES, groundCited } from './ground.ts';
 import type { GroundItem, PreviousMarks } from './ground.ts';
 
 // Hand-written statute section fixtures in the ZZ world, an HTML page and its PDF form (D-876).
@@ -289,6 +292,194 @@ describe('groundCited', () => {
   it('a plain-text page is read as UTF-8', async () => {
     const { ctx } = setup({
       [CODE_URL]: { body: `Filing: ${CODE_QUOTE}.`, contentType: 'text/plain' },
+    });
+    const marks = await groundCited(ctx, [item('a', CODE_QUOTE)], { state: 'ZZ', previous: null });
+    expect(marks['a']?.reason).toBe('grounded');
+  });
+
+  it('allows larger bodies for cited PDF URLs while keeping the default limit on HTML pages', async () => {
+    const pdfUrl = 'https://example.test/zz/charter/2025_Charter.pdf';
+    const { ctx, fetcher } = setup({
+      [pdfUrl]: { body: pdf, contentType: 'application/pdf' },
+    });
+    const marks = await groundCited(ctx, [item('a', CODE_QUOTE, pdfUrl)], {
+      state: 'CT',
+      previous: null,
+    });
+    expect(marks['a']?.reason).toBe('grounded');
+    expect(fetcher.requests).toEqual([
+      {
+        url: pdfUrl,
+        class: 'crawl',
+        method: 'GET',
+        maxBytes: TEMPLATE_PDF_MAX_BYTES,
+        state: 'CT',
+      },
+    ]);
+  });
+
+  it('grounds Code of Alabama section URLs directly via the public GraphQL endpoint', async () => {
+    const alUrl = 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-61';
+    const quote =
+      'Each county shall constitute a district and shall have one resident district judge';
+    const graphqlBody = JSON.stringify({
+      data: {
+        codesOfAlabama: {
+          data: [
+            {
+              displayId: '12-17-61',
+              title: 'Section 12-17-61 Number of Judges in Each District.',
+              content: `<p>${quote}, except that:</p><p>(1) Lee County shall have two resident district judges.</p>`,
+              history: '(Acts 1975, No. 1205.)',
+            },
+          ],
+        },
+      },
+    });
+    const { ctx, fetcher } = setup({
+      [AL_GRAPHQL_URL]: { body: graphqlBody, contentType: 'application/json; charset=utf-8' },
+    });
+    const marks = await groundCited(ctx, [item('district.count', quote, alUrl)], {
+      state: 'AL',
+      previous: null,
+    });
+    expect(marks['district.count']).toMatchObject({ grounded: true, reason: 'grounded' });
+    expect(fetcher.requests).toHaveLength(1);
+    expect(fetcher.requests[0]).toMatchObject({
+      url: AL_GRAPHQL_URL,
+      class: 'api',
+      method: 'POST',
+      state: 'AL',
+      headers: {
+        'content-type': 'application/json',
+        'x-requested-with': 'XMLHttpRequest',
+      },
+    });
+  });
+
+  it('falls back to the cited Alabama code page when GraphQL fails persistently', async () => {
+    const alUrl = 'https://alison.legislature.state.al.us/code-of-alabama?section=24-1-24';
+    const quote =
+      'Except as provided in subsection (b), an authority shall consist of five commissioners appointed by the mayor, who shall designate the first chair.';
+    const bucket = createMemoryBucket();
+    const requests: FetchRequest[] = [];
+    const fetcher: Fetcher = {
+      async fetch(req) {
+        requests.push(req);
+        if (req.url === AL_GRAPHQL_URL) {
+          return { kind: 'error', status: 503, reason: 'http_status' };
+        }
+        const bytes = new TextEncoder().encode(
+          `<html><body><main><h1>Section 24-1-24</h1><p>(a) ${quote}</p></main></body></html>`,
+        );
+        const sha256 = createHash('sha256').update(bytes).digest('hex');
+        const cacheKey = bucketKeys.rawCache(sha256, 'html');
+        await bucket.putBytes(cacheKey, bytes, 'text/html');
+        return {
+          kind: 'ok',
+          finalUrl: alUrl,
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          sha256,
+          bytes: bytes.byteLength,
+          cacheKey,
+          via: 'browser',
+        };
+      },
+      download: () => Promise.reject(new Error('unused')),
+      stream: () => Promise.reject(new Error('unused')),
+    };
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW });
+    const marks = await groundCited(ctx, [item('housing', quote, alUrl)], {
+      state: 'AL',
+      previous: null,
+    });
+    expect(marks['housing']).toMatchObject({ grounded: true, reason: 'grounded' });
+    // Two GraphQL attempts followed by one fallback render of the cited URL.
+    expect(requests.map((req) => req.url)).toEqual([AL_GRAPHQL_URL, AL_GRAPHQL_URL, alUrl]);
+  });
+
+  it('retries once when a browser-rendered page first returns an empty SPA shell', async () => {
+    const bucket = createMemoryBucket();
+    const requests: FetchRequest[] = [];
+    const bodies = [
+      '<html><body><main></main></body></html>',
+      `<html><body><main><p>${CODE_QUOTE} and all required statutory filing steps apply across every jurisdiction in the state.</p></main></body></html>`,
+    ];
+    let index = 0;
+    const fetcher: Fetcher = {
+      async fetch(req): Promise<FetchResult> {
+        requests.push(req);
+        const bytes = new TextEncoder().encode(bodies[Math.min(index, bodies.length - 1)] ?? '');
+        index += 1;
+        const sha256 = createHash('sha256').update(bytes).digest('hex');
+        const cacheKey = bucketKeys.rawCache(sha256, 'html');
+        await bucket.putBytes(cacheKey, bytes, 'text/html');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          sha256,
+          bytes: bytes.byteLength,
+          cacheKey,
+          via: 'browser',
+        };
+      },
+      download: () => Promise.reject(new Error('unused')),
+      stream: () => Promise.reject(new Error('unused')),
+    };
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW });
+    const marks = await groundCited(ctx, [item('a', CODE_QUOTE)], { state: 'ZZ', previous: null });
+    expect(requests).toHaveLength(2);
+    expect(marks['a']).toMatchObject({ grounded: true, reason: 'grounded' });
+  });
+
+  it('reports fetch_error instead of not_found when a browser-rendered page stays empty', async () => {
+    const bucket = createMemoryBucket();
+    const requests: FetchRequest[] = [];
+    const fetcher: Fetcher = {
+      async fetch(req): Promise<FetchResult> {
+        requests.push(req);
+        const bytes = new TextEncoder().encode('<html><body><main></main></body></html>');
+        const sha256 = createHash('sha256').update(bytes).digest('hex');
+        const cacheKey = bucketKeys.rawCache(sha256, 'html');
+        await bucket.putBytes(cacheKey, bytes, 'text/html');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          sha256,
+          bytes: bytes.byteLength,
+          cacheKey,
+          via: 'browser',
+        };
+      },
+      download: () => Promise.reject(new Error('unused')),
+      stream: () => Promise.reject(new Error('unused')),
+    };
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW });
+    const marks = await groundCited(ctx, [item('a', CODE_QUOTE)], { state: 'ZZ', previous: null });
+    expect(requests).toHaveLength(2);
+    expect(marks['a']).toEqual({
+      grounded: false,
+      checked_at: null,
+      text_sha256: null,
+      reason: 'fetch_error',
+    });
+  });
+
+  it('an RTF document grounds the quote', async () => {
+    const rtf = `{\\rtf1\\ansi{\\fonttbl{\\f0 Times;}}\\pard Filing: ${CODE_QUOTE}.\\par}`;
+    const { ctx } = setup({
+      [CODE_URL]: { body: rtf, contentType: 'application/rtf' },
     });
     const marks = await groundCited(ctx, [item('a', CODE_QUOTE)], { state: 'ZZ', previous: null });
     expect(marks['a']?.reason).toBe('grounded');

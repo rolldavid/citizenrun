@@ -261,7 +261,8 @@ government_types:
             source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH3/SECT50-330/
             quote: 'Cities shall have power to regulate the fares, rates, rentals or charges made for the service rendered under any franchise granted in such city, except such as are subject to regulation by the public utilities commission.'
             citation: 'Idaho Code § 50-330'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

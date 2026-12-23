@@ -126,6 +126,12 @@ const WITHDRAWAL = ksa(
   '25-306a',
   'filed with the secretary of state in the case of national and state offices or with the county election officer in the case of county and township offices not later than 12:00 noon, on the day fixed for the deadline for filing of a petition for nomination or the declaration of intent to become a candidate in accordance with K.S.A. 25-205, and amendments thereto.',
 );
+const NOMINATION_WITHDRAWAL = ksa(
+  '25',
+  '025_003_0006b',
+  '25-306b(a)',
+  'Except as provided by this section, no person who has been nominated by any means for any national, state, county or township office may be withdrawn from nomination after the day of the primary election.',
+);
 export const KS_COURT_INDEPENDENT = ksa(
   '25',
   '025_003_0005',
@@ -246,7 +252,7 @@ function partyPrimaryTrack(office: OfficeRef, year: number, holidays: StateHolid
     fee: isMagistrate(office)
       ? computed({ kind: 'fixed', cents: MAGISTRATE_FEE_CENTS }, MAGISTRATE_FEE)
       : computed({ kind: 'percent_of_annual_pay', percent: 1 }, JUDGE_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, isMagistrate(office) ? MAGISTRATE_FEE : JUDGE_FEE),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',
@@ -268,13 +274,13 @@ function independentTrack(year: number): TrackOut {
     closesTime: computed(NOON, KS_COURT_INDEPENDENT),
     petitionOpens: null,
     petitionDue: closes,
-    fee: null,
+    fee: computed({ kind: 'none' }, KS_COURT_INDEPENDENT),
     // 25-303(d): 4% of the qualified voters of the district or county, within bounds no
     // SignatureRule expresses: not known yet.
     signatures: null,
     alternatives: [],
     whereToFile: computed('the office of the secretary of state', WHERE),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(ksCourtPrimaryDate(year), NOMINATION_WITHDRAWAL),
   };
 }
 
@@ -287,8 +293,8 @@ function writeInTrack(contest: ContestRef): TrackOut {
     closesTime: computed(NOON, WRITE_IN),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' }, WRITE_IN),
+    signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     whereToFile: computed('the appropriate county election office', WRITE_IN),
     withdrawalDeadline: null,

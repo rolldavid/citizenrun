@@ -269,6 +269,11 @@ const SIGNATURE_TABLE = cite(
   MCL('168-544f'),
   'The number of signatures of qualified and registered electors necessary for nominating petitions under this act, based upon the population of the district involved according to the most recent federal census, is as follows:',
 );
+const QUALIFYING_NO_FEE = cite(
+  'MCL 168.590(2)',
+  MCL('168-590'),
+  'A person may file a qualifying petition for a partisan office or office of justice of the supreme court. A filing fee shall not be tendered instead of a qualifying petition.',
+);
 const QUALIFYING_DEADLINE = cite(
   'MCL 168.590c(2)',
   MCL('168-590c'),
@@ -414,7 +419,7 @@ function townshipPetition(office: OfficeRef, primary: IsoDate, holidays: StateHo
     whereToFile: 'the township clerk',
     whereCitation: TOWNSHIP_PETITION,
     fee: { value: { kind: 'fixed', cents: TOWNSHIP_FEE_CENTS }, citation: TOWNSHIP_FEE },
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: TOWNSHIP_FEE },
     alternatives:
       petition === null ? [] : [{ kind: 'petition_in_lieu_of_fee', signatures: petition }],
     holidays,
@@ -430,7 +435,7 @@ function qualifyingPetition(general: IsoDate, holidays: StateHolidays): TrackOut
     withdrawal: QUALIFYING_WITHDRAWAL,
     whereToFile: 'the township clerk, who receives a party nominating petition for the office',
     whereCitation: QUALIFYING_WHERE,
-    fee: null,
+    fee: { value: { kind: 'none' }, citation: QUALIFYING_NO_FEE },
     signatures: {
       value: { kind: 'percent_of_votes', percent: 2, base: 'last_governor' },
       citation: QUALIFYING_SIGNATURES,
@@ -459,7 +464,10 @@ function nonpartisanPetition(input: {
     withdrawal: input.withdrawal,
     whereToFile: input.whereToFile,
     whereCitation: input.deadline,
-    fee: null,
+    fee:
+      input.deadline === VILLAGE_PETITION
+        ? { value: { kind: 'none' }, citation: VILLAGE_PETITION }
+        : null,
     signatures: detroitOwnVote
       ? {
           value: { kind: 'percent_of_votes', percent: 0.25, base: 'last_same_office' },
@@ -483,7 +491,7 @@ function writeIn(election: IsoDate, holidays: StateHolidays): TrackOut {
     closesTime: { value: FOUR_PM, citation: WRITE_IN },
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: { value: { kind: 'none' }, citation: WRITE_IN },
     signatures: { value: { kind: 'none' }, citation: WRITE_IN },
     alternatives: [],
     whereToFile: { value: 'the filing official for the elective office', citation: WRITE_IN },

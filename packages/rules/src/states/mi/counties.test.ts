@@ -166,7 +166,7 @@ describe('MI counties part', () => {
       // MCL 168.193(2): $100 in lieu of the petition; MCL 168.544f: 2,000 to 4,000 signatures for a
       // county of 1,000,000 to 1,999,999 people (Wayne County has 1,771,063).
       expect(petition?.fee?.value).toEqual({ kind: 'fixed', cents: 10_000 });
-      expect(petition?.signatures).toBeNull();
+      expect(petition?.signatures?.value).toEqual({ kind: 'none' });
       expect(petition?.alternatives.map((a) => [a.kind, a.signatures.value])).toEqual([
         ['petition_in_lieu_of_fee', { kind: 'range', min: 2_000, max: 4_000 }],
       ]);
@@ -205,7 +205,7 @@ describe('MI counties part', () => {
     const [qualifying] = rules.filingTracks({ office: sheriff, contest: GENERAL_2024 });
     // MCL 168.544f's qualifying column for 1,000,000 to 1,999,999 people: 6,000 to 12,000.
     expect(qualifying?.signatures?.value).toEqual({ kind: 'range', min: 6_000, max: 12_000 });
-    expect(qualifying?.fee).toBeNull();
+    expect(qualifying?.fee?.value).toEqual({ kind: 'none' });
     // A county of 886,175 (Macomb) takes the row below 1,000,000: 3,000 to 6,000.
     const [macomb] = rules.filingTracks({
       office: office(MACOMB_EXECUTIVE),

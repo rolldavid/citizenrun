@@ -389,8 +389,8 @@ describe('MA statewide family', () => {
     expect(office('State Auditor of Massachusetts').eligibility?.map((e) => e.value)).toEqual([
       'an inhabitant of Massachusetts for the five years before the election',
     ]);
-    // Pay is null: the salaries are adjusted from base amounts by later determinations.
-    expect(office('Governor of Massachusetts').pay_annual_cents).toBeNull();
+    // Governor pay is populated from the verified statutory biennial adjustment.
+    expect(office('Governor of Massachusetts').pay_annual_cents).toBe(24349254);
     // Stage 2's offices: one per SLDU and SLDL district, and the congressional seats.
     const count = (type: string) =>
       units.knownRefs.filter((ref) => ref.office_type_id === type).length;
@@ -624,12 +624,20 @@ describe('Massachusetts statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The Lieutenant Governor and the State Auditor have no power the pass could name by an id,
-    // and their type has no default: no rows.
-    expect(powerRows('Lieutenant Governor of Massachusetts')).toEqual([[]]);
-    expect(powerRows('State Auditor of Massachusetts')).toEqual([[]]);
-    expect(statewideEntry('lieutenant-governor').powers).toEqual([]);
-    expect(statewideEntry('state-auditor').powers).toEqual([]);
+    // The Lieutenant Governor sits on the Council and exercises its constitutional warrant power;
+    // the State Auditor audits state accounts under M.G.L. c. 11, § 12.
+    expect(powerRows('Lieutenant Governor of Massachusetts')).toEqual([
+      [['public-fund-investment', 1, CONSTITUTION]],
+    ]);
+    expect(powerRows('State Auditor of Massachusetts')).toEqual([
+      [['public-fund-investment', 2, `${LAWS}PartI/TitleII/Chapter11/Section12`]],
+    ]);
+    expect(statewideEntry('lieutenant-governor').powers.map((p) => [p.power, p.relevance])).toEqual(
+      [['public-fund-investment', 1]],
+    );
+    expect(statewideEntry('state-auditor').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['public-fund-investment', 2],
+    ]);
     // Both chambers carry their constitutional lawmaking powers with quotes.
     expect(chamber('state-senate').powers.map((p) => [p.power, p.relevance])).toEqual([
       ['state-legislation', 2],

@@ -83,7 +83,8 @@ government_types:
             source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter35/Section30'
             quote: 'The amount which the county commissioners of each county, except Suffolk and Nantucket, shall levy as the county tax shall be as voted by the county commissioners and approved by the advisory board on county expenditures'
             citation: 'M.G.L. c. 35, § 30'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -231,7 +232,8 @@ government_types:
             source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter35/Section30'
             quote: 'The amount which the county commissioners of each county, except Suffolk and Nantucket, shall levy as the county tax shall be as voted by the county commissioners and approved by the advisory board on county expenditures'
             citation: 'M.G.L. c. 35, § 30'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -379,7 +381,8 @@ government_types:
             source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter35/Section30'
             quote: 'The amount which the county commissioners of each county, except Suffolk and Nantucket, shall levy as the county tax shall be as voted by the county commissioners and approved by the advisory board on county expenditures'
             citation: 'M.G.L. c. 35, § 30'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -828,7 +831,8 @@ government_types:
             source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter35/Section30'
             quote: 'The amount which the county commissioners of each county, except Suffolk and Nantucket, shall levy as the county tax shall be as voted by the county commissioners and approved by the advisory board on county expenditures'
             citation: 'M.G.L. c. 35, § 30'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1802,8 +1806,19 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section35A'
+      quote: 'The salaries of the registers of the probate and family court department shall be 81.57 per cent of the salary of the chief justice of the department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 217, § 35A; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll ($174,532.07 for all 14 registers)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -1859,8 +1874,24 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter276/Section57'
+        quote: 'A justice of the supreme judicial or superior court, a clerk of courts or the clerk of the superior court for criminal business in the county of Suffolk, a standing or special commissioner appointed by either of said courts or, in the county of Suffolk, by the sheriff of said county with the approval of the superior court, a justice or clerk of a district court, a master in chancery, upon application of a prisoner or witness held under arrest or committed, either with or without a warrant, or held in the custody of an officer under a mittimus, may inquire into the case and admit such prisoner or witness to bail'
+        citation: 'M.G.L. c. 276, § 57'
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section94'
+      quote: 'The salaries of the clerks in the superior court shall be 81.57 per cent of the salary of the chief justice of said department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 221, § 94; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll (base rate $174,532.07; excludes administrative supplement)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -1979,8 +2010,19 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section35A'
+      quote: 'The salaries of the registers of the probate and family court department shall be 81.57 per cent of the salary of the chief justice of the department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 217, § 35A; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll ($174,532.07 for all 14 registers)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -2036,8 +2078,24 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter276/Section57'
+        quote: 'A justice of the supreme judicial or superior court, a clerk of courts or the clerk of the superior court for criminal business in the county of Suffolk, a standing or special commissioner appointed by either of said courts or, in the county of Suffolk, by the sheriff of said county with the approval of the superior court, a justice or clerk of a district court, a master in chancery, upon application of a prisoner or witness held under arrest or committed, either with or without a warrant, or held in the custody of an officer under a mittimus, may inquire into the case and admit such prisoner or witness to bail'
+        citation: 'M.G.L. c. 276, § 57'
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section94'
+      quote: 'The salaries of the clerks in the superior court shall be 81.57 per cent of the salary of the chief justice of said department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 221, § 94; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll (base rate $174,532.07; excludes administrative supplement)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -2156,8 +2214,19 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section35A'
+      quote: 'The salaries of the registers of the probate and family court department shall be 81.57 per cent of the salary of the chief justice of the department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 217, § 35A; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll ($174,532.07 for all 14 registers)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -2213,8 +2282,24 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter276/Section57'
+        quote: 'A justice of the supreme judicial or superior court, a clerk of courts or the clerk of the superior court for criminal business in the county of Suffolk, a standing or special commissioner appointed by either of said courts or, in the county of Suffolk, by the sheriff of said county with the approval of the superior court, a justice or clerk of a district court, a master in chancery, upon application of a prisoner or witness held under arrest or committed, either with or without a warrant, or held in the custody of an officer under a mittimus, may inquire into the case and admit such prisoner or witness to bail'
+        citation: 'M.G.L. c. 276, § 57'
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section94'
+      quote: 'The salaries of the clerks in the superior court shall be 81.57 per cent of the salary of the chief justice of said department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 221, § 94; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll (base rate $174,532.07; excludes administrative supplement)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -2333,8 +2418,19 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section35A'
+      quote: 'The salaries of the registers of the probate and family court department shall be 81.57 per cent of the salary of the chief justice of the department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 217, § 35A; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll ($174,532.07 for all 14 registers)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -2390,8 +2486,24 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter276/Section57'
+        quote: 'A justice of the supreme judicial or superior court, a clerk of courts or the clerk of the superior court for criminal business in the county of Suffolk, a standing or special commissioner appointed by either of said courts or, in the county of Suffolk, by the sheriff of said county with the approval of the superior court, a justice or clerk of a district court, a master in chancery, upon application of a prisoner or witness held under arrest or committed, either with or without a warrant, or held in the custody of an officer under a mittimus, may inquire into the case and admit such prisoner or witness to bail'
+        citation: 'M.G.L. c. 276, § 57'
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section94'
+      quote: 'The salaries of the clerks in the superior court shall be 81.57 per cent of the salary of the chief justice of said department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 221, § 94; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll (base rate $174,532.07; excludes administrative supplement)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -2510,8 +2622,19 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section35A'
+      quote: 'The salaries of the registers of the probate and family court department shall be 81.57 per cent of the salary of the chief justice of the department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 217, § 35A; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll ($174,532.07 for all 14 registers)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -2567,8 +2690,24 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter276/Section57'
+        quote: 'A justice of the supreme judicial or superior court, a clerk of courts or the clerk of the superior court for criminal business in the county of Suffolk, a standing or special commissioner appointed by either of said courts or, in the county of Suffolk, by the sheriff of said county with the approval of the superior court, a justice or clerk of a district court, a master in chancery, upon application of a prisoner or witness held under arrest or committed, either with or without a warrant, or held in the custody of an officer under a mittimus, may inquire into the case and admit such prisoner or witness to bail'
+        citation: 'M.G.L. c. 276, § 57'
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section94'
+      quote: 'The salaries of the clerks in the superior court shall be 81.57 per cent of the salary of the chief justice of said department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 221, § 94; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll (base rate $174,532.07; excludes administrative supplement)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -2687,8 +2826,19 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section35A'
+      quote: 'The salaries of the registers of the probate and family court department shall be 81.57 per cent of the salary of the chief justice of the department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 217, § 35A; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll ($174,532.07 for all 14 registers)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -2744,8 +2894,24 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter276/Section57'
+        quote: 'A justice of the supreme judicial or superior court, a clerk of courts or the clerk of the superior court for criminal business in the county of Suffolk, a standing or special commissioner appointed by either of said courts or, in the county of Suffolk, by the sheriff of said county with the approval of the superior court, a justice or clerk of a district court, a master in chancery, upon application of a prisoner or witness held under arrest or committed, either with or without a warrant, or held in the custody of an officer under a mittimus, may inquire into the case and admit such prisoner or witness to bail'
+        citation: 'M.G.L. c. 276, § 57'
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section94'
+      quote: 'The salaries of the clerks in the superior court shall be 81.57 per cent of the salary of the chief justice of said department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 221, § 94; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll (base rate $174,532.07; excludes administrative supplement)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -2864,8 +3030,19 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section35A'
+      quote: 'The salaries of the registers of the probate and family court department shall be 81.57 per cent of the salary of the chief justice of the department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 217, § 35A; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll ($174,532.07 for all 14 registers)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -2921,8 +3098,24 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter276/Section57'
+        quote: 'A justice of the supreme judicial or superior court, a clerk of courts or the clerk of the superior court for criminal business in the county of Suffolk, a standing or special commissioner appointed by either of said courts or, in the county of Suffolk, by the sheriff of said county with the approval of the superior court, a justice or clerk of a district court, a master in chancery, upon application of a prisoner or witness held under arrest or committed, either with or without a warrant, or held in the custody of an officer under a mittimus, may inquire into the case and admit such prisoner or witness to bail'
+        citation: 'M.G.L. c. 276, § 57'
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section94'
+      quote: 'The salaries of the clerks in the superior court shall be 81.57 per cent of the salary of the chief justice of said department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 221, § 94; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll (base rate $174,532.07; excludes administrative supplement)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -3041,8 +3234,19 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section35A'
+      quote: 'The salaries of the registers of the probate and family court department shall be 81.57 per cent of the salary of the chief justice of the department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 217, § 35A; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll ($174,532.07 for all 14 registers)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -3098,8 +3302,24 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter276/Section57'
+        quote: 'A justice of the supreme judicial or superior court, a clerk of courts or the clerk of the superior court for criminal business in the county of Suffolk, a standing or special commissioner appointed by either of said courts or, in the county of Suffolk, by the sheriff of said county with the approval of the superior court, a justice or clerk of a district court, a master in chancery, upon application of a prisoner or witness held under arrest or committed, either with or without a warrant, or held in the custody of an officer under a mittimus, may inquire into the case and admit such prisoner or witness to bail'
+        citation: 'M.G.L. c. 276, § 57'
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section94'
+      quote: 'The salaries of the clerks in the superior court shall be 81.57 per cent of the salary of the chief justice of said department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 221, § 94; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll (base rate $174,532.07; excludes administrative supplement)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -3218,8 +3438,19 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section35A'
+      quote: 'The salaries of the registers of the probate and family court department shall be 81.57 per cent of the salary of the chief justice of the department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 217, § 35A; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll ($174,532.07 for all 14 registers)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -3275,8 +3506,24 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter276/Section57'
+        quote: 'A justice of the supreme judicial or superior court, a clerk of courts or the clerk of the superior court for criminal business in the county of Suffolk, a standing or special commissioner appointed by either of said courts or, in the county of Suffolk, by the sheriff of said county with the approval of the superior court, a justice or clerk of a district court, a master in chancery, upon application of a prisoner or witness held under arrest or committed, either with or without a warrant, or held in the custody of an officer under a mittimus, may inquire into the case and admit such prisoner or witness to bail'
+        citation: 'M.G.L. c. 276, § 57'
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section94'
+      quote: 'The salaries of the clerks in the superior court shall be 81.57 per cent of the salary of the chief justice of said department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 221, § 94; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll (base rate $174,532.07; excludes administrative supplement)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -3396,7 +3643,13 @@ statewide:
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section35A'
+      quote: 'The salaries of the registers of the probate and family court department shall be 81.57 per cent of the salary of the chief justice of the department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 217, § 35A; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll ($174,532.07 for all 14 registers)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -3452,8 +3705,19 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter276/Section57'
+        quote: 'A justice of the supreme judicial or superior court, a clerk of courts or the clerk of the superior court for criminal business in the county of Suffolk, a standing or special commissioner appointed by either of said courts or, in the county of Suffolk, by the sheriff of said county with the approval of the superior court, a justice or clerk of a district court, a master in chancery, upon application of a prisoner or witness held under arrest or committed, either with or without a warrant, or held in the custody of an officer under a mittimus, may inquire into the case and admit such prisoner or witness to bail'
+        citation: 'M.G.L. c. 276, § 57'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section94'
+      quote: 'The salaries of the clerks in the superior court shall be 81.57 per cent of the salary of the chief justice of said department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 221, § 94; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll (base rate $174,532.07; excludes administrative supplement)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -3572,8 +3836,19 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section35A'
+      quote: 'The salaries of the registers of the probate and family court department shall be 81.57 per cent of the salary of the chief justice of the department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 217, § 35A; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll ($174,532.07 for all 14 registers)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -3629,8 +3904,24 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter276/Section57'
+        quote: 'A justice of the supreme judicial or superior court, a clerk of courts or the clerk of the superior court for criminal business in the county of Suffolk, a standing or special commissioner appointed by either of said courts or, in the county of Suffolk, by the sheriff of said county with the approval of the superior court, a justice or clerk of a district court, a master in chancery, upon application of a prisoner or witness held under arrest or committed, either with or without a warrant, or held in the custody of an officer under a mittimus, may inquire into the case and admit such prisoner or witness to bail'
+        citation: 'M.G.L. c. 276, § 57'
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section94'
+      quote: 'The salaries of the clerks in the superior court shall be 81.57 per cent of the salary of the chief justice of said department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 221, § 94; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll (base rate $174,532.07; excludes administrative supplement)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -3749,8 +4040,19 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section35A'
+      quote: 'The salaries of the registers of the probate and family court department shall be 81.57 per cent of the salary of the chief justice of the department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 217, § 35A; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll ($174,532.07 for all 14 registers)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -3806,8 +4108,24 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter276/Section57'
+        quote: 'A justice of the supreme judicial or superior court, a clerk of courts or the clerk of the superior court for criminal business in the county of Suffolk, a standing or special commissioner appointed by either of said courts or, in the county of Suffolk, by the sheriff of said county with the approval of the superior court, a justice or clerk of a district court, a master in chancery, upon application of a prisoner or witness held under arrest or committed, either with or without a warrant, or held in the custody of an officer under a mittimus, may inquire into the case and admit such prisoner or witness to bail'
+        citation: 'M.G.L. c. 276, § 57'
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section94'
+      quote: 'The salaries of the clerks in the superior court shall be 81.57 per cent of the salary of the chief justice of said department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 221, § 94; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll (base rate $174,532.07; excludes administrative supplement)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -3927,7 +4245,13 @@ statewide:
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section35A'
+      quote: 'The salaries of the registers of the probate and family court department shall be 81.57 per cent of the salary of the chief justice of the department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 217, § 35A; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll ($174,532.07 for all 14 registers)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -3984,7 +4308,13 @@ statewide:
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18932479
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section94'
+      quote: 'The salary of the clerk of the supreme judicial court for Suffolk county shall be 81.57 per cent of the salary of the chief justice of the supreme judicial court and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 221, § 94; 81.57% of the $232,101 Supreme Judicial Court chief justice salary under M.G.L. c. 211, § 22 (rounded half up to the nearest cent)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -4041,7 +4371,13 @@ statewide:
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section94'
+      quote: 'The salaries of the clerks in the superior court shall be 81.57 per cent of the salary of the chief justice of said department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 221, § 94; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll (base rate $174,532.07; excludes administrative supplement)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -4097,8 +4433,19 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter276/Section57'
+        quote: 'A justice of the supreme judicial or superior court, a clerk of courts or the clerk of the superior court for criminal business in the county of Suffolk, a standing or special commissioner appointed by either of said courts or, in the county of Suffolk, by the sheriff of said county with the approval of the superior court, a justice or clerk of a district court, a master in chancery, upon application of a prisoner or witness held under arrest or committed, either with or without a warrant, or held in the custody of an officer under a mittimus, may inquire into the case and admit such prisoner or witness to bail'
+        citation: 'M.G.L. c. 276, § 57'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section94'
+      quote: 'The salaries of the clerks in the superior court shall be 81.57 per cent of the salary of the chief justice of said department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 221, § 94; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll (base rate $174,532.07; excludes administrative supplement)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -4217,8 +4564,19 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section35A'
+      quote: 'The salaries of the registers of the probate and family court department shall be 81.57 per cent of the salary of the chief justice of the department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 217, § 35A; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll ($174,532.07 for all 14 registers)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -4274,8 +4632,24 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter276/Section57'
+        quote: 'A justice of the supreme judicial or superior court, a clerk of courts or the clerk of the superior court for criminal business in the county of Suffolk, a standing or special commissioner appointed by either of said courts or, in the county of Suffolk, by the sheriff of said county with the approval of the superior court, a justice or clerk of a district court, a master in chancery, upon application of a prisoner or witness held under arrest or committed, either with or without a warrant, or held in the custody of an officer under a mittimus, may inquire into the case and admit such prisoner or witness to bail'
+        citation: 'M.G.L. c. 276, § 57'
+      - power: election-administration
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122'
+        quote: 'In each county, except Suffolk and Nantucket, the judge and register of the probate court and the clerk of the courts shall be a board of examiners; and if two of said offices are held by the same person in any county, the sheriff shall be a member of the board.'
+        citation: 'M.G.L. c. 54, § 122'
+    pay:
+      kind: 'salary'
+      amount_cents: 17453207
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section94'
+      quote: 'The salaries of the clerks in the superior court shall be 81.57 per cent of the salary of the chief justice of said department and shall be paid, subject to appropriation, by the commonwealth.'
+      citation: 'M.G.L. c. 221, § 94; 81.57% of the $213,966 departmental chief justice salary under M.G.L. c. 211B, § 4, verified against Massachusetts Comptroller CTHRU 2026 payroll (base rate $174,532.07; excludes administrative supplement)'
     pay_range: null
     benefits: null
     eligibility: []

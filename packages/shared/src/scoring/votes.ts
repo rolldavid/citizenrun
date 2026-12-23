@@ -8,6 +8,12 @@ import {
   VOTES_MARGIN_PCT,
   turnoutRow,
 } from './turnout.ts';
+import {
+  contestedLast,
+  votesModelEstimate,
+  votesModelFeatures,
+  type VotesModelContext,
+} from './votes-model.ts';
 
 /** Turnout factors are percentages (L-votes-to-win). */
 const PERCENT = 100;
@@ -65,6 +71,8 @@ export type VotesInput = {
   registeredVoters?: number | null | undefined;
   /** The measured turnout of the target's turnout class; absent reads as null. */
   measuredTurnout?: MeasuredTurnout | null | undefined;
+  /** The active votes models with the office's type and state (L-votes-model); null uses the table. */
+  votesModel: VotesModelContext | null;
 };
 
 /** Votes to win with its range, its basis and the result it used. */
@@ -75,7 +83,7 @@ export type VotesOutput = {
   votesEstimated: boolean | null;
   source: 'results' | 'estimate' | null;
   lastResult: ScoringResult | null;
-  /** The rate an estimate used; null with results or when votes to win is not known. */
+  /** The rate an estimate used; null with results, with the votes models (rule 8) or when votes to win is not known. */
   turnout: VotesTurnout | null;
 };
 
@@ -111,7 +119,7 @@ function measuredBase(input: VotesInput, adultBase: number | null): number | nul
     return adultBase;
   }
   // A registered-voter count is the electorate of a public office only; a co-op's or a party's
-  // electorate keeps rule 5 (R-037).
+  // electorate keeps rule 5.
   if (input.electorateKind !== 'public' || input.electorateCount !== null) {
     return null;
   }
@@ -190,6 +198,28 @@ export function votesToWin(input: VotesInput): VotesOutput {
   // A base of 0 gives no estimate: nobody to win votes from is not a count of votes to win.
   if (base === null || base <= 0) {
     return NOT_KNOWN;
+  }
+  // Rule 8: the active votes models replace the table share (L-votes-model, D-289).
+  if (input.votesModel !== null) {
+    const features = votesModelFeatures({
+      officeTypeId: input.votesModel.officeTypeId,
+      state: input.votesModel.state,
+      // The target's class, so a dominant party's primary uses the primary's (rule 7).
+      turnoutClass: target.turnoutClass,
+      base,
+      // Every result of the office, of every kind, as the trainer reads its export lines.
+      contestedLast: contestedLast(input.results, target.electionDate),
+    });
+    const e = votesModelEstimate(input.votesModel.models, base, features);
+    return {
+      votesToWin: e.votesToWin,
+      votesLow: e.votesLow,
+      votesHigh: e.votesHigh,
+      votesEstimated: true,
+      source: 'estimate',
+      lastResult: null,
+      turnout: null,
+    };
   }
   return estimate(
     ceilDiv(

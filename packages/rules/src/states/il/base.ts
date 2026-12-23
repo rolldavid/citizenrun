@@ -6,8 +6,8 @@
 // declarations; the State holidays of 10 ILCS 5/1-6; the Senate's three groups of 10 ILCS 5/29C-10;
 // and the canvass days of Article 22. A judge's retention question is a `retention` contest at the
 // general election, with the declaration of candidacy to succeed himself that Ill. Const. art. VI,
-// sec. 12(d) requires as its `incumbent` track (D-942 O-E). Illinois charges no filing fee and the cited sections state no
-// closing hour, so neither is given.
+// sec. 12(d) requires as its `incumbent` track. Petition filing periods close at 5:00 p.m. on the
+// last day under 10 ILCS 5/1-4(a).
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import {
   MONDAY,
@@ -686,7 +686,7 @@ function writeInTrack(contest: ContestRef): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, closesOn.citation),
     alternatives: [],
     // The primary's own section (and 2022's special act) also names the
     // recipient. Do not borrow the general-election proof for that field.
@@ -754,6 +754,12 @@ const PAPERS_SCHOOL = code(
   'shall be filed with the county clerk or county board of election commissioners of the county in which the principal office of the school district is located',
   '2021-06-17',
 );
+const CAUCUS_NO_PETITION = cite(
+  '60 ILCS 1/45-20(b)',
+  ilcsUrl(TOWNSHIP_CODE, '45-20'),
+  'The nomination papers shall consist of (i) a certification by the chairman of the names of all candidates for office in the township nominated at the caucus and (ii) a statement of candidacy by each candidate in the form prescribed in the general election law.',
+  '2016-06-30',
+);
 const CAUCUS_WITH_TOWNSHIP_CLERK = cite(
   '60 ILCS 1/45-20(b)',
   ilcsUrl(TOWNSHIP_CODE, '45-20'),
@@ -765,12 +771,19 @@ function stateBoardFiler(office: OfficeRef): boolean {
   return STATE_BOARD_FILERS.has(office.officeTypeId);
 }
 
+const PETITION_CLOSING_HOUR = cite(
+  '10 ILCS 5/1-4(a)',
+  ilcsUrl(ELECTION_CODE, '1-4'),
+  'In any case in which this Act prescribes a period of time within which petitions for nomination must be filed, the office in which petitions must be filed shall remain open for the receipt of such petitions until 5:00 P.M. on the last day of the filing period.',
+  '2021-06-17',
+);
+
 function track(kind: TrackOut['track'], dates: Dates, whereToFile: Computed<string>): TrackOut {
   return {
     track: kind,
     opensOn: dates.opensOn,
     closesOn: dates.closesOn,
-    closesTime: null,
+    closesTime: computed('17:00', PETITION_CLOSING_HOUR),
     petitionOpens: null,
     petitionDue: null,
     fee: null,
@@ -1032,8 +1045,8 @@ function townshipCaucusTracks(office: OfficeRef, contest: ContestRef): readonly 
   }
   const tracks: TrackOut[] = [];
   if (townshipCaucusApplies(office)) {
-    tracks.push(
-      track(
+    tracks.push({
+      ...track(
         'party_primary',
         windowDates(CAUCUS_WINDOWS, contest.date),
         computed(
@@ -1041,7 +1054,10 @@ function townshipCaucusTracks(office: OfficeRef, contest: ContestRef): readonly 
           CAUCUS_WITH_TOWNSHIP_CLERK,
         ),
       ),
-    );
+      // Caucus nominations file a certificate under 60 ILCS 1/45-20 rather than a nominating petition.
+      closesTime: null,
+      signatures: computed({ kind: 'none' }, CAUCUS_NO_PETITION),
+    });
   }
   tracks.push(
     track(
@@ -1086,7 +1102,7 @@ function retentionDeclarationTracks(contest: ContestRef): readonly TrackOut[] {
       petitionOpens: null,
       petitionDue: null,
       fee: null,
-      signatures: null,
+      signatures: computed({ kind: 'none' }, RETENTION_DECLARATION),
       alternatives: [],
       whereToFile: computed('the Secretary of State', RETENTION_DECLARATION),
       withdrawalDeadline: null,

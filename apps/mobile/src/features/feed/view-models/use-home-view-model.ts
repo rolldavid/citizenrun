@@ -85,8 +85,10 @@ export function useHomeViewModel(): HomeViewModel {
   const meIssues = me?.issues;
   const viewerIssueIds = useMemo(() => (meIssues ?? []).map((issue) => issue.issueId), [meIssues]);
 
-  // 2. The feed.
-  const feed = useFeed();
+  // 2. The feed. E-FEED-01 refuses an account that has not finished sign-up, so a Home mounted
+  // under the sign-in flow (the landing page's, once the visitor signs in) asks for it only when
+  // sign-up ends and the flow returns to it. An unknown Me does not hold the first page back.
+  const feed = useFeed({ enabled: me === null || me.onboardingStep === 'done' });
   const online = useIsOnline();
   const { query, pages, pullRefresh, reload, fetchNext, retryNext, refreshErrorCode } = feed;
   const { refetch } = query;

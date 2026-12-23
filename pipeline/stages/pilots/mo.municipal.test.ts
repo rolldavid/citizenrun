@@ -374,7 +374,27 @@ const VILLAGE_TRUSTEES: readonly PowerRow[] = [
   ['public-health-programs', 2],
   ['public-power-governance', 2],
 ];
+const CITY_MAYOR: readonly PowerRow[] = [
+  ['zoning-land-use', 2],
+  ['police-jail-budget', 2],
+  ['public-employee-bargaining', 2],
+];
+const CITY_COUNCIL: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['property-tax-levy', 3],
+  ['public-health-programs', 2],
+  ['local-transport-funding', 2],
+];
+const CITY_ELECTED_OFFICERS: readonly PowerRow[] = [
+  ['public-fund-investment', 2],
+  ['jail-and-patrol', 2],
+];
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  ...Object.fromEntries([1, 2, 3, 4].map((n) => [`city-mayor-${String(n)}`, CITY_MAYOR])),
+  ...Object.fromEntries([1, 2, 3, 4].map((n) => [`city-council-${String(n)}`, CITY_COUNCIL])),
+  ...Object.fromEntries(
+    [1, 2, 3, 4].map((n) => [`city-elected-officers-${String(n)}`, CITY_ELECTED_OFFICERS]),
+  ),
   'st-louis-mayor': [['zoning-land-use', 2], ...ESTIMATE_BOARD],
   'st-louis-comptroller': ESTIMATE_BOARD,
   'st-louis-board-president': [['zoning-land-use', 3], ['tax-abatements', 3], ...ESTIMATE_BOARD],
@@ -468,10 +488,13 @@ describe('Missouri statute pass, municipal', () => {
       }
     }
     expect(found).toEqual(STATUTE_POWERS);
-    // A placeholder office gets no power rows (PIPE-expand), so the bodies each city sets carry
-    // none.
+    // Placeholder entries carry their statute powers in the template, while expanded placeholder
+    // offices get no power rows.
     for (const key of ['city-mayor-1', 'city-council-1', 'city-elected-officers-1']) {
-      expect(entry(key).powers, key).toEqual([]);
+      expect(
+        entry(key).powers.map((p): PowerRow => [p.power, p.relevance]),
+        key,
+      ).toEqual(STATUTE_POWERS[key]);
     }
 
     // The expanded offices carry the entry's quoted rows in place of the national defaults.
@@ -565,9 +588,12 @@ describe('Missouri statute pass, municipal', () => {
       ['Cass township Clerk', 1, false],
       ['Cass township Trustee and Treasurer', 1, false],
     ]);
-    // 65.230 caps the officers' pay per meeting without saying who sets it within the cap, so the
-    // fragment stores no amount (the cap is a statute pay file entry, never pay).
-    for (const key of ['township-trustee', 'township-clerk', 'township-board']) {
+    // Township trustees have locally set compensation; township clerk and board pay remain null.
+    expect([entry('township-trustee').pay, entry('township-trustee').pay_range]).toEqual([
+      { local: true },
+      null,
+    ]);
+    for (const key of ['township-clerk', 'township-board']) {
       expect([entry(key).pay, entry(key).pay_range], key).toEqual([null, null]);
     }
     for (const title of ['Cass township Clerk', 'Cass township Trustee and Treasurer']) {

@@ -525,7 +525,8 @@ government_types:
             source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true'
             quote: 'Any city which creates a pension fund in accordance with this subchapter shall establish a pension board consisting of the mayor, the city controller, the superintendent of finance, two employees to be chosen by the employees contributing to the pension fund'
             citation: '11 Pa.C.S. § 14341(a) (the pension board invests the pension fund, § 14347)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

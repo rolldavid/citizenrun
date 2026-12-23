@@ -43,6 +43,8 @@ export const NM_CONSTITUTION = 'https://nmonesource.com/nmos/c/en/5916/1/documen
 /** The Secretary of State's 2021 Election Handbook, reprinting the Election Code as it then stood. */
 export const NM_ELECTION_HANDBOOK_2021 =
   'https://www.sos.nm.gov/wp-content/uploads/2021/10/NM-Election-Handbook-SOS.pdf';
+const NM_CANDIDATE_GUIDE_2026 =
+  'https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-Primary-Candidate-Guide_Final-.pdf';
 
 // ---------------------------------------------------------------------------------------------
 // Schedules and track sets.
@@ -80,6 +82,27 @@ const LAWS_2019_FROM: IsoDate = '2019-04-03';
 /** Laws 2023, ch. 39 (the 2023 amendments of §§ 1-8-33, 1-8-36.1, 1-8-51 and 1-8-66), effective 16 June 2023. */
 export const LAWS_2023_FROM: IsoDate = '2023-06-16';
 const BEFORE_2023: IsoDate = '2023-06-15';
+
+/** Primary write-in candidates file a nominating petition with the same signature count as primary candidates. */
+export const PRIMARY_WRITE_IN_PETITION: Citation = {
+  citation:
+    'New Mexico Secretary of State, 2026 Primary Candidate Guide, p. 10 (NMSA 1978, § 1-8-36.1(C))',
+  sourceUrl: NM_CANDIDATE_GUIDE_2026,
+  quote:
+    'A person desiring to be a write-in candidate for one of the offices listed in Subsection A of 1-8-36.1, NMSA 1978 in the primary election, shall file with the proper filing officer a declaration of intent to be a write-in candidate, accompanied by a nominating petition containing the same number of signatures required of other candidates for major party nomination for the same office.',
+  validFrom: LAWS_2023_FROM,
+  validTo: null,
+};
+
+/** Candidates who are required to file nominating petitions do not pay a filing fee. */
+export const PETITION_OFFICE_NO_FEE: Citation = {
+  citation: 'New Mexico Secretary of State, 2026 Primary Candidate Guide, p. 27',
+  sourceUrl: NM_CANDIDATE_GUIDE_2026,
+  quote:
+    'Candidates for United States representative, statewide offices (including supreme court justice and court of appeals judge), all state legislative offices, district court judge, metropolitan court judge, district attorney, magistrate court judge, and public education commission are required to file nominating petitions upon filing for office with the appropriate filing officer. Candidates who are required to file nominating petitions do not pay a filing fee.',
+  validFrom: LAWS_2023_FROM,
+  validTo: null,
+};
 
 function assertServed(year: number): void {
   if (!Number.isInteger(year) || year < FIRST_SERVED_YEAR || year > LAST_SERVED_YEAR) {
@@ -333,7 +356,10 @@ function partyPrimary(ctx: FilingContext): TrackOut {
     closesTime: computed(FILING_HOURS_CLOSE, citation),
     petitionOpens: null,
     petitionDue: day,
-    fee: null,
+    fee:
+      ctx.contest.date >= LAWS_2023_FROM
+        ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE)
+        : null,
     signatures: partySignatures(ctx.office, ctx.contest.date),
     alternatives: [],
     whereToFile: whereToFile(ctx.office),
@@ -402,18 +428,23 @@ function writeIn(ctx: FilingContext): TrackOut {
     ? nthWeekdayOfMonth(year, 3, TUESDAY, 3)
     : twentyThirdDayAfterPrimary(year, ctx.holidays);
   const day = computed(date, citation);
-  const generalPetition = !primary && ctx.contest.date >= LAWS_2023_FROM;
+  const after2023 = ctx.contest.date >= LAWS_2023_FROM;
+  const primarySigs = primary ? partySignatures(ctx.office, ctx.contest.date) : null;
   return {
     track: 'write_in',
     opensOn: day,
     closesOn: day,
     closesTime: computed(FILING_HOURS_CLOSE, citation),
     petitionOpens: null,
-    petitionDue: generalPetition ? day : null,
-    fee: null,
-    signatures: generalPetition
-      ? computed({ kind: 'percent_of_votes', percent: 1, base: 'last_governor' }, citation)
-      : null,
+    petitionDue: after2023 ? day : null,
+    fee: after2023 ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
+    signatures: !after2023
+      ? null
+      : primary
+        ? primarySigs === null
+          ? null
+          : computed(primarySigs.value, PRIMARY_WRITE_IN_PETITION)
+        : computed({ kind: 'percent_of_votes', percent: 1, base: 'last_governor' }, citation),
     alternatives: [],
     whereToFile: whereToFile(ctx.office),
     withdrawalDeadline: primary
@@ -478,7 +509,10 @@ function independent(ctx: FilingContext): TrackOut {
     closesTime: computed(FILING_HOURS_CLOSE, INDEPENDENT_DAY),
     petitionOpens: null,
     petitionDue: day,
-    fee: null,
+    fee:
+      ctx.contest.date >= LAWS_2023_FROM
+        ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE)
+        : null,
     signatures: independentSignatures(ctx.office, ctx.contest.date),
     alternatives: [],
     whereToFile: whereToFile(ctx.office),

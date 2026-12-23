@@ -1,4 +1,3 @@
-import { StatusBar } from 'expo-status-bar';
 import { setBackgroundColorAsync } from 'expo-system-ui';
 import { createContext, useContext, useEffect, useMemo } from 'react';
 import type { JSX, ReactNode } from 'react';
@@ -6,6 +5,7 @@ import { useColorScheme, View } from 'react-native';
 
 import { head } from '@/platform/head';
 
+import { StatusBar } from './status-bar';
 import { color, gradient, isIssueId, issue, shadow } from './tokens';
 import type { ShadowLayer, ShadowName, ThemeColors, ThemeGradients, ThemeName } from './tokens';
 

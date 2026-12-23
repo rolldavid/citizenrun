@@ -335,6 +335,15 @@ function partySignatures(office: OfficeRef): TrackOut['signatures'] {
   return computed({ kind: 'percent_of_registered', percent } as const, PARTY_SIGNATURES);
 }
 
+const NO_FEE: Citation = {
+  citation: 'Ariz. Const. art. VII, § 14',
+  sourceUrl: 'https://www.azleg.gov/const/7/14.htm',
+  quote:
+    'No fee shall ever be required in order to have the name of any candidate placed on the official ballot for any election or primary.',
+  validFrom: '1912-02-14',
+  validTo: null,
+};
+
 function partyTrack(office: OfficeRef, contest: ContestRef, holidays: StateHolidays): TrackOut {
   const year = Number(contest.date.slice(0, 4));
   const window = nominationWindow(year, holidays, PARTY_WINDOW);
@@ -346,7 +355,7 @@ function partyTrack(office: OfficeRef, contest: ContestRef, holidays: StateHolid
     petitionOpens: null,
     // The nomination petition is filed with the nomination paper (16-314(A)).
     petitionDue: computed(window.closes.value, PARTY_PETITION),
-    fee: null,
+    fee: computed({ kind: 'none' } as const, NO_FEE),
     signatures: partySignatures(office),
     alternatives: [],
     whereToFile: computed(COUNTY_ELECTIONS_OFFICER, COUNTY_FILING),
@@ -364,7 +373,7 @@ function independentTrack(contest: ContestRef, holidays: StateHolidays): TrackOu
     closesTime: FIVE_PM,
     petitionOpens: null,
     petitionDue: computed(window.closes.value, INDEPENDENT_WINDOW),
-    fee: null,
+    fee: computed({ kind: 'none' } as const, NO_FEE),
     signatures: computed(
       { kind: 'percent_of_registered', percent: 3 } as const,
       INDEPENDENT_SIGNATURES,
@@ -414,8 +423,8 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
     closesTime: computed('17:00', citation),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' } as const, NO_FEE),
+    signatures: computed({ kind: 'none' } as const, citation),
     alternatives: [],
     whereToFile: computed(COUNTY_ELECTIONS_OFFICER, WRITE_IN_MANNER),
     withdrawalDeadline: null,

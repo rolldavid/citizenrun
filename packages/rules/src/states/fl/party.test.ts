@@ -195,9 +195,9 @@ describe('Florida party part', () => {
         expect(track?.whereToFile?.value).toBe(
           'the supervisor of elections or the Department of State',
         );
-        // No section read states a fee or a petition for a party office: "not known yet".
-        expect(track?.fee).toBeNull();
-        expect(track?.signatures).toBeNull();
+        // Section 103.091(4) requires no filing fee or petition for party executive committees.
+        expect(track?.fee?.value).toEqual({ kind: 'none' });
+        expect(track?.signatures?.value).toEqual({ kind: 'none' });
         expect(track?.alternatives).toEqual([]);
         expect(track?.withdrawalDeadline).toBeNull();
       }

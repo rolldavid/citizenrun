@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 import { auth } from '@/platform/auth';
 import { pdf } from '@/platform/pdf';
 import { queryClient } from '@/platform/query-client';
+import { restoreKey } from '@/platform/restore-key';
 import { PlatformError } from '@/platform/shared';
 import { storage } from '@/platform/storage';
 
@@ -145,6 +146,9 @@ async function adopt(info: { token: string | null; expiresAt: string }): Promise
   if (!TOKEN_PATTERN.test(next)) {
     throw new PlatformError('session', 'session.store_failed');
   }
+  // Both marks are about the session before this one.
+  restoreKey.setRegistered(false);
+  restoreKey.setGivenUp(false);
   try {
     await SecureStore.setItemAsync(TOKEN_KEY, next, STORE_OPTIONS);
   } catch {
@@ -156,6 +160,9 @@ async function adopt(info: { token: string | null; expiresAt: string }): Promise
 // CTL-11: every step in its own try, so a failed step never stops the next.
 async function endLocal(): Promise<void> {
   token = null;
+  // D-1078: first, so the key is marked as forgotten before anything else waits. Not awaited: Play
+  // services may take 8 seconds, and while the mark stands no restore runs and later calls retry it.
+  void restoreKey.clear();
   try {
     await deleteStoredToken();
   } catch {

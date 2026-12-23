@@ -51,7 +51,13 @@ statewide:
         source_url: 'https://www.legis.iowa.gov/docs/code/602.4102.pdf'
         quote: 'A civil or criminal action or special proceeding filed with the supreme court for appeal or review may be transferred by the supreme court to the court of appeals by issuing an order of transfer.'
         citation: 'Iowa Code § 602.4102(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20160900
+      period: 'year'
+      source_url: 'https://www.legis.iowa.gov/docs/publications/LGE/91/SF648.pdf'
+      quote: 'b. Each justice of the supreme court:17 .................................................. $ 201,609'
+      citation: '2025 Iowa Acts, S.F. 648, § 6(2)(b) (associate justice annual rate, excluding Chief Justice supplement)'
     pay_range: null
     benefits: null
     eligibility:
@@ -134,7 +140,13 @@ statewide:
         source_url: 'https://www.legis.iowa.gov/docs/code/602.5103.pdf'
         quote: 'The court of appeals has subject matter jurisdiction to review the following matters: a. Civil actions and special civil proceedings, whether at law or in equity. b. Criminal actions.'
         citation: 'Iowa Code § 602.5103(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18270900
+      period: 'year'
+      source_url: 'https://www.legis.iowa.gov/docs/publications/LGE/91/SF648.pdf'
+      quote: 'd. Each associate judge of the court of appeals:21 .................................................. $ 182,709'
+      citation: '2025 Iowa Acts, S.F. 648, § 6(2)(d) (associate judge annual rate, excluding Chief Judge supplement)'
     pay_range: null
     benefits: null
     eligibility:

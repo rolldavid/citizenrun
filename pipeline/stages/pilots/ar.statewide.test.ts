@@ -312,7 +312,7 @@ describe('AR statewide family', () => {
       ['party_primary', '2025-11-03', '2025-11-12', '12:00', null, null, null],
     ]);
     expect(shape(general?.source_key)).toEqual([
-      ['independent', '2025-11-03', '2025-11-12', '12:00', '2026-01-31', '2026-05-01', null],
+      ['independent', '2025-11-03', '2025-11-12', '12:00', '2026-01-31', '2026-05-01', 0],
     ]);
     const runoff = elections.find((e) => e.kind === 'primary_runoff');
     expect(tracksOf(run, runoff?.source_key ?? '')).toEqual([]);
@@ -325,6 +325,10 @@ describe('Arkansas statute pass, statewide', () => {
     'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf';
   const ACT_419 =
     'https://arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2025R%2FPublic%2F&file=419.pdf&ddBienniumSession=2025%2F2025R';
+  const ACT_151 =
+    'https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2001%2FPublic%2FACT151.pdf';
+  const ELC =
+    'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf';
   const LAND_STATUTES =
     'https://coslstorage.blob.core.windows.net/web-resources/mineral-leasing/Natural%20Recources%20statutes%20(for%20web)%202-2026.pdf';
   const OWN_OFFICERS = [
@@ -401,7 +405,7 @@ describe('Arkansas statute pass, statewide', () => {
         '(4) The Auditor of State may invest funds subject to the',
       ],
     ]);
-    // The Secretary of State decides whether a new party's petition is sufficient.
+    // The Secretary of State determines petition sufficiency and chairs the State Board of Election Commissioners.
     expect(powerRows('Secretary of State of Arkansas')).toEqual([
       [
         'election-administration',
@@ -409,13 +413,57 @@ describe('Arkansas statute pass, statewide', () => {
         HANDBOOK,
         'The Secretary of State shall determine the sufficiency of the signatures submitted within 30 days of filing.',
       ],
+      [
+        'election-rules-enforcement',
+        2,
+        ELC,
+        '(b) The Secretary of State shall serve as the Chair of the State Board of Election Commissioners and the Secretary of the State Board of Election Commissioners.',
+      ],
     ]);
+    // The Governor exercises veto power, the Lieutenant Governor breaks Senate ties, and the
+    // Attorney General enforces election offenses under Ark. Code § 7-4-306(a).
+    expect(powerRows('Governor of Arkansas')).toEqual([
+      [
+        'state-legislation',
+        2,
+        ELC,
+        'Every bill which shall have passed both houses of the General Assembly, shall be presented to the Governor; if he approve it, he shall sign it; but if he shall not approve it, he shall return it, with his objections, to the house in which it originated',
+      ],
+    ]);
+    expect(powerRows('Lieutenant Governor of Arkansas')).toEqual([
+      [
+        'state-legislation',
+        1,
+        ELC,
+        'He shall be President of the Senate, but shall have only a casting vote therein in case of a tie vote.',
+      ],
+    ]);
+    expect(powerRows('Attorney General of Arkansas')).toEqual([
+      [
+        'election-rules-enforcement',
+        2,
+        ELC,
+        'Whenever the Attorney General has reason to believe that a person or entity is engaging, has engaged, or is about to engage in any act or practice declared unlawful by § 7-1-103 or § 7-1-104, the Attorney General may bring an action in the name of the state against that person or entity.',
+      ],
+    ]);
+    // All three elected retirement trustee boards develop investment policies under Ark. Code § 24-2-613(b).
+    for (const title of TRUSTEES) {
+      expect(powerRows(title), title).toEqual([
+        ['pension-investment', 3, ACT_151, '(b) Trustees shall develop an investment policy.'],
+      ]);
+    }
     // Each row carries its entry's quote and source.
     for (const key of [
+      'governor',
+      'lieutenant-governor',
+      'attorney-general',
       'commissioner-of-state-lands',
       'treasurer-of-state',
       'auditor-of-state',
       'secretary-of-state',
+      'atrs-elected-trustees',
+      'ashers-elected-trustees',
+      'asprs-member-trustees',
     ]) {
       const entry = mergedEntry(key);
       expect(powerRows(entry.title), key).toEqual(
@@ -426,8 +474,8 @@ describe('Arkansas statute pass, statewide', () => {
 
   it('defaults are replaced only where the statute speaks', () => {
     // A written list replaces the type's defaults: the land commissioner's `oil-gas-permits`, the
-    // Treasurer's `pension-investment` and the Secretary of State's `election-rules-enforcement`
-    // are not carried.
+    // Treasurer's `pension-investment` and the Attorney General's `labor-law-enforcement` are not
+    // carried.
     expect(powerRows('Commissioner of State Lands of Arkansas').map((r) => r[0])).toEqual([
       'state-land-leasing',
     ]);
@@ -436,34 +484,24 @@ describe('Arkansas statute pass, statewide', () => {
     ]);
     expect(powerRows('Secretary of State of Arkansas').map((r) => r[0])).toEqual([
       'election-administration',
+      'election-rules-enforcement',
     ]);
-    // The Governor carries state-legislation grounded in the veto clause (art. 6, § 15); the
-    // Attorney General and elected pension trustees keep their types' national defaults with no
-    // quote; the Lieutenant Governor's type has none.
-    expect(mergedEntry('governor').powers.map((p) => [p.power, p.relevance, p.citation])).toEqual([
-      ['state-legislation', 2, 'Ark. Const. art. 6, § 15'],
+    expect(powerRows('Attorney General of Arkansas').map((r) => r[0])).toEqual([
+      'election-rules-enforcement',
     ]);
-    expect(powerRows('Governor of Arkansas').map((r) => [r[0], r[1]])).toEqual([
-      ['state-legislation', 2],
-    ]);
-    expect(powerRows('Attorney General of Arkansas')).toEqual([
-      ['labor-law-enforcement', 2, null, null],
-    ]);
-    expect(powerRows('Lieutenant Governor of Arkansas')).toEqual([]);
+    // Both legislative chambers carry state-legislation and state-health-law quoted from Ark. Const. art. 5, § 1.
     expect(
-      powerRows('Arkansas Teacher Retirement System Board of Trustees, elected members'),
-    ).toEqual([['pension-investment', 3, null, null]]);
-    // Both chambers carry their national defaults grounded in art. 5, § 1.
-    expect(
-      merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),
+      merged.template.template.legislature.map((c) =>
+        c.powers.map((p) => [p.power, p.relevance, p.source_url]),
+      ),
     ).toEqual([
       [
-        ['state-legislation', 2],
-        ['state-health-law', 2],
+        ['state-legislation', 3, ELC],
+        ['state-health-law', 2, ELC],
       ],
       [
-        ['state-legislation', 2],
-        ['state-health-law', 2],
+        ['state-legislation', 3, ELC],
+        ['state-health-law', 2, ELC],
       ],
     ]);
   });

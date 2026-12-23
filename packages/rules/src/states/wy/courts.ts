@@ -173,9 +173,9 @@ function retentionTrack(contest: ContestRef, holidays: StateHolidays): TrackOut 
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    // No section sets a fee for the declaration.
-    fee: null,
-    signatures: null,
+    // Declaration of intent only; no filing fee is required for judicial retention.
+    fee: { value: { kind: 'none' }, citation: DECLARATION },
+    signatures: { value: { kind: 'none' }, citation: DECLARATION },
     alternatives: [],
     // "the appropriate office" (art. 5, sec. 4(h)); no section names it.
     whereToFile: null,

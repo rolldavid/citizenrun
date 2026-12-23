@@ -135,13 +135,13 @@ const NO_FEE = cite(
   'Tenn. Code Ann. § 2-5-101',
   GUIDE,
   'The State of Tennessee does not use filing fees.',
-  RULE_FROM,
+  '2022-01-01',
 );
 const SIGNERS = cite(
   'Tenn. Code Ann. § 2-5-101(b)',
   GUIDE,
   'Requires 25 valid signatures (excluding the candidate) of eligible voters.',
-  RULE_FROM,
+  '2022-01-01',
 );
 const SIGNERS_REQUIRED = 25;
 const PETITION_DAYS_BEFORE = 60;
@@ -180,9 +180,8 @@ function published(
     closesTime: { value: NOON, citation: at(dates.closesOn[1]) },
     withdrawal: { value: dates.withdrawal[0], citation: at(dates.withdrawal[1]) },
     independent: at(dates.independent),
-    // The key dates of these years state no fee and no signer count.
-    fee: null,
-    signatures: null,
+    fee: { value: { kind: 'none' }, citation: NO_FEE },
+    signatures: { value: { kind: 'fixed', count: SIGNERS_REQUIRED }, citation: SIGNERS },
   };
 }
 

@@ -5,15 +5,28 @@ import {
   FAILURE_REASON_MAX,
   LIGHTHOUSE_TARGETS,
   LIGHTHOUSE_THROTTLING,
+  MAX_ATTEMPTS,
+  TRACE_ERROR_CODES,
+  UNNAMED_LCP,
   UsageError,
   buildRecord,
   failureReason,
+  isLcpNamed,
+  isTraceError,
   lighthouseCliArgs,
   median,
   parseLighthouseArgs,
   readRunMetrics,
+  runWithAttempts,
+  tracePathOf,
 } from './lighthouse-record.ts';
-import type { LighthouseArgs, RunMetrics } from './lighthouse-record.ts';
+import type {
+  AttemptOutcome,
+  FailedAttempt,
+  LighthouseArgs,
+  RunMetrics,
+  RunResult,
+} from './lighthouse-record.ts';
 
 const REQUIRED = {
   '--base-url': 'http://localhost:8080/',
@@ -49,6 +62,50 @@ type FixtureOptions = {
   rttMs?: number;
 };
 
+/** When the largest paint of the fixtures was observed, in the trace's microseconds. */
+const LCP_TS = 978_691_446_892;
+const HERO_IMAGE = 'http://localhost:8080/og/office/0f5a1e29.webp';
+
+type PaintFixture = {
+  ts?: number;
+  nodeId?: number;
+  nodeName?: string;
+  imageUrl?: string;
+  frame?: string;
+};
+
+/** The events Chrome writes for one paint candidate; an image has a second event with its address. */
+function paintEvents(paint: PaintFixture): unknown[] {
+  const { ts = LCP_TS, nodeId = 6, nodeName, imageUrl, frame = 'MAIN' } = paint;
+  const size = 93_840;
+  const candidate = {
+    name: 'largestContentfulPaint::Candidate',
+    ts,
+    args: { frame, data: { nodeId, nodeName, size, isMainFrame: true } },
+  };
+  return imageUrl === undefined
+    ? [candidate]
+    : [
+        {
+          name: 'LargestImagePaint::Candidate',
+          ts: ts - 40,
+          args: { frame, data: { DOMNodeId: nodeId, imageUrl, size } },
+        },
+        candidate,
+      ];
+}
+
+/** A small trace: events that are not paints, and the given candidates. */
+function traceFixture(...paints: PaintFixture[]): unknown {
+  return {
+    traceEvents: [
+      { name: 'navigationStart', ts: LCP_TS - 112_891, args: { frame: 'MAIN' } },
+      { name: 'RunTask', ts: LCP_TS },
+      ...paints.flatMap(paintEvents),
+    ],
+  };
+}
+
 /** A small inline Lighthouse result built for these tests, never a saved report. */
 function lighthouseReportFixture(options: FixtureOptions = {}): Record<string, unknown> {
   const audits: Record<string, unknown> = {};
@@ -57,6 +114,13 @@ function lighthouseReportFixture(options: FixtureOptions = {}): Record<string, u
   if (lcp !== null) {
     audits['largest-contentful-paint'] = { id: 'largest-contentful-paint', numericValue: lcp };
   }
+  audits.metrics = {
+    id: 'metrics',
+    details: {
+      type: 'debugdata',
+      items: [{ observedLargestContentfulPaintTs: LCP_TS }, { lcpInvalidated: false }],
+    },
+  };
   if (cls !== null) {
     audits['cumulative-layout-shift'] = { id: 'cumulative-layout-shift', numericValue: cls };
   }
@@ -206,6 +270,10 @@ describe('parseLighthouseArgs', () => {
 });
 
 describe('lighthouseCliArgs', () => {
+  it('the trace is beside the report', () => {
+    expect(tracePathOf('/tmp/a.b/report.json')).toBe('/tmp/a.b/report-0.trace.json');
+  });
+
   it('builds the CLI arguments in order', () => {
     expect(
       lighthouseCliArgs('http://localhost:8080/office/a', '/tmp/0-1.json', { noSandbox: false }),
@@ -222,10 +290,11 @@ describe('lighthouseCliArgs', () => {
       '--throttling.cpuSlowdownMultiplier=4',
       '--no-enable-error-reporting',
       '--quiet',
+      '--save-assets',
       '--chrome-flags=--headless --disable-dev-shm-usage',
     ]);
     const sandboxless = lighthouseCliArgs('http://x/office/a', '/tmp/o.json', { noSandbox: true });
-    expect(sandboxless).toHaveLength(13);
+    expect(sandboxless).toHaveLength(14);
     expect(sandboxless.at(-1)).toBe(
       '--chrome-flags=--headless --disable-dev-shm-usage --no-sandbox',
     );
@@ -234,7 +303,7 @@ describe('lighthouseCliArgs', () => {
 
 describe('readRunMetrics', () => {
   it('reads the two metrics and the element', () => {
-    const metrics = readRunMetrics(lighthouseReportFixture());
+    const metrics = readRunMetrics(lighthouseReportFixture(), null);
     expect(metrics.lcpMs).toBe(1840.2);
     expect(metrics.cls).toBe(0.012);
     expect(metrics.lcpElement).toEqual({
@@ -264,18 +333,18 @@ describe('readRunMetrics', () => {
         ],
       },
     };
-    expect(readRunMetrics(report).lcpElement).toEqual({
+    expect(readRunMetrics(report, null).lcpElement).toEqual({
       selector: 'div#os-hero > h1',
       snippet: '<h1 class="os-hero__title">',
     });
   });
 
   it('a report without the element gives a null element', () => {
-    expect(readRunMetrics(lighthouseReportFixture({ node: null })).lcpElement).toBeNull();
+    expect(readRunMetrics(lighthouseReportFixture({ node: null }), null).lcpElement).toBeNull();
   });
 
   it('a node without strings gives null parts', () => {
-    expect(readRunMetrics(lighthouseReportFixture({ node: {} })).lcpElement).toEqual({
+    expect(readRunMetrics(lighthouseReportFixture({ node: {} }), null).lcpElement).toEqual({
       selector: null,
       snippet: null,
     });
@@ -285,37 +354,220 @@ describe('readRunMetrics', () => {
     expect(() =>
       readRunMetrics(
         lighthouseReportFixture({ runtimeError: { code: 'NO_FCP', message: 'no paint' } }),
+        null,
       ),
     ).toThrow(/NO_FCP/);
   });
 
   it('refuses desktop', () => {
-    expect(() => readRunMetrics(lighthouseReportFixture({ formFactor: 'desktop' }))).toThrow(
+    expect(() => readRunMetrics(lighthouseReportFixture({ formFactor: 'desktop' }), null)).toThrow(
       /mobile/,
     );
   });
 
   it('refuses devtools throttling', () => {
-    expect(() => readRunMetrics(lighthouseReportFixture({ throttlingMethod: 'devtools' }))).toThrow(
-      /simulated/,
-    );
+    expect(() =>
+      readRunMetrics(lighthouseReportFixture({ throttlingMethod: 'devtools' }), null),
+    ).toThrow(/simulated/);
   });
 
   it('refuses other throttling numbers', () => {
-    expect(() => readRunMetrics(lighthouseReportFixture({ rttMs: 40 }))).toThrow(/throttling/);
+    expect(() => readRunMetrics(lighthouseReportFixture({ rttMs: 40 }), null)).toThrow(
+      /throttling/,
+    );
   });
 
   it('refuses a report without a metric', () => {
-    expect(() => readRunMetrics(lighthouseReportFixture({ lcp: null }))).toThrow(
+    expect(() => readRunMetrics(lighthouseReportFixture({ lcp: null }), null)).toThrow(
       /largest-contentful-paint/,
     );
-    expect(() => readRunMetrics(lighthouseReportFixture({ cls: null }))).toThrow(
+    expect(() => readRunMetrics(lighthouseReportFixture({ cls: null }), null)).toThrow(
       /cumulative-layout-shift/,
     );
   });
 
   it('refuses something that is not a report', () => {
-    expect(() => readRunMetrics({})).toThrow(/not a Lighthouse result/);
+    expect(() => readRunMetrics({}, null)).toThrow(/not a Lighthouse result/);
+  });
+});
+
+describe('the largest paint in the trace', () => {
+  /** A run whose element Lighthouse could not find after the load. */
+  function dropped(trace: unknown): RunMetrics {
+    const metrics = readRunMetrics(lighthouseReportFixture({ node: null }), trace);
+    expect(metrics.lcpElement).toBeNull();
+    return metrics;
+  }
+
+  it('names a text element the page has dropped by its class', () => {
+    const metrics = dropped(traceFixture({ nodeName: "H1 class='os-hero__title'" }));
+    expect(metrics.lcpPaint).toEqual({ nodeName: "H1 class='os-hero__title'", imageUrl: null });
+    expect(isLcpNamed(metrics)).toBe(true);
+  });
+
+  it('names an image the page has dropped by its address, without the query', () => {
+    const metrics = dropped(
+      traceFixture({ nodeName: 'IMG', imageUrl: `${HERO_IMAGE}?format=share&v=abc` }),
+    );
+    expect(metrics.lcpPaint).toEqual({ nodeName: 'IMG', imageUrl: HERO_IMAGE });
+    expect(isLcpNamed(metrics)).toBe(true);
+  });
+
+  it('is the candidate the report measured, not an earlier, later or other-node one', () => {
+    const metrics = dropped(
+      traceFixture(
+        { ts: LCP_TS - 5000, nodeId: 4, nodeName: 'IMG', imageUrl: 'http://localhost/early.png' },
+        { nodeId: 6, nodeName: "P class='app'" },
+        { ts: LCP_TS + 5000, nodeId: 9, nodeName: 'IMG', imageUrl: 'http://localhost/late.png' },
+        { ts: LCP_TS + 9000, nodeName: 'IMG', imageUrl: HERO_IMAGE, frame: 'OTHER' },
+      ),
+    );
+    expect(metrics.lcpPaint).toEqual({ nodeName: "P class='app'", imageUrl: null });
+  });
+
+  it('is null without a trace, a trace of another shape or a candidate at that time', () => {
+    for (const trace of [null, [], { traceEvents: {} }, traceFixture()]) {
+      expect(dropped(trace).lcpPaint).toBeNull();
+    }
+    const other = dropped(traceFixture({ ts: LCP_TS + 1, nodeName: "H1 class='os-hero__title'" }));
+    expect(other.lcpPaint).toBeNull();
+    expect(isLcpNamed(other)).toBe(false);
+  });
+
+  it('a tag alone, or an image that is not on http, names no element', () => {
+    expect(isLcpNamed(dropped(traceFixture({ nodeName: 'DD' })))).toBe(false);
+    const inline = dropped(
+      traceFixture({ nodeName: 'IMG', imageUrl: 'data:image/png;base64,AAAA' }),
+    );
+    expect(inline.lcpPaint).toEqual({ nodeName: 'IMG', imageUrl: null });
+    expect(isLcpNamed(inline)).toBe(false);
+  });
+
+  it('an element Lighthouse found is named without the trace; one with no text is not', () => {
+    expect(isLcpNamed(readRunMetrics(lighthouseReportFixture(), null))).toBe(true);
+    expect(isLcpNamed(readRunMetrics(lighthouseReportFixture({ node: {} }), null))).toBe(false);
+  });
+});
+
+describe('isTraceError', () => {
+  function runtimeError(code: string): string {
+    return (
+      'Runtime error encountered: Something went wrong with recording the trace over your page ' +
+      `load. Please run Lighthouse again. (${code})\n`
+    );
+  }
+
+  it.each(TRACE_ERROR_CODES)('is true for %s, with or without a stack after it', (code) => {
+    expect(isTraceError(1, runtimeError(code))).toBe(true);
+    expect(
+      isTraceError(
+        1,
+        `${runtimeError(code)}LighthouseError: ${code}\n    at Object.run (x.js:1:1)`,
+      ),
+    ).toBe(true);
+  });
+
+  it.each([
+    'NO_FCP',
+    'NO_LCP',
+    'NO_DCL',
+    'ERRORED_DOCUMENT_REQUEST',
+    'FAILED_DOCUMENT_REQUEST',
+    'PAGE_HUNG',
+    'TARGET_CRASHED',
+    'PROTOCOL_TIMEOUT',
+  ])('is false for %s', (code) => {
+    expect(isTraceError(1, runtimeError(code))).toBe(false);
+  });
+
+  it('is false for another exit code, no output or a code that is not the error', () => {
+    expect(isTraceError(null, runtimeError('NO_NAVSTART'))).toBe(false);
+    expect(isTraceError(67, runtimeError('NO_NAVSTART'))).toBe(false);
+    expect(isTraceError(1, '')).toBe(false);
+    expect(isTraceError(1, 'Unable to connect to Chrome')).toBe(false);
+    expect(
+      isTraceError(1, 'Runtime error encountered: http://localhost/(NO_NAVSTART) did not load'),
+    ).toBe(false);
+  });
+});
+
+describe('runWithAttempts', () => {
+  const named = readRunMetrics(lighthouseReportFixture(), null);
+  const unnamed: RunMetrics = { ...named, lcpElement: null, lcpPaint: null };
+  const traceError: AttemptOutcome = { kind: 'failed', reason: '(NO_NAVSTART)', repeat: true };
+  const pageError: AttemptOutcome = { kind: 'failed', reason: '(NO_FCP)', repeat: false };
+
+  function measured(metrics: RunMetrics): AttemptOutcome {
+    return { kind: 'metrics', metrics };
+  }
+
+  /** Runs with these outcomes in order; an attempt past the last one throws. */
+  async function attempts(...outcomes: AttemptOutcome[]) {
+    const seen: number[] = [];
+    const result = await runWithAttempts((attempt) => {
+      seen.push(attempt);
+      const outcome = outcomes[attempt - 1];
+      if (outcome === undefined) {
+        throw new Error('one attempt too many');
+      }
+      return Promise.resolve(outcome);
+    });
+    return { ...result, seen };
+  }
+
+  it('a usable first result is the run, however slow, and is not repeated', async () => {
+    const slow = { ...named, lcpMs: 9000, cls: 0.4 };
+    expect(await attempts(measured(slow))).toEqual({
+      metrics: slow,
+      failedAttempts: [],
+      seen: [1],
+    });
+  });
+
+  it('repeats a trace error and keeps every failed attempt', async () => {
+    const result = await attempts(traceError, traceError, measured(named));
+    expect(result.metrics).toBe(named);
+    expect(result.failedAttempts).toEqual([
+      { attempt: 1, reason: '(NO_NAVSTART)', lcpMs: null, cls: null },
+      { attempt: 2, reason: '(NO_NAVSTART)', lcpMs: null, cls: null },
+    ]);
+  });
+
+  it('gives up after the last attempt', async () => {
+    const result = await attempts(traceError, traceError, traceError);
+    expect(result.metrics).toBeNull();
+    expect(result.seen).toHaveLength(MAX_ATTEMPTS);
+    expect(result.failedAttempts).toHaveLength(MAX_ATTEMPTS);
+  });
+
+  it('does not repeat any other failure, also after a trace error', async () => {
+    expect((await attempts(pageError)).metrics).toBeNull();
+    const result = await attempts(traceError, pageError);
+    expect(result.metrics).toBeNull();
+    expect(result.failedAttempts.map((failed) => failed.reason)).toEqual([
+      '(NO_NAVSTART)',
+      '(NO_FCP)',
+    ]);
+  });
+
+  it('repeats a result whose element nothing names, and keeps its numbers', async () => {
+    const result = await attempts(measured(unnamed), measured(named));
+    expect(result.metrics).toBe(named);
+    expect(result.failedAttempts).toEqual([
+      { attempt: 1, reason: UNNAMED_LCP, lcpMs: 1840.2, cls: 0.012 },
+    ]);
+    expect(
+      (await attempts(...Array<AttemptOutcome>(3).fill(measured(unnamed)))).metrics,
+    ).toBeNull();
+  });
+
+  it('a result over a target counts even with no named element', async () => {
+    for (const over of [
+      { ...unnamed, lcpMs: LIGHTHOUSE_TARGETS.lcpMs },
+      { ...unnamed, cls: LIGHTHOUSE_TARGETS.cls },
+    ]) {
+      expect((await attempts(measured(over))).metrics).toBe(over);
+    }
   });
 });
 
@@ -342,8 +594,22 @@ describe('buildRecord', () => {
     environment: 'ci',
   };
 
-  function run(lcpMs: number, cls: number): RunMetrics {
-    return { ...readRunMetrics(lighthouseReportFixture()), lcpMs, cls };
+  const traceFailure: FailedAttempt = {
+    attempt: 1,
+    reason: 'exit code 1: (NO_NAVSTART)',
+    lcpMs: null,
+    cls: null,
+  };
+  const failedRun: RunResult = {
+    metrics: null,
+    failedAttempts: [traceFailure, { ...traceFailure, attempt: 2, reason: 'exit code 1' }],
+  };
+
+  function run(lcpMs: number, cls: number, failedAttempts: FailedAttempt[] = []): RunResult {
+    return {
+      metrics: { ...readRunMetrics(lighthouseReportFixture(), null), lcpMs, cls },
+      failedAttempts,
+    };
   }
 
   it('builds the record', () => {
@@ -357,18 +623,16 @@ describe('buildRecord', () => {
         {
           path: '/office/a',
           runs: [
-            run(2100, 0.01),
+            run(2100, 0.01, [traceFailure]),
             run(2600, 0.02),
             run(2300, 0.03),
             run(2450, 0.04),
             run(2200, 0.05),
           ],
-          failedRuns: [],
         },
         {
           path: '/u/test_user',
-          runs: [run(3000, 0.1), run(3100, 0.1), run(2900, 0.05), run(2800, 0.2)],
-          failedRuns: [{ run: 3, reason: 'exit code 1' }],
+          runs: [run(3000, 0.1), run(3100, 0.1), failedRun, run(2900, 0.05), run(2800, 0.2)],
         },
       ],
     });
@@ -408,10 +672,18 @@ describe('buildRecord', () => {
       'cls',
       'lcpElement',
       'lcpMs',
+      'lcpPaint',
     ]);
+    // A run a later attempt completed is not a failed run, and its failed attempt is recorded.
+    expect(office?.failedRuns).toEqual([]);
+    expect(office?.failedAttempts).toEqual([{ run: 1, ...traceFailure }]);
 
     expect(user?.runs).toHaveLength(4);
     expect(user?.failedRuns).toEqual([{ run: 3, reason: 'exit code 1' }]);
+    expect(user?.failedAttempts.map(({ run: of, attempt }) => [of, attempt])).toEqual([
+      [3, 1],
+      [3, 2],
+    ]);
     expect(user?.medianLcpMs).toBe(2950);
     expect(user?.lcpUnderTarget).toBe(false);
     // Exactly 0.1 is not under 0.1.
@@ -427,7 +699,7 @@ describe('buildRecord', () => {
       gitSha: null,
       hostPlatform: 'darwin/arm64',
       hostCpu: null,
-      results: [{ path: '/office/a', runs: [], failedRuns: [{ run: 1, reason: 'exit code 1' }] }],
+      results: [{ path: '/office/a', runs: [failedRun] }],
     });
     expect(record.pages[0]).toMatchObject({
       medianLcpMs: null,
@@ -441,14 +713,14 @@ describe('buildRecord', () => {
     expect(record.complete).toBe(false);
   });
 
-  it('is complete when no page has a failed run', () => {
+  it('is complete when no page has a failed run, also when an attempt was repeated', () => {
     const record = buildRecord({
       args,
       date: '2027-01-15T15:00:00.000Z',
       gitSha: null,
       hostPlatform: 'linux/x64',
       hostCpu: null,
-      results: [{ path: '/office/a', runs: [run(1000, 0)], failedRuns: [] }],
+      results: [{ path: '/office/a', runs: [run(1000, 0, [traceFailure])] }],
     });
     expect(record.complete).toBe(true);
   });

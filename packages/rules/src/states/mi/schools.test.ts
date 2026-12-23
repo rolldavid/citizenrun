@@ -192,7 +192,7 @@ describe('MI school and education part', () => {
     });
     // MCL 168.303(8): $100 in place of the petition; (1)(a): 6 to 20 signatures under 10,000.
     expect(track?.fee?.value).toEqual({ kind: 'fixed', cents: 10_000 });
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.alternatives.map((a) => [a.kind, a.signatures.value])).toEqual([
       ['petition_in_lieu_of_fee', { kind: 'range', min: 6, max: 20 }],
     ]);
@@ -282,7 +282,7 @@ describe('MI school and education part', () => {
     ]);
     const [petition] = rules.filingTracks({ office: WCCCD, contest: PRIMARY_2026 });
     expect(petition?.signatures?.value).toEqual({ kind: 'range', min: 250, max: 500 });
-    expect(petition?.fee).toBeNull();
+    expect(petition?.fee?.value).toEqual({ kind: 'none' });
     expect(shape(WCCCD, GENERAL_2026)).toEqual([['write_in', '2026-10-23', '16:00', null]]);
   });
 

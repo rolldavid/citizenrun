@@ -341,6 +341,18 @@ function signers(
   return count === null ? null : computed({ kind: 'fixed', count }, citation);
 }
 
+/** New Jersey does not charge candidate filing fees. */
+export const NJ_NO_FEE: Citation = {
+  citation:
+    'New Jersey Election Law Enforcement Commission, White Paper Number Four: Ideas for an Alternate Funding Source (Dec. 1989), p. 35',
+  sourceUrl:
+    'https://dspace.njstatelib.org/server/api/core/bitstreams/9a298f81-3a0e-4dc2-9d73-a6865e0e240f/content',
+  quote:
+    'While in New Jersey filing fees are not charged for any election-related activity, numerous other states have employed filing fees vis-a-vis electoral matters.',
+  validFrom: '1989-12-01',
+  validTo: null,
+};
+
 /** The primary nominating petition: filed with the Secretary of State by 4 p.m. of the 71st day. */
 function primaryPetition(
   office: OfficeRef,
@@ -361,7 +373,7 @@ function primaryPetition(
     closesTime: computed(FOUR_PM, PETITION_FILED),
     petitionOpens: null,
     petitionDue: closes,
-    fee: null,
+    fee: computed({ kind: 'none' }, NJ_NO_FEE),
     signatures: signers(
       office,
       contest.date,
@@ -389,7 +401,7 @@ function independentPetition(
     closesTime: computed(FOUR_PM, INDEPENDENT_FILED),
     petitionOpens: null,
     petitionDue: closes,
-    fee: null,
+    fee: computed({ kind: 'none' }, NJ_NO_FEE),
     signatures: signers(
       office,
       contest.date,

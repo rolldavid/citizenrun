@@ -182,7 +182,8 @@ describe('KY special-district rules', () => {
     expect(track?.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
     expect(track?.signatures?.citation.citation).toBe('KRS 262.240(1)');
     expect(track?.whereToFile?.value).toBe('the county clerk');
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'fixed', cents: 2000 });
+    expect(track?.fee?.citation.citation).toBe('KRS 64.012(1)(u)');
     expect(track?.petitionOpens).toBeNull();
     expect(track?.petitionDue).toBeNull();
     expect(track?.withdrawalDeadline).toBeNull();
@@ -196,6 +197,7 @@ describe('KY special-district rules', () => {
     // 262.240 as read took effect on 4 April 2024: the 2022 contest's count is not known yet.
     const [track] = rules.filingTracks({ office: SWCD, contest: general('2022-11-08') });
     expect(track?.signatures).toBeNull();
+    expect(track?.fee).toBeNull();
     expect(track?.closesOn.value).toBe('2022-06-07');
   });
 

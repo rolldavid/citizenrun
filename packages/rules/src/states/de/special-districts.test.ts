@@ -162,7 +162,7 @@ describe('Delaware special-districts part', () => {
       expect(track?.closesTime).toBeNull();
       expect(track?.petitionDue?.value).toBe('2026-10-04');
       expect(track?.withdrawalDeadline?.value).toBe('2026-10-04');
-      expect(track?.fee).toBeNull();
+      expect(track?.fee?.value).toEqual({ kind: 'none' });
       expect(track?.signatures?.value).toEqual({
         kind: 'percent_of_votes',
         percent: 1,

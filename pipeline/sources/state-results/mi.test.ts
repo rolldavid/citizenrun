@@ -207,6 +207,40 @@ describe('mi-sos-results', () => {
     await expect(SOURCE.parse(new Uint8Array([255]), DATE)).rejects.toThrow(ResultsFormatError);
   });
 
+  it('supports historical nonpartisan order 97, write-in order 999, elected flags, former names, and Files In County suffixes', async () => {
+    const judge = changed(alice, {
+      6: '1st District Judge 6 Year Term (1) Position Files In Alpha County',
+      7: '97',
+      8: 'NON PARTISAN',
+      13: 'Oldname',
+      14: '800',
+      17: 'E',
+    });
+    const writeIn = changed(bob, {
+      6: '1st District Judge 6 Year Term (1) Position Files In Alpha County',
+      7: '999',
+      8: 'WRITE-IN',
+      14: '15',
+      15: '',
+    });
+    const tallies = await parse(file([judge, writeIn], '815'));
+    expect(tallies).toEqual([
+      {
+        contestName: '1st District Judge 6 Year Term (1) Position Files In Alpha County',
+        jurisdictionText: 'Alpha',
+        districtText: '001A0',
+        magnitude: 1,
+        electionLabel: null,
+        partyText: null,
+        writeInTotal: 0,
+        candidates: [
+          { name: 'Alice Z. Sample', partyText: null, votes: 800, writeIn: false },
+          { name: 'Bob Mock', partyText: null, votes: 15, writeIn: true },
+        ],
+      },
+    ]);
+  });
+
   it('refuses invalid vote fields or unsupported row types', async () => {
     for (const patch of [
       { 14: '-1' },

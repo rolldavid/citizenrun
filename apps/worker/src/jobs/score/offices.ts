@@ -15,6 +15,7 @@ import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { loadScoringBatch } from './offices-inputs.ts';
 import type { ScoringBatch } from './offices-inputs.ts';
+import { loadActiveVotesModels } from './votes-models.ts';
 
 // J-score.offices: recomputes every live office's stored scores with scoreOffice, in id order and
 // one transaction per batch, under the civic lock. It writes only the values that changed, never
@@ -157,6 +158,10 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
       const now = ctx.now();
       const run = async (): Promise<RunCounts> => {
         const counts: RunCounts = { offices: 0, updated: 0, snapshots: 0, batches: 0 };
+        // One read and one compile per run, under the lock and before the first batch (D-638):
+        // every batch scores with this set, and the next run reads again.
+        const votes = await loadActiveVotesModels(ctx.db, ctx.log);
+        const votesModels = votes === null ? null : votes.models;
         let afterId: string | null = null;
         for (;;) {
           if (ctx.signal.aborted) {
@@ -164,7 +169,12 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
           }
           const from: string | null = afterId;
           const done = await ctx.db.transaction(async (tx) => {
-            const batch = await loadScoringBatch(tx, { afterId: from, limit: opts.batchSize, now });
+            const batch = await loadScoringBatch(tx, {
+              afterId: from,
+              limit: opts.batchSize,
+              now,
+              votesModels,
+            });
             if (batch.offices.length === 0) {
               return { size: 0, lastId: null };
             }

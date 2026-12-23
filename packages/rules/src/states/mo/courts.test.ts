@@ -54,7 +54,7 @@ describe('the courts part', () => {
     rules,
     fixtures: MO_COURTS_FIXTURES,
     declaredRules,
-    officialHosts: ['sos.mo.gov', 'revisor.mo.gov'],
+    officialHosts: ['sos.mo.gov', 'revisor.mo.gov', 'www.stlouis-mo.gov'],
     // Circuit and associate circuit judges outside the nonpartisan court plan are nominated at the
     // party primary; the retention questions are not partisan.
     partisanOfficeTypes: ['trial-judge'],
@@ -283,7 +283,7 @@ describe('Missouri courts part', () => {
     });
     expect(circuit?.fee?.value).toEqual({ kind: 'fixed', cents: 30_000 });
     for (const track of [county, circuit]) {
-      expect(track?.signatures).toBeNull();
+      expect(track?.signatures?.value).toEqual({ kind: 'none' });
       expect(track?.alternatives).toMatchObject([
         {
           kind: 'petition_in_lieu_of_fee',
@@ -324,7 +324,7 @@ describe('Missouri courts part', () => {
         { kind: 'fixed', count: 10_000 },
         'the Secretary of State',
       ],
-      ['write_in', null, '2026-10-23', '17:00', null, 'the proper election authority'],
+      ['write_in', null, '2026-10-23', '17:00', { kind: 'none' }, 'the proper election authority'],
     ]);
     expect(tracks[0]?.petitionOpens?.value).toBe('2024-11-06');
     expect(tracks[0]?.withdrawalDeadline?.value).toBe('2026-08-18');

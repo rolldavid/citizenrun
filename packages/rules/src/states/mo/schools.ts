@@ -19,6 +19,7 @@ import {
   nthWeekdayOfMonth,
   weekdayOf,
 } from '../../dates.ts';
+import { MO_WRITE_IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -278,8 +279,8 @@ function writeInTrack(date: IsoDate): TrackOut {
     closesTime: computed('17:00', WRITE_IN),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' }, MO_WRITE_IN_NO_FEE),
+    signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     whereToFile: computed('the election authority', WRITE_IN),
     withdrawalDeadline: null,

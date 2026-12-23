@@ -146,7 +146,12 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-11-6/
       quote: The three judges of the Intermediate Court of Appeals shall be elected on a nonpartisan basis to serve 10-year terms,
       citation: W. Va. Code § 51-11-6(a)
-    powers: []
+    powers:
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/51-11-4/'
+        quote: 'Final judgments or orders of a circuit court in all civil cases, including, but not limited to, those in which there is a request for legal or equitable relief, entered after June 30, 2022'
+        citation: 'W. Va. Code § 51-11-4(b)(1)'
     pay:
       kind: salary
       amount_cents: 14250000
@@ -10665,7 +10670,8 @@ government_types:
             source_url: https://code.wvlegislature.gov/8-11-1/
             quote: "(b) The fines, forfeitures and confinement shall be recovered, imposed or enforced under the judgment of the mayor of the municipality or the individual lawfully exercising the mayor's functions, or the police court judge or municipal court judge of a city, if there is one"
             citation: 'W. Va. Code § 8-11-1(b)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

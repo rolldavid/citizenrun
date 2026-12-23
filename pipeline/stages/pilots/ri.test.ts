@@ -468,12 +468,12 @@ describe('Rhode Island statute pass, merged', () => {
       ['bail-and-sentencing', 3, null],
       ['housing-court', 2, null],
     ]);
-    // § 8-9-4 states no term start; § 8-16.1-7: the state's judges hold office during good behavior.
+    // Tiverton Home Rule Charter § 804(a) sets a two-year term; § 8-9-4 states no term start.
     const town = template.government_types.find((t) => t.kind === 'township');
     const judge = town?.offices.find((o) => o.key === 'tiverton-probate-judge');
-    expect([judge?.term_start ?? null, judge?.term_years ?? null, judge?.powers]).toEqual([
+    expect([judge?.term_start ?? null, judge?.term_years?.value ?? null, judge?.powers]).toEqual([
       null,
-      null,
+      2,
       [],
     ]);
     for (const name of FAMILIES) {

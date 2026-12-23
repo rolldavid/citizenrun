@@ -37,7 +37,27 @@ government_types:
         schedule: md_muni_charter_date
         track_set: md_muni_charter_filing
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'A legislative body may divide the local jurisdiction into districts and zones of any number, shape, and area that the legislative body considers best suited to carry out the purposes of this division.'
+            citation: 'Md. Code, Land Use § 4-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-303&enactments=false'
+            quote: 'in each year after the date of finality and before the following June 20, the governing body of each municipal corporation annually shall set the tax rate for the next taxable year on all assessments of property subject to municipal corporation property tax.'
+            citation: 'Md. Code, Tax-Property § 6-303(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=5-207&enactments=false'
+            quote: 'A municipality may establish and maintain: (1) a fire department; and (2) a police force.'
+            citation: 'Md. Code, Local Government § 5-207(a)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=5-205&enactments=false'
+            quote: 'A municipality may provide for the control and management of its finances. (2) The municipality may: (i) designate the banks or trust companies of the State in which the municipality shall deposit all money belonging to the municipality;'
+            citation: 'Md. Code, Local Government § 5-205(a)(1), (2)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -360,7 +380,8 @@ government_types:
             source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
             quote: 'Every ordinance passed by the Board of Aldermen will be delivered promptly by the Legislative Clerk to the Mayor. The Mayor shall either approve and sign an ordinance or veto it.'
             citation: 'Charter of the City of Frederick, Art. II, § 15(b)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -430,7 +451,8 @@ government_types:
             source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
             quote: 'The Board of Aldermen, by ordinance, may provide for collective bargaining for City employees, in appropriate units, of wages, hours and other terms and conditions of employment.'
             citation: 'Charter of the City of Frederick, Art. VIII, § 11'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -485,7 +507,8 @@ government_types:
             source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
             quote: 'Each ordinance adopted by the council shall within three days after adoption, be delivered by the city manager to the mayor for his approval or veto.'
             citation: 'Gaithersburg City Charter, § 11(b)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -557,7 +580,8 @@ government_types:
             source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
             quote: 'The following actions may be taken by the council only by ordinance, as that word is used in sections 9, 11, 12 and 13 of this Charter: (1) Adoption of the budget and fixing of the ad valorem tax rate.'
             citation: 'Gaithersburg City Charter, § 11(e)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -909,7 +933,8 @@ government_types:
             source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
             quote: 'c. Veto – The Mayor shall have the power to veto ordinances passed by the Council as provided in Section 208.'
             citation: 'Charter of the City of Hagerstown, § 304(c)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -969,7 +994,8 @@ government_types:
             source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
             quote: 'The council may insert new items or may increase or decrease the items of the budget.'
             citation: 'Charter of the City of Hagerstown, § 704'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

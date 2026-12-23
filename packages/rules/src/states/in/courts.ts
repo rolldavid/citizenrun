@@ -21,6 +21,7 @@
 // in no year (D-923). The Indiana Code's own pages (iga.in.gov) answered every request with an empty
 // script shell, so every rule is cited to the Election Division's own publication that states it
 // and names the section.
+import { IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import {
@@ -382,7 +383,7 @@ function track(kind: TrackKind, closesOn: Computed<IsoDate>, closesTime: Citatio
     closesTime: computed(NOON, closesTime),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, IN_NO_FEE),
     signatures: null,
     alternatives: [],
     whereToFile: null,
@@ -418,6 +419,7 @@ function nonpartisanTrack(year: number, holidays: StateHolidays): TrackOut {
       NONPARTISAN_DECLARATION,
     ),
     opensOn: computed(daysBefore(primary, DECLARATION_OPENS), NONPARTISAN_DECLARATION),
+    signatures: computed({ kind: 'none' }, NONPARTISAN_DECLARATION),
     whereToFile: computed(ELECTION_DIVISION, NONPARTISAN_WHERE),
   };
 }
@@ -448,6 +450,7 @@ function writeInTrack(year: number, holidays: StateHolidays): TrackOut {
       year >= 2026
         ? computed(daysBefore(primaryDate(year), DECLARATION_OPENS), WRITE_IN_FIRST_DAY)
         : null,
+    signatures: computed({ kind: 'none' }, WRITE_IN),
     whereToFile: computed(ELECTION_DIVISION, WRITE_IN_WHERE),
     withdrawalDeadline: computed(onDay(year, WITHDRAWAL_DUE, holidays), WRITE_IN_WITHDRAWN),
   };
@@ -469,6 +472,7 @@ function retentionStatementTrack(
       computed(onDay(year, RETENTION_STATEMENT_DUE, holidays), statement),
       statement,
     ),
+    signatures: computed({ kind: 'none' }, statement),
     whereToFile: computed(SECRETARY_OF_STATE, statement),
   };
 }
@@ -483,6 +487,7 @@ function marionStatementTrack(year: number, holidays: StateHolidays): TrackOut {
       MARION_WINDOW,
     ),
     opensOn: computed(daysBefore(primary, DECLARATION_OPENS), MARION_WINDOW),
+    signatures: computed({ kind: 'none' }, MARION_STATEMENT),
     whereToFile: computed(MARION_STATEMENT_WHERE, MARION_STATEMENT),
   };
 }

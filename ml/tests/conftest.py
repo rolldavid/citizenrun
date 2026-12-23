@@ -213,7 +213,32 @@ FIXTURE_ELECTIONS = (
     ("2022-11-08", "midterm_general"),
     ("2024-11-05", "presidential_general"),
 )
-FULL_EXPORT_FILES = ("feed.ndjson.gz", "votes.ndjson.gz", "ease.ndjson.gz", "matcher.ndjson.gz")
+SEARCH_LINE_KEYS = (
+    "query",
+    "power_scores",
+    "result_office_ids",
+    "clicked_office_id",
+    "day",
+    "best_power_score",
+    "result_count",
+    "question",
+    "results",
+)
+SEARCH_ENTRY_KEYS = (
+    "rules_rank",
+    "office_level",
+    "power_match",
+    "power_relevance",
+    "log10_population",
+    "clicked",
+)
+FULL_EXPORT_FILES = (
+    "feed.ndjson.gz",
+    "votes.ndjson.gz",
+    "ease.ndjson.gz",
+    "matcher.ndjson.gz",
+    "search.ndjson.gz",
+)
 
 
 def _uuid(rng: numpy.random.Generator) -> str:
@@ -368,6 +393,88 @@ def make_matcher_lines(n: int = 200, rng: numpy.random.Generator | None = None) 
     return lines
 
 
+def make_matcher_line(
+    *,
+    name_sim: float | None = 0.9,
+    same_office: bool | None = True,
+    same_place: bool | None = True,
+    alias_hit: bool | None = False,
+    party_match: bool | None = None,
+    resolution: str = "matched",
+    features_null: bool = False,
+) -> dict[str, Any]:
+    """One matcher.ndjson.gz line with the values given; features_null gives a decision that stored no features."""
+    values = {
+        "name_sim": name_sim,
+        "same_office": same_office,
+        "same_place": same_place,
+        "alias_hit": alias_hit,
+        "party_match": party_match,
+        "last_sim": name_sim,
+        "first_sim": name_sim,
+        "nickname_hit": False,
+        "suffix_conflict": False,
+    }
+    features = None if features_null else {key: values[key] for key in MATCHER_FEATURE_KEYS}
+    line = {"features": features, "resolution": resolution}
+    return {key: line[key] for key in MATCHER_LINE_KEYS}
+
+
+def make_search_lines(
+    n_queries: int = 40, lines_per_query: int = 5, rng: numpy.random.Generator | None = None
+) -> list[dict[str, Any]]:
+    """Synthetic search.ndjson.gz lines: each query's searches together, the clicks following power_relevance.
+
+    The default generator is this builder's own, so no other builder's draws depend on it.
+    """
+    if rng is None:
+        rng = numpy.random.default_rng(SEED + 6)
+    lines: list[dict[str, Any]] = []
+    for q in range(n_queries):
+        query = ("who " if q % 2 == 0 else "") + f"synthetic search {q:03d}"
+        n_powers = 1 + int(rng.integers(0, 3))
+        scores = sorted([round(float(rng.uniform(0.30, 0.90)), 4) for _ in range(n_powers)], reverse=True)
+        power_scores = [{"power_id": f"power-{int(rng.integers(0, 41)):02d}", "score": score} for score in scores]
+        for _ in range(lines_per_query):
+            count = 2 + int(rng.integers(0, 19))
+            result_office_ids = [_uuid(rng) for _ in range(count)]
+            results: list[dict[str, Any]] = []
+            weights: list[float] = []
+            for k in range(count):
+                level = int(rng.integers(0, 5))
+                relevance = int(rng.choice([0, 1, 2, 3], p=[0.55, 0.15, 0.15, 0.15]))
+                population = None if rng.random() < 0.1 else round(float(rng.uniform(2.5, 7.0)), 6)
+                entry = {
+                    "rules_rank": k,
+                    "office_level": level,
+                    "power_match": 1 if relevance else 0,
+                    "power_relevance": relevance,
+                    "log10_population": population,
+                    "clicked": 0,
+                }
+                results.append({key: entry[key] for key in SEARCH_ENTRY_KEYS if entry[key] is not None})
+                weights.append(float(numpy.exp(1.6 * relevance + 0.4 * (level in (0, 1)) - 0.08 * k)))
+            clicked_office_id = None
+            if float(rng.random()) >= 0.1:
+                w = numpy.array(weights)
+                clicked = int(rng.choice(count, p=w / w.sum()))
+                results[clicked]["clicked"] = 1
+                clicked_office_id = result_office_ids[clicked]
+            line = {
+                "query": query,
+                "power_scores": [dict(power) for power in power_scores],
+                "result_office_ids": result_office_ids,
+                "clicked_office_id": clicked_office_id,
+                "day": (date(2026, 10, 1) + timedelta(days=int(rng.integers(0, 60)))).isoformat(),
+                "best_power_score": scores[0],
+                "result_count": count,
+                "question": 1 if query.startswith("who ") else 0,
+                "results": results,
+            }
+            lines.append({key: line[key] for key in SEARCH_LINE_KEYS})
+    return lines
+
+
 def write_ndjson_gz(path: Path, lines: list[dict[str, Any]]) -> dict[str, Any]:
     """Writes the lines as gzip-compressed NDJSON with no time in the header; returns the manifest entry."""
     with path.open("wb") as f, gzip.GzipFile(filename="", mode="wb", fileobj=f, mtime=0) as gz:
@@ -384,19 +491,21 @@ class FullExport:
     votes_lines: list[dict[str, Any]]
     ease_lines: list[dict[str, Any]]
     matcher_lines: list[dict[str, Any]]
+    search_lines: list[dict[str, Any]]
     manifest: dict[str, Any]
 
 
 def build_full_export(folder: Path) -> FullExport:
-    """Writes the four fixture files and the manifest into folder, in the export's file order."""
+    """Writes the five fixture files and the manifest into folder, in the export's file order."""
     folder.mkdir(parents=True, exist_ok=True)
     feed = feed_lines(FIXTURE_LINES)
     votes = make_votes_lines()
     ease = make_ease_lines()
     matcher = make_matcher_lines()
+    search = make_search_lines()
     files = [
         write_ndjson_gz(folder / name, lines)
-        for name, lines in zip(FULL_EXPORT_FILES, (feed, votes, ease, matcher), strict=True)
+        for name, lines in zip(FULL_EXPORT_FILES, (feed, votes, ease, matcher, search), strict=True)
     ]
     manifest = {
         "export_id": FIXTURE_EXPORT_ID,
@@ -408,13 +517,187 @@ def build_full_export(folder: Path) -> FullExport:
     }
     (folder / "manifest.json").write_text(json.dumps(manifest, separators=(",", ":")) + "\n", encoding="utf-8")
     return FullExport(
-        dir=folder, feed_lines=feed, votes_lines=votes, ease_lines=ease, matcher_lines=matcher, manifest=manifest
+        dir=folder,
+        feed_lines=feed,
+        votes_lines=votes,
+        ease_lines=ease,
+        matcher_lines=matcher,
+        search_lines=search,
+        manifest=manifest,
     )
 
 
 @pytest.fixture
 def full_export(tmp_path: Path) -> FullExport:
     return build_full_export(tmp_path / "full-export")
+
+
+@pytest.fixture
+def matcher_line() -> Callable[..., dict[str, Any]]:
+    return make_matcher_line
+
+
+@pytest.fixture
+def synthetic_matcher_lines() -> Callable[..., list[dict[str, Any]]]:
+    return make_matcher_lines
+
+
+@pytest.fixture
+def matcher_export_factory(tmp_path: Path) -> Callable[..., Path]:
+    """Writes an export that holds only matcher.ndjson.gz, or no file at all, into a new folder per call."""
+
+    def make(lines: list[dict[str, Any]] | None = None, *, n: int = 200, include_file: bool = True) -> Path:
+        made = len(list(tmp_path.glob("matcher-export-*")))
+        folder = tmp_path / f"matcher-export-{made}"
+        folder.mkdir()
+        files: list[dict[str, Any]] = []
+        if include_file:
+            files.append(
+                write_ndjson_gz(folder / "matcher.ndjson.gz", make_matcher_lines(n) if lines is None else lines)
+            )
+        manifest = {
+            "export_id": "matcher-fixture",
+            "created_at": FIXTURE_CREATED_AT,
+            "window_days": 180,
+            "commit": "0" * 40,
+            "prefix": "ml/exports/matcher-fixture/",
+            "files": files,
+        }
+        (folder / "manifest.json").write_text(json.dumps(manifest, separators=(",", ":")) + "\n", encoding="utf-8")
+        return folder
+
+    return make
+
+
+VOTES_FIXTURE_ELECTIONS = (
+    ("2020-11-03", "presidential_general"),
+    ("2022-11-08", "midterm_general"),
+    ("2024-11-05", "presidential_general"),
+)
+
+
+def make_votes_line(
+    office_id: str,
+    election_date: str,
+    turnout_class: str,
+    *,
+    office_type_id: str,
+    state: str,
+    total_votes: int | None,
+    population_18: int | None,
+    electorate: int | None = None,
+    electorate_kind: str = "public",
+    geometry_quality: str = "exact",
+    contested: bool | None = True,
+    certified: bool = True,
+    kind: str = "general",
+) -> dict[str, Any]:
+    """One votes.ndjson.gz line from explicit values, keys in VOTES_LINE_KEYS order."""
+    if contested is True and total_votes is not None:
+        winner_votes: int | None = int(numpy.ceil(total_votes * 0.55))
+    elif contested is False:
+        winner_votes = total_votes
+    else:
+        winner_votes = None
+    margin_votes = (
+        2 * winner_votes - total_votes
+        if contested is True and winner_votes is not None and total_votes is not None
+        else None
+    )
+    values = {
+        "office_id": office_id,
+        "office_type_id": office_type_id,
+        "state": state,
+        "election_date": election_date,
+        "kind": kind,
+        "turnout_class": turnout_class,
+        "electorate_kind": electorate_kind,
+        "total_votes": total_votes,
+        "winner_votes": winner_votes,
+        "margin_votes": margin_votes,
+        "contested": contested,
+        "certified": certified,
+        "seats": 1,
+        "seats_up_next": 1,
+        "electorate": electorate,
+        "population": population_18 * 13 // 10 if population_18 is not None else None,
+        "population_18": population_18,
+        "geometry_quality": geometry_quality,
+    }
+    return {key: values[key] for key in VOTES_LINE_KEYS}
+
+
+def generate_votes_lines(offices: int) -> list[dict[str, Any]]:
+    """Synthetic votes lines whose share falls with the electorate, three generals per office; the first k offices
+    are the same for any count."""
+    cats = feed_spec("votes_share")["categories"]
+    types: list[str] = cats["office_type"]
+    states: list[str] = cats["state"]
+    rng = numpy.random.default_rng(SEED)
+    lines: list[dict[str, Any]] = []
+    for k in range(offices):
+        office_id = f"00000000-0000-7000-8000-{k:012d}"
+        population_18 = int(round(10 ** rng.uniform(3.0, 6.0)))
+        for election_date, turnout_class in VOTES_FIXTURE_ELECTIONS:
+            share = min(0.9, max(0.02, 0.62 - 0.09 * float(numpy.log10(population_18)) + rng.normal(0, 0.02)))
+            if election_date == "2022-11-08":
+                share *= 0.8
+            total_votes = max(1, round(population_18 * share))
+            contested = bool(rng.random() < 0.8)
+            lines.append(
+                make_votes_line(
+                    office_id,
+                    election_date,
+                    turnout_class,
+                    office_type_id=types[k % len(types)],
+                    state=states[k % len(states)],
+                    total_votes=total_votes,
+                    population_18=population_18,
+                    contested=contested,
+                    certified=True,
+                )
+            )
+    return lines
+
+
+@pytest.fixture
+def votes_line() -> Callable[..., dict[str, Any]]:
+    return make_votes_line
+
+
+@pytest.fixture
+def synthetic_votes_lines() -> Callable[[int], list[dict[str, Any]]]:
+    return generate_votes_lines
+
+
+@pytest.fixture
+def votes_export_factory(tmp_path: Path) -> Callable[..., Path]:
+    """make(lines=None, *, offices=40, include_file=True): a new export folder holding votes.ndjson.gz and its
+    manifest; without the file, a manifest with no files."""
+    made = [0]
+
+    def make(
+        lines: list[dict[str, Any]] | None = None, *, offices: int = 40, include_file: bool = True
+    ) -> Path:
+        made[0] += 1
+        folder = tmp_path / f"votes-export-{made[0]}"
+        folder.mkdir(parents=True)
+        files: list[dict[str, Any]] = []
+        if include_file:
+            body = generate_votes_lines(offices) if lines is None else lines
+            files.append(write_ndjson_gz(folder / "votes.ndjson.gz", body))
+        manifest = {
+            "export_id": "votes-fixture",
+            "created_at": "2027-01-17T10:30:00.000Z",
+            "window_days": 180,
+            "commit": "0" * 40,
+            "prefix": "ml/exports/votes-fixture/",
+            "files": files,
+        }
+        (folder / "manifest.json").write_text(json.dumps(manifest, separators=(",", ":")) + "\n", encoding="utf-8")
+        return folder
+
+    return make
 
 
 def feed_matrix(lines: list[dict[str, Any]], feature_names: list[str]) -> numpy.ndarray:

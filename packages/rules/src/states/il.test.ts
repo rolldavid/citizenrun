@@ -654,7 +654,7 @@ describe('IL deadline rules: the cases of the state', () => {
     });
   });
 
-  it('no closing hour without a source', async () => {
+  it('closes petition tracks at 5:00 p.m. under 10 ILCS 5/1-4(a) and leaves non-petition tracks null', async () => {
     await eachZone(() => {
       for (const fixture of IL_FIXTURES) {
         for (const c of fixture.cases) {
@@ -663,8 +663,14 @@ describe('IL deadline rules: the cases of the state', () => {
             contest: c.contest,
           });
           for (const t of tracks) {
-            // No cited section states the hour a window closes.
-            expect(t.closesTime).toBeNull();
+            const isCaucus =
+              c.office.trackSet === 'il_township_caucus' && t.track === 'party_primary';
+            if (t.track === 'write_in' || t.track === 'incumbent' || isCaucus) {
+              expect(t.closesTime).toBeNull();
+            } else {
+              expect(t.closesTime?.value).toBe('17:00');
+              expect(t.closesTime?.citation.citation).toBe('10 ILCS 5/1-4(a)');
+            }
           }
         }
       }
@@ -877,7 +883,10 @@ describe('IL deadline rules: the cases of the state', () => {
             value: 'the proper election authority or authorities',
             citation: { citation: '10 ILCS 5/7-59' },
           },
-          signatures: null,
+          signatures: {
+            value: { kind: 'none' },
+            citation: { citation: '10 ILCS 5/7-59' },
+          },
           petitionDue: null,
           petitionOpens: null,
           fee: null,

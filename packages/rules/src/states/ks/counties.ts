@@ -112,6 +112,12 @@ const WITHDRAWAL = ksa(
   '25-306a',
   'filed with the secretary of state in the case of national and state offices or with the county election officer in the case of county and township offices not later than 12:00 noon, on the day fixed for the deadline for filing of a petition for nomination or the declaration of intent to become a candidate in accordance with K.S.A. 25-205, and amendments thereto.',
 );
+const NOMINATION_WITHDRAWAL = ksa(
+  '25',
+  '025_003_0006b',
+  '25-306b(a)',
+  'Except as provided by this section, no person who has been nominated by any means for any national, state, county or township office may be withdrawn from nomination after the day of the primary election.',
+);
 const INDEPENDENT = ksa(
   '25',
   '025_003_0005',
@@ -222,7 +228,7 @@ function primaryTrack(
     // 25-205(e)(3): 3% of the party's registration in the county or district, in place of the fee.
     // A district attorney's petition counts 5% of the last vote for secretary of state (22a-102(a)),
     // which no SignatureRule expresses.
-    signatures: null,
+    signatures: computed({ kind: 'none' }, da ? DA_FEE : FEE),
     alternatives:
       kind === 'party_primary' && !da
         ? [
@@ -251,7 +257,7 @@ function independentTrack(office: OfficeRef, year: number): TrackOut {
     closesTime: computed(NOON, citation),
     petitionOpens: null,
     petitionDue: closes,
-    fee: null,
+    fee: computed({ kind: 'none' }, citation),
     // 25-303(d): 4% of the qualified voters, never fewer than 25 nor more than 5,000 signers,
     // which no SignatureRule expresses: not known yet.
     signatures: null,
@@ -259,7 +265,7 @@ function independentTrack(office: OfficeRef, year: number): TrackOut {
     whereToFile: da
       ? computed('the office of the secretary of state', DA_FEE)
       : computed('the county election officer', INDEPENDENT),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(primaryDate(year), NOMINATION_WITHDRAWAL),
   };
 }
 
@@ -272,8 +278,8 @@ function writeInTrack(contest: ContestRef): TrackOut {
     closesTime: computed(NOON, WRITE_IN),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' }, WRITE_IN),
+    signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     whereToFile: computed('the appropriate county election office', WRITE_IN),
     withdrawalDeadline: null,

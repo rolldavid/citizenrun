@@ -173,7 +173,7 @@ function denverTrack(contest: ContestRef): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: DENVER_DECLARATION },
     alternatives: [],
     whereToFile: {
       value: 'the Election Commission of the City and County of Denver',
@@ -193,7 +193,7 @@ function retentionTrack(contest: ContestRef, holidays: StateHolidays): TrackOut 
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: DECLARATION_WINDOW },
     alternatives: [],
     whereToFile: { value: 'the secretary of state', citation: DECLARATION_WINDOW },
     withdrawalDeadline: null,

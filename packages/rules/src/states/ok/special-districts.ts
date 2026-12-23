@@ -201,7 +201,7 @@ function fireTracks(contest: ContestRef, holidays: StateHolidays): readonly Trac
       petitionOpens: null,
       petitionDue: null,
       fee: FIRE_FEE,
-      signatures: null,
+      signatures: computed({ kind: 'none' }, FIRE_FILING),
       alternatives: [],
       whereToFile: FIRE_WHERE,
       withdrawalDeadline: computed(withdrawal, FIRE_WITHDRAWAL),
@@ -343,9 +343,9 @@ function conservationTracks(
       closesTime: null,
       petitionOpens: null,
       petitionDue: null,
-      // No section or notice read sets a fee or a petition: not known yet.
-      fee: null,
-      signatures: null,
+      // Notification and declaration only; no filing fee is required for conservation district directors.
+      fee: computed({ kind: 'none' }, filing),
+      signatures: computed({ kind: 'none' }, filing),
       alternatives: [],
       whereToFile: CONSERVATION_WHERE,
       withdrawalDeadline: null,

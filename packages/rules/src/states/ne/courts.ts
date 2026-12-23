@@ -126,7 +126,7 @@ function retentionTrack(contest: ContestRef, holidays: StateHolidays): TrackOut 
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: REQUEST_BY_AUGUST_1 },
     alternatives: [],
     whereToFile: { value: 'the Secretary of State', citation: REQUEST_BY_AUGUST_1 },
     withdrawalDeadline: null,

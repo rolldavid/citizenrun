@@ -123,7 +123,10 @@ describe('New York local Article 6 petitions', () => {
         },
         { ...general, date: '2027-03-16' },
       )[0]?.whereToFile,
-    ).toBeNull();
+    ).toMatchObject({
+      value: 'the office of the village clerk',
+      citation: { citation: 'N.Y. Election Law § 15-108(10)' },
+    });
     expect(tracks(town, { ...primary, party: 'other' })[0]?.whereToFile).toBeNull();
     expect(tracks(town, { ...primary, party: null })[0]?.whereToFile).toBeNull();
     expect(tracks(town, { ...primary, date: '2028-06-20' })[0]?.whereToFile).toBeNull();
@@ -171,7 +174,11 @@ describe('New York local petition evidence after 2026', () => {
       );
       expect(opportunity?.petitionOpens?.citation.quote).toContain('sixteen days');
       expect(opportunity?.whereToFile).toEqual(ordinary?.whereToFile);
-      expect(opportunity).toMatchObject({ signatures: null, opensOn: null, closesTime: null });
+      expect(opportunity).toMatchObject({
+        signatures: null,
+        opensOn: null,
+        closesTime: { value: '17:00' },
+      });
       expect(
         nyRules
           .runPlan(office.officeTypeId, 'write_in', '2028-03-20')
@@ -197,7 +204,8 @@ describe('New York local petition evidence after 2026', () => {
         expect(d.citation.sourceUrl).toContain('www.nysenate.gov/legislation/laws/ELN/');
         expect(d.citation.validFrom).toBe('2027-01-01');
       }
-      expect(t.closesTime).toBeNull();
+      expect(t.closesTime?.value).toBe('17:00');
+      expect(t.closesTime?.citation.citation).toBe('N.Y. Election Law § 1-106(1)');
     }
     const prior = tracks(sheriff, { ...primary, date: '2026-06-23' });
     expect(prior[0]?.closesOn.value).toBe('2026-04-06');

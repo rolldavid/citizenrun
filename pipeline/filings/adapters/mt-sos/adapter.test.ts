@@ -1,14 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import { AllowedFilingRowSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { expectNoPersonalData } from '../../../testing/filings.ts';
+import type { Fetcher, FetchRequest } from '../../../lib/fetch/types.ts';
+import { expectNoPersonalData, memoryBucket } from '../../../testing/filings.ts';
+import { readParts } from '../../state-files.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
-import type { ParseContext, RawPart } from '../../types.ts';
+import type { AdapterContext, ParseContext, RawPart } from '../../types.ts';
 import {
+  MT_LIST_URL,
   MT_SOS_COLUMNS,
   MT_SOS_PERSONAL_COLUMNS,
+  MT_SOS_SOURCE_ID,
   combineMtParts,
+  mtPartUrl,
   mtSos,
   parseMtLists,
 } from './adapter.ts';
@@ -153,10 +159,139 @@ describe('the Montana candidate lists', () => {
     expect(result.errors).toBe(1);
   });
 
-  it('never requests the host', async () => {
-    await expect(mtSos.fetch({} as never)).rejects.toMatchObject({
+  it('parses numeric MM/DD/YYYY election dropdown labels', () => {
+    const body = combineMtParts([
+      part(
+        PRIMARY,
+        'FEDERAL PRIMARY 2026 (06/02/2026) (Primary)',
+        exportOf([fixtureRow('Avery Fixture', 'FILED')]),
+      ),
+      part(
+        GENERAL,
+        'FEDERAL GENERAL 2026 (11/03/2026) (General)',
+        exportOf([fixtureRow('Morgan Sample', 'NOMINATED')]),
+      ),
+    ]);
+    const result = parseMtLists(body);
+    expect(result.errors).toBe(0);
+    expect(result.rows).toHaveLength(2);
+    expect(result.rows[0]).toMatchObject({
+      electionKind: 'primary',
+      row: { name: 'Avery Fixture', election_date: '2026-06-02', status: 'filed' },
+    });
+    expect(result.rows[1]).toMatchObject({
+      electionKind: 'general',
+      row: { name: 'Morgan Sample', election_date: '2026-11-03', status: 'advanced' },
+    });
+  });
+
+  it('fetches elections over plain HTTP ASP.NET postback and strips contact columns before storage', async () => {
+    const exportTarget =
+      'ctl00$ContentPlaceHolder1$grdCandidates$ctl00$ctl02$ctl00$ExportToCsvButton';
+    const pageHtml = (id: string) =>
+      `<!doctype html><html><body><form method="post" action="CandidateList.aspx?e=${id}">
+        <input type="hidden" name="__VIEWSTATE" value="state-${id}" />
+        <input type="hidden" name="__VIEWSTATEGENERATOR" value="gen-${id}" />
+        <input type="hidden" name="__EVENTVALIDATION" value="val-${id}" />
+        <select name="ctl00$ContentPlaceHolder1$ddlElection" id="ddlElection">
+          <option value="450002928"${id === '450002928' ? ' selected="selected"' : ''}>FEDERAL PRIMARY 2026 (06/02/2026) (Primary)</option>
+          <option value="450002987"${id === '450002987' ? ' selected="selected"' : ''}>FEDERAL GENERAL 2026 (11/03/2026) (General)</option>
+        </select>
+        <input type="button" name="${exportTarget}" title="Export to CSV" />
+      </form></body></html>`;
+
+    const primaryCsv = exportOf([fixtureRow('Avery Fixture', 'FILED')]);
+    const generalCsv = exportOf([fixtureRow('Morgan Sample', 'NOMINATED')]);
+    const seenPosts: string[] = [];
+
+    const fetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('unexpected fetch')),
+      download: () => Promise.reject(new Error('unexpected download')),
+      async stream(req: FetchRequest, handler) {
+        let bytes: Uint8Array;
+        let contentType = 'text/html; charset=utf-8';
+        let finalUrl = req.url;
+        if (req.method === 'GET' && req.url === MT_LIST_URL) {
+          bytes = new TextEncoder().encode(pageHtml('450002928'));
+          finalUrl = mtPartUrl('450002928');
+        } else if (req.method === 'GET' && req.url === mtPartUrl('450002928')) {
+          bytes = new TextEncoder().encode(pageHtml('450002928'));
+        } else if (req.method === 'GET' && req.url === mtPartUrl('450002987')) {
+          bytes = new TextEncoder().encode(pageHtml('450002987'));
+        } else if (req.method === 'POST') {
+          const posted = Buffer.from(req.body ?? []).toString('utf8');
+          seenPosts.push(posted);
+          expect(posted).toContain(encodeURIComponent(exportTarget));
+          bytes = req.url.includes('450002928') ? primaryCsv : generalCsv;
+          contentType = 'text/csv; charset=utf-8';
+        } else {
+          return { kind: 'error', status: 404, reason: 'http_status' };
+        }
+        const outcome = await handler(Readable.from([Buffer.from(bytes)]), {
+          status: 200,
+          contentType,
+          contentLength: bytes.byteLength,
+          contentRange: null,
+          etag: null,
+          lastModified: null,
+        });
+        return {
+          kind: 'streamed',
+          status: 200,
+          finalUrl,
+          bytes: bytes.byteLength,
+          sha256: '0'.repeat(64),
+          aborted: outcome === 'abort',
+        };
+      },
+    };
+
+    const bucket = memoryBucket();
+    const ctx = {
+      run: {
+        bucket,
+        fetcher,
+        now: new Date('2026-12-22T12:00:00.000Z'),
+        today: '2026-12-22',
+      },
+      parse: EMPTY,
+    } as unknown as AdapterContext;
+
+    const snapshot = await mtSos.fetch(ctx);
+    expect(snapshot).not.toBeNull();
+    if (snapshot === null) return;
+    expect(seenPosts).toHaveLength(2);
+    const savedParts = await readParts(bucket, MT_SOS_SOURCE_ID);
+    expect(Object.keys(savedParts).sort()).toEqual([PRIMARY, GENERAL]);
+
+    const stored = await bucket.getBytes(snapshot.bodyKey);
+    expect(stored).not.toBeNull();
+    const text = Buffer.from(stored ?? []).toString('utf8');
+    expect(text).not.toMatch(/ZZ-(MAILING|CONTACT|PHONE)-FIXTURE/u);
+    const parsed = mtSos.parse(stored ?? new Uint8Array(), EMPTY);
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows.map((r) => r.row.name)).toEqual(['Avery Fixture', 'Morgan Sample']);
+  });
+
+  it('maps a portal challenge to FilingFetchError(challenge)', async () => {
+    const fetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('unexpected')),
+      download: () => Promise.reject(new Error('unexpected')),
+      stream: () => Promise.resolve({ kind: 'challenge', status: 403, marker: 'cloudflare' }),
+    };
+    const ctx = {
+      run: {
+        bucket: memoryBucket(),
+        fetcher,
+        now: new Date('2026-12-22T12:00:00.000Z'),
+        today: '2026-12-22',
+      },
+      parse: EMPTY,
+    } as unknown as AdapterContext;
+
+    await expect(mtSos.fetch(ctx)).rejects.toMatchObject({
       name: FilingFetchError.name,
-      reason: 'disallowed',
+      reason: 'challenge',
     });
   });
 });

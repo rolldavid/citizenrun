@@ -648,13 +648,30 @@ describe('Colorado statute pass, county', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The coroner and the surveyor (county-row-other) have no statute power any id names and their
-    // type has no national default, so they have no rows at all.
-    for (const title of ['Gilpin County Coroner', 'Gilpin County Surveyor']) {
-      expect(powerRowsOf(fourCounties, GILPIN, title), title).toEqual([]);
-    }
-    expect(mergedEntry('county-coroner').powers).toEqual([]);
-    expect(mergedEntry('county-surveyor').powers).toEqual([]);
+    // The coroner and the surveyor (county-row-other) have no national defaults; each carries its
+    // cited statutory power.
+    expect(powerRowsOf(fourCounties, GILPIN, 'Gilpin County Coroner')).toEqual([
+      [
+        'jail-and-patrol',
+        1,
+        'When there is no sheriff in any county, it is the duty of the coroner to exercise all the powers and duties of the sheriff of his county until a sheriff is appointed or elected and qualified; and when the sheriff for any cause is committed to the jail of his county, the coroner shall be keeper of such jail during the time the sheriff remains a prisoner.',
+        'https://olls.info/crs/crs2026-title-30.htm',
+      ],
+    ]);
+    expect(powerRowsOf(fourCounties, GILPIN, 'Gilpin County Surveyor')).toEqual([
+      [
+        'zoning-land-use',
+        1,
+        'To represent the county in boundary disputes between adjoining counties pursuant to section 30-6-110, and in section or quarter corner disputes pursuant to section 30-10-906, and to locate lost, destroyed, or disputed corners and boundaries pursuant to section 38-44-104;',
+        'https://olls.info/crs/crs2026-title-30.htm',
+      ],
+    ]);
+    expect(
+      mergedEntry('county-coroner').powers.map((p) => [p.power, p.relevance, p.citation]),
+    ).toEqual([['jail-and-patrol', 1, 'C.R.S. § 30-10-604']]);
+    expect(
+      mergedEntry('county-surveyor').powers.map((p) => [p.power, p.relevance, p.citation]),
+    ).toEqual([['zoning-land-use', 1, 'C.R.S. § 30-10-903(1)(a)']]);
     // The clerk's list replaces the type's two defaults: election-rules-enforcement, which no county
     // section grants, is not carried.
     const clerk = powerRowsOf(fourCounties, GILPIN, 'Gilpin County Clerk and Recorder');

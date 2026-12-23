@@ -1053,7 +1053,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html'
+        quote: 'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;'
+        citation: 'Utah Code § 78A-6-103(1)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1138,7 +1143,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html'
+        quote: 'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;'
+        citation: 'Utah Code § 78A-6-103(1)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1223,7 +1233,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html'
+        quote: 'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;'
+        citation: 'Utah Code § 78A-6-103(1)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1308,7 +1323,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html'
+        quote: 'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;'
+        citation: 'Utah Code § 78A-6-103(1)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1393,7 +1413,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html'
+        quote: 'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;'
+        citation: 'Utah Code § 78A-6-103(1)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1478,7 +1503,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html'
+        quote: 'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;'
+        citation: 'Utah Code § 78A-6-103(1)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1563,7 +1593,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html'
+        quote: 'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;'
+        citation: 'Utah Code § 78A-6-103(1)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1648,7 +1683,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html'
+        quote: 'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;'
+        citation: 'Utah Code § 78A-6-103(1)(a)'
     pay: null
     pay_range: null
     benefits: null

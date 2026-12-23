@@ -3,6 +3,7 @@
 // elected at the general election. The schedule gives every even year's days; which of those years
 // an office is elected in follows from its template's stagger group (PIPE-expand step 8). No
 // write-in track is given: a written-in name is not counted (SDCL 12-20-21.2).
+import { SD_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -251,7 +252,7 @@ function partyTrack(year: number, contestDate: IsoDate): TrackOut {
     closesTime: computed(FIVE_PM, rule.deadline),
     petitionOpens: januaryFirst(year, PRIMARY_CIRCULATION),
     petitionDue: closes,
-    fee: null,
+    fee: computed({ kind: 'none' }, SD_NO_FEE),
     // 12-6-7 asks the lesser of one percent of the party's vote for Governor and fifty voters, which
     // no SignatureRule expresses: not known yet (00 section 4.5).
     signatures: null,
@@ -270,7 +271,7 @@ function independentTrack(year: number): TrackOut {
     closesTime: computed(FIVE_PM, INDEPENDENT_DUE),
     petitionOpens: januaryFirst(year, INDEPENDENT_CIRCULATION),
     petitionDue: due,
-    fee: null,
+    fee: computed({ kind: 'none' }, SD_NO_FEE),
     signatures: computed(
       { kind: 'percent_of_votes', percent: 1, base: 'last_governor' } as const,
       INDEPENDENT_SIGNATURES,

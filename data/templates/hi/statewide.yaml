@@ -178,7 +178,17 @@ statewide:
       source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
       quote: 'The person receiving the greatest number of votes at the Primary Election as a candidate of a party for an office shall be the candidate of the party in the General Election, but not more candidates for a party than there are offices to be elected (HRS §12-41(a)).'
       citation: 'HRS § 12-41(a)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://lrb.hawaii.gov/constitution/#articlev'
+        quote: 'When the office of governor is vacant, the lieutenant governor shall become governor. In the event of the absence of the governor from the State, or the governor’s inability to exercise and discharge the powers and duties of the governor’s office, such powers and duties shall devolve upon the lieutenant governor during such absence or disability.'
+        citation: 'Haw. Const. art. V, § 4'
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0026/HRS_0026-0001.htm'
+        quote: 'The duties and functions shall include but not be limited to recordation of all legislative and gubernatorial acts, certification of state documents, and maintenance of an official file of rules adopted by state departments as provided in chapter 91.'
+        citation: 'HRS § 26-1(a)'
     pay:
       kind: 'salary'
       amount_cents: 22532400

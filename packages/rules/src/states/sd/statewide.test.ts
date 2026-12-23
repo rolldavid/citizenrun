@@ -75,7 +75,7 @@ runStateRulesSuite({
   rules,
   fixtures: SD_STATEWIDE_FIXTURES,
   declaredRules,
-  officialHosts: ['sdsos.gov', 'sdlegislature.gov'],
+  officialHosts: ['sdsos.gov', 'sdlegislature.gov', 'www.scstatehouse.gov'],
   // The convention offices (attorney-general, secretary-of-state, statewide-executive-other,
   // state-treasurer, oil-gas-land-commission, utility-commission) have no party primary: they keep
   // their independent cases and declared rule (PIPE-rules-fixtures rule 2).

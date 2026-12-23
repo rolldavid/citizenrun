@@ -48,6 +48,8 @@ const BASE: OfficeScoringInput = {
     population18: { checkedAt: CHECKED_AT },
     deadline: proof('deadline'),
   },
+  state: 'ZZ',
+  votesModels: null,
 };
 
 /** Local 2027-11-15 in Chicago, the instant of every row that names none. */

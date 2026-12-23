@@ -2,12 +2,14 @@
 // URL through the fetcher. Grounding never throws for a fetch outcome and never fails the stage
 // (P8-18).
 import { citationText } from '../collect/citation-pages.ts';
+import { AL_GRAPHQL_URL, alabamaCodeSection, fetchAlabamaSection } from './al-law.ts';
 import { templateTransport } from './transport.ts';
 import { statuteHtml } from './il-law.ts';
 import { assertNever } from '@citizenrun/shared';
 import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
+import { extractRtfText } from '../crawlers/text-rtf.ts';
 import { storeText } from '../crawlers/text-store.ts';
 import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
@@ -95,6 +97,41 @@ function mediaType(contentType: string | null): string {
   return (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
 }
 
+const MIN_BROWSER_HTML_TEXT_CHARS = 120;
+const LOADING_SHELL_PATTERN = /^(?:loading(?:\.{3})?|please wait(?:\.{3})?)$/iu;
+
+function isHtmlMedia(contentType: string | null): boolean {
+  const media = mediaType(contentType);
+  return media === 'text/html' || media === 'application/xhtml+xml';
+}
+
+function isSparseBrowserShell(text: string): boolean {
+  const trimmed = text.trim();
+  return trimmed.length < MIN_BROWSER_HTML_TEXT_CHARS || LOADING_SHELL_PATTERN.test(trimmed);
+}
+
+function isIncompleteBrowserHtml(
+  result: FetchResult,
+  page: PageText,
+  group: readonly GroundItem[],
+): boolean {
+  if (result.kind !== 'ok' || result.via !== 'browser' || !isHtmlMedia(result.contentType)) {
+    return false;
+  }
+  if (page.kind === 'none') {
+    return true;
+  }
+  const trimmed = page.text.trim();
+  if (trimmed.length === 0) {
+    return true;
+  }
+  if (!isSparseBrowserShell(trimmed)) {
+    return false;
+  }
+  const keys = textKeys(page.text);
+  return group.every(({ node }) => !isQuoteGrounded(node.quote, keys));
+}
+
 async function pageText(
   ctx: RunContext,
   result: Extract<FetchResult, { kind: 'ok' }>,
@@ -125,8 +162,22 @@ async function pageText(
     }
     case 'text/plain':
       return { kind: 'text', text: decodeText(body, result.contentType).normalize('NFC') };
+    case 'application/rtf':
+    case 'text/rtf':
+      return { kind: 'text', text: extractRtfText(body) };
     default:
       return { kind: 'none', reason: 'unsupported_type' };
+  }
+}
+
+/** Body limit for official template PDFs such as municipal charters. */
+export const TEMPLATE_PDF_MAX_BYTES = 50_000_000;
+
+function isPdfUrl(raw: string): boolean {
+  try {
+    return new URL(raw).pathname.toLowerCase().endsWith('.pdf');
+  } catch {
+    return false;
   }
 }
 
@@ -230,39 +281,78 @@ export async function groundCited(
       continue;
     }
     if (!senate && transport?.retain(url, group, marks)) continue;
+    const alSection = senate ? null : alabamaCodeSection(url);
     const rulesOnly = group.every(({ path }) => opts.rulePaths?.has(path));
-    let result: FetchResult;
     const request = { redirected: false };
     const maxBytes = LARGE_DOCUMENT_MAX_BYTES.get(url);
-    try {
-      result = await ctx.fetcher.fetch({
-        url,
-        // A records host keeps its registered class (www.senate.gov is an adapter host); others crawl.
-        class: senate
-          ? 'api'
-          : (RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()] ?? 'crawl'),
-        method: 'GET',
-        ...(maxBytes === undefined ? {} : { maxBytes }),
-        ...(transport ||
-        rulesOnly ||
-        (opts.outages && group.some(({ path }) => opts.rulePaths?.has(path)))
-          ? {
-              followRedirect: (next: string) => {
-                request.redirected = true;
-                return !rulesOnly || new URL(next).origin === new URL(url).origin;
-              },
-            }
-          : {}),
-        ...(senate ? { followRedirect: () => false } : {}),
-        ...(opts.state === 'NV' ? { checkCitation: true as const } : {}),
-        ...(opts.state === null ? {} : { state: opts.state }),
-      });
-    } catch (error) {
-      // A refused or link-only host leaves its quotes ungrounded, never a failed stage.
-      if (!(error instanceof ForbiddenHostError)) {
-        throw error;
+    const effectiveMaxBytes = maxBytes ?? (isPdfUrl(url) ? TEMPLATE_PDF_MAX_BYTES : undefined);
+    const fetchDirect = async (): Promise<FetchResult> => {
+      try {
+        return await ctx.fetcher.fetch({
+          url,
+          // A records host keeps its registered class (www.senate.gov is an adapter host); others crawl.
+          class: senate
+            ? 'api'
+            : (RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()] ?? 'crawl'),
+          method: 'GET',
+          ...(effectiveMaxBytes === undefined ? {} : { maxBytes: effectiveMaxBytes }),
+          ...(transport ||
+          rulesOnly ||
+          (opts.outages && group.some(({ path }) => opts.rulePaths?.has(path)))
+            ? {
+                followRedirect: (next: string) => {
+                  request.redirected = true;
+                  return !rulesOnly || new URL(next).origin === new URL(url).origin;
+                },
+              }
+            : {}),
+          ...(senate ? { followRedirect: () => false } : {}),
+          ...(opts.state === 'NV' ? { checkCitation: true as const } : {}),
+          ...(opts.state === null ? {} : { state: opts.state }),
+        });
+      } catch (error) {
+        // A refused or link-only host leaves its quotes ungrounded, never a failed stage.
+        if (!(error instanceof ForbiddenHostError)) {
+          throw error;
+        }
+        return { kind: 'disallowed', reason: 'blocked_host' };
       }
-      result = { kind: 'disallowed', reason: 'blocked_host' };
+    };
+    let result: FetchResult;
+    let prefetchedPage: PageText | null = null;
+    let usedAlGraphql = false;
+    if (alSection !== null) {
+      const alRead = await fetchAlabamaSection(ctx, alSection, opts.state);
+      result = alRead.result;
+      if (alRead.page?.kind === 'text') {
+        prefetchedPage = alRead.page;
+        usedAlGraphql = true;
+      } else {
+        prefetchedPage = alRead.page;
+        if (
+          result.kind !== 'disallowed' &&
+          result.kind !== 'challenge' &&
+          alRead.page?.reason !== 'unsupported_type'
+        ) {
+          const fallback = await fetchDirect();
+          if (fallback.kind === 'ok') {
+            const fallbackPage = await pageText(ctx, fallback);
+            if (
+              fallbackPage.kind === 'text' &&
+              fallbackPage.text.trim().length > 0 &&
+              (fallback.via === 'browser' || !isSparseBrowserShell(fallbackPage.text))
+            ) {
+              result = fallback;
+              prefetchedPage = fallbackPage;
+            }
+          } else if (fallback.kind === 'disallowed' || fallback.kind === 'challenge') {
+            result = fallback;
+            prefetchedPage = null;
+          }
+        }
+      }
+    } else {
+      result = await fetchDirect();
     }
     if (senate) {
       const raw =
@@ -302,7 +392,28 @@ export async function groundCited(
     let checkedAt = ctx.now.toISOString();
     let localDirect = false;
     if (result.kind === 'ok') {
-      page = await pageText(ctx, result);
+      page = prefetchedPage ?? (await pageText(ctx, result));
+      if (!usedAlGraphql && isIncompleteBrowserHtml(result, page, group)) {
+        const retryResult = await fetchDirect();
+        if (retryResult.kind === 'ok') {
+          const retryPage = await pageText(ctx, retryResult);
+          if (
+            retryPage.kind === 'text' &&
+            (page.kind !== 'text' || retryPage.text.trim().length > page.text.trim().length)
+          ) {
+            result = retryResult;
+            page = retryPage;
+          }
+        }
+        if (
+          result.via === 'browser' &&
+          isHtmlMedia(result.contentType) &&
+          page.kind === 'text' &&
+          page.text.trim().length === 0
+        ) {
+          page = { kind: 'none', reason: 'fetch_error' };
+        }
+      }
     } else {
       page = { kind: 'none', reason: refusalReason(result) };
       if (
@@ -337,7 +448,9 @@ export async function groundCited(
       const direct =
         result.kind === 'ok' &&
         result.status === 200 &&
-        result.finalUrl.split('#')[0] === url.split('#')[0];
+        (usedAlGraphql
+          ? result.finalUrl === AL_GRAPHQL_URL && result.via !== 'browser'
+          : result.finalUrl.split('#')[0] === url.split('#')[0]);
       await markText(
         ctx,
         marks,

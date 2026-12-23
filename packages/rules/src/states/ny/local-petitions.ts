@@ -1,5 +1,13 @@
 import { novemberElectionDay, nthWeekdayOfMonth, TUESDAY } from '../../dates.ts';
-import type { Citation, ContestRef, OfficeRef, TrackOut } from '../../types.ts';
+import type {
+  Citation,
+  Computed,
+  ContestRef,
+  IsoDate,
+  LocalTime,
+  OfficeRef,
+  TrackOut,
+} from '../../types.ts';
 
 // The four parties named in Erie County's 2026 political calendar.
 export const PRIMARY_PARTIES = [
@@ -99,3 +107,58 @@ export const OPPORTUNITY_SIGNING = electionLaw(
   ' (enrolled party members need at least the signers required for designation, no candidate need be named)',
   'A signature to a petition for an opportunity to ballot in primary elections made earlier than sixteen days before the last day to file designating petitions for the primary election shall not be counted.',
 );
+
+const WESTCHESTER_COUNTY = '36119';
+const HOURS_URL = 'https://www.nysenate.gov/legislation/laws/ELN/1-106';
+
+export const FILING_HOURS_1_106: Citation = {
+  citation: 'N.Y. Election Law § 1-106(1)',
+  sourceUrl: HOURS_URL,
+  quote:
+    'All papers required to be filed pursuant to the provisions of this chapter shall, unless otherwise provided, be filed between the hours of nine A.M. and five P.M.',
+  validFrom: REGULAR_FROM,
+  validTo: null,
+};
+
+const CITY_HOURS_1_106: Citation = {
+  citation: 'N.Y. Election Law § 1-106(1)',
+  sourceUrl: HOURS_URL,
+  quote:
+    'such office shall be open for the receipt of such petitions, certificates and objections until midnight on the last day to file any such petition, certificate or objection.',
+  validFrom: REGULAR_FROM,
+  validTo: null,
+};
+
+const WESTCHESTER_HOURS_1_106: Citation = {
+  citation: 'N.Y. Election Law § 1-106(1)',
+  sourceUrl: HOURS_URL,
+  quote:
+    'On the last day of filing in the county of Westchester, petitions of designation or nomination shall be filed between the hours of nine A.M. and midnight and such board of elections office shall be open to receive such petitions during the hours herein specified.',
+  validFrom: REGULAR_FROM,
+  validTo: null,
+};
+
+/** Closing hour of an Article 6 petition (§ 1-106(1)): 5 p.m., or midnight in NYC/Westchester. */
+export function petitionClosingHour(
+  office: OfficeRef,
+  kind: 'party_primary' | 'independent' | 'write_in',
+  contestDate: IsoDate,
+): Computed<LocalTime> | null {
+  if (contestDate < REGULAR_FROM) {
+    return null;
+  }
+  if (kind === 'write_in') {
+    return { value: '17:00', citation: FILING_HOURS_1_106 };
+  }
+  const county = office.countyGeoid;
+  if (county === null) {
+    return null;
+  }
+  if (NEW_YORK_CITY_COUNTIES.includes(county)) {
+    return { value: '23:59', citation: CITY_HOURS_1_106 };
+  }
+  if (county === WESTCHESTER_COUNTY) {
+    return { value: '23:59', citation: WESTCHESTER_HOURS_1_106 };
+  }
+  return { value: '17:00', citation: FILING_HOURS_1_106 };
+}

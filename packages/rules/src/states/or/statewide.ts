@@ -322,7 +322,7 @@ function declaration(ctx: FilingContext, track: TrackKind, incumbent: boolean): 
     petitionOpens: null,
     petitionDue: null,
     fee: FEES.get(ctx.office.officeTypeId) ?? null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, FEES.get(ctx.office.officeTypeId)?.citation ?? closing),
     alternatives: [],
     whereToFile: computed('the Secretary of State', WITH_SECRETARY),
     withdrawalDeadline: computed(
@@ -352,7 +352,7 @@ function certificate(ctx: FilingContext, track: TrackKind, incumbent: boolean): 
     closesTime: FIVE_PM,
     petitionOpens: null,
     petitionDue: computed(closes, closing),
-    fee: null,
+    fee: computed({ kind: 'none' }, CERTIFICATE),
     signatures: null,
     alternatives: [],
     whereToFile: computed('the Secretary of State', CERTIFICATE_WITH_SECRETARY),

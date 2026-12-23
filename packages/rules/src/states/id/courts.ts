@@ -379,11 +379,21 @@ function windowTrack(
 
 type Fee = { fee: Computed<{ kind: 'fixed'; cents: number }>; petition: Citation; count: number };
 
-/** The justice's and the district judge's fee and petition in lieu of it; the court of appeals' is not stated. */
+const APPEALS_ELECTION_FEE = cite(
+  'Idaho Code § 1-2404(4)(f); Idaho Code § 34-615(4)',
+  `${CODE}/Title1/T1CH24/SECT1-2404/`,
+  '(f) Subsequent terms of office of a judge who has been appointed to the court of appeals shall be subject to a statewide nonpartisan election to be held in the primary election next preceding the expiration of an appointed term in the same method and manner as a justice of the supreme court. … (4) Each candidate who files a declaration of candidacy shall at the same time pay a filing fee of three hundred dollars ($300) which shall be deposited in the general fund.',
+);
+
+/** The justice's, court of appeals judge's and district judge's fee and petition in lieu of it. */
 function feeOf(office: OfficeRef): Fee | null {
-  if (office.officeTypeId === 'state-appellate-judge' && office.templateKey === SUPREME_COURT_KEY) {
+  if (office.officeTypeId === 'state-appellate-judge') {
+    const isSupreme = office.templateKey === SUPREME_COURT_KEY;
     return {
-      fee: computed({ kind: 'fixed', cents: 30_000 }, JUSTICE_FEE),
+      fee: computed(
+        { kind: 'fixed', cents: 30_000 },
+        isSupreme ? JUSTICE_FEE : APPEALS_ELECTION_FEE,
+      ),
       petition: PETITION_STATEWIDE,
       count: 1000,
     };

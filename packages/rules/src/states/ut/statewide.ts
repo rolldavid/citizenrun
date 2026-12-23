@@ -790,6 +790,7 @@ function writeIn(ctx: FilingContext): TrackOut {
   return {
     ...track('write_in', computed(closes, rule.citation)),
     closesTime: computed('17:00', rule.citation),
+    signatures: computed({ kind: 'none' }, rule.citation),
   };
 }
 
@@ -979,7 +980,7 @@ export const utStatewidePart: StateRulesPart = {
   runPlanOfficeTypes: UT_STATEWIDE_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) =>
-    withUtahFilingOfficer(office, filingTracks({ office, contest, holidays })),
+    withUtahFilingOfficer(office, contest.date, filingTracks({ office, contest, holidays })),
   certificationDate: ({ office, contest }) => certificationDate(office, contest),
   runPlan: (officeTypeId, track, on) => runPlan(officeTypeId, track, on),
 };

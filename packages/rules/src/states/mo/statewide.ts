@@ -342,6 +342,7 @@ function partyPrimary(office: OfficeRef, contest: ContestRef): TrackOut {
       inForce(DECLARATION_OPENS, contest.date),
     ),
     fee: cents === null ? null : computed({ kind: 'fixed', cents }, FEE),
+    signatures: computed({ kind: 'none' }, closes.citation),
     alternatives:
       cents === null
         ? []
@@ -434,11 +435,25 @@ const WRITE_IN: readonly Citation[] = [
  * The declaration of intent to be a write-in candidate for election to office, with the Secretary of
  * State before 5:00 p.m. on the second Friday before the general: 11 days before a Tuesday.
  */
+/** Declared write-in candidates pay no filing fee (RSMo 115.453(4)). */
+export const MO_WRITE_IN_NO_FEE: Citation = {
+  citation:
+    'City of St. Louis Board of Election Commissioners, File to Run for Office (RSMo 115.453(4))',
+  sourceUrl:
+    'https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/how-to-file.cfm',
+  quote:
+    'File a Declaration of Intent to be a Write-In Candidate with the Board of Election Commissioners no later than 5:00 p.m. on the second Friday immediately preceding the election ( § 115.453(4) RSMo ) No filing fee is required',
+  validFrom: '2016-01-01',
+  validTo: null,
+};
+
 function writeIn(contest: ContestRef): TrackOut {
   const year = yearOf(contest.date);
   const text = inForce(WRITE_IN, contest.date);
   return {
     ...blankTrack('write_in', computed(daysBefore(novemberElectionDay(year), 11), text)),
+    fee: computed({ kind: 'none' }, MO_WRITE_IN_NO_FEE),
+    signatures: computed({ kind: 'none' }, text),
     whereToFile: computed(SECRETARY, text),
   };
 }

@@ -64,7 +64,7 @@ const SUITE: StateSuiteInput = {
   rules,
   fixtures: IN_PARTY_FIXTURES,
   declaredRules: [declaration],
-  officialHosts: ['www.in.gov'],
+  officialHosts: ['www.in.gov', 'www.scstatehouse.gov'],
   // A precinct committeeman is chosen at the party's primary only: no independent filer exists.
   partisanOfficeTypes: [],
   partyPrimaryExempt: false,
@@ -223,8 +223,8 @@ describe('Indiana party part', () => {
     });
     expect(track?.withdrawalDeadline?.value).toBe('2026-02-13');
     expect(track?.withdrawalDeadline?.citation.citation).toBe('IC 3-8-2-20');
-    // No petition or fee rule was read for the party office.
-    expect([track?.signatures, track?.fee, track?.petitionDue]).toEqual([null, null, null]);
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
+    expect([track?.fee?.value, track?.petitionDue]).toEqual([{ kind: 'none' }, null]);
   });
 
   it('a Central county keeps local dates', async () => {

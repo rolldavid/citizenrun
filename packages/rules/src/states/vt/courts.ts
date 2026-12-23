@@ -90,6 +90,11 @@ const GENERAL_DAY = cite(
   statute('17', '041', '02103'),
   '“General election” means the election held on the first Tuesday after the first Monday in November, in even-numbered years.',
 );
+const INDEPENDENT_WITHDRAWAL = cite(
+  '17 V.S.A. § 2412(a)(1)',
+  statute('17', '049', '02412'),
+  'A candidate who has been validly nominated by one of the methods prescribed in this chapter shall have a right to withdraw his or her candidacy up until 5:00 p.m. on the tenth day following the primary by filing a written notice of withdrawal with the town clerk in the case of a candidate for justice of the peace, and with the Secretary of State in the case of all other offices.',
+);
 const BIENNIAL = cite(
   'Vt. Const. ch. II, § 43',
   CONSTITUTION,
@@ -282,17 +287,18 @@ function primaryPetitionDay(year: number): IsoDate {
 type TrackFields = Pick<
   TrackOut,
   'track' | 'opensOn' | 'closesOn' | 'closesTime' | 'petitionDue' | 'signatures' | 'whereToFile'
->;
+> & {
+  readonly withdrawalDeadline?: TrackOut['withdrawalDeadline'];
+};
 
 function track(fields: TrackFields): TrackOut {
   return {
-    ...fields,
-    // No section read sets a day before which signatures may not be gathered, a filing fee or a
-    // withdrawal day of the track itself.
-    petitionOpens: null,
-    fee: null,
-    alternatives: [],
     withdrawalDeadline: null,
+    ...fields,
+    // No section read sets a day before which signatures may not be gathered; nomination is by petition and consent without a fee.
+    petitionOpens: null,
+    fee: computed({ kind: 'none' }, fields.whereToFile?.citation ?? fields.closesOn.citation),
+    alternatives: [],
   };
 }
 
@@ -319,6 +325,10 @@ function independentTrack(year: number, holidays: StateHolidays): TrackOut {
     petitionDue: due,
     signatures: computed({ kind: 'fixed', count: 100 }, INDEPENDENT_SIGNATURES),
     whereToFile: computed('the Secretary of State', INDEPENDENT_WHERE),
+    withdrawalDeadline: computed(
+      lastFilingDay(addDays(primaryDate(year), 10), holidays),
+      INDEPENDENT_WITHDRAWAL,
+    ),
   });
 }
 
@@ -334,6 +344,10 @@ function justiceOfThePeaceTrack(contest: ContestRef, holidays: StateHolidays): T
     petitionDue: closes,
     signatures: computed({ kind: 'fixed', count: 30 }, JP_SIGNATURES),
     whereToFile: computed('the town clerk', JP_WHERE),
+    withdrawalDeadline: computed(
+      lastFilingDay(addDays(primaryDate(year), 10), holidays),
+      INDEPENDENT_WITHDRAWAL,
+    ),
   });
 }
 

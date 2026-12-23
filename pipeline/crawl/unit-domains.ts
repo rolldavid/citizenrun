@@ -1,6 +1,7 @@
 // A registry match is a route to test. Only the government's own page can
 // establish body ownership, terms, office identity and service.
 import type { BJurisdiction } from '@citizenrun/shared';
+import { normalizeLocalAbbreviations } from '../crawlers/website-confirm.ts';
 import type { DotgovRow } from '../sources/dotgov.ts';
 
 type Unit = Pick<
@@ -26,18 +27,30 @@ const family = (kind: Unit['kind']) => {
   }
 };
 
+const COUNTY_DISTRICT_FOLLOW =
+  /\bco (?=(?:school|water|fire|conservation|soil|hospital|health|library|park|transit|sanitary|sewer|drainage|utility|public|authority|commission|board|service|district)\b)/gu;
+
 // Move one legal designator from the front of the name to its Census
 // position. Do not erase embedded names (e.g. Kansas City), district numbers,
 // direction, or a city/town/village distinction within a county.
 function key(type: string, name: string) {
-  const value = name
+  const cleaned = name
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/gu, '')
     .toLowerCase()
     .replaceAll('&', ' and ')
+    .replace(/#(?=\d)/gu, ' ')
     .replace(/[.'’]/gu, '')
     .replace(/[-,]/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim();
-  if (!/^[a-z0-9 ]+$/u.test(value)) return null;
+  if (!/^[a-z0-9 ]+$/u.test(cleaned)) return null;
+  let value = normalizeLocalAbbreviations(cleaned).replace(COUNTY_DISTRICT_FOLLOW, 'county ');
+  if (type === 'County')
+    value = value
+      .replace(/\bco\b/gu, 'county')
+      .replace(/\s+/gu, ' ')
+      .trim();
   if (type === 'School District' || type === 'Special District') {
     return value.length >= 8 && value.includes(' ') ? type + ':' + value : null;
   }
@@ -46,6 +59,10 @@ function key(type: string, name: string) {
     const charterEnd = /^(.+) charter (township)$/u.exec(value);
     const charterPlace = charterFront?.[2] ?? charterEnd?.[1];
     if (charterPlace && /[a-z]{3}/u.test(charterPlace)) return type + ':township:' + charterPlace;
+    const villageFront = /^(?:the )?incorporated (village) of (.+)$/u.exec(value);
+    const villageEnd = /^(.+) incorporated (village)$/u.exec(value);
+    const villagePlace = villageFront?.[2] ?? villageEnd?.[1];
+    if (villagePlace && /[a-z]{3}/u.test(villagePlace)) return type + ':village:' + villagePlace;
   }
   const edge =
     type === 'County' ? 'county|parish|borough' : 'city|village|township|town|borough|municipality';

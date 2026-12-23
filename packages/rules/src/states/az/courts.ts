@@ -348,13 +348,22 @@ function partyPrimaryTrack(office: OfficeRef, primary: IsoDate, holidays: StateH
     closesTime: computed(FIVE_PM, WINDOW_CLOSES_AT),
     petitionOpens: computed(opens, PETITION_WINDOW),
     petitionDue: computed(closes, PETITION_WINDOW),
-    fee: null,
+    fee: computed({ kind: 'none' }, NO_FEE),
     signatures: superiorPartySignatures(office),
     alternatives: [],
     whereToFile: computed('the county elections officer', WINDOW_CLOSES_AT),
     withdrawalDeadline: null,
   };
 }
+
+const NO_FEE: Citation = {
+  citation: 'Ariz. Const. art. VII, § 14',
+  sourceUrl: 'https://www.azleg.gov/const/7/14.htm',
+  quote:
+    'No fee shall ever be required in order to have the name of any candidate placed on the official ballot for any election or primary.',
+  validFrom: '1912-02-14',
+  validTo: null,
+};
 
 /** The nomination petition of a candidate nominated other than by primary, filed in the same window. */
 function independentTrack(primary: IsoDate, holidays: StateHolidays): TrackOut {
@@ -367,7 +376,7 @@ function independentTrack(primary: IsoDate, holidays: StateHolidays): TrackOut {
     closesTime: null,
     petitionOpens: computed(opens, INDEPENDENT_WINDOW),
     petitionDue: due,
-    fee: null,
+    fee: computed({ kind: 'none' }, NO_FEE),
     signatures: null,
     alternatives: [],
     whereToFile: computed('the county elections officer', INDEPENDENT_WHERE),
@@ -387,8 +396,8 @@ function writeInTrack(date: IsoDate, holidays: StateHolidays): TrackOut {
     closesTime: computed(FIVE_PM, citation),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' }, NO_FEE),
+    signatures: computed({ kind: 'none' }, citation),
     alternatives: [],
     whereToFile:
       date >= WRITE_IN_WHERE.validFrom

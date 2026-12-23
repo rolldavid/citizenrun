@@ -165,7 +165,7 @@ describe('OK special-district rules', () => {
     expect(weekdayOf('2028-07-14')).toBe(FRIDAY);
     expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.fee?.citation.quote).toMatch(/The payment of a filing fee shall not be required/);
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.alternatives).toEqual([]);
     expect(track?.whereToFile?.value).toMatch(/County Election Board/);
     // No paper is filed for a day the schedule does not elect.
@@ -232,7 +232,7 @@ describe('OK special-district rules', () => {
       '2033-05-13',
     ]);
     expect(track2027?.closesTime).toBeNull();
-    expect(track2027?.fee).toBeNull();
+    expect(track2027?.fee?.value).toEqual({ kind: 'none' });
     expect(track2027?.whereToFile?.value).toMatch(/local conservation district/);
     // A tie's runoff is held within thirty days on no fixed date: no contest, so no track.
     expect(tracks(conservation(2), general('2027-06-08'))).toEqual([]);

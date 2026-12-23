@@ -35,6 +35,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { PETITION_OFFICE_NO_FEE } from './statewide.ts';
 
 /** The courts of record: a partisan election, then retention (art. VI, § 33), in every even year. */
 export const NM_COURT_JUDICIAL = 'nm_court_judicial';
@@ -559,7 +560,7 @@ function primarySigners(office: OfficeRef, contestDate: IsoDate): Computed<Signa
     case 'appellate':
       return { value: governorVotes(2), citation: SIGNERS_STATEWIDE };
     case 'county_office':
-      return null;
+      return { value: { kind: 'none' }, citation: COUNTY_OFFICE_FILING };
     case 'district':
     case 'metropolitan':
     case 'magistrate':
@@ -618,7 +619,9 @@ function partyPrimaryTrack(office: OfficeRef, primary: IsoDate): TrackOut {
   const day: Computed<IsoDate> = { value: closes, citation: rule };
   const probate = court === 'county_office';
   const fee: Computed<FeeRule> | null = !probate
-    ? null
+    ? amended(primary)
+      ? { value: { kind: 'none' }, citation: PETITION_OFFICE_NO_FEE }
+      : null
     : amended(primary)
       ? { value: fixedFee(5000), citation: COUNTY_OFFICE_FILING }
       : { value: fixedFee(5000), citation: COUNTY_OFFICE_FEE_2020 };
@@ -660,8 +663,8 @@ function primaryWriteInTrack(office: OfficeRef, primary: IsoDate): TrackOut {
     track: 'write_in',
     ...oneDay(day, amended(primary) ? WRITE_IN_PRIMARY : null),
     petitionOpens: null,
-    petitionDue: null,
-    fee: null,
+    petitionDue: amended(primary) ? day : null,
+    fee: amended(primary) ? { value: { kind: 'none' }, citation: PETITION_OFFICE_NO_FEE } : null,
     // § 1-8-36.1(C): the same number of signatures as the party's other candidates.
     signatures: amended(primary)
       ? (() => {
@@ -687,7 +690,7 @@ function independentTrack(office: OfficeRef, election: IsoDate, holidays: StateH
     ...oneDay(day, INDEPENDENT_FILING),
     petitionOpens: null,
     petitionDue: day,
-    fee: null,
+    fee: amended(election) ? { value: { kind: 'none' }, citation: PETITION_OFFICE_NO_FEE } : null,
     // § 1-8-51(E): two percent of the vote for governor in the county; a judicial office's petition
     // needs two-thirds of that, which no signature rule kind states exactly, so it is not known yet.
     signatures:
@@ -713,7 +716,7 @@ function generalWriteInTrack(
     ...oneDay(day, rule),
     petitionOpens: null,
     petitionDue: now ? day : null,
-    fee: null,
+    fee: now ? { value: { kind: 'none' }, citation: PETITION_OFFICE_NO_FEE } : null,
     signatures: now ? { value: governorVotes(1), citation: WRITE_IN_GENERAL } : null,
     alternatives: [],
     whereToFile: where(office),
@@ -729,7 +732,7 @@ function retentionTrack(office: OfficeRef, election: IsoDate, holidays: StateHol
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: RETENTION_FILING },
     alternatives: [],
     whereToFile: where(office),
     withdrawalDeadline: null,

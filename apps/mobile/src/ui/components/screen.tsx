@@ -1,6 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
 import { useIsFocused, useNavigation } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import {
   Children,
   Fragment,
@@ -44,6 +43,7 @@ import { useOnReselect } from '@/ui/shells/reselect';
 import { RightColumn } from '@/ui/shells/right-column';
 import { SideInsetsProvider, useBreakpoint } from '@/ui/shells/use-breakpoint';
 import type { Layout } from '@/ui/shells/use-breakpoint';
+import { StatusBar } from '@/ui/status-bar';
 import { useTheme } from '@/ui/theme';
 import { gutter, radius, rule, size, space, z } from '@/ui/tokens';
 

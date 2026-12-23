@@ -15,6 +15,7 @@ export { writeUnreadNotificationsToCache } from './data/me-unread';
 export { useThemeChoice, setThemeChoice } from './data/system-state';
 export type { ConsentDocument } from './data/consents';
 export { handleUnauthorized } from './data/session-events';
+export { renewRestoreKey } from './data/session-restore';
 export type { NavItem, RootViewModel, SystemScreenId } from './view-models/root.types';
 export type { SystemUpdateViewModel } from './view-models/system-update.types';
 export type { SystemErrorViewModel } from './view-models/system-error.types';

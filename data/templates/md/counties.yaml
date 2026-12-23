@@ -93,7 +93,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -332,7 +333,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -411,7 +413,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -490,7 +493,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -569,7 +573,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -648,7 +653,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -727,7 +733,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1046,7 +1053,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1365,7 +1373,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1764,7 +1773,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1843,7 +1853,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1922,7 +1933,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2001,7 +2013,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2080,7 +2093,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2239,7 +2253,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -2398,7 +2413,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -3257,7 +3273,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -3302,7 +3319,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -3347,7 +3365,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
             quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
             citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -3489,7 +3508,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=13-208&enactments=false'
+            quote: 'Transfer tax on an instrument of writing that is taxable under this subtitle shall be paid to the clerk of the circuit court where the instrument of writing is recorded or to the Department.'
+            citation: 'Md. Code, Tax-Property § 13-208(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -3526,7 +3550,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-208&enactments=false'
+            quote: 'The register shall appoint deputies and clerks required for the efficient operation of the register’s office. (2) Appointments and compensation of deputies and clerks shall be approved by the Comptroller.'
+            citation: 'Md. Code, Estates and Trusts § 2-208(b)(1)–(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -3680,7 +3709,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=13-208&enactments=false'
+            quote: 'Transfer tax on an instrument of writing that is taxable under this subtitle shall be paid to the clerk of the circuit court where the instrument of writing is recorded or to the Department.'
+            citation: 'Md. Code, Tax-Property § 13-208(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -3720,7 +3754,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-208&enactments=false'
+            quote: 'The register shall appoint deputies and clerks required for the efficient operation of the register’s office. (2) Appointments and compensation of deputies and clerks shall be approved by the Comptroller.'
+            citation: 'Md. Code, Estates and Trusts § 2-208(b)(1)–(2)'
         pay: null
         pay_range: null
         benefits: null

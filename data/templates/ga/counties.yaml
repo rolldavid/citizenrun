@@ -106,7 +106,12 @@ government_types:
           source_url: 'https://rockdalecountyga.gov/wp-content/uploads/2024/01/ROCKDALE-QUALIFYING-INFORMATION-2024-rev-12_7_23.pdf'
           quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
           citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
-        powers: []
+        powers:
+          - power: assessment-appeals
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html'
+            quote: 'As used in this Code section, the term “appeal administrator” means the clerk of the superior court. (a.1) Appeal administrator. (a.2) Establishment of boards of equalization. The appeal administrator is vested with administrative authority in all other matters governing the conduct and business of the boards of equalization so as to provide oversight and supervision of such boards.'
+            citation: 'O.C.G.A. § 48-5-311(a), (a.1) (release 86, 2022)'
         pay:
           local: true
         pay_range: null
@@ -155,7 +160,12 @@ government_types:
           source_url: 'https://www.claytoncountyga.gov/wp-content/uploads/2024/01/QUALIFYING-INFORMATION-2024.pdf'
           quote: 'PARTISAN OFFICES SOUGHT Judge, Probate Court Clerk of Superior Court Sheriff Tax Commissioner Chief Magistrate Judge Solicitor General County Commission, Chair County Commission, District 2 & 3 Board of Education, District 2, 3, 5, 6 & 7 Surveyor'
           citation: 'Clayton County Board of Elections & Registration, 2024 Qualifying Information Guide: partisan offices sought'
-        powers: []
+        powers:
+          - power: assessment-appeals
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html'
+            quote: 'As used in this Code section, the term “appeal administrator” means the clerk of the superior court. (a.1) Appeal administrator. (a.2) Establishment of boards of equalization. The appeal administrator is vested with administrative authority in all other matters governing the conduct and business of the boards of equalization so as to provide oversight and supervision of such boards.'
+            citation: 'O.C.G.A. § 48-5-311(a), (a.1) (release 86, 2022)'
         pay:
           local: true
         pay_range: null
@@ -204,7 +214,17 @@ government_types:
           source_url: 'https://rockdalecountyga.gov/wp-content/uploads/2024/01/ROCKDALE-QUALIFYING-INFORMATION-2024-rev-12_7_23.pdf'
           quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
           citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html'
+            quote: 'Each tax collector or tax commissioner by virtue of his office shall have full power and authority to levy all tax executions issued by him as effectively as if done by the sheriffs of the counties.'
+            citation: 'O.C.G.A. § 48-5-137 (release 86, 2022)'
+          - power: public-fund-investment
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html'
+            quote: 'Upon written approval by the governing authority of the county in accordance with subsection (c) of this Code section, the tax collector or tax commissioner may waive, in whole or in part, the collection of any amount due the taxing authorities for which taxes are collected, when such amount represents a penalty or an amount of interest assessed for failure to comply with the laws governing the assessment and collection of ad valorem taxes'
+            citation: 'O.C.G.A. § 48-5-242(a) (release 86, 2022)'
         pay:
           local: true
         pay_range: null
@@ -253,7 +273,17 @@ government_types:
           source_url: 'https://www.claytoncountyga.gov/wp-content/uploads/2024/01/QUALIFYING-INFORMATION-2024.pdf'
           quote: 'PARTISAN OFFICES SOUGHT Judge, Probate Court Clerk of Superior Court Sheriff Tax Commissioner Chief Magistrate Judge Solicitor General County Commission, Chair County Commission, District 2 & 3 Board of Education, District 2, 3, 5, 6 & 7 Surveyor'
           citation: 'Clayton County Board of Elections & Registration, 2024 Qualifying Information Guide: partisan offices sought'
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html'
+            quote: 'Each tax collector or tax commissioner by virtue of his office shall have full power and authority to levy all tax executions issued by him as effectively as if done by the sheriffs of the counties.'
+            citation: 'O.C.G.A. § 48-5-137 (release 86, 2022)'
+          - power: public-fund-investment
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html'
+            quote: 'Upon written approval by the governing authority of the county in accordance with subsection (c) of this Code section, the tax collector or tax commissioner may waive, in whole or in part, the collection of any amount due the taxing authorities for which taxes are collected, when such amount represents a penalty or an amount of interest assessed for failure to comply with the laws governing the assessment and collection of ad valorem taxes'
+            citation: 'O.C.G.A. § 48-5-242(a) (release 86, 2022)'
         pay:
           local: true
         pay_range: null
@@ -303,7 +333,8 @@ government_types:
           quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
           citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -387,7 +418,8 @@ government_types:
             source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html'
             quote: 'Except as provided in Code Section 48-5-309 with respect to the election of board members, each county board of tax assessors shall consist of not less than three nor more than five members to be appointed by the county governing authority.'
             citation: 'O.C.G.A. § 48-5-290(b) (release 86, 2022)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -477,7 +509,8 @@ government_types:
             source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html'
             quote: 'Except as provided in Code Section 48-5-309 with respect to the election of board members, each county board of tax assessors shall consist of not less than three nor more than five members to be appointed by the county governing authority.'
             citation: 'O.C.G.A. § 48-5-290(b) (release 86, 2022)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -597,8 +630,14 @@ government_types:
         schedule: 'ga_county_partisan'
         track_set: 'ga_county_partisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'Nothing in this Code section shall preclude the utilization of an executive budget, under which an elected or appointed official, authorized by charter or local law and acting as the chief executive of the governmental unit, exercises the initial budgetary policy-making function, while another individual, designated as provided in this Code section as budget officer, exercises the administrative functions of budgetary preparation and control.'
+            citation: 'O.C.G.A. § 36-81-4 (release 86, 2022)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -651,7 +690,8 @@ government_types:
             source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.15.html'
             quote: 'The duties of the solicitors-general within their respective counties are: To attend each session of the state court when criminal cases are to be heard unless excused by the judge thereof and to remain until the business of the state is disposed of; To administer the oaths required by law to the bailiffs or other officers of the court and otherwise to aid the presiding judge in organizing the court as may be necessary; To file accusations on such criminal cases deemed prosecutable and, subject to paragraph (10) of subsection (b) of this Code section, to prosecute all accused offenses;'
             citation: 'O.C.G.A. § 15-18-66(a)(3) (release 86, 2022)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -704,7 +744,8 @@ government_types:
             source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.15.html'
             quote: 'The duties of the solicitors-general within their respective counties are: To attend each session of the state court when criminal cases are to be heard unless excused by the judge thereof and to remain until the business of the state is disposed of; To administer the oaths required by law to the bailiffs or other officers of the court and otherwise to aid the presiding judge in organizing the court as may be necessary; To file accusations on such criminal cases deemed prosecutable and, subject to paragraph (10) of subsection (b) of this Code section, to prosecute all accused offenses;'
             citation: 'O.C.G.A. § 15-18-66(a)(3) (release 86, 2022)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -752,7 +793,8 @@ government_types:
           quote: 'PARTISAN OFFICES SOUGHT Judge, Probate Court Clerk of Superior Court Sheriff Tax Commissioner Chief Magistrate Judge Solicitor General County Commission, Chair County Commission, District 2 & 3 Board of Education, District 2, 3, 5, 6 & 7 Surveyor'
           citation: 'Clayton County Board of Elections & Registration, 2024 Qualifying Information Guide: partisan offices sought'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -800,7 +842,8 @@ government_types:
           quote: 'Candidates for the following PARTISAN offices must qualify with their county political party and pay the set qualifying fee.'
           citation: 'Cobb County Board of Elections and Registration, qualifying notice of February 6, 2026'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -903,7 +946,12 @@ government_types:
           source_url: 'https://rockdalecountyga.gov/wp-content/uploads/2024/01/ROCKDALE-QUALIFYING-INFORMATION-2024-rev-12_7_23.pdf'
           quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
           citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
-        powers: []
+        powers:
+          - power: assessment-appeals
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html'
+            quote: 'As used in this Code section, the term “appeal administrator” means the clerk of the superior court. (a.1) Appeal administrator. (a.2) Establishment of boards of equalization. The appeal administrator is vested with administrative authority in all other matters governing the conduct and business of the boards of equalization so as to provide oversight and supervision of such boards.'
+            citation: 'O.C.G.A. § 48-5-311(a), (a.1) (release 86, 2022)'
         pay:
           local: true
         pay_range: null
@@ -952,7 +1000,17 @@ government_types:
           source_url: 'https://rockdalecountyga.gov/wp-content/uploads/2024/01/ROCKDALE-QUALIFYING-INFORMATION-2024-rev-12_7_23.pdf'
           quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
           citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html'
+            quote: 'Each tax collector or tax commissioner by virtue of his office shall have full power and authority to levy all tax executions issued by him as effectively as if done by the sheriffs of the counties.'
+            citation: 'O.C.G.A. § 48-5-137 (release 86, 2022)'
+          - power: public-fund-investment
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html'
+            quote: 'Upon written approval by the governing authority of the county in accordance with subsection (c) of this Code section, the tax collector or tax commissioner may waive, in whole or in part, the collection of any amount due the taxing authorities for which taxes are collected, when such amount represents a penalty or an amount of interest assessed for failure to comply with the laws governing the assessment and collection of ad valorem taxes'
+            citation: 'O.C.G.A. § 48-5-242(a) (release 86, 2022)'
         pay:
           local: true
         pay_range: null

@@ -1037,6 +1037,7 @@ function writeInTrack(office: OfficeRef, election: IsoDate, fee: TrackOut['fee']
   return {
     ...emptyTrack('write_in', due),
     fee,
+    signatures: { value: { kind: 'none' }, citation: WRITE_IN_DEADLINE },
     closesTime: { value: SIXTEEN, citation: WRITE_IN_DEADLINE },
     whereToFile: filesWithCounty(office)
       ? { value: 'the board of elections of that county', citation: WRITE_IN_FILED_WITH }

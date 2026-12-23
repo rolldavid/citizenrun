@@ -37,6 +37,14 @@
   totals_as_filed: false
   state_site_url: https://cf.ncsbe.gov/CFTxnLkup/AdvancedSearch
   statewide: true
+- scope: LA
+  topic_lines_live: false
+  window_rule: election_cycle_by_chamber
+  topics_matched_on: null
+  official_hosts: [www.ethics.la.gov]
+  totals_as_filed: true
+  state_site_url: https://www.ethics.la.gov/CampaignFinanceSearch/
+  statewide: true
 - scope: AR
   topic_lines_live: false
   window_rule: two_year_dated
@@ -61,6 +69,21 @@
   totals_as_filed: false
   state_site_url: https://powersearch.sos.ca.gov/
   statewide: true
+- scope: CO
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [tracer.sos.colorado.gov]
+  totals_as_filed: false
+  state_site_url: https://tracer.sos.colorado.gov/PublicSite/Search.aspx
+- scope: CT
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [seec.ct.gov]
+  totals_as_filed: false
+  state_site_url: https://seec.ct.gov/Portal/eCRIS/CurPreYears
+  statewide: true
 - scope: DC
   topic_lines_live: false
   window_rule: latest_campaign
@@ -70,6 +93,24 @@
   state_site_url: https://efiling.ocf.dc.gov/ContributionExpenditure
   local:
     jurisdictions: [census:124214]
+- scope: GA
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [peachfile.ethics.ga.gov, api-peachfile.ethics.ga.gov]
+  totals_as_filed: false
+  state_site_url: https://peachfile.ethics.ga.gov/
+  statewide: true
+- scope: HI
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [hicscdata.hawaii.gov, ags.hawaii.gov]
+  totals_as_filed: false
+  state_site_url: https://hicscdata.hawaii.gov/
+  statewide: true
+  local:
+    jurisdictions: all
 - scope: IA
   topic_lines_live: false
   window_rule: two_year_dated
@@ -77,6 +118,14 @@
   official_hosts: [data.iowa.gov, webapp.iecdb.iowa.gov]
   totals_as_filed: false
   state_site_url: https://webapp.iecdb.iowa.gov/publicReports/searchable-database
+  statewide: true
+- scope: ID
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [sunshine.voteidaho.gov, api-sunshine.voteidaho.gov]
+  totals_as_filed: false
+  state_site_url: https://sunshine.voteidaho.gov/public/cf/downloads
   statewide: true
 - scope: KS
   topic_lines_live: false
@@ -102,6 +151,14 @@
   totals_as_filed: false
   state_site_url: https://www.ocpf.us/Reports/SearchItems
   statewide: true
+- scope: MD
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [campaignfinance.maryland.gov, api-campaignfinance.maryland.gov]
+  totals_as_filed: false
+  state_site_url: https://campaignfinance.maryland.gov/
+  statewide: true
 - scope: MN
   topic_lines_live: false
   window_rule: two_year_dated
@@ -117,6 +174,22 @@
   official_hosts: [cfrs.sos.nd.gov, cf.sos.nd.gov]
   totals_as_filed: false
   state_site_url: https://cfrs.sos.nd.gov/public/home
+  statewide: true
+- scope: NJ
+  topic_lines_live: false
+  window_rule: latest_campaign
+  topics_matched_on: null
+  official_hosts: [www.njelecefilesearch.com, njelecefilestorage1.blob.core.windows.net]
+  totals_as_filed: false
+  state_site_url: https://www.njelecefilesearch.com/SearchContributionToEntity
+  statewide: true
+- scope: PA
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [www.pa.gov]
+  totals_as_filed: false
+  state_site_url: https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance
   statewide: true
 - scope: UT
   topic_lines_live: false
@@ -141,6 +214,14 @@
   official_hosts: [campaignfinance.wi.gov]
   totals_as_filed: false
   state_site_url: https://campaignfinance.wi.gov/browse-data/transactions
+  statewide: true
+- scope: WV
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [cfrs.wvsos.gov, wv-cfs-prd-cfrs-sws2jwpi.s3.us-gov-east-1.amazonaws.com]
+  totals_as_filed: false
+  state_site_url: https://cfrs.wvsos.gov/public/home
   statewide: true
 - scope: WY
   topic_lines_live: false
@@ -177,3 +258,12 @@
   state_site_url: https://www.nyccfb.info/FTMSearch/Home/FTMSearch
   local:
     jurisdictions: [census:194805]
+- scope: TX-AUS
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [datahub.austintexas.gov, data.austintexas.gov]
+  totals_as_filed: false
+  state_site_url: https://datahub.austintexas.gov/City-Government/Campaign-Finance-Transaction-Detail/g4yx-aw9r
+  local:
+    jurisdictions: [census:176394]

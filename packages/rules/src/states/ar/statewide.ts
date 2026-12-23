@@ -411,6 +411,7 @@ function partyPrimary(contest: ContestRef, holidays: StateHolidays): TrackOut {
     ...blankTrack('party_primary', period.closes),
     opensOn: period.opens,
     closesTime: computed(NOON, period.text),
+    signatures: computed({ kind: 'none' }, editionOf(FILE_WITH_SECRETARY, year)),
     whereToFile: computed(SECRETARY, editionOf(FILE_WITH_SECRETARY, year)),
   };
 }
@@ -488,6 +489,7 @@ function independent(office: OfficeRef, contest: ContestRef, holidays: StateHoli
       roll(mayFirst, 'next_business_day', holidays(year)),
       editionOf(PETITION_DUE, year),
     ),
+    fee: computed({ kind: 'none' }, notice),
     signatures,
     whereToFile: computed(SECRETARY, signatures.citation),
   };

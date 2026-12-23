@@ -12,6 +12,7 @@
 // The Indiana Code's own pages (iga.in.gov) answered every request with an empty script shell, so
 // every rule is cited to the Election Division's own publication that states it and names the
 // section.
+import { IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -381,7 +382,7 @@ function track(kind: TrackKind, closesOn: Computed<IsoDate>, closesTime: Citatio
     closesTime: computed(NOON, closesTime),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, IN_NO_FEE),
     signatures: null,
     alternatives: [],
     whereToFile: null,
@@ -412,6 +413,7 @@ function conventionTrack(year: number, holidays: StateHolidays): TrackOut {
   const due = onDay(year, CONVENTION_DECLARATION_DUE, holidays);
   return {
     ...track('party_primary', computed(due, CONVENTION_DECLARATION), CONVENTION_DECLARATION),
+    signatures: computed({ kind: 'none' }, CONVENTION_DECLARATION),
     whereToFile: computed('the county clerk', CONVENTION_DECLARATION),
     withdrawalDeadline: computed(due, CONVENTION_DECLARATION),
   };
@@ -446,6 +448,7 @@ function writeInTrack(office: OfficeRef, general: IsoDate, holidays: StateHolida
       office.jurisdictionKind === 'township' && general === '2026-11-03'
         ? computed(daysBefore(primaryDate(year), DECLARATION_OPENS), WRITE_IN_FIRST_DAY_2026)
         : null,
+    signatures: computed({ kind: 'none' }, WRITE_IN),
     whereToFile: computed('the county election board', WRITE_IN_WHERE),
     withdrawalDeadline: computed(onDay(year, WITHDRAWAL_DUE, holidays), WRITE_IN_WITHDRAWN),
   };

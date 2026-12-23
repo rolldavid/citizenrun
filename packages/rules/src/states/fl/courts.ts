@@ -227,7 +227,7 @@ function judicialTrack(filer: Filer, trackSet: string, year: number): TrackOut {
       filer === 'nonpartisan'
         ? computed({ kind: 'percent_of_annual_pay', percent: FEE_PERCENT }, QUALIFYING_FEE)
         : computed({ kind: 'none' }, QUALIFYING_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, QUALIFYING_FEE),
     alternatives:
       filer === 'nonpartisan'
         ? [

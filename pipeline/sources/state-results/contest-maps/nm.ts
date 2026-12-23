@@ -26,10 +26,12 @@ const STATEWIDE: ReadonlySet<string> = new Set([
 
 const COUNTY_ROW: ReadonlySet<string> = new Set([
   'county sheriff',
+  'sheriff',
   'county assessor',
   'county clerk',
   'county treasurer',
   'probate judge',
+  'county probate judge',
 ]);
 
 function plain(text: string): string {
@@ -178,19 +180,51 @@ const SPECIAL_SUFFIXES = [
 ] as const;
 
 const COUNCIL_AT_LARGE =
-  /^(?:city|town|village) (?:councilor|council member|commissioner|trustee) at large(?: [24][- ]year term)?$/u;
+  /^(?:city|town|village) (?:councilor|council member|commissioner|trustee) at large(?: [246][- ]year term)?$/u;
 const COUNCIL_ANY =
-  /^(?:(?:city|town|village) (?:councilor|council member|commissioner|trustee)|council ?member)(?: [24][- ]year term)?$/u;
+  /^(?:(?:city|town|village) (?:councilor|council member|commissioner|trustee)|council ?member)(?: (?:position|district|ward) (?<seat>[1-9]\d?))?(?: [246][- ]year term)?$/u;
 const SCHOOL_BOARD =
-  /^(?:member of the )?(?:school board|board of education)(?: member)?(?: (?<atLarge>at large)| position (?<pos>[1-9]\d?))?$/u;
-const COLLEGE_BOARD = /^(?:community )?college (?:board|trustee)(?: member)?(?: at large)?$/u;
+  /^(?:member(?: of the)? )?(?:school board|board of education)(?: member)?(?: (?<atLarge>at large)| (?:position|district) (?<pos>[1-9]\d?))?(?: [246][- ]year term)?$/u;
+const COLLEGE_BOARD =
+  /^(?:(?:branch )?community )?college (?:board|trustee)(?: of trustees)?(?: member)?(?: (?<atLarge>at large)| (?:position|district) (?<pos>[1-9]\d?))?(?: [246][- ]year term)?$/u;
+
+const NM_TERM_TAIL = /\s+[246][- ]year term$/u;
+const JUDICIAL_ORDINALS = [
+  'first',
+  'second',
+  'third',
+  'fourth',
+  'fifth',
+  'sixth',
+  'seventh',
+  'eighth',
+  'ninth',
+  'tenth',
+  'eleventh',
+  'twelfth',
+  'thirteenth',
+] as const;
+
+function stripTermLength(text: string): string {
+  return text.replace(NM_TERM_TAIL, '').trim();
+}
+
+function sameCountyText(a: string, b: string): boolean {
+  const norm = (v: string) =>
+    plain(v)
+      .replace(/\s+county$/u, '')
+      .trim();
+  const x = norm(a);
+  return x !== '' && x === norm(b);
+}
 
 /** The slug of the one New Mexico office a results contest places; null otherwise. */
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
   if (parse.state !== 'NM') {
     return null;
   }
-  const text = normaliseOfficeText(row.office_text);
+  const rawText = normaliseOfficeText(row.office_text);
+  const text = stripTermLength(rawText);
 
   if (text === 'united states representative') {
     if (
@@ -268,13 +302,15 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     ) {
       return null;
     }
-    const match = /^(?<county>.+) - (?<number>[1-9]\d?)$/u.exec(row.district_text.trim());
-    if (match?.groups === undefined) {
+    const trimmed = row.district_text.trim();
+    const withCounty = /^(?<county>.+?)\s*-\s*(?:district\s+)?(?<number>[1-9]\d?)$/iu.exec(trimmed);
+    const bareDist = /^district\s+(?<number>[1-9]\d?)$/iu.exec(trimmed);
+    const number = withCounty?.groups?.['number'] ?? bareDist?.groups?.['number'];
+    if (number === undefined) {
       return null;
     }
-    const county = match.groups['county'] ?? '';
-    const number = match.groups['number'] ?? '';
-    if (plain(county) !== plain(row.jurisdiction_text)) {
+    const county = withCounty?.groups?.['county'];
+    if (county !== undefined && !sameCountyText(county, row.jurisdiction_text)) {
       return null;
     }
     return resolveFilingOffice(
@@ -295,11 +331,116 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     );
   }
 
+  // Magistrate Judge: 30 countywide + 2 multi-division counties in data/templates/nm/courts.yaml.
+  const magistrate = /^magistrate judge(?: division (?<div>[1-9]\d?))?$/u.exec(text);
+  if (magistrate !== null && row.jurisdiction_text !== null) {
+    let division = magistrate.groups?.['div'] ?? null;
+    if (division === null && row.district_text !== null) {
+      const distTrim = row.district_text.trim();
+      const divMatch = /(?:division|div\.?)\s+0*([1-9]\d?)$/iu.exec(distTrim);
+      const countyNum = /^(?<county>.+?)\s*-\s*0*([1-9]\d?)$/u.exec(distTrim);
+      if (divMatch?.[1] !== undefined) {
+        division = divMatch[1];
+      } else if (
+        countyNum?.groups?.['county'] !== undefined &&
+        countyNum[2] !== undefined &&
+        sameCountyText(countyNum.groups['county'], row.jurisdiction_text)
+      ) {
+        division = countyNum[2];
+      } else if (!sameCountyText(distTrim, row.jurisdiction_text)) {
+        return null;
+      }
+    }
+    return resolveFilingOffice(
+      {
+        ...row,
+        office_text: 'Magistrate Judge',
+        district_text: division === null ? null : `Division ${division}`,
+      },
+      parse,
+    );
+  }
+
+  // Bernalillo County Metropolitan Court Judge (non-retention).
+  if (
+    /^metropolitan court judge(?: division [1-9]\d?)?$/u.test(text) ||
+    /^judge of the metropolitan court(?: division [1-9]\d?)?$/u.test(text)
+  ) {
+    return resolveFilingOffice(
+      { ...row, office_text: 'Judge of the Metropolitan Court', district_text: null },
+      parse,
+    );
+  }
+
+  // Judicial District Court Judge (non-retention).
+  if (
+    /^district court judge(?:\s+(?:division|div\.?)\s+[a-z0-9]+)?$/u.test(text) ||
+    /^judge of the district court(?:\s+(?:division|div\.?)\s+[a-z0-9]+)?$/u.test(text)
+  ) {
+    const src = `${row.district_text ?? ''} ${row.office_text}`;
+    const numMatch = /\b0*([1-9]|1[0-3])(?:st|nd|rd|th)?(?:\s+judicial\s+district)?\b/iu.exec(src);
+    const wordMatch = new RegExp(
+      `\\b(${JUDICIAL_ORDINALS.join('|')})\\s+judicial\\s+district\\b`,
+      'iu',
+    ).exec(src);
+    const ordWord =
+      wordMatch?.[1]?.toLowerCase() ??
+      (numMatch?.[1] !== undefined ? JUDICIAL_ORDINALS[Number(numMatch[1]) - 1] : undefined);
+    if (ordWord !== undefined) {
+      return resolveFilingOffice(
+        {
+          ...row,
+          office_text: 'District Court Judge',
+          district_text: `${ordWord} judicial district`,
+        },
+        parse,
+      );
+    }
+  }
+
+  // Statewide appellate courts (non-retention).
+  if (
+    /^(?:justice of the )?(?:new mexico )?supreme court(?: justice)?(?: position [1-9])?$/u.test(
+      text,
+    )
+  ) {
+    return pickOne(
+      parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === STATE_KEY &&
+          o.officeTypeId === 'state-appellate-judge' &&
+          /\bsupreme court\b/iu.test(o.title),
+      ),
+      row,
+      parse,
+    );
+  }
+  if (
+    /^(?:judge of the )?(?:new mexico )?court of appeals(?: judge)?(?: position [1-9]\d?)?$/u.test(
+      text,
+    )
+  ) {
+    return resolveFilingOffice(
+      { ...row, office_text: 'Judge of the Court of Appeals', district_text: null },
+      parse,
+    );
+  }
+
   if (COUNTY_ROW.has(text)) {
-    if (row.district_text !== null || row.jurisdiction_text === null) {
+    if (row.jurisdiction_text === null) {
       return null;
     }
-    return resolveFilingOffice(row, parse);
+    // Civera populates `district_name` with the county name for `district_type === 'County'`.
+    if (row.district_text !== null && !sameCountyText(row.district_text, row.jurisdiction_text)) {
+      return null;
+    }
+    const canonical =
+      text === 'sheriff'
+        ? 'County Sheriff'
+        : text === 'county probate judge'
+          ? 'Probate Judge'
+          : text;
+    return resolveFilingOffice({ ...row, office_text: canonical, district_text: null }, parse);
   }
 
   // Local Election Act municipal, judicial, school, college and special-district contests.
@@ -316,18 +457,22 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
       return cityKey === null ? null : resolveLocalSeat(parse, row, cityKey, 'mayor', null, true);
     }
 
-    if (text === 'municipal judge') {
+    if (text === 'municipal judge' || /^municipal judge division [1-9]\d?$/u.test(text)) {
       const cityKey = matchUnitKey(parse, 'city', place, CITY_SUFFIXES);
       return cityKey === null
         ? null
         : resolveLocalSeat(parse, row, cityKey, 'trial-judge', null, true, /\bmunicipal judge\b/iu);
     }
 
-    if (COUNCIL_AT_LARGE.test(text) || COUNCIL_ANY.test(text)) {
+    const councilMatch = COUNCIL_ANY.exec(text);
+    if (COUNCIL_AT_LARGE.test(text) || councilMatch !== null) {
       const cityKey = matchUnitKey(parse, 'city', place, CITY_SUFFIXES);
       if (cityKey === null) return null;
-      const atLarge = COUNCIL_AT_LARGE.test(text) || number === null || number >= 100;
-      return resolveLocalSeat(parse, row, cityKey, 'city-council', number, atLarge);
+      const modSeat =
+        councilMatch?.groups?.['seat'] === undefined ? null : Number(councilMatch.groups['seat']);
+      const seat = number ?? modSeat;
+      const atLarge = COUNCIL_AT_LARGE.test(text) || seat === null || seat >= 100;
+      return resolveLocalSeat(parse, row, cityKey, 'city-council', seat, atLarge);
     }
 
     const schoolMatch = SCHOOL_BOARD.exec(text);
@@ -341,11 +486,16 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
       return resolveLocalSeat(parse, row, schoolKey, 'school-board', seat, atLarge);
     }
 
-    if (COLLEGE_BOARD.test(text)) {
+    const collegeMatch = COLLEGE_BOARD.exec(text);
+    if (collegeMatch) {
       const collegeKey = matchUnitKey(parse, 'school_district', place, COLLEGE_SUFFIXES);
       if (collegeKey === null) return null;
-      const atLarge = text.endsWith('at large') || number === null || number >= 100;
-      return resolveLocalSeat(parse, row, collegeKey, 'community-college-board', number, atLarge);
+      const pos =
+        collegeMatch.groups?.['pos'] === undefined ? null : Number(collegeMatch.groups['pos']);
+      const seat = number ?? pos;
+      const atLarge =
+        collegeMatch.groups?.['atLarge'] !== undefined || seat === null || seat >= 100;
+      return resolveLocalSeat(parse, row, collegeKey, 'community-college-board', seat, atLarge);
     }
 
     if (
@@ -362,12 +512,9 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     }
 
     if (
-      text === 'water-sanitation director' ||
-      text === 'water-sanitation director at large' ||
-      text === 'water sanitation director' ||
-      text === 'water sanitation director at large' ||
-      text === 'water and sanitation district board member' ||
-      text === 'water and sanitation district director'
+      /^(?:water[- ]sanitation director|water and sanitation district (?:board member|director))(?: (?:at large|position [1-9]\d?))?$/u.test(
+        text,
+      )
     ) {
       const key = matchUnitKey(parse, 'special_district', place, SPECIAL_SUFFIXES);
       return key === null
@@ -376,10 +523,9 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     }
 
     if (
-      text === 'hospital district board of directors' ||
-      text === 'hospital district board of directors at large' ||
-      text === 'hospital district board member' ||
-      text === 'hospital district trustee'
+      /^(?:special )?hospital district (?:board of directors|board member|trustee)(?: (?:at large|position [1-9]\d?))?$/u.test(
+        text,
+      )
     ) {
       const key = matchUnitKey(parse, 'special_district', place, SPECIAL_SUFFIXES);
       return key === null
@@ -388,10 +534,9 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     }
 
     if (
-      text === 'flood control authority board of directors' ||
-      text === 'flood control authority board of directors at large' ||
-      text === 'flood control authority director' ||
-      text === 'arroyo flood control authority'
+      /^(?:(?:arroyo )?flood control authority(?: (?:board of directors|director))?)(?: (?:at large|position [1-9]\d?))?$/u.test(
+        text,
+      )
     ) {
       const key = matchUnitKey(parse, 'special_district', place, SPECIAL_SUFFIXES);
       if (key === null) return null;

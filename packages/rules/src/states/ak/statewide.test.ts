@@ -134,7 +134,7 @@ describe('AK statewide part', () => {
         declaration?.opensOn,
         declaration?.withdrawalDeadline?.value,
         declaration?.fee?.value,
-        declaration?.signatures,
+        declaration?.signatures?.value,
         declaration?.alternatives,
       ]).toEqual([
         '2026-06-01',
@@ -142,7 +142,7 @@ describe('AK statewide part', () => {
         null,
         '2026-06-27',
         { kind: 'fixed', cents: 3_000 },
-        null,
+        { kind: 'none' },
         [],
       ]);
       expect(declaration?.closesOn.citation).toEqual(AK_JUNE_FIRST);
@@ -188,8 +188,8 @@ describe('AK statewide part', () => {
       // packet: "Thur., 11/03/22 Filing deadline for write-in candidates". Five days before the
       // general (AS 15.25.105(c)): 3 November 2026 less five is 29 October.
       const all = tracks(HOUSE, generalOf('2026-11-03'));
-      expect(all.map((t) => [t.track, t.closesOn.value, t.closesTime, t.fee])).toEqual([
-        ['write_in', '2026-10-29', null, null],
+      expect(all.map((t) => [t.track, t.closesOn.value, t.closesTime, t.fee?.value])).toEqual([
+        ['write_in', '2026-10-29', null, { kind: 'none' }],
       ]);
       expect(all[0]?.closesOn.citation).toEqual(AK_WRITE_IN);
       expect(tracks(office(GOVERNOR), generalOf('2022-11-08'))[0]?.closesOn.value).toBe(

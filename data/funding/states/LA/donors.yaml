@@ -1,0 +1,2278 @@
+# DATA-funding-state-donors
+state: LA
+reviewed_on: 2026-12-22
+donors:
+  - key: state:LA:abc-merit-pac
+    name: ABC MERIT PAC
+    spellings:
+      - ABC MERIT PAC
+    decided_on: 2026-12-22
+  - key: state:LA:abc-pelican-pac
+    name: ABC PELICAN PAC
+    spellings:
+      - ABC PELICAN PAC
+    decided_on: 2026-12-22
+  - key: state:LA:acadian-ambulance-employee-pac
+    name: ACADIAN AMBULANCE EMPLOYEE PAC
+    spellings:
+      - ACADIAN AMBULANCE EMPLOYEE PAC
+      - ACADIAN AMBULANCE EMPLOYEE STATE PAC
+      - ACADIAN AMBULANCE EMPLOYEE PAC, INC.
+      - ACADIAN AMBULANCE EMPLOYEE PAC INC
+      - ACADIAN AMBULANCE EMPLOYEE POLITICAL ACTION COMMITTEE INC.
+      - ACADIAN AMBULANCE EMPLOYEE POLITICAL ACTION COMMITTEE, INC.
+      - ACADIAN AMBULANCE EMPLOYEE PAC INC.
+      - ACADIAN AMBULANCE EMPLOYEE POLITICAL ACTION COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:LA:acadian-ambulance-service
+    name: ACADIAN AMBULANCE SERVICE
+    spellings:
+      - ACADIAN AMBULANCE SERVICE
+    decided_on: 2026-12-22
+  - key: state:LA:adams-and-reese-pac
+    name: ADAMS AND REESE PAC
+    spellings:
+      - ADAMS AND REESE PAC
+      - ADAMS AND REESE POLITICAL ACTION COMMITTEE
+      - ADAMS & REESE PAC
+      - ADAMS AND REESE LLP
+      - ADAMS AND REESE
+      - ADAMS & REESE, LLP
+      - ADAMS & REESE POLITICAL ACTION COMMITTEE
+      - ADAMS & REESE
+      - ADAMS REESE PAC
+    decided_on: 2026-12-22
+  - key: state:LA:agripac
+    name: AGRIPAC
+    spellings:
+      - AGRIPAC
+    decided_on: 2026-12-22
+  - key: state:LA:airboat-adventures-llc
+    name: AIRBOAT ADVENTURES LLC
+    spellings:
+      - AIRBOAT ADVENTURES LLC
+    decided_on: 2026-12-22
+  - key: state:LA:alford-properties-louisiana-llc
+    name: ALFORD PROPERTIES LOUISIANA, LLC
+    spellings:
+      - ALFORD PROPERTIES LOUISIANA, LLC
+      - ALFORD PROPERTIES LOUISIANA LLC
+    decided_on: 2026-12-22
+  - key: state:LA:all-south-consulting-engineers-llc
+    name: ALL SOUTH CONSULTING ENGINEERS LLC
+    spellings:
+      - ALL SOUTH CONSULTING ENGINEERS LLC
+      - ALL SOUTH CONSULTING ENGINEERS INC.
+      - ALL SOUTH CONSULTING ENGINEERS, LLC
+      - ALL SOUTH CONSULTING ENGINEERS
+      - ALL SOUTH CONSULTING ENGINEERS INC
+    decided_on: 2026-12-22
+  - key: state:LA:allied-health-llc
+    name: ALLIED HEALTH LLC
+    spellings:
+      - ALLIED HEALTH LLC
+      - ALLIED HEALTH, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:allied-resource-management-llc
+    name: ALLIED RESOURCE MANAGEMENT, LLC
+    spellings:
+      - ALLIED RESOURCE MANAGEMENT, LLC
+      - ALLIED RESOURCE MANAGEMENT LLC
+    decided_on: 2026-12-22
+  - key: state:LA:alpha-con-inc
+    name: ALPHA CON INC
+    spellings:
+      - ALPHA CON INC
+      - ALPHA CON. INC.
+    decided_on: 2026-12-22
+  - key: state:LA:altria-client-services-llc
+    name: ALTRIA CLIENT SERVICES, LLC
+    spellings:
+      - ALTRIA CLIENT SERVICES, LLC
+      - ALTRIA CLIENT SERVICES LLC
+      - ALTRIA CLIENT SERVICES
+      - ALTRIA CLIENT SERVICES, INC.
+      - ALTRIA CLIENT SERVICES INC
+    decided_on: 2026-12-22
+  - key: state:LA:amelia-manor-inc
+    name: AMELIA MANOR, INC.
+    spellings:
+      - AMELIA MANOR, INC.
+      - AMELIA MANOR INC.
+      - AMELIA MANOR INC
+      - AMELIA MANOR, INC
+      - AMELIA MANOR
+    decided_on: 2026-12-22
+  - key: state:LA:american-electric-power-pac
+    name: AMERICAN ELECTRIC POWER PAC
+    spellings:
+      - AMERICAN ELECTRIC POWER PAC
+      - AMERICAN ELECTRIC POWER
+      - AMERICAN ELECTRIC POWER - PAC
+      - AMERICAN ELECTRIC POWER- PAC
+    decided_on: 2026-12-22
+  - key: state:LA:arena-offshore-lp
+    name: ARENA OFFSHORE LP
+    spellings:
+      - ARENA OFFSHORE LP
+    decided_on: 2026-12-22
+  - key: state:LA:associated-branch-pilots
+    name: ASSOCIATED BRANCH PILOTS
+    spellings:
+      - ASSOCIATED BRANCH PILOTS
+    decided_on: 2026-12-22
+  - key: state:LA:atandt
+    name: AT&T
+    spellings:
+      - AT&T
+      - AT&T LOUISIANA PAC
+      - AT&T LOUISIANA POLITICAL ACTION COMMITTEE
+      - AT & T
+      - AT&T PAC
+      - AT& T
+      - AT&T LA PAC
+      - AT & T LA PAC
+      - AT & T LOUISIANA PAC
+      - AT&T LOUISIANA
+    decided_on: 2026-12-22
+  - key: state:LA:atandt-services-inc
+    name: AT&T SERVICES, INC.
+    spellings:
+      - AT&T SERVICES, INC.
+      - AT&T SERVICES, INC
+      - AT&T SERVICES
+    decided_on: 2026-12-22
+  - key: state:LA:atmos-energy-corporation-pac
+    name: ATMOS ENERGY CORPORATION PAC
+    spellings:
+      - ATMOS ENERGY CORPORATION PAC
+      - ATMOS ENERGY CORP PAC
+      - ATMOS ENERGY CORPORATION
+      - ATMOS ENERGY CORP.
+      - ATMOS ENERGY CORP. PAC
+      - ATMOS ENERGY
+      - ATMOS ENERGY PAC
+      - ATMOS ENERGY CORP
+    decided_on: 2026-12-22
+  - key: state:LA:baggett-mccall-llc
+    name: BAGGETT MCCALL LLC
+    spellings:
+      - BAGGETT MCCALL LLC
+      - BAGGETT MCCALL
+      - BAGGETT MCCALL, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:baron-and-budd-p-c
+    name: BARON & BUDD, P.C.
+    spellings:
+      - BARON & BUDD, P.C.
+      - BARON AND BUDD, P.C.
+    decided_on: 2026-12-22
+  - key: state:LA:baton-rouge-alliance-for-students-action
+    name: BATON ROUGE ALLIANCE FOR STUDENTS ACTION
+    spellings:
+      - BATON ROUGE ALLIANCE FOR STUDENTS ACTION
+      - BATON ROUGE ALLIANCE FOR STUDENTS
+    decided_on: 2026-12-22
+  - key: state:LA:bayer
+    name: BAYER
+    spellings:
+      - BAYER
+      - BAYER CORPORATION
+      - BAYER PAC
+      - BAYER INC
+    decided_on: 2026-12-22
+  - key: state:LA:beauty-basics-inc
+    name: BEAUTY BASICS INC
+    spellings:
+      - BEAUTY BASICS INC
+      - BEAUTY BASICS, INC.
+      - BEAUTY BASICS INC.
+      - BEAUTY BASICS, INC
+    decided_on: 2026-12-22
+  - key: state:LA:beta-land-services-llc
+    name: BETA LAND SERVICES, LLC
+    spellings:
+      - BETA LAND SERVICES, LLC
+      - BETA LAND SERVICES LLC
+      - BETA LAND SERVICES
+    decided_on: 2026-12-22
+  - key: state:LA:better-government-political-action
+    name: BETTER GOVERNMENT POLITICAL ACTION
+    spellings:
+      - BETTER GOVERNMENT POLITICAL ACTION
+      - BETTER GOVERNMENT PAC
+      - BETTER GOVERNMENT POLITICAL ACTION COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:LA:bishop-pac
+    name: BISHOP PAC
+    spellings:
+      - BISHOP PAC
+    decided_on: 2026-12-22
+  - key: state:LA:blue-and-gold-fund
+    name: BLUE & GOLD FUND
+    spellings:
+      - BLUE & GOLD FUND
+      - BLUE AND GOLD FUND
+    decided_on: 2026-12-22
+  - key: state:LA:blue-cross-blue-shield-of-la
+    name: BLUE CROSS BLUE SHIELD OF LA
+    spellings:
+      - BLUE CROSS BLUE SHIELD OF LA
+      - BLUE CROSS AND BLUE SHIELD OF LOUISIANA
+      - BLUE CROSS BLUE SHIELD
+      - BLUE CROSS BLUE SHIELD OF LOUISIANA
+      - BLUE CROSS AND BLUE SHIELD OF LA
+      - BLUE CROSS BLUE SHIELD LOUISIANA
+      - BLUE CROSS & BLUE SHIELD OF LOUISIANA
+      - LA BLUE CROSS BLUE SHIELD OF LA
+    decided_on: 2026-12-22
+  - key: state:LA:blue-cross-la-pac
+    name: BLUE CROSS LA PAC
+    spellings:
+      - BLUE CROSS LA PAC
+      - BLUE CROSS LA
+    decided_on: 2026-12-22
+  - key: state:LA:blue-line-solutions-llc
+    name: BLUE LINE SOLUTIONS, LLC
+    spellings:
+      - BLUE LINE SOLUTIONS, LLC
+      - BLUE LINE SOLUTIONS LLC
+      - BLUE LINE SOLUTIONS
+    decided_on: 2026-12-22
+  - key: state:LA:blue-shield-la-pac
+    name: BLUE SHIELD LA PAC
+    spellings:
+      - BLUE SHIELD LA PAC
+    decided_on: 2026-12-22
+  - key: state:LA:blue-williams-llc
+    name: BLUE WILLIAMS LLC
+    spellings:
+      - BLUE WILLIAMS LLC
+      - BLUE WILLIAMS, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:bnsf-railway-company
+    name: BNSF RAILWAY COMPANY
+    spellings:
+      - BNSF RAILWAY COMPANY
+      - BNSF RAILWAY CO
+      - BNSF  RAILWAY COMPANY
+      - BNSF RAILWAY
+      - BNSF RAILWAY CO.
+    decided_on: 2026-12-22
+  - key: state:LA:bold-strategies-llc
+    name: BOLD STRATEGIES LLC
+    spellings:
+      - BOLD STRATEGIES LLC
+      - BOLD STRATEGIES, LLC
+      - BOLD STRATEGIES
+    decided_on: 2026-12-22
+  - key: state:LA:breazeale-sachse-and-wilson-llp
+    name: BREAZEALE, SACHSE & WILSON, LLP
+    spellings:
+      - BREAZEALE, SACHSE & WILSON, LLP
+      - BREAZEALE, SACHSE, & WILSON, LLP
+      - BREAZEALE, SACHSE & WILSON LLP
+      - BREAZEALE SACHSE WILSON LLP
+    decided_on: 2026-12-22
+  - key: state:LA:brown-and-brown-of-louisiana-llc
+    name: BROWN & BROWN OF LOUISIANA LLC
+    spellings:
+      - BROWN & BROWN OF LOUISIANA LLC
+      - BROWN & BROWN INC.
+      - BROWN & BROWN INC
+      - BROWN & BROWN, INC.
+      - BROWN & BROWN OF LOUISIANA
+      - BROWN & BROWN, LLC
+      - BROWN & BROWN OF LA, LLC
+      - BROWN & BROWN, INC
+      - BROWN & BROWN OF LOUISIANA, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:business-affairs-research-program
+    name: BUSINESS AFFAIRS RESEARCH PROGRAM
+    spellings:
+      - BUSINESS AFFAIRS RESEARCH PROGRAM
+      - BUSINESS AFFAIRS RESEARCH PROGRAM, INC.
+      - BUSINESS AFFAIRS RESEARCH PROGRAM, INC
+      - BUSINESS AFFAIRS RESEARCH PROGRAM INC.
+      - BUSINESS AFFAIRS RESEARCH PROGRAM INC
+      - BUSINESS AFFAIRS RESEARCH PROGRAM PAC
+      - BUSINESS AFFAIRS RESEARCH PROGRAM, INC PAC
+      - BUSINESS AFFAIRS RESEARCH PROGRAM, LLC
+      - THE BUSINESS AFFAIRS RESEARCH PROGRAM
+    decided_on: 2026-12-22
+  - key: state:LA:c-realob-llc
+    name: C-REALOB LLC
+    spellings:
+      - C-REALOB LLC
+    decided_on: 2026-12-22
+  - key: state:LA:caddy-shack-enterprises-llc
+    name: CADDY SHACK ENTERPRISES LLC
+    spellings:
+      - CADDY SHACK ENTERPRISES LLC
+      - CADDY SHACK ENTERPRISES, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:cajun-pac-ii
+    name: CAJUN PAC II
+    spellings:
+      - CAJUN PAC II
+    decided_on: 2026-12-22
+  - key: state:LA:cameron-investments-llc
+    name: CAMERON INVESTMENTS LLC
+    spellings:
+      - CAMERON INVESTMENTS LLC
+      - CAMERON INVESTMENTS, LLC
+      - CAMERON INVESTMENTS
+    decided_on: 2026-12-22
+  - key: state:LA:cameron-pac
+    name: CAMERON PAC
+    spellings:
+      - CAMERON PAC
+    decided_on: 2026-12-22
+  - key: state:LA:cameronpac
+    name: CAMERONPAC
+    spellings:
+      - CAMERONPAC
+    decided_on: 2026-12-22
+  - key: state:LA:capitol-wellness-solutions
+    name: CAPITOL WELLNESS SOLUTIONS
+    spellings:
+      - CAPITOL WELLNESS SOLUTIONS
+      - CAPITOL WELLNESS SOLUTIONS, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:caremark-rx-inc
+    name: CAREMARK RX INC
+    spellings:
+      - CAREMARK RX INC
+      - CAREMARK RX, INC.
+      - CAREMARK RX INC.
+    decided_on: 2026-12-22
+  - key: state:LA:carubba-engineering-inc
+    name: CARUBBA ENGINEERING. INC.
+    spellings:
+      - CARUBBA ENGINEERING. INC.
+      - CARUBBA ENGINEERING INC.
+    decided_on: 2026-12-22
+  - key: state:LA:carubba-inc
+    name: CARUBBA, INC.
+    spellings:
+      - CARUBBA, INC.
+      - CARUBBA INC.
+    decided_on: 2026-12-22
+  - key: state:LA:centene-management-company-llc
+    name: CENTENE MANAGEMENT COMPANY LLC
+    spellings:
+      - CENTENE MANAGEMENT COMPANY LLC
+      - CENTENE MANAGEMENT COMPANY, LLC
+      - CENTENE MANAGEMENT COMPANY
+      - CENTENE MANAGEMENT CO.
+      - CENTENE MANAGEMENT  COMPANY, LLC
+      - CENTENE MANAGEMENT COMPANY, LLC.
+    decided_on: 2026-12-22
+  - key: state:LA:center-for-restorative-breast-surgery-llc
+    name: CENTER FOR RESTORATIVE BREAST SURGERY, LLC
+    spellings:
+      - CENTER FOR RESTORATIVE BREAST SURGERY, LLC
+      - CENTER FOR RESTORATIVE BREAST SURGERY LLC
+    decided_on: 2026-12-22
+  - key: state:LA:central-management-company-llc
+    name: CENTRAL MANAGEMENT COMPANY, LLC
+    spellings:
+      - CENTRAL MANAGEMENT COMPANY, LLC
+      - CENTRAL MANAGEMENT COMPANY LLC
+      - CENTRAL MANAGEMENT CO LLC
+      - CENTRAL MANAGEMENT CO.
+    decided_on: 2026-12-22
+  - key: state:LA:centurytel-inc
+    name: CENTURYTEL, INC.
+    spellings:
+      - CENTURYTEL, INC.
+      - CENTURYTEL INC
+      - CENTURYTEL INC.
+      - CENTURYTEL, INC
+    decided_on: 2026-12-22
+  - key: state:LA:cheniere-lng-oandm-services-llc
+    name: CHENIERE LNG O&M SERVICES, LLC
+    spellings:
+      - CHENIERE LNG O&M SERVICES, LLC
+      - CHENIERE LNG O&M SERVICES LLC
+      - CHENIERE LNG O & M SERVICES, LLC
+      - CHENIERE LNG O&M SERVICES
+      - CHENIERE LNG O AND M SERVICES LLC
+      - CHENIERE LNG O & M SERVICES LLC
+      - CHENIERE LNG O AND M SERVICES, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:chevron
+    name: CHEVRON
+    spellings:
+      - CHEVRON
+      - CHEVRON CORPORATION
+      - CHEVRON CORP
+    decided_on: 2026-12-22
+  - key: state:LA:chevron-policy-govt-and-publ-affairs
+    name: CHEVRON POLICY GOVT & PUBL AFFAIRS
+    spellings:
+      - CHEVRON POLICY GOVT & PUBL AFFAIRS
+      - CHEVRON POLICY GOVT. & PUBL AFFAIRS
+      - CHEVRON POLICY GOVT AND PUBL AFFAIRS
+    decided_on: 2026-12-22
+  - key: state:LA:chevron-policy-govt-and-public-affairs
+    name: CHEVRON POLICY GOVT & PUBLIC AFFAIRS
+    spellings:
+      - CHEVRON POLICY GOVT & PUBLIC AFFAIRS
+      - CHEVRON POLICY GOVT AND PUBLIC AFFAIRS
+      - CHEVRON POLICY GOVT. & PUBLIC AFFAIRS
+    decided_on: 2026-12-22
+  - key: state:LA:cleco-pac
+    name: CLECO PAC
+    spellings:
+      - CLECO PAC
+      - CLECO POLITICAL ACTION COMMITTEE
+      - CLECO
+    decided_on: 2026-12-22
+  - key: state:LA:coast-pac
+    name: COAST PAC
+    spellings:
+      - COAST PAC
+    decided_on: 2026-12-22
+  - key: state:LA:collis-temple-contractors-inc
+    name: COLLIS TEMPLE CONTRACTORS INC
+    spellings:
+      - COLLIS TEMPLE CONTRACTORS INC
+      - COLLIS TEMPLE CONTRACTORS, INC
+      - COLLIS TEMPLE CONTRACTORS
+      - COLLIS TEMPLE CONTRACTORS, INC.
+    decided_on: 2026-12-22
+  - key: state:LA:comcast-financial-agency-corporation
+    name: COMCAST FINANCIAL AGENCY CORPORATION
+    spellings:
+      - COMCAST FINANCIAL AGENCY CORPORATION
+      - COMCAST FINANCIAL AGENCY CORP
+      - COMCAST FINANCIAL AGENCY CORP.
+    decided_on: 2026-12-22
+  - key: state:LA:committee-to-elect-joseph-lopinto-sheriff-llc
+    name: COMMITTEE TO ELECT JOSEPH LOPINTO SHERIFF, LLC
+    spellings:
+      - COMMITTEE TO ELECT JOSEPH LOPINTO SHERIFF, LLC
+      - COMMITTEE TO ELECT JOSEPH LOPINTO SHERIFF
+      - COMMITTEE TO ELECT JOSEPH LOPINTO SHERIFF LLC
+    decided_on: 2026-12-22
+  - key: state:LA:committee-to-elect-royce-duplessis
+    name: COMMITTEE TO ELECT ROYCE DUPLESSIS
+    spellings:
+      - COMMITTEE TO ELECT ROYCE DUPLESSIS
+    decided_on: 2026-12-22
+  - key: state:LA:community-choice-financial
+    name: COMMUNITY CHOICE FINANCIAL
+    spellings:
+      - COMMUNITY CHOICE FINANCIAL
+      - COMMUNITY CHOICE FINANCIAL, INC.
+    decided_on: 2026-12-22
+  - key: state:LA:community-news-publishers-pac
+    name: COMMUNITY NEWS PUBLISHERS PAC
+    spellings:
+      - COMMUNITY NEWS PUBLISHERS PAC
+      - COMMUNITY NEWS PUBLISHERS
+    decided_on: 2026-12-22
+  - key: state:LA:conocophillips-company
+    name: CONOCOPHILLIPS COMPANY
+    spellings:
+      - CONOCOPHILLIPS COMPANY
+    decided_on: 2026-12-22
+  - key: state:LA:continuing-america-s-strength-and-security-pac
+    name: CONTINUING AMERICA'S STRENGTH & SECURITY PAC
+    spellings:
+      - CONTINUING AMERICA'S STRENGTH & SECURITY PAC
+      - CONTINUING AMERICA'S STRENGTH AND SECURITY PAC
+    decided_on: 2026-12-22
+  - key: state:LA:cornerstone-government-affairs-inc
+    name: CORNERSTONE GOVERNMENT AFFAIRS, INC.
+    spellings:
+      - CORNERSTONE GOVERNMENT AFFAIRS, INC.
+      - CORNERSTONE GOVERNMENT AFFAIRS
+      - CORNERSTONE GOVERNMENT AFFAIRS INC
+      - CORNERSTONE GOVERNMENT AFFAIRS, INC
+      - CORNERSTONE GOVERNMENT AFFAIRS INC.
+      - CORNERSTONE GOVERNMENT AFFAIRS, LLC
+      - CORNERSTONE GOVERNMENT AFFAIRS, INC,
+      - THE CORNERSTONE GOVERNMENT AFFAIRS, INC
+    decided_on: 2026-12-22
+  - key: state:LA:coteau-grove-farms-llc
+    name: COTEAU GROVE FARMS LLC
+    spellings:
+      - COTEAU GROVE FARMS LLC
+      - COTEAU GROVE FARMS, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:courson-nickel-llc
+    name: COURSON NICKEL, LLC
+    spellings:
+      - COURSON NICKEL, LLC
+      - COURSON NICKEL LLC
+      - COURSON NICKEL
+      - COURSON & NICKEL LLC
+    decided_on: 2026-12-22
+  - key: state:LA:courtesy-automotive-group
+    name: COURTESY AUTOMOTIVE GROUP
+    spellings:
+      - COURTESY AUTOMOTIVE GROUP
+      - COURTESY AUTOMOTIVE GROUP, INC.
+    decided_on: 2026-12-22
+  - key: state:LA:cox-communications
+    name: COX COMMUNICATIONS
+    spellings:
+      - COX COMMUNICATIONS
+      - COX COMMUNICATIONS, INC.
+      - COX COMMUNICATIONS INC.
+      - COX COMMUNICATIONS, INC
+      - COX COMMUNICATIONS INC
+    decided_on: 2026-12-22
+  - key: state:LA:cox-cox-filo-camel-and-wilson-building-llc
+    name: COX COX FILO CAMEL & WILSON BUILDING LLC
+    spellings:
+      - COX COX FILO CAMEL & WILSON BUILDING LLC
+      - COX, COX, FILO, CAMEL & WILSON BUILDING, LLC
+      - COX COX FILO CAMEL & WILSON BUILDING, LLC
+      - COX, COX, FILO, CAMEL & WILSON, BUILDING, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:cox-cox-filo-camel-and-wilson-llc
+    name: COX COX FILO CAMEL & WILSON LLC
+    spellings:
+      - COX COX FILO CAMEL & WILSON LLC
+      - COX, COX, FILO, CAMEL & WILSON LLC
+      - COX, COX, FILO, CAMEL & WILSON, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:cox-cox-filo-camel-wilson-and-brown-llc
+    name: COX, COX, FILO, CAMEL, WILSON & BROWN, LLC
+    spellings:
+      - COX, COX, FILO, CAMEL, WILSON & BROWN, LLC
+      - COX COX FILO CAMEL WILSON BROWN
+      - COX, COX, FILO, CAMEL, WILSON & BROWN LLC
+      - COX,COX,FILO,CAMEL, WILSON & BROWN, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:create-film-jobs-pac
+    name: CREATE FILM JOBS PAC
+    spellings:
+      - CREATE FILM JOBS PAC
+      - CREATE FILM JOBS
+    decided_on: 2026-12-22
+  - key: state:LA:cres-pac
+    name: CRES PAC
+    spellings:
+      - CRES PAC
+    decided_on: 2026-12-22
+  - key: state:LA:crppa-local-pac
+    name: CRPPA LOCAL PAC
+    spellings:
+      - CRPPA LOCAL PAC
+    decided_on: 2026-12-22
+  - key: state:LA:csrs-inc
+    name: CSRS, INC.
+    spellings:
+      - CSRS, INC.
+      - CSRS
+      - CSRS, INC
+      - CSRS, LLC
+      - CSRS INC
+      - CSRS INC.
+      - CSRS LLC
+    decided_on: 2026-12-22
+  - key: state:LA:cycle-construction-company-llc
+    name: CYCLE CONSTRUCTION COMPANY LLC
+    spellings:
+      - CYCLE CONSTRUCTION COMPANY LLC
+      - CYCLE CONSTRUCTION COMPANY, LLC
+      - CYCLE CONSTRUCTION CO. LLC
+    decided_on: 2026-12-22
+  - key: state:LA:dandj-construction-company-llc
+    name: D&J CONSTRUCTION COMPANY LLC
+    spellings:
+      - D&J CONSTRUCTION COMPANY LLC
+      - D&J CONSTRUCTION COMPANY, LLC
+      - D & J CONSTRUCTION COMPANY, LLC
+      - D&J CONSTRUCTION COMPANY
+      - D & J CONSTRUCTION COMPANY LLC
+      - D&J CONSTRUCTION
+    decided_on: 2026-12-22
+  - key: state:LA:david-heitmeier-campaign-fund
+    name: DAVID HEITMEIER CAMPAIGN FUND
+    spellings:
+      - DAVID HEITMEIER CAMPAIGN FUND
+    decided_on: 2026-12-22
+  - key: state:LA:deloitte-pac
+    name: DELOITTE PAC
+    spellings:
+      - DELOITTE PAC
+      - DELOITTE POLITICAL ACTION COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:LA:delta-american-healthcare-inc
+    name: DELTA AMERICAN HEALTHCARE, INC.
+    spellings:
+      - DELTA AMERICAN HEALTHCARE, INC.
+      - DELTA AMERICAN HEALTHCARE INC
+      - DELTA AMERICAN HEALTHCARE
+      - DELTA AMERICAN HEALTHCARE INC.
+    decided_on: 2026-12-22
+  - key: state:LA:delta-resource-group-llc
+    name: DELTA RESOURCE GROUP, LLC
+    spellings:
+      - DELTA RESOURCE GROUP, LLC
+      - DELTA RESOURCE GROUP LLC
+      - DELTA RESOURCE GROUP
+    decided_on: 2026-12-22
+  - key: state:LA:democratic-state-central-committee-of-la
+    name: DEMOCRATIC STATE CENTRAL COMMITTEE OF LA
+    spellings:
+      - DEMOCRATIC STATE CENTRAL COMMITTEE OF LA
+      - LOUISIANA DEMOCRATIC CENTRAL COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:LA:dental-access-and-prevention-pac
+    name: DENTAL ACCESS AND PREVENTION PAC
+    spellings:
+      - DENTAL ACCESS AND PREVENTION PAC
+      - DENTAL ACCESS & PREVENTION PAC
+    decided_on: 2026-12-22
+  - key: state:LA:dentaquest-pac-louisiana
+    name: DENTAQUEST PAC LOUISIANA
+    spellings:
+      - DENTAQUEST PAC LOUISIANA
+      - DENTAQUEST PAC
+      - DENTAQUEST POLITICAL ACTION COMMITTEE LOUISIANA
+      - DENTAQUEST PAC LA
+      - DENTAQUEST
+      - DENTAQUEST POLITICAL ACTION COMMITTEE
+      - DENTAQUEST POLITICAL ACTION COMMITTEE LA
+    decided_on: 2026-12-22
+  - key: state:LA:do-right-bayou-pac
+    name: DO RIGHT BAYOU PAC
+    spellings:
+      - DO RIGHT BAYOU PAC
+    decided_on: 2026-12-22
+  - key: state:LA:donaldson-dental-management-llc
+    name: DONALDSON DENTAL MANAGEMENT, LLC
+    spellings:
+      - DONALDSON DENTAL MANAGEMENT, LLC
+      - DONALDSON DENTAL MANAGEMENT LLC
+      - DONALDSON DENTAL MANAGEMENT CO
+      - DONALDSON DENTAL MANAGEMENT COMPANY
+      - DONALDSON DENTAL MANAGEMENT
+      - DONALDSON DENTAL MANAGEMENT,LLC
+    decided_on: 2026-12-22
+  - key: state:LA:dore-partners-ltd
+    name: DORE PARTNERS, LTD.
+    spellings:
+      - DORE PARTNERS, LTD.
+      - DORE PARTNERS, LTD
+    decided_on: 2026-12-22
+  - key: state:LA:dp-land-llc
+    name: DP LAND LLC
+    spellings:
+      - DP LAND LLC
+    decided_on: 2026-12-22
+  - key: state:LA:dunn-exploration-company-llc
+    name: DUNN EXPLORATION COMPANY LLC
+    spellings:
+      - DUNN EXPLORATION COMPANY LLC
+      - DUNN EXPLORATION CO.
+      - DUNN EXPLORATION COMPANY, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:eastpac
+    name: EASTPAC
+    spellings:
+      - EASTPAC
+    decided_on: 2026-12-22
+  - key: state:LA:elos-environmental-llc
+    name: ELOS ENVIRONMENTAL LLC
+    spellings:
+      - ELOS ENVIRONMENTAL LLC
+      - ELOS ENVIRONMENTAL, LLC
+      - ELOS ENVIRONMENTAL
+    decided_on: 2026-12-22
+  - key: state:LA:enpac-louisiana
+    name: ENPAC LOUISIANA
+    spellings:
+      - ENPAC LOUISIANA
+      - ENPAC
+      - ENPAC LA
+    decided_on: 2026-12-22
+  - key: state:LA:entertainment-software-association
+    name: ENTERTAINMENT SOFTWARE ASSOCIATION
+    spellings:
+      - ENTERTAINMENT SOFTWARE ASSOCIATION
+    decided_on: 2026-12-22
+  - key: state:LA:enviroresources
+    name: ENVIRORESOURCES
+    spellings:
+      - ENVIRORESOURCES
+      - ENVIRORESOURCES LLC
+      - ENVIRORESOURCES, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:exxon-mobil-corporation
+    name: EXXON MOBIL CORPORATION
+    spellings:
+      - EXXON MOBIL CORPORATION
+      - EXXON MOBIL CORP
+      - EXXON MOBIL
+      - EXXON MOBIL CORP.
+    decided_on: 2026-12-22
+  - key: state:LA:fair-pac
+    name: FAIR PAC
+    spellings:
+      - FAIR PAC
+      - FAIR
+      - FAIR-PAC
+    decided_on: 2026-12-22
+  - key: state:LA:fishman-haygood-llp
+    name: FISHMAN HAYGOOD LLP
+    spellings:
+      - FISHMAN HAYGOOD LLP
+    decided_on: 2026-12-22
+  - key: state:LA:for-pac
+    name: FOR PAC
+    spellings:
+      - FOR PAC
+    decided_on: 2026-12-22
+  - key: state:LA:forth-pelican-pac
+    name: FORTH PELICAN PAC
+    spellings:
+      - FORTH PELICAN PAC
+    decided_on: 2026-12-22
+  - key: state:LA:franks-management-company-llc
+    name: FRANKS MANAGEMENT COMPANY, LLC
+    spellings:
+      - FRANKS MANAGEMENT COMPANY, LLC
+      - FRANKS MANAGEMENT COMPANY
+      - FRANKS MANAGEMENT COMPANY LLC
+    decided_on: 2026-12-22
+  - key: state:LA:friends-of-beau
+    name: FRIENDS OF BEAU
+    spellings:
+      - FRIENDS OF BEAU
+    decided_on: 2026-12-22
+  - key: state:LA:friends-of-cameron-henry
+    name: FRIENDS OF CAMERON HENRY
+    spellings:
+      - FRIENDS OF CAMERON HENRY
+      - FRIENDS OF CAMERON HENRY LLC
+      - FRIENDS OF CAMERON HENRY, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:friends-of-daryl-a-deshotel
+    name: FRIENDS OF DARYL A. DESHOTEL
+    spellings:
+      - FRIENDS OF DARYL A. DESHOTEL
+      - FRIENDS OF DARYL A DESHOTEL
+    decided_on: 2026-12-22
+  - key: state:LA:friends-of-daryl-deshotel
+    name: FRIENDS OF DARYL DESHOTEL
+    spellings:
+      - FRIENDS OF DARYL DESHOTEL
+    decided_on: 2026-12-22
+  - key: state:LA:friends-of-franciscan-healthcare-pac
+    name: FRIENDS OF FRANCISCAN HEALTHCARE PAC
+    spellings:
+      - FRIENDS OF FRANCISCAN HEALTHCARE PAC
+      - FRIENDS OF FRANCISCAN HEALTHCARE POLITICAL ACTION COMMITTEE
+      - FRIENDS OF FRANCISCAN HEALTHCARE
+    decided_on: 2026-12-22
+  - key: state:LA:future-pac
+    name: FUTURE PAC
+    spellings:
+      - FUTURE PAC
+      - FUTURE PAC, LLC
+      - FUTURE PAC-LLC
+    decided_on: 2026-12-22
+  - key: state:LA:futurepac-llc
+    name: FUTUREPAC, LLC
+    spellings:
+      - FUTUREPAC, LLC
+      - FUTUREPAC
+    decided_on: 2026-12-22
+  - key: state:LA:galloway-johnson-tompkins-burr-and-smith
+    name: GALLOWAY, JOHNSON, TOMPKINS, BURR, & SMITH
+    spellings:
+      - GALLOWAY, JOHNSON, TOMPKINS, BURR, & SMITH
+      - GALLOWAY JOHNSON TOMPKINS BURR & SMITH
+    decided_on: 2026-12-22
+  - key: state:LA:genesis-life-llc
+    name: GENESIS LIFE, LLC
+    spellings:
+      - GENESIS LIFE, LLC
+      - GENESIS LIFE LLC
+    decided_on: 2026-12-22
+  - key: state:LA:gis-engineering-llc
+    name: GIS ENGINEERING LLC
+    spellings:
+      - GIS ENGINEERING LLC
+      - GIS ENGINEERING, LLC
+      - GIS ENGINEERING INC
+    decided_on: 2026-12-22
+  - key: state:LA:glen-d-womack-campaign
+    name: GLEN D WOMACK CAMPAIGN
+    spellings:
+      - GLEN D WOMACK CAMPAIGN
+      - GLEN D. WOMACK CAMPAIGN
+    decided_on: 2026-12-22
+  - key: state:LA:global-resources-inc
+    name: GLOBAL RESOURCES INC.
+    spellings:
+      - GLOBAL RESOURCES INC.
+    decided_on: 2026-12-22
+  - key: state:LA:golden-age-of-welsh-llc
+    name: GOLDEN AGE OF WELSH LLC
+    spellings:
+      - GOLDEN AGE OF WELSH LLC
+      - GOLDEN AGE OF WELSH, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:gordon-mckernan-injury-attorneys-llc
+    name: GORDON MCKERNAN INJURY ATTORNEYS, LLC
+    spellings:
+      - GORDON MCKERNAN INJURY ATTORNEYS, LLC
+      - GORDON MCKERNAN INJURY ATTORNEYS LLC
+      - GORDON MCKERNAN INJURY ATTORNEYS
+    decided_on: 2026-12-22
+  - key: state:LA:gray-and-company-inc
+    name: GRAY & COMPANY INC
+    spellings:
+      - GRAY & COMPANY INC
+      - GRAY & COMPANY, INC.
+      - GRAY & COMPANY, INC
+      - GRAY & COMPANY
+      - GRAY AND COMPANY INC
+      - GRAY & CO
+      - GRAY & CO.
+      - GRAY & CO. INC,
+      - GRAY & COMPANY INC.
+      - GRAY AND COMPANY
+      - GRAY AND COMPANY INC.
+    decided_on: 2026-12-22
+  - key: state:LA:guaranty-bank-and-trust-company
+    name: GUARANTY BANK AND TRUST COMPANY
+    spellings:
+      - GUARANTY BANK AND TRUST COMPANY
+    decided_on: 2026-12-22
+  - key: state:LA:gulf-coast-bank-and-trust-company
+    name: GULF COAST BANK & TRUST COMPANY
+    spellings:
+      - GULF COAST BANK & TRUST COMPANY
+      - GULF COAST BANK AND TRUST COMPANY
+      - GULF COAST & BANK TRUST & CO.
+      - GULF COAST BANK & TRUST CO
+      - GULF COAST BANK & TRUST
+    decided_on: 2026-12-22
+  - key: state:LA:harris-deville-and-associates
+    name: HARRIS DEVILLE & ASSOCIATES
+    spellings:
+      - HARRIS DEVILLE & ASSOCIATES
+      - HARRIS, DEVILLE & ASSOCIATES
+      - HARRIS DEVILLE & ASSOCIATES INC
+      - HARRIS, DEVILLE & ASSOCIATES, INC
+      - HARRIS & DEVILLE ASSOCIATES
+      - HARRIS DEVILLE & ASSOCIATES, INC
+      - HARRIS, DEVILLE, & ASSOCIATES
+      - HARRIS DEVILLE & ASSOCIATES, INC.
+      - HARRIS DEVILLE AND ASSOCIATES
+      - HARRIS, DEVILLE & ASSOCIATES, INC.
+      - HARRIS, DEVILLE, AND ASSOCIATES, INC
+    decided_on: 2026-12-22
+  - key: state:LA:hayes-strategic-solutions-llc
+    name: HAYES STRATEGIC SOLUTIONS, LLC
+    spellings:
+      - HAYES STRATEGIC SOLUTIONS, LLC
+      - HAYES STRATEGIC SOLUTIONS LLC
+      - HAYES STRATEGIC SOLUTIONS
+      - HAYES STRATEGIC SOLUTIONS,  LLC
+    decided_on: 2026-12-22
+  - key: state:LA:haynie-and-associates-inc
+    name: HAYNIE & ASSOCIATES, INC.
+    spellings:
+      - HAYNIE & ASSOCIATES, INC.
+      - HAYNIE & ASSOCIATES
+      - HAYNIE & ASSOCIATES INC.
+      - HAYNIE & ASSOCIATES, INC
+      - HAYNIE & ASSOCIATES INC
+      - HAYNIE AND ASSOCIATES INC
+      - HAYNIE AND ASSOCIATES
+      - HAYNIE AND ASSOCIATES, INC.
+    decided_on: 2026-12-22
+  - key: state:LA:hca-louisiana-good-government-fund
+    name: HCA LOUISIANA GOOD GOVERNMENT FUND
+    spellings:
+      - HCA LOUISIANA GOOD GOVERNMENT FUND
+      - HCA LA GOOD GOVERNMENT FUND
+      - HCA GOOD GOVERNMENT FUND
+    decided_on: 2026-12-22
+  - key: state:LA:herman-herman-and-katz-llc
+    name: HERMAN, HERMAN & KATZ, LLC
+    spellings:
+      - HERMAN, HERMAN & KATZ, LLC
+      - HERMAN HERMAN & KATZ LLC
+      - HERMAN, HERMAN AND KATZ LLC
+      - HERMAN HERMAN & KATZ, LLC
+      - HERMAN, HERMAN, AND KATZ
+    decided_on: 2026-12-22
+  - key: state:LA:heywoman-llc
+    name: HEYWOMAN, LLC
+    spellings:
+      - HEYWOMAN, LLC
+      - HEYWOMAN LLC
+    decided_on: 2026-12-22
+  - key: state:LA:horsemen-s-alliance
+    name: HORSEMEN'S ALLIANCE
+    spellings:
+      - HORSEMEN'S ALLIANCE
+    decided_on: 2026-12-22
+  - key: state:LA:hospac
+    name: HOSPAC
+    spellings:
+      - HOSPAC
+    decided_on: 2026-12-22
+  - key: state:LA:hosppac
+    name: HOSPPAC
+    spellings:
+      - HOSPPAC
+    decided_on: 2026-12-22
+  - key: state:LA:hostpac
+    name: HOSTPAC
+    spellings:
+      - HOSTPAC
+    decided_on: 2026-12-22
+  - key: state:LA:house-democratic-campaign-committee
+    name: HOUSE DEMOCRATIC CAMPAIGN COMMITTEE
+    spellings:
+      - HOUSE DEMOCRATIC CAMPAIGN COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:LA:humana-health-benefit-plan-of-louisiana-inc
+    name: HUMANA HEALTH BENEFIT PLAN OF LOUISIANA INC
+    spellings:
+      - HUMANA HEALTH BENEFIT PLAN OF LOUISIANA INC
+      - HUMANA HEALTH BENEFIT PLAN OF LA
+      - HUMANA HEALTH BENEFIT PLAN OF LOUISIANA, INC
+      - HUMANA HEALTH BENEFIT PLAN OF LOUISIANA, INC.
+      - HUMANA HEALTH BENEFIT PLAN OF LOUISIANA
+      - HUMANA HEALTH BENEFIT PLAN OF LA, INC
+      - HUMANA HEALTH BENEFIT PLAN LOUISIANA INC
+      - HUMANA HEALTH BENEFIT PLAN OF LA, INC.
+    decided_on: 2026-12-22
+  - key: state:LA:iiabl-pac
+    name: IIABL-PAC
+    spellings:
+      - IIABL-PAC
+      - IIABL PAC
+      - IIABL - PAC
+      - IIABL- PAC
+      - IIABL_PAC
+    decided_on: 2026-12-22
+  - key: state:LA:independent-rx
+    name: INDEPENDENT RX
+    spellings:
+      - INDEPENDENT RX
+      - INDEPENDENT RX PAC
+      - INDEPENDENT RX - LA PAC
+      - INDEPENDENT RX LA.
+    decided_on: 2026-12-22
+  - key: state:LA:isc-constructors-llc
+    name: ISC CONSTRUCTORS, LLC
+    spellings:
+      - ISC CONSTRUCTORS, LLC
+      - ISC CONSTRUCTORS LLC
+    decided_on: 2026-12-22
+  - key: state:LA:j-lawton-company-llc
+    name: J LAWTON COMPANY LLC
+    spellings:
+      - J LAWTON COMPANY LLC
+      - J LAWTON COMPANY, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:jack-donahue-campaign-fund
+    name: JACK DONAHUE CAMPAIGN FUND
+    spellings:
+      - JACK DONAHUE CAMPAIGN FUND
+    decided_on: 2026-12-22
+  - key: state:LA:jack-pac
+    name: JACK PAC
+    spellings:
+      - JACK PAC
+      - JACK POLITICAL ACTION COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:LA:jam-consulting-llc
+    name: JAM CONSULTING LLC
+    spellings:
+      - JAM CONSULTING LLC
+      - JAM CONSULTING, LLC
+      - JAM CONSULTING
+    decided_on: 2026-12-22
+  - key: state:LA:johns-pac
+    name: JOHNS PAC
+    spellings:
+      - JOHNS PAC
+      - JOHNS POLITICAL ACTION COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:LA:jones-walker-llp
+    name: JONES WALKER LLP
+    spellings:
+      - JONES WALKER LLP
+      - JONES WALKER, LLP
+      - JONES WALKER
+      - JONES & WALKER LLP
+      - JONES, WALKER, LLP
+      - JONES WALKER LLC
+      - JONES, WALKER LLP
+    decided_on: 2026-12-22
+  - key: state:LA:kb-pac
+    name: KB PAC
+    spellings:
+      - KB PAC
+      - KB-PAC, INC.
+      - KB-PAC
+      - KB-PAC, INC
+      - KB PAC INC
+      - KB-PAC INC
+      - KB - PAC
+      - KB-PAC INC.
+    decided_on: 2026-12-22
+  - key: state:LA:koch-industries-inc
+    name: KOCH INDUSTRIES, INC.
+    spellings:
+      - KOCH INDUSTRIES, INC.
+      - KOCH INDUSTRIES INC
+      - KOCH INDUSTRIES
+      - KOCH INDUSTRIES, INC
+      - KOCH INDUSTRIES INC.
+    decided_on: 2026-12-22
+  - key: state:LA:la-charter-schools-in-action-pac
+    name: LA CHARTER SCHOOLS IN ACTION PAC
+    spellings:
+      - LA CHARTER SCHOOLS IN ACTION PAC
+      - LOUISIANA CHARTER SCHOOLS IN ACTION PAC
+      - LA. CHARTER SCHOOLS IN ACTION PAC
+      - LA CHARTER SCHOOLS IN ACTION POLITICAL ACTION COMMITTEE
+      - LOUISIANA CHARTER SCHOOLS IN ACTION
+    decided_on: 2026-12-22
+  - key: state:LA:la-committee-for-a-conservative-majority-pac
+    name: LA COMMITTEE FOR A CONSERVATIVE MAJORITY PAC
+    spellings:
+      - LA COMMITTEE FOR A CONSERVATIVE MAJORITY PAC
+      - LA COMMITTEE FOR A CONSERVATIVE MAJORITY
+      - LOUISIANA COMMITTEE FOR A CONSERVATIVE MAJORITY PAC
+      - LA. COMMITTEE FOR A CONSERVATIVE MAJORITY
+    decided_on: 2026-12-22
+  - key: state:LA:la-crna-pac
+    name: LA CRNA PAC
+    spellings:
+      - LA CRNA PAC
+      - LA CRNA POLITICAL ACTION COMMITTEE
+      - LA. CRNA PAC
+      - CRNA POLITICAL ACTION COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:LA:la-dental-pac
+    name: LA DENTAL PAC
+    spellings:
+      - LA DENTAL PAC
+      - LA DENTAL POLITICAL ACTION COMMITTEE
+      - LA. DENTAL POLITICAL ACTION COMMITTEE
+      - LA DENTAL
+      - LOUISIANA DENTAL PAC
+      - LOUISIANA DENTAL POLITICAL ACTION COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:LA:la-landowners-assn-pac
+    name: LA LANDOWNERS ASSN PAC
+    spellings:
+      - LA LANDOWNERS ASSN PAC
+      - LA LANDOWNERS ASSOCIATION PAC
+      - LOUISIANA LANDOWNERS ASSOCIATION PAC
+      - LA LANDOWNERS ASSN
+      - LA LANDOWNERS ASSN. PAC
+      - LA. LANDOWNERS ASSN. PAC
+      - LOUISIANA LANDOWNERS ASSOCIATION
+      - LA LANDOWNERS ASSOC PAC
+      - LA. LANDOWNERS ASSN PAC
+    decided_on: 2026-12-22
+  - key: state:LA:la-legislative-black-caucus-pac
+    name: LA LEGISLATIVE BLACK CAUCUS PAC
+    spellings:
+      - LA LEGISLATIVE BLACK CAUCUS PAC
+      - LOUISIANA LEGISLATIVE BLACK CAUCUS
+      - LA LEGISLATIVE BLACK CAUCUS
+    decided_on: 2026-12-22
+  - key: state:LA:lada-pac
+    name: LADA-PAC
+    spellings:
+      - LADA-PAC
+      - LADA PAC
+      - LADA - PAC
+      - LADA
+      - LADA- PAC
+    decided_on: 2026-12-22
+  - key: state:LA:lae-fund-for-children-and-public-education
+    name: LAE FUND FOR CHILDREN AND PUBLIC EDUCATION
+    spellings:
+      - LAE FUND FOR CHILDREN AND PUBLIC EDUCATION
+      - LAE FUND FOR CHILDREN AND PUBLIC EDUCATION PAC
+      - LAE FUND FOR CHILDREN & PUBLIC EDUCATION PAC
+      - LAE FUND FOR CHILDREN & PUBLIC EDUCATION
+      - LAE FUND FOR CHILDREN AND PUBLIC EDUCATION POLITICAL ACTION COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:LA:lake-charles-pilots-inc
+    name: LAKE CHARLES PILOTS INC
+    spellings:
+      - LAKE CHARLES PILOTS INC
+      - LAKE CHARLES PILOTS, INC
+      - LAKE CHARLES PILOTS
+      - LAKE CHARLES PILOTS, INC.
+      - LAKE CHARLES PILOTS INC.
+    decided_on: 2026-12-22
+  - key: state:LA:lammico
+    name: LAMMICO
+    spellings:
+      - LAMMICO
+    decided_on: 2026-12-22
+  - key: state:LA:lamp
+    name: LAMP
+    spellings:
+      - LAMP
+      - LAMP PAC
+    decided_on: 2026-12-22
+  - key: state:LA:lampac
+    name: LAMPAC
+    spellings:
+      - LAMPAC
+      - LAMPAC, INC.
+    decided_on: 2026-12-22
+  - key: state:LA:landmark-properties-of-west-monroe-llc
+    name: LANDMARK PROPERTIES OF WEST MONROE LLC
+    spellings:
+      - LANDMARK PROPERTIES OF WEST MONROE LLC
+      - LANDMARK PROPERTIES OF WEST MONROE, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:lasfaa-pac-inc
+    name: LASFAA PAC, INC.
+    spellings:
+      - LASFAA PAC, INC.
+      - LASFAA PAC, INC
+      - LASFAA PAC INC
+      - LASFAA PAC
+      - LASFAA PAC INC.
+      - LASFAA
+      - LASFAA, PAC
+    decided_on: 2026-12-22
+  - key: state:LA:lee-hoffoss-llc
+    name: LEE HOFFOSS LLC
+    spellings:
+      - LEE HOFFOSS LLC
+      - LEE HOFFOSS, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:lft-pac
+    name: LFT-PAC
+    spellings:
+      - LFT-PAC
+      - LFT PAC
+      - LFT- PAC
+      - LFT -  PAC
+      - LFT - PAC
+    decided_on: 2026-12-22
+  - key: state:LA:lha-management-corporation
+    name: LHA MANAGEMENT CORPORATION
+    spellings:
+      - LHA MANAGEMENT CORPORATION
+      - LHA MANAGEMENT CORP
+    decided_on: 2026-12-22
+  - key: state:LA:lhba-pac
+    name: LHBA PAC
+    spellings:
+      - LHBA PAC
+      - LHBA POLITICAL ACTION COMMITTEE
+      - LHBA
+    decided_on: 2026-12-22
+  - key: state:LA:lhba-political-action-council
+    name: LHBA POLITICAL ACTION COUNCIL
+    spellings:
+      - LHBA POLITICAL ACTION COUNCIL
+    decided_on: 2026-12-22
+  - key: state:LA:lhc-group-inc
+    name: LHC GROUP INC
+    spellings:
+      - LHC GROUP INC
+      - LHC GROUP
+      - LHC GROUP INC.
+      - LHC GROUP, INC.
+    decided_on: 2026-12-22
+  - key: state:LA:lifemark-pac
+    name: LIFEMARK PAC
+    spellings:
+      - LIFEMARK PAC
+      - LIFEMARK PAC STATE PAC
+      - LIFEMARK PAC, STATE PAC
+      - LIFEMARK STATE PAC
+      - LIFEMARK PAC / STATE PAC
+      - LIFEMARK PAC/STATE PAC
+    decided_on: 2026-12-22
+  - key: state:LA:lit-pac
+    name: LIT PAC
+    spellings:
+      - LIT PAC
+    decided_on: 2026-12-22
+  - key: state:LA:logpac
+    name: LOGPAC
+    spellings:
+      - LOGPAC
+    decided_on: 2026-12-22
+  - key: state:LA:louis-d-haeuser-investments-llc
+    name: LOUIS D. HAEUSER INVESTMENTS, LLC
+    spellings:
+      - LOUIS D. HAEUSER INVESTMENTS, LLC
+      - LOUIS D. HAEUSER INVESTMENTS LLC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-360-pac
+    name: LOUISIANA 360 PAC
+    spellings:
+      - LOUISIANA 360 PAC
+      - LA 360 PAC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-academy-of-medical-psychologists-pac
+    name: LOUISIANA ACADEMY OF MEDICAL PSYCHOLOGISTS PAC
+    spellings:
+      - LOUISIANA ACADEMY OF MEDICAL PSYCHOLOGISTS PAC
+      - LA ACADEMY OF MEDICAL PSYCHOLOGISTS PAC
+      - LA ACADEMY OF MEDICAL PSYCHOLOGISTS
+      - LOUISIANA ACADEMY OF MEDICAL PSYCHOLOGISTS POLITICAL ACTION COMMITTEE
+      - LOUISIANA ACADEMY OF MEDICAL PSYCHOLOGISTS
+      - LA. ACADEMY OF MEDICAL PSYCHOLOGISTS
+      - LOUISIANA ACADEMY OF MEDICAL PSYCHOLOGISTS, PAC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-agc-construction-industry-pac
+    name: LOUISIANA AGC CONSTRUCTION INDUSTRY PAC
+    spellings:
+      - LOUISIANA AGC CONSTRUCTION INDUSTRY PAC
+      - LA AGC CONSTRUCTION INDUSTRY PAC
+      - LOUISIANA AGC CONSTRUCTION INDUSTRY
+      - LA. AGC CONSTRUCTION INDUSTRY PAC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-ambulance-alliance-pac
+    name: LOUISIANA AMBULANCE ALLIANCE PAC
+    spellings:
+      - LOUISIANA AMBULANCE ALLIANCE PAC
+      - LOUISIANA AMBULANCE ALLIANCE
+      - LA AMBULANCE ALLIANCE PAC
+      - LA AMBULANCE ALLIANCE
+      - LA. AMBULANCE ALLIANCE PAC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-association-of-health-plans-inc
+    name: LOUISIANA ASSOCIATION OF HEALTH PLANS, INC.
+    spellings:
+      - LOUISIANA ASSOCIATION OF HEALTH PLANS, INC.
+      - LOUISIANA ASSOCIATION OF HEALTH PLANS
+      - LA ASSOCIATION OF HEALTH PLANS, INC.
+      - LOUISIANA ASSOC OF HEALTH PLANS, INC.
+      - LA ASSN OF HEALTH PLANS
+      - LOUISIANA ASSOCIATION OF HEALTH PLANS INC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-association-of-nurse-practitioners
+    name: LOUISIANA ASSOCIATION OF NURSE PRACTITIONERS
+    spellings:
+      - LOUISIANA ASSOCIATION OF NURSE PRACTITIONERS
+      - LA ASSOCIATION OF NURSE PRACTITIONERS
+      - LOUISIANA ASSOC OF NURSE PRACTITIONERS
+      - LOUISIANA ASSOC. OF NURSE PRACTITIONERS
+      - LA ASSOC. OF NURSE PRACTITIONERS
+      - LA. ASSOC OF NURSE PRACTITIONERS
+      - LOUISIANA ASSOCIATION OF NURSE PRACTITIONERS PAC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-association-of-wholesalers-pac
+    name: LOUISIANA ASSOCIATION OF WHOLESALERS PAC
+    spellings:
+      - LOUISIANA ASSOCIATION OF WHOLESALERS PAC
+      - LA ASSOCIATION OF WHOLESALERS PAC
+      - LA ASSOC OF WHOLESALERS PAC
+      - LOUISIANA ASSOC OF WHOLESALERS PAC
+      - LOUISIANA ASSOCIATION OF WHOLESALERS
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-bankers-association-state-pac
+    name: LOUISIANA BANKERS ASSOCIATION STATE PAC
+    spellings:
+      - LOUISIANA BANKERS ASSOCIATION STATE PAC
+      - LOUISIANA BANKERS ASSOCIATION
+      - LA BANKERS ASSOCIATION STATE PAC
+      - LOUISIANA BANKERS ASSOCIATION PAC
+      - LOUISIANA BANKERS ASSOC STATE PAC
+      - LOUISIANA BANKERS ASSOC. STATE PAC
+      - LA BANKERS ASSOC. STATE PAC
+      - LA BANKERS ASSOC STATE PAC
+      - LOUISIANA BANKERS ASSOCIATION/STATE PAC
+      - LA BANKERS ASSOC. PAC
+      - LOUISIANA BANKERS ASSOC PAC
+      - LOUISIANA BANKERS ASSOC.
+      - LA BANKERS ASSOCIATION PAC
+      - LA BANKERS ASSOC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-chiropractic-pac
+    name: LOUISIANA CHIROPRACTIC PAC
+    spellings:
+      - LOUISIANA CHIROPRACTIC PAC
+      - LOUISIANA CHIROPRACTIC POLITICAL ACTION COMMITTEE
+      - LA CHIROPRACTIC PAC
+      - LOUISIANA CHIROPRACTIC POLITICAL ACTION
+      - LA CHIROPRACTIC
+      - LOUISIANA CHIROPRACTIC
+      - CHIROPRACTIC PAC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-conservative-caucus-pac
+    name: LOUISIANA CONSERVATIVE CAUCUS PAC
+    spellings:
+      - LOUISIANA CONSERVATIVE CAUCUS PAC
+      - LA CONSERVATIVE CAUCUS PAC
+      - LOUISIANA CONSERVATIVE CAUCUS
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-council-on-legislative-action
+    name: LOUISIANA COUNCIL ON LEGISLATIVE ACTION
+    spellings:
+      - LOUISIANA COUNCIL ON LEGISLATIVE ACTION
+      - LA COUNCIL ON LEGISLATIVE ACTION
+      - LOUISIANA COUNCIL ON LEGISLATIVE ACTION PAC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-cpa-pac
+    name: LOUISIANA CPA PAC
+    spellings:
+      - LOUISIANA CPA PAC
+      - LOUISIANA CPA
+      - LOUISIANA CPA POLITICAL ACTION COMMITTEE
+      - LA CPA PAC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-democrats
+    name: LOUISIANA DEMOCRATS
+    spellings:
+      - LOUISIANA DEMOCRATS
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-economic-expansion-program-inc
+    name: LOUISIANA ECONOMIC EXPANSION PROGRAM INC
+    spellings:
+      - LOUISIANA ECONOMIC EXPANSION PROGRAM INC
+      - LOUISIANA ECONOMIC EXPANSION PROGRAM PAC
+      - LOUISIANA ECONOMIC EXPANSION PROGRAM, INC.
+      - LOUISIANA ECONOMIC EXPANSION PROGRAM
+      - LOUISIANA ECONOMIC EXPANSION PROGRAM, INC. PAC
+      - LA ECONOMIC EXPANSION PROGRAM INC.
+      - LA ECONOMIC EXPANSION PROGRAM, INC
+      - LA ECONOMIC EXPANSION PROGRAM, INC.
+      - LOUISIANA ECONOMIC EXPANSION PROGRAM, INC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-home-builders-assoc-pac
+    name: LOUISIANA HOME BUILDERS ASSOC PAC
+    spellings:
+      - LOUISIANA HOME BUILDERS ASSOC PAC
+      - LOUISIANA HOME BUILDERS ASSOCIATION PAC
+      - LOUISIANA HOME BUILDERS ASSOC. PAC
+      - LA HOME BUILDERS ASSOC PAC
+      - LOUISIANA HOME BUILDERS ASSN PAC
+      - LA HOME BUILDERS ASSOCIATION PAC
+      - LOUISIANA HOME BUILDERS' ASSOCIATION
+      - HOME BUILDERS ASSOCIATION PAC
+      - LA HOME BUILDERS ASSOC. PAC
+      - HOME BUILDERS ASSOC.
+      - LA HOME BUILDERS ASSN PAC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-lobbying-solutions-llc
+    name: LOUISIANA LOBBYING SOLUTIONS LLC
+    spellings:
+      - LOUISIANA LOBBYING SOLUTIONS LLC
+      - LOUISIANA LOBBYING SOLUTIONS, LLC
+      - LOUISIANA LOBBYING SOLUTIONS
+      - LA LOBBYING SOLUTIONS, LLC
+      - LA LOBBYING SOLUTIONS LLC
+      - LOUISIANA LOBBYING SOLUTIONS PAC
+      - LA. LOBBYING SOLUTIONS LLC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-loggers-pac
+    name: LOUISIANA LOGGERS PAC
+    spellings:
+      - LOUISIANA LOGGERS PAC
+      - LA LOGGERS PAC
+      - LA. LOGGERS PAC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-manufactured-housing-assoc
+    name: LOUISIANA MANUFACTURED HOUSING ASSOC
+    spellings:
+      - LOUISIANA MANUFACTURED HOUSING ASSOC
+      - LOUISIANA MANUFACTURED HOUSING ASSOCIATION
+      - LOUISIANA MANUFACTURED HOUSING ASSOC.
+      - LA MANUFACTURED HOUSING ASSOC
+      - LA MANUFACTURED HOUSING ASSOC.
+      - LA MANUFACTURED HOUSING ASSOCIATION
+      - LOUISIANA MANUFACTURED HOUSING ASSN.
+      - LA. MANUFACTURED HOUSING ASSN.
+      - LA. MANUFACTURED HOUSING ASSN
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-manufacturers-pac
+    name: LOUISIANA MANUFACTURERS PAC
+    spellings:
+      - LOUISIANA MANUFACTURERS PAC
+      - LOUISIANA MANUFACTURERS POLITICAL ACTION COMMITTEE
+      - LA MANUFACTURERS PAC
+      - LA. MANUFACTURERS PAC
+      - LA MANUFACTURERS  PAC
+      - LA MANUFACTURERS POLITICAL ACTION COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-manufacturers-pac-lamp
+    name: LOUISIANA MANUFACTURERS PAC (LAMP)
+    spellings:
+      - LOUISIANA MANUFACTURERS PAC (LAMP)
+      - LA MANUFACTURERS PAC (LAMP)
+      - LOUISIANA MANUFACTURERS POLITICAL ACTION COMMITTEE (LAMP)
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-motor-transport-association
+    name: LOUISIANA MOTOR TRANSPORT ASSOCIATION
+    spellings:
+      - LOUISIANA MOTOR TRANSPORT ASSOCIATION
+      - LOUISIANA MOTOR TRANSPORT ASSOCIATION PAC
+      - LA MOTOR TRANSPORT ASSOC.
+      - LA MOTOR TRANSPORT ASSOCIATION
+      - LOUISIANA MOTOR TRANSPORT ASSOC. PAC
+      - LOUISIANA MOTOR TRANSPORT ASSOC.
+      - LA MOTOR TRANSPORT ASSN PAC
+      - LA MOTOR TRANSPORT ASSOCIATION INC.
+      - LA MOTOR TRANSPORT ASSOC
+      - LA. MOTOR TRANSPORT ASSN
+      - LOUISIANA MOTOR TRANSPORT ASSOC PAC
+      - LOUISIANA MOTOR TRANSPORT ASSOCIATION, INC.
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-motor-transport-association-truck-pac
+    name: LOUISIANA MOTOR TRANSPORT ASSOCIATION TRUCK PAC
+    spellings:
+      - LOUISIANA MOTOR TRANSPORT ASSOCIATION TRUCK PAC
+      - LOUISIANA MOTOR TRANSPORT ASSOC.TRUCK PAC
+      - LOUISIANA MOTOR TRANSPORT ASSOC TRUCK PAC
+      - LA MOTOR TRANSPORT ASSOC TRUCK PAC
+      - LA MOTOR TRANSPORT ASSOC. (TRUCK PAC)
+      - LOUISIANA MOTOR TRANSPORT ASSOC. TRUCK PAC
+      - LOUISIANA MOTOR TRANSPORT ASSOC. - TRUCK PAC
+      - LA. MOTOR TRANSPORT ASSOC TRUCK PAC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-nursing-home-association-pac
+    name: LOUISIANA NURSING HOME ASSOCIATION PAC
+    spellings:
+      - LOUISIANA NURSING HOME ASSOCIATION PAC
+      - LOUISIANA NURSING HOME ASSOC. PAC
+      - LA NURSING HOME ASSOC PAC
+      - LOUISIANA NURSING HOME ASSOCIATION
+      - LOUISIANA NURSING HOME ASSOC
+      - LOUISIANA NURSING HOME ASSOC PAC
+      - LOUISIANA NURSING HOME ASSN PAC
+      - LA. NURSING HOME ASSOCIATION PAC
+      - LA NURSING HOME ASSOC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-nursing-home-pac
+    name: LOUISIANA NURSING HOME PAC
+    spellings:
+      - LOUISIANA NURSING HOME PAC
+      - LOUISIANA NURSING HOME POLITICAL ACTION COMMITTEE
+      - LA NURSING HOME PAC
+      - LOUISIANA NURSING HOME
+      - LA. NURSING HOME PAC
+      - LA NURSING HOME POLITICAL ACTION COMMITTEE
+      - LA NURSING HOME POLITICAL PAC
+      - LOUISIANA NURSING HOME POLITICAL
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-oil-marketers-and-convenience-store-association-pac
+    name: LOUISIANA OIL MARKETERS & CONVENIENCE STORE ASSOCIATION PAC
+    spellings:
+      - LOUISIANA OIL MARKETERS & CONVENIENCE STORE ASSOCIATION PAC
+      - LOUISIANA OIL MARKETERS & CONVENIENCE STORE ASSOC. PAC
+      - LA OIL MARKETERS & CONVENIENCE STORE ASSOC. PAC
+      - LA OIL MARKETERS & CONVENIENCE STORE ASSOC PAC
+      - LOUISIANA OIL MARKETERS & CONVENIENCE STORE ASSOC PAC
+      - LA OIL MARKETERS & CONVENIENCE STORE ASSOCIATION PAC
+      - LOUISIANA OIL MARKETERS & CONVENIENCE STORE ASSOCIATION
+      - LA. OIL MARKETERS & CONVENIENCE STORE ASSN. PAC
+      - LOUISIANA OIL MARKETERS & CONVENIENCE STORE ASSN.
+      - LA OIL MARKETERS & CONVENIENCE STORE ASSN PAC
+      - LA OIL MARKETERS & CONVENIENCE STORE ASSN.
+      - LOUISIANA OIL MARKETERS & CONVENIENCE STORE ASSOC
+      - LOUISIANA OIL MARKETERS/CONVENIENCE STORE ASSOC PAC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-orthopaedic-pac
+    name: LOUISIANA ORTHOPAEDIC PAC
+    spellings:
+      - LOUISIANA ORTHOPAEDIC PAC
+      - LA ORTHOPAEDIC PAC
+      - LOUISIANA ORTHOPAEDIC POLITICAL ACTION COMMITTEE
+      - LOUISIANA ORTHOPAEDIC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-realtors-pac
+    name: LOUISIANA REALTORS PAC
+    spellings:
+      - LOUISIANA REALTORS PAC
+      - LOUISIANA REALTORS POLITICAL ACTION COMMITTEE
+      - LA REALTORS PAC
+      - LA. REALTORS PAC
+      - LOUISIANA REALTORS  PAC
+      - LOUISIANA REALTORS
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-restaurant-association-hospitality-pac
+    name: LOUISIANA RESTAURANT ASSOCIATION HOSPITALITY PAC
+    spellings:
+      - LOUISIANA RESTAURANT ASSOCIATION HOSPITALITY PAC
+      - LA RESTAURANT ASSOC HOSPITALITY PAC
+      - LA RESTAURANT ASSOC. HOSPITALITY PAC
+      - LA RESTAURANT ASSOCIATION HOSPITALITY PAC
+      - LOUISIANA RESTAURANT ASSOC. HOSPITALITY PAC
+      - LOUISIANA RESTAURANT ASSOCIATION-HOSPITALITY PAC
+      - LA. RESTAURANT ASSOCIATION HOSPITALITY PAC
+      - LOUISIANA RESTAURANT ASSOCIATION HOSPITALITY POLITICAL ACTION COMMITTEE
+      - LA RESTAURANT ASSN HOSPITALITY PAC
+      - LOUISIANA RESTAURANT ASSOC HOSPITALITY PAC
+      - LA. RESTAURANT ASSN HOSPITALITY PAC
+      - LOUISIANA RESTAURANT ASSOC-HOSPITALITY PAC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-restaurant-association-hostpac
+    name: LOUISIANA RESTAURANT ASSOCIATION HOSTPAC
+    spellings:
+      - LOUISIANA RESTAURANT ASSOCIATION HOSTPAC
+      - LA RESTAURANT ASSOCIATION HOSTPAC
+      - LOUISIANA RESTAURANT ASSOC. HOSTPAC
+      - LOUISIANA RESTAURANT ASSOCIATION (HOSTPAC)
+      - LOUISIANA RESTAURANT ASSN HOSTPAC
+      - LA RESTAURANT ASSOC HOSTPAC
+      - LOUISIANA RESTAURANT ASSOCIATION - HOSTPAC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-restaurant-association-pac
+    name: LOUISIANA RESTAURANT ASSOCIATION PAC
+    spellings:
+      - LOUISIANA RESTAURANT ASSOCIATION PAC
+      - LOUISIANA RESTAURANT ASSOCIATION
+      - LA RESTAURANT ASSOCIATION PAC
+      - LA RESTAURANT ASSOCIATION
+      - LOUISIANA RESTAURANT ASSOC PAC
+      - LA RESTAURANT ASSOC. PAC
+      - LA. RESTAURANT ASSOCIATION PAC
+      - LA. RESTAURANT ASSOC
+      - LA RESTAURANT ASSOC
+      - LOUISIANA RESTAURANT ASSOCIATION, INC.
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-rural-mental-health-alliance
+    name: LOUISIANA RURAL MENTAL HEALTH ALLIANCE
+    spellings:
+      - LOUISIANA RURAL MENTAL HEALTH ALLIANCE
+      - RURAL MENTAL HEALTH ALLIANCE
+      - LA RURAL MENTAL HEALTH ALLIANCE
+      - LA. RURAL MENTAL HEALTH ALLIANCE
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-sheriff-s-and-deputies
+    name: LOUISIANA SHERIFF'S AND DEPUTIES
+    spellings:
+      - LOUISIANA SHERIFF'S AND DEPUTIES
+      - LOUISIANA SHERIFF'S AND DEPUTIES PAC
+      - LA SHERIFF'S AND DEPUTIES
+      - LOUISIANA SHERIFF'S DEPUTIES PAC
+      - LOUISIANA SHERIFF'S AND DEPUTIES - POLITICAL ACTION COMMITTEE
+      - LOUISIANA SHERIFF'S & DEPUTIES
+      - LOUISIANA SHERIFF'S AND DEPUTIES' POLITICAL ACTION COMMITTEE (STATE)
+      - LOUISIANA SHERIFF'S AND DEPUTIES-PAC
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-sheriffs-and-deputies-pac
+    name: LOUISIANA SHERIFFS' AND DEPUTIES' PAC
+    spellings:
+      - LOUISIANA SHERIFFS' AND DEPUTIES' PAC
+      - LOUISIANA SHERIFFS' & DEPUTIES' PAC
+      - LOUISIANA SHERIFFS & DEPUTIES PAC
+      - LA SHERIFFS' AND DEPUTIES' PAC
+      - LOUISIANA SHERIFFS AND DEPUTIES PAC
+      - LA SHERIFFS & DEPUTIES PAC
+      - LOUISIANA SHERIFFS' AND DEPUTIES' POLITICAL ACTION COMMITTEE
+      - LOUISIANA SHERIFFS' AND DEPUTIES' PAC (STATE)
+      - LOUISIANA SHERIFFS' AND DEPUTIES' POLITICAL ACTION COMMITTEE (STATE)
+      - LA SHERIFFS' AND DEPUTIES' POLITICAL ACTION COMMITTEE
+      - LA SHERIFFS & DEPUTIES' PAC
+      - LA SHERIFFS AND DEPUTIES POLITICAL ACTION COMMITTEE
+      - LA SHERIFFS' & DEPUTIES' PAC
+      - LA SHERIFFS' AND DEPUTIES' PAC (STATE)
+      - LA. SHERIFFS AND DEPUTIES PAC
+      - LA. SHERIFFS' AND DEPUTIES' PAC
+      - LOUISIANA SHERIFFS & DEPUTIES' PAC
+      - LOUISIANA SHERIFFS AND DEPUTIES PAC (STATE)
+      - LOUISIANA SHERIFFS AND DEPUTIES POLITICAL ACTION COMMITTEE
+      - LOUISIANA SHERIFFS' AND DEPUTIES PAC
+      - LOUISIANA SHERIFFS' & DEPUTIES PAC
+      - LOUISIANA SHERIFFS' AND DEPUTIES' PAC STATE
+      - LA SHERIFFS AND DEPUTIES PAC
+      - LA SHERIFFS' & DEPUTIES' PAC (STATE)
+      - LOUISIANA SHERIFFS' AND DEPUTIES PAC (STATE)
+      - LOUISIANA SHERIFFS' DEPUTIES PAC
+      - LOUISIANA SHERIFFS AND DEPUTIES
+    decided_on: 2026-12-22
+  - key: state:LA:louisiana-society-of-anesthesiologists-pac
+    name: LOUISIANA SOCIETY OF ANESTHESIOLOGISTS PAC
+    spellings:
+      - LOUISIANA SOCIETY OF ANESTHESIOLOGISTS PAC
+      - LA SOCIETY OF ANESTHESIOLOGISTS PAC
+      - LA. SOCIETY OF ANESTHESIOLOGISTS PAC
+    decided_on: 2026-12-22
+  - key: state:LA:lundy-lundy-soileau-and-south-llp
+    name: LUNDY, LUNDY, SOILEAU & SOUTH LLP
+    spellings:
+      - LUNDY, LUNDY, SOILEAU & SOUTH LLP
+      - LUNDY LUNDY SOILEAU SOUTH  LLP
+      - LUNDY, LUNDY, SOILEAU & SOUTH, LLP
+      - LUNDY, LUNDY, SOILEAU, & SOUTH LLP
+      - LUNDY, LUNDY, SOILEAU, & SOUTH, LLP
+    decided_on: 2026-12-22
+  - key: state:LA:mack-bodi-white-jr-campaign-fund
+    name: MACK "BODI" WHITE, JR. CAMPAIGN FUND
+    spellings:
+      - MACK "BODI" WHITE, JR. CAMPAIGN FUND
+      - MACK "BODI" WHITE, JR CAMPAIGN FUND
+      - MACK BODI WHITE JR. CAMPAIGN FUND
+      - MACK "BODI" WHITE JR CAMPAIGN FUND
+      - MACK 'BODI' WHITE, JR CAMPAIGN FUND
+      - MACK "BODI" WHITE JR. CAMPAIGN FUND
+      - MACK 'BODI' WHITE JR. CAMPAIGN
+    decided_on: 2026-12-22
+  - key: state:LA:martinez-strategic-alliances-llc
+    name: MARTINEZ STRATEGIC ALLIANCES, LLC
+    spellings:
+      - MARTINEZ STRATEGIC ALLIANCES, LLC
+      - MARTINEZ STRATEGIC ALLIANCES LLC
+      - MARTINEZ STRATEGIC ALLIANCES
+    decided_on: 2026-12-22
+  - key: state:LA:mc-pac
+    name: MC-PAC
+    spellings:
+      - MC-PAC
+      - MC PAC
+      - MC - PAC
+      - MC- PAC
+    decided_on: 2026-12-22
+  - key: state:LA:medico-llc
+    name: MEDICO, LLC
+    spellings:
+      - MEDICO, LLC
+      - MEDICO LLC
+    decided_on: 2026-12-22
+  - key: state:LA:merck-sharp-and-dohme-corp
+    name: MERCK SHARP & DOHME CORP
+    spellings:
+      - MERCK SHARP & DOHME CORP
+      - MERCK SHARP & DOHME CORP.
+      - MERCK SHARP & DOHME LLC
+      - MERCK SHARP & DOHME
+      - MERCK SHARP & DOHME CORPORATION
+      - MERCK SHARP & DOHME, LLC
+      - MERCK SHARP AND DOHME LLC
+    decided_on: 2026-12-22
+  - key: state:LA:meyer-and-associates-inc
+    name: MEYER & ASSOCIATES, INC.
+    spellings:
+      - MEYER & ASSOCIATES, INC.
+      - MEYER & ASSOCIATES INC
+      - MEYER & ASSOCIATES
+      - MEYER & ASSOCIATES, INC
+    decided_on: 2026-12-22
+  - key: state:LA:meyer-engineers-ltd
+    name: MEYER ENGINEERS, LTD.
+    spellings:
+      - MEYER ENGINEERS, LTD.
+      - MEYER ENGINEERS LTD
+      - MEYER ENGINEERS, LTD
+      - MEYER ENGINEERS LTD.
+    decided_on: 2026-12-22
+  - key: state:LA:michael-reese-campaign
+    name: MICHAEL REESE CAMPAIGN
+    spellings:
+      - MICHAEL REESE CAMPAIGN
+    decided_on: 2026-12-22
+  - key: state:LA:mid-continent-pac
+    name: MID-CONTINENT PAC
+    spellings:
+      - MID-CONTINENT PAC
+      - MID-CONTINENT POLITICAL ACTION COMMITTEE
+      - MID CONTINENT PAC
+    decided_on: 2026-12-22
+  - key: state:LA:mike-johnson-for-state-representative
+    name: MIKE JOHNSON FOR STATE REPRESENTATIVE
+    spellings:
+      - MIKE JOHNSON FOR STATE REPRESENTATIVE
+    decided_on: 2026-12-22
+  - key: state:LA:morris-and-dewett
+    name: MORRIS & DEWETT
+    spellings:
+      - MORRIS & DEWETT
+      - MORRIS AND DEWETT
+      - MORRIS & DEWETT, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:mulas-ltd-llc
+    name: MULAS LTD LLC
+    spellings:
+      - MULAS LTD LLC
+      - MULAS  LTD. LLC
+    decided_on: 2026-12-22
+  - key: state:LA:new-orleans-convention-company
+    name: NEW ORLEANS CONVENTION COMPANY
+    spellings:
+      - NEW ORLEANS CONVENTION COMPANY
+      - NEW ORLEANS CONVENTION CO INC
+    decided_on: 2026-12-22
+  - key: state:LA:new-orleans-hospitality-coalition-pac
+    name: NEW ORLEANS HOSPITALITY COALITION PAC
+    spellings:
+      - NEW ORLEANS HOSPITALITY COALITION PAC
+      - NEW ORLEANS HOSPITALITY COALITION POLITICAL ACTION COMMITTEE INC
+      - NEW ORLEANS HOSPITALITY COALITION PAC INC
+      - NEW ORLEANS HOSPITALITY COALITION PAC, INC.
+      - NEW ORLEANS HOSPITALITY COALITION PAC INC.
+      - NEW ORLEANS HOSPITALITY COALITION PAC, INC
+    decided_on: 2026-12-22
+  - key: state:LA:no-hospitality-coalition-pac
+    name: NO HOSPITALITY COALITION PAC
+    spellings:
+      - NO HOSPITALITY COALITION PAC
+    decided_on: 2026-12-22
+  - key: state:LA:norpac-llc
+    name: NORPAC LLC
+    spellings:
+      - NORPAC LLC
+      - NORPAC
+      - NORPAC, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:northpac
+    name: NORTHPAC
+    spellings:
+      - NORTHPAC
+    decided_on: 2026-12-22
+  - key: state:LA:occidental-chemical-corporation
+    name: OCCIDENTAL CHEMICAL CORPORATION
+    spellings:
+      - OCCIDENTAL CHEMICAL CORPORATION
+      - OCCIDENTAL CHEMICAL CORP
+    decided_on: 2026-12-22
+  - key: state:LA:omega-protein
+    name: OMEGA PROTEIN
+    spellings:
+      - OMEGA PROTEIN
+      - OMEGA PROTEIN CORPORATION
+      - OMEGA PROTEIN CORP PAC
+    decided_on: 2026-12-22
+  - key: state:LA:pacific-gulf-wire-rope-inc
+    name: PACIFIC GULF WIRE ROPE, INC.
+    spellings:
+      - PACIFIC GULF WIRE ROPE, INC.
+    decided_on: 2026-12-22
+  - key: state:LA:pan-american-engineers-llc
+    name: PAN AMERICAN ENGINEERS, LLC
+    spellings:
+      - PAN AMERICAN ENGINEERS, LLC
+      - PAN AMERICAN ENGINEERS LLC
+      - PAN AMERICAN ENGINEERS,LLC
+    decided_on: 2026-12-22
+  - key: state:LA:pands-local-60-thomas-jefferson-fund
+    name: P&S LOCAL 60 THOMAS JEFFERSON FUND
+    spellings:
+      - P&S LOCAL 60 THOMAS JEFFERSON FUND
+      - P & S LOCAL 60 THOMAS JEFFERSON FUND
+    decided_on: 2026-12-22
+  - key: state:LA:pelican-bingo-distributors-llc
+    name: PELICAN BINGO DISTRIBUTORS LLC
+    spellings:
+      - PELICAN BINGO DISTRIBUTORS LLC
+      - PELICAN BINGO DISTRIBUTORS, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:petron-llc
+    name: PETRON LLC
+    spellings:
+      - PETRON LLC
+      - PETRON, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:pfizer-inc
+    name: PFIZER INC.
+    spellings:
+      - PFIZER INC.
+      - PFIZER, INC.
+      - PFIZER INC
+      - PFIZER
+      - PFIZER, INC
+    decided_on: 2026-12-22
+  - key: state:LA:phillips-66-company
+    name: PHILLIPS 66 COMPANY
+    spellings:
+      - PHILLIPS 66 COMPANY
+      - PHILLIPS 66
+      - PHILLIPS 66 CO.
+      - PHILLIPS 66 CO
+    decided_on: 2026-12-22
+  - key: state:LA:phillips-lefebure-llc
+    name: PHILLIPS LEFEBURE, LLC
+    spellings:
+      - PHILLIPS LEFEBURE, LLC
+      - PHILLIPS LEFEBURE LLC
+    decided_on: 2026-12-22
+  - key: state:LA:phrma
+    name: PHRMA
+    spellings:
+      - PHRMA
+    decided_on: 2026-12-22
+  - key: state:LA:pivotal-gr-solutions
+    name: PIVOTAL GR SOLUTIONS
+    spellings:
+      - PIVOTAL GR SOLUTIONS
+      - PIVOTAL GR SOLUTIONS LLC
+      - PIVOTAL GR SOLUTIONS, LLC
+      - PIVOTAL GR. SOLUTIONS, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:pivotal-pac
+    name: PIVOTAL PAC
+    spellings:
+      - PIVOTAL PAC
+      - PIVOTAL
+    decided_on: 2026-12-22
+  - key: state:LA:placid-refining-company-llc
+    name: PLACID REFINING COMPANY LLC
+    spellings:
+      - PLACID REFINING COMPANY LLC
+      - PLACID REFINING COMPANY, LLC
+      - PLACID REFINING COMPANY
+    decided_on: 2026-12-22
+  - key: state:LA:plantation-management-co-llc
+    name: PLANTATION MANAGEMENT CO., LLC
+    spellings:
+      - PLANTATION MANAGEMENT CO., LLC
+      - PLANTATION MANAGEMENT CO, LLC
+      - PLANTATION MANAGEMENT CO LLC
+      - PLANTATION MANAGEMENT CO. LLC
+      - PLANTATION MANAGEMENT
+    decided_on: 2026-12-22
+  - key: state:LA:power-gaming-llc
+    name: POWER GAMING LLC
+    spellings:
+      - POWER GAMING LLC
+      - POWER GAMING, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:priority-management-group-llc
+    name: PRIORITY MANAGEMENT GROUP, LLC
+    spellings:
+      - PRIORITY MANAGEMENT GROUP, LLC
+      - PRIORITY MANAGEMENT GROUP LLC
+    decided_on: 2026-12-22
+  - key: state:LA:professional-arts-pharmacy
+    name: PROFESSIONAL ARTS PHARMACY
+    spellings:
+      - PROFESSIONAL ARTS PHARMACY
+    decided_on: 2026-12-22
+  - key: state:LA:progressive-merchants
+    name: PROGRESSIVE MERCHANTS
+    spellings:
+      - PROGRESSIVE MERCHANTS
+      - PROGRESSIVE MERCHANTS INC.
+    decided_on: 2026-12-22
+  - key: state:LA:progressive-rehab-solutions-llc
+    name: PROGRESSIVE REHAB SOLUTIONS LLC
+    spellings:
+      - PROGRESSIVE REHAB SOLUTIONS LLC
+      - PROGRESSIVE REHAB SOLUTIONS, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:purple-and-gold-pac
+    name: PURPLE & GOLD PAC
+    spellings:
+      - PURPLE & GOLD PAC
+      - PURPLE AND GOLD PAC
+    decided_on: 2026-12-22
+  - key: state:LA:rai-services-company
+    name: RAI SERVICES COMPANY
+    spellings:
+      - RAI SERVICES COMPANY
+      - RAI SERVICES CO.
+      - RAI SERVICES
+    decided_on: 2026-12-22
+  - key: state:LA:rain-cii-carbon-llc
+    name: RAIN CII CARBON, LLC
+    spellings:
+      - RAIN CII CARBON, LLC
+      - RAIN CII CARBON LLC
+    decided_on: 2026-12-22
+  - key: state:LA:rain-commodities-usa-inc
+    name: RAIN COMMODITIES (USA) INC
+    spellings:
+      - RAIN COMMODITIES (USA) INC
+    decided_on: 2026-12-22
+  - key: state:LA:rainwater-consulting-llc
+    name: RAINWATER CONSULTING LLC
+    spellings:
+      - RAINWATER CONSULTING LLC
+      - RAINWATER CONSULTING, LLC
+      - RAINWATER CONSULTING
+    decided_on: 2026-12-22
+  - key: state:LA:reese-pac
+    name: REESE PAC
+    spellings:
+      - REESE PAC
+    decided_on: 2026-12-22
+  - key: state:LA:regions-bank
+    name: REGIONS BANK
+    spellings:
+      - REGIONS BANK
+    decided_on: 2026-12-22
+  - key: state:LA:republican-legislative-delegation
+    name: REPUBLICAN LEGISLATIVE DELEGATION
+    spellings:
+      - REPUBLICAN LEGISLATIVE DELEGATION
+      - REPUBLICAN LEGISLATIVE DELEGATION COMMITTEE
+      - LOUISIANA REPUBLICAN LEGISLATIVE DELEGATION
+      - LA REPUBLICAN LEGISLATIVE DELEGATION
+    decided_on: 2026-12-22
+  - key: state:LA:republican-legislative-delegation-campaign-committee
+    name: REPUBLICAN LEGISLATIVE DELEGATION CAMPAIGN COMMITTEE
+    spellings:
+      - REPUBLICAN LEGISLATIVE DELEGATION CAMPAIGN COMMITTEE
+      - REPUBLICAN LEGISLATIVE DELEGATION CAMPAIGN COMMITTEE PAC
+    decided_on: 2026-12-22
+  - key: state:LA:republican-party-of-louisiana-governor-s-victory-fund
+    name: REPUBLICAN PARTY OF LOUISIANA GOVERNOR'S VICTORY FUND
+    spellings:
+      - REPUBLICAN PARTY OF LOUISIANA GOVERNOR'S VICTORY FUND
+    decided_on: 2026-12-22
+  - key: state:LA:republican-party-of-louisiana-victory-fund
+    name: REPUBLICAN PARTY OF LOUISIANA VICTORY FUND
+    spellings:
+      - REPUBLICAN PARTY OF LOUISIANA VICTORY FUND
+    decided_on: 2026-12-22
+  - key: state:LA:rigpac
+    name: RIGPAC
+    spellings:
+      - RIGPAC
+    decided_on: 2026-12-22
+  - key: state:LA:river-birch-llc
+    name: RIVER BIRCH LLC
+    spellings:
+      - RIVER BIRCH LLC
+      - RIVER BIRCH
+      - RIVER BIRCH, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:river-oaks-retirement-manor
+    name: RIVER OAKS RETIREMENT MANOR
+    spellings:
+      - RIVER OAKS RETIREMENT MANOR
+    decided_on: 2026-12-22
+  - key: state:LA:riverbirch-llc
+    name: RIVERBIRCH, LLC
+    spellings:
+      - RIVERBIRCH, LLC
+      - RIVERBIRCH LLC
+      - RIVERBIRCH
+      - RIVERBIRCH INC
+    decided_on: 2026-12-22
+  - key: state:LA:robichaux-mize-wadsack-richardson-and-watson-llc
+    name: ROBICHAUX, MIZE, WADSACK, RICHARDSON & WATSON, LLC
+    spellings:
+      - ROBICHAUX, MIZE, WADSACK, RICHARDSON & WATSON, LLC
+      - ROBICHAUX MIZE WADSACK RICHARDSON & WATSON LLC
+      - ROBICHAUX, MIZE, WADSACK, RICHARDSON & WATSON LLC
+    decided_on: 2026-12-22
+  - key: state:LA:roy-o-martin-iii-family-trust
+    name: ROY O MARTIN III FAMILY TRUST
+    spellings:
+      - ROY O MARTIN III FAMILY TRUST
+      - ROY O. MARTIN III FAMILY TRUST
+      - ROY O. MARTIN, III FAMILY TRUST
+    decided_on: 2026-12-22
+  - key: state:LA:royal-engineers-and-consultants-llc
+    name: ROYAL ENGINEERS & CONSULTANTS, LLC
+    spellings:
+      - ROYAL ENGINEERS & CONSULTANTS, LLC
+      - ROYAL ENGINEERS AND CONSULTANTS
+      - ROYAL ENGINEERS & CONSULTANTS
+    decided_on: 2026-12-22
+  - key: state:LA:ryan
+    name: RYAN
+    spellings:
+      - RYAN
+      - RYAN, LLC
+      - RYAN LLC
+      - RYAN & CO.
+      - RYAN, INC.
+    decided_on: 2026-12-22
+  - key: state:LA:seapac
+    name: SEAPAC
+    spellings:
+      - SEAPAC
+    decided_on: 2026-12-22
+  - key: state:LA:security-workforce-llc
+    name: SECURITY WORKFORCE LLC
+    spellings:
+      - SECURITY WORKFORCE LLC
+      - SECURITY WORKFORCE
+      - SECURITY WORKFORCE, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:shows-cali-and-walsh-llp
+    name: SHOWS, CALI & WALSH, LLP
+    spellings:
+      - SHOWS, CALI & WALSH, LLP
+      - SHOWS CALI AND WALSH LLP
+    decided_on: 2026-12-22
+  - key: state:LA:slma-physician-pac-llc
+    name: SLMA PHYSICIAN PAC, LLC
+    spellings:
+      - SLMA PHYSICIAN PAC, LLC
+      - SLMA PHYSICIAN PAC LLC
+      - SLMA PHYSICIAN PAC
+    decided_on: 2026-12-22
+  - key: state:LA:southeast-cannabis-policy-pac
+    name: SOUTHEAST CANNABIS POLICY PAC
+    spellings:
+      - SOUTHEAST CANNABIS POLICY PAC
+      - SOUTHEAST CANNABIS POLICY POLITICAL ACTION COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:LA:southern-glazers-louisiana-pac
+    name: SOUTHERN GLAZERS LOUISIANA PAC
+    spellings:
+      - SOUTHERN GLAZERS LOUISIANA PAC
+      - SOUTHERN GLAZERS LA PAC
+      - SOUTHERN GLAZERS LOUISIANA
+      - SOUTHERN GLAZERS
+    decided_on: 2026-12-22
+  - key: state:LA:southern-strategy-group-of-louisiana-llc
+    name: SOUTHERN STRATEGY GROUP OF LOUISIANA, LLC
+    spellings:
+      - SOUTHERN STRATEGY GROUP OF LOUISIANA, LLC
+      - SOUTHERN STRATEGY GROUP, LLC
+      - SOUTHERN STRATEGY GROUP OF LOUISIANA LLC
+      - SOUTHERN STRATEGY GROUP OF LA LLC
+      - SOUTHERN STRATEGY GROUP
+      - SOUTHERN STRATEGY GROUP OF LA, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:southpac
+    name: SOUTHPAC
+    spellings:
+      - SOUTHPAC
+    decided_on: 2026-12-22
+  - key: state:LA:sports-betting-alliance
+    name: SPORTS BETTING ALLIANCE
+    spellings:
+      - SPORTS BETTING ALLIANCE
+    decided_on: 2026-12-22
+  - key: state:LA:state-capitol-solutions-llc
+    name: STATE CAPITOL SOLUTIONS LLC
+    spellings:
+      - STATE CAPITOL SOLUTIONS LLC
+      - STATE CAPITOL SOLUTIONS, LLC
+      - STATE CAPITOL SOLUTIONS
+      - STATE CAPITOL SOLUTIONS LLC.
+    decided_on: 2026-12-22
+  - key: state:LA:state-of-louisiana-house-of-representatives
+    name: STATE OF LOUISIANA HOUSE OF REPRESENTATIVES
+    spellings:
+      - STATE OF LOUISIANA HOUSE OF REPRESENTATIVES
+      - LOUISIANA HOUSE OF REPRESENTATIVES
+    decided_on: 2026-12-22
+  - key: state:LA:state-of-louisiana-the-senate
+    name: STATE OF LOUISIANA - THE SENATE
+    spellings:
+      - STATE OF LOUISIANA - THE SENATE
+      - LA SENATE
+      - STATE OF LOUISIANA - SENATE
+    decided_on: 2026-12-22
+  - key: state:LA:stine-for-senate
+    name: STINE FOR SENATE
+    spellings:
+      - STINE FOR SENATE
+    decided_on: 2026-12-22
+  - key: state:LA:storm-ventures-group-llc
+    name: STORM VENTURES GROUP, LLC
+    spellings:
+      - STORM VENTURES GROUP, LLC
+      - STORM VENTURES GROUP LLC
+    decided_on: 2026-12-22
+  - key: state:LA:stutes-and-lavergne-llc
+    name: STUTES & LAVERGNE, LLC
+    spellings:
+      - STUTES & LAVERGNE, LLC
+      - STUTES & LAVERGNE LLC
+      - STUTES LAVERGNE
+    decided_on: 2026-12-22
+  - key: state:LA:sugar-pac
+    name: SUGAR PAC
+    spellings:
+      - SUGAR PAC
+    decided_on: 2026-12-22
+  - key: state:LA:talbot-carmouche-and-marcello
+    name: TALBOT, CARMOUCHE & MARCELLO
+    spellings:
+      - TALBOT, CARMOUCHE & MARCELLO
+      - TALBOT CARMOUCHE & MARCELLO
+      - TALBOT, CARMOUCHE AND MARCELLO
+    decided_on: 2026-12-22
+  - key: state:LA:tbi-pac
+    name: TBI PAC
+    spellings:
+      - TBI PAC
+    decided_on: 2026-12-22
+  - key: state:LA:texas-brine-co-llc
+    name: TEXAS BRINE CO. LLC
+    spellings:
+      - TEXAS BRINE CO. LLC
+      - TEXAS BRINE COMPANY, LLC
+      - TEXAS BRINE COMPANY LLC
+    decided_on: 2026-12-22
+  - key: state:LA:the-apothecary-shoppe-llc
+    name: THE APOTHECARY SHOPPE LLC
+    spellings:
+      - THE APOTHECARY SHOPPE LLC
+      - THE APOTHECARY SHOPPE, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:the-august-group
+    name: THE AUGUST GROUP
+    spellings:
+      - THE AUGUST GROUP
+      - AUGUST GROUP
+    decided_on: 2026-12-22
+  - key: state:LA:the-friedkin-group
+    name: THE FRIEDKIN GROUP
+    spellings:
+      - THE FRIEDKIN GROUP
+    decided_on: 2026-12-22
+  - key: state:LA:the-geo-group-inc
+    name: THE GEO GROUP, INC.
+    spellings:
+      - THE GEO GROUP, INC.
+      - THE GEO GROUP INC
+    decided_on: 2026-12-22
+  - key: state:LA:the-lamar-companies
+    name: THE LAMAR COMPANIES
+    spellings:
+      - THE LAMAR COMPANIES
+      - LAMAR COMPANIES
+    decided_on: 2026-12-22
+  - key: state:LA:the-republican-party
+    name: THE REPUBLICAN PARTY
+    spellings:
+      - THE REPUBLICAN PARTY
+      - REPUBLICAN PARTY OF LOUISIANA
+    decided_on: 2026-12-22
+  - key: state:LA:the-tower-of-alexandria-llc
+    name: THE TOWER OF ALEXANDRIA LLC
+    spellings:
+      - THE TOWER OF ALEXANDRIA LLC
+      - THE TOWER OF ALEXANDRIA, LLC
+    decided_on: 2026-12-22
+  - key: state:LA:the-townsley-law-firm-llp
+    name: THE TOWNSLEY LAW FIRM, LLP
+    spellings:
+      - THE TOWNSLEY LAW FIRM, LLP
+      - THE TOWNSLEY LAW FIRM LLP
+      - THE TOWNSLEY LAW FIRM
+      - THE TOWNSLEY LAW FIRM LLC
+    decided_on: 2026-12-22
+  - key: state:LA:tpg-pac-inc
+    name: TPG PAC, INC.
+    spellings:
+      - TPG PAC, INC.
+      - TPG PAC, INC
+      - TPG PAC
+      - TPG PAC INC
+      - TPG PAC INC.
+      - TPG, INC.
+    decided_on: 2026-12-22
+  - key: state:LA:travel-pac
+    name: TRAVEL PAC
+    spellings:
+      - TRAVEL PAC
+    decided_on: 2026-12-22
+  - key: state:LA:tunica-biloxi-tribe-of-la
+    name: TUNICA-BILOXI TRIBE OF LA
+    spellings:
+      - TUNICA-BILOXI TRIBE OF LA
+      - TUNICA BILOXI TRIBE OF LA
+      - TUNICA BILOXI TRIBE OF LOUISIANA
+      - TUNICA - BILOXI TRIBE OF LOUISIANA
+      - TUNICA BILOXI TRIBE
+      - TUNICA- BILOXI TRIBE OF LA
+      - TUNICA-BILOXI TRIBE OF LOUISIANA
+      - TUNICA-BILOXI TRIBE
+    decided_on: 2026-12-22
+  - key: state:LA:ua-local-198-pac
+    name: UA LOCAL 198 PAC
+    spellings:
+      - UA LOCAL 198 PAC
+      - UA LOCAL 198 POLITICAL ACTION COMMITTEE
+      - UA LOCAL 198
+    decided_on: 2026-12-22
+  - key: state:LA:union-pacific-railroad
+    name: UNION PACIFIC RAILROAD
+    spellings:
+      - UNION PACIFIC RAILROAD
+      - UNION PACIFIC RAILROAD COMPANY
+      - UNION PACIFIC RAILROAD CO
+      - UNION PACIFIC RAILROAD CO.
+    decided_on: 2026-12-22
+  - key: state:LA:united-brine-pipeline-co-llc
+    name: UNITED BRINE PIPELINE CO. LLC
+    spellings:
+      - UNITED BRINE PIPELINE CO. LLC
+    decided_on: 2026-12-22
+  - key: state:LA:united-health-group
+    name: UNITED HEALTH GROUP
+    spellings:
+      - UNITED HEALTH GROUP
+      - UNITED HEALTH GROUP INC
+      - UNITED HEALTH GROUP INC POLITICAL FUND
+      - UNITED HEALTH GROUP INC.
+      - UNITED HEALTH GROUP LLC
+      - UNITED HEALTH GROUP, INC
+    decided_on: 2026-12-22
+  - key: state:LA:unitedhealth-group-inc
+    name: UNITEDHEALTH GROUP INC
+    spellings:
+      - UNITEDHEALTH GROUP INC
+      - UNITEDHEALTH GROUP, INC.
+      - UNITEDHEALTH GROUP
+      - UNITEDHEALTH GROUP, INC
+      - UNITEDHEALTH GROUP INC.
+    decided_on: 2026-12-22
+  - key: state:LA:up-railroad-company
+    name: UP RAILROAD COMPANY
+    spellings:
+      - UP RAILROAD COMPANY
+      - UP RAILROAD
+      - UP RAILROAD CO
+    decided_on: 2026-12-22
+  - key: state:LA:valero-political-action-committee
+    name: VALERO POLITICAL ACTION COMMITTEE
+    spellings:
+      - VALERO POLITICAL ACTION COMMITTEE
+      - VALERO PAC
+    decided_on: 2026-12-22
+  - key: state:LA:veron-bice-palermo-and-wilson-llc
+    name: VERON, BICE, PALERMO & WILSON, LLC
+    spellings:
+      - VERON, BICE, PALERMO & WILSON, LLC
+      - VERON, BICE, PALERMO & WILSON LLC
+      - VERON BICE PALERMO & WILSON LLC
+      - VERON, BICE, PALERMO & WILSON, LLP
+    decided_on: 2026-12-22
+  - key: state:LA:ward3-pac-llc
+    name: WARD3 PAC LLC
+    spellings:
+      - WARD3 PAC LLC
+      - WARD3 PAC, LLC
+      - WARD3 PAC
+    decided_on: 2026-12-22
+  - key: state:LA:west-carroll-health-systems
+    name: WEST CARROLL HEALTH SYSTEMS
+    spellings:
+      - WEST CARROLL HEALTH SYSTEMS
+    decided_on: 2026-12-22
+  - key: state:LA:westbank-fishing-llc
+    name: WESTBANK FISHING, LLC
+    spellings:
+      - WESTBANK FISHING, LLC
+      - WESTBANK FISHING LLC
+      - WESTBANK FISHING
+    decided_on: 2026-12-22
+  - key: state:LA:westpac
+    name: WESTPAC
+    spellings:
+      - WESTPAC
+    decided_on: 2026-12-22
+  - key: state:LA:womack-pac
+    name: WOMACK PAC
+    spellings:
+      - WOMACK PAC
+    decided_on: 2026-12-22
+  - key: state:LA:zen-noh-grain-corporation
+    name: ZEN-NOH GRAIN CORPORATION
+    spellings:
+      - ZEN-NOH GRAIN CORPORATION
+      - ZEN-NOH GRAIN CORP
+    decided_on: 2026-12-22

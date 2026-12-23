@@ -206,6 +206,11 @@ const SIGNATURE_TABLE = cite(
   MCL('168-544f'),
   'The number of signatures of qualified and registered electors necessary for nominating petitions under this act, based upon the population of the district involved according to the most recent federal census, is as follows:',
 );
+const QUALIFYING_NO_FEE = cite(
+  'MCL 168.590(2)',
+  MCL('168-590'),
+  'A person may file a qualifying petition for a partisan office or office of justice of the supreme court. A filing fee shall not be tendered instead of a qualifying petition.',
+);
 const QUALIFYING_DEADLINE = cite(
   'MCL 168.590c(2)',
   MCL('168-590c'),
@@ -361,9 +366,9 @@ function nominatingPetition(
   const closesOn = moved(daysBefore(primary, FIFTEEN_TUESDAYS), holidays);
   const petition = signatures(office, 'partisan');
   const feeAllowed = rule === LEGISLATIVE;
-  const fee: Computed<FeeRule> | null = feeAllowed
+  const fee: Computed<FeeRule> = feeAllowed
     ? { value: { kind: 'fixed', cents: LEGISLATIVE_FEE_CENTS }, citation: LEGISLATIVE_FEE }
-    : null;
+    : { value: { kind: 'none' }, citation: rule.deadline };
   return {
     track: 'party_primary',
     opensOn: null,
@@ -372,7 +377,7 @@ function nominatingPetition(
     petitionOpens: null,
     petitionDue: null,
     fee,
-    signatures: feeAllowed ? null : petition,
+    signatures: feeAllowed ? { value: { kind: 'none' }, citation: LEGISLATIVE_FEE } : petition,
     alternatives:
       feeAllowed && petition !== null
         ? [{ kind: 'petition_in_lieu_of_fee', signatures: petition }]
@@ -399,7 +404,7 @@ function qualifyingPetition(
     closesTime: { value: FOUR_PM, citation: QUALIFYING_DEADLINE },
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: { value: { kind: 'none' }, citation: QUALIFYING_NO_FEE },
     signatures: signatures(office, 'qualifying'),
     alternatives: [],
     whereToFile: {
@@ -425,7 +430,7 @@ function writeIn(election: IsoDate, holidays: StateHolidays): TrackOut {
     closesTime: { value: FOUR_PM, citation: WRITE_IN },
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: { value: { kind: 'none' }, citation: WRITE_IN },
     signatures: { value: { kind: 'none' }, citation: WRITE_IN },
     alternatives: [],
     whereToFile: { value: 'the filing official for the elective office', citation: WRITE_IN },

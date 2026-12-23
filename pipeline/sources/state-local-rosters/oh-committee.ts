@@ -17,9 +17,10 @@ import { ohioCommitteeCounties } from './oh-committee-counties.ts';
 import { formBody, parseCommittee } from './oh-committee-parser.ts';
 
 function source(county: string, fips: string): DirectorySource & { county: string; fips: string } {
-  const slug = county.toLowerCase();
+  const slug = county.toLowerCase().replace(/\s+/gu, '');
+  const keySlug = county.toLowerCase().replace(/\s+/gu, '-');
   return {
-    key: 'oh-' + slug + '-central-committee',
+    key: 'oh-' + keySlug + '-central-committee',
     state: 'OH',
     county,
     fips,
@@ -136,7 +137,7 @@ async function screen(
     return { kind: 'fetch_error', url };
   const html = new TextDecoder().decode(Buffer.concat(chunks));
   const $ = load(html);
-  const title = words($('title').text()).replace(/\s*,\s*Ohio$/u, '');
+  const title = words($('title').text()).replace(/\s*,\s*Ohio,?$/u, '');
   if (
     title !== 'Elected Officials - ' + s.county ||
     $('a')

@@ -90,7 +90,7 @@ describe('MO statewide part', () => {
     fixtures: [...MO_STATEWIDE_FIXTURES, ...MO_STATEWIDE_STATUTE_CASES],
     declaredRules,
     // The Secretary of State's host and the Revisor of Statutes' host.
-    officialHosts: ['sos.mo.gov', 'revisor.mo.gov'],
+    officialHosts: ['sos.mo.gov', 'revisor.mo.gov', 'www.stlouis-mo.gov'],
     partisanOfficeTypes: [
       'governor',
       'statewide-executive-other',
@@ -186,6 +186,7 @@ describe('MO statewide part, rules', () => {
         const track = trackOf(of, PRIMARY_2026, 'party_primary');
         expect(track?.fee?.value, of.officeTypeId).toEqual({ kind: 'fixed', cents });
         expect(track?.fee?.citation.citation).toBe('RSMo 115.357.1(1)');
+        expect(track?.signatures?.value, of.officeTypeId).toEqual({ kind: 'none' });
         expect(track?.alternatives, of.officeTypeId).toHaveLength(1);
         const [alternative] = track?.alternatives ?? [];
         expect(alternative?.kind).toBe('petition_in_lieu_of_fee');

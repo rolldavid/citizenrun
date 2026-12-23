@@ -218,7 +218,14 @@ describe('Indiana counties fragment', () => {
     );
     expect(whole.template.county_pay).toBe('local');
     expect(inCountiesPart.countyPay).toBeUndefined();
-    expect(all.every((o) => o.pay === null)).toBe(true);
+    expect(
+      all
+        .filter((o) => o.office_type !== 'district-attorney')
+        .every((o) => o.pay !== null && 'local' in o.pay && o.pay.local),
+    ).toBe(true);
+    expect(
+      all.filter((o) => o.office_type === 'district-attorney').every((o) => o.pay === null),
+    ).toBe(true);
   });
 
   it('the placeholder entries carry no count', async () => {
@@ -520,16 +527,18 @@ describe('Indiana statute pass, county', () => {
         expect(power.quote.trim().length, `${key} ${power.power}`).toBeGreaterThan(40);
       }
     }
-    // The placeholder bodies get no powers, and the offices whose functions no power id names keep
-    // none.
-    for (const key of [
-      'board-of-commissioners',
-      'county-council',
-      'recorder',
-      'coroner',
-      'marion-recorder',
-      'marion-coroner',
-    ]) {
+    // The placeholder bodies carry their statewide fiscal and board-of-finance powers on the
+    // template entry; offices whose functions no power id names keep none.
+    expect(entries.get('board-of-commissioners')?.powers.map((p) => p.power)).toEqual([
+      'police-jail-budget',
+      'public-fund-investment',
+    ]);
+    expect(entries.get('county-council')?.powers.map((p) => p.power)).toEqual([
+      'property-tax-levy',
+      'police-jail-budget',
+      'public-employee-bargaining',
+    ]);
+    for (const key of ['recorder', 'coroner', 'marion-recorder', 'marion-coroner']) {
       expect(entries.get(key)?.powers, key).toEqual([]);
     }
 

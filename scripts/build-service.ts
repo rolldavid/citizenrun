@@ -126,7 +126,7 @@ export async function buildService(args: BuildArgs, cwd: string): Promise<void> 
     bundle: true,
     platform: 'node',
     format: 'esm',
-    target: 'node24',
+    target: 'node26',
     sourcemap: 'linked',
     minify: false,
     external: [...NATIVE_EXTERNALS, ...OPTIONAL_EXTERNALS],

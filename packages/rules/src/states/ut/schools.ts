@@ -369,6 +369,12 @@ const LOCAL_BOARD_FEE = cite(
   '(a) Except for a candidate for president or vice president of the United States, the fee for filing a declaration of candidacy is: (i) $50 for candidates for the local school district board; and',
   '2026-05-06',
 );
+const LOCAL_BOARD_WRITE_IN_FEE = cite(
+  'Utah Code 20A-9-601(4)(a), 20A-9-201(8)(a)(i)',
+  'Title20A/Chapter9/C20A-9-S601_2025050720250507.html',
+  'Except as provided in Subsection (4)(b), a write-in candidate is subject to Subsection 20A-9-201(8).',
+  '2026-05-06',
+);
 const LOCAL_BOARD_CLERK = cite(
   'Utah Code 20A-14-203(1)(a)',
   'Title20A/Chapter14/C20A-14-S203_2025121120260208.html',
@@ -503,6 +509,7 @@ function writeInTrack(
   contest: ContestRef,
   holidays: StateHolidays,
   whereToFile: TrackOut['whereToFile'] = null,
+  fee: TrackOut['fee'] = null,
 ): TrackOut | null {
   if (!fromDay(WRITE_IN, contest)) {
     return null;
@@ -512,6 +519,7 @@ function writeInTrack(
   return {
     ...emptyTrack('write_in', computed(closes, WRITE_IN)),
     closesTime: computed(FILE_BY_FIVE, WRITE_IN),
+    fee,
     signatures: computed({ kind: 'none' }, WRITE_IN),
     whereToFile,
   };
@@ -570,6 +578,12 @@ function filingTracks(
               holidays,
               fromDay(LOCAL_BOARD_FILING_OFFICER, contest)
                 ? computed('the county clerk', LOCAL_BOARD_FILING_OFFICER)
+                : null,
+              fromDay(LOCAL_BOARD_WRITE_IN_FEE, contest)
+                ? computed(
+                    { kind: 'fixed', cents: LOCAL_BOARD_FEE_CENTS },
+                    LOCAL_BOARD_WRITE_IN_FEE,
+                  )
                 : null,
             ),
           ])
@@ -706,7 +720,7 @@ export const utSchoolsPart: StateRulesPart = {
   runPlanOfficeTypes: OFFICE_TYPES,
   contests,
   filingTracks: (input, holidays) =>
-    withUtahFilingOfficer(input.office, filingTracks(input, holidays)),
+    withUtahFilingOfficer(input.office, input.contest.date, filingTracks(input, holidays)),
   // A local board is canvassed by its county and a State Board of Education district by its county
   // or, when it spans counties, by the state board of canvassers (Utah Code 20A-4-301, 20A-4-306):
   // which one is not in the office reference, so no day is given.

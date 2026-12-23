@@ -77,7 +77,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures,
   declaredRules,
-  officialHosts: ['www.sos.mo.gov', 'revisor.mo.gov'],
+  officialHosts: ['www.sos.mo.gov', 'revisor.mo.gov', 'www.stlouis-mo.gov'],
   partisanOfficeTypes: [
     ...new Set([...MIDTERM_OFFICES, ...PRESIDENTIAL_OFFICES].map((o) => o.officeTypeId)),
   ],
@@ -244,6 +244,7 @@ describe('Missouri counties family rules', () => {
   it('the fee has a petition alternative', () => {
     const track = trackOf(COUNTY_CLERK, PRIMARY_2026, 'party_primary');
     expect(track.fee?.value).toEqual({ kind: 'fixed', cents: 10_000 });
+    expect(track.signatures?.value).toEqual({ kind: 'none' });
     expect(track.alternatives).toHaveLength(1);
     expect(track.alternatives[0]?.kind).toBe('petition_in_lieu_of_fee');
     expect(track.alternatives[0]?.signatures.value).toEqual({

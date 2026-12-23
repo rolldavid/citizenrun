@@ -226,6 +226,15 @@ const CLOSES_DAYS = 120;
  * whichever is less (16-322(A)(6)), which `SignatureRule` cannot state, so it is null; no section
  * read charges a fee.
  */
+const NO_FEE: Citation = {
+  citation: 'Ariz. Const. art. VII, § 14',
+  sourceUrl: 'https://www.azleg.gov/const/7/14.htm',
+  quote:
+    'No fee shall ever be required in order to have the name of any candidate placed on the official ballot for any election or primary.',
+  validFrom: '1912-02-14',
+  validTo: null,
+};
+
 function nominationTrack(primary: IsoDate, holidays: StateHolidays): TrackOut {
   const closes = nextBusinessDay(daysBefore(primary, CLOSES_DAYS), holidays);
   return {
@@ -235,7 +244,7 @@ function nominationTrack(primary: IsoDate, holidays: StateHolidays): TrackOut {
     closesTime: computed('17:00', COUNTY_FILING),
     petitionOpens: null,
     petitionDue: computed(closes, PETITION_WITH_PAPER),
-    fee: null,
+    fee: computed({ kind: 'none' }, NO_FEE),
     signatures: null,
     alternatives: [],
     whereToFile: computed('the county elections officer', COUNTY_FILING),
@@ -329,8 +338,8 @@ function writeInTrack(office: OfficeRef, contest: ContestRef, holidays: StateHol
     closesTime: computed('17:00', WRITE_IN_DEADLINE),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' }, NO_FEE),
+    signatures: computed({ kind: 'none' }, WRITE_IN_DEADLINE),
     alternatives: [],
     whereToFile: regular ? computed('the county elections officer', WRITE_IN_COUNTY) : null,
     withdrawalDeadline: null,
