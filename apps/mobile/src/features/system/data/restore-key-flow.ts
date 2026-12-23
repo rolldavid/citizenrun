@@ -1,4 +1,4 @@
-import { CreateRestoreKeyBodySchema, RestoreSessionBodySchema } from '@citizenrun/shared';
+import { asSession, CreateRestoreKeyBodySchema, RestoreSessionBodySchema } from '@citizenrun/shared';
 import type { ErrorCode, SessionInfo } from '@citizenrun/shared';
 import {
   createAuthNonce,
@@ -53,7 +53,7 @@ async function endUntaken(token: string): Promise<void> {
     controller.abort();
   }, END_TIMEOUT_MS);
   await attempt(() =>
-    logout({}, { headers: { Authorization: `Bearer ${token}` }, signal: controller.signal }),
+    logout({}, { ...asSession(token), signal: controller.signal }),
   );
   clearTimeout(timer);
 }

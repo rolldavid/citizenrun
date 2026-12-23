@@ -52,6 +52,11 @@ export function configureApiClient(config: ApiClientConfig): void {
   clientConfig = config;
 }
 
+/** Request options that speak for the session of `token`, not for the app's own (D-1081). */
+export function asSession(token: string): RequestInit {
+  return { headers: { Authorization: `Bearer ${token}` } };
+}
+
 /** The `X-Request-Id` of the last response received, success or error; null before the first. */
 export function lastRequestId(): string | null {
   return requestId;

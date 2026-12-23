@@ -4,6 +4,7 @@ import {
   ApiResponseBodyError,
   apiFetch,
   apiResponseStatus,
+  asSession,
   configureApiClient,
 } from './mutator.ts';
 import type { ApiClientConfig } from './mutator.ts';
@@ -197,7 +198,7 @@ describe('apiFetch', () => {
 
     const calls = fakeFetch({ status: 401, body: envelope('unauthenticated') });
     await rejection(
-      apiFetch('/v1/auth/logout', { method: 'POST', headers: { Authorization: 'Bearer other' } }),
+      apiFetch('/v1/auth/logout', { ...asSession('other'), method: 'POST' }),
     );
     expect(headersOf(calls[0]).get('Authorization')).toBe('Bearer other');
     expect(onUnauthorized).not.toHaveBeenCalled();
