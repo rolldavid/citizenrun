@@ -32,6 +32,12 @@ export const MARK_SMALL_UNDER = 32;
  */
 export const MARK_TILE = { size: 90, radius: 30, inset: 13 } as const;
 
+/**
+ * The mark beside the name where it has no tile, for each unit of the name's cap height: the side
+ * of its box, and the room between it and the name. Both are centred on the same line.
+ */
+export const MARK_BESIDE_NAME = { side: 1.5, gap: 0.4 } as const;
+
 export type MarkOutline = typeof MARK | typeof MARK_SMALL;
 
 /** The drawing for a mark whose box is `size` points wide. */

@@ -2,7 +2,7 @@ import type { JSX } from 'react';
 import { assertNever } from '@citizenrun/shared';
 import { G, Image, Path, Rect, Svg, svgRootProps } from '@citizenrun/cards/primitives';
 import { EmptyChairSvg } from '../art/empty-chair.tsx';
-import { MARK, MARK_SMALL, MarkOn } from '../brand/mark.ts';
+import { MARK, MARK_BESIDE_NAME, MARK_SMALL, MarkOn } from '../brand/mark.ts';
 import { WORDMARK } from '../brand/wordmark.ts';
 import { CANVAS, round1 } from '../canvas.ts';
 import { artRoles } from '../colors.ts';
@@ -45,14 +45,13 @@ const WORDMARK_CAP = CANVAS.type.preview.wordmarkCap;
 const WORDMARK_SCALE = wordmarkScale(WORDMARK_CAP);
 
 /**
- * The mark beside the wordmark: one and a half cap heights, centred on the capitals, with the
- * wordmark 0.4 of a cap height to its right. A preview is shown at a fraction of its size, so this
- * is the small drawing.
+ * The mark beside the wordmark, centred on the capitals. A preview is shown at a fraction of its
+ * size, so this is the small drawing.
  */
 const NAME_MARK = {
-  size: WORDMARK_CAP * 1.5,
-  rise: (WORDMARK_CAP * 1.5 - WORDMARK_CAP) / 2,
-  advance: WORDMARK_CAP * 1.5 + WORDMARK_CAP * 0.4,
+  size: WORDMARK_CAP * MARK_BESIDE_NAME.side,
+  rise: (WORDMARK_CAP * (MARK_BESIDE_NAME.side - 1)) / 2,
+  advance: WORDMARK_CAP * (MARK_BESIDE_NAME.side + MARK_BESIDE_NAME.gap),
 } as const;
 
 /** The mark on the brand's ground: its disc half as wide as the left box, centred in it. */

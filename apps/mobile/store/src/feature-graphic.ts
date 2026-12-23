@@ -1,7 +1,7 @@
 // DS-store-assets: the feature graphic. The hero gradient with its coral glow, the mark and the
 // wordmark at the left, and one Run-against canvas of an invented office on a white card at the
 // right.
-import { CANVAS } from '@citizenrun/cards';
+import { CANVAS, MARK_BESIDE_NAME } from '@citizenrun/cards';
 import { glow } from '@citizenrun/shared';
 
 import { STORE_SIZES } from './sizes.ts';
@@ -18,9 +18,9 @@ export const FEATURE_MARGIN = CANVAS.margin * UNIT;
 /** The wordmark's cap height: the shared image's, in the graphic's pixels. */
 export const FEATURE_WORDMARK_CAP = CANVAS.type.share.wordmarkCap * UNIT;
 
-/** The mark beside it, white with no tile: one and a half cap heights, 0.4 of a cap height away. */
-export const FEATURE_MARK_SIZE = FEATURE_WORDMARK_CAP * 1.5;
-export const FEATURE_MARK_GAP = FEATURE_WORDMARK_CAP * 0.4;
+/** The mark beside it, white with no tile. */
+export const FEATURE_MARK_SIZE = FEATURE_WORDMARK_CAP * MARK_BESIDE_NAME.side;
+export const FEATURE_MARK_GAP = FEATURE_WORDMARK_CAP * MARK_BESIDE_NAME.gap;
 
 /** The card: inside the graphic's top, bottom and right by the margin, as wide as its canvas. */
 export const FEATURE_CARD = {

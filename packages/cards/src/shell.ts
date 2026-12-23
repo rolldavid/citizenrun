@@ -6,6 +6,7 @@ export { EmptyChairSvg } from './art/empty-chair.tsx';
 export type { EmptyChairSvgProps } from './art/empty-chair.tsx';
 export {
   MARK,
+  MARK_BESIDE_NAME,
   MARK_SMALL,
   MARK_SMALL_UNDER,
   MARK_TILE,

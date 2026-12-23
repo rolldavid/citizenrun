@@ -1,4 +1,10 @@
-import { MarkSvg, WORDMARK, WordmarkSvg, markSizeOnTile } from '@citizenrun/cards/shell';
+import {
+  MARK_BESIDE_NAME,
+  MarkSvg,
+  WORDMARK,
+  WordmarkSvg,
+  markSizeOnTile,
+} from '@citizenrun/cards/shell';
 import { BRAND } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -29,8 +35,6 @@ const TILE: ViewStyle = {
 /** The side of the mark on its tile, as the tile's drawing places it. */
 const MARK_ON_TILE = Math.round(markSizeOnTile(size.chipSmall) * 10) / 10;
 const MARK_BOX: ViewStyle = { width: MARK_ON_TILE, height: MARK_ON_TILE };
-/** The mark standing with no tile, beside the name: its side for each unit of the name's cap height. */
-const MARK_BESIDE_NAME = 1.5;
 
 /**
  * The lockup: the mark in white on a tile of the avatar gradient, then the typeset name, in the
@@ -50,7 +54,7 @@ export function Lockup({ form, capHeight }: LockupProps): JSX.Element {
         />
       </View>
     );
-  const alone = Math.round(capHeight * MARK_BESIDE_NAME);
+  const alone = Math.round(capHeight * MARK_BESIDE_NAME.side);
   return (
     <View style={ROW} accessible={true} role="img" accessibilityLabel={BRAND.displayName}>
       {onGradient && form === 'full' ? (

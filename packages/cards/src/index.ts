@@ -12,6 +12,7 @@ export { IssueIconSvg } from './art/issue-icon.tsx';
 export type { IssueIconSvgProps } from './art/issue-icon.tsx';
 export {
   MARK,
+  MARK_BESIDE_NAME,
   MARK_SMALL,
   MARK_SMALL_UNDER,
   MARK_TILE,
