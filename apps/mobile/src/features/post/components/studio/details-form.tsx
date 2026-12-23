@@ -51,7 +51,7 @@ function Author({
   const { name, handle, avatar } = author;
   const line = handle === null ? null : t('post:studio.postingAs', { handle });
   return (
-    <View style={AUTHOR} testID="post.author">
+    <View style={AUTHOR} testID="post.create-author">
       <Avatar
         size="sm"
         image={avatar === null ? null : { key: avatar.key, url: avatar.url }}

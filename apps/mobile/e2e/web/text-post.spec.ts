@@ -1,0 +1,134 @@
+import { expect, test } from '@playwright/test';
+import type { Response } from '@playwright/test';
+import { z } from 'zod';
+
+import { SELECTORS } from '../selectors.ts';
+import { expectNoA11yViolations } from './helpers/a11y.ts';
+import { apiHeaders, operationPath } from './helpers/api.ts';
+import { signedInState } from './helpers/session.ts';
+import type { SeedUser } from './helpers/session.ts';
+
+// Words on a color, made in the studio with no photo at all: written, moved by hand, posted, drawn
+// by the server and live on their post page, where a screen reader hears them. As seed user 02. The
+// post is deleted at the end, passed or not, so the other journeys see the seed they expect.
+
+const { feed, post, shell } = SELECTORS;
+
+const JOURNEY_TIMEOUT_MS = 240_000;
+const LIVE_WITHIN_MS = 120_000;
+const LIVE_POLL_MS = 1_000;
+const AUTHOR: SeedUser = {
+  handle: 'seed_user_02',
+  email: 'seed_user_02@example.test',
+  address: '198.51.100.102',
+};
+const WORDS = 'Fixture words';
+const PostSchema = z
+  .object({
+    id: z.string().min(1),
+    media: z.array(z.object({ kind: z.string(), description: z.string().nullish() }).loose()),
+  })
+  .loose();
+
+function createsPost(response: Response): boolean {
+  const request = response.request();
+  return (
+    request.method() === 'POST' && new URL(request.url()).pathname === operationPath('createPost')
+  );
+}
+
+test.use({
+  extraHTTPHeaders: { 'x-real-ip': AUTHOR.address },
+  storageState: async ({ browser, baseURL }, use) => {
+    await use(await signedInState(browser, baseURL, AUTHOR));
+  },
+});
+
+let postId = '';
+
+test.beforeEach(() => {
+  postId = '';
+});
+
+test.afterEach(async ({ page }) => {
+  if (postId === '') return;
+  const deleted = await page.request.delete(
+    operationPath('deletePost').replace('{id}', encodeURIComponent(postId)),
+    { headers: await apiHeaders(page) },
+  );
+  expect([204, 404], 'E-POST-03 deletes the post').toContain(deleted.status());
+});
+
+test('words on a color go live and are heard', async ({ page }, testInfo) => {
+  test.setTimeout(JOURNEY_TIMEOUT_MS);
+  await page.goto('/');
+  await expect(page.getByTestId(feed.home)).toBeVisible();
+  await page
+    .getByTestId(
+      testInfo.project.name.startsWith('desktop')
+        ? shell.createOpenDesktop.id('post')
+        : shell.createOpenPhone.id('post'),
+    )
+    .click();
+  await page.getByTestId(post.starter.id(1)).click();
+
+  // The starter opens a slide with a text that is typed in at once.
+  const field = page.getByTestId(post.canvasTyping.id('typing'));
+  await expect(field).toBeFocused();
+  await field.fill(WORDS);
+  const canvas = page.getByTestId(post.canvas);
+  const stage = await canvas.boundingBox();
+  if (stage === null) throw new Error('the slide is drawn');
+  // A press beside the words ends the typing.
+  await page.mouse.click(stage.x + stage.width / 2, stage.y + stage.height * 0.9);
+  await expect(field).toHaveCount(0);
+  const box = page.getByTestId(post.canvasBox.id(0));
+  await expect(box).toHaveAccessibleName(new RegExp(WORDS, 'u'));
+  await expectNoA11yViolations(page);
+
+  // Dragged up with the pointer, then a little further with a key.
+  const before = await box.boundingBox();
+  if (before === null) throw new Error('the text is drawn');
+  const from = { x: before.x + before.width / 2, y: before.y + before.height / 2 };
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x, from.y - 60, { steps: 6 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await box.boundingBox())?.y ?? before.y)
+    .toBeLessThan(before.y - 40);
+  const dragged = (await box.boundingBox())?.y ?? 0;
+  await box.focus();
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(async () => (await box.boundingBox())?.y ?? dragged).toBeLessThan(dragged);
+
+  await page.getByTestId(post.cropConfirm).click();
+  await expect(page.getByTestId(post.captionField)).toBeVisible();
+  await expectNoA11yViolations(page);
+  const [created] = await Promise.all([
+    page.waitForResponse(createsPost),
+    page.getByTestId(post.submit).click(),
+  ]);
+  expect(created.status(), 'E-POST-01 creates the post').toBe(201);
+  postId = PostSchema.parse(await created.json()).id;
+
+  await expect
+    .poll(
+      async () => {
+        await page.goto(`/p/${postId}`);
+        const drawn = page.getByTestId(post.media).or(page.getByTestId(post.processing));
+        await drawn.first().waitFor();
+        return page.getByTestId(post.processing).count();
+      },
+      { timeout: LIVE_WITHIN_MS, intervals: [LIVE_POLL_MS] },
+    )
+    .toBe(0);
+  const read = await page.request.get(`/v1/posts/${encodeURIComponent(postId)}`, {
+    headers: await apiHeaders(page),
+  });
+  const { media } = PostSchema.parse(await read.json());
+  expect(media.map((item) => item.kind)).toEqual(['image']);
+  expect(media[0]?.description).toContain(WORDS);
+  await expect(page.getByTestId(post.media)).toBeVisible();
+  await expect(page.getByRole('img', { name: WORDS }).first()).toBeAttached();
+});

@@ -65,10 +65,9 @@ test('a video chosen in a browser goes live', async ({ page }, testInfo) => {
   test.setTimeout(JOURNEY_TIMEOUT_MS);
   await page.goto('/');
   await expect(page.getByTestId(feed.home)).toBeVisible();
-  let choose = page.getByTestId(post.fileInput);
+  const choose = page.getByTestId(post.fileInput);
   if (testInfo.project.name.startsWith('desktop')) {
     await page.getByTestId(shell.createOpenDesktop.id('post')).click();
-    choose = page.getByTestId(post.dropZone);
   } else {
     await page.getByTestId(shell.createOpenPhone.id('post')).click();
   }

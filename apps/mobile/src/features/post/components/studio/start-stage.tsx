@@ -284,7 +284,7 @@ export function Starters({
   const corner = columns === 2 ? radius.row : radius.tile;
   const paused = isPaused(vm.flags);
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }} testID="post.starter">
       {STARTERS.map(({ background, font, look, words }, index) => (
         <Pressable
           key={background}
