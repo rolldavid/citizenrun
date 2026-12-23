@@ -6990,7 +6990,7 @@
         rule: null,
         checked_on: 2026-12-23,
       }
-  notes: 'Robots, app.enhancedvoting.com: /robots.txt answered 404, so every path is allowed. Lists statewide Arizona elections from /results/public/api/jurisdictions/Arizona and downloads each election''s /data JSON (which includes isOfficialResults certification status, federal, statewide, legislative, judicial, and ballot measure tallies, and qualified/unassigned write-in counts). azsos.gov and results.arizona.vote remain behind Cloudflare challenges and are not contacted. Election-night reading: none is allowed.'
+  notes: "Robots, app.enhancedvoting.com: /robots.txt answered 404, so every path is allowed. Lists statewide Arizona elections from /results/public/api/jurisdictions/Arizona and downloads each election's /data JSON (which includes isOfficialResults certification status, federal, statewide, legislative, judicial, and ballot measure tallies, and qualified/unassigned write-in counts). azsos.gov and results.arizona.vote remain behind Cloudflare challenges and are not contacted. Election-night reading: none is allowed."
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -48931,6 +48931,266 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: robots.txt on www.cookcountyil.gov answered 200 and allows /all-people. Reads all 27 sitting elected Cook County offices (Board President, 17 Board Commissioners, 3 Board of Review Commissioners, Assessor, County Clerk, Clerk of the Circuit Court, Sheriff, State''s Attorney, and Treasurer) in one request with zero personal contact fields.'
+  notes: "Verified 2026-12-23: robots.txt on www.cookcountyil.gov answered 200 and allows /all-people. Reads all 27 sitting elected Cook County offices (Board President, 17 Board Commissioners, 3 Board of Review Commissioners, Assessor, County Clerk, Clerk of the Circuit Court, Sheriff, State's Attorney, and Treasurer) in one request with zero personal contact fields."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-fac-commissioners
+  kind: crawl_host
+  name: 'Florida Association of Counties 2026 County Directory (County Commissioners & Websites)'
+  publisher: 'Florida Association of Counties'
+  url: https://www.fl-counties.com/wp-content/uploads/2026/02/County-Directory-Feb-24.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Published 2026 county commissioner and official county website directory covering all 67 Florida counties. No terms-of-use page was found on www.fl-counties.com (/privacy-policy/ answered 404); public county officer facts are extracted with all addresses, phones, social handles, and emails dropped at parse.'
+  licence_spdx: null
+  attribution: 'Florida Association of Counties'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [www.fl-counties.com]
+  robots_decisions:
+    - {
+        url: 'https://www.fl-counties.com/wp-content/uploads/2026/02/County-Directory-Feb-24.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.fl-counties.com answered 200 and disallows only /wp-admin/. Streams the 2026 County Directory PDF (transientStream) and parses sitting county commissioners/councilmembers, meeting schedules, districting methods, and official county websites across all 67 Florida counties (431 rows, 364 holders, droppedContact: 0).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-dcr-swcd-directors
+  kind: crawl_host
+  name: 'Virginia Soil & Water Conservation Districts Membership Directory (Directors & Websites)'
+  publisher: 'Virginia Department of Conservation and Recreation'
+  url: https://www.dcr.virginia.gov/soil-and-water/document/2025-membership-directory-virginia-swcd.pdf
+  terms_url: https://www.dcr.virginia.gov/privacy
+  terms_read_on: 2026-12-23
+  basis: 'Official Virginia Department of Conservation and Recreation directory PDF covering all 47 Soil & Water Conservation Districts (Va. Code § 10.1-515). Virginia DCR privacy page states only standard system-security notices and places no restriction on reading or reusing published public district rosters.'
+  licence_spdx: null
+  attribution: 'Virginia Department of Conservation and Recreation'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: VA
+  hosts: [www.dcr.virginia.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.dcr.virginia.gov/soil-and-water/document/2025-membership-directory-virginia-swcd.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.dcr.virginia.gov answered 200 and allows /soil-and-water/. Parses sitting elected and appointed SWCD directors and official SWCD websites across Virginia conservation districts while excluding associate directors, staff, addresses, phones, and emails (287 rows, 259 holders, droppedContact: 0).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-oda-swcd-directors
+  kind: crawl_host
+  name: 'Oregon Department of Agriculture SWCD Directors & Websites Directory'
+  publisher: 'Oregon Department of Agriculture'
+  url: https://maps.oda.oregon.gov/arcgis/rest/services/Framework/ODA_AdminBnds_SoilWaterConservationDistrictBoundary/MapServer/0/query?where=1%3D1&outFields=OBJECTID,SWCD_Name,Web_Page,Zone_1,Zone1_Term,Zone_2,Zone2_Term,Zone_3,Zone3_Term,Zone_4,Zone4_Term,Zone_5,Zone5_Term,At_Large_1,At_Large1_Term,At_Large_2,At_Large2_Term&returnGeometry=false&f=json
+  terms_url: https://www.arcgis.com/home/item.html?id=d198d4e425c046eaa948841c395c2d76
+  terms_read_on: 2026-12-23
+  basis: 'Official Oregon Department of Agriculture public ArcGIS MapServer layer (ORS 568.560) whose item licence reads "Public". Contact columns are omitted from outFields at request time.'
+  licence_spdx: null
+  attribution: 'Oregon Department of Agriculture'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [maps.oda.oregon.gov]
+  robots_decisions:
+    - {
+        url: 'https://maps.oda.oregon.gov/arcgis/rest/services/Framework/ODA_AdminBnds_SoilWaterConservationDistrictBoundary/MapServer/0/query',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on maps.oda.oregon.gov answered 404 (absent, all paths allowed). Queries only district names, official websites, and sitting elected Zone 1-5 and At-Large 1-2 director names and term expiration years across Oregon SWCDs (291 rows, 257 holders, droppedContact: 0).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-ndaco-commissioners
+  kind: crawl_host
+  name: 'North Dakota Association of Counties County Commissioners Directory'
+  publisher: 'North Dakota Association of Counties (NDACo)'
+  url: https://www.ndaco.org/?id=682&form_id=31&view_id=15&12%5Bcomparator%5D=like-contains&12%5Bvalue%5D=Commission&16%5Bcomparator%5D=LIKE&16%5Bvalue%5D=Current&action=Update+Parameters
+  terms_url: https://www.ndaco.org/disclaimer/
+  terms_read_on: 2026-12-23
+  basis: 'Public directory of sitting elected North Dakota county commissioners (N.D.C.C. ch. 11-11) published by NDACo. The NDACo disclaimer states no restriction on automated reading or reuse of published public official listings.'
+  licence_spdx: null
+  attribution: 'North Dakota Association of Counties (NDACo)'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: ND
+  hosts: [www.ndaco.org]
+  robots_decisions:
+    - {
+        url: 'https://www.ndaco.org/?id=682',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.ndaco.org answered 200 with Allow: /. Single-request HTML directory of sitting County Commissioners (Chair, Vice Chair, Commissioner) across all 53 North Dakota counties (233 holders, droppedContact: 0); addresses, PO boxes, phones, and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-ndaco-county-websites
+  kind: crawl_host
+  name: 'North Dakota Association of Counties County Websites Directory'
+  publisher: 'North Dakota Association of Counties (NDACo)'
+  url: https://www.ndaco.org/components/form/jsforms.php?template_id=2186&maxrows=999&ormode=0
+  terms_url: https://www.ndaco.org/disclaimer/
+  terms_read_on: 2026-12-23
+  basis: 'Public directory of official North Dakota county government websites published by NDACo. The NDACo disclaimer states no restriction on automated reading or reuse of published county website links.'
+  licence_spdx: null
+  attribution: 'North Dakota Association of Counties (NDACo)'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: ND
+  hosts: [www.ndaco.org]
+  robots_decisions:
+    - {
+        url: 'https://www.ndaco.org/components/form/jsforms.php?template_id=2186&maxrows=999&ormode=0',
+        decision: allowed,
+        rule: 'Allow: /components/*/js*.php',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.ndaco.org explicitly includes Allow: /components/*/js*.php. Extracts only county headings and validated official county website links across North Dakota counties (51 rows, droppedContact: 0); courthouse addresses and hours are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-wvml-municipal-websites
+  kind: crawl_host
+  name: 'West Virginia Municipal League Member Cities Websites Directory'
+  publisher: 'West Virginia Municipal League'
+  url: https://www.wvml.org/about/member-cities
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public directory of official West Virginia municipal government websites published by the West Virginia Municipal League. No terms-of-use page was found on www.wvml.org; only official municipal links are extracted and Wikipedia/social links are excluded.'
+  licence_spdx: null
+  attribution: 'West Virginia Municipal League'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WV
+  hosts: [www.wvml.org]
+  robots_decisions:
+    - {
+        url: 'https://www.wvml.org/about/member-cities',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.wvml.org answered 404 (absent, all paths allowed). Extracts validated official West Virginia municipal websites while filtering out Wikipedia and social media fallback links (92 rows, droppedContact: 0).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-mac-county-websites
+  kind: crawl_host
+  name: 'Michigan Association of Counties County Websites Directory'
+  publisher: 'Michigan Association of Counties (MAC)'
+  url: https://micounties.org/michigan-counties/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public alphabetical directory of official Michigan county government websites published by the Michigan Association of Counties. No terms-of-use page was found on micounties.org; contains no contact PII.'
+  licence_spdx: null
+  attribution: 'Michigan Association of Counties (MAC)'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [micounties.org]
+  robots_decisions:
+    - {
+        url: 'https://micounties.org/michigan-counties/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on micounties.org answered 200 and disallows only /wp-admin/. Extracts validated official county root websites across all 83 Michigan counties (83 rows, droppedContact: 0).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ak-aml-municipal-websites
+  kind: crawl_host
+  name: 'Alaska Municipal League Member Municipalities Websites Directory'
+  publisher: 'Alaska Municipal League (AML)'
+  url: https://www.akml.org/about/municipalities/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public member directory of Alaska municipal and borough official websites published by the Alaska Municipal League. No terms-of-use page was found on www.akml.org; phone and email fields are dropped at parse.'
+  licence_spdx: null
+  attribution: 'Alaska Municipal League (AML)'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: AK
+  hosts: [www.akml.org]
+  robots_decisions:
+    - {
+        url: 'https://www.akml.org/about/municipalities/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.akml.org answered 200 and disallows only calendar query actions. Reads only municipality/borough names and validated official website values while dropping phone and email fields at parse (70 rows, droppedContact: 0).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-scc-conservation-districts
+  kind: crawl_host
+  name: 'Washington State Conservation Commission Conservation Districts Directory'
+  publisher: 'Washington State Conservation Commission'
+  url: https://www.scc.wa.gov/find-your-conservation-district
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Washington State Conservation Commission directory of all 45 Washington Conservation Districts, board meeting schedules, and official district profile pages. No restrictive terms page was found on www.scc.wa.gov.'
+  licence_spdx: null
+  attribution: 'Washington State Conservation Commission'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WA
+  hosts: [www.scc.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.scc.wa.gov/find-your-conservation-district',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.scc.wa.gov answered 200 with no Disallow rules. Reads all 45 Washington Conservation Districts, board meeting schedules (with any street/city-state location strings stripped), and profile links (45 rows, droppedContact: 0).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-iac-county-websites
+  kind: crawl_host
+  name: 'Idaho Association of Counties County Websites Directory'
+  publisher: 'Idaho Association of Counties (IAC)'
+  url: https://idcounties.org/idahos-counties/
+  terms_url: https://idcounties.org/iac-terms-and-conditions/
+  terms_read_on: 2026-12-23
+  basis: 'Public directory of official Idaho county government websites published by the Idaho Association of Counties. The IAC Terms and Conditions state no restriction on automated reading or reuse of public county website listings.'
+  licence_spdx: null
+  attribution: 'Idaho Association of Counties (IAC)'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: ID
+  hosts: [idcounties.org]
+  robots_decisions:
+    - {
+        url: 'https://idcounties.org/idahos-counties/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on idcounties.org answered 200 with empty Disallow. Reads county headings and validated official county root websites across Idaho counties (43 rows, droppedContact: 0).'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

@@ -1744,6 +1744,46 @@ import {
   IN_IASWCD_SWCD_WEBSITES,
   readInIaswcdSwcdWebsites,
 } from '../sources/state-local-rosters/in-iaswcd-swcd-websites.ts';
+import {
+  FL_FAC_COMMISSIONERS,
+  readFlFacCommissioners,
+} from '../sources/state-local-rosters/fl-fac-commissioners.ts';
+import {
+  VA_DCR_SWCD_DIRECTORS,
+  readVaDcrSwcdDirectors,
+} from '../sources/state-local-rosters/va-dcr-swcd-directors.ts';
+import {
+  OR_ODA_SWCD_DIRECTORS,
+  readOrOdaSwcdDirectors,
+} from '../sources/state-local-rosters/or-oda-swcd-directors.ts';
+import {
+  ND_NDACO_COMMISSIONERS,
+  readNdNdacoCommissioners,
+} from '../sources/state-local-rosters/nd-ndaco-commissioners.ts';
+import {
+  ND_NDACO_COUNTY_WEBSITES,
+  readNdNdacoCountyWebsites,
+} from '../sources/state-local-rosters/nd-ndaco-county-websites.ts';
+import {
+  WV_WVML_MUNICIPAL_WEBSITES,
+  readWvWvmlMunicipalWebsites,
+} from '../sources/state-local-rosters/wv-wvml-municipal-websites.ts';
+import {
+  MI_MAC_COUNTY_WEBSITES,
+  readMiMacCountyWebsites,
+} from '../sources/state-local-rosters/mi-mac-county-websites.ts';
+import {
+  AK_AML_MUNICIPAL_WEBSITES,
+  readAkAmlMunicipalWebsites,
+} from '../sources/state-local-rosters/ak-aml-municipal-websites.ts';
+import {
+  WA_SCC_CONSERVATION_DISTRICTS,
+  readWaSccConservationDistricts,
+} from '../sources/state-local-rosters/wa-scc-conservation-districts.ts';
+import {
+  ID_IAC_COUNTY_WEBSITES,
+  readIdIacCountyWebsites,
+} from '../sources/state-local-rosters/id-iac-county-websites.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
@@ -3048,7 +3088,9 @@ export function placeDirectoryRows(input: {
       row.directory.startsWith('nd-') &&
       row.directory !== ND_CITY_WEBSITES.key &&
       row.directory !== ND_COURTS_OFFICERS.key &&
-      row.directory !== ND_COUNTY_AUDITORS.key,
+      row.directory !== ND_COUNTY_AUDITORS.key &&
+      row.directory !== ND_NDACO_COMMISSIONERS.key &&
+      row.directory !== ND_NDACO_COUNTY_WEBSITES.key,
   )
     ? ndSeats(input)
     : null;
@@ -3208,7 +3250,9 @@ export function placeDirectoryRows(input: {
         (row.directory.startsWith('nd-') &&
           row.directory !== ND_CITY_WEBSITES.key &&
           row.directory !== ND_COURTS_OFFICERS.key &&
-          row.directory !== ND_COUNTY_AUDITORS.key) ||
+          row.directory !== ND_COUNTY_AUDITORS.key &&
+          row.directory !== ND_NDACO_COMMISSIONERS.key &&
+          row.directory !== ND_NDACO_COUNTY_WEBSITES.key) ||
         (row.directory.startsWith('ky-') && row.directory !== KY_COUNTY_WEBSITES.key)) &&
         (checkedAt.slice(0, 10) !== row.read_on ||
           status === 'refused' ||
@@ -3295,7 +3339,9 @@ export function placeDirectoryRows(input: {
         (row.directory.startsWith('nd-') &&
           row.directory !== ND_CITY_WEBSITES.key &&
           row.directory !== ND_COURTS_OFFICERS.key &&
-          row.directory !== ND_COUNTY_AUDITORS.key) ||
+          row.directory !== ND_COUNTY_AUDITORS.key &&
+          row.directory !== ND_NDACO_COMMISSIONERS.key &&
+          row.directory !== ND_NDACO_COUNTY_WEBSITES.key) ||
         isTxTax(row.directory) ||
         row.directory === MS_DIRECTORY.key ||
         oregonCommittee(row.directory) ||
@@ -3354,25 +3400,25 @@ export function placeDirectoryRows(input: {
         ? numbered.unit(row, input.units, input.today)
         : txBatch5
           ? txBatch5Unit(row, input.units, input.today)
-        : txBatch6
-          ? txBatch6Unit(row, input.units, input.today)
-          : sangamon
-            ? sangamonUnit(row, input.units, input.today)
-            : mchenry
-              ? mchenryUnit(row, input.units, input.today)
-              : waLd38
-                ? waBatch3Unit(row, input.units, input.today)
-                : committee
-                  ? ohioCommitteeUnit(committee, row, input.units, input.today)
-                  : partyChair
-                    ? (texas ? texasChairUnit : southCarolinaChairUnit)(
-                        row,
-                        input.units,
-                        input.today,
-                      )
-                    : vaSchool
-                      ? vaSchoolUnit(row, input.units)
-                      : directoryUnit(row, input.units);
+          : txBatch6
+            ? txBatch6Unit(row, input.units, input.today)
+            : sangamon
+              ? sangamonUnit(row, input.units, input.today)
+              : mchenry
+                ? mchenryUnit(row, input.units, input.today)
+                : waLd38
+                  ? waBatch3Unit(row, input.units, input.today)
+                  : committee
+                    ? ohioCommitteeUnit(committee, row, input.units, input.today)
+                    : partyChair
+                      ? (texas ? texasChairUnit : southCarolinaChairUnit)(
+                          row,
+                          input.units,
+                          input.today,
+                        )
+                      : vaSchool
+                        ? vaSchoolUnit(row, input.units)
+                        : directoryUnit(row, input.units);
     if (unitKey === null) {
       if (texasPrecinct) {
         bump('directory_out_of_scope');
@@ -6413,6 +6459,7 @@ const GATED_DIRECTORY_READERS: ReadonlySet<string> = new Set([
 const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
   AK: [
     [AK_COUNCILS.key, readAkCouncils],
+    [AK_AML_MUNICIPAL_WEBSITES.key, readAkAmlMunicipalWebsites],
     [AK_JUDGES.key, readAkJudges],
     [AK_JUNEAU_ASSEMBLY.key, readJuneauAssembly],
     [AK_MATSU_ASSEMBLY.key, readMatsuAssembly],
@@ -6503,10 +6550,12 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [FL_FSA_SHERIFFS.key, readFlFsaSheriffs],
     [FL_FSE_SUPERVISORS.key, readFlFseSupervisors],
     [FL_DOR_WEBSITES.key, readFlDorWebsites],
+    [FL_FAC_COMMISSIONERS.key, readFlFacCommissioners],
   ],
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
     [ID_SOS_CLERKS.key, readIdCountyClerks],
+    [ID_IAC_COUNTY_WEBSITES.key, readIdIacCountyWebsites],
     [ID_COUNTY_WEBSITES.key, readIdCountyWebsites],
     [NEZ_PERCE_COMMITTEE.key, readNezPerceCommittee],
     [BINGHAM_COMMITTEE.key, readBinghamCommittee],
@@ -6553,6 +6602,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   MI: [
     [MI_SOS.key, () => Promise.resolve(readMichiganSos())],
+    [MI_MAC_COUNTY_WEBSITES.key, readMiMacCountyWebsites],
     [MI_PAAM_PROSECUTORS.key, readMiPaamProsecutors],
   ],
   MN: [
@@ -6592,6 +6642,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [ND_COURTS_OFFICERS.key, (ctx) => readNorthDakotaCourtOfficers(ctx)],
     [ND_JUDGES.key, readNdJudges],
     [ND_COUNTY_AUDITORS.key, (ctx) => readNdCountyAuditors(ctx)],
+    [ND_NDACO_COMMISSIONERS.key, readNdNdacoCommissioners],
+    [ND_NDACO_COUNTY_WEBSITES.key, readNdNdacoCountyWebsites],
   ],
   NC: [
     [NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)],
@@ -6692,6 +6744,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MARION_PCP.key, readMarion],
     [OR_BLUEBOOK_COUNTIES.key, (ctx) => readOregonBlueBookCounties(ctx)],
     [OR_BLUEBOOK_CITIES.key, (ctx) => readOrBlueBookCities(ctx)],
+    [OR_ODA_SWCD_DIRECTORS.key, readOrOdaSwcdDirectors],
     [OR_MULTNOMAH_COMMISSION.key, readMultnomahCommission],
     [OR_JUDGES.key, readOrJudges],
     [OR_ODA_SWCD.key, (ctx) => readOrOdaSwcd(ctx)],
@@ -6828,6 +6881,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [VA_CIRCUIT.key, readVaCircuit],
     [VA_SHERIFFS.key, readVaSheriffs],
     [VA_GOV_WEBSITES.key, readVaWebsites],
+    [VA_DCR_SWCD_DIRECTORS.key, readVaDcrSwcdDirectors],
     [VA_FAIRFAX_SUPERVISORS.key, readFairfaxSupervisors],
     [VA_CASC_ATTORNEYS.key, readVaCascAttorneys],
   ],
@@ -6840,6 +6894,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   WA: [
     [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],
     [WA_DOR_COUNTY_WEBSITES.key, readWaDorCountyWebsites],
+    [WA_SCC_CONSERVATION_DISTRICTS.key, readWaSccConservationDistricts],
     [WA_PDC_OFFICIALS.key, (ctx) => readWaPdcOfficials(ctx)],
     [WA_CONSERVATION_DISTRICTS.key, readWaConservationDistricts],
     [WA_SEATTLE_COUNCIL.key, readWaSeattleCouncil],
@@ -6860,6 +6915,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [WV_COURTS.key, readWvCourts],
     [WV_APPELLATE_JUDGES.key, readWvAppellateJudges],
     [WV_SOS_CLERKS.key, readWvCountyClerks],
+    [WV_WVML_MUNICIPAL_WEBSITES.key, readWvWvmlMunicipalWebsites],
     [WV_BERKELEY_COMMISSION.key, readBerkeleyCommission],
     [WV_CONSERVATION_SUPERVISORS.key, readWvConservationSupervisors],
   ],
