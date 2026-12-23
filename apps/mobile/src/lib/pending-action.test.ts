@@ -52,6 +52,25 @@ describe('askForAccount', () => {
     });
   });
 
+  it('from a district of Explore it returns to that district, and the device keeps no path', () => {
+    const district = '/sign-in?next=%2Fexplore%3Fview%3Dmap%26office%3Dwren-county-board';
+    askForAccount(RUN, { from: 'explore', office: 'wren-county-board' });
+    expect(routerCalls).toEqual([{ op: 'push', path: district }]);
+    expect(takePendingAction()).toEqual({
+      action: RUN,
+      from: 'explore',
+      savedAt: NOW.toISOString(),
+    });
+    // A comment and a post open their own page from there too.
+    askForAccount(
+      { kind: 'comment', postId: ID },
+      { from: 'explore', office: 'wren-county-board' },
+    );
+    expect(routerCalls.at(-1)).toEqual({ op: 'push', path: `/sign-in?next=%2Fp%2F${ID}` });
+    askForAccount(RUN, { from: 'explore' });
+    expect(routerCalls.at(-1)).toEqual({ op: 'push', path: '/sign-in?next=%2Fexplore' });
+  });
+
   it('is taken once', () => {
     askForAccount(RUN);
     expect(takePendingAction()).not.toBeNull();

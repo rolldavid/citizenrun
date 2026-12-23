@@ -1,0 +1,162 @@
+import type { ExploreItemPage, OfficeSummary } from '@citizenrun/shared';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { act, screen } from '@testing-library/react';
+import { createElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { queryClient } from '@/platform/query-client';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub, StubRoute } from '@/test/api-stub';
+import { renderWithProviders, setViewport } from '@/test/render';
+import { resetRouterMock } from '@/test/router-mock';
+
+import {
+  FIXTURE_COVERAGE_ONE,
+  FIXTURE_ISSUES,
+  FIXTURE_MAP_META,
+  FIXTURE_OFFICE_TYPES,
+} from '../map/__fixtures__/office-map.fixtures';
+import { ExploreScreen } from '../screens/explore-screen';
+
+import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
+import { clearFirstOpenSession } from './first-open-session';
+
+/** What a list hands the list library, as far as the stand-in reads it. */
+type Handed = {
+  data?: readonly unknown[] | null;
+  renderItem?: (info: { item: unknown; index: number; target: 'Cell' }) => ReactElement | null;
+  ListHeaderComponent?: ReactNode;
+};
+
+// jsdom lays nothing out, so the library draws no item there; this stand-in draws every one.
+vi.mock('@shopify/flash-list', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  FlashList: ({ data, renderItem, ListHeaderComponent }: Handed): ReactElement =>
+    createElement(
+      'div',
+      null,
+      ListHeaderComponent,
+      (data ?? []).map((item, index) =>
+        createElement('div', { key: index }, renderItem?.({ item, index, target: 'Cell' })),
+      ),
+    ),
+}));
+vi.mock('expo-router', async () => {
+  const { routerModule } = await import('@/test/router-mock');
+  const { TestLink, useTestIsFocused, useTestNavigation } = await import('@/test/router');
+  return {
+    ...routerModule,
+    Link: TestLink,
+    useIsFocused: useTestIsFocused,
+    useNavigation: useTestNavigation,
+  };
+});
+vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+vi.mock('expo-image', () => ({ Image: (): ReactElement => createElement('div') }));
+
+// The Explore screen on its real view model for a person with no account (D-1088): it is drawn from
+// public reads alone, and a read that fails says so.
+
+const OFFICES = FIXTURE_EXPLORE_OFFICES.slice(0, 3);
+const PAGE: ExploreItemPage = {
+  items: OFFICES.map((office: OfficeSummary) => ({ kind: 'office', office })),
+  nextCursor: null,
+};
+let stub: ApiStub;
+
+function open(width: number, height: number): void {
+  setViewport(width, height);
+  renderWithProviders(
+    <QueryClientProvider client={queryClient.get()}>
+      <ExploreScreen view={null} />
+    </QueryClientProvider>,
+  );
+}
+
+function useRoutes(explore: StubRoute['reply']): void {
+  stub.use([
+    {
+      method: 'GET',
+      path: '/v1/issues',
+      reply: json(200, { items: FIXTURE_ISSUES, nextCursor: null }),
+    },
+    {
+      method: 'GET',
+      path: '/v1/office-types',
+      reply: json(200, { items: FIXTURE_OFFICE_TYPES, nextCursor: null }),
+    },
+    { method: 'GET', path: '/v1/map/meta', reply: json(200, FIXTURE_MAP_META) },
+    { method: 'GET', path: '/v1/coverage', reply: json(200, FIXTURE_COVERAGE_ONE) },
+    { method: 'GET', path: '/v1/explore', reply: explore },
+  ]);
+}
+
+/** The grid, told its width as the first layout does: jsdom lays nothing out. */
+async function gridDrawn(): Promise<void> {
+  const parts = await screen.findAllByTestId('explore.grid');
+  for (const part of parts) {
+    const handler: unknown = Reflect.get(part, '__reactLayoutHandler');
+    if (typeof handler === 'function') {
+      act(() => {
+        Reflect.apply(handler, part, [
+          { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 390 } } },
+        ]);
+      });
+    }
+  }
+}
+
+beforeEach(() => {
+  stub = installApiStub([]);
+  configureTestApiClient();
+  markNavigationReady();
+  clearFirstOpenSession();
+  setSessionPresence('absent');
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  resetSessionPresence();
+  resetRouterMock();
+  resetNavigationState();
+});
+
+it.each([
+  ['a phone', 390, 844],
+  ['a desktop', 1440, 900],
+])('draws the offices, the search field and the way to a place on %s', async (_, width, height) => {
+  useRoutes(json(200, PAGE));
+  open(width, height);
+  await screen.findByTestId('explore.search-field');
+  await gridDrawn();
+  for (const office of OFFICES) {
+    expect(await screen.findByTestId(`explore.grid-${office.id}`)).toBeTruthy();
+  }
+  expect(screen.getByTestId('explore.location-off')).toBeTruthy();
+  expect(stub.requests.filter((request) => request.path.startsWith('/v1/me'))).toEqual([]);
+});
+
+it('a read that fails ends in the error with its retry, which works', async () => {
+  useRoutes(apiError(404, 'not_found'));
+  open(390, 844);
+  const retry = await screen.findByTestId('explore.retry');
+  useRoutes(json(200, PAGE));
+  act(() => {
+    retry.click();
+  });
+  await gridDrawn();
+  expect(await screen.findByTestId(`explore.grid-${OFFICES[0]?.id ?? ''}`)).toBeTruthy();
+});

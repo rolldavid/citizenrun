@@ -19,6 +19,7 @@ import {
   resetNavigationState,
   takeSearchFocusRequest,
 } from '@/lib/navigation';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { FIXTURE_BELL_ID, fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { location } from '@/platform/location';
@@ -228,12 +229,15 @@ beforeEach(() => {
   markNavigationReady();
   useRoutes();
   clearFirstOpenSession();
+  // The grid is read once the session is known.
+  setSessionPresence('present');
 });
 
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  resetSessionPresence();
   resetRouterMock();
   resetNavigationState();
 });

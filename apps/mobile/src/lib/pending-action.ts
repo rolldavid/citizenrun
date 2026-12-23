@@ -4,7 +4,7 @@
 import type { ErrorCode, RouteClass } from '@citizenrun/shared';
 import { useSyncExternalStore } from 'react';
 
-import { navigateTo, signInHref } from '@/lib/navigation';
+import { exploreMapHref, navigateTo, signInHref } from '@/lib/navigation';
 import { getSessionPresence } from '@/lib/session-state';
 import type { Href } from '@/lib/view-models/common.types';
 import { storage } from '@/platform/storage';
@@ -45,10 +45,18 @@ export function returnPathOf(action: AccountAction, from: PendingActionRecord['f
   return from === 'explore' && !opensItsPage ? EXPLORE : pageOfAction(action);
 }
 
-/** Keeps the press and opens sign-in. A later press replaces an earlier one. */
+/** Explore, or its map on the office its address names. */
+export function explorePathOf(office: string | null): Href {
+  return office === null ? EXPLORE : exploreMapHref(office);
+}
+
+/**
+ * Keeps the press and opens sign-in. A later press replaces an earlier one. `office` is the one
+ * Explore's address names: the person returns to its district, and the device does not keep it.
+ */
 export function askForAccount(
   action: AccountAction,
-  options: { from?: PendingActionRecord['from'] } = {},
+  options: { from?: PendingActionRecord['from']; office?: string | null } = {},
 ): void {
   const from = options.from ?? 'page';
   if (action.kind === 'post') {
@@ -56,7 +64,8 @@ export function askForAccount(
   } else {
     storage.set(KEY, { action, from, savedAt: new Date().toISOString() });
   }
-  navigateTo(signInHref(returnPathOf(action, from)));
+  const back = returnPathOf(action, from);
+  navigateTo(signInHref(back === EXPLORE ? explorePathOf(options.office ?? null) : back));
 }
 
 /** The kept press, which is then forgotten: a second call answers null, so it can run only once. */
