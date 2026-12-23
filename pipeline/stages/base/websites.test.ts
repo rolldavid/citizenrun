@@ -467,4 +467,122 @@ describe('website discovery', () => {
     expect(sites.get('993003')?.url).toBe('https://fixturecountyzz.gov/');
     expect(validated).toEqual(['https://fixturecountyzz.gov']);
   });
+
+  it('matches .gov abbreviations for school districts, special districts, townships, and geographic prefixes', async () => {
+    const units: DiscoveryUnit[] = [
+      {
+        pid6: '994001',
+        name: 'Fixture Valley Independent School District',
+        kind: 'school_district',
+        feature: { layer: 'unsd', geoid: '9904001' },
+        listed: false,
+      },
+      {
+        pid6: '994002',
+        name: 'Fixture Ridge Community School Corporation',
+        kind: 'school_district',
+        feature: { layer: 'unsd', geoid: '9904002' },
+        listed: false,
+      },
+      {
+        pid6: '994003',
+        name: 'Fixture Creek Soil & Water Conservation District',
+        kind: 'special_district',
+        feature: null,
+        listed: false,
+      },
+      {
+        pid6: '994004',
+        name: 'Fixture Pine Fire Protection District',
+        kind: 'special_district',
+        feature: null,
+        listed: false,
+      },
+      {
+        pid6: '994005',
+        name: 'St. Fixture township',
+        kind: 'township',
+        feature: { layer: 'cousub', geoid: '9900104005' },
+        listed: false,
+      },
+      {
+        pid6: '994006',
+        name: 'Mt. Fixture borough',
+        kind: 'city',
+        feature: { layer: 'place', geoid: '9904006' },
+        listed: false,
+      },
+      {
+        pid6: '994007',
+        name: 'Fixture School District No. 12',
+        kind: 'school_district',
+        feature: { layer: 'unsd', geoid: '9904007' },
+        listed: false,
+      },
+      {
+        pid6: '994008',
+        name: 'Fixture School District No. 2',
+        kind: 'school_district',
+        feature: { layer: 'unsd', geoid: '9904008' },
+        listed: false,
+      },
+    ];
+    const { result } = run(
+      {
+        units,
+        dotgov: {
+          sourceUrl: REGISTRY,
+          rows: [
+            dotgovRow('fixturevalleyisdzz.gov', 'Fixture Valley ISD', 'School District'),
+            dotgovRow('fixtureridgepszz.gov', 'Fixture Ridge Public Schools', 'School District'),
+            dotgovRow('fixturecreekswcdzz.gov', 'Fixture Creek SWCD', 'Special District'),
+            dotgovRow('fixturepinefpdzz.gov', 'Fixture Pine FPD', 'Special District'),
+            dotgovRow('saintfixturetwpzz.gov', 'Saint Fixture Twp.', 'City'),
+            dotgovRow('mountfixtureborozz.gov', 'Mount Fixture Boro', 'City'),
+            dotgovRow('fixturesd12zz.gov', 'Fixture SD #12', 'School District'),
+          ],
+        },
+      },
+      {
+        'https://fixturevalleyisdzz.gov': {
+          verdict: { kind: 'valid', website: 'https://fixturevalleyisdzz.gov/' },
+          html: home('Fixture Valley ISD'),
+        },
+        'https://fixtureridgepszz.gov': {
+          verdict: { kind: 'valid', website: 'https://fixtureridgepszz.gov/' },
+          html: home('Fixture Ridge Public Schools'),
+        },
+        'https://fixturecreekswcdzz.gov': {
+          verdict: { kind: 'valid', website: 'https://fixturecreekswcdzz.gov/' },
+          html: home('Fixture Creek SWCD'),
+        },
+        'https://fixturepinefpdzz.gov': {
+          verdict: { kind: 'valid', website: 'https://fixturepinefpdzz.gov/' },
+          html: home('Fixture Pine Fire District'),
+        },
+        'https://saintfixturetwpzz.gov': {
+          verdict: { kind: 'valid', website: 'https://saintfixturetwpzz.gov/' },
+          html: home('Saint Fixture Township'),
+        },
+        'https://mountfixtureborozz.gov': {
+          verdict: { kind: 'valid', website: 'https://mountfixtureborozz.gov/' },
+          html: home('Mount Fixture Borough'),
+        },
+        'https://fixturesd12zz.gov': {
+          verdict: { kind: 'valid', website: 'https://fixturesd12zz.gov/' },
+          html: home('Fixture School District #12'),
+        },
+      },
+    );
+    const sites = await result;
+    expect(sites.get('994001')?.url).toBe('https://fixturevalleyisdzz.gov/');
+    expect(sites.get('994002')?.url).toBe('https://fixtureridgepszz.gov/');
+    expect(sites.get('994003')?.url).toBe('https://fixturecreekswcdzz.gov/');
+    expect(sites.get('994004')?.url).toBe('https://fixturepinefpdzz.gov/');
+    expect(sites.get('994005')?.url).toBe('https://saintfixturetwpzz.gov/');
+    expect(sites.get('994006')?.url).toBe('https://mountfixtureborozz.gov/');
+    expect(sites.get('994007')?.url).toBe('https://fixturesd12zz.gov/');
+    // District #12 never spills onto District #2.
+    expect(sites.get('994008')).toBeNull();
+  });
 });

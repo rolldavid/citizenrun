@@ -191,7 +191,7 @@ function declarationTrack(year: number, holidays: StateHolidays): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'none' }, NO_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, DEADLINE),
     alternatives: [],
     whereToFile: computed('the office of the county election officer', WHERE),
     withdrawalDeadline: computed(closes.value, WITHDRAWAL),

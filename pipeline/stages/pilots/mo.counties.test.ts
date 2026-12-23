@@ -722,8 +722,11 @@ describe('Missouri statute pass, county', () => {
       ['public-fund-investment', 2, RSMO('55.030')],
     ]);
     expect(powersOf(lawRun, BOONE, 'Boone County Auditor')).toEqual(entryRows('auditor'));
-    // A county row office of no core type has no defaults and no statute powers.
-    expect(powersOf(lawRun, ADAIR, 'Adair County Circuit Clerk')).toEqual([]);
+    // The circuit clerk accounts for all moneys under RSMo § 483.075; the public administrator has
+    // no national default and no statute power.
+    expect(powersOf(lawRun, ADAIR, 'Adair County Circuit Clerk')).toEqual(
+      entryRows('circuit-clerk'),
+    );
     expect(powersOf(lawRun, ADAIR, 'Adair County Public Administrator')).toEqual([]);
     // The statute list replaces the defaults: the commission's tax-abatement, local wage,
     // building-code and bargaining defaults are not carried, and every row it gives is quoted.

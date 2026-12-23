@@ -1,0 +1,374 @@
+state: DC
+reviewed_on: 2026-12-22
+donors:
+  - key: state:DC:1st-choice-llc
+    name: 1st Choice LLC
+    spellings:
+      - 1st Choice LLC
+    decided_on: 2026-12-22
+  - key: state:DC:abc-of-metro-washington
+    name: ABC of Metro Washington
+    spellings:
+      - ABC of Metro Washington
+    decided_on: 2026-12-22
+  - key: state:DC:absolute-healthcare-resources
+    name: Absolute Healthcare Resources
+    spellings:
+      - Absolute Healthcare Resources
+    decided_on: 2026-12-22
+  - key: state:DC:adams-investment-group-llc
+    name: Adams Investment Group LLC
+    spellings:
+      - Adams Investment Group LLC
+    decided_on: 2026-12-22
+  - key: state:DC:american-federation-of-teachers-staff-union-committee-on-political-education
+    name: American Federation of Teachers Staff Union Committee on Political Education
+    spellings:
+      - American Federation of Teachers Staff Union Committee on Political Education
+    decided_on: 2026-12-22
+  - key: state:DC:american-management-corporation
+    name: American Management Corporation
+    spellings:
+      - American Management Corporation
+    decided_on: 2026-12-22
+  - key: state:DC:anchor-construction-corporation
+    name: Anchor Construction Corporation
+    spellings:
+      - Anchor Construction Corporation
+    decided_on: 2026-12-22
+  - key: state:DC:ardono-construction
+    name: Ardono Construction
+    spellings:
+      - Ardono Construction
+    decided_on: 2026-12-22
+  - key: state:DC:arent-fox-llp
+    name: Arent Fox LLP
+    spellings:
+      - Arent Fox LLP
+    decided_on: 2026-12-22
+  - key: state:DC:atandt-services-inc
+    name: AT&T Services, Inc.
+    spellings:
+      - AT&T Services, Inc.
+    decided_on: 2026-12-22
+  - key: state:DC:b-and-w-stat-laboratory-inc
+    name: B & W Stat Laboratory Inc.
+    spellings:
+      - B & W Stat Laboratory Inc.
+    decided_on: 2026-12-22
+  - key: state:DC:baker-and-hostetler-dc-pac
+    name: Baker & Hostetler DC PAC
+    spellings:
+      - Baker & Hostetler DC PAC
+    decided_on: 2026-12-22
+  - key: state:DC:baltimore-washington-construction-and-public-employee-laborers-pac
+    name: Baltimore Washington Construction & Public Employee Laborers PAC
+    spellings:
+      - Baltimore Washington Construction & Public Employee Laborers PAC
+      - Baltimore Washington Construction and Public Employees Laborers PAC
+    decided_on: 2026-12-22
+  - key: state:DC:bernstein-management-corporation
+    name: Bernstein Management Corporation
+    spellings:
+      - Bernstein Management Corporation
+    decided_on: 2026-12-22
+  - key: state:DC:blue-skye-construction-llc
+    name: Blue Skye Construction LLC
+    spellings:
+      - Blue Skye Construction LLC
+    decided_on: 2026-12-22
+  - key: state:DC:borger-management-inc
+    name: Borger Management Inc.
+    spellings:
+      - Borger Management Inc.
+    decided_on: 2026-12-22
+  - key: state:DC:c-and-e-services-inc-of-washington
+    name: C and E Services, INC of Washington
+    spellings:
+      - C and E Services, INC of Washington
+    decided_on: 2026-12-22
+  - key: state:DC:cadeaux-taglieri-and-notarius-p-c
+    name: Cadeaux, Taglieri & Notarius P.C.
+    spellings:
+      - Cadeaux, Taglieri & Notarius P.C.
+    decided_on: 2026-12-22
+  - key: state:DC:capitol-outdoor-out-of-home-media
+    name: Capitol Outdoor Out-of-Home Media
+    spellings:
+      - Capitol Outdoor Out-of-Home Media
+    decided_on: 2026-12-22
+  - key: state:DC:carefirst-associates-federal-pac
+    name: Carefirst Associates' Federal PAC
+    spellings:
+      - Carefirst Associates' Federal PAC
+    decided_on: 2026-12-22
+  - key: state:DC:caribbean-american-political-action-committee
+    name: Caribbean-American Political Action Committee
+    spellings:
+      - Caribbean-American Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:DC:carpenters-local-1024-p-a-c
+    name: Carpenters Local 1024 P.A.C.
+    spellings:
+      - Carpenters Local 1024 P.A.C.
+    decided_on: 2026-12-22
+  - key: state:DC:chaikin-sherman-cammarata-and-siegel-pc
+    name: Chaikin, Sherman, Cammarata & Siegel, PC
+    spellings:
+      - Chaikin, Sherman, Cammarata & Siegel, PC
+    decided_on: 2026-12-22
+  - key: state:DC:chasen-boscolo
+    name: Chasen Boscolo
+    spellings:
+      - Chasen Boscolo
+    decided_on: 2026-12-22
+  - key: state:DC:citelum-us-inc
+    name: Citelum US INC
+    spellings:
+      - Citelum US INC
+    decided_on: 2026-12-22
+  - key: state:DC:city-properties-holdings-llc
+    name: City Properties Holdings LLC
+    spellings:
+      - City Properties Holdings LLC
+    decided_on: 2026-12-22
+  - key: state:DC:committee-of-interns-and-residents-seiu
+    name: Committee of Interns and Residents / SEIU
+    spellings:
+      - Committee of Interns and Residents / SEIU
+    decided_on: 2026-12-22
+  - key: state:DC:cuckoo-marans-llc
+    name: Cuckoo Marans LLC
+    spellings:
+      - Cuckoo Marans LLC
+    decided_on: 2026-12-22
+  - key: state:DC:d-c-dental-political-action-committee
+    name: D.C. Dental Political Action Committee
+    spellings:
+      - D.C. Dental Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:DC:d-h-lloyd-and-associates-inc
+    name: D H Lloyd & Associates INC
+    spellings:
+      - D H Lloyd & Associates INC
+    decided_on: 2026-12-22
+  - key: state:DC:dag-petroleum-suppliers-inc
+    name: DAG Petroleum Suppliers, Inc.
+    spellings:
+      - DAG Petroleum Suppliers, Inc.
+    decided_on: 2026-12-22
+  - key: state:DC:dantes-parters-llc
+    name: Dantes Parters LLC
+    spellings:
+      - Dantes Parters LLC
+    decided_on: 2026-12-22
+  - key: state:DC:dc9-nightclub
+    name: DC9 Nightclub
+    spellings:
+      - DC9 Nightclub
+    decided_on: 2026-12-22
+  - key: state:DC:dcar-pac
+    name: DCAR PAC
+    spellings:
+      - DCAR PAC
+    decided_on: 2026-12-22
+  - key: state:DC:digital-convention-llc
+    name: Digital Convention LLC
+    spellings:
+      - Digital Convention LLC
+    decided_on: 2026-12-22
+  - key: state:DC:district-of-columbia-building-industry-association-political-action-committee-inc
+    name: District of Columbia Building Industry Association Political Action Committee, Inc.
+    spellings:
+      - District of Columbia Building Industry Association Political Action Committee, Inc.
+    decided_on: 2026-12-22
+  - key: state:DC:donatelli-and-klein-inc
+    name: Donatelli & Klein, Inc.
+    spellings:
+      - Donatelli & Klein, Inc.
+    decided_on: 2026-12-22
+  - key: state:DC:duffy-s-irish-restuarant-and-pub
+    name: Duffy's Irish Restuarant and Pub
+    spellings:
+      - Duffy's Irish Restuarant and Pub
+    decided_on: 2026-12-22
+  - key: state:DC:dwell-residential-brokerage
+    name: Dwell Residential Brokerage
+    spellings:
+      - Dwell Residential Brokerage
+    decided_on: 2026-12-22
+  - key: state:DC:dynamic-concepts-inc
+    name: Dynamic Concepts, Inc.
+    spellings:
+      - Dynamic Concepts, Inc.
+    decided_on: 2026-12-22
+  - key: state:DC:eandg-group
+    name: E&G Group
+    spellings:
+      - E&G Group
+    decided_on: 2026-12-22
+  - key: state:DC:eastbanc-inc
+    name: EastBanc, INC
+    spellings:
+      - EastBanc, INC
+    decided_on: 2026-12-22
+  - key: state:DC:eli-lilly-and-company-political-action-committee
+    name: Eli Lilly and Company Political Action Committee
+    spellings:
+      - Eli Lilly and Company Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:DC:embarq-solutions
+    name: Embarq Solutions
+    spellings:
+      - Embarq Solutions
+    decided_on: 2026-12-22
+  - key: state:DC:etete
+    name: Etete
+    spellings:
+      - Etete
+    decided_on: 2026-12-22
+  - key: state:DC:eya-nb2-investments-llc
+    name: EYA NB2 Investments LLC
+    spellings:
+      - EYA NB2 Investments LLC
+    decided_on: 2026-12-22
+  - key: state:DC:fresenius-medical-care
+    name: Fresenius Medical Care
+    spellings:
+      - Fresenius Medical Care
+    decided_on: 2026-12-22
+  - key: state:DC:galvan-painters-llc
+    name: Galvan Painters LLC
+    spellings:
+      - Galvan Painters LLC
+    decided_on: 2026-12-22
+  - key: state:DC:georgetown-financal-services
+    name: Georgetown Financal Services
+    spellings:
+      - Georgetown Financal Services
+    decided_on: 2026-12-22
+  - key: state:DC:georgetown-public-affairs-llc
+    name: Georgetown Public Affairs LLC
+    spellings:
+      - Georgetown Public Affairs LLC
+    decided_on: 2026-12-22
+  - key: state:DC:georgetown-wisconsin-inc
+    name: Georgetown Wisconsin INC
+    spellings:
+      - Georgetown Wisconsin INC
+    decided_on: 2026-12-22
+  - key: state:DC:georgwtown-q-llc
+    name: Georgwtown-Q, LLC
+    spellings:
+      - Georgwtown-Q, LLC
+    decided_on: 2026-12-22
+  - key: state:DC:geotechnical-solutions-inc
+    name: Geotechnical Solutions, INC
+    spellings:
+      - Geotechnical Solutions, INC
+    decided_on: 2026-12-22
+  - key: state:DC:global-solutions-consulting
+    name: Global Solutions Consulting
+    spellings:
+      - Global Solutions Consulting
+    decided_on: 2026-12-22
+  - key: state:DC:goldin-and-stafford-inc
+    name: Goldin and Stafford INC
+    spellings:
+      - Goldin and Stafford INC
+    decided_on: 2026-12-22
+  - key: state:DC:graves-horton-askew-and-johns-llc
+    name: Graves, Horton, Askew & Johns LLC
+    spellings:
+      - Graves, Horton, Askew & Johns LLC
+    decided_on: 2026-12-22
+  - key: state:DC:greenscape-environmental-services-inc
+    name: Greenscape Environmental Services INC
+    spellings:
+      - Greenscape Environmental Services INC
+    decided_on: 2026-12-22
+  - key: state:DC:hamel-builders-inc
+    name: Hamel Builders, INC
+    spellings:
+      - Hamel Builders, INC
+    decided_on: 2026-12-22
+  - key: state:DC:home-rule-development-corp
+    name: Home Rule Development Corp
+    spellings:
+      - Home Rule Development Corp
+    decided_on: 2026-12-22
+  - key: state:DC:horning-management-company-llc
+    name: Horning Management Company, LLC
+    spellings:
+      - Horning Management Company, LLC
+    decided_on: 2026-12-22
+  - key: state:DC:industrial-bank
+    name: Industrial Bank
+    spellings:
+      - Industrial Bank
+    decided_on: 2026-12-22
+  - key: state:DC:innovative-life-solutions-inc
+    name: Innovative Life Solutions, Inc
+    spellings:
+      - Innovative Life Solutions, Inc
+    decided_on: 2026-12-22
+  - key: state:DC:iupat-political-action-together-legislative-education-committee
+    name: IUPAT Political Action Together Legislative Education Committee
+    spellings:
+      - IUPAT Political Action Together Legislative Education Committee
+    decided_on: 2026-12-22
+  - key: state:DC:jack-h-olender-and-associates
+    name: Jack H. Olender and Associates
+    spellings:
+      - Jack H. Olender and Associates
+    decided_on: 2026-12-22
+  - key: state:DC:jjz-enterprises-inc
+    name: JJZ Enterprises Inc
+    spellings:
+      - JJZ Enterprises Inc
+    decided_on: 2026-12-22
+  - key: state:DC:kbs
+    name: KBS
+    spellings:
+      - KBS
+    decided_on: 2026-12-22
+  - key: state:DC:leadership-for-educational-equity
+    name: Leadership for Educational Equity
+    spellings:
+      - Leadership for Educational Equity
+    decided_on: 2026-12-22
+  - key: state:DC:the-brixton-pub-llc
+    name: The Brixton Pub, LLC
+    spellings:
+      - The Brixton Pub, LLC
+    decided_on: 2026-12-22
+  - key: state:DC:the-cochran-firm
+    name: The Cochran Firm
+    spellings:
+      - The Cochran Firm
+    decided_on: 2026-12-22
+  - key: state:DC:the-cut-llc
+    name: The Cut LLC
+    spellings:
+      - The Cut LLC
+    decided_on: 2026-12-22
+  - key: state:DC:the-forget-company
+    name: The Forget Company
+    spellings:
+      - The Forget Company
+    decided_on: 2026-12-22
+  - key: state:DC:the-jarvis-company-llc
+    name: The Jarvis Company, LLC
+    spellings:
+      - The Jarvis Company, LLC
+    decided_on: 2026-12-22
+  - key: state:DC:truist-bank
+    name: Truist Bank
+    spellings:
+      - Truist Bank
+    decided_on: 2026-12-22
+  - key: state:DC:washington-gas-light-company-pac
+    name: Washington Gas Light Company PAC
+    spellings:
+      - Washington Gas Light Company PAC
+    decided_on: 2026-12-22

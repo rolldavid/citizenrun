@@ -123,7 +123,10 @@ describe('New York local Article 6 petitions', () => {
         },
         { ...general, date: '2027-03-16' },
       )[0]?.whereToFile,
-    ).toBeNull();
+    ).toMatchObject({
+      value: 'the office of the village clerk',
+      citation: { citation: 'N.Y. Election Law § 15-108(10)' },
+    });
     expect(tracks(town, { ...primary, party: 'other' })[0]?.whereToFile).toBeNull();
     expect(tracks(town, { ...primary, party: null })[0]?.whereToFile).toBeNull();
     expect(tracks(town, { ...primary, date: '2028-06-20' })[0]?.whereToFile).toBeNull();

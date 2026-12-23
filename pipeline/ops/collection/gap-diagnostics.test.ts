@@ -4,9 +4,13 @@ import { dispatchFor } from './dispatch.ts';
 import { bit, prepare } from './engine.ts';
 import type { Observation } from './feedback.ts';
 import {
+  CMS_FAILURE_REPORT_KEY,
+  CmsFailureReportSchema,
   classifyParserFailureReason,
   computeGapDiagnostics,
   createGapDiagnosticsAccumulator,
+  parseCmsFailureCounts,
+  parseCmsFailureToken,
   parseLocalFailureCounts,
   renderGapDiagnosticsMarkdown,
 } from './gap-diagnostics.ts';
@@ -514,5 +518,183 @@ describe('automated gap-closure priority diagnostics (ENG-09)', () => {
     expect(md).toContain('#### Automated gap-closure repair queue (party committees)');
     expect(md).toContain('| NY | sourcedRoster | party-precinct-committee | 20 |');
     expect(md).not.toMatch(/census:|party:NY|ny-council|ny-party/u);
+  });
+
+  it('tracks CMS family coverage and missing-website vs failed-crawl bottlenecks privacy-safely', () => {
+    const acc = createGapDiagnosticsAccumulator();
+    acc.addBodyDiscovery('OH', {
+      units: [
+        { kind: 'school_district', outcome: 'no_site', platform: null, tried: [] },
+        { kind: 'school_district', outcome: 'no_site', platform: null, tried: [] },
+        {
+          kind: 'school_district',
+          outcome: 'no_site',
+          platform: null,
+          tried: [{ result: 'unreachable' }],
+        },
+        { kind: 'school_district', outcome: 'no_body_pages', platform: 'finalsite', tried: [] },
+        { kind: 'school_district', outcome: 'body', platform: 'apptegy', tried: [] },
+        { kind: 'special_district', outcome: 'no_body_pages', platform: 'wordpress', tried: [] },
+        { kind: 'township', outcome: 'body', platform: 'townweb', tried: [] },
+      ],
+      bodies: [
+        { platform: 'apptegy', pages: [{ role: 'members' }] },
+        { platform: 'townweb', pages: [{ role: 'home' }] },
+      ],
+    });
+    acc.addBodyDiscovery('TX', {
+      units: [
+        { kind: 'school_district', outcome: 'no_body_pages', platform: 'edlio', tried: [] },
+        { kind: 'school_district', outcome: 'body', platform: 'blackboard', tried: [] },
+        { kind: 'city', outcome: 'body', platform: 'civicplus', tried: [] },
+        { kind: 'city', outcome: 'no_body_pages', platform: 'revize', tried: [] },
+        { kind: 'county', outcome: 'body', platform: 'granicus', tried: [] },
+        { kind: 'special_district', outcome: 'terms_held', platform: null, tried: [] },
+      ],
+      bodies: [
+        { platform: 'blackboard', pages: [{ role: 'home' }] },
+        { platform: 'civicplus', pages: [{ role: 'members' }] },
+        { platform: 'granicus', pages: [{ role: 'members' }] },
+      ],
+    });
+
+    const report = acc.finish();
+    const cd = report.crawlDiscovery;
+    expect(cd.totalUnits).toBe(13);
+    expect(cd.missingWebsite).toBe(2);
+    expect(cd.failedCrawl).toBe(2);
+    expect(cd.noBodyPages).toBe(4);
+    expect(cd.bodiesFound).toBe(5);
+    expect(cd.bodiesWithMembers).toBe(3);
+    expect(cd.bodiesWithoutMembers).toBe(2);
+    expect(cd.byCmsPlatform.map((c) => c.platform)).toEqual(
+      expect.arrayContaining([
+        'finalsite',
+        'apptegy',
+        'edlio',
+        'blackboard',
+        'civicplus',
+        'revize',
+        'granicus',
+        'wordpress',
+        'townweb',
+      ]),
+    );
+    expect(cd.failedCrawlReasons).toEqual([
+      { reason: 'terms_held', count: 1, states: 1, topState: 'TX' },
+      { reason: 'unreachable', count: 1, states: 1, topState: 'OH' },
+    ]);
+    expect(cd.topStates[0]).toMatchObject({
+      state: 'OH',
+      missingWebsite: 2,
+      failedCrawl: 1,
+      noBodyPages: 2,
+      bodiesWithoutMembers: 1,
+    });
+
+    const md = renderGapDiagnosticsMarkdown(report).join('\n');
+    expect(md).toContain('#### Website & crawl discovery bottlenecks');
+    expect(md).toContain('#### Governing-body CMS family coverage');
+    expect(md).toContain('| finalsite |');
+    expect(md).toContain('| apptegy |');
+    expect(md).toContain('| townweb |');
+    expect(md).not.toMatch(/https?:\/\/|census:/u);
+  });
+
+  it('aggregates CMS-family parser failure root causes without double-counting or PII and validates the persisted report schema', () => {
+    expect(classifyParserFailureReason('body_no_members')).toBe('parser-fix');
+    expect(classifyParserFailureReason('meeting_no_time')).toBe('parser-fix');
+    expect(classifyParserFailureReason('seat_unknown')).toBe('office-matching');
+    expect(classifyParserFailureReason('unit_unmatched')).toBe('unit-matching');
+
+    expect(parseCmsFailureToken('body_cms_civicplus_body_no_members')).toEqual({
+      cmsFamily: 'CivicPlus',
+      rootCause: 'body_no_members',
+      category: 'parser-fix',
+    });
+    expect(parseCmsFailureToken('cms_revize_meeting_no_time')).toEqual({
+      cmsFamily: 'Revize',
+      rootCause: 'meeting_no_time',
+      category: 'parser-fix',
+    });
+    expect(parseCmsFailureToken('cms_wordpress_seat_unknown')).toEqual({
+      cmsFamily: 'WordPress',
+      rootCause: 'seat_unknown',
+      category: 'office-matching',
+    });
+    expect(parseCmsFailureToken('cms_townweb_unit_unmatched')).toEqual({
+      cmsFamily: 'TownWeb',
+      rootCause: 'unit_unmatched',
+      category: 'unit-matching',
+    });
+    expect(parseCmsFailureToken('cms_unknown_body_no_members')).toBeNull();
+
+    const okChecks = [
+      {
+        name: 'rosters',
+        detail:
+          'body_no_members=15 body_cms_civicplus_body_no_members=10 body_cms_revize_meeting_no_time=6 cms_wordpress_seat_unknown=4 cms_townweb_unit_unmatched=3',
+      },
+    ];
+    const moChecks = [
+      {
+        name: 'rosters',
+        detail:
+          'body_no_members=8 body_cms_civicplus_body_no_members=8 body_cms_granicus_body_no_members=2 cms_boarddocs_body_no_members=5 cms_simbli_meeting_no_time=3',
+      },
+    ];
+
+    expect(parseCmsFailureCounts(okChecks)).toEqual([
+      { cmsFamily: 'CivicPlus', rootCause: 'body_no_members', count: 10 },
+      { cmsFamily: 'Revize', rootCause: 'meeting_no_time', count: 6 },
+      { cmsFamily: 'WordPress', rootCause: 'seat_unknown', count: 4 },
+      { cmsFamily: 'TownWeb', rootCause: 'unit_unmatched', count: 3 },
+    ]);
+
+    const acc = createGapDiagnosticsAccumulator();
+    acc.addParserDiagnostics('OK', parseLocalFailureCounts(okChecks));
+    acc.addParserDiagnostics('MO', parseLocalFailureCounts(moChecks));
+    const report = acc.finish();
+
+    // Global parserFailures counts body_no_members=23 without double-counting cms_* tokens.
+    expect(report.parserFailures.totalCount).toBe(23);
+    expect(report.cmsFailures.totalCount).toBe(41);
+    expect(report.cmsFailures.byCmsFamily[0]).toEqual({
+      cmsFamily: 'CivicPlus',
+      totalCount: 18,
+      states: 2,
+      topRootCause: 'body_no_members',
+      byRootCause: { body_no_members: 18 },
+    });
+    expect(report.cmsFailures.topPatterns[0]).toEqual({
+      cmsFamily: 'CivicPlus',
+      rootCause: 'body_no_members',
+      category: 'parser-fix',
+      count: 18,
+      states: 2,
+      topState: 'OK',
+      topStateCount: 10,
+    });
+
+    const persisted = CmsFailureReportSchema.parse({
+      version,
+      day,
+      summary: report.cmsFailures,
+    });
+    expect(CMS_FAILURE_REPORT_KEY).toBe('reports/collection/v2/parser-failures.json');
+    expect(persisted.summary.byCmsFamily.map((f) => f.cmsFamily)).toEqual([
+      'CivicPlus',
+      'Revize',
+      'BoardDocs',
+      'WordPress',
+      'Simbli',
+      'TownWeb',
+      'Granicus',
+    ]);
+
+    const md = renderGapDiagnosticsMarkdown(report).join('\n');
+    expect(md).toContain('#### Parser failure root causes by CMS family');
+    expect(md).toContain('| CivicPlus | 18 | 2 | body_no_members | body_no_members=18 |');
+    expect(md).not.toMatch(/https?:|census:/u);
   });
 });

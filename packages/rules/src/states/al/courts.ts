@@ -215,6 +215,12 @@ const DECLINE_71 = cite(
   'The deadline for persons who do not wish to accept nomination in a primary is 71 days before the date of the election. [§ 17-6-21(c)]',
   '2025-01-01',
 );
+const GENERAL_WITHDRAWAL_71 = cite(
+  'Ala. Code § 17-6-21(c)',
+  CALENDAR_2026,
+  'The last day candidates can withdraw their name from ballot is 71 days before the date of the election. [§ 17-6-21(c)]',
+  '2025-01-01',
+);
 
 const FIVE_PM = '17:00';
 const STATE_CHAIRMAN = 'the state party chairman';
@@ -244,7 +250,7 @@ function partyPrimaryTrack(office: OfficeRef, primary: IsoDate): TrackOut {
     petitionDue: null,
     // The qualifying fee is the party's to set; no read source states it.
     fee: null,
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: DECLARATION },
     alternatives: [],
     whereToFile: {
       value: countyOffice(office) ? COUNTY_CHAIRMAN : STATE_CHAIRMAN,
@@ -295,7 +301,10 @@ function independentTrack(office: OfficeRef, election: IsoDate): TrackOut {
       value: countyOffice(office) ? PROBATE_JUDGE : SECRETARY,
       citation: PETITION_WHERE,
     },
-    withdrawalDeadline: null,
+    withdrawalDeadline:
+      Number(election.slice(0, 4)) >= 2025
+        ? { value: daysBefore(election, 71), citation: GENERAL_WITHDRAWAL_71 }
+        : null,
   };
 }
 

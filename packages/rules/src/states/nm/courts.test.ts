@@ -491,24 +491,35 @@ describe('New Mexico courts part', () => {
       base: 'last_governor',
     });
     expect(petition?.signatures?.citation.citation).toBe('NMSA 1978, § 1-8-33(B)');
+    expect(petition?.fee?.value).toEqual({ kind: 'none' });
     if (petition?.signatures) {
       expect(evaluateSignatures(petition.signatures.value, { office: appeals })).toBeNull();
     }
     const [district] = tracks(firstDistrict, PRIMARY_2028);
     expect(district?.signatures?.citation.citation).toBe('NMSA 1978, § 1-8-33(C)');
+    expect(district?.fee?.value).toEqual({ kind: 'none' });
     // A judicial independent needs two-thirds of two percent: no rule kind states it, not known yet.
-    const [independent] = tracks(firstDistrict, {
+    const [independent, genWriteIn] = tracks(firstDistrict, {
       date: '2028-11-07',
       kind: 'general',
       party: null,
     });
+    expect(independent?.fee?.value).toEqual({ kind: 'none' });
     expect(independent?.signatures).toBeNull();
+    expect(genWriteIn?.fee?.value).toEqual({ kind: 'none' });
+    const [retention] = tracks(firstDistrict, {
+      date: '2028-11-07',
+      kind: 'retention',
+      party: null,
+    });
+    expect(retention?.signatures?.value).toEqual({ kind: 'none' });
     // Before Laws 2023, ch. 39 the sections were not read: no signature rule is given.
     const [old] = tracks(firstDistrict, {
       date: '2022-06-07',
       kind: 'primary',
       party: 'democratic',
     });
+    expect(old?.fee).toBeNull();
     expect(old?.signatures).toBeNull();
     expect(ELECTION_CHANGES_2023).toBe('2023-06-16');
   });

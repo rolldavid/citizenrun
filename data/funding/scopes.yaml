@@ -37,6 +37,14 @@
   totals_as_filed: false
   state_site_url: https://cf.ncsbe.gov/CFTxnLkup/AdvancedSearch
   statewide: true
+- scope: LA
+  topic_lines_live: false
+  window_rule: election_cycle_by_chamber
+  topics_matched_on: null
+  official_hosts: [www.ethics.la.gov]
+  totals_as_filed: true
+  state_site_url: https://www.ethics.la.gov/CampaignFinanceSearch/
+  statewide: true
 - scope: AR
   topic_lines_live: false
   window_rule: two_year_dated
@@ -118,6 +126,14 @@
   totals_as_filed: false
   state_site_url: https://cfrs.sos.nd.gov/public/home
   statewide: true
+- scope: PA
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [www.pa.gov]
+  totals_as_filed: false
+  state_site_url: https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance
+  statewide: true
 - scope: UT
   topic_lines_live: false
   window_rule: two_year_dated
@@ -177,3 +193,12 @@
   state_site_url: https://www.nyccfb.info/FTMSearch/Home/FTMSearch
   local:
     jurisdictions: [census:194805]
+- scope: TX-AUS
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [datahub.austintexas.gov, data.austintexas.gov]
+  totals_as_filed: false
+  state_site_url: https://datahub.austintexas.gov/City-Government/Campaign-Finance-Transaction-Detail/g4yx-aw9r
+  local:
+    jurisdictions: [census:176394]

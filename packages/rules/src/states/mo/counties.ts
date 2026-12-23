@@ -195,7 +195,7 @@ function partyPrimaryTrack(year: number): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'fixed', cents: COUNTY_FEE_CENTS } as const, COUNTY_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' } as const, DECLARATION_CLOSES),
     alternatives: [OTHER_WAIVER],
     whereToFile: computed('County election authority', COUNTY_ELECTION_AUTHORITY),
     withdrawalDeadline: computed(
@@ -237,7 +237,7 @@ function writeInTrack(general: IsoDate): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' } as const, WRITE_IN_DEADLINE),
     alternatives: [],
     whereToFile: computed('County election authority', WRITE_IN_DEADLINE),
     withdrawalDeadline: null,

@@ -308,7 +308,7 @@ describe('Illinois party family', () => {
           });
         } else
           expect(t).toMatchObject({
-            signatures: null,
+            signatures: t.track === 'write_in' ? 0 : null,
             petition_opens: null,
             petition_due: null,
             fee_cents: null,

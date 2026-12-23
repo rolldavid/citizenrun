@@ -2386,12 +2386,19 @@ describe('the state, local and lobbying reference files', () => {
     expect(funding.ldaRegistrants).toEqual([]);
     expect(funding.form3lThresholds.length).toBeGreaterThan(0);
     expect([...funding.stateDonors.keys()].sort()).toEqual([
+      'AZ',
       'CA',
+      'CA-LAC',
+      'CA-SF',
+      'DC',
       'IA',
       'KS',
+      'LA',
       'MA',
       'MN',
+      'PA',
       'TX',
+      'TX-AUS',
       'UT',
       'WA',
       'WI',
@@ -2420,6 +2427,7 @@ describe('the state, local and lobbying reference files', () => {
       'TX',
       'VA',
       'NC',
+      'LA',
       'AR',
       'AZ',
       'CA',
@@ -2430,6 +2438,7 @@ describe('the state, local and lobbying reference files', () => {
       'MA',
       'MN',
       'ND',
+      'PA',
       'UT',
       'VT',
       'WI',
@@ -2437,6 +2446,7 @@ describe('the state, local and lobbying reference files', () => {
       'CA-LAC',
       'CA-SF',
       'NY-NYC',
+      'TX-AUS',
     ]);
     for (const scope of states) {
       expect(scope.topic_lines_live).toBe(false);

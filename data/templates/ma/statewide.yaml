@@ -142,7 +142,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
       quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
       citation: 'M.G.L. c. 53, § 2'
-    powers: []
+    powers:
+      - power: public-fund-investment
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'The governor, and in his absence the lieutenant governor, shall be president of the council, but shall have no vote in council: and the lieutenant governor shall always be a member of the council except when the chair of the governor shall be vacant.'
+        citation: 'Mass. Const. pt. 2, c. 2, § 2, art. II; treasury warrants: pt. 2, c. 2, § 1, art. XI'
     pay: null
     pay_range: null
     benefits: null
@@ -426,7 +431,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
       quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
       citation: 'M.G.L. c. 53, § 2'
-    powers: []
+    powers:
+      - power: public-fund-investment
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter11/Section12'
+        quote: 'The department of the state auditor shall audit the accounts, programs, activities and functions directly related to the aforementioned accounts of all departments, offices, commissions, institutions and activities of the commonwealth, including those of districts and authorities created by the general court and the general court itself'
+        citation: 'M.G.L. c. 11, § 12'
     pay: null
     pay_range: null
     benefits: null

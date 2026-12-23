@@ -478,13 +478,33 @@ describe('Maine statute pass, county', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The registers' entries give no powers (no power id names recording deeds or probate
-    // records) and county-row-other has no national default, so they have no rows.
-    for (const key of ['register-of-deeds', 'register-of-probate']) {
-      expect(countyEntry(key).powers, key).toEqual([]);
-    }
-    expect(powerRows(CUMBERLAND_COUNTY, 'Cumberland County Register of Deeds')).toEqual([]);
-    expect(powerRows(CUMBERLAND_COUNTY, 'Cumberland County Register of Probate')).toEqual([]);
+    // The register of deeds establishes deputy salaries under 33 M.R.S. § 605, and the register of
+    // probate sets deputy salaries (18-C M.R.S. § 1-506) and collects and remits probate fees
+    // (4 M.R.S. § 301).
+    expect(countyEntry('register-of-deeds').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['public-employee-bargaining', 1],
+    ]);
+    expect(countyEntry('register-of-probate').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['public-employee-bargaining', 1],
+      ['public-fund-investment', 1],
+    ]);
+    expect(
+      powerRows(CUMBERLAND_COUNTY, 'Cumberland County Register of Deeds').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+      ]),
+    ).toEqual([['public-employee-bargaining', 1, `${STATUTES}33/title33sec605.html`]]);
+    expect(
+      powerRows(CUMBERLAND_COUNTY, 'Cumberland County Register of Probate').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+      ]),
+    ).toEqual([
+      ['public-employee-bargaining', 1, `${STATUTES}18-C/title18-Csec1-506.html`],
+      ['public-fund-investment', 1, `${STATUTES}4/title4sec301.html`],
+    ]);
     // A commissioner entry with statute powers carries no default the statute pass could not
     // quote: Maine's county law grants the board no zoning, building code, tax abatement, wage
     // standard or health department power, so those national defaults are gone.

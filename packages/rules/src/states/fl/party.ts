@@ -152,7 +152,7 @@ function qualifyingTrack(primary: IsoDate): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, QUALIFYING),
     alternatives: [],
     whereToFile: computed('the supervisor of elections or the Department of State', QUALIFYING),
     withdrawalDeadline: null,

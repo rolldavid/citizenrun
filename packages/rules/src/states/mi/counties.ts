@@ -304,7 +304,7 @@ function nominatingPetition(
     petitionOpens: null,
     petitionDue: null,
     fee,
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: fee.citation },
     alternatives:
       petition === null
         ? []

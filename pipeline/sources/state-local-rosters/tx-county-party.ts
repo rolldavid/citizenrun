@@ -76,11 +76,83 @@ export const TX_COMAL_CFG: TxCountyPartyConfig = {
   quotePrefix: 'Precinct Chairs | Comal Democratic Party',
 };
 
+export const TX_BEXAR_GOP_CFG: TxCountyPartyConfig = {
+  key: 'tx-bexar-republican-precinct-chairs',
+  county: 'Bexar',
+  fips: '48029',
+  party: 'republican',
+  partyLabel: 'Republican',
+  url: 'https://bexargop.org/our-county-party/county-precinct-chairs/',
+  host: 'bexargop.org',
+  quotePrefix: 'Republican Party of Bexar County',
+};
+
+export const TX_BRAZOS_GOP_CFG: TxCountyPartyConfig = {
+  key: 'tx-brazos-republican-precinct-chairs',
+  county: 'Brazos',
+  fips: '48041',
+  party: 'republican',
+  partyLabel: 'Republican',
+  url: 'https://brazosgop.org/PrecinctChairs',
+  host: 'brazosgop.org',
+  quotePrefix: 'Republican Party of Brazos County Precinct Chairs',
+};
+
+export const TX_SMITH_GOP_CFG: TxCountyPartyConfig = {
+  key: 'tx-smith-republican-precinct-chairs',
+  county: 'Smith',
+  fips: '48423',
+  party: 'republican',
+  partyLabel: 'Republican',
+  url: 'https://smithcountytxgop.com/precinct-chairs/',
+  host: 'smithcountytxgop.com',
+  quotePrefix: 'Precinct Chairs – Smith County Republican Party',
+};
+
+export const TX_ELLIS_GOP_CFG: TxCountyPartyConfig = {
+  key: 'tx-ellis-republican-precinct-chairs',
+  county: 'Ellis',
+  fips: '48139',
+  party: 'republican',
+  partyLabel: 'Republican',
+  url: 'https://elliscountygop.org/precincts',
+  host: 'elliscountygop.org',
+  quotePrefix: 'Ellis County GOP Precinct Chairs',
+};
+
+export const TX_RANDALL_GOP_CFG: TxCountyPartyConfig = {
+  key: 'tx-randall-republican-precinct-chairs',
+  county: 'Randall',
+  fips: '48381',
+  party: 'republican',
+  partyLabel: 'Republican',
+  url: 'https://randallcountygop.com/precinct-chairs/',
+  host: 'randallcountygop.com',
+  quotePrefix: 'Precinct Chairs – Randall County GOP',
+};
+
+export const TX_KENDALL_GOP_CFG: TxCountyPartyConfig = {
+  key: 'tx-kendall-republican-precinct-chairs',
+  county: 'Kendall',
+  fips: '48259',
+  party: 'republican',
+  partyLabel: 'Republican',
+  url: 'https://www.kcrptx.com/precinct-chairs',
+  host: 'www.kcrptx.com',
+  quotePrefix: 'Precinct Chairs — Kendall County Republican Party',
+};
+
 export const TX_COUNTY_PARTY_CONFIGS: readonly TxCountyPartyConfig[] = [
   TX_DENTON_CFG,
   TX_MCLENNAN_CFG,
   TX_BASTROP_CFG,
   TX_COMAL_CFG,
+  TX_BEXAR_GOP_CFG,
+  TX_BRAZOS_GOP_CFG,
+  TX_SMITH_GOP_CFG,
+  TX_ELLIS_GOP_CFG,
+  TX_RANDALL_GOP_CFG,
+  TX_KENDALL_GOP_CFG,
 ] as const;
 
 const byKey = new Map(TX_COUNTY_PARTY_CONFIGS.map((c) => [c.key, c]));

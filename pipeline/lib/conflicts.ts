@@ -86,7 +86,11 @@ const CONFLICT_STAGES = [
   's09-people',
   's09-local',
   's11-lean',
+  's10-derive',
 ] as const satisfies readonly StageId[];
+
+/** A stage whose conflicts file is read: only these may write one, so no file goes uncounted. */
+export type ConflictStage = (typeof CONFLICT_STAGES)[number];
 
 function compareRows(a: ConflictRow, b: ConflictRow): number {
   for (const [left, right] of [
@@ -107,7 +111,7 @@ function compareRows(a: ConflictRow, b: ConflictRow): number {
  */
 export async function writeConflicts(
   ctx: Pick<RunContext, 'bucket'>,
-  stage: StageId,
+  stage: ConflictStage,
   state: string,
   rows: readonly ConflictRow[],
 ): Promise<{ key: string; rows: number }> {
@@ -122,8 +126,8 @@ export async function readConflicts(
   ctx: Pick<RunContext, 'bucket'>,
   state: string,
   present?: ReadonlySet<string>,
-): Promise<readonly (ConflictRow & { readonly stage: StageId })[]> {
-  const out: (ConflictRow & { stage: StageId })[] = [];
+): Promise<readonly (ConflictRow & { readonly stage: ConflictStage })[]> {
+  const out: (ConflictRow & { stage: ConflictStage })[] = [];
   for (const stage of CONFLICT_STAGES) {
     const key = bucketKeys.conflictsReport(stage, state);
     if (present && !present.has(key)) continue;

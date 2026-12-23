@@ -144,7 +144,7 @@ function track(
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, whereToFile.citation),
     alternatives: [],
     whereToFile,
     withdrawalDeadline: withdrawal,

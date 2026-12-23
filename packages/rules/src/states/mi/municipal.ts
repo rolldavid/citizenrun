@@ -414,7 +414,7 @@ function townshipPetition(office: OfficeRef, primary: IsoDate, holidays: StateHo
     whereToFile: 'the township clerk',
     whereCitation: TOWNSHIP_PETITION,
     fee: { value: { kind: 'fixed', cents: TOWNSHIP_FEE_CENTS }, citation: TOWNSHIP_FEE },
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: TOWNSHIP_FEE },
     alternatives:
       petition === null ? [] : [{ kind: 'petition_in_lieu_of_fee', signatures: petition }],
     holidays,

@@ -235,6 +235,34 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   ];
 }
 
+const HAMILTON_GUIDE =
+  'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx';
+const CODE_2026 =
+  'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf';
+const NO_FEE: Citation = {
+  citation: 'Tenn. Code Ann. § 2-5-101',
+  sourceUrl: HAMILTON_GUIDE,
+  quote: 'The State of Tennessee does not use filing fees.',
+  validFrom: '2022-01-01',
+  validTo: null,
+};
+const SIGNERS: Citation = {
+  citation: 'Tenn. Code Ann. § 2-5-101(b)',
+  sourceUrl: HAMILTON_GUIDE,
+  quote: 'Requires 25 valid signatures (excluding the candidate) of eligible voters.',
+  validFrom: '2022-01-01',
+  validTo: null,
+};
+const WHERE_COUNTY: Citation = {
+  citation: 'Tenn. Code Ann. § 2-5-104(a)',
+  sourceUrl: CODE_2026,
+  quote:
+    "Each independent or primary candidate, other than those filing under § 2-5-103, and those filing under subsection (b) or subsection (c), shall file the candidate's original nominating petition with the chair or the administrator of elections of the county election commission in the county in which the candidate is a resident and shall file certified duplicates of the nominating petition with the chairs or administrators of the county election commissions in all counties wholly or partially within the area served by the office which the candidate seeks.",
+  validFrom: '2022-01-01',
+  validTo: null,
+};
+const SIGNERS_REQUIRED = 25;
+
 /**
  * The candidate of an office no party nominated at the county primary qualifies for the August
  * general election by the calendar's qualifying deadline, at noon.
@@ -263,11 +291,11 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
         value: election.petitionOpens,
         citation: cite(election, election.quotes.petitions),
       },
-      petitionDue: null,
-      fee: null,
-      signatures: null,
+      petitionDue: { value: election.qualifyingDeadline, citation: qualifying },
+      fee: { value: { kind: 'none' }, citation: NO_FEE },
+      signatures: { value: { kind: 'fixed', count: SIGNERS_REQUIRED }, citation: SIGNERS },
       alternatives: [],
-      whereToFile: null,
+      whereToFile: { value: 'the county election commission', citation: WHERE_COUNTY },
       withdrawalDeadline: {
         value: election.withdrawalDeadline,
         citation: cite(election, election.quotes.withdrawal),

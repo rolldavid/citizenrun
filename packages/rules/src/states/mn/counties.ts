@@ -283,7 +283,7 @@ function writeInTrack(general: IsoDate): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed<SignatureRule>({ kind: 'none' }, rule.citation),
     alternatives: [],
     whereToFile: computed('the filing office for the office sought', rule.citation),
     withdrawalDeadline: null,

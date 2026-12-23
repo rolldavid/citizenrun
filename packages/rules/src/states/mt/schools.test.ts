@@ -223,7 +223,8 @@ describe('MT school and education rules', () => {
       '2025-04-03',
       '17:00',
     ]);
-    expect(before?.fee).toBeNull();
+    expect(before?.fee?.value).toEqual({ kind: 'none' });
+    expect(before?.fee?.citation.citation).toBe('MCA 20-3-311; MCA 13-10-202(6)');
     // 2026: 145 days before 5 May is Thursday 11 December 2025; 85 days before is Monday 9 February.
     const [after] = trusteeTracks('2026-05-05');
     expect([

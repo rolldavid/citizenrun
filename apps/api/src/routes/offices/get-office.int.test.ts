@@ -869,6 +869,8 @@ describe('GET /v1/offices/:idOrSlug scores', () => {
       population18: { checkedAt: E3_CHECKED_AT },
       deadline: e3Proof('deadline'),
     },
+    state: 'ZZ',
+    votesModels: null,
   };
 
   it('signed in with issues, impact equals the SQL', async () => {

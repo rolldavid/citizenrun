@@ -63,6 +63,12 @@ function cite(
   return { citation, sourceUrl, quote, validFrom, validTo };
 }
 
+const PETITION_NO_FEE = cite(
+  'South Carolina Election Commission, Candidates',
+  SEC_CANDIDATES,
+  'Generally, there are no filing fees for petition candidates. However, it is possible for a local jurisdiction, such as a municipality, to require a filing fee in addition to a petition.',
+);
+
 function computed<T>(value: T, citation: Citation): Computed<T> {
   return { value, citation };
 }
@@ -312,7 +318,7 @@ function partyPrimaryTrack(
     petitionOpens: null,
     petitionDue: null,
     fee: primaryFee(office, period.fee),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, period.period),
     alternatives: [],
     whereToFile: filesWithState(office)
       ? computed(STATE_ELECTION_COMMISSION, FILE_WITH_SEC)
@@ -336,7 +342,7 @@ function independentTrack(office: OfficeRef, contest: ContestRef): TrackOut {
     closesTime: computed('12:00', PETITION_DUE),
     petitionOpens: null,
     petitionDue: dueOn,
-    fee: null,
+    fee: computed({ kind: 'none' }, PETITION_NO_FEE),
     // Five percent of the area's registered electors, but never more than 10,000 (7-11-70): the cap
     // has no SignatureRule form, so the count is left unset rather than stated without it.
     signatures: null,

@@ -131,7 +131,7 @@ function waterOneTracks(contest: ContestRef, holidays: StateHolidays): readonly 
       petitionDue: null,
       // No section read sets a filing fee for the water district board: not known yet.
       fee: null,
-      signatures: null,
+      signatures: computed({ kind: 'none' }, WATER_ONE_WHERE),
       alternatives: [],
       whereToFile: computed('the county election officer', WATER_ONE_WHERE),
       withdrawalDeadline: computed(closes.value, WATER_ONE_WITHDRAWAL),

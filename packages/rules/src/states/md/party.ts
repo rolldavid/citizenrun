@@ -278,7 +278,7 @@ function certificateTrack(primary: IsoDate, holidays: StateHolidays): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed<FeeRule>({ kind: 'fixed', cents: FEE_CENTS }, CENTRAL_COMMITTEE_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' } as const, rule.citation),
     alternatives: [],
     whereToFile: computed('The local board of elections of the county', LOCAL_BOARD),
     withdrawalDeadline: withdrawal,

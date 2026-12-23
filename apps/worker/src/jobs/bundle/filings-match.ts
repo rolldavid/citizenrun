@@ -164,11 +164,21 @@ export const filingsMatch: JobDefinition<'filings.match'> = {
     }
     const { result, recheck } = locked.value;
     await recordMatchReceipt(ctx, row.version, result, recheck);
-    // Counts and enum values only: no name, filing key or office.
+    const { matcher } = result;
+    if (matcher.status === 'unusable') {
+      ctx.log.warn('filings.matcher_unusable', {
+        bundleId: row.id,
+        version: matcher.version,
+        reason: matcher.reason,
+      });
+    }
+    // Counts, enum values and the model version only: no name, filing key, office or coefficient.
     ctx.log.info('filings.matched', {
       bundleId: row.id,
       status: result.status,
       ...result.match,
+      matcher: matcher.status,
+      matcherVersion: matcher.version,
     });
   },
 };

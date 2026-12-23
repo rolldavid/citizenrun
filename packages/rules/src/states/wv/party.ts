@@ -280,7 +280,7 @@ function partyPrimaryTrack(committee: Committee, contest: ContestRef, year: numb
     petitionOpens: null,
     petitionDue: null,
     fee,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, filing.window),
     alternatives:
       fee === null
         ? []

@@ -58,7 +58,12 @@ government_types:
         schedule: 'fl_muni_charter'
         track_set: 'fl_muni_local_filing'
         partisan: null
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.jacksonville.gov/departments/duval-legislative-delegation/civics-101'
+            quote: 'The Mayor administers, supervises and controls all departments and division of the executive branch except those headed by other elected officials. He prepares and submits an annual budget the City Council.'
+            citation: 'City of Jacksonville, Civics 101'
         pay:
           local: true
         pay_range: null
@@ -266,7 +271,22 @@ government_types:
         schedule: 'fl_muni_charter'
         track_set: 'fl_muni_local_filing'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.miami.gov/files/assets/public/v/1/document-resources/pdf-docs/city-attorney/legal-opinions/2003/015-relative-powers-and-duties-of-city-commission-and-city-manager-under-citys-mayor-city-commissioner-form-of-government.pdf'
+            quote: '(5) The mayor shall, within ten days of final adoption by the city commission, have veto authority over any legislative, quasi-judicial, zoning, master plan or'
+            citation: 'City of Miami Charter § 4(g)(5) (City Attorney Opinion 03-015, Exhibit A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.miami.gov/files/assets/public/v/1/document-resources/pdf-docs/city-attorney/legal-opinions/2003/015-relative-powers-and-duties-of-city-commission-and-city-manager-under-citys-mayor-city-commissioner-form-of-government.pdf'
+            quote: 'land use decision of the city commission, including the budget or any particular component contained therein which was approved by the city commission; provided, however that if any revenue item is vetoed, an expenditure item in the same or greater dollar amount must also be vetoed.'
+            citation: 'City of Miami Charter § 4(g)(5) (City Attorney Opinion 03-015, Exhibit A)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.miami.gov/files/assets/public/v/1/document-resources/pdf-docs/city-attorney/legal-opinions/2003/015-relative-powers-and-duties-of-city-commission-and-city-manager-under-citys-mayor-city-commissioner-form-of-government.pdf'
+            quote: 'land use decision of the city commission, including the budget or any particular component contained therein which was approved by the city commission; provided, however that if any revenue item is vetoed, an expenditure item in the same or greater dollar amount must also be vetoed.'
+            citation: 'City of Miami Charter § 4(g)(5) (City Attorney Opinion 03-015, Exhibit A)'
         pay:
           local: true
         pay_range: null
@@ -420,7 +440,12 @@ government_types:
         schedule: 'fl_muni_charter'
         track_set: 'fl_muni_local_filing'
         partisan: null
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.tampa.gov/sites/default/files/document/2026/submit-remediated-tampa-acfr-2026.pdf'
+            quote: "The Mayor is responsible for administering the City Council's policies and ordinances, overseeing the day-to-day operations of the City, preparing the annual budget, submitting it to the City Council for approval, and nominating department heads for City Council approval."
+            citation: 'City of Tampa, Annual Comprehensive Financial Report (2026), Letter of Transmittal'
         pay:
           local: true
         pay_range: null
@@ -909,7 +934,27 @@ government_types:
         schedule: 'fl_muni_charter'
         track_set: 'fl_muni_local_filing'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.orlando.gov/files/sharedassets/public/v/1/documents/obfs/bond-disclosures/bond-disclosure-supplement-for-the-fiscal-year-ending-9-30-23-final.pdf'
+            quote: "In addition to serving as presiding officer and as a voting member of the City Council, the Mayor's responsibilities include the enforcement of laws, control of City departments and divisions, appointment and removal of officers and employees, supervision of City property and negotiations of contracts. The Mayor makes recommendations for creation of ordinances and resolutions to the City Council and presents the annual budget for approval."
+            citation: 'City of Orlando, Bond Disclosure Supplement (FY 2023), Management of the City'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.orlando.gov/files/sharedassets/public/v/1/documents/obfs/bond-disclosures/bond-disclosure-supplement-for-the-fiscal-year-ending-9-30-23-final.pdf'
+            quote: "In addition to serving as presiding officer and as a voting member of the City Council, the Mayor's responsibilities include the enforcement of laws, control of City departments and divisions, appointment and removal of officers and employees, supervision of City property and negotiations of contracts. The Mayor makes recommendations for creation of ordinances and resolutions to the City Council and presents the annual budget for approval."
+            citation: 'City of Orlando, Bond Disclosure Supplement (FY 2023), Management of the City'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.orlando.gov/files/sharedassets/public/v/1/documents/obfs/bond-disclosures/bond-disclosure-supplement-for-the-fiscal-year-ending-9-30-23-final.pdf'
+            quote: "In addition to serving as presiding officer and as a voting member of the City Council, the Mayor's responsibilities include the enforcement of laws, control of City departments and divisions, appointment and removal of officers and employees, supervision of City property and negotiations of contracts."
+            citation: 'City of Orlando, Bond Disclosure Supplement (FY 2023), Management of the City'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.orlando.gov/files/sharedassets/public/v/1/documents/obfs/bond-disclosures/bond-disclosure-supplement-for-the-fiscal-year-ending-9-30-23-final.pdf'
+            quote: 'The Mayor is the Chief Executive Officer with nine departments reporting to him: Business & Financial Services; Economic Development; Families, Parks and Recreation; Fire; Housing and Community Development; Orlando Venues; Police; Transportation; and Public Works.'
+            citation: 'City of Orlando, Bond Disclosure Supplement (FY 2023), Management of the City'
         pay:
           local: true
         pay_range: null

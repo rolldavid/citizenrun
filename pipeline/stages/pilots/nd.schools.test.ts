@@ -47,7 +47,11 @@ const SCHOOL_UNITS = [MINOT, MANDAN, DICKINSON, NEDROSE, EARL, MINOT_AFB] as con
 /** This family's office keys. */
 const OWN_KEYS: ReadonlySet<string> = new Set([
   'superintendent-of-public-instruction',
+  'bismarck-school-board',
+  'west-fargo-school-board',
+  'fargo-school-board',
   'minot-school-board',
+  'grand-forks-school-board',
   'mandan-school-board',
   'dickinson-school-board',
   'school-board',
@@ -161,7 +165,11 @@ describe('North Dakota school and education boards fragment', () => {
     const entries = [...template.statewide.filter((o) => OWN_KEYS.has(o.key)), ...schoolEntries()];
     expect(entries.map((o) => o.key)).toEqual([
       'superintendent-of-public-instruction',
+      'bismarck-school-board',
+      'west-fargo-school-board',
+      'fargo-school-board',
       'minot-school-board',
+      'grand-forks-school-board',
       'mandan-school-board',
       'dickinson-school-board',
       'school-board',
@@ -205,7 +213,11 @@ describe('North Dakota school and education boards fragment', () => {
         .filter((o) => o.office_type === 'school-board' && o.placeholder !== true)
         .map((o) => o.applies_to?.name_pattern),
     ).toEqual([
+      '^Bismarck Public School District 1$',
+      '^West Fargo Public School District 6$',
+      '^Fargo Public School District 1$',
       '^Minot Public School District 1$',
+      '^Grand Forks Public School District 1$',
       '^Mandan Public School District 1$',
       '^Dickinson Public School District 1$',
     ]);
@@ -369,7 +381,11 @@ describe('North Dakota statute pass, school', () => {
   const CODE = (chapter: string) => `https://ndlegis.gov/cencode/${chapter}.pdf`;
   const ARTICLE = (n: string) => `https://ndlegis.gov/constit/a${n}.pdf`;
   const BOARD_KEYS = [
+    'bismarck-school-board',
+    'west-fargo-school-board',
+    'fargo-school-board',
     'minot-school-board',
+    'grand-forks-school-board',
     'mandan-school-board',
     'dickinson-school-board',
     'school-board',

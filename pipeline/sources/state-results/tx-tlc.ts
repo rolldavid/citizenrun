@@ -174,7 +174,7 @@ export function txTlcDatesForArchives(archives: readonly TxTlcArchive[]): readon
   return [...dates].sort();
 }
 
-/** Picks the best TLC VTD archive covering `date` (preferring the matching vintage year's general archive). */
+/** Picks the best TLC VTD archive covering `date` (preferring an exact-year primary archive for primaries, else the newest general archive covering `year`). */
 export function txTlcArchiveForDate(
   archives: readonly TxTlcArchive[],
   date: string,
@@ -183,7 +183,11 @@ export function txTlcArchiveForDate(
   if (plan === null) return null;
   const year = Number(date.slice(0, 4));
   const isPrimary = plan.length > 1;
-  // Prefer the newest general archive covering `year` (it holds all elections 2012..vintage).
+  if (isPrimary) {
+    const exactPrimary = archives.find((a) => a.kind === 'primary' && a.year === year);
+    if (exactPrimary !== undefined) return exactPrimary;
+  }
+  // Prefer the newest general archive covering `year` (it holds prior elections up to its vintage).
   const generals = archives
     .filter((a) => a.kind === 'general' && a.year >= year)
     .sort((a, b) => b.year - a.year);
@@ -208,7 +212,7 @@ const PARTY_LABELS: Readonly<Record<string, string>> = Object.freeze({
 /** Extracts a district number from a Texas Legislative Council office label, or null. */
 export function txDistrictText(office: string): string | null {
   const trailing =
-    /^(?:U\.S\.\s+Rep|State\s+Sen|State\s+Rep|RR\s+Comm|CCA|Supreme\s+Court|SBOE|Dist(?:rict)?\s+(?:Judge|Atty|Attorney)|.+?\s+(?:Co\s+Comm|Constable|JP|Justice\s+of\s+the\s+Peace))\s+(\d{1,3}[A-Z]?)$/iu.exec(
+    /^(?:U\.S\.\s+Rep|State\s+Sen|State\s+Rep|RR\s+Comm|CCA|Supreme\s+Court|SBOE|District\s+(?:Judge|Attorney)|Dist\.?\s+(?:Judge|Atty|Attorney)|DA|(?:.+?\s+)?(?:Co\.?\s+Comm|County\s+Comm(?:issioner)?|Constable|JP|Justice\s+of\s+the\s+Peace))(?:\s+(?:Pct\.?|Precinct|Dist\.?|District))?\s+(\d{1,3}[A-Z]?)$/iu.exec(
       office,
     );
   if (trailing?.[1] !== undefined) return trailing[1];
@@ -264,7 +268,10 @@ export function parseTxTlcCsv(
   if (
     header === undefined ||
     header.length !== TX_TLC_COLUMNS.length ||
-    header.some((cell, index) => cleanCell(cell) !== TX_TLC_COLUMNS[index])
+    header.some(
+      (cell, index) =>
+        cleanCell(cell).toLowerCase() !== (TX_TLC_COLUMNS[index] ?? '').toLowerCase(),
+    )
   ) {
     throw new ResultsFormatError(SOURCE_ID, 'the export has a header the reader does not know');
   }
@@ -274,7 +281,8 @@ export function parseTxTlcCsv(
     const office = cleanCell(row[5]);
     const rawName = cleanCell(row[6]);
     const rawParty = cleanCell(row[7]).toUpperCase();
-    const votes = countCell(SOURCE_ID, row[9]);
+    const rawVotes = cleanCell(row[9]).replaceAll(',', '').replace(/\.0+$/u, '');
+    const votes = countCell(SOURCE_ID, rawVotes);
     if (office === '') {
       throw new ResultsFormatError(SOURCE_ID, 'a row names no office');
     }
@@ -346,11 +354,20 @@ export async function parseTxTlcZip(
     );
   }
   return withZip(SOURCE_ID, raw, async (zip) => {
-    const byLower = new Map(zip.names.map((name) => [name.toLowerCase(), name]));
+    const validEntries = zip.names.filter(
+      (name) => !name.startsWith('__MACOSX/') && /\.csv$/iu.test(name),
+    );
+    const byBase = new Map<string, string>();
+    for (const name of validEntries) {
+      const base = (name.split('/').at(-1) ?? name).toLowerCase();
+      if (!byBase.has(base)) byBase.set(base, name);
+    }
     const tallies: ContestTally[] = [];
     let matchedEntries = 0;
     for (const entry of plan) {
-      const actual = byLower.get(entry.fileName.toLowerCase());
+      const exact = entry.fileName.toLowerCase();
+      const alt = exact.replace('_election_returns.csv', '_returns.csv');
+      const actual = byBase.get(exact) ?? byBase.get(alt);
       if (actual === undefined) continue;
       matchedEntries += 1;
       const bytes = await zip.read(actual);
@@ -374,7 +391,7 @@ export const SOURCE: StateResultsSource = {
   status: 'export',
   resolver: 'inventory',
   certifiedLabel: null,
-  parserVersion: 1,
+  parserVersion: 2,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const page = await fetchPage(ctx, SOURCE, TX_TLC_DATASET_URL);

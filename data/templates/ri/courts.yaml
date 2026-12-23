@@ -11,11 +11,13 @@
 # town officers (§ 8-9-4). Tiverton is the one town whose voters elect a judge of probate: its race
 # is on the Board of Elections' results of every general election from 2020 to 2024, the only such
 # race in the results of the thirty-nine cities and towns of 2022 and 2024. Its entry is an extension
-# of the town government type, narrowed to Tiverton. The term is left null: the charter section that
-# sets it was not readable on the town's own host. No statute fixes when the term starts (§ 8-9-4),
-# so the entry has no term_start. The court's jurisdiction (§ 8-9-9: the probate of wills, the
-# administration of estates, guardians, conservators, the adoption of adults and changes of name)
-# matches no power id, so the powers list is empty and the office keeps its type's defaults (D-319).
+# of the town government type, narrowed to Tiverton. Section 804(a) of the Tiverton Home Rule
+# Charter (2024 amended text on the town's own host) sets a two-year term and requires the judge to
+# be a qualified elector of the town and an active member of the Rhode Island bar. No statute fixes
+# when the term starts (§ 8-9-4), so the entry has no term_start. The court's jurisdiction
+# (§ 8-9-9: the probate of wills, the administration of estates, guardians, conservators, the
+# adoption of adults and changes of name) matches no power id, so the powers list is empty and the
+# office keeps its type's defaults.
 schema_version: 1
 state: 'RI'
 government_types:
@@ -43,7 +45,11 @@ government_types:
           quote: 'any town may at the election of town officers elect a judge of probate for the city or town'
           citation: 'R.I. Gen. Laws § 8-9-4'
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: 'https://www.tiverton.ri.gov/DocumentCenter/View/931/Town-Charter-as-Amended---2024-PDF?bidId='
+          quote: 'The Judge of Probate shall be elected at the general election for a two (2) year term pursuant to the provisions of State Law and this Charter.'
+          citation: 'Tiverton Home Rule Charter § 804(a)'
         term_limit_terms: null
         schedule: 'ri_court_probate'
         track_set: 'ri_court_probate'
@@ -58,6 +64,11 @@ government_types:
         pay_range: null
         benefits: null
         eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the Town of Tiverton'
+            source_url: 'https://www.tiverton.ri.gov/DocumentCenter/View/931/Town-Charter-as-Amended---2024-PDF?bidId='
+            quote: 'There shall be a Judge of Probate who shall be a qualified elector of the Town and member in good standing of the bar of the State of Rhode Island, engaged in the active practice of law.'
+            citation: 'Tiverton Home Rule Charter § 804(a)'
           - kind: 'other'
             value: 'admitted to practice as an attorney before the Rhode Island supreme court and engaged in the active practice of law in Rhode Island'
             source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE8/8-9/8-9-2.1.htm'

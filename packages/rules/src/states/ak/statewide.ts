@@ -111,6 +111,11 @@ export const AK_JUNE_FIRST_EXTENDED: Citation = cite(
   AK_15_25,
   'If June 1 is a Sunday or holiday, the deadlines for postmarking and receipt of the declaration shall be extended 24 hours in each instance.',
 );
+const DECLARATION_NO_PETITION = cite(
+  'AS 15.25.030(a)',
+  AK_15_25,
+  'A person who seeks to become a candidate in the primary election or a special primary election shall execute and file a declaration of candidacy.',
+);
 const WHERE_TO_FILE = cite(
   'AS 15.25.040(c)',
   AK_15_25,
@@ -263,7 +268,7 @@ function declarationTrack(office: OfficeRef, c: ContestRef, holidays: StateHolid
     petitionOpens: null,
     petitionDue: null,
     fee: feeOf(office.officeTypeId),
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: DECLARATION_NO_PETITION },
     alternatives: [],
     whereToFile: {
       value: 'Director of Elections or an election supervisor',
@@ -286,7 +291,7 @@ function writeInTrack(c: ContestRef): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: WRITE_IN_WHERE },
     alternatives: [],
     whereToFile: { value: 'Director of Elections', citation: WRITE_IN_WHERE },
     withdrawalDeadline: null,

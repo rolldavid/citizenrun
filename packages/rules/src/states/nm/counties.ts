@@ -40,6 +40,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { PETITION_OFFICE_NO_FEE } from './statewide.ts';
 
 export const NM_COUNTY_ROW = 'nm_county_row';
 export const NM_COUNTY_COMMISSION = 'nm_county_commission';
@@ -429,7 +430,7 @@ function partyTrack(office: OfficeRef, contest: ContestRef): TrackOut {
       ...common,
       // The nominating petition is filed with the declaration on the filing day (1-8-30(B)).
       petitionDue: computed(day.value, PETITION_WITH_DECLARATION),
-      fee: null,
+      fee: contest.date >= CH_39_FROM ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
       signatures,
       alternatives: [],
     };
@@ -478,7 +479,7 @@ function independentTrack(contest: ContestRef): TrackOut {
     closesTime: computed(FIVE_PM, INDEPENDENT_DAY),
     petitionOpens: null,
     petitionDue: day,
-    fee: null,
+    fee: contest.date >= CH_39_FROM ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
     signatures:
       contest.date >= CH_39_FROM
         ? computed(
@@ -502,7 +503,7 @@ function generalWriteInTrack(contest: ContestRef): TrackOut {
     closesTime: computed(FIVE_PM, WRITE_IN_GENERAL),
     petitionOpens: null,
     petitionDue: contest.date >= CH_39_FROM ? day : null,
-    fee: null,
+    fee: contest.date >= CH_39_FROM ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
     signatures:
       contest.date >= CH_39_FROM
         ? computed(

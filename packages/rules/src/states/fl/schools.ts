@@ -349,7 +349,7 @@ function boardTrack(track: 'nonpartisan' | 'write_in', year: number): TrackOut {
     fee: nonpartisan
       ? computed({ kind: 'percent_of_annual_pay', percent: BOARD_PERCENT }, BOARD_FEE)
       : computed({ kind: 'none' }, BOARD_WRITE_IN_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, nonpartisan ? BOARD_FEE : BOARD_WRITE_IN_FEE),
     alternatives: nonpartisan
       ? [
           {
@@ -390,7 +390,10 @@ function superintendentTrack(
         : track === 'independent'
           ? computed({ kind: 'percent_of_annual_pay', percent: NO_PARTY_PERCENT }, FEE_NO_PARTY)
           : computed({ kind: 'none' }, FEE_WRITE_IN),
-    signatures: null,
+    signatures: computed(
+      { kind: 'none' },
+      track === 'party_primary' ? FEE_PARTY : track === 'independent' ? FEE_NO_PARTY : FEE_WRITE_IN,
+    ),
     alternatives: petition
       ? [
           {

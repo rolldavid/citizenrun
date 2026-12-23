@@ -470,10 +470,17 @@ describe('Mississippi statute pass, county', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The chancery clerk's entry gives no powers and county-row-other has no national default, so
-    // the office has no rows.
-    expect(countyEntry('chancery-clerk').powers).toEqual([]);
-    expect(powerRows(HINDS_COUNTY, 'Hinds County Chancery Clerk')).toEqual([]);
+    // The chancery clerk acts as county auditor under Miss. Code Ann. § 19-17-17.
+    expect(countyEntry('chancery-clerk').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['public-fund-investment', 1],
+    ]);
+    expect(
+      powerRows(HINDS_COUNTY, 'Hinds County Chancery Clerk').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+      ]),
+    ).toEqual([['public-fund-investment', 1, `${BILLS}2022/html/SB/2900-2999/SB2913IN.htm`]]);
     // The board's entry replaces the county-commission defaults: those no section read grants
     // (local-wage-labor-standards, public-health-programs, public-employee-bargaining) are gone,
     // and every row left has its quote and source.

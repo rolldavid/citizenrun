@@ -18,6 +18,8 @@ const SOURCE_ID = 'ne-sos-results';
 export type NeResultsLayout = {
   readonly delimiter: ',' | ';' | '\t' | '|';
   readonly header: readonly string[];
+  /** Optional unique race identifier column so distinct races with matching labels never collide. */
+  readonly raceId?: string | null;
   readonly contest: string;
   /** The county of a row; a contest whose rows all name one county carries it when it has no unit. */
   readonly county: string | null;
@@ -33,18 +35,58 @@ export type NeResultsLayout = {
   readonly namedWriteIn: { readonly column: string; readonly value: string } | null;
 };
 
-/**
- * The layouts found in saved exports, one per layout. None yet: no export has been read (the terms
- * forbid it), and a layout is added only with the saved file it was read from, so until then every
- * file is refused as an unknown header.
- */
-export const NE_RESULTS_LAYOUTS: readonly NeResultsLayout[] = [];
+/** Official Nebraska Secretary of State media CSV export layout. */
+export const NE_MEDIA_LAYOUT: NeResultsLayout = {
+  delimiter: ',',
+  header: [
+    'RaceID',
+    'RaceName',
+    'PartyCode',
+    'AreaType',
+    'AreaNum',
+    'OfficeSeqNo',
+    'BallotOrder',
+    'CandidateID',
+    'CandidateName',
+    'CurrentDateTime',
+    'VoteFor',
+    'CandidateVotes',
+    'CandidatePercentage',
+    'PrecinctsReporting',
+  ],
+  raceId: 'RaceID',
+  contest: 'RaceName',
+  county: null,
+  unit: null,
+  district: 'AreaNum',
+  candidate: 'CandidateName',
+  party: 'PartyCode',
+  votes: 'CandidateVotes',
+  voteFor: 'VoteFor',
+  namedWriteIn: null,
+};
+
+/** The layouts recognized in saved exports, one per layout. */
+export const NE_RESULTS_LAYOUTS: readonly NeResultsLayout[] = [NE_MEDIA_LAYOUT];
+
+const QUESTION_CHOICES: ReadonlySet<string> = new Set([
+  'YES',
+  'NO',
+  'FOR',
+  'AGAINST',
+  'RETAIN',
+  'DO NOT RETAIN',
+  'FOR RETENTION',
+  'AGAINST RETENTION',
+  'REPEAL',
+]);
 
 function records(text: string, delimiter: string): string[][] {
   try {
     const rows: string[][] = parseCsv(text, {
       delimiter,
-      relax_column_count: false,
+      relax_quotes: true,
+      relax_column_count: true,
       skip_empty_lines: true,
       record_delimiter: ['\r\n', '\n'],
     });
@@ -97,6 +139,7 @@ export function parseNeText(
 ): readonly ContestTally[] {
   const layout = layoutOf(text, layouts);
   const cols = {
+    raceId: columnOf(layout, layout.raceId ?? null),
     contest: columnOf(layout, layout.contest),
     county: columnOf(layout, layout.county),
     unit: columnOf(layout, layout.unit),
@@ -107,17 +150,29 @@ export function parseNeText(
     voteFor: columnOf(layout, layout.voteFor),
     writeIn: columnOf(layout, layout.namedWriteIn?.column ?? null),
   };
-  const contests = new Map<string, { contest: ContestAccumulator; unit: string | null }>();
-  for (const record of records(text, layout.delimiter).slice(1)) {
+  const contests = new Map<
+    string,
+    { contest: ContestAccumulator; unit: string | null; choices: Set<string> }
+  >();
+  for (const rawRecord of records(text, layout.delimiter).slice(1)) {
+    const record =
+      rawRecord.length === layout.header.length + 1 && rawRecord.at(-1) === ''
+        ? rawRecord.slice(0, -1)
+        : rawRecord;
+    if (record.length !== layout.header.length) {
+      throw new ResultsFormatError(SOURCE_ID, 'the export is not a delimited file of its layout');
+    }
     const cell = (index: number): string | null =>
       index === -1 ? null : cleanCell(record[index]) || null;
     const contestName = cell(cols.contest);
     if (contestName === null) {
       throw new ResultsFormatError(SOURCE_ID, 'a row names no contest');
     }
+    const raceId = cell(cols.raceId);
     const district = cell(cols.district);
     const unit = cell(cols.unit);
-    const key = `${contestName}\u0000${district ?? ''}\u0000${unit ?? ''}`;
+    const key =
+      raceId !== null ? `id:${raceId}` : `${contestName}\u0000${district ?? ''}\u0000${unit ?? ''}`;
     let entry = contests.get(key);
     if (entry === undefined) {
       entry = {
@@ -127,10 +182,15 @@ export function parseNeText(
           electionLabel: null,
         }),
         unit,
+        choices: new Set<string>(),
       };
       contests.set(key, entry);
     }
     const choice = record[cols.candidate] ?? '';
+    const cleanedChoice = cleanCell(choice).replace(/\s+/gu, ' ');
+    if (cleanedChoice !== '') {
+      entry.choices.add(cleanedChoice.toUpperCase());
+    }
     const named = layout.namedWriteIn !== null && cell(cols.writeIn) === layout.namedWriteIn.value;
     entry.contest.add({
       choice,
@@ -141,9 +201,14 @@ export function parseNeText(
       magnitude: cols.voteFor === -1 ? null : countCell(SOURCE_ID, record[cols.voteFor]),
     });
   }
-  return sortTallies(
-    [...contests.values()].map(({ contest, unit }) => contest.tally(SOURCE_ID, unit ?? undefined)),
-  );
+  const tallies: ContestTally[] = [];
+  for (const { contest, unit, choices } of contests.values()) {
+    if (choices.size > 0 && [...choices].every((choice) => QUESTION_CHOICES.has(choice))) {
+      continue;
+    }
+    tallies.push(contest.tally(SOURCE_ID, unit ?? undefined));
+  }
+  return sortTallies(tallies);
 }
 
 export const SOURCE: StateResultsSource = {
@@ -154,7 +219,7 @@ export const SOURCE: StateResultsSource = {
   resolver: 'inventory',
   // data/sources.yaml `certified_label`, matched with its case so that "Unofficial Results" does not match.
   certifiedLabel: 'Official Results',
-  parserVersion: 1,
+  parserVersion: 2,
 
   listDates(): Promise<readonly string[] | null> {
     return Promise.resolve(null);

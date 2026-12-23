@@ -177,7 +177,7 @@ describe('Colorado courts part', () => {
     expect(track?.whereToFile?.value).toBe('the secretary of state');
     expect(track?.whereToFile?.citation.citation).toBe('Colo. Const. art. VI, sec. 25');
     expect(track?.fee).toBeNull();
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.petitionDue).toBeNull();
     // Art. VI, sec. 25 states no hour.
     expect(track?.closesTime).toBeNull();

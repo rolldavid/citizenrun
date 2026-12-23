@@ -3,9 +3,12 @@
 //   pnpm perf:lighthouse --base-url <url> --paths </office/slug,...> --environment <local|staging|ci>
 //     --out <file> [--runs <n>]
 // Each run spawns the pinned Lighthouse CLI with D-165's mobile preset and error reporting off
-// (D-599). CHROME_PATH passes through unchanged. The record holds metrics, element selectors and
-// labels, and for a failed run the end of Lighthouse's error output with directories removed;
-// nothing of the environment is printed.
+// (D-599). A run is repeated, at most three times in all, only when Lighthouse could not record the
+// trace or nothing names the largest paint's element; the first usable result counts, and the
+// record keeps every failed attempt. CHROME_PATH passes through unchanged. The record holds
+// metrics, element selectors and labels, image addresses without their query, and for a failed
+// attempt the end of Lighthouse's error output with directories removed; nothing of the environment
+// is printed.
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { cpus, tmpdir } from 'node:os';
@@ -17,11 +20,19 @@ import {
   UsageError,
   buildRecord,
   failureReason,
+  isTraceError,
   lighthouseCliArgs,
   parseLighthouseArgs,
   readRunMetrics,
+  runWithAttempts,
+  tracePathOf,
 } from './lighthouse-record.ts';
-import type { LighthouseArgs, LighthouseRecord, RunMetrics } from './lighthouse-record.ts';
+import type {
+  AttemptOutcome,
+  LighthouseArgs,
+  LighthouseRecord,
+  RunResult,
+} from './lighthouse-record.ts';
 
 const USAGE =
   'usage: pnpm perf:lighthouse --base-url <url> --paths </office/slug,...> --environment <local|staging|ci> --out <file> [--runs <n>]';
@@ -33,8 +44,14 @@ function reasonOf(text: string): string {
   return text.slice(0, FAILURE_REASON_MAX);
 }
 
-/** Runs one Lighthouse run; resolves to null when it exited 0, otherwise to the reason. */
-function runLighthouse(url: string, outputPath: string): Promise<string | null> {
+type Failed = Extract<AttemptOutcome, { kind: 'failed' }>;
+
+function failed(reason: string, repeat = false): Failed {
+  return { kind: 'failed', reason, repeat };
+}
+
+/** Runs Lighthouse once; resolves to null when it exited 0, otherwise to the failure. */
+function runLighthouse(url: string, outputPath: string): Promise<Failed | null> {
   return new Promise((resolvePromise) => {
     const child = spawn(
       'pnpm',
@@ -58,17 +75,27 @@ function runLighthouse(url: string, outputPath: string): Promise<string | null> 
       errorOutput = (errorOutput + chunk).slice(-ERROR_OUTPUT_KEEP);
     });
     child.on('error', (error) => {
-      resolvePromise(reasonOf(`could not start lighthouse: ${error.name}`));
+      resolvePromise(failed(reasonOf(`could not start lighthouse: ${error.name}`)));
     });
     child.on('close', (code, signal) => {
       if (code === 0) {
         resolvePromise(null);
       } else if (signal !== null) {
         resolvePromise(
-          failureReason(`stopped by ${signal} (timeout ${String(RUN_TIMEOUT_MS)} ms)`, errorOutput),
+          failed(
+            failureReason(
+              `stopped by ${signal} (timeout ${String(RUN_TIMEOUT_MS)} ms)`,
+              errorOutput,
+            ),
+          ),
         );
       } else {
-        resolvePromise(failureReason(`exit code ${String(code)}`, errorOutput));
+        resolvePromise(
+          failed(
+            failureReason(`exit code ${String(code)}`, errorOutput),
+            isTraceError(code, errorOutput),
+          ),
+        );
       }
     });
   });
@@ -111,32 +138,39 @@ function formatLine(page: LighthouseRecord['pages'][number], runs: number): stri
   return `${page.path}  ${lcp}  ${cls}  runs ${String(page.runs.length)}/${String(runs)}`;
 }
 
-async function measure(args: LighthouseArgs, tmp: string): Promise<LighthouseRecord> {
-  const results: {
-    path: string;
-    runs: RunMetrics[];
-    failedRuns: { run: number; reason: string }[];
-  }[] = [];
-  for (const [index, path] of args.paths.entries()) {
-    const runs: RunMetrics[] = [];
-    const failedRuns: { run: number; reason: string }[] = [];
-    for (let run = 1; run <= args.runs; run += 1) {
-      const outputPath = join(tmp, `${String(index)}-${String(run)}.json`);
-      const failed = await runLighthouse(args.baseUrl + path, outputPath);
-      if (failed !== null) {
-        failedRuns.push({ run, reason: failed });
-        continue;
-      }
-      try {
-        runs.push(readRunMetrics(JSON.parse(await readFile(outputPath, 'utf8'))));
-      } catch (error) {
-        failedRuns.push({
-          run,
-          reason: reasonOf(error instanceof Error ? error.message : 'the report could not be read'),
-        });
-      }
+async function readJson(path: string): Promise<unknown> {
+  return JSON.parse(await readFile(path, 'utf8'));
+}
+
+/** One attempt at a run, in a directory of its own that is removed after it: a trace is large. */
+async function attemptRun(url: string, tmp: string): Promise<AttemptOutcome> {
+  const dir = await mkdtemp(join(tmp, 'attempt-'));
+  try {
+    const outputPath = join(dir, 'report.json');
+    const failure = await runLighthouse(url, outputPath);
+    if (failure !== null) {
+      return failure;
     }
-    results.push({ path, runs, failedRuns });
+    // A run whose trace was not saved still counts when the report names the element.
+    const trace = await readJson(tracePathOf(outputPath)).catch(() => null);
+    return { kind: 'metrics', metrics: readRunMetrics(await readJson(outputPath), trace) };
+  } catch (error) {
+    return failed(
+      reasonOf(error instanceof Error ? error.message : 'the report could not be read'),
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+async function measure(args: LighthouseArgs, tmp: string): Promise<LighthouseRecord> {
+  const results: { path: string; runs: RunResult[] }[] = [];
+  for (const path of args.paths) {
+    const runs: RunResult[] = [];
+    for (let run = 1; run <= args.runs; run += 1) {
+      runs.push(await runWithAttempts(() => attemptRun(args.baseUrl + path, tmp)));
+    }
+    results.push({ path, runs });
   }
   return buildRecord({
     args,
@@ -170,6 +204,9 @@ async function main(argv: readonly string[]): Promise<number> {
     await writeFile(args.out, `${JSON.stringify(record, null, 2)}\n`);
     for (const page of record.pages) {
       process.stdout.write(`${formatLine(page, args.runs)}\n`);
+      for (const { run, attempt, reason } of page.failedAttempts) {
+        process.stdout.write(`  run ${String(run)} attempt ${String(attempt)} failed: ${reason}\n`);
+      }
     }
     return record.complete ? 0 : 1;
   } finally {

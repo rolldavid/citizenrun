@@ -671,11 +671,14 @@ describe('Georgia statute pass, merged', () => {
     expect(council.find((r) => r[0] === 'zoning-land-use')?.[2]).toBe(
       'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.',
     );
-    // Atlanta's charter was not read: the mayor keeps the type's three defaults, unquoted.
+    // Atlanta's mayor carries O.C.G.A. § 36-81-4's executive-budget authority in place of defaults.
     expect(powersOf(capture('municipal'), ATLANTA, 'Atlanta city Mayor')).toEqual([
-      ['public-employee-bargaining', 2, null, null],
-      ['rent-tenant-rules', 3, null, null],
-      ['zoning-land-use', 3, null, null],
+      [
+        'police-jail-budget',
+        2,
+        'Nothing in this Code section shall preclude the utilization of an executive budget, under which an elected or appointed official, authorized by charter or local law and acting as the chief executive of the governmental unit, exercises the initial budgetary policy-making function, while another individual, designated as provided in this Code section as budget officer, exercises the administrative functions of budgetary preparation and control.',
+        'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html',
+      ],
     ]);
   });
 

@@ -157,7 +157,7 @@ function nonpartisanTrack(office: OfficeRef, election: IsoDate): TrackOut {
       value: { kind: 'percent_of_annual_pay', percent: FEE_PERCENT },
       citation: county ? FEE_COUNTY : FEE_STATE,
     },
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: qualifying },
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',
