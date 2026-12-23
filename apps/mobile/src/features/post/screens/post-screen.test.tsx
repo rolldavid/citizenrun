@@ -1059,6 +1059,32 @@ describe('PostScreenView', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Post' })).toBeTruthy();
   });
 
+  it('the comments of the two panes keep the gutter inside what scrolls', () => {
+    for (const vm of [fixtures.postPhoto, fixtures.postDialog]) {
+      draw(vm, EXPANDED);
+      // What holds the list reaches the pane's edges: nothing a row draws at the gutter is cut.
+      const list = screen.getByTestId('post.comments');
+      for (let holder = list.parentElement; holder !== null; holder = holder.parentElement) {
+        if (holder.contains(screen.getByTestId('post.author'))) break;
+        expect(holder.style.paddingLeft).toBe('');
+        expect(holder.style.paddingRight).toBe('');
+      }
+      // The caption over the rows, and each row, stand the gutter inside it.
+      const inset = [
+        screen.getByTestId('post.caption').closest('[data-part="header"]')?.firstElementChild,
+        ...screen
+          .getAllByTestId('post.comment-row')
+          .map((row) => row.closest('[data-cell]')?.firstElementChild),
+      ];
+      expect(inset.length).toBeGreaterThan(1);
+      for (const part of inset) {
+        if (!(part instanceof HTMLElement)) throw new Error('a row stands in no view of its own');
+        expect(part.style.paddingLeft).toBe('24px');
+        expect(part.style.paddingRight).toBe('24px');
+      }
+    }
+  });
+
   it('loaded by its address at expanded, the post is the two panes as a page', () => {
     draw(fixtures.postPhoto, EXPANDED);
     expect(screen.queryByRole('dialog')).toBeNull();
