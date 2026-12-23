@@ -17,10 +17,12 @@ import { isIssuedUrlAllowed } from './issued-url';
 import type {
   AppTarget,
   BeaconTarget,
+  HistoryStep,
   Links,
   OpenOutcome,
   PageKeyEvent,
   ReloadReason,
+  Unsubscribe,
   ViewTransitionOutcome,
   ViewTransitionRequest,
 } from './types';
@@ -252,6 +254,48 @@ async function transition(request: ViewTransitionRequest): Promise<ViewTransitio
   return run.skipped ? 'skipped' : 'transitioned';
 }
 
+type HistoryStepListener = (step: HistoryStep) => boolean;
+
+const historyStepListeners = new Set<HistoryStepListener>();
+/** True while a held step is handed on: the router hears it, and no listener is asked again. */
+let handingStepOn = false;
+
+function onHistoryStep(event: PopStateEvent): void {
+  // a step the browser animated itself is left alone: a second movement would play over it
+  if (handingStepOn || event.hasUAVisualTransition) {
+    return;
+  }
+  const state: unknown = event.state;
+  let proceeded = false;
+  const proceed = (): void => {
+    if (proceeded) {
+      return;
+    }
+    proceeded = true;
+    handingStepOn = true;
+    // the router reads the address and the history entry as they are now, not the event; what a
+    // listener throws is reported by the page and does not come back here
+    window.dispatchEvent(new PopStateEvent('popstate', { state }));
+    handingStepOn = false;
+  };
+  for (const listener of [...historyStepListeners]) {
+    if (listener({ pathname: window.location.pathname, proceed })) {
+      event.stopImmediatePropagation();
+      return;
+    }
+  }
+}
+
+function subscribeHistoryStep(listener: HistoryStepListener): Unsubscribe {
+  // capturing, so it runs before the router's own listener on the window; added once, however
+  // often this is called, and it offers a step to nobody when no listener is left
+  window.addEventListener('popstate', onHistoryStep, true);
+  historyStepListeners.add(listener);
+  return () => {
+    historyStepListeners.delete(listener);
+  };
+}
+
 export const links: Links = {
   // Not async: window.open must run inside the caller's press handler.
   openExternal: (url) => {
@@ -358,6 +402,7 @@ export const links: Links = {
     return hasViewTransitions();
   },
   runViewTransition: transition,
+  subscribeHistoryStep,
 };
 
 export type * from './types';

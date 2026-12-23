@@ -948,9 +948,12 @@ describe('the page', () => {
     const end = html.indexOf('</style>');
     expect(html.slice(start, end)).toBe(DOCUMENT_PAGE_CSS);
     expect(count(html, '<style')).toBe(1);
+    // The header is the lockup: the mark's tile, then the name, as one link home.
+    expect(html).toContain('<header><a href="/"><svg ');
     expect(html).toContain(
-      `<header><a href="/">${APP_NAME}</a></header>\n<main><article>\n<h1>Terms of use</h1>\n<p>Effective date: January 2, 2026</p>\n<p>x</p>\n</article></main>`,
+      `</svg>${APP_NAME}</a></header>\n<main><article>\n<h1>Terms of use</h1>\n<p>Effective date: January 2, 2026</p>\n<p>x</p>\n</article></main>`,
     );
+    expect(count(html, '<svg')).toBe(1);
     expect(html).not.toContain('<script');
     expect(html).not.toContain(' class=');
     expect(html).not.toContain(' style=');
@@ -978,7 +981,7 @@ describe('the page', () => {
     );
     expect(html).not.toContain('<script');
     expect(html).toContain('<title>&lt;t&gt;</title>');
-    expect(html).toContain('<header><a href="/">&lt;b&gt;App&lt;/b&gt;</a></header>');
+    expect(html).toContain('</svg>&lt;b&gt;App&lt;/b&gt;</a></header>');
   });
 });
 

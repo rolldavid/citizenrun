@@ -67,10 +67,7 @@ export function Radio({
       hover="fill"
       focusable={focusable}
       testID={testID}
-      // The caller's function takes nothing: the press event stays here.
-      onPress={() => {
-        onSelect();
-      }}
+      onPress={onSelect}
       {...(helper === undefined ? {} : { hint: helper })}
       {...(ref === undefined ? {} : { ref })}
     >

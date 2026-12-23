@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from '@testing-library/react';
+import { act, cleanup, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
 import { TextInput } from 'react-native';
 import { describe, expect, it, vi } from 'vitest';
@@ -403,7 +403,15 @@ describe('FieldFrame', () => {
     expect(frame.getAttribute('role')).toBeNull();
     expect(frame.style.cursor).toBe('auto');
     frame.click();
-    expect(onPress).toHaveBeenCalledTimes(1);
+    // The caller's function is given nothing: the press event stays with the frame.
+    expect(onPress.mock.calls).toEqual([[]]);
+    // Focus given to the frame by code is handed on the same way.
+    act(() => {
+      frame.focus();
+    });
+    expect(onPress.mock.calls).toEqual([[], []]);
+    onPress.mockClear();
+    frame.click();
     // A disabled frame hands nothing on.
     const off = drawFrame({ onPress, disabled: true });
     off.click();
