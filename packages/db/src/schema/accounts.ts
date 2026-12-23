@@ -36,6 +36,7 @@ export const users = pgTable(
     status: text('status').notNull().default('active'),
     suspendedAt: timestamp('suspended_at', { withTimezone: true, mode: 'date' }),
     suspendedReason: text('suspended_reason'),
+    under13: boolean('under_13').notNull().default(false),
     deletionRequestedAt: timestamp('deletion_requested_at', { withTimezone: true, mode: 'date' }),
     ageMethod: text('age_method'),
     ageResult: text('age_result'),

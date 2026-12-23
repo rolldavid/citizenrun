@@ -5247,3 +5247,41 @@ describe('the covering index migration', () => {
     expect(key?.def).toBe('PRIMARY KEY (office_id, issue_id) INCLUDE (relevance)');
   });
 });
+
+describe('the under-13 column migration', () => {
+  const MIGRATION = '_add_users_under_13';
+
+  it('applies on a database at the previous head with an account in it', async () => {
+    const source = harnessSettings().migrationsDir;
+    const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+    const ours = names.filter((name) => name.endsWith(MIGRATION));
+    expect(ours).toHaveLength(1);
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    // The previous head: every migration that sorts before this one.
+    for (const name of names.filter((other) => other < (ours[0] ?? ''))) {
+      cpSync(join(source, name), join(folder, name), { recursive: true });
+    }
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    try {
+      const before = newId();
+      const after = newId();
+      const previousInsert = `insert into users (id, status) values ($1::uuid, 'active')`;
+      await client.query(previousInsert, [before]);
+      cpSync(join(source, ours[0] ?? ''), join(folder, ours[0] ?? ''), { recursive: true });
+      await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+        applied: 1,
+      });
+      // The previous code goes on inserting without the column.
+      await client.query(previousInsert, [after]);
+      const stored = await client.query<{ id: string; under_13: boolean }>(
+        'select id, under_13 from users order by id',
+      );
+      expect(stored.rows).toEqual([before, after].sort().map((id) => ({ id, under_13: false })));
+    } finally {
+      await client.end();
+    }
+  }, 60_000);
+});

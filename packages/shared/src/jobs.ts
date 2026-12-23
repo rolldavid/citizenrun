@@ -406,6 +406,9 @@ export const ReplayLogPayloadSchema = z
     adminActionId: Id.nullable(),
     // Set only for 'user_suspended'.
     reason: SuspendedReasonSchema.nullable(),
+    // Only on an automatic 'user_suspended' for a store signal under 13; an admin's finding is in
+    // the action's target.
+    under13: z.literal(true).optional(),
   })
   .strict();
 
