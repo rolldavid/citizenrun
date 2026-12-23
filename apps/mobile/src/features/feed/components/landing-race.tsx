@@ -11,7 +11,6 @@ import { FollowButton } from '@/ui/components/follow-button';
 import { MediaImage } from '@/ui/components/media-tap-layer';
 import { PersonRow } from '@/ui/components/person-row';
 import { Text } from '@/ui/components/text';
-import { elevationStyle } from '@/ui/elevation';
 import { motion } from '@/ui/motion';
 import { presentPostCell } from '@/ui/present/post-cell';
 import { useTheme } from '@/ui/theme';
@@ -24,7 +23,6 @@ import type { LandingLayout } from './landing-layout';
 import { LandingTile, TILE_RATIO, useCanvasColors, useLandingText } from './landing-parts';
 import { presentFilingTile } from './landing-present';
 
-const PERSON: ViewStyle = { borderRadius: radius.row, paddingHorizontal: space.rowPadding };
 const PICTURES: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap' };
 const PHOTO = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
 const CHIP: ViewStyle = {
@@ -41,38 +39,29 @@ const CHIP: ViewStyle = {
 const NAME: ViewStyle = { flexShrink: 1 };
 
 function Person({ person }: { person: LandingPerson }): JSX.Element {
-  const theme = useTheme();
   const { t } = useLandingText();
   const { candidacy, href, onFollow } = person;
   const { photo, name, id } = candidacy.person;
   return (
-    <View
-      style={[
-        PERSON,
-        elevationStyle(theme.name, 'raised'),
-        { backgroundColor: theme.color.surface },
-      ]}
-    >
-      <PersonRow
-        image={photo === null ? null : { key: photo.key, url: photo.url }}
-        name={name}
-        handle={null}
-        line={candidacyLine(person, t)}
-        tag={null}
-        action={
-          <FollowButton
-            following={false}
-            onToggle={onFollow}
-            size="sm"
-            subject={name}
-            itemKey={`person:${id}`}
-            testID={`landing.follow-${id}`}
-          />
-        }
-        href={href}
-        testID={`landing.person-${id}`}
-      />
-    </View>
+    <PersonRow
+      image={photo === null ? null : { key: photo.key, url: photo.url }}
+      name={name}
+      handle={null}
+      line={candidacyLine(person, t)}
+      tag={null}
+      action={
+        <FollowButton
+          following={false}
+          onToggle={onFollow}
+          size="sm"
+          subject={name}
+          itemKey={`person:${id}`}
+          testID={`landing.follow-${id}`}
+        />
+      }
+      href={href}
+      testID={`landing.person-${id}`}
+    />
   );
 }
 

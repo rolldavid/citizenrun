@@ -147,7 +147,7 @@ export function ZipField({
           }}
           testID={testID}
         />
-        {stacked ? null : button}
+        {stacked ? null : <View>{button}</View>}
       </View>
       {error === null ? null : (
         <View nativeID={errorId} style={ERROR} role="alert" accessibilityLiveRegion="assertive">
