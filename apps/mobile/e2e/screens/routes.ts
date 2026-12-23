@@ -6409,15 +6409,45 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'root-layout-root-signed-in-long-text-x130',
+    path: '/dev/screens/root-layout/rootSignedInLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'system-error-system-error-x130',
+    path: '/dev/screens/system-error/systemError?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'system-adults-only-adults-only-x130',
+    path: '/dev/screens/system-adults-only/adultsOnly?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'system-agreements-agreements-terms-x130',
+    path: '/dev/screens/system-agreements/agreementsTerms?textScale=1.3',
+    auth: 'none',
+    prepare: agreementsSheetAtRest,
+  },
+  {
+    id: 'system-suspended-suspended-content-policy-x130',
+    path: '/dev/screens/system-suspended/suspendedContentPolicy?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'system-unavailable-in-state-state-unavailable-named-x130',
+    path: '/dev/screens/system-unavailable-in-state/stateUnavailableNamed?textScale=1.3',
+    auth: 'none',
+  },
+  {
     id: 'onboarding-issues-issues-five-x130',
     path: '/dev/screens/onboarding-issues/issuesFive?textScale=1.3',
     auth: 'none',
   },
   {
-    id: 'onboarding-handle-handle-taken-x130',
-    path: '/dev/screens/onboarding-handle/handleTaken?textScale=1.3',
+    id: 'onboarding-handle-handle-long-text-x130',
+    path: '/dev/screens/onboarding-handle/handleLongText?textScale=1.3',
     auth: 'none',
-    prepare: typeHandle('test_fixture'),
   },
   {
     id: 'onboarding-photo-photo-ready-x130',
@@ -6430,15 +6460,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'sign-in-sign-in-methods-email-only-x130',
-    path: '/dev/screens/sign-in/signInMethodsEmailOnly?textScale=1.3',
-    auth: 'none',
-  },
-  {
-    id: 'sign-in-sign-in-code-wrong-x130',
-    path: '/dev/screens/sign-in/signInCodeWrong?textScale=1.3',
+    id: 'sign-in-sign-in-long-text-x130',
+    path: '/dev/screens/sign-in/signInLongText?textScale=1.3',
     auth: 'none',
     prepare: atFixtureTime,
+  },
+  {
+    id: 'sign-in-reauth-reauth-long-text-x130',
+    path: '/dev/screens/sign-in-reauth/reauthLongText?textScale=1.3',
+    auth: 'none',
+    prepare: reauthCodeAtRest,
   },
   {
     id: 'home-home-feed-x130',
@@ -6451,23 +6482,54 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'settings-profile-profile-edit-x130',
-    path: '/dev/screens/settings-profile/profileEdit?textScale=1.3',
+    id: 'settings-profile-profile-edit-long-text-x130',
+    path: '/dev/screens/settings-profile/profileEditLongText?textScale=1.3',
     auth: 'none',
   },
   {
-    id: 'settings-delete-account-delete-info-x130',
-    path: '/dev/screens/settings-delete-account/deleteInfo?textScale=1.3',
+    id: 'settings-issues-settings-issues-five-x130',
+    path: '/dev/screens/settings-issues/settingsIssuesFive?textScale=1.3',
     auth: 'none',
   },
   {
-    id: 'onboarding-location-location-idle-x130',
-    path: '/dev/screens/onboarding-location/locationIdle?textScale=1.3',
+    id: 'settings-account-account-long-text-x130',
+    path: '/dev/screens/settings-account/accountLongText?textScale=1.3',
     auth: 'none',
   },
   {
-    id: 'settings-location-settings-location-set-x130',
-    path: '/dev/screens/settings-location/settingsLocationSet?textScale=1.3',
+    id: 'settings-appearance-appearance-system-x130',
+    path: '/dev/screens/settings-appearance/appearanceSystem?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'settings-privacy-privacy-m1-x130',
+    path: '/dev/screens/settings-privacy/privacyM1?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'settings-export-export-none-x130',
+    path: '/dev/screens/settings-export/exportNone?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'settings-delete-account-delete-long-text-x130',
+    path: '/dev/screens/settings-delete-account/deleteLongText?textScale=1.3',
+    auth: 'none',
+    prepare: deleteDialogAtRest,
+  },
+  {
+    id: 'onboarding-location-location-long-text-x130',
+    path: '/dev/screens/onboarding-location/locationLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-reveal-reveal-long-text-x130',
+    path: '/dev/screens/onboarding-reveal/revealLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-settings-location-long-text-x130',
+    path: '/dev/screens/settings-location/settingsLocationLongText?textScale=1.3',
     auth: 'none',
   },
   {
@@ -6483,6 +6545,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-notifications-notifications-default-x130',
     path: '/dev/screens/settings-notifications/notificationsDefault?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'settings-calendar-calendar-off-x130',
+    path: '/dev/screens/settings-calendar/calendarOff?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'settings-blocked-blocked-long-text-x130',
+    path: '/dev/screens/settings-blocked/blockedLongText?textScale=1.3',
     auth: 'none',
   },
   {
