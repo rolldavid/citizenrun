@@ -189,6 +189,7 @@ export const fixed = {
   emailBg: WHITE, // the ground of an email: ink on white (D-525)
   appIconField: ['#1E44F0', '#6B3DF2', '#2A49F3'], // the stops of gradient.hero, at 0, 0.5 and 1, with no glow
   appIconMark: WHITE, // the mark on the app icon's field
+  appIconTintedField: ['#313131', '#141414'], // the gray ground of the icon iOS tints, top to bottom; iOS reads that icon's brightness alone
   deviceCalendar: '#2747F5', // the app-owned calendar on Android (PM-calendar); equals color.light.brand
 } as const;
 

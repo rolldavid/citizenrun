@@ -581,15 +581,25 @@ describe('buildConfig', () => {
       monochromeImage: './assets/images/adaptive-icon-monochrome.png',
       backgroundImage: './assets/images/adaptive-icon-background.png',
     });
-    // The three layers are files of the app: the letters, the letters alone, and the gradient under them.
+    // The three layers are files of the app: the mark, the mark alone, and the gradient under it.
     for (const layer of Object.values(config.android?.adaptiveIcon ?? {})) {
       expect(existsSync(resolve(MOBILE_DIR, layer)), layer).toBe(true);
+    }
+    // iOS takes the same icon in its light appearance, and the mark alone in the other two.
+    expect(config.icon).toBe('./assets/images/icon.png');
+    expect(config.ios?.icon).toEqual({
+      light: './assets/images/icon.png',
+      dark: './assets/images/ios-icon-dark.png',
+      tinted: './assets/images/ios-icon-tinted.png',
+    });
+    for (const icon of Object.values(config.ios?.icon ?? {})) {
+      expect(existsSync(resolve(MOBILE_DIR, icon)), icon).toBe(true);
     }
     expect(plugin(config, 'expo-splash-screen')).toEqual([
       'expo-splash-screen',
       {
         image: './assets/images/splash-icon.png',
-        imageWidth: 176,
+        imageWidth: 177,
         resizeMode: 'contain',
         backgroundColor: color.light.bg,
         dark: { image: './assets/images/splash-icon-dark.png', backgroundColor: color.dark.bg },

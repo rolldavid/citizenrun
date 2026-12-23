@@ -257,6 +257,12 @@ export function buildConfig(input: BuildInput): ExpoConfig {
     ...(projectId === null ? {} : { updates: { url: `https://u.expo.dev/${projectId}` } }),
     ios: {
       bundleIdentifier: v.iosBundleId,
+      // The mark on the icon's field; in the dark and tinted appearances the mark alone, on the system's ground.
+      icon: {
+        light: './assets/images/icon.png',
+        dark: './assets/images/ios-icon-dark.png',
+        tinted: './assets/images/ios-icon-tinted.png',
+      },
       supportsTablet: false,
       usesAppleSignIn: true,
       config: { usesNonExemptEncryption: false },
@@ -331,7 +337,7 @@ export function buildConfig(input: BuildInput): ExpoConfig {
         'expo-splash-screen',
         {
           image: './assets/images/splash-icon.png',
-          imageWidth: 176,
+          imageWidth: 177,
           resizeMode: 'contain',
           backgroundColor: '#F6F7FC', // color.light.bg
           dark: {
