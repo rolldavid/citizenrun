@@ -699,36 +699,59 @@ describe('Tennessee statute pass, county', () => {
       ['property-assessment', 3],
     ]);
     expect(assessorRows.every((row) => row.quote !== null && row.source_url !== null)).toBe(true);
-    const kept: [string, [string, number][]][] = [
-      [
-        'Pickett County Clerk',
-        [
-          ['election-administration', 3],
-          ['election-rules-enforcement', 3],
-        ],
-      ],
-    ];
-    for (const [title, rows] of kept) {
-      expect(entryIn(merged, PICKETT_COUNTY, title).powers, title).toEqual([]);
-      const found = powerRowsIn(merged, PICKETT_COUNTY, title);
-      expect(
-        found.map((row) => [row.power_id, row.relevance]),
-        title,
-      ).toEqual(rows);
-      expect(
-        found.every((row) => row.quote === null && row.source_url === null),
-        title,
-      ).toBe(true);
-    }
-    // The register of deeds and the court clerks are county row offices: no national default and
-    // no power id covers recording or a clerk's work, so they have no rows.
+    // Pickett County Clerk carries its cited Tenn. Code Ann. § 18-6-105 county warrant-endorsement
+    // power in place of the county-clerk election defaults.
+    expect(entryIn(merged, PICKETT_COUNTY, 'Pickett County Clerk').powers).toEqual([
+      {
+        power: 'public-fund-investment',
+        relevance: 2,
+        citation: 'Tenn. Code Ann. § 18-6-105',
+        source_url:
+          'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html',
+        quote:
+          "List in a book provided for that purpose all appropriations and allowances made by the county legislative body, all claims of jurors and officers for attendance, or other claim chargeable against the county, setting forth the character, description and for what purpose made, including the date and amount of the allowance, and the book and page of the minutes where the order may be found; Issue orders or certificates to the parties entitled and endorse on the orders or certificates that they have been registered in the county clerk's office. The endorsement shall be necessary to authorize the county mayor to issue the county mayor's warrant for the amount;",
+      },
+    ]);
+    const clerkRows = powerRowsIn(merged, PICKETT_COUNTY, 'Pickett County Clerk');
+    expect(clerkRows.map((row) => [row.power_id, row.relevance])).toEqual([
+      ['public-fund-investment', 2],
+    ]);
+    expect(clerkRows.every((row) => row.quote !== null && row.source_url !== null)).toBe(true);
+    // The register of deeds and the court clerks are county row offices with no national default;
+    // each carries its cited statutory powers.
     expect(defaults.get('county-row-other')).toBeUndefined();
+    expect(
+      powerRowsIn(merged, PICKETT_COUNTY, 'Pickett County Register of Deeds').map((r) => [
+        r.power_id,
+        r.relevance,
+        r.source_url,
+      ]),
+    ).toEqual([
+      [
+        'property-tax-levy',
+        1,
+        'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.67.html',
+      ],
+    ]);
     for (const [key, title] of [
-      [PICKETT_COUNTY, 'Pickett County Register of Deeds'],
       [PICKETT_COUNTY, 'Pickett County Circuit Court Clerk'],
       [SHELBY_COUNTY, 'Shelby County Criminal Court Clerk'],
     ] as const) {
-      expect(powerRowsIn(merged, key, title), title).toEqual([]);
+      expect(
+        powerRowsIn(merged, key, title).map((r) => [r.power_id, r.relevance, r.source_url]),
+        title,
+      ).toEqual([
+        [
+          'bail-and-sentencing',
+          1,
+          'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html',
+        ],
+        [
+          'public-fund-investment',
+          1,
+          'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html',
+        ],
+      ]);
     }
     // The commission's defaults that no section read grants are not carried beside the statute's.
     const commissionDefaults = [...(defaults.get('county-commission')?.keys() ?? [])];

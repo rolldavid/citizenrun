@@ -526,8 +526,8 @@ describe('Massachusetts statute pass, school', () => {
     for (const key of [...CITY_AND_TOWN_KEYS, ...REGIONAL_KEYS]) {
       expect(entry(key).pay, key).toEqual({ local: true });
     }
-    // Smith's superintendents are not a school committee; no section read sets their pay.
-    expect(entry(SMITH_KEY).pay).toBeNull();
+    // Smith's superintendents also have locally determined compensation.
+    expect(entry(SMITH_KEY).pay).toEqual({ local: true });
     // No office carries a statute amount or a maximum.
     for (const title of [
       'Springfield School Committee At-Large',

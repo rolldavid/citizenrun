@@ -121,10 +121,11 @@ function only<T>(items: readonly T[]): T {
   return item;
 }
 
-/** The citations of the eligibility rows the statute pass added to the committee member's entry. */
+/** The citations of the eligibility and power rows added to the committee member's entry. */
 const STATUTE_PASS_ELIGIBILITY = ['Cal. Elections Code § 8001'];
+const STATUTE_PASS_POWERS = ['Cal. Elec. Code § 7441'];
 
-/** The party block as the wave moved it: the statute pass's eligibility rows taken out. */
+/** The party block as moved: the added eligibility and power rows taken out. */
 function withoutStatutePass(block: PartyCommittee): PartyCommittee {
   return {
     ...block,
@@ -133,6 +134,7 @@ function withoutStatutePass(block: PartyCommittee): PartyCommittee {
       eligibility: office.eligibility.filter(
         (item) => !STATUTE_PASS_ELIGIBILITY.includes(item.citation),
       ),
+      powers: office.powers.filter((item) => !STATUTE_PASS_POWERS.includes(item.citation)),
     })),
   };
 }
@@ -172,7 +174,18 @@ describe('California party family', () => {
     const fragmentBlock = parseYaml(await readFile(FRAGMENT, 'utf8'), 'party.yaml') as {
       party_committee: PartyCommittee;
     };
-    // The statute pass only adds eligibility rows; without them the block is the one moved.
+    // Without the added eligibility and statutory power rows, the block matches the single file.
+    expect(fragmentBlock.party_committee.offices[0]?.powers).toEqual([
+      {
+        power: 'party-nominations',
+        relevance: 3,
+        citation: 'Cal. Elec. Code § 7441',
+        source_url:
+          'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=7441',
+        quote:
+          'At the first meeting, a committee shall organize by selecting a chairperson, a secretary, and any other officers and committees as it deems necessary for carrying on the affairs of this party.',
+      },
+    ]);
     expect(withoutStatutePass(fragmentBlock.party_committee)).toEqual(single);
     expect(withoutStatutePass(asWritten(fragment.template.party_committee))).toEqual(single);
   });

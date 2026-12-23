@@ -547,10 +547,18 @@ describe('Indiana statute pass, court', () => {
         title,
       ).toEqual([['bail-and-sentencing', 2]]);
     }
-    // The St. Joseph Probate Court's entry (not in the saved units) keeps the trial judge's
-    // national defaults: no page read gives it a power an id covers.
+    // The St. Joseph Probate Court's entry carries its cited IC 33-31-1-9 criminal jurisdiction.
     const probate = template.statewide.find((e) => e.key === 'st-joseph-probate-court');
-    expect(probate?.powers).toEqual([]);
+    expect(probate?.powers).toEqual([
+      {
+        power: 'bail-and-sentencing',
+        relevance: 3,
+        citation: 'IC 33-31-1-9',
+        source_url: 'https://iga.in.gov/laws/2026/ic/titles/33',
+        quote:
+          'All probate courts have: (1) original and concurrent jurisdiction in all civil cases and in all criminal cases;',
+      },
+    ]);
   });
 
   it('trial courts sit on their county unions', () => {

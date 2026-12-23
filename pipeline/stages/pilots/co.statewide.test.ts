@@ -518,11 +518,24 @@ describe('Colorado statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // No section read gives the Lieutenant Governor a power an id names, and the type
-    // (statewide-executive-other) has no national default, so the office has no power rows.
-    expect(entry('lieutenant-governor').powers).toEqual([]);
+    // The Lieutenant Governor has no national default and carries its cited constitutional
+    // gubernatorial succession power (Colo. Const. art. IV, § 13(1)).
+    expect(entry('lieutenant-governor').powers).toEqual([
+      {
+        power: 'state-legislation',
+        relevance: 1,
+        citation: 'Colo. Const. art. IV, § 13(1)',
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf',
+        quote:
+          'In the case of the death, impeachment, conviction of a felony, or resignation of the governor, the office of governor shall be vacant and the lieutenant governor shall take the oath of office and shall become governor.',
+      },
+    ]);
     const lieutenant = slugOf('Lieutenant Governor of Colorado');
-    expect(merged.expand.officePowers.filter((p) => p.office_key === lieutenant)).toEqual([]);
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === lieutenant)
+        .map((p) => [p.power_id, p.relevance, p.source_url]),
+    ).toEqual([['state-legislation', 1, 'https://olls.info/crs/crs2026-title-00.pdf']]);
     // Both chambers carry their constitutional lawmaking powers with quotes.
     expect(
       merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),

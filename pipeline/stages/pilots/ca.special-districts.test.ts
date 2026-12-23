@@ -392,6 +392,7 @@ const STATUTE_POWERS: Record<string, readonly PowerRef[]> = {
   'county-water-district-director': [['water-supply-rates', 3, section('WAT', '31025')]],
   'municipal-water-district-director': [['water-supply-rates', 3, section('WAT', '71614')]],
   'irrigation-district-director': [['water-supply-rates', 3, section('WAT', '22252')]],
+  'memorial-district-director': [['property-tax-levy', 3, section('MVC', '1192')]],
   'healthcare-district-director': [
     ['public-hospital-governance', 3, section('HSC', '32125')],
     ['public-employee-bargaining', 3, section('HSC', '32121')],
@@ -684,8 +685,15 @@ describe('California statute pass, special-district', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // Memorial directors: no power written and no default for the type.
-    expect(powerRows('Clovis Memorial District')).toEqual([[]]);
+    // Memorial directors carry their cited MVC § 1192 special-tax power.
+    expectRows('Clovis Memorial District', [
+      [
+        'property-tax-levy',
+        3,
+        section('MVC', '1192'),
+        'Every district may: (a) Cause to be levied and collected in any year a special tax not to exceed three-tenths of one cent ($0.003) on the one dollar ($1) of assessed valuation of all the taxable property in the district',
+      ],
+    ]);
   });
 
   it('terms start as the law says', () => {

@@ -336,9 +336,16 @@ describe('Minnesota statute pass, school', () => {
     expect(powersOf('Minneapolis Public School District School Board, District 4')).toEqual(
       listed('minneapolis-school-board-districts'),
     );
-    // The unsized board covers a common district (Franconia), whose board 123B.02 does not speak
-    // to: its entry lists no power, and its placeholder office carries no rows (PIPE-expand step 2).
-    expect(entries.get('school-board-unsized')?.powers).toEqual([]);
+    // The unsized board carries its four statutory powers on the template entry, while its
+    // placeholder office still receives no expanded power rows.
+    expect(
+      entries.get('school-board-unsized')?.powers.map((p) => [p.power, p.relevance, p.source_url]),
+    ).toEqual([
+      ['school-governance', 3, `${REVISOR}123B.02`],
+      ['property-tax-levy', 2, `${REVISOR}123B.02`],
+      ['public-employee-bargaining', 2, `${REVISOR}179A.20`],
+      ['school-tax-abatements', 2, `${REVISOR}469.1813`],
+    ]);
     const duluth = mergedOffice('Duluth Public School District School Board');
     expect(duluth.placeholder).toBe(true);
     expect(merged.expand.officePowers.filter((p) => p.office_key === duluth.slug)).toEqual([]);
