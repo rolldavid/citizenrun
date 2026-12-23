@@ -180,6 +180,7 @@ import * as appShellFixtures from '@/ui/shells/app-shell.fixtures';
 import * as railFixtures from '@/ui/shells/rail.fixtures';
 import * as rightColumnFixtures from '@/ui/shells/right-column.fixtures';
 import * as tabBarFixtures from '@/ui/shells/tab-bar.fixtures';
+import * as visitorBarFixtures from '@/ui/shells/visitor-bar.fixtures';
 import { ISSUE_IDS, color, gutter, issue, size } from '@/ui/tokens';
 
 import GalleryRoute from '../../../../app/dev/gallery';
@@ -232,7 +233,7 @@ vi.mock('expo-image', () => ({
     createElement('div', { 'data-photo': props['recyclingKey'] }),
 }));
 
-/** Every state of C-AppShell through each of its three layouts: `signedOutHome` at compact is `compactSignedOutHome`. */
+/** Every state of C-AppShell through each of its three layouts: `signedOut` at compact is `compactSignedOut`. */
 const SHELL_STATES: readonly string[] = ['compact', 'medium', 'expanded'].flatMap((layout) =>
   Object.keys(appShellFixtures.STATES).map(
     (state) => `${layout}${state.charAt(0).toUpperCase()}${state.slice(1)}`,
@@ -258,6 +259,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'Shells', slug: 'shells', states: SHELL_STATES },
   { id: 'C-TabBar', slug: 'tab-bar', states: Object.keys(tabBarFixtures.STATES) },
   { id: 'C-Rail', slug: 'rail', states: Object.keys(railFixtures.STATES) },
+  { id: 'C-VisitorBar', slug: 'visitor-bar', states: Object.keys(visitorBarFixtures.STATES) },
   { id: 'C-AppBar', slug: 'app-bar', states: Object.keys(appBarFixtures.STATES) },
   { id: 'C-RightColumn', slug: 'right-column', states: Object.keys(rightColumnFixtures.STATES) },
   { id: 'C-Text', slug: 'text', states: Object.keys(textFixtures.STATES) },
@@ -796,6 +798,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'Shells',
       'C-TabBar',
       'C-Rail',
+      'C-VisitorBar',
       'C-AppBar',
       'C-RightColumn',
       'C-Text',

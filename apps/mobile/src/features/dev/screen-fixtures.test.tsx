@@ -15,6 +15,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import { avatarInitials } from '@/ui/components/avatar';
 import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 import { sourceDomain } from '@/ui/present';
+import { ACCOUNT } from '@/ui/shells/viewer.fixtures';
 
 import { FixtureView } from './screens/fixture-screen';
 
@@ -362,6 +363,10 @@ function fixtureData(screen: string, fixture: string): Set<string> {
         data.add(formatInstant(iso, zone, pseudoInstance.language, style).trim());
       }
     }
+  }
+  // The shell drawn round a screen names the person of its own fixture.
+  if (screen !== 'root-layout' && SCREEN_FIXTURES[screen]?.shell?.mode === 'app') {
+    visit(ACCOUNT);
   }
   if (screen === 'root-layout') {
     for (const value of fixtureData(UNDER_ROOT_LAYOUT.screen, UNDER_ROOT_LAYOUT.fixture)) {

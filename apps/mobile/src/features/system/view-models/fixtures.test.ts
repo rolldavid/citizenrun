@@ -13,7 +13,7 @@ describe('the system fixtures', () => {
         'rootStarting',
         'rootSignedOut',
         'rootSignedIn',
-        'rootSignedInPlace',
+        'rootSignedInAccount',
         'rootSignedInLongText',
         'rootUpdate',
         'rootAdultsOnly',
@@ -41,13 +41,14 @@ describe('the system fixtures', () => {
       mode: 'app',
       active: 'home',
     });
-    expect(rootFixtures.rootSignedInPlace.shell).toMatchObject({
+    expect(rootFixtures.rootSignedInAccount.shell).toMatchObject({
       signedIn: true,
       mode: 'app',
       active: 'home',
-      place: { name: 'Fixture County', districtCount: 14, officeCount: 38 },
+      viewer: 'account',
+      account: { name: 'Carol Wynn', handle: 'carol_wynn', image: null },
     });
-    expect(rootFixtures.rootSignedIn.shell.place).toBeNull();
+    expect(rootFixtures.rootSignedIn.shell.account).toBeNull();
     expect(rootFixtures.rootAgreements.shell.mode).toBe('app');
     for (const fixture of [rootFixtures.rootAdultsOnly, rootFixtures.rootUpdate]) {
       expect(fixture.shell.mode).toBe('bare');

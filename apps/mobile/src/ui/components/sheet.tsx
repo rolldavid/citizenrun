@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
 import { motion, useFade, useSheetRise } from '@/ui/motion';
+import { useWindowTopInset } from '@/ui/shells/top-chrome';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
@@ -131,6 +132,7 @@ function CompactSheet({
   const theme = useTheme();
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
+  const windowTop = useWindowTopInset();
   const { t } = useTranslation('common');
   const titleId = useId();
   const { mounted, shown } = usePresence(open, motion.duration.sheet);
@@ -146,7 +148,7 @@ function CompactSheet({
   const fills = detent !== 'content';
   // A toast stands over the sheet's top edge where the window has the room, so it covers nothing
   // of a short sheet; on a tall one it rises from the line above the footer.
-  const clear = layout.height - insets.top - frameHeight;
+  const clear = layout.height - windowTop - frameHeight;
   const toastLift = frameHeight > 0 && clear >= TOAST_ROOM ? outletTop : 0;
   const bar = <View style={[GRABBER, { backgroundColor: theme.color.rule }]} />;
 
@@ -163,7 +165,7 @@ function CompactSheet({
           if (dismissible) onClose();
         }}
       >
-        <View ref={holdWindow} style={[ROOT, { paddingTop: insets.top }]}>
+        <View ref={holdWindow} style={[ROOT, { paddingTop: windowTop }]}>
           <Animated.View
             role="dialog"
             aria-modal={true}

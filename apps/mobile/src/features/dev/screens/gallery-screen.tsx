@@ -428,6 +428,8 @@ import * as appShellFixtures from '@/ui/shells/app-shell.fixtures';
 import * as railFixtures from '@/ui/shells/rail.fixtures';
 import * as rightColumnFixtures from '@/ui/shells/right-column.fixtures';
 import * as tabBarFixtures from '@/ui/shells/tab-bar.fixtures';
+import { VisitorBar } from '@/ui/shells/visitor-bar';
+import * as visitorBarFixtures from '@/ui/shells/visitor-bar.fixtures';
 import { ThemeProvider, useTheme } from '@/ui/theme';
 import type { ThemeChoice } from '@/ui/theme';
 import { elevation, gutter, radius, rule, size, space } from '@/ui/tokens';
@@ -517,7 +519,7 @@ const SHELL_LAYOUTS = [
   { name: 'expanded', Shell: ExpandedShell },
 ] as const;
 
-/** The name of a shell state drawn through one layout: `signedOutHome` at compact is `compactSignedOutHome`. */
+/** The name of a shell state drawn through one layout: `signedOut` at compact is `compactSignedOut`. */
 function shellStateName(layout: string, state: string): string {
   return `${layout}${state.charAt(0).toUpperCase()}${state.slice(1)}`;
 }
@@ -2453,6 +2455,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   section('C-Rail', 'rail', 'wide', Rail, railFixtures, (state) =>
     state.startsWith('labeled') ? RAIL_FRAME : null,
   ),
+  section('C-VisitorBar', 'visitor-bar', 'wide', VisitorBar, visitorBarFixtures),
   section('C-AppBar', 'app-bar', 'wide', AppBar, appBarFixtures),
   section('C-RightColumn', 'right-column', 'full', SpecimenRightColumn, rightColumnFixtures),
   section('C-Text', 'text', 'wide', Text, textFixtures),

@@ -221,22 +221,21 @@ describe('SystemScreen', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('is flush left at the gutter, a third of the way down', () => {
+  it('stands in the middle of the window, between the gutters', () => {
     setViewport(...COMPACT);
     const state = STATES.blocking;
     const { root, content, title } = draw(state);
     expect(root.style.flexGrow).toBe('1');
     expect(root.style.paddingLeft).toBe(`${String(gutter.regular)}px`);
     expect(root.style.paddingRight).toBe(`${String(gutter.regular)}px`);
-    // The lead, then the content.
-    const lead = root.firstElementChild;
-    expect([...root.children]).toEqual([lead, content]);
-    expect(lead instanceof HTMLElement ? lead.style.height : null).toBe('33%');
-    expect(lead?.children).toHaveLength(0);
-    // Never centered, and never wider than long-form text.
-    expect(content.style.alignItems).toBe('flex-start');
-    expect(content.style.maxWidth).toBe(`${String(size.longForm)}px`);
-    expect(title.style.textAlign).toBe('');
+    expect([...root.children]).toEqual([content]);
+    expect(root.style.alignItems).toBe('center');
+    expect(root.style.justifyContent).toBe('center');
+    // Its text is centered too, and as wide as the panels of the sign-in at most.
+    expect(content.style.alignItems).toBe('center');
+    expect(content.style.maxWidth).toBe(`${String(size.authPanel)}px`);
+    expect(title.style.textAlign).toBe('center');
+    expect(within(root).getByText(state.body).style.textAlign).toBe('center');
 
     // In reading order: the lockup, the title, the body, the button.
     const mark = within(root).getByRole('img');
