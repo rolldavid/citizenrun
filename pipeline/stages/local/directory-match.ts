@@ -21,10 +21,10 @@ export type DirectoryOfficeRecord = Pick<BOffice, 'title' | 'placeholder'> &
 // 1. Unit-name & jurisdiction normalization
 
 const PLACE_LEADING_QUALIFIER =
-  /^(?:the\s+)?(?:parish|county|borough|plantation|charter\s+township|civil\s+township|consolidated\s+city(?:-county)?|consolidated\s+municipality|unified\s+government|urban\s+county(?:\s+government)?|metropolitan\s+government)\s+of\s+/iu;
+  /^(?:the\s+)?(?:city\s+and\s+(?:county|borough)|municipality|parish|county|borough|plantation|charter\s+township|civil\s+township|consolidated\s+city(?:-county)?|consolidated\s+municipality|unified\s+government|urban\s+county(?:\s+government)?|metropolitan\s+government)\s+of\s+/iu;
 
 const PLACE_TRAILING_QUALIFIER =
-  /\s+(?:plantation|cdp|civil\s+township|charter\s+township|consolidated\s+city(?:-county)?|consolidated\s+municipality|independent\s+city|twp\.?|boro\.?|vlg\.?|vil\.?|muni\.?|\((?:independent\s+)?(?:city|county|town|village|borough|township|parish)\))$/iu;
+  /\s+(?:\(balance\)|plantation|cdp|civil\s+township|charter\s+township|consolidated\s+city(?:-county)?|consolidated\s+municipality|consolidated\s+government|unified\s+government|metropolitan\s+government|metro\s+government|urban\s+county(?:\s+government)?|independent\s+city|twp\.?|boro\.?|vlg\.?|vil\.?|muni\.?|\((?:independent\s+)?(?:city|county|town|village|borough|township|parish)\))$/iu;
 
 const INDEPENDENT_CITY_STATES: ReadonlySet<string> = new Set(['VA', 'MD', 'MO', 'NV', 'DC']);
 
@@ -50,6 +50,50 @@ const CONSOLIDATED_COUNTY_CITY_ALIASES: Readonly<
   Record<string, readonly { readonly state: string; readonly cityKey: string }[]>
 > = {
   duval: [{ state: 'FL', cityKey: 'jacksonville' }],
+};
+
+// State-scoped consolidated city-county and city-parish place keys where Census lists one merged
+// municipal/county unit under a compound name while statewide directories cite the constituent
+// county, parish, or city name. Matched only after zero direct matches and only on a unique unit.
+const CONSOLIDATED_STATE_ALIASES: Readonly<
+  Record<string, Readonly<Record<string, readonly string[]>>>
+> = {
+  GA: {
+    bibb: ['maconbibb'],
+    chattahoochee: ['cussetachattahoochee'],
+    clarke: ['athensclarke'],
+    columbusmuscogee: ['columbus'],
+    muscogee: ['columbus'],
+    quitman: ['georgetownquitman'],
+    richmond: ['augustarichmond'],
+  },
+  IN: {
+    marion: ['indianapolis'],
+  },
+  KS: {
+    wyandotte: ['kansas', 'kansascity'],
+  },
+  KY: {
+    fayette: ['lexingtonfayette'],
+    jefferson: ['louisvillejefferson'],
+  },
+  LA: {
+    eastbatonrouge: ['batonrouge'],
+    lafayette: ['lafayette'],
+    terrebonne: ['houma', 'terrebonne'],
+  },
+  MT: {
+    deerlodge: ['anacondadeerlodge'],
+    silverbow: ['buttesilverbow'],
+  },
+  TN: {
+    davidson: ['nashvilledavidson'],
+    hartsville: ['hartsvilletrousdale'],
+    lynchburg: ['lynchburgmoore'],
+    moore: ['lynchburgmoore'],
+    nashville: ['nashvilledavidson'],
+    trousdale: ['hartsvilletrousdale'],
+  },
 };
 
 const PARTY_UNIT_CUE =
@@ -652,6 +696,23 @@ export function matchDirectoryUnit(
     if (consolidatedCounty.length === 1) return consolidatedCounty[0]?.source_key ?? null;
   }
 
+  if (
+    row.unit_kind === 'county' ||
+    row.unit_kind === 'city' ||
+    row.unit_kind === 'town' ||
+    row.unit_kind === 'municipality' ||
+    row.unit_kind === null
+  ) {
+    const aliasMatches = units.filter((unit) => {
+      if (unit.kind !== 'city' && unit.kind !== 'county') return false;
+      if (unit.state === undefined) return false;
+      const targets = CONSOLIDATED_STATE_ALIASES[unit.state]?.[key];
+      if (targets === undefined) return false;
+      return targets.includes(directoryPlaceKey(unit.name));
+    });
+    if (aliasMatches.length === 1) return aliasMatches[0]?.source_key ?? null;
+  }
+
   return null;
 }
 
@@ -670,6 +731,9 @@ const GENERAL_UNIT_OTHER_BODY_WORDS = /\b(?:library|health)\b/iu;
 
 const VICE_MAYOR = /\b(?:vice|deputy)[-\s]+mayor\b|\bmayor\s+pro[-\s]?tem/iu;
 
+const MAYOR_AND_BODY =
+  /\bmayor\s*(?:&|and)\s*(?:(?:city|town|village|borough|municipal)\s+)?(?:council|alder(?:m[ae]n|wom[ae]n|persons?)|commission(?:ers?)?|board|trustees?|burgesses?)\b/iu;
+
 const COUNTY_EXECUTIVE_TITLE =
   /\b(?:county\s+(?:executive|mayor|board\s+president|chief\s+executive)|parish\s+president|borough\s+(?:president|mayor)|president\s+of\s+the\s+county\s+board)\b|^\s*county\s+judge(?:\s*[-–—/]?\s*executive)?\s*$/iu;
 
@@ -683,7 +747,9 @@ export function classifyDirectoryRole(
   const title = row.office_title ?? '';
   const body = row.body_name ?? '';
   if (COUNTY_EXECUTIVE_TITLE.test(title)) return 'executive';
-  if (/\bmayor\b/iu.test(title) && !VICE_MAYOR.test(title)) return 'mayor';
+  if (/\bmayor\b/iu.test(title) && !VICE_MAYOR.test(title) && !MAYOR_AND_BODY.test(title)) {
+    return 'mayor';
+  }
   const named = `${title} ${body}`;
   if (ALWAYS_OTHER_BODY_WORDS.test(named)) return null;
   if (unitKind !== 'special_district' && GENERAL_UNIT_OTHER_BODY_WORDS.test(named)) return null;

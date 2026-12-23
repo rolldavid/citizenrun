@@ -59,9 +59,9 @@ const IsoDateSchema = z.iso.date();
 /** Maps an Oklahoma City Mayor or Council row to its exact template office title. */
 export function okOkcTitle(unitName: string, role: string, seat: string | null): string | null {
   if (unitName !== 'Oklahoma City' && unitName !== 'Oklahoma City city') return null;
-  if (role === 'Mayor' && seat === null) return 'Oklahoma City Mayor';
+  if (role === 'Mayor' && seat === null) return `${unitName} Mayor`;
   if (role === 'City Council' && seat !== null && /^Ward [1-8]$/u.test(seat)) {
-    return `Oklahoma City Council, ${seat}`;
+    return `${unitName} Council, ${seat}`;
   }
   return null;
 }

@@ -12,6 +12,11 @@ import { CA_KERN_JUDGES } from '../../sources/state-local-rosters/ca-kern-judges
 import { CA_MARIN_JUDGES } from '../../sources/state-local-rosters/ca-marin-judges.ts';
 import { CA_MONTEREY_JUDGES } from '../../sources/state-local-rosters/ca-monterey-judges.ts';
 import { CA_OC_JUDGES } from '../../sources/state-local-rosters/ca-oc-judges.ts';
+import { CA_SANMATEO_JUDGES } from '../../sources/state-local-rosters/ca-sanmateo-judges.ts';
+import { CA_SANTABARBARA_JUDGES } from '../../sources/state-local-rosters/ca-santabarbara-judges.ts';
+import { CA_SANTACRUZ_JUDGES } from '../../sources/state-local-rosters/ca-santacruz-judges.ts';
+import { CA_SOLANO_JUDGES } from '../../sources/state-local-rosters/ca-solano-judges.ts';
+import { CA_SONOMA_JUDGES } from '../../sources/state-local-rosters/ca-sonoma-judges.ts';
 import { CA_STANISLAUS_JUDGES } from '../../sources/state-local-rosters/ca-stanislaus-judges.ts';
 import { CA_VENTURA_JUDGES } from '../../sources/state-local-rosters/ca-ventura-judges.ts';
 import { FL_10CIR_JUDGES } from '../../sources/state-local-rosters/fl-10cir-judges.ts';
@@ -22,10 +27,13 @@ import { FL_14CIR_JUDGES } from '../../sources/state-local-rosters/fl-14cir-judg
 import { FL_15CIR_JUDGES } from '../../sources/state-local-rosters/fl-15cir-judges.ts';
 import { FL_16CIR_JUDGES } from '../../sources/state-local-rosters/fl-16cir-judges.ts';
 import { FL_19CIR_JUDGES } from '../../sources/state-local-rosters/fl-19cir-judges.ts';
+import { FL_20CIR_JUDGES } from '../../sources/state-local-rosters/fl-20cir-judges.ts';
 import { FL_3CIR_JUDGES } from '../../sources/state-local-rosters/fl-3cir-judges.ts';
 import { FL_4CIR_JUDGES } from '../../sources/state-local-rosters/fl-4cir-judges.ts';
+import { FL_5CIR_JUDGES } from '../../sources/state-local-rosters/fl-5cir-judges.ts';
 import { FL_6CIR_JUDGES } from '../../sources/state-local-rosters/fl-6cir-judges.ts';
 import { FL_7CIR_JUDGES } from '../../sources/state-local-rosters/fl-7cir-judges.ts';
+import { FL_8CIR_JUDGES } from '../../sources/state-local-rosters/fl-8cir-judges.ts';
 import { FL_9CIR_JUDGES } from '../../sources/state-local-rosters/fl-9cir-judges.ts';
 import { GA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ga-appellate-judges.ts';
 import { ID_TRIAL_JUDGES } from '../../sources/state-local-rosters/id-trial-judges.ts';
@@ -61,12 +69,19 @@ const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
     CA_MARIN_JUDGES.key,
     CA_KERN_JUDGES.key,
     CA_VENTURA_JUDGES.key,
+    CA_SANMATEO_JUDGES.key,
+    CA_SANTABARBARA_JUDGES.key,
+    CA_SOLANO_JUDGES.key,
+    CA_SANTACRUZ_JUDGES.key,
+    CA_SONOMA_JUDGES.key,
   ],
   FL: [
     FL_3CIR_JUDGES.key,
     FL_4CIR_JUDGES.key,
+    FL_5CIR_JUDGES.key,
     FL_6CIR_JUDGES.key,
     FL_7CIR_JUDGES.key,
+    FL_8CIR_JUDGES.key,
     FL_9CIR_JUDGES.key,
     FL_10CIR_JUDGES.key,
     FL_11CIR_JUDGES.key,
@@ -76,6 +91,7 @@ const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
     FL_15CIR_JUDGES.key,
     FL_16CIR_JUDGES.key,
     FL_19CIR_JUDGES.key,
+    FL_20CIR_JUDGES.key,
   ],
   GA: [GA_APPELLATE_JUDGES.key],
   ID: [ID_TRIAL_JUDGES.key],
