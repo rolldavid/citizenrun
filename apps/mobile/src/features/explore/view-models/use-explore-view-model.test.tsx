@@ -2,6 +2,7 @@ import { mercatorBoundsToLngLat } from '@citizenrun/shared';
 import type {
   ExploreItemPage,
   GeoSuggestion,
+  MapPlace,
   Me,
   OfficeListPage,
   OfficeSummary,
@@ -358,8 +359,9 @@ describe('useExploreViewModel', () => {
     expect(data.grid.status).toBe('loading');
     expect(data.grid.items).toEqual([]);
     expect(hook.result.current).toMatchObject({ status: 'ready', refreshing: false });
-    // The same map is drawn, coloured by the new issue.
-    expect(propsOf(hook).colorBy).not.toEqual(surface.colorBy);
+    // The same map is drawn, narrowed to the new issue.
+    expect(surface.filter.issueId).toBeNull();
+    expect(propsOf(hook).filter.issueId).toBe('climate');
   });
 
   it('a grid that fails after a chip retries in the results', async () => {
@@ -878,9 +880,8 @@ describe('useExploreViewModel', () => {
   it('opens on the local level for a viewer with districts', async () => {
     const hook = await withMap({ me: fixtureMe({ location: WITH_PLACE }) });
     expect(propsOf(hook).level).toBe('local');
-    expect(propsOf(hook).viewerDistricts.map((district) => district.districtId)).toEqual([
-      LOCAL_DISTRICT.district.id,
-    ]);
+    // The map opens on the home area and marks nothing on it as the viewer's.
+    expect(Object.keys(propsOf(hook))).not.toContain('viewerDistricts');
     expect(propsOf(hook).homeBounds).toEqual(HOME);
     expect(requests('GET', '/v1/me/districts')).toHaveLength(1);
     hook.unmount();
@@ -913,7 +914,6 @@ describe('useExploreViewModel', () => {
 
     release();
     await until(() => dataOf(hook).map.props !== null);
-    expect(propsOf(hook).viewerDistricts).toEqual([]);
     expect(propsOf(hook).homeBounds).toEqual(BBOX);
   });
 
@@ -939,7 +939,7 @@ describe('useExploreViewModel', () => {
     expect(propsOf(hook).firstOpenSequence).toBe(false);
   });
 
-  it('the place sheet follows the selection and the metric', async () => {
+  it('the place sheet follows the selection and the sort', async () => {
     useRoutes({
       'GET /v1/offices': (request) =>
         request.query.sort === 'pay'
@@ -947,12 +947,14 @@ describe('useExploreViewModel', () => {
           : json(200, officePage([TREASURER, COMMISSION], 2)),
     });
     const hook = await withMap();
+    // A district that is no state, county, city or township lists its own offices.
     const selection: MapSelection = {
       kind: 'district',
-      districtId: 'd-fixture-county',
+      districtId: 'd-fixture-ward',
       tileId: 9,
-      level: 'county',
-      name: 'Fixture County',
+      level: 'local',
+      districtKind: 'ward',
+      name: 'Fixture Ward 3',
       officeCount: null,
       outline: null,
     };
@@ -961,34 +963,34 @@ describe('useExploreViewModel', () => {
     });
     await until(() => dataOf(hook).map.sheet?.offices.status === 'end');
     expect(requests('GET', '/v1/offices').map((request) => request.query)).toEqual([
-      { district: 'd-fixture-county', sort: 'opportunity', limit: '20' },
+      { district: 'd-fixture-ward', sort: 'opportunity', limit: '20' },
     ]);
+    expect(requests('GET', '/v1/map/places/d-fixture-ward')).toEqual([]);
+    expect(dataOf(hook).map.sheet?.byLevel).toBeNull();
+    expect(dataOf(hook).map.sheet?.filtered).toBe(false);
     expect(dataOf(hook).map.sheet?.place).toEqual({
-      name: 'Fixture County',
+      name: 'Fixture Ward 3',
       officeCount: null,
       position: 1,
       of: 2,
     });
 
     act(() => {
-      propsOf(hook).onMetricChange('ease');
+      dataOf(hook).sortChip.onSelect('ease');
     });
-    await until(() => requests('GET', '/v1/offices').length === 2);
-    expect(requests('GET', '/v1/offices')[1]?.query).toEqual({
-      district: 'd-fixture-county',
-      sort: 'ease',
-      limit: '20',
-    });
+    await until(() =>
+      requests('GET', '/v1/offices').some(
+        (request) => request.query.district === 'd-fixture-ward' && request.query.sort === 'ease',
+      ),
+    );
+    // A sort narrows nothing.
+    expect(dataOf(hook).map.sheet?.filtered).toBe(false);
 
     act(() => {
-      propsOf(hook).onMetricChange('pay');
+      dataOf(hook).sortChip.onSelect('pay');
     });
     await until(() => dataOf(hook).map.sheet?.errorCode !== null);
     expect(dataOf(hook).map.sheet?.errorCode).toBe('area_too_large');
-    await tick(5000);
-    expect(
-      requests('GET', '/v1/offices').filter((request) => request.query.sort === 'pay'),
-    ).toHaveLength(1);
 
     act(() => {
       dataOf(hook).map.sheet?.onSwipePlace('next');
@@ -999,6 +1001,241 @@ describe('useExploreViewModel', () => {
     });
     expect(clearSelection).toHaveBeenCalledTimes(1);
     expect(dataOf(hook).map.sheet).toBeNull();
+  });
+
+  it("the list of one district's offices takes the filters the map draws by", async () => {
+    useRoutes({ 'GET /v1/offices': json(200, officePage([TREASURER], 1)) });
+    const hook = await withMap();
+    act(() => {
+      dataOf(hook).onSelectIssue('climate');
+    });
+    act(() => {
+      dataOf(hook).onApplyFilters({ ...dataOf(hook).filters, minPayCents: 4_000_000 });
+    });
+    act(() => {
+      propsOf(hook).onSelectionChange(
+        {
+          kind: 'place',
+          districtId: 'd-fixture-city',
+          tileId: 31,
+          point: [-80, 35.5],
+          officeCount: 5,
+          matchCount: 1,
+          officeSlug: null,
+          topType: 'city-council',
+          level: 'local',
+          sizeBucket: 'large',
+        },
+        'press',
+      );
+    });
+    await until(() => dataOf(hook).map.sheet?.offices.status === 'end');
+    expect(
+      requests('GET', '/v1/offices')
+        .filter((request) => request.query.district !== undefined)
+        .at(-1)?.query,
+    ).toEqual({
+      district: 'd-fixture-city',
+      issue: 'climate',
+      minPay: '4000000',
+      sort: 'opportunity',
+      limit: '20',
+    });
+    expect(dataOf(hook).map.sheet?.filtered).toBe(true);
+    // The count is of the offices that pass the filters, as the pin's own.
+    expect(dataOf(hook).map.sheet?.place?.of).toBe(1);
+    expect(propsOf(hook).filter).toMatchObject({ issueId: 'climate', minPayCents: 4_000_000 });
+  });
+
+  it('a county lists its offices by level, and reads the rows of each open level', async () => {
+    const place: MapPlace = {
+      district: {
+        id: 'd-fixture-county',
+        tileId: 9,
+        name: 'Fixture County',
+        level: 'county',
+        geometryQuality: 'exact',
+      },
+      kind: 'county',
+      state: 'ZZ',
+      complete: true,
+      total: 9,
+      groups: [
+        { level: 'federal', count: 0, approximate: 0, types: [] },
+        { level: 'state', count: 2, approximate: 0, types: [] },
+        { level: 'county', count: 5, approximate: 0, types: [] },
+        { level: 'local', count: 0, approximate: 0, types: [] },
+        { level: 'special', count: 2, approximate: 2, types: [] },
+      ],
+    };
+    useRoutes({
+      'GET /v1/map/places/d-fixture-county': json(200, place),
+      'GET /v1/offices': (request) =>
+        request.query.level === 'county'
+          ? json(200, officePage([TREASURER, COMMISSION, WARD_3, SCHOOL], 5))
+          : request.query.level === 'special'
+            ? json(200, officePage([WATER], 2))
+            : json(200, officePage([], 0)),
+    });
+    const hook = await withMap();
+    act(() => {
+      propsOf(hook).onSelectionChange(
+        {
+          kind: 'district',
+          districtId: 'd-fixture-county',
+          tileId: 9,
+          level: 'county',
+          districtKind: 'county',
+          name: 'Fixture County',
+          officeCount: 5,
+          outline: null,
+        },
+        'press',
+      );
+    });
+    expect(dataOf(hook).map.sheet?.byLevel).toMatchObject({ status: 'loading', groups: [] });
+    await until(() => dataOf(hook).map.sheet?.byLevel?.status === 'ready');
+    await until(
+      () => dataOf(hook).map.sheet?.byLevel?.groups.every((group) => !group.loading) === true,
+    );
+    const byLevel = dataOf(hook).map.sheet?.byLevel;
+    expect(byLevel).toMatchObject({ level: 'county', total: 9, complete: true });
+    // Its own level first, then the levels inside it, then the levels it lies in; none without an office.
+    expect(byLevel?.groups.map((group) => [group.level, group.count, group.open])).toEqual([
+      ['county', 5, true],
+      ['special', 2, true],
+      ['state', 2, true],
+    ]);
+    // Three rows of the county's five, and the rest one press away.
+    const [county, special] = byLevel?.groups ?? [];
+    expect(county?.offices.map((entry) => entry.office.id)).toEqual([
+      TREASURER.id,
+      COMMISSION.id,
+      WARD_3.id,
+    ]);
+    expect(county?.more).toBe('all');
+    expect(special?.approximate).toBe(2);
+    // The flat list of the district is not asked for.
+    const asked = requests('GET', '/v1/offices').filter(
+      (request) => request.query.place !== undefined,
+    );
+    expect(asked.map((request) => request.query.level).sort()).toEqual([
+      'county',
+      'special',
+      'state',
+    ]);
+    expect(asked[0]?.query).toMatchObject({
+      place: 'd-fixture-county',
+      sort: 'opportunity',
+      limit: '20',
+    });
+    expect(
+      requests('GET', '/v1/offices').filter((request) => request.query.district !== undefined),
+    ).toEqual([]);
+
+    act(() => {
+      county?.onMore();
+    });
+    expect(dataOf(hook).map.sheet?.byLevel?.groups[0]?.offices).toHaveLength(4);
+    expect(dataOf(hook).map.sheet?.byLevel?.groups[0]?.more).toBeNull();
+
+    // Closing a level keeps its count and hides its rows; a level change keeps the place.
+    act(() => {
+      dataOf(hook).map.sheet?.byLevel?.groups[1]?.onToggle();
+    });
+    expect(dataOf(hook).map.sheet?.byLevel?.groups[1]).toMatchObject({
+      level: 'special',
+      count: 2,
+      open: false,
+    });
+    act(() => {
+      propsOf(hook).onLevelChange('state');
+    });
+    expect(propsOf(hook).level).toBe('state');
+    expect(propsOf(hook).selection).toMatchObject({ districtId: 'd-fixture-county' });
+    expect(dataOf(hook).map.sheet?.byLevel?.groups).toHaveLength(3);
+
+    // A row of a group highlights its district on the map.
+    act(() => {
+      dataOf(hook).map.sheet?.onHoverOffice(TREASURER.id);
+    });
+    expect(propsOf(hook).highlight).toEqual({
+      tileId: TREASURER.district.tileId,
+      level: TREASURER.district.level,
+    });
+  });
+
+  it("the filters narrow a place's counts and rows", async () => {
+    useRoutes({
+      'GET /v1/map/places/d-fixture-county': json(200, {
+        district: {
+          id: 'd-fixture-county',
+          tileId: 9,
+          name: 'Fixture County',
+          level: 'county',
+          geometryQuality: 'exact',
+        },
+        kind: 'county',
+        state: 'ZZ',
+        complete: true,
+        total: 0,
+        groups: [],
+      } satisfies MapPlace),
+    });
+    const hook = await withMap();
+    act(() => {
+      dataOf(hook).onSelectIssue('climate');
+    });
+    act(() => {
+      propsOf(hook).onSelectionChange(
+        {
+          kind: 'district',
+          districtId: 'd-fixture-county',
+          tileId: 9,
+          level: 'county',
+          districtKind: 'county',
+          name: 'Fixture County',
+          officeCount: 5,
+          outline: null,
+        },
+        'press',
+      );
+    });
+    await until(() => dataOf(hook).map.sheet?.byLevel?.status === 'ready');
+    expect(requests('GET', '/v1/map/places/d-fixture-county').at(-1)?.query).toEqual({
+      issue: 'climate',
+    });
+    expect(dataOf(hook).map.sheet?.byLevel?.groups).toEqual([]);
+    expect(dataOf(hook).map.sheet?.filtered).toBe(true);
+  });
+
+  it('a place whose counts cannot be read lists the offices of its own district', async () => {
+    useRoutes({
+      'GET /v1/map/places/d-fixture-county': apiError(500, 'internal'),
+      'GET /v1/offices': json(200, officePage([TREASURER, COMMISSION], 2)),
+    });
+    const hook = await withMap();
+    act(() => {
+      propsOf(hook).onSelectionChange(
+        {
+          kind: 'district',
+          districtId: 'd-fixture-county',
+          tileId: 9,
+          level: 'county',
+          districtKind: 'county',
+          name: 'Fixture County',
+          officeCount: 2,
+          outline: null,
+        },
+        'press',
+      );
+    });
+    await until(() => dataOf(hook).map.sheet?.offices.status === 'end');
+    expect(dataOf(hook).map.sheet?.byLevel).toBeNull();
+    expect(dataOf(hook).map.sheet?.offices.items).toHaveLength(2);
+    expect(
+      requests('GET', '/v1/offices').filter((request) => request.query.district !== undefined),
+    ).toHaveLength(1);
   });
 
   it('the place sheet reads every page of the place', async () => {
@@ -1016,6 +1253,7 @@ describe('useExploreViewModel', () => {
           districtId: 'd-fixture-county',
           tileId: 9,
           level: 'county',
+          districtKind: null,
           name: 'Fixture County',
           officeCount: null,
           outline: null,
@@ -1046,6 +1284,7 @@ describe('useExploreViewModel', () => {
           districtId: 'd-fixture-county',
           tileId: 9,
           level: 'county',
+          districtKind: null,
           name: null,
           officeCount: 2,
           outline: null,
@@ -1062,11 +1301,11 @@ describe('useExploreViewModel', () => {
       level: 'county',
     });
     expect(dataOf(hook).map.sheet?.place?.position).toBe(2);
-    // The water district is special: it has no layer to highlight.
+    // The water district is special: the map highlights it when the special level is shown.
     act(() => {
       dataOf(hook).map.sheet?.onHoverOffice(WATER.id);
     });
-    expect(propsOf(hook).highlight).toBeNull();
+    expect(propsOf(hook).highlight).toEqual({ tileId: WATER.district.tileId, level: 'special' });
     expect(dataOf(hook).map.sheet?.place?.position).toBe(1);
     act(() => {
       dataOf(hook).map.sheet?.onHoverOffice(null);

@@ -139,6 +139,7 @@ const DISTRICT: Extract<MapSelection, { kind: 'district' }> = {
   districtId: 'd1',
   tileId: 11,
   level: 'county',
+  districtKind: 'county',
   name: 'Fixture County',
   officeCount: null,
   outline: null,
@@ -150,9 +151,10 @@ const PLACE: Extract<MapSelection, { kind: 'place' }> = {
   tileId: 12,
   point: [-80, 35],
   officeCount: 7,
-  issueOfficeCount: 3,
+  matchCount: 3,
   officeSlug: null,
   topType: 'city-council',
+  level: 'local',
   sizeBucket: 'medium',
 };
 
@@ -502,7 +504,7 @@ describe('firstOpenSequenceOf', () => {
 });
 
 describe('highlightOf', () => {
-  it('highlights only drawn levels', () => {
+  it('highlights the district of a list row on its own level', () => {
     const county = office(1, {
       district: {
         id: 'd1',
@@ -522,31 +524,33 @@ describe('highlightOf', () => {
       },
     });
     expect(highlightOf(county)).toEqual({ tileId: 77, level: 'county' });
-    expect(highlightOf(special)).toBeNull();
+    // The special level is drawn like the others (D-1087).
+    expect(highlightOf(special)).toEqual({ tileId: 78, level: 'special' });
     expect(highlightOf(null)).toBeNull();
   });
 });
 
 describe('sheetPlaceOf', () => {
   it("words the sheet's numbers", () => {
-    expect(sheetPlaceOf(PLACE, true, 40, 20, null)).toEqual({
+    // A pin under a filter counts the offices that pass it.
+    expect(sheetPlaceOf(PLACE, 40, 20, null)).toEqual({
       name: null,
       officeCount: 7,
       position: 1,
       of: 3,
     });
-    // Without an issue the place's own count stands.
-    expect(sheetPlaceOf(PLACE, false, 40, 20, null)?.of).toBe(7);
-    expect(sheetPlaceOf(DISTRICT, false, 9, 4, null)).toEqual({
+    // With no filter the place's own count stands.
+    expect(sheetPlaceOf({ ...PLACE, matchCount: null }, 40, 20, null)?.of).toBe(7);
+    expect(sheetPlaceOf(DISTRICT, 9, 4, null)).toEqual({
       name: 'Fixture County',
       officeCount: null,
       position: 1,
       of: 9,
     });
-    expect(sheetPlaceOf(DISTRICT, true, null, 4, null)?.of).toBe(4);
-    expect(sheetPlaceOf({ ...DISTRICT, officeCount: 12 }, false, 9, 4, null)?.of).toBe(12);
-    expect(sheetPlaceOf(DISTRICT, false, 9, 4, 2)?.position).toBe(3);
-    expect(sheetPlaceOf(DISTRICT, false, 9, 4, null)?.position).toBe(1);
+    expect(sheetPlaceOf(DISTRICT, null, 4, null)?.of).toBe(4);
+    expect(sheetPlaceOf({ ...DISTRICT, officeCount: 12 }, 9, 4, null)?.of).toBe(12);
+    expect(sheetPlaceOf(DISTRICT, 9, 4, 2)?.position).toBe(3);
+    expect(sheetPlaceOf(DISTRICT, 9, 4, null)?.position).toBe(1);
   });
 });
 

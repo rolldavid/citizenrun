@@ -4,6 +4,7 @@ import type {
   ErrorCode,
   GeoSuggestion,
   Issue,
+  Level,
   OfficeSummary,
   PostView,
 } from '@citizenrun/shared';
@@ -64,8 +65,42 @@ export type ExploreSearch = {
   onClose: () => void;
 };
 
+/** One level of government among a place's offices (D-1087). */
+export type ExplorePlaceGroup = {
+  level: Level;
+  /** The offices of the level under the filters. */
+  count: number;
+  /** Of these, the offices whose district has no boundary of its own. */
+  approximate: number;
+  open: boolean;
+  /** The rows shown now: the first three, or every row read. */
+  offices: readonly OfficeEntry[];
+  loading: boolean;
+  /** 'all': rows are held back; 'next': the server has more; null: every row is shown. */
+  more: 'all' | 'next' | null;
+  onToggle: () => void;
+  onMore: () => void;
+};
+
+/** The offices of a state, a county, a city or a township, by level. */
+export type ExplorePlace = {
+  /** 'error': the counts could not be read, and the sheet lists the district's own offices. */
+  status: 'loading' | 'ready' | 'error';
+  /** The place's own level; null until it is read. */
+  level: Level | null;
+  total: number;
+  /** False: the districts that cover the place are still being worked out, and the counts are not whole. */
+  complete: boolean;
+  /** The groups with an office, the place's own level first. */
+  groups: readonly ExplorePlaceGroup[];
+};
+
 export type ExploreMapSheet = {
   place: { name: string | null; officeCount: number | null; position: number; of: number } | null;
+  /** The place's offices by level; null where the sheet lists one district's offices. */
+  byLevel: ExplorePlace | null;
+  /** Whether a filter narrows what the sheet lists. */
+  filtered: boolean;
   offices: Paged<OfficeEntry>;
   errorCode: ErrorCode | null; // the first page's failure; null otherwise
   onSwipePlace: (direction: 'next' | 'previous') => void;
@@ -76,7 +111,7 @@ export type ExploreMapSheet = {
 export type ExploreMap = {
   clearedSeq: number;
   status: 'loading' | 'ready' | 'error' | 'unsupported';
-  props: Omit<OfficeMapProps, 'ref' | 'testID' | 'insets'> | null;
+  props: Omit<OfficeMapProps, 'ref' | 'testID' | 'insets' | 'wide'> | null;
   sheet: ExploreMapSheet | null; // null: nothing selected
   nearMe: {
     status: 'idle' | 'asking' | 'locating';

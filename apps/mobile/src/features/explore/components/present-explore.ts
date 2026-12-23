@@ -14,6 +14,7 @@ import { issueShortName } from '@/ui/present/issue-short-name';
 import { presentMapSheetOffice } from '@/ui/present/present-map-sheet-office';
 import { presentRowCard } from '@/ui/present/present-row-card';
 
+import { levelWord } from '../map/level-words';
 import type {
   ExploreFilters,
   ExploreMap,
@@ -271,19 +272,88 @@ export function presentFilterButtonLabel(count: number, t: TFunction): string {
 
 /**
  * The selected place as C-MapSheet draws it. A place with no name takes its first office's title.
- * A row carries its lead issue only in "My issues" mode. A first page that failed draws the empty
- * sheet: the zoom-in sentence where the area was too large, else the failure's own sentence.
+ * A state, a county, a city or a township lists its offices by level of government, the place's
+ * own level first; anything else lists its own offices, each with its level's mark. A row carries
+ * its lead issue only in "My issues" mode. A first page that failed draws the empty sheet: the
+ * zoom-in sentence where the area was too large, else the failure's own sentence.
  */
 export function presentSheet(
   sheet: ExploreMapSheet,
   colorBy: { issueId: string | null },
   t: TFunction,
   ctx: CardContext,
+  focusHeading = false,
 ): Omit<MapSheetProps, 'onCoveredHeightChange' | 'testID'> {
-  const { offices, errorCode } = sheet;
+  const { offices, errorCode, byLevel } = sheet;
+  const shared = {
+    caution: t('common:confirmBeforeFiling'),
+    onSwipePlace: sheet.onSwipePlace,
+    onHoverOffice: sheet.onHoverOffice,
+    closeLabel: t('explore:map.showWholeMap'),
+    onClose: sheet.onClose,
+    focusHeading,
+  };
+  const emptyWords = sheet.filtered ? t('explore:map.placeNoMatch') : t('explore:map.sheetEmpty');
+
+  if (byLevel !== null) {
+    const title = sheet.place?.name ?? null;
+    const ready = byLevel.status === 'ready';
+    const groups = byLevel.groups.map((group) => ({
+      level: group.level,
+      heading: t('explore:map.placeGroup', {
+        level: levelWord(group.level, t),
+        count: group.count,
+      }),
+      open: group.open,
+      onToggle: group.onToggle,
+      // The group's head says the level: a row needs no mark and no issue tile of its own.
+      offices: group.offices.map((entry) => {
+        const row = presentMapSheetOffice(entry.office, t, ctx);
+        const approximate = entry.office.district.geometryQuality !== 'exact';
+        return {
+          ...row,
+          issueId: null,
+          issueName: null,
+          win: null,
+          line: approximate ? `${row.line} · ${t('explore:map.placeApproximate')}` : row.line,
+        };
+      }),
+      loading: group.loading,
+      more:
+        group.more === null
+          ? null
+          : {
+              label:
+                group.more === 'all'
+                  ? t('explore:map.placeShowAll', { count: group.count })
+                  : t('explore:map.placeShowMore'),
+              onPress: group.onMore,
+            },
+    }));
+    return {
+      ...shared,
+      place:
+        title === null || !ready
+          ? null
+          : {
+              title,
+              countLabel: byLevel.complete
+                ? t('explore:map.placeCount', { count: byLevel.total })
+                : t('explore:map.placeCountPartial', { count: byLevel.total }),
+            },
+      offices: [],
+      groups,
+      status: !ready ? 'loading' : groups.length === 0 ? 'empty' : 'ready',
+      emptyText: emptyWords,
+    };
+  }
+
   const rows = offices.items.map((entry) => {
     const row = presentMapSheetOffice(entry.office, t, ctx);
-    return colorBy.issueId === null ? row : { ...row, issueId: null, issueName: null };
+    const level = { id: entry.office.level, label: levelWord(entry.office.level, t) };
+    return colorBy.issueId === null
+      ? { ...row, level }
+      : { ...row, level, issueId: null, issueName: null };
   });
   const title = sheet.place === null ? null : (sheet.place.name ?? rows[0]?.title ?? null);
   const place =
@@ -304,24 +374,14 @@ export function presentSheet(
     status = 'loading';
   }
 
-  let emptyText = t('explore:map.sheetEmpty');
+  let emptyText = emptyWords;
   if (errorCode === 'area_too_large') {
     emptyText = t('explore:map.zoomInNotice');
   } else if (errorCode !== null) {
     emptyText = errorSentence(errorCode, t);
   }
 
-  return {
-    place,
-    offices: rows,
-    status,
-    emptyText,
-    caution: t('common:confirmBeforeFiling'),
-    onSwipePlace: sheet.onSwipePlace,
-    onHoverOffice: sheet.onHoverOffice,
-    closeLabel: t('explore:map.showWholeMap'),
-    onClose: sheet.onClose,
-  };
+  return { ...shared, place, offices: rows, status, emptyText };
 }
 
 /** Why "Near me" did not move the map. */
