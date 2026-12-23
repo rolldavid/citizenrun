@@ -86,6 +86,9 @@ const STATE_NAMES = [
   'payUpTo',
   'president',
   'levels',
+  'byLevelFailed',
+  'byLevelLoading',
+  'byLevelPartFailed',
   'byLevel',
   'byLevelEmpty',
 ] as const;
@@ -1291,6 +1294,46 @@ describe('MapSheet', () => {
     expect(
       within(screen.getByTestId(STATES.half.testID)).queryByRole('img', { name: 'Local' }),
     ).toBeNull();
+  });
+
+  it('what could not be read says so and can be read again', () => {
+    const again = vi.fn();
+    const whole = { ...STATES.byLevelFailed, retry: { label: 'Try again', onPress: again } };
+    draw(whole, EXPANDED);
+    const failed = screen.getByTestId(whole.testID);
+    expect(within(failed).getByText('Something went wrong. Try again.')).toBeTruthy();
+    fireEvent.click(within(failed).getByRole('button', { name: 'Try again' }));
+    expect(again).toHaveBeenCalledTimes(1);
+
+    // One level alone: its button names the level, and the other levels stand.
+    const level = vi.fn();
+    const { testID, groups } = STATES.byLevelPartFailed;
+    const [county, federal] = groups;
+    if (county?.failed == null || federal === undefined) throw new Error('no failed fixture');
+    draw(
+      {
+        ...STATES.byLevelPartFailed,
+        groups: [
+          {
+            ...county,
+            failed: { ...county.failed, retry: { label: 'Try again', onPress: level } },
+          },
+          federal,
+        ],
+      },
+      EXPANDED,
+    );
+    const part = screen.getByTestId(testID);
+    fireEvent.click(within(part).getByRole('button', { name: 'Try again, County · 3 offices' }));
+    expect(level).toHaveBeenCalledTimes(1);
+    expect(within(part).getByText('Federal · 2 offices')).toBeTruthy();
+  });
+
+  it('a place is named before its offices are counted', () => {
+    draw(STATES.byLevelLoading, EXPANDED);
+    const sheet = screen.getByTestId(STATES.byLevelLoading.testID);
+    expect(within(sheet).getByText('Fixture Wren County')).toBeTruthy();
+    expect(sheet.textContent).not.toMatch(/\d/);
   });
 
   it('lists a place by level: a head that opens and closes each group, its rows, and the rest', async () => {

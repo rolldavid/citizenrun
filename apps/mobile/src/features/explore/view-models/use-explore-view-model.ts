@@ -399,8 +399,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   }, [preloadOnMount]);
 
   // The place sheet.
-  // A state, a county, a city or a township lists its offices by level; anything else, and a place
-  // whose counts cannot be read, lists the offices of its own district.
+  // A state, a county, a city or a township lists its offices by level; anything else lists the
+  // offices of its own district.
   const byLevel = usePlaceGroups({
     districtId: groupedPlaceOf(selection),
     filters,
@@ -408,7 +408,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     officeTypes: resources.officeTypes ?? NO_OFFICE_TYPES,
     toEntry,
   });
-  const flat = byLevel === null || byLevel.status === 'error';
+  const flat = byLevel === null;
   // The list of one district's offices takes the filters the map draws by, so the two agree.
   const sheetFilters = useMemo(
     () => placeFilterParams(filters, selectedIssueId),
@@ -714,7 +714,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
             hoveredIndex,
             sheetFiltered,
           ),
-          byLevel: flat ? null : byLevel,
+          byLevel,
           filtered: sheetFiltered,
           offices: {
             items: sheetEntries,
@@ -730,6 +730,9 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
             sheetQuery.isError && sheetQuery.data === undefined
               ? failureCode(readApiFailure(sheetQuery.error))
               : null,
+          onRetry: () => {
+            void sheetQuery.refetch();
+          },
           // The map answers through onSelectionChange.
           onSwipePlace: (direction) => {
             mapRef.current?.selectNeighbor(direction);

@@ -34,6 +34,9 @@ export type NeighbourRing = {
   index: number;
 };
 
+/** The tile kinds a person lives in and whose offices are listed by level (D-1087): a state, a county, a city, a township. */
+export const PLACE_KINDS: readonly string[] = ['state', 'county', 'city', 'township'];
+
 const PIN_HIT_LAYERS: readonly string[] = ['cr-pins-hit', 'cr-bubbles-hit'];
 
 type Properties = MapFeature['properties'];
@@ -131,12 +134,17 @@ export function resolvePress(hit: MapHit, state: PressState): PressOutcome {
     const place = placeSelectionFrom(feature, state);
     if (place !== null) return { kind: 'select', selection: place, feature };
   }
+  const fillLayer = `cr-${state.level}-fill`;
   for (const feature of hit.features) {
     if (!isLabelLayer(feature.layerId)) continue;
     const named = labelSelectionFrom(feature);
-    if (named !== null) return { kind: 'select', selection: named, feature };
+    if (named === null) continue;
+    // The name of a district that is filled under it is that district: the camera and the ring take its shape.
+    const shape = hit.features.find(
+      (under) => under.layerId === fillLayer && under.id !== null && under.id === feature.id,
+    );
+    return { kind: 'select', selection: named, feature: shape ?? feature };
   }
-  const fillLayer = `cr-${state.level}-fill`;
   for (const feature of hit.features) {
     if (feature.layerId !== fillLayer) continue;
     const district = districtSelectionFrom(feature, state.level);

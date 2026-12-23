@@ -15,6 +15,7 @@ import { presentMapSheetOffice } from '@/ui/present/present-map-sheet-office';
 import { presentRowCard } from '@/ui/present/present-row-card';
 
 import { levelWord } from '../map/level-words';
+import { PLACE_PREVIEW_ROWS } from '../view-models/place-offices.build';
 import type {
   ExploreFilters,
   ExploreMap,
@@ -274,8 +275,8 @@ export function presentFilterButtonLabel(count: number, t: TFunction): string {
  * The selected place as C-MapSheet draws it. A place with no name takes its first office's title.
  * A state, a county, a city or a township lists its offices by level of government, the place's
  * own level first; anything else lists its own offices, each with its level's mark. A row carries
- * its lead issue only in "My issues" mode. A first page that failed draws the empty sheet: the
- * zoom-in sentence where the area was too large, else the failure's own sentence.
+ * its lead issue only in "My issues" mode. What could not be read says so in the failure's own
+ * sentence, with a button that reads it again; an area that is too large gets the zoom-in sentence.
  */
 export function presentSheet(
   sheet: ExploreMapSheet,
@@ -293,6 +294,7 @@ export function presentSheet(
     onClose: sheet.onClose,
     focusHeading,
   };
+  const retryLabel = t('explore:map.retry');
   const emptyWords = sheet.filtered ? t('explore:map.placeNoMatch') : t('explore:map.sheetEmpty');
 
   if (byLevel !== null) {
@@ -319,6 +321,13 @@ export function presentSheet(
         };
       }),
       loading: group.loading,
+      expected: Math.min(group.count, PLACE_PREVIEW_ROWS),
+      failed: group.failed
+        ? {
+            text: t('explore:map.placeGroupFailed'),
+            retry: { label: retryLabel, onPress: group.onRetry },
+          }
+        : null,
       more:
         group.more === null
           ? null
@@ -332,19 +341,28 @@ export function presentSheet(
     }));
     return {
       ...shared,
+      // The map knows the place's name before its offices are counted.
       place:
-        title === null || !ready
+        title === null
           ? null
           : {
               title,
-              countLabel: byLevel.complete
-                ? t('explore:map.placeCount', { count: byLevel.total })
-                : t('explore:map.placeCountPartial', { count: byLevel.total }),
+              countLabel: !ready
+                ? null
+                : byLevel.complete
+                  ? t('explore:map.placeCount', { count: byLevel.total })
+                  : t('explore:map.placeCountPartial', { count: byLevel.total }),
             },
       offices: [],
       groups,
-      status: !ready ? 'loading' : groups.length === 0 ? 'empty' : 'ready',
-      emptyText: emptyWords,
+      status:
+        byLevel.status === 'loading'
+          ? 'loading'
+          : byLevel.status === 'error' || groups.length === 0
+            ? 'empty'
+            : 'ready',
+      emptyText: byLevel.errorCode === null ? emptyWords : errorSentence(byLevel.errorCode, t),
+      retry: byLevel.status === 'error' ? { label: retryLabel, onPress: byLevel.onRetry } : null,
     };
   }
 
@@ -381,7 +399,13 @@ export function presentSheet(
     emptyText = errorSentence(errorCode, t);
   }
 
-  return { ...shared, place, offices: rows, status, emptyText };
+  // A smaller area is the only way out of one that is too large: the same request fails again.
+  const retry =
+    errorCode === null || errorCode === 'area_too_large'
+      ? null
+      : { label: retryLabel, onPress: sheet.onRetry };
+
+  return { ...shared, place, offices: rows, status, emptyText, retry };
 }
 
 /** Why "Near me" did not move the map. */

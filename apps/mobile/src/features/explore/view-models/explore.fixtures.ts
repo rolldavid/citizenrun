@@ -464,6 +464,7 @@ const SHEET: ExploreMapSheet = {
     onRetryMore: noop,
   },
   errorCode: null,
+  onRetry: noop,
   onSwipePlace: noop,
   onHoverOffice: noop,
   onClose: noop,
@@ -478,9 +479,11 @@ function groupOf(level: ExplorePlaceGroup['level'], count: number): ExplorePlace
     open: false,
     offices: [],
     loading: false,
+    failed: false,
     more: null,
     onToggle: noop,
     onMore: noop,
+    onRetry: noop,
   };
 }
 
@@ -490,6 +493,8 @@ function groupOf(level: ExplorePlaceGroup['level'], count: number): ExplorePlace
  */
 const BY_LEVEL: ExplorePlace = {
   status: 'ready',
+  errorCode: null,
+  onRetry: noop,
   level: 'county',
   total: 19,
   complete: true,

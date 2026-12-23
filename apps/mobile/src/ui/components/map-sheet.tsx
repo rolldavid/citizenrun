@@ -38,9 +38,15 @@ import { Rule } from './rule';
 import { Skeleton } from './skeleton';
 import { Text } from './text';
 
+/** Something that could not be read: the sentence that says so, and the button that reads it again. */
+type Retry = { text: string; retry: { label: string; onPress: () => void } };
+
 export type MapSheetProps = {
-  /** The selected place and its count ("1 of 6 offices"); null while it loads. */
-  place: { title: string; countLabel: string } | null;
+  /**
+   * The selected place and its count ("1 of 6 offices"); null while it loads. A place whose name is
+   * known before its count has a null `countLabel`: a quiet line stands there while the sheet loads.
+   */
+  place: { title: string; countLabel: string | null } | null;
   offices: readonly {
     id: string;
     illustration: string | null;
@@ -74,6 +80,10 @@ export type MapSheetProps = {
     offices: MapSheetProps['offices'];
     /** True while the group's rows load. */
     loading: boolean;
+    /** How many rows are on their way, so the group keeps its height as they arrive. Default three. */
+    expected?: number;
+    /** The rows could not be read: the sentence that says so and the way to try again. */
+    failed?: Retry | null;
     /** "Show all 7" or "Show more"; null when every row is shown. */
     more: { label: string; onPress: () => void } | null;
   }[];
@@ -81,6 +91,8 @@ export type MapSheetProps = {
   focusHeading?: boolean;
   status: 'loading' | 'ready' | 'empty';
   emptyText: string;
+  /** With 'empty', when what is missing could not be read: the button under `emptyText` that tries again. */
+  retry?: Retry['retry'] | null;
   /** "Confirm with your election office." */
   caution: string;
   /** A sideways swipe of the header, and the header's two accessibility actions. */
@@ -165,7 +177,7 @@ const LEVEL_LINE: ViewStyle = {
   gap: space.x1 + space.pip,
   paddingVertical: space.pip,
 };
-const EMPTY: ViewStyle = { paddingVertical: space.x2 };
+const EMPTY: ViewStyle = { alignItems: 'flex-start', gap: space.x3, paddingVertical: space.x2 };
 const GROUP_HEAD: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
@@ -199,6 +211,8 @@ type HeaderProps = Pick<
   'place' | 'onSwipePlace' | 'testID' | 'onClose' | 'closeLabel' | 'focusHeading'
 > & {
   gutter: number;
+  /** The place's count is on its way. */
+  counting: boolean;
 };
 
 /** The place and its count. With `onSwipePlace` it carries the two actions a swipe stands for. */
@@ -210,6 +224,7 @@ function Header({
   closeLabel,
   onClose,
   focusHeading = false,
+  counting,
 }: HeaderProps): JSX.Element {
   const { t } = useTranslation('common');
   const heading = useRef<TextInstance>(null);
@@ -252,7 +267,11 @@ function Header({
             {place.title}
           </Text>
         )}
-        {place === null ? null : (
+        {place === null ? null : place.countLabel === null ? (
+          counting ? (
+            <Skeleton shape="line" />
+          ) : null
+        ) : (
           <Text role="meta" tone="secondary" tabular={true}>
             {place.countLabel}
           </Text>
@@ -394,8 +413,22 @@ function LevelGroup({ group, gutter, onHoverOffice, testID }: GroupProps): JSX.E
       </Pressable>
       {group.open ? (
         <>
+          {group.failed == null ? null : (
+            <View style={[EMPTY, sides]} aria-live="polite">
+              <Text role="body">{group.failed.text}</Text>
+              <Button
+                variant="secondary"
+                size="sm"
+                label={group.failed.retry.label}
+                // Every group's button reads the same: its name says which level it reads again.
+                accessibilityLabel={`${group.failed.retry.label}, ${group.heading}`}
+                onPress={group.failed.retry.onPress}
+                testID={`${id}-retry`}
+              />
+            </View>
+          )}
           {group.loading && group.offices.length === 0
-            ? LOADING_ROWS.map((index) => (
+            ? LOADING_ROWS.slice(0, group.expected).map((index) => (
                 <View key={index} style={sides}>
                   <Skeleton shape="row" />
                 </View>
@@ -415,6 +448,8 @@ function LevelGroup({ group, gutter, onHoverOffice, testID }: GroupProps): JSX.E
                 variant="quiet"
                 size="sm"
                 label={group.more.label}
+                accessibilityLabel={`${group.more.label}, ${group.heading}`}
+                busy={group.loading}
                 onPress={group.more.onPress}
                 testID={`${id}-more`}
               />
@@ -429,7 +464,7 @@ function LevelGroup({ group, gutter, onHoverOffice, testID }: GroupProps): JSX.E
 
 type ContentProps = Pick<
   MapSheetProps,
-  'offices' | 'groups' | 'status' | 'emptyText' | 'caution' | 'testID'
+  'offices' | 'groups' | 'status' | 'emptyText' | 'retry' | 'caution' | 'testID'
 > & {
   onHoverOffice: MapSheetProps['onHoverOffice'];
   gutter: number;
@@ -491,6 +526,7 @@ function Content({
   groups,
   status,
   emptyText,
+  retry = null,
   caution,
   onHoverOffice,
   testID,
@@ -518,6 +554,15 @@ function Content({
     list = (
       <View style={[EMPTY, sides]} {...first}>
         <Text role="body">{emptyText}</Text>
+        {retry === null ? null : (
+          <Button
+            variant="secondary"
+            size="sm"
+            label={retry.label}
+            onPress={retry.onPress}
+            testID={`${testID}-retry`}
+          />
+        )}
       </View>
     );
   } else if (groups !== undefined) {
@@ -569,6 +614,7 @@ function Panel({
   focusHeading,
   status,
   emptyText,
+  retry = null,
   caution,
   onSwipePlace,
   onHoverOffice,
@@ -588,6 +634,7 @@ function Panel({
     >
       <Header
         place={place}
+        counting={status === 'loading'}
         testID={testID}
         gutter={gutter}
         {...(onSwipePlace === undefined ? {} : { onSwipePlace })}
@@ -611,6 +658,7 @@ function Panel({
           {...(groups === undefined ? {} : { groups })}
           status={status}
           emptyText={emptyText}
+          retry={retry}
           caution={caution}
           onHoverOffice={onHoverOffice}
           testID={testID}
@@ -637,6 +685,7 @@ function Sheet({
   groups,
   status,
   emptyText,
+  retry = null,
   caution,
   onSwipePlace,
   onHoverOffice,
@@ -866,6 +915,7 @@ function Sheet({
               </View>
               <Header
                 place={place}
+                counting={status === 'loading'}
                 closeLabel={closeLabel}
                 onClose={close}
                 testID={testID}
@@ -892,6 +942,7 @@ function Sheet({
               {...(groups === undefined ? {} : { groups })}
               status={status}
               emptyText={emptyText}
+              retry={retry}
               caution={caution}
               onHoverOffice={onHoverOffice}
               testID={testID}

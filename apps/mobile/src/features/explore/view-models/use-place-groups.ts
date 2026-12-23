@@ -5,21 +5,23 @@ import type { Level, OfficeSummary, OfficeType } from '@citizenrun/shared';
 import { useMemo, useState } from 'react';
 
 import type { OfficeEntry } from '@/lib/view-models/common.types';
+import { failureCode, readApiFailure } from '@/lib/view-models/query';
 
 import { useMapPlace, usePlaceGroup } from '../data/use-map-place';
 import { LEVEL_ORDER } from '../map/layer-ids';
 import type { MapSelection } from '../map/office-map.types';
+import { PLACE_KINDS } from '../map/selection';
 
 import type { ExploreFilters, ExplorePlace, ExplorePlaceGroup } from './explore.types';
-import { buildPlaceOffices, placeFilterParams, placeGroupListParams } from './place-offices.build';
+import {
+  PLACE_PREVIEW_ROWS,
+  buildPlaceOffices,
+  placeFilterParams,
+  placeGroupListParams,
+} from './place-offices.build';
 
-/** The rows a group shows before "Show all". */
-export const PLACE_PREVIEW_ROWS = 3;
 /** The rows one request of a group reads. */
 export const PLACE_GROUP_PAGE = 20;
-
-/** The tile kinds whose offices the counts endpoint lists by level. */
-const PLACE_KINDS: readonly string[] = ['state', 'county', 'city', 'township'];
 
 /** The district of a selection whose offices are listed by level; null for a pin and any other district. */
 export function groupedPlaceOf(selection: MapSelection | null): string | null {
@@ -91,10 +93,15 @@ export function usePlaceGroups(input: {
   };
 
   if (districtId === null) return null;
-  if (counts.isError)
-    return { status: 'error', level: null, total: 0, complete: false, groups: [] };
+  const onRetry = (): void => {
+    void counts.refetch();
+  };
+  const unread = { level: null, total: 0, complete: false, groups: [], onRetry } as const;
   if (place === null) {
-    return { status: 'loading', level: null, total: 0, complete: false, groups: [] };
+    // A second try shows the loading rows again, not the failure it is trying to leave.
+    return counts.isError && !counts.isFetching
+      ? { ...unread, status: 'error', errorCode: failureCode(readApiFailure(counts.error)) }
+      : { ...unread, status: 'loading', errorCode: null };
   }
 
   const toggle = (list: 'closed' | 'all', level: Level): void => {
@@ -119,7 +126,8 @@ export function usePlaceGroups(input: {
     const shown = showsAll ? read : read.slice(0, PLACE_PREVIEW_ROWS);
     // More to show: rows read and held back, or rows the server has not sent yet.
     const heldBack = !showsAll && group.count > shown.length;
-    const unread = showsAll && query.hasNextPage;
+    const furtherPages = showsAll && query.hasNextPage;
+    const failed = query.data === undefined && query.isError && !query.isFetching;
     return [
       {
         level,
@@ -127,8 +135,9 @@ export function usePlaceGroups(input: {
         approximate: group.approximate,
         open,
         offices: shown.map(toEntry),
-        loading: open && (query.isPending || query.isFetchingNextPage),
-        more: heldBack ? 'all' : unread ? 'next' : null,
+        loading: open && !failed && (query.data === undefined || query.isFetchingNextPage),
+        failed,
+        more: query.data === undefined ? null : heldBack ? 'all' : furtherPages ? 'next' : null,
         onToggle: () => {
           toggle('closed', level);
         },
@@ -136,12 +145,17 @@ export function usePlaceGroups(input: {
           if (!showsAll) toggle('all', level);
           else if (query.hasNextPage && !query.isFetching) void query.fetchNextPage();
         },
+        onRetry: () => {
+          void query.refetch();
+        },
       },
     ];
   });
 
   return {
     status: 'ready',
+    errorCode: null,
+    onRetry,
     level: place.level,
     total: place.total,
     complete: place.complete,

@@ -5,6 +5,9 @@ import type { GetMapPlaceParams, ListOfficesParams } from '@citizenrun/shared/ap
 
 import type { ExploreFilters } from './explore.types';
 
+/** The rows a group shows before "Show all". */
+export const PLACE_PREVIEW_ROWS = 3;
+
 export type PlaceOfficeGroup = {
   level: Level;
   count: number;

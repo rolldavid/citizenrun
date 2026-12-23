@@ -42,7 +42,12 @@ import type { MapSelection, OfficeMapHandle } from '../map/office-map.types';
 
 import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
-import type { ExploreCell, ExploreReadyData, ExploreViewModel } from './explore.types';
+import type {
+  ExploreCell,
+  ExplorePlaceGroup,
+  ExploreReadyData,
+  ExploreViewModel,
+} from './explore.types';
 import { clearFirstOpenSession } from './first-open-session';
 import { useExploreViewModel } from './use-explore-view-model';
 import type { UseExploreViewModelInput } from './use-explore-view-model';
@@ -111,6 +116,32 @@ const LOCAL_DISTRICT: ViewerDistrict = {
 const MIX_PAGE: ExploreItemPage = {
   items: [TREASURER, WARD_3, SCHOOL].map((office) => ({ kind: 'office', office })),
   nextCursor: null,
+};
+
+/** A county pressed on the map, and its offices counted by level. */
+const COUNTY_SELECTION: MapSelection = {
+  kind: 'district',
+  districtId: 'd-fixture-county',
+  tileId: 9,
+  level: 'county',
+  districtKind: 'county',
+  name: 'Fixture County',
+  officeCount: 5,
+  outline: null,
+};
+const COUNTY_PLACE: MapPlace = {
+  district: {
+    id: 'd-fixture-county',
+    tileId: 9,
+    name: 'Fixture County',
+    level: 'county',
+    geometryQuality: 'exact',
+  },
+  kind: 'county',
+  state: 'ZZ',
+  complete: true,
+  total: 0,
+  groups: [],
 };
 
 function officePage(items: OfficeSummary[], total: number | null): OfficeListPage {
@@ -1222,33 +1253,60 @@ describe('useExploreViewModel', () => {
     expect(dataOf(hook).map.sheet?.filtered).toBe(true);
   });
 
-  it('a place whose counts cannot be read lists the offices of its own district', async () => {
+  it('a place whose counts cannot be read says so and reads them again', async () => {
+    let answers = 0;
     useRoutes({
-      'GET /v1/map/places/d-fixture-county': apiError(500, 'internal'),
-      'GET /v1/offices': json(200, officePage([TREASURER, COMMISSION], 2)),
+      'GET /v1/map/places/d-fixture-county': () => {
+        answers += 1;
+        return answers === 1
+          ? apiError(500, 'internal')
+          : json(200, { ...COUNTY_PLACE, total: 0, groups: [] } satisfies MapPlace);
+      },
     });
     const hook = await withMap();
     act(() => {
-      propsOf(hook).onSelectionChange(
-        {
-          kind: 'district',
-          districtId: 'd-fixture-county',
-          tileId: 9,
-          level: 'county',
-          districtKind: 'county',
-          name: 'Fixture County',
-          officeCount: 2,
-          outline: null,
-        },
-        'press',
-      );
+      propsOf(hook).onSelectionChange(COUNTY_SELECTION, 'press');
     });
-    await until(() => dataOf(hook).map.sheet?.offices.status === 'end');
-    expect(dataOf(hook).map.sheet?.byLevel).toBeNull();
-    expect(dataOf(hook).map.sheet?.offices.items).toHaveLength(2);
+    await until(() => dataOf(hook).map.sheet?.byLevel?.status === 'error');
+    expect(dataOf(hook).map.sheet?.byLevel).toMatchObject({ errorCode: 'internal', groups: [] });
+    // The list of the district alone is no answer to "every office of the place": it is not asked for.
     expect(
       requests('GET', '/v1/offices').filter((request) => request.query.district !== undefined),
-    ).toHaveLength(1);
+    ).toEqual([]);
+    act(() => {
+      dataOf(hook).map.sheet?.byLevel?.onRetry();
+    });
+    await until(() => dataOf(hook).map.sheet?.byLevel?.status === 'ready');
+    expect(dataOf(hook).map.sheet?.byLevel?.errorCode).toBeNull();
+  });
+
+  it('a level whose offices cannot be read says so and reads them again', async () => {
+    let answers = 0;
+    useRoutes({
+      'GET /v1/map/places/d-fixture-county': json(200, {
+        ...COUNTY_PLACE,
+        total: 1,
+        groups: [{ level: 'county', count: 1, approximate: 0, types: [] }],
+      } satisfies MapPlace),
+      'GET /v1/offices': (request) => {
+        if (request.query.place === undefined) return json(200, officePage([], 0));
+        answers += 1;
+        return answers === 1 ? apiError(500, 'internal') : json(200, officePage([TREASURER], 1));
+      },
+    });
+    const hook = await withMap();
+    act(() => {
+      propsOf(hook).onSelectionChange(COUNTY_SELECTION, 'press');
+    });
+    const county = (): ExplorePlaceGroup | undefined => dataOf(hook).map.sheet?.byLevel?.groups[0];
+    await until(() => county()?.failed === true);
+    // No "Show all" over rows that were never read.
+    expect(county()).toMatchObject({ count: 1, loading: false, more: null, offices: [] });
+    act(() => {
+      county()?.onRetry();
+    });
+    await until(() => county()?.offices.length === 1);
+    expect(county()).toMatchObject({ failed: false, loading: false, more: null });
   });
 
   it('the place sheet reads every page of the place', async () => {

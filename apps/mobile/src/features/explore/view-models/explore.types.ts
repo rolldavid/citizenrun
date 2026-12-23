@@ -76,16 +76,22 @@ export type ExplorePlaceGroup = {
   /** The rows shown now: the first three, or every row read. */
   offices: readonly OfficeEntry[];
   loading: boolean;
+  /** The rows could not be read. */
+  failed: boolean;
   /** 'all': rows are held back; 'next': the server has more; null: every row is shown. */
   more: 'all' | 'next' | null;
   onToggle: () => void;
   onMore: () => void;
+  /** Reads the rows again after a failure. */
+  onRetry: () => void;
 };
 
 /** The offices of a state, a county, a city or a township, by level. */
 export type ExplorePlace = {
-  /** 'error': the counts could not be read, and the sheet lists the district's own offices. */
+  /** 'error': the counts could not be read; the sheet says so and offers `onRetry`. */
   status: 'loading' | 'ready' | 'error';
+  /** Why the counts could not be read; null otherwise. */
+  errorCode: ErrorCode | null;
   /** The place's own level; null until it is read. */
   level: Level | null;
   total: number;
@@ -93,6 +99,7 @@ export type ExplorePlace = {
   complete: boolean;
   /** The groups with an office, the place's own level first. */
   groups: readonly ExplorePlaceGroup[];
+  onRetry: () => void;
 };
 
 export type ExploreMapSheet = {
@@ -103,6 +110,7 @@ export type ExploreMapSheet = {
   filtered: boolean;
   offices: Paged<OfficeEntry>;
   errorCode: ErrorCode | null; // the first page's failure; null otherwise
+  onRetry: () => void; // reads the first page again
   onSwipePlace: (direction: 'next' | 'previous') => void;
   onHoverOffice: (officeId: string | null) => void;
   onClose: () => void;

@@ -252,6 +252,61 @@ export const STATES = {
     ],
     testID: 'gallery.map-sheet-levels',
   },
+  // The place's counts could not be read: the sentence and the way to try again.
+  byLevelFailed: {
+    ...SHARED,
+    place: { title: 'Fixture Wren County', countLabel: null },
+    offices: [],
+    groups: [],
+    status: 'empty',
+    emptyText: 'Something went wrong. Try again.',
+    retry: { label: 'Try again', onPress: nothing },
+    testID: 'gallery.map-sheet-by-level-failed',
+  },
+  // The place is named while its offices are counted.
+  byLevelLoading: {
+    ...SHARED,
+    place: { title: 'Fixture Wren County', countLabel: null },
+    offices: [],
+    groups: [],
+    status: 'loading',
+    testID: 'gallery.map-sheet-by-level-loading',
+  },
+  // One level could not be read; the others stand. The level being read keeps room for its two rows.
+  byLevelPartFailed: {
+    ...SHARED,
+    place: {
+      title: 'Fixture Wren County',
+      countLabel: '5 offices a resident can vote for or run for',
+    },
+    offices: [],
+    groups: [
+      {
+        level: 'county',
+        heading: 'County · 3 offices',
+        open: true,
+        onToggle: nothing,
+        offices: [],
+        loading: false,
+        failed: {
+          text: "These offices didn't load.",
+          retry: { label: 'Try again', onPress: nothing },
+        },
+        more: null,
+      },
+      {
+        level: 'federal',
+        heading: 'Federal · 2 offices',
+        open: true,
+        onToggle: nothing,
+        offices: [],
+        loading: true,
+        expected: 2,
+        more: null,
+      },
+    ],
+    testID: 'gallery.map-sheet-by-level-part-failed',
+  },
   // A county's offices by level: its own level first, open on three rows of seven; one level
   // closed, one being read, and the rest open on the rows they have.
   byLevel: {
@@ -351,6 +406,9 @@ export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> 
   payUpTo: WELL,
   president: WELL,
   levels: WELL,
+  byLevelFailed: WELL,
+  byLevelLoading: WELL,
+  byLevelPartFailed: WELL,
   byLevel: WELL,
   byLevelEmpty: WELL,
 };

@@ -183,6 +183,12 @@ describe('resolvePress', () => {
         outline: null,
       },
     });
+    // With its own district filled under it, the press keeps that shape for the camera and the ring.
+    const itself = district(70, [-79, 35, -78, 36], 'cr-county-fill');
+    const onShape = resolvePress(hit([name, itself]), state({ level: 'county' }));
+    if (onShape.kind !== 'select') throw new Error('Expected a selection.');
+    expect(onShape.feature).toBe(itself);
+    expect(onShape.selection).toMatchObject({ tileId: 70, name: 'Fixture County' });
     // A pin still comes first.
     const withPin = resolvePress(hit([pin(9, FARTHER), name, under]), state());
     if (withPin.kind !== 'select') throw new Error('Expected a selection.');
