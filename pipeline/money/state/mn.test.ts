@@ -1269,6 +1269,26 @@ describe('the mn-cfb contributor classifier', () => {
     expect(classifier.texts).toEqual([{ kind: 'individual', employer: null, occupation: null }]);
     expect(rows.map((row) => row.industryKey)).toEqual([null]);
   });
+
+  it('withholds person-shaped names and personal contact strings on organisation rows without classifying them', async () => {
+    const classifier = recordingClassifier({ 'SMITH, JANE': 'naics-54' });
+    const { rows } = await run({
+      file: {
+        header: CONTRIBUTIONS.header,
+        rows: [
+          { ...INDIVIDUAL_TEMPLATE, 'Contrib type': 'Other', Contributor: 'SMITH, JANE' },
+          { ...INDIVIDUAL_TEMPLATE, 'Contrib type': 'Other', Contributor: '123 Main St' },
+        ],
+      },
+      filerIds: [filerId],
+      deps: { ...RECORDED, classifier },
+    });
+    expect(rows.map((row) => [row.organisationName, row.industryKey])).toEqual([
+      [null, null],
+      [null, null],
+    ]);
+    expect(classifier.texts).toEqual([]);
+  });
 });
 
 describe('the mn-cfb expenditures', () => {

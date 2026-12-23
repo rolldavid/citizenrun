@@ -54971,3 +54971,2648 @@
   notes: 'Verified 2026-12-23: www.mesaaz.gov/robots.txt allows /Government/Mayor-City-Council. Contains zero personal contact data.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-democratic-local-committee-chairs
+  kind: crawl_host
+  name: 'Town and Ward Committees — Massachusetts Democratic Party'
+  publisher: 'Massachusetts Democratic Party'
+  url: https://www.massdems.org/townandwardcommittees
+  terms_url: https://www.massdems.org/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting Massachusetts Democratic Town, City, and Ward Committee chairs and co-chairs (M.G.L. c. 52, § 9). Privacy policy and texting terms reviewed 2026-12-23 state no reading or reuse restriction. Reads only municipality/ward label, role, and chair name; removes all mailto links and email segments at parse time.'
+  licence_spdx: null
+  attribution: 'Massachusetts Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MA
+  hosts: [www.massdems.org]
+  robots_decisions:
+    - {
+        url: 'https://www.massdems.org/townandwardcommittees',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: massdems.org/robots.txt sets User-agent: * with empty Disallow. Strips all mailto links and email segments at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-republican-local-committee-chairs
+  kind: crawl_host
+  name: 'City, Town, & Ward Committees — Massachusetts GOP'
+  publisher: 'Massachusetts Republican Party'
+  url: https://massgop.com/our-party/rtc-chairs/
+  terms_url: https://massgop.com/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting Massachusetts Republican City, Town, and Ward Committee chairs (M.G.L. c. 52, § 9). Privacy policy reviewed 2026-12-23 states no reading or reuse restriction. Reads only municipality/ward heading and chair name; skips unorganized committees and drops all email elements.'
+  licence_spdx: null
+  attribution: 'Massachusetts Republican Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MA
+  hosts: [massgop.com]
+  robots_decisions:
+    - {
+        url: 'https://massgop.com/our-party/rtc-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: massgop.com/robots.txt sets User-agent: * with empty Disallow. Ignores p.rtc-email at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-republican-state-committee
+  kind: crawl_host
+  name: 'State Committee — Massachusetts GOP'
+  publisher: 'Massachusetts Republican Party'
+  url: https://massgop.com/our-party/state-committee/
+  terms_url: https://massgop.com/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official state party roster of sitting Massachusetts Republican State Committee leadership and elected State Senate district representatives (M.G.L. c. 52, § 1, 2024-2028 term). Privacy policy reviewed 2026-12-23 states no reading or reuse restriction. Strips honorifics and drops all email links.'
+  licence_spdx: null
+  attribution: 'Massachusetts Republican Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MA
+  hosts: [massgop.com]
+  robots_decisions:
+    - {
+        url: 'https://massgop.com/our-party/state-committee/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: massgop.com/robots.txt sets User-agent: * with empty Disallow. Reads only leadership roles, Senate district headings, and member names.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-democratic-state-committee
+  kind: crawl_host
+  name: 'PD43+ Certified 2024 Democratic State Committee Winners — Secretary of the Commonwealth'
+  publisher: 'Secretary of the Commonwealth of Massachusetts'
+  url: https://electionstats.state.ma.us/elections/search/year_from:2024/year_to:2024/office_id:521
+  terms_url: https://www.mass.gov/terms-of-use
+  terms_read_on: 2026-12-23
+  basis: 'Official certified election statistics published by the Secretary of the Commonwealth on PD43+ (electionstats.state.ma.us) for March 5, 2024 Democratic Presidential Primary winners of Party State Committee Man (office_id 521) and Party State Committee Woman (office_id 522) across all 40 State Senate districts (four-year term 2024-2028, M.G.L. c. 52, § 1). Mass.gov terms place no restriction on reading public election statistics.'
+  licence_spdx: null
+  attribution: 'Secretary of the Commonwealth of Massachusetts'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MA
+  hosts: [electionstats.state.ma.us]
+  robots_decisions:
+    - {
+        url: 'https://electionstats.state.ma.us/elections/search/year_from:2024/year_to:2024/office_id:521',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://electionstats.state.ma.us/elections/search/year_from:2024/year_to:2024/office_id:522',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: electionstats.state.ma.us/robots.txt allows all paths. Reads only certified winning candidates from 2024 Democratic Primary contests with zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ct-republican-town-committee-chairs
+  kind: crawl_host
+  name: 'Find Your Local GOP — Connecticut Republican Party'
+  publisher: 'Connecticut Republican Party'
+  url: https://ct.gop/about-your-party/find-your-local-gop/
+  terms_url: https://ct.gop/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting Connecticut Republican Town Committee chairs across Connecticut municipalities (Conn. Gen. Stat. § 9-390). Privacy policy reviewed 2026-12-23 covers cookies and texting only with no reading or reuse restriction. Reads only municipality label and chair name; discards email and social links.'
+  licence_spdx: null
+  attribution: 'Connecticut Republican Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CT
+  hosts: [ct.gop]
+  robots_decisions:
+    - {
+        url: 'https://ct.gop/about-your-party/find-your-local-gop/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: ct.gop/robots.txt sets User-agent: * with empty Disallow. Ignores all contact links at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: me-democratic-state-committee
+  kind: crawl_host
+  name: 'State Committees — Maine Democratic Party'
+  publisher: 'Maine Democratic Party'
+  url: https://mainedems.org/state-committee/
+  terms_url: https://mainedems.org/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting Maine Democratic State Committee county delegations, county chairs, alternates, and State Party Leadership across all 16 Maine counties (21-A M.R.S. § 321). Privacy policy reviewed 2026-12-23 states no reading or reuse restriction. Tables publish only Role and Name with zero personal contact data.'
+  licence_spdx: null
+  attribution: 'Maine Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: ME
+  hosts: [mainedems.org]
+  robots_decisions:
+    - {
+        url: 'https://mainedems.org/state-committee/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: mainedems.org/robots.txt disallows /wp-admin/ only under User-agent *. Reads county delegation tables and State Party Leadership table cleanly.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-lasalle-precinct-committeepersons
+  kind: crawl_host
+  name: 'County Precinct Committeepersons — LaSalle County Clerk'
+  publisher: 'LaSalle County Clerk'
+  url: https://lasallecountyil.gov/244/County-Clerk
+  terms_url: https://lasallecountyil.gov/privacy
+  terms_read_on: 2026-12-23
+  basis: 'Official public government PDF rosters of sitting LaSalle County Democratic and Republican Precinct Committeepersons published by the LaSalle County Clerk (10 ILCS 5/7-8, 2026-2028 term). County privacy page reviewed 2026-12-23 states no reading or reuse restriction. Reads only precinct label, appointment flag, and sitting member name; drops ADDRESS, CITY, PHONE #, and EMAIL columns at parse time.'
+  licence_spdx: null
+  attribution: 'LaSalle County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IL
+  hosts: [lasallecountyil.gov]
+  robots_decisions:
+    - {
+        url: 'https://lasallecountyil.gov/244/County-Clerk',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://lasallecountyil.gov/DocumentCenter/View/470/County-Precinct-Committeemen---Democratic-PDF',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://lasallecountyil.gov/DocumentCenter/View/471/County-Precinct-Committeemen---Republican-PDF',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: lasallecountyil.gov/robots.txt allows /244/County-Clerk and /DocumentCenter/View/* under User-agent *. Drops all address, city, phone, and email columns by X-coordinate before row construction.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-wyandotte-precinct-committee
+  kind: crawl_host
+  name: 'Dem/Rep Precinct Committee Persons — Wyandotte County Election Office'
+  publisher: 'Wyandotte County Election Office'
+  url: https://wycovoteskck.gov/election-results-archive
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official public government PDF roster of sitting Wyandotte County Democratic and Republican Precinct Committeemen and Precinct Committeewomen published by the Wyandotte County Election Office following the August 4, 2026 Primary Election (K.S.A. § 25-3801, 2026-2028 term). No terms of use page found on 2026-12-23. Reads only precinct party office label and sitting member name; drops Address, Mailing Address, Phone, and E-Mail columns at parse time.'
+  licence_spdx: null
+  attribution: 'Wyandotte County Election Office'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: KS
+  hosts: [wycovoteskck.gov, static1.squarespace.com]
+  robots_decisions:
+    - {
+        url: 'https://wycovoteskck.gov/election-results-archive',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://wycovoteskck.gov/s/Precinct-Committee-Offices-8-21-26-fpap.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: wycovoteskck.gov/robots.txt allows /election-results-archive and /s/* under User-agent *; static1.squarespace.com/robots.txt returns 404. Drops all address, phone, and email columns by X-coordinate at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-ev-precinct-delegates
+  kind: crawl_host
+  name: 'August 4, 2026 Official Primary Precinct Delegates (10 Michigan Counties)'
+  publisher: 'Michigan County Clerks via Enhanced Voting'
+  url: https://app.enhancedvoting.com/results/public/api/elections/leelanau-county-mi/20260804_LeelanauAugust2026Primary/data
+  terms_url: https://www.enhancedvoting.com/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official certified August 4, 2026 Primary Election precinct delegate winners published by ten Michigan County Clerks (Leelanau, Delta, Newaygo, Van Buren, Branch, Isabella, Gratiot, Iosco, Osceola, Lake) via Enhanced Voting public JSON results (MCL § 168.624, 2026-2028 term). Enforces isOfficialResults === true, excludes write-in placeholders and unresolved cutoff ties, and carries zero personal contact data.'
+  licence_spdx: null
+  attribution: 'Michigan County Clerks via Enhanced Voting'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [app.enhancedvoting.com]
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/leelanau-county-mi/20260804_LeelanauAugust2026Primary/data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/delta-county-mi/August2026Election/data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/newaygo-county-mi/August2026PrimaryElection/data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/van-buren-county-mi/Primary2026/data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/branch-county-mi/August2026Primary/data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/isabella-county-mi/August2026Primary/data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/gratiot-county-mi/GratiotCountyPrimary2026/data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/iosco-county-mi/AugustPrimary2026/data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/osceola-county-mi/August2026/data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/lake-county-mi/Aug-2026-Primary/data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: app.enhancedvoting.com/robots.txt returns 404 (all paths allowed). Reads only certified isOfficialResults === true August 2026 Michigan primary delegate winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-republican-county-chairs
+  kind: crawl_host
+  name: 'Find Your County GOP — Tennessee Republican Party'
+  publisher: 'Tennessee Republican Party'
+  url: https://tngop.org/find-your-county-gop
+  terms_url: https://tngop.org/privacy-policy-terms-of-service
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting Tennessee Republican County Party Chairs across Tennessee counties (T.C.A. § 2-13-103). Privacy policy and texting terms reviewed 2026-12-23 cover cookies and SMS opt-in only with no reading or reuse restriction. Reads only county heading and chair name before line breaks; drops phone, email, and social lines.'
+  licence_spdx: null
+  attribution: 'Tennessee Republican Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TN
+  hosts: [tngop.org]
+  robots_decisions:
+    - {
+        url: 'https://tngop.org/find-your-county-gop',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: tngop.org/robots.txt allows all paths. Reads only first name line before <br> phone/email breaks.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-republican-state-executive-committee
+  kind: crawl_host
+  name: 'State Executive Committee — Tennessee Republican Party'
+  publisher: 'Tennessee Republican Party'
+  url: https://tngop.org/state-executive-committee
+  terms_url: https://tngop.org/privacy-policy-terms-of-service
+  terms_read_on: 2026-12-23
+  basis: 'Official state party roster of sitting Tennessee Republican Party State Executive Committee members across all 33 State Senate districts (T.C.A. § 2-13-103). Privacy policy and texting terms reviewed 2026-12-23 state no reading or reuse restriction. Reads only member name and Senate district; drops email lines at parse time.'
+  licence_spdx: null
+  attribution: 'Tennessee Republican Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TN
+  hosts: [tngop.org]
+  robots_decisions:
+    - {
+        url: 'https://tngop.org/state-executive-committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: tngop.org/robots.txt allows all paths. Drops email line below district label at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-democratic-county-chairs
+  kind: crawl_host
+  name: 'County Parties — Tennessee Democratic Party'
+  publisher: 'Tennessee Democratic Party'
+  url: https://tndp.org/county-parties/
+  terms_url: https://tndp.org/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting Tennessee Democratic County Party Chairs across Tennessee counties (T.C.A. § 2-13-103). Privacy policy reviewed 2026-12-23 states no reading or reuse restriction. Reads only county heading and chair name; discards phone numbers, emails, and bylaws links.'
+  licence_spdx: null
+  attribution: 'Tennessee Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TN
+  hosts: [tndp.org]
+  robots_decisions:
+    - {
+        url: 'https://tndp.org/county-parties/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: tndp.org/robots.txt disallows /wp-admin/ only under User-agent *. Drops all contact fields at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-democratic-executive-committee
+  kind: crawl_host
+  name: 'Executive Committee — Tennessee Democratic Party'
+  publisher: 'Tennessee Democratic Party'
+  url: https://tndp.org/our-story/executive-committee/
+  terms_url: https://tndp.org/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official state party roster of sitting Tennessee Democratic Party State Executive Committee officers, regional vice chairs, and State Senate district representatives (T.C.A. § 2-13-103). Privacy policy reviewed 2026-12-23 states no reading or reuse restriction. Drops email addresses and links at parse time.'
+  licence_spdx: null
+  attribution: 'Tennessee Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TN
+  hosts: [tndp.org]
+  robots_decisions:
+    - {
+        url: 'https://tndp.org/our-story/executive-committee/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: tndp.org/robots.txt disallows /wp-admin/ only under User-agent *. Strips emails and links before row construction.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: al-democratic-county-chairs
+  kind: crawl_host
+  name: 'County Chairs | Alabama Democratic Party'
+  publisher: 'Alabama Democratic Party'
+  url: https://aldemocrats.org/county-chairs
+  terms_url: https://aldemocrats.org/privacy
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting Alabama Democratic County Party Chairs across Alabama counties (Ala. Code § 17-13-40). Privacy policy reviewed 2026-12-23 states no reading or reuse restriction. Reads only county heading and County Chair name; ignores email, phone, and social contact links.'
+  licence_spdx: null
+  attribution: 'Alabama Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: AL
+  hosts: [aldemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://aldemocrats.org/county-chairs',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: aldemocrats.org/robots.txt allows /county-chairs under User-agent * (only /core/ and /profiles/ disallowed). Ignores .contact divs at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ut-democratic-county-officers
+  kind: crawl_host
+  name: 'County Parties — Utah Democratic Party'
+  publisher: 'Utah Democratic Party'
+  url: https://www.utahdemocrats.org/county-parties
+  terms_url: https://www.utahdemocrats.org/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting Utah Democratic County Party Chairs, Vice Chairs, Secretaries, and Treasurers across all 29 Utah counties (Utah Code § 20A-8-401). Privacy policy reviewed 2026-12-23 states no reading or reuse restriction. Reads only county heading, officer role, and officer display name; ignores mailto href attributes and social links.'
+  licence_spdx: null
+  attribution: 'Utah Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: UT
+  hosts: [www.utahdemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://www.utahdemocrats.org/county-parties',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.utahdemocrats.org/robots.txt allows /county-parties under User-agent *. Never reads mailto hrefs.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-democratic-county-officers
+  kind: crawl_host
+  name: 'County Parties — Montana Democratic Party'
+  publisher: 'Montana Democratic Party'
+  url: https://www.montanademocrats.org/county-parties
+  terms_url: https://www.montanademocrats.org/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting Montana Democratic County Party Chairs and Vice Chairs across Montana counties (Mont. Code Ann. § 13-38-203). Privacy policy reviewed 2026-12-23 states no reading or reuse restriction. Reads only county heading, officer role, and officer name; drops email addresses, meeting details, and social links.'
+  licence_spdx: null
+  attribution: 'Montana Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MT
+  hosts: [www.montanademocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://www.montanademocrats.org/county-parties',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.montanademocrats.org/robots.txt allows /county-parties under User-agent *. Strips all mailto links and email segments at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-democratic-county-officers
+  kind: crawl_host
+  name: 'County Parties | South Dakota Democratic Party'
+  publisher: 'South Dakota Democratic Party'
+  url: https://www.sddp.org/county-parties
+  terms_url: https://www.sddp.org/privacypolicy
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting South Dakota Democratic County Party Chairs and Vice Chairs across South Dakota counties (S.D.C.L. § 12-5-14). Privacy policy reviewed 2026-12-23 states no reading or reuse restriction. Skips vacant seats and strips all contact links at parse time.'
+  licence_spdx: null
+  attribution: 'South Dakota Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: SD
+  hosts: [www.sddp.org]
+  robots_decisions:
+    - {
+        url: 'https://www.sddp.org/county-parties',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.sddp.org/robots.txt allows /county-parties under User-agent *. Removes all anchor links before parsing Chair and Vice Chair names.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: in-courts-judges
+  kind: crawl_host
+  name: 'Indiana Judicial Branch Directory of Courts & Clerks (Trial Judges)'
+  publisher: 'Indiana Judicial Branch'
+  url: https://www.in.gov/courts/files/court-directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Indiana Judicial Branch statewide court directory PDF covering sitting Circuit Court, Superior Court, and Probate Court judges across all 92 counties. No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Indiana Judicial Branch'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IN
+  hosts: [www.in.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.in.gov/courts/files/court-directory.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.in.gov answered 200 and allows /courts/files/court-directory.pdf. Extracts sitting Circuit, Superior, and Probate Court judges across all 92 counties; excludes Clerks, Magistrates, Court Administrators, phones, faxes, and addresses.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-circuit-judges
+  kind: crawl_host
+  name: 'Missouri Secretary of State 2025-2026 Roster: Circuit & Associate Circuit Judges'
+  publisher: 'Missouri Secretary of State'
+  url: https://www.sos.mo.gov/CMSImages/Publications/MORoster/2025-2026_MO_Roster.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official 2025-2026 Missouri Roster PDF published by the Missouri Secretary of State covering sitting Circuit Judges and Associate Circuit Judges across all 46 judicial circuits. No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Missouri Secretary of State'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MO
+  hosts: [www.sos.mo.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.mo.gov/CMSImages/Publications/MORoster/2025-2026_MO_Roster.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.sos.mo.gov answered 200 and allows /CMSImages/Publications/. Extracts sitting Circuit Judges and Associate Circuit Judges across all 46 circuits; courthouse addresses and phone numbers are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-cook-circuit-judges
+  kind: crawl_host
+  name: 'Circuit Court of Cook County Judges Directory (Elected Circuit Judges)'
+  publisher: 'Circuit Court of Cook County, Illinois'
+  url: https://www.cookcountycourtil.gov/judges
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Circuit Court of Cook County directory of sitting elected Circuit Judges (Ill. Const. art. VI, §§ 7, 12). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Circuit Court of Cook County, Illinois'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IL
+  hosts: [www.cookcountycourtil.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.cookcountycourtil.gov/judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.cookcountycourtil.gov answered 200 and allows /judges. Paginates all views, strictly keeping elected Circuit Judges and excluding appointed Associate Judges; phone and courtroom columns are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-appellate-judges
+  kind: crawl_host
+  name: 'Illinois Courts Judicial Directory: Appellate Court Justices'
+  publisher: 'Administrative Office of the Illinois Courts'
+  url: https://www.illinoiscourts.gov/courts/additional-resources/chief-judges-and-administrative-staff/?t=appellate&d=1
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Administrative Office of the Illinois Courts Judicial Directory covering sitting elected Illinois Appellate Court Justices across Districts 1-5 (Ill. Const. art. VI, § 5). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Administrative Office of the Illinois Courts'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IL
+  hosts: [www.illinoiscourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.illinoiscourts.gov/courts/additional-resources/chief-judges-and-administrative-staff/?t=appellate&d=1',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.illinoiscourts.gov answered 200 (Allow: /) and allows the judicial directory. Extracts sitting Illinois Appellate Court Justices across all five districts with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-appeals-judges
+  kind: crawl_host
+  name: 'Wisconsin Court System: Court of Appeals Judges Directory'
+  publisher: 'Wisconsin Court System'
+  url: https://www.wicourts.gov/contact/Court_of_Appeals.html
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Wisconsin Court System directory of sitting elected Wisconsin Court of Appeals Judges across Districts I-IV (Wis. Const. art. VII, § 5). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Wisconsin Court System'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WI
+  hosts: [www.wicourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.wicourts.gov/contact/Court_of_Appeals.html',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.wicourts.gov returned 404 (absent, allowed). Extracts all 16 sitting elected Court of Appeals judges across Districts I-IV; excludes clerk staff, law clerks, staff attorneys, phones, and addresses.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-wapa-prosecutors
+  kind: crawl_host
+  name: 'Washington Association of Prosecuting Attorneys County Prosecutors Directory'
+  publisher: 'Washington Association of Prosecuting Attorneys'
+  url: https://waprosecutors.org/wp-content/uploads/south_sound/counties.geojson
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public GeoJSON directory of sitting elected Washington County Prosecuting Attorneys published by the Washington Association of Prosecuting Attorneys (Wash. Const. art. XI, § 5). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Washington Association of Prosecuting Attorneys'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WA
+  hosts: [waprosecutors.org]
+  robots_decisions:
+    - {
+        url: 'https://waprosecutors.org/wp-content/uploads/south_sound/counties.geojson',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on waprosecutors.org answered 200 and allows /wp-content/uploads/south_sound/counties.geojson. Reads only county name, prosecuting attorney name, and validated official website; excludes Interim appointments and discards phone, email, and address fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-3cir-judges
+  kind: crawl_host
+  name: 'Florida Third Judicial Circuit Judges Directory'
+  publisher: 'Third Judicial Circuit of Florida'
+  url: https://thirdcircuitfl.org/judges-page/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Third Judicial Circuit of Florida directory of sitting elected Circuit Judges (Fla. Const. art. V, §§ 10-11). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Third Judicial Circuit of Florida'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [thirdcircuitfl.org]
+  robots_decisions:
+    - {
+        url: 'https://thirdcircuitfl.org/judges-page/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on thirdcircuitfl.org answered 200 (Crawl-delay: 10; Disallow: /wp-admin/) and allows /judges-page/. Extracts sitting elected Third Judicial Circuit Judges with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-4cir-judges
+  kind: crawl_host
+  name: 'Florida Fourth Judicial Circuit Judges Directory'
+  publisher: 'Fourth Judicial Circuit of Florida'
+  url: https://www.jud4.org/circuit-and-county-judges-of-the-fourth-judicial-circuit
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Fourth Judicial Circuit of Florida directory of sitting elected Circuit Judges and County Court Judges across Duval, Clay, and Nassau Counties (Fla. Const. art. V, §§ 10-11). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Fourth Judicial Circuit of Florida'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [www.jud4.org]
+  robots_decisions:
+    - {
+        url: 'https://www.jud4.org/circuit-and-county-judges-of-the-fourth-judicial-circuit',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.jud4.org returned 404 (absent, allowed). Extracts sitting Circuit Judges and Duval/Clay/Nassau County Court Judges; phone and courtroom columns are discarded at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-6cir-judges
+  kind: crawl_host
+  name: 'Florida Sixth Judicial Circuit Judges Directory (Pasco & Pinellas Counties)'
+  publisher: 'Sixth Judicial Circuit of Florida'
+  url: https://www.jud6.org/judges/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Sixth Judicial Circuit of Florida directory of sitting elected Circuit Judges and Pasco/Pinellas County Court Judges (Fla. Const. art. V, §§ 10-11). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Sixth Judicial Circuit of Florida'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [www.jud6.org]
+  robots_decisions:
+    - { url: 'https://www.jud6.org/judges/', decision: allowed, rule: null, checked_on: 2026-12-23 }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.jud6.org answered 200 and allows /judges/. Extracts sitting Circuit Judges and Pasco/Pinellas County Court Judges; judicial assistant names, phone numbers, and addresses are discarded at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-7cir-judges
+  kind: crawl_host
+  name: 'Florida Seventh Judicial Circuit Judges Directory'
+  publisher: 'Seventh Judicial Circuit Court of Florida'
+  url: https://www.circuit7.org/judges-overview/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Seventh Judicial Circuit Court of Florida directory of sitting elected Circuit Judges serving Flagler, Putnam, St. Johns, and Volusia Counties (Fla. Const. art. V, §§ 10-11). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Seventh Judicial Circuit Court of Florida'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [www.circuit7.org]
+  robots_decisions:
+    - {
+        url: 'https://www.circuit7.org/judges-overview/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.circuit7.org answered 200 (Crawl-delay: 10) and allows /judges-overview/. Extracts sitting Seventh Judicial Circuit Judges; judicial assistant names and phones are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-10cir-judges
+  kind: crawl_host
+  name: 'Florida Tenth Judicial Circuit Judges Directory'
+  publisher: 'Tenth Judicial Circuit of Florida'
+  url: https://www.jud10.flcourts.org/gallery/judges
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Tenth Judicial Circuit of Florida directory of sitting elected Circuit Judges serving Polk, Highlands, and Hardee Counties (Fla. Const. art. V, §§ 10-11). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Tenth Judicial Circuit of Florida'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [www.jud10.flcourts.org]
+  robots_decisions:
+    - {
+        url: 'https://www.jud10.flcourts.org/gallery/judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.jud10.flcourts.org answered 200 (Crawl-delay: 10) and allows /gallery/judges. Extracts sitting Tenth Judicial Circuit Judges; judicial assistant emails, phones, and faxes are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-13cir-judges
+  kind: crawl_host
+  name: 'Florida Thirteenth Judicial Circuit Judges Directory (Hillsborough County)'
+  publisher: 'Thirteenth Judicial Circuit of Florida'
+  url: https://www.fljud13.org/Directory/Judges
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Thirteenth Judicial Circuit of Florida (Hillsborough County) printable alphabetical judicial directory PDF linked from /Directory/Judges (Fla. Const. art. V, §§ 10-11). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Thirteenth Judicial Circuit of Florida'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [www.fljud13.org]
+  robots_decisions:
+    - {
+        url: 'https://www.fljud13.org/Directory/Judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.fljud13.org answered 200 and allows /Directory/Judges and /Portals/. Dynamically resolves the current Printable Alphabetical Directory PDF and extracts sitting Circuit and Hillsborough County Court Judges without contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-14cir-judges
+  kind: crawl_host
+  name: 'Florida Fourteenth Judicial Circuit Judges Directory'
+  publisher: 'Fourteenth Judicial Circuit of Florida'
+  url: https://www.jud14.flcourts.org/judges
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Fourteenth Judicial Circuit of Florida directory of sitting elected Circuit Judges and County Court Judges across Bay, Calhoun, Gulf, Holmes, Jackson, and Washington Counties (Fla. Const. art. V, §§ 10-11). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Fourteenth Judicial Circuit of Florida'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [www.jud14.flcourts.org]
+  robots_decisions:
+    - {
+        url: 'https://www.jud14.flcourts.org/judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.jud14.flcourts.org answered 200 and allows /judges. Extracts sitting Circuit and County Court Judges, excludes Senior Judges, and drops judicial assistant, phone, and fax columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-15cir-judges
+  kind: crawl_host
+  name: 'Florida Fifteenth Judicial Circuit Judges Directory (Palm Beach County)'
+  publisher: 'Fifteenth Judicial Circuit of Florida'
+  url: https://15thcircuit.com/judges-by-division?field_court_value=0
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Fifteenth Judicial Circuit of Florida (Palm Beach County) directories of sitting elected Circuit Judges and County Court Judges (Fla. Const. art. V, §§ 10-11). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Fifteenth Judicial Circuit of Florida'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [15thcircuit.com]
+  robots_decisions:
+    - {
+        url: 'https://15thcircuit.com/judges-by-division?field_court_value=0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://15thcircuit.com/judges-by-division?field_court_value=1',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on 15thcircuit.com answered 200 and allows /judges-by-division. Reads both Circuit (field_court_value=0) and County (field_court_value=1) listings, deduplicating multi-division judges with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-16cir-judges
+  kind: crawl_host
+  name: 'Florida Sixteenth Judicial Circuit Judges Directory (Monroe County)'
+  publisher: 'Sixteenth Judicial Circuit of Florida'
+  url: https://keyscourts.net/judges-of-the-16th-circuit/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Sixteenth Judicial Circuit of Florida (Monroe County) directory of sitting elected Circuit Judges and County Court Judges (Fla. Const. art. V, §§ 10-11). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Sixteenth Judicial Circuit of Florida'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [keyscourts.net]
+  robots_decisions:
+    - {
+        url: 'https://keyscourts.net/judges-of-the-16th-circuit/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on keyscourts.net answered 200 (Crawl-delay: 10) and allows /judges-of-the-16th-circuit/. Extracts sitting Circuit and Monroe County Court Judges, excluding Senior Judges, General Magistrates, and contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-kern-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Kern Judicial Officers Directory'
+  publisher: 'Superior Court of California, County of Kern'
+  url: https://www.kern.courts.ca.gov/general-information/judicial-officers
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Superior Court of California, County of Kern directory of sitting elected Superior Court Judges (Cal. Const. art. VI, § 16). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Kern'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.kern.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.kern.courts.ca.gov/general-information/judicial-officers',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.kern.courts.ca.gov answered 200 and allows /general-information/judicial-officers. Extracts sitting Kern County Superior Court Judges and excludes appointed Court Commissioners and vacant departments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-ventura-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Ventura Judicial Assignments'
+  publisher: 'Superior Court of California, County of Ventura'
+  url: https://www.ventura.courts.ca.gov/judicial-assignments-ventura
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Superior Court of California, County of Ventura directory of sitting elected Superior Court Judges (Cal. Const. art. VI, § 16). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Ventura'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.ventura.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.ventura.courts.ca.gov/judicial-assignments-ventura',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.ventura.courts.ca.gov answered 200 and allows /judicial-assignments-ventura. Filters strictly to sitting Judge titles and excludes appointed Commissioners and unassigned courtrooms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sandiego-council
+  kind: crawl_host
+  name: 'City of San Diego City Councilmembers Directory'
+  publisher: 'City of San Diego'
+  url: https://www.sandiego.gov/citycouncil
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official City of San Diego directory of all nine sitting elected City Councilmembers representing Districts 1-9 (San Diego City Charter §§ 12, 24). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'City of San Diego'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.sandiego.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sandiego.gov/citycouncil',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.sandiego.gov answered 200 and allows /citycouncil. Extracts all 9 sitting elected Councilmembers (Districts 1-9) and leadership roles without contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-fairfax-school-board
+  kind: crawl_host
+  name: 'Fairfax County Public Schools School Board Members Directory'
+  publisher: 'Fairfax County Public Schools'
+  url: https://www.fcps.edu/school-board/school-board-members
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Fairfax County Public Schools directory of sitting elected School Board members across nine magisterial districts and three at-large seats (Va. Code § 22.1-57.3). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Fairfax County Public Schools'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: VA
+  hosts: [www.fcps.edu]
+  robots_decisions:
+    - {
+        url: 'https://www.fcps.edu/school-board/school-board-members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.fcps.edu answered 200 (User-agent: * Allow: /) and allows /school-board/school-board-members. Extracts sitting elected School Board members and strictly excludes the non-voting Student Representative.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: md-montgomery-school-board
+  kind: crawl_host
+  name: 'Montgomery County Public Schools Board of Education Members Directory'
+  publisher: 'Montgomery County Public Schools'
+  url: https://www.montgomeryschoolsmd.org/boe/members/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Montgomery County Public Schools directory of sitting voter-elected Board of Education members across Districts 1-5 and two at-large seats (Md. Code, Educ. § 3-901). No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Montgomery County Public Schools'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MD
+  hosts: [www.montgomeryschoolsmd.org]
+  robots_decisions:
+    - {
+        url: 'https://www.montgomeryschoolsmd.org/boe/members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.montgomeryschoolsmd.org answered 200 and allows /boe/members/. Extracts all 7 voter-elected Board of Education members and strictly excludes the Student Member of the Board (SMOB).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-kent-precinct-delegates
+  kind: crawl_host
+  name: 'Kent County Precinct Delegates Elected August 4, 2026'
+  publisher: 'Kent County Clerk'
+  url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/08042026
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Kent County Clerk August 4, 2026 Primary certified results published on Enhanced Voting (MCL 168.623a, isOfficialResults=true). Enhanced Voting publishes no terms restricting automated reading of official election results; robots.txt returns 404 (absent, allowed). Reads only precinct labels, party, candidate names, and vote counts.'
+  licence_spdx: null
+  attribution: 'Kent County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [app.enhancedvoting.com]
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/kent-county-mi/08042026/data',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: app.enhancedvoting.com/robots.txt returns 404 (absent, allowed). Live parse of certified August 4, 2026 Primary JSON emitted 434 sitting Democratic and Republican Precinct Delegates with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-kalamazoo-precinct-delegates
+  kind: crawl_host
+  name: 'Kalamazoo County Precinct Delegates Elected August 4, 2026'
+  publisher: 'Kalamazoo County Clerk'
+  url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/August-2026-Primary-Election
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Kalamazoo County Clerk August 4, 2026 Primary certified results published on Enhanced Voting (MCL 168.623a, isOfficialResults=true). Enhanced Voting publishes no terms restricting automated reading of official election results; robots.txt returns 404 (absent, allowed). Reads only precinct labels, party, candidate names, and vote counts.'
+  licence_spdx: null
+  attribution: 'Kalamazoo County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [app.enhancedvoting.com]
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/kalamazoo-county-mi/August-2026-Primary-Election/data',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: app.enhancedvoting.com/robots.txt returns 404 (absent, allowed). Live parse of certified August 4, 2026 Primary JSON emitted 174 sitting Democratic and Republican Precinct Delegates with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-midland-precinct-delegates
+  kind: crawl_host
+  name: 'Midland County Precinct Delegates Elected August 4, 2026'
+  publisher: 'Midland County Clerk'
+  url: https://app.enhancedvoting.com/results/public/midland-county-mi/elections/AugustPrimary2026
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Midland County Clerk August 4, 2026 Primary certified results published on Enhanced Voting (MCL 168.623a, isOfficialResults=true). Enhanced Voting publishes no terms restricting automated reading of official election results; robots.txt returns 404 (absent, allowed). Reads only precinct labels, party, candidate names, and vote counts.'
+  licence_spdx: null
+  attribution: 'Midland County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [app.enhancedvoting.com]
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/midland-county-mi/AugustPrimary2026/data',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: app.enhancedvoting.com/robots.txt returns 404 (absent, allowed). Live parse of certified August 4, 2026 Primary JSON emitted 128 sitting Democratic and Republican Precinct Delegates with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-monroe-precinct-delegates
+  kind: crawl_host
+  name: 'Monroe County Precinct Delegates Elected August 4, 2026'
+  publisher: 'Monroe County Clerk'
+  url: https://app.enhancedvoting.com/results/public/monroe-county-mi/elections/August2026Election
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Monroe County Clerk August 4, 2026 Primary certified results published on Enhanced Voting (MCL 168.623a, isOfficialResults=true). Enhanced Voting publishes no terms restricting automated reading of official election results; robots.txt returns 404 (absent, allowed). Reads only precinct labels, party, candidate names, and vote counts.'
+  licence_spdx: null
+  attribution: 'Monroe County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [app.enhancedvoting.com]
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/monroe-county-mi/August2026Election/data',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: app.enhancedvoting.com/robots.txt returns 404 (absent, allowed). Live parse of certified August 4, 2026 Primary JSON emitted 145 sitting Democratic and Republican Precinct Delegates with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-cuyahoga-democratic-central-committee
+  kind: crawl_host
+  name: 'Cuyahoga County Democratic Central Committee Elected May 5, 2026'
+  publisher: 'Cuyahoga County Board of Elections'
+  url: https://app.enhancedvoting.com/results/public/cuyahoga-county-oh/elections/_20260429163643
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Cuyahoga County Board of Elections May 5, 2026 Primary certified results published on Enhanced Voting (Ohio Rev. Code § 3517.03, isOfficialResults=true). Enhanced Voting publishes no terms restricting automated reading of official election results; robots.txt returns 404 (absent, allowed). Reads only County Central Committee precinct labels, candidate names, and vote totals.'
+  licence_spdx: null
+  attribution: 'Cuyahoga County Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OH
+  hosts: [app.enhancedvoting.com]
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/cuyahoga-county-oh/_20260429163643/data',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: app.enhancedvoting.com/robots.txt returns 404 (absent, allowed). Live parse of certified May 5, 2026 Primary JSON emitted 610 sitting Democratic County Central Committee members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-lancaster-democratic-committee
+  kind: crawl_host
+  name: 'Lancaster County Democratic Precinct Committeepersons Elected May 19, 2026'
+  publisher: 'Lancaster County Board of Elections'
+  url: https://app.enhancedvoting.com/results/public/lancaster-county-pa/elections/2026GeneralPrimary
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Lancaster County Board of Elections May 19, 2026 General Primary certified results published on Enhanced Voting (25 P.S. § 2837, isOfficialResults=true). Enhanced Voting publishes no terms restricting automated reading of official election results; robots.txt returns 404 (absent, allowed). Reads only Democratic Committeeperson precinct labels, candidate names, and vote totals.'
+  licence_spdx: null
+  attribution: 'Lancaster County Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [app.enhancedvoting.com]
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/lancaster-county-pa/2026GeneralPrimary/data',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: app.enhancedvoting.com/robots.txt returns 404 (absent, allowed). Live parse of certified May 19, 2026 Primary JSON emitted 260 sitting Democratic Precinct Committeepersons with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-cochise-republican-precinct-committeemen
+  kind: crawl_host
+  name: 'Cochise County Republican Precinct Committeemen Elected July 21, 2026'
+  publisher: 'Cochise County Elections Department'
+  url: https://app.enhancedvoting.com/results/public/cochise-county-az/elections/_20260610105907
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Cochise County Elections Department July 21, 2026 Primary certified results published on Enhanced Voting (A.R.S. § 16-821, isOfficialResults=true). Enhanced Voting publishes no terms restricting automated reading of official election results; robots.txt returns 404 (absent, allowed). Reads only Precinct Committeemen labels, candidate names, and vote counts.'
+  licence_spdx: null
+  attribution: 'Cochise County Elections Department'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: AZ
+  hosts: [app.enhancedvoting.com]
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/cochise-county-az/_20260610105907/data',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: app.enhancedvoting.com/robots.txt returns 404 (absent, allowed). Live parse of certified July 21, 2026 Primary JSON emitted 13 sitting Republican Precinct Committeemen with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-johnson-precinct-committee
+  kind: crawl_host
+  name: 'Johnson County Precinct Committee People Elected August 4, 2026'
+  publisher: 'Johnson County Election Office'
+  url: https://www.jocoelection.org/events-elections/august-4-2026-primary-election
+  terms_url: https://www.jocogov.org/legal-disclosures
+  terms_read_on: 2026-12-23
+  basis: 'Official Johnson County Election Office August 4, 2026 Primary Final Results Precinct Committee People PDF (K.S.A. 25-3801, 587 of 587 precincts reporting). Legal disclosures reviewed 2026-12-23 state standard county privacy and user-conduct notice with no prohibition on automated reading of public election results. Reads only precinct names, party, role, candidate names, and vote counts.'
+  licence_spdx: null
+  attribution: 'Johnson County Election Office'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: KS
+  hosts: [www.jocoelection.org]
+  robots_decisions:
+    - {
+        url: 'https://www.jocoelection.org/events-elections/august-4-2026-primary-election',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.jocoelection.org allows /events-elections/ and /sites/default/files/. Live parse of the August 4, 2026 Official Final Results Precinct Committee People PDF emitted 676 sitting Democratic and Republican Precinct Committeemen and Committeewomen with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-sedgwick-precinct-committee
+  kind: crawl_host
+  name: 'Sedgwick County Precinct Committee People Elected August 4, 2026'
+  publisher: 'Sedgwick County Election Office'
+  url: https://www.sedgwickcounty.org/elections/election-results/2026-primary-election/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Sedgwick County Election Office August 4, 2026 Primary Election Summary PDF (K.S.A. 25-3801, OFFICIAL RESULTS). No terms restricting automated reading of official election results; robots.txt allows /elections/ and /media/. Reads only precinct numbers, party, role, ballot candidate names, and vote counts.'
+  licence_spdx: null
+  attribution: 'Sedgwick County Election Office'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: KS
+  hosts: [www.sedgwickcounty.org]
+  robots_decisions:
+    - {
+        url: 'https://www.sedgwickcounty.org/elections/election-results/2026-primary-election/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.sedgwickcounty.org allows /elections/ and /media/. Live parse of the August 4, 2026 Official Results Election Summary PDF emitted 283 sitting Democratic and Republican Precinct Committeemen and Committeewomen with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-clackamas-pcp
+  kind: crawl_host
+  name: 'Clackamas County Precinct Committeepersons Elected May 19, 2026'
+  publisher: 'Clackamas County Elections'
+  url: https://www.clackamas.us/elections/unofficial-may-19-2026-primary-election-results
+  terms_url: https://www.clackamas.us/rm/policy.html
+  terms_read_on: 2026-12-23
+  basis: 'Official Clackamas County Elections May 19, 2026 Primary Accumulative Summary Signed PDF (ORS 248.015). Public records policy reviewed 2026-12-23 affirms Oregon Public Records Law access with no automated-reading prohibition; robots.txt on www.clackamas.us allows /elections/ and docs.clackamas.us/robots.txt returns 404 (absent, allowed). Enforces ORS 248.015 >= 3 votes threshold with zero contact PII.'
+  licence_spdx: null
+  attribution: 'Clackamas County Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [www.clackamas.us, docs.clackamas.us]
+  robots_decisions:
+    - {
+        url: 'https://www.clackamas.us/elections/unofficial-may-19-2026-primary-election-results',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://docs.clackamas.us/documents/drupal/4065baba-ddab-421d-8f87-05b524e2385f',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows /elections/ on www.clackamas.us and is absent (404) on docs.clackamas.us. Live parse of the signed May 19, 2026 Official Results Accumulative Summary PDF emitted 450 sitting Democratic and Republican Precinct Committeepersons with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-democratic-state-committee
+  kind: crawl_host
+  name: 'New York State Democratic Committee Members'
+  publisher: 'New York State Democratic Party'
+  url: https://www.nydems.org/about/state-committee
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official New York State Democratic Party roster of sitting elected State Committee members across all 150 Assembly Districts (N.Y. Elec. Law § 2-102). No terms of use page published; robots.txt explicitly grants Allow: / for User-Agent: *. Contains only district numbers and member names with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'New York State Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NY
+  hosts: [www.nydems.org]
+  robots_decisions:
+    - {
+        url: 'https://www.nydems.org/about/state-committee',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.nydems.org explicitly grants Allow: /. Live parse emitted 450 sitting State Committee members across 150 Assembly Districts with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-democratic-county-chairs
+  kind: crawl_host
+  name: 'New York Democratic County Chairs'
+  publisher: 'New York State Democratic Party'
+  url: https://www.nydems.org/about/counties
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official New York State Democratic Party directory of sitting County Democratic Chairs across all 62 New York counties. No terms of use page published; robots.txt explicitly grants Allow: / for User-Agent: *. Reads only county name and sitting chair/co-chair names with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'New York State Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NY
+  hosts: [www.nydems.org]
+  robots_decisions:
+    - {
+        url: 'https://www.nydems.org/about/counties',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.nydems.org explicitly grants Allow: /. Live parse emitted 66 sitting County Democratic Chairs and Co-Chairs across 62 counties with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-democratic-state-committee
+  kind: crawl_host
+  name: 'Vermont Democratic Party State Committee (2025-2027)'
+  publisher: 'Vermont Democratic Party'
+  url: https://www.vtdemocrats.org/state-committee
+  terms_url: https://www.vtdemocrats.org/terms-and-conditions
+  terms_read_on: 2026-12-23
+  basis: 'Official Vermont Democratic Party 2025-2027 State Committee roster across all 14 counties (17 V.S.A. § 2311). Terms and conditions reviewed 2026-12-23 state SMS/communications notices with no prohibition on automated reading; robots.txt allows /state-committee. Skips VACANT entries and retains zero contact data.'
+  licence_spdx: null
+  attribution: 'Vermont Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: VT
+  hosts: [www.vtdemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://www.vtdemocrats.org/state-committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.vtdemocrats.org permits /state-committee. Live parse emitted 74 sitting 2025-2027 State Committee members across 14 counties (excluding 2 VACANT seats) with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ne-democratic-county-chairs
+  kind: crawl_host
+  name: 'Nebraska Democratic Party County Chairs'
+  publisher: 'Nebraska Democratic Party'
+  url: https://nebraskademocrats.org/county-parties/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Nebraska Democratic Party County Parties directory listing sitting named County Chairs. No terms of use page published (only privacy policy); robots.txt allows /county-parties/. Skips VACANT and Available Upon Request entries and retains zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Nebraska Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NE
+  hosts: [nebraskademocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://nebraskademocrats.org/county-parties/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on nebraskademocrats.org allows /county-parties/. Live parse emitted 49 sitting County Democratic Chairs with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-democratic-executive-committee
+  kind: crawl_host
+  name: 'Democratic Party of Arkansas State Executive Committee'
+  publisher: 'Democratic Party of Arkansas'
+  url: https://www.arkdems.org/leadership/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Democratic Party of Arkansas roster of sitting State Executive Committee officers and Congressional District 1-4 Representatives. No terms of use page published (only privacy policy); robots.txt sets empty Disallow for User-agent: *. Excludes Staff section and vacant seats; zero contact PII.'
+  licence_spdx: null
+  attribution: 'Democratic Party of Arkansas'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: AR
+  hosts: [www.arkdems.org]
+  robots_decisions:
+    - {
+        url: 'https://www.arkdems.org/leadership/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.arkdems.org sets empty Disallow. Live parse emitted 29 sitting State Executive Committee members (excluding Staff and 1 Vacant seat) with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-republican-executive-committee
+  kind: crawl_host
+  name: 'Republican Party of Wisconsin Executive Committee'
+  publisher: 'Republican Party of Wisconsin'
+  url: https://wisgop.org/the-wisconsin-gop-team/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Republican Party of Wisconsin Executive Committee roster covering officers, National Committeeman/woman, Council Chairs, and 1st-8th Congressional District Chairs and Vice Chairs. No terms of use page published (only privacy policy); robots.txt sets empty Disallow for User-agent: *. Excludes RPW Executive Staff and all emails.'
+  licence_spdx: null
+  attribution: 'Republican Party of Wisconsin'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WI
+  hosts: [wisgop.org]
+  robots_decisions:
+    - {
+        url: 'https://wisgop.org/the-wisconsin-gop-team/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on wisgop.org sets empty Disallow. Live parse emitted 31 sitting Executive Committee members (excluding Executive Staff) with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-democratic-officers
+  kind: crawl_host
+  name: 'Democratic Party of Wisconsin State Officers'
+  publisher: 'Democratic Party of Wisconsin'
+  url: https://wisdems.org/our-party/officers-staff-2/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Democratic Party of Wisconsin roster of sitting State Officers (Chair, 1st and 2nd Vice Chairs, Secretary, Treasurer). No terms of use page published (only privacy policy); robots.txt sets empty Disallow for User-agent: *. Zero personal contact fields retained.'
+  licence_spdx: null
+  attribution: 'Democratic Party of Wisconsin'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WI
+  hosts: [wisdems.org]
+  robots_decisions:
+    - {
+        url: 'https://wisdems.org/our-party/officers-staff-2/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on wisdems.org sets empty Disallow. Live parse emitted 5 sitting State Officers with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-democratic-congressional-chairs
+  kind: crawl_host
+  name: 'Democratic Party of Wisconsin Congressional District Chairs'
+  publisher: 'Democratic Party of Wisconsin'
+  url: https://wisdems.org/our-party/more/congressional-districts/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Democratic Party of Wisconsin directory of sitting 1st-8th Congressional District Chairs. No terms of use page published (only privacy policy); robots.txt sets empty Disallow for User-agent: *. Discards all phone numbers and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Democratic Party of Wisconsin'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WI
+  hosts: [wisdems.org]
+  robots_decisions:
+    - {
+        url: 'https://wisdems.org/our-party/more/congressional-districts/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on wisdems.org sets empty Disallow. Live parse emitted 8 sitting Congressional District Chairs (CD 1-8) with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-republican-executive-committee
+  kind: crawl_host
+  name: 'North Dakota Republican Party Executive Committee'
+  publisher: 'North Dakota Republican Party'
+  url: https://ndgop.org/state-committee/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official North Dakota Republican Party Executive Committee roster covering RNC Members, Party Officers, and Regional Chairmen. No terms of use page published (only privacy policy); robots.txt sets empty Disallow for User-agent: *. Excludes ex-officio public-office State Leadership and drops all contact blocks at parse time.'
+  licence_spdx: null
+  attribution: 'North Dakota Republican Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: ND
+  hosts: [ndgop.org]
+  robots_decisions:
+    - {
+        url: 'https://ndgop.org/state-committee/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on ndgop.org sets empty Disallow. Live parse emitted 11 sitting Executive Committee officers and Regional Chairmen with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-democratic-officers
+  kind: crawl_host
+  name: 'Democratic Party of Oregon Officers and DNC Members'
+  publisher: 'Democratic Party of Oregon'
+  url: https://dpo.org/party/dpo-officers/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Democratic Party of Oregon roster of sitting State Officers and Democratic National Committee Members. No terms of use page published; robots.txt sets empty Disallow for User-agent: *. Discards all email buttons at parse time.'
+  licence_spdx: null
+  attribution: 'Democratic Party of Oregon'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [dpo.org]
+  robots_decisions:
+    - {
+        url: 'https://dpo.org/party/dpo-officers/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on dpo.org sets empty Disallow. Live parse emitted 8 sitting State Officers and DNC Members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-democratic-congressional-chairs
+  kind: crawl_host
+  name: 'Democratic Party of Oregon Congressional District Chairs'
+  publisher: 'Democratic Party of Oregon'
+  url: https://dpo.org/party/congressional-district-chairs/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Democratic Party of Oregon roster of sitting 1st-6th Congressional District Committee Chairs. No terms of use page published; robots.txt sets empty Disallow for User-agent: *. Discards all email buttons and external links at parse time.'
+  licence_spdx: null
+  attribution: 'Democratic Party of Oregon'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [dpo.org]
+  robots_decisions:
+    - {
+        url: 'https://dpo.org/party/congressional-district-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on dpo.org sets empty Disallow. Live parse emitted 6 sitting Congressional District Committee Chairs (CD 1-6) with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-isa-sheriffs
+  kind: crawl_host
+  name: "Idaho Sheriffs' Association County Sheriff Directory"
+  publisher: "Idaho Sheriffs' Association"
+  url: https://idahosheriffs.org/contact-your-sheriff/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: "Public directory of sitting elected county sheriffs across Idaho's 44 counties (Idaho Const. art. XVIII, s. 6). No terms of use restricting automated reading or reuse found on 2026-12-23. Reads only county names and sheriff names."
+  licence_spdx: null
+  attribution: "Idaho Sheriffs' Association"
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: ID
+  hosts: [idahosheriffs.org]
+  robots_decisions:
+    - {
+        url: 'https://idahosheriffs.org/contact-your-sheriff/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on idahosheriffs.org disallows only /wp-admin/. Reads county and sheriff names only; drops addresses and phone numbers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-5cir-judges
+  kind: crawl_host
+  name: 'Florida Fifth Judicial Circuit Judiciary Directories'
+  publisher: 'Fifth Judicial Circuit of Florida'
+  url: https://www.circuit5.org/courts-judges/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Fifth Judicial Circuit of Florida county judiciary directories covering Citrus, Hernando, Lake, Marion, and Sumter Counties (s. 26.021(5), F.S.). No terms of use restricting automated reading found on 2026-12-23. Reads only judge names and bench titles.'
+  licence_spdx: null
+  attribution: 'Fifth Judicial Circuit of Florida'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [www.circuit5.org]
+  robots_decisions:
+    - {
+        url: 'https://www.circuit5.org/courts-judges/citrus-county/judiciary/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.circuit5.org answers 200 with empty Disallow. Reads Circuit and County Court judges across all five counties; excludes senior judges, magistrates, assistants, and phone numbers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-8cir-judges
+  kind: crawl_host
+  name: 'Florida Eighth Judicial Circuit Judiciary Directories'
+  publisher: 'Eighth Judicial Circuit of Florida'
+  url: https://circuit8.org/circuit-judges/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Eighth Judicial Circuit of Florida judicial directories covering Circuit Judges and Alachua, Baker, Bradford, Gilchrist, Levy, and Union County Court Judges (s. 26.021(8), F.S.). No restrictive terms of use found on 2026-12-23. Reads only judge name headings.'
+  licence_spdx: null
+  attribution: 'Eighth Judicial Circuit of Florida'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [circuit8.org]
+  robots_decisions:
+    - {
+        url: 'https://circuit8.org/circuit-judges/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on circuit8.org allows /circuit-judges/ and /courts-judges/. Reads only sitting Circuit and County Court judge headings.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-20cir-judges
+  kind: crawl_host
+  name: 'Florida Twentieth Judicial Circuit Judicial Directory'
+  publisher: 'Twentieth Judicial Circuit of Florida'
+  url: https://www.ca.cjis20.org/About-The-Court/judiciary.aspx
+  terms_url: https://www.ca.cjis20.org/termsofuse.aspx
+  terms_read_on: 2026-12-23
+  basis: 'Official Twentieth Judicial Circuit of Florida judicial directory covering Circuit Judges and Charlotte, Collier, Glades, Hendry, and Lee County Court Judges (s. 26.021(20), F.S.). Website Terms and Policies state no restriction on automated reading or reuse of public judicial rosters.'
+  licence_spdx: null
+  attribution: 'Twentieth Judicial Circuit of Florida'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [www.ca.cjis20.org]
+  robots_decisions:
+    - {
+        url: 'https://www.ca.cjis20.org/About-The-Court/judiciary.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.ca.cjis20.org returns 404 (absent, allowed). Filters strictly to active Circuit Judges and County Court Judges, omitting Senior Judges, General Magistrates, and Hearing Officers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sanmateo-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of San Mateo Directory of Judges'
+  publisher: 'Superior Court of California, County of San Mateo'
+  url: https://sanmateo.courts.ca.gov/general-information/judges/directory-judges
+  terms_url: https://sanmateo.courts.ca.gov/administrative/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official San Mateo County Superior Court Directory of Judges. The court privacy policy covers server logs and visitor privacy with no restriction on reading or reusing public judicial rosters. Retains strictly sitting Judges, dropping Commissioners, addresses, phone numbers, and department emails.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of San Mateo'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [sanmateo.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://sanmateo.courts.ca.gov/general-information/judges/directory-judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on sanmateo.courts.ca.gov allows /general-information/judges/directory-judges. Reads only sitting Judge names and effective date.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-santabarbara-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Santa Barbara Judicial Assignments'
+  publisher: 'Superior Court of California, County of Santa Barbara'
+  url: https://www.santabarbara.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.santabarbara.courts.ca.gov/public-resources/privacy-statement
+  terms_read_on: 2026-12-23
+  basis: 'Official Santa Barbara County Superior Court Judicial Assignments directory. The court privacy statement covers server log collection with no restriction on reading or reusing public judicial rosters. Retains strictly sitting Judges, excluding Commissioners and vacant departments.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Santa Barbara'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.santabarbara.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.santabarbara.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.santabarbara.courts.ca.gov allows /general-information/judicial-assignments. Reads only accordion headers matching Judge entries.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-solano-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Solano Judicial Directory'
+  publisher: 'Superior Court of California, County of Solano'
+  url: https://solano.courts.ca.gov/general-information/judicial-directory
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Solano County Superior Court Judicial Directory. No restrictive terms of use found on 2026-12-23. Reads only sitting Judge names and department role lines; omits Court Commissioners, addresses, and phone numbers.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Solano'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [solano.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://solano.courts.ca.gov/general-information/judicial-directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on solano.courts.ca.gov allows /general-information/judicial-directory. Reads strictly sitting Judges and drops Commissioners and contact lines.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-santacruz-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Santa Cruz Judicial Assignments'
+  publisher: 'Superior Court of California, County of Santa Cruz'
+  url: https://www.santacruz.courts.ca.gov/general-information/judicial-assignments
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Santa Cruz County Superior Court Judicial Assignments directory. No restrictive terms of use found on 2026-12-23. Reads only department headings and sitting Judge names; omits vacant seats, visiting judges, and commissioners.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Santa Cruz'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.santacruz.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.santacruz.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.santacruz.courts.ca.gov allows /general-information/judicial-assignments. Reads strictly sitting Judges.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sonoma-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Sonoma Judicial Assignments'
+  publisher: 'Superior Court of California, County of Sonoma'
+  url: https://sonoma.courts.ca.gov/general-information/judicial-assignments
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Sonoma County Superior Court Judicial Assignments directory. No restrictive terms of use found on 2026-12-23. Reads only card headings and judicial role lines; omits Superior Court Commissioners, phone numbers, and courthouse addresses.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Sonoma'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [sonoma.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://sonoma.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on sonoma.courts.ca.gov allows /general-information/judicial-assignments. Reads strictly sitting Judges and drops Commissioners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-dane-supervisors
+  kind: crawl_host
+  name: 'Dane County Board of Supervisors Directory'
+  publisher: 'Dane County, Wisconsin'
+  url: https://board.danecounty.gov/Supervisors
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Dane County Board of Supervisors public directory covering Supervisory Districts 1-37. No restrictive terms of use found on 2026-12-23. Reads only district labels and supervisor names.'
+  licence_spdx: null
+  attribution: 'Dane County, Wisconsin'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WI
+  hosts: [board.danecounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://board.danecounty.gov/Supervisors',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on board.danecounty.gov disallows only /Account. Reads all 37 supervisory district cards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sacramento-supervisors
+  kind: crawl_host
+  name: 'Sacramento County Board of Supervisors Directory'
+  publisher: 'Sacramento County, California'
+  url: https://www.bos.saccounty.gov/
+  terms_url: https://www.saccounty.gov/us/en/privacy-policy.html
+  terms_read_on: 2026-12-23
+  basis: 'Official Sacramento County Board of Supervisors page listing Districts 1-5. The County privacy policy notes California Public Records Act applicability and restricts only unauthorized modification or third-party graphics reuse, with no restriction on reading public official names.'
+  licence_spdx: null
+  attribution: 'Sacramento County, California'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.bos.saccounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.bos.saccounty.gov/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.bos.saccounty.gov returns 404 (absent, allowed). Reads only District 1-5 headings and supervisor names.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-toledo-council
+  kind: crawl_host
+  name: 'Toledo City Council Members Directory'
+  publisher: 'City of Toledo'
+  url: https://toledo.oh.gov/government/city-council/council-members
+  terms_url: https://toledo.oh.gov/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official City of Toledo City Council Members directory covering Districts 1-6 and 6 At-Large seats. The City privacy policy cites Ohio Revised Code 149.43 public records law with no restriction on reading or reusing public council directories.'
+  licence_spdx: null
+  attribution: 'City of Toledo'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OH
+  hosts: [toledo.oh.gov]
+  robots_decisions:
+    - {
+        url: 'https://toledo.oh.gov/government/city-council/council-members',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on toledo.oh.gov returns 404 (absent, allowed). Reads only council member names, leadership roles, and seat labels.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nm-albuquerque-council
+  kind: crawl_host
+  name: 'Albuquerque City Council Directory'
+  publisher: 'City of Albuquerque'
+  url: https://www.cabq.gov/council/find-your-councilor
+  terms_url: https://www.cabq.gov/abq-data/abq-data-disclaimer-1
+  terms_read_on: 2026-12-23
+  basis: 'Official City of Albuquerque City Council directory covering Districts 1-9. The City data disclaimer permits open access to public city data with no restriction on automated reading or reuse of public councilor listings.'
+  licence_spdx: null
+  attribution: 'City of Albuquerque'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NM
+  hosts: [www.cabq.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.cabq.gov/council/find-your-councilor',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.cabq.gov answers 200 with empty Disallow for *. Reads only councilor names and District 1-9 labels.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-tacoma-council
+  kind: crawl_host
+  name: 'Tacoma Mayor and City Council Directory'
+  publisher: 'City of Tacoma'
+  url: https://tacoma.gov/government/departments/city-council/
+  terms_url: https://tacoma.gov/city-of-tacoma-website-disclaimer/
+  terms_read_on: 2026-12-23
+  basis: 'Official City of Tacoma Mayor and City Council directory covering the Mayor and 8 Council Members. The City website disclaimer addresses translations and warranties with no restriction on reading or reusing public official listings.'
+  licence_spdx: null
+  attribution: 'City of Tacoma'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WA
+  hosts: [tacoma.gov]
+  robots_decisions:
+    - {
+        url: 'https://tacoma.gov/government/departments/city-council/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on tacoma.gov answers 200 with empty Disallow. Reads only Mayor and Council Member names and position labels.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: al-huntsville-council
+  kind: crawl_host
+  name: 'Huntsville City Council Directory'
+  publisher: 'City of Huntsville'
+  url: https://www.huntsvilleal.gov/government/city-council/
+  terms_url: https://www.huntsvilleal.gov/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official City of Huntsville City Council directory covering Districts 1-5. The City privacy policy describes standard traffic logs with no restriction on reading or reusing public council member rosters.'
+  licence_spdx: null
+  attribution: 'City of Huntsville'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: AL
+  hosts: [www.huntsvilleal.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.huntsvilleal.gov/government/city-council/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.huntsvilleal.gov allows /government/city-council/. Reads only member names, district labels, and council officer titles.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-boise-council
+  kind: crawl_host
+  name: 'Boise City Council Directory'
+  publisher: 'City of Boise'
+  url: https://www.cityofboise.org/departments/city-council/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official City of Boise City Council directory covering Districts 1-6. No restrictive terms of use found on 2026-12-23. Reads only council member names, leadership titles, district labels, and service start years.'
+  licence_spdx: null
+  attribution: 'City of Boise'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: ID
+  hosts: [www.cityofboise.org]
+  robots_decisions:
+    - {
+        url: 'https://www.cityofboise.org/departments/city-council/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.cityofboise.org answers 200 with Allow: /. Reads all 6 council district cards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sfusd-board
+  kind: crawl_host
+  name: 'San Francisco Unified School District Board of Education Directory'
+  publisher: 'San Francisco Unified School District'
+  url: https://www.sfusd.edu/about-sfusd/board-education
+  terms_url: https://www.sfusd.edu/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official San Francisco Unified School District Board of Education page listing all 7 at-large elected Commissioners. The district privacy policy covers standard server logs and student privacy with no restriction on reading or reusing public board listings.'
+  licence_spdx: null
+  attribution: 'San Francisco Unified School District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.sfusd.edu]
+  robots_decisions:
+    - {
+        url: 'https://www.sfusd.edu/about-sfusd/board-education',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.sfusd.edu allows /about-sfusd/board-education. Retains strictly the 7 elected Commissioners and excludes non-voting Student Delegates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sdusd-board
+  kind: crawl_host
+  name: 'San Diego Unified School District Board of Education Directory'
+  publisher: 'San Diego Unified School District'
+  url: https://www.sandiegounified.org/about/board_of_education
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official San Diego Unified School District Board of Education directory covering Sub-Districts A-E. No restrictive terms of use found on 2026-12-23. Reads only sub-district labels, member names, and board officer titles while excluding Student Board Members.'
+  licence_spdx: null
+  attribution: 'San Diego Unified School District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.sandiegounified.org]
+  robots_decisions:
+    - {
+        url: 'https://www.sandiegounified.org/about/board_of_education',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.sandiegounified.org allows /about/board_of_education. Retains strictly the 5 elected Sub-District trustees.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-bart-board
+  kind: crawl_host
+  name: 'Bay Area Rapid Transit District Board of Directors Directory'
+  publisher: 'San Francisco Bay Area Rapid Transit District'
+  url: https://www.bart.gov/about/bod
+  terms_url: https://www.bart.gov/siteinfo/privacy
+  terms_read_on: 2026-12-23
+  basis: 'Official San Francisco Bay Area Rapid Transit District Board of Directors directory covering Election Districts 1-9 (Cal. Public Utilities Code s. 28745). The BART privacy statement describes standard server logs with no restriction on reading or reusing public board listings.'
+  licence_spdx: null
+  attribution: 'San Francisco Bay Area Rapid Transit District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.bart.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.bart.gov/about/bod',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.bart.gov allows /about/bod. Reads only Election Districts 1-9, director names, and board officer titles.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-metro-council
+  kind: crawl_host
+  name: 'Oregon Metro Council Directory'
+  publisher: 'Metro (Oregon Regional Government)'
+  url: https://www.oregonmetro.gov/about-metro/metro-council
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Oregon Metro Council directory covering the region-wide Council President and Councilors for Districts 1-6. No restrictive terms of use found on 2026-12-23. Reads only member names, titles, and district labels.'
+  licence_spdx: null
+  attribution: 'Metro (Oregon Regional Government)'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [www.oregonmetro.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.oregonmetro.gov/about-metro/metro-council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.oregonmetro.gov answers 200 with Allow: /. Reads only Council President and Districts 1-6.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-ev-precinct-committeemen
+  kind: crawl_host
+  name: 'Idaho Official May 19, 2026 Primary Precinct Committeemen (All 44 Counties)'
+  publisher: 'Idaho Secretary of State'
+  url: https://results.voteidaho.gov/results/public/id/elections/may2026
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Idaho Secretary of State May 19, 2026 Primary certified Enhanced Voting results across all 44 counties (Idaho Code § 34-502, 2026-2028 term, isOfficialResults === true). Reads only precinct labels, party labels, ballot candidate names, and vote totals.'
+  licence_spdx: null
+  attribution: 'Idaho Secretary of State'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: ID
+  hosts: [results.voteidaho.gov]
+  robots_decisions:
+    - {
+        url: 'https://results.voteidaho.gov/results/public/api/elections/ada-county-id/may2026/data',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: results.voteidaho.gov/robots.txt returns 404 (absent, allowed). Live parse across all 44 official county JSON exports emitted 1,153 sitting Democratic and Republican Precinct Committeemen with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-williamson-precinct-committeepersons
+  kind: crawl_host
+  name: 'Williamson County Precinct Committeepersons Elected March 17, 2026'
+  publisher: 'Williamson County Clerk'
+  url: https://app.enhancedvoting.com/results/public/williamson-county-il/elections/2026PrimaryElection
+  terms_url: https://www.enhancedvoting.com/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official Williamson County Clerk March 17, 2026 General Primary certified Enhanced Voting results (10 ILCS 5/7-8(b), 2026-2028 term, isOfficialResults === true). Enhanced Voting publishes only a privacy policy with no terms prohibiting automated reading of public election results.'
+  licence_spdx: null
+  attribution: 'Williamson County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IL
+  hosts: [app.enhancedvoting.com]
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/williamson-county-il/2026PrimaryElection/data',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: app.enhancedvoting.com/robots.txt returns 404 (absent, allowed). Live parse emitted 61 sitting Democratic and Republican Precinct Committeepersons with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-rockland-county-committee
+  kind: crawl_host
+  name: 'Rockland County Party County Committee Members Elected June 23, 2026'
+  publisher: 'Rockland County Board of Elections'
+  url: https://app.enhancedvoting.com/results/public/rockland-county-ny/elections/PE26
+  terms_url: https://www.enhancedvoting.com/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official Rockland County Board of Elections June 23, 2026 Primary certified Enhanced Voting results (N.Y. Elec. Law § 2-104, 2026-2028 term, isOfficialResults === true). Reads only election district labels, party codes, ballot candidate names, and vote totals.'
+  licence_spdx: null
+  attribution: 'Rockland County Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NY
+  hosts: [app.enhancedvoting.com]
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/rockland-county-ny/PE26/data',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: app.enhancedvoting.com/robots.txt returns 404 (absent, allowed). Live parse emitted 40 sitting Democratic and Republican County Committee members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-westchester-democratic-county-committee
+  kind: crawl_host
+  name: 'Westchester County Democratic County Committee Members Elected June 23, 2026'
+  publisher: 'Westchester County Board of Elections'
+  url: https://app.enhancedvoting.com/results/public/westchester-county-ny/elections/PE26
+  terms_url: https://www.enhancedvoting.com/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official Westchester County Board of Elections June 23, 2026 Primary certified Enhanced Voting results (N.Y. Elec. Law § 2-104, 2026-2028 term, isOfficialResults === true). Reads only election district codes, ballot candidate names, and vote totals.'
+  licence_spdx: null
+  attribution: 'Westchester County Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NY
+  hosts: [app.enhancedvoting.com]
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/westchester-county-ny/PE26/data',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: app.enhancedvoting.com/robots.txt returns 404 (absent, allowed). Live parse emitted 13 sitting Democratic County Committee members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-clay-central-committee
+  kind: crawl_host
+  name: 'Clay County Central Committee Members Elected August 4, 2026'
+  publisher: 'Clay County Board of Election Commissioners'
+  url: https://app.enhancedvoting.com/results/public/clay-county-mo/elections/pe20260804
+  terms_url: https://www.enhancedvoting.com/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official Clay County Board of Election Commissioners August 4, 2026 Primary certified Enhanced Voting results (RSMo § 115.607, 2026-2028 term, isOfficialResults === true). Reads only district labels, party labels, ballot candidate names, and vote totals.'
+  licence_spdx: null
+  attribution: 'Clay County Board of Election Commissioners'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MO
+  hosts: [app.enhancedvoting.com]
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/clay-county-mo/pe20260804/data',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: app.enhancedvoting.com/robots.txt returns 404 (absent, allowed). Live parse emitted 4 sitting Democratic and Republican Central Committee members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-dauphin-county-committee
+  kind: crawl_host
+  name: 'Dauphin County Party Committee Members Elected May 19, 2026'
+  publisher: 'Dauphin County Bureau of Elections and Voter Registration'
+  url: https://elections.dauphincounty.gov/Precinct?key=41
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Dauphin County Bureau of Elections May 19, 2026 General Primary HTML results report (25 P.S. § 2837). No terms of use page restricts reading official public election results; reads only precinct labels, party labels, ballot candidate names, and vote totals.'
+  licence_spdx: null
+  attribution: 'Dauphin County Bureau of Elections and Voter Registration'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [elections.dauphincounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://elections.dauphincounty.gov/Precinct?key=41',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: elections.dauphincounty.gov/robots.txt returns 404 (absent, allowed). Live parse emitted 245 sitting Democratic and Republican County Committee members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-franklin-republican-central-committee
+  kind: crawl_host
+  name: 'Franklin County Republican Central Committee Elected May 5, 2026'
+  publisher: 'Franklin County Board of Elections'
+  url: https://vote.franklincountyohio.gov/getmedia/8f366b7c-bc97-4f5c-8d15-659b0e35283d/Franklin-s-Official-Canvass-Summary-with-Group-Detail
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Franklin County Board of Elections May 5, 2026 Primary Canvass Summary PDF (Ohio Rev. Code § 3517.03). No terms of use page restricts reading official public election results; reads only ward/district labels, ballot candidate names, and vote totals.'
+  licence_spdx: null
+  attribution: 'Franklin County Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OH
+  hosts: [vote.franklincountyohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://vote.franklincountyohio.gov/getmedia/8f366b7c-bc97-4f5c-8d15-659b0e35283d/Franklin-s-Official-Canvass-Summary-with-Group-Detail',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: vote.franklincountyohio.gov/robots.txt returns 404 (absent, allowed). Live parse emitted 94 sitting Franklin County Republican Central Committee members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-jackson-democratic-pcp
+  kind: crawl_host
+  name: 'Jackson County 2026-2028 Democratic Precinct Committeeperson List'
+  publisher: 'Jackson County Clerk'
+  url: https://www.jacksoncountyor.gov/Document%20Center/Departments/Clerk/Elections/Election%20Forms/PCP%20List-Democratic.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Jackson County Clerk 2026-2028 sitting Democratic Precinct Committeeperson roster PDF (ORS 248.015). No terms of use page restricts reading public county clerk rosters; reads only precinct, Elected/Appointed selection, and name while dropping all contact details at parse time.'
+  licence_spdx: null
+  attribution: 'Jackson County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [www.jacksoncountyor.gov, cms2.revize.com]
+  robots_decisions:
+    - {
+        url: 'https://www.jacksoncountyor.gov/Document%20Center/Departments/Clerk/Elections/Election%20Forms/PCP%20List-Democratic.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://cms2.revize.com/revize/jacksoncountyor/Document%20Center/Departments/Clerk/Elections/Election%20Forms/PCP%20List-Democratic.pdf',
+        decision: allowed,
+        rule: 'Allow: /*.pdf',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: jacksoncountyor.gov/robots.txt returns 404 and cms2.revize.com/robots.txt explicitly allows /*.pdf. Live parse emitted 97 sitting Democratic Precinct Committeepersons with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-jackson-republican-pcp
+  kind: crawl_host
+  name: 'Jackson County 2026-2028 Republican Precinct Committeeperson List'
+  publisher: 'Jackson County Clerk'
+  url: https://www.jacksoncountyor.gov/Document%20Center/Departments/Clerk/Elections/Election%20Forms/PCP%20List-Republican.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Jackson County Clerk 2026-2028 sitting Republican Precinct Committeeperson roster PDF (ORS 248.015). No terms of use page restricts reading public county clerk rosters; reads only precinct, Elected/Appointed selection, and name while dropping all contact details at parse time.'
+  licence_spdx: null
+  attribution: 'Jackson County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [www.jacksoncountyor.gov, cms2.revize.com]
+  robots_decisions:
+    - {
+        url: 'https://www.jacksoncountyor.gov/Document%20Center/Departments/Clerk/Elections/Election%20Forms/PCP%20List-Republican.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://cms2.revize.com/revize/jacksoncountyor/Document%20Center/Departments/Clerk/Elections/Election%20Forms/PCP%20List-Republican.pdf',
+        decision: allowed,
+        rule: 'Allow: /*.pdf',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: jacksoncountyor.gov/robots.txt returns 404 and cms2.revize.com/robots.txt explicitly allows /*.pdf. Live parse emitted 76 sitting Republican Precinct Committeepersons with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-yamhill-pcp
+  kind: crawl_host
+  name: 'Yamhill County Official May 19, 2026 Primary Precinct Committeeperson Results'
+  publisher: 'Yamhill County Clerk'
+  url: https://hhs.co.yamhill.or.us/DocumentCenter/View/20414
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Yamhill County Clerk May 19, 2026 Primary Cumulative Results - PCP PDF (ORS 248.015, >=3 votes threshold). No terms of use page restricts reading official county election results; reads only precinct numbers, party labels, ballot candidate names, and vote totals.'
+  licence_spdx: null
+  attribution: 'Yamhill County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [hhs.co.yamhill.or.us]
+  robots_decisions:
+    - {
+        url: 'https://hhs.co.yamhill.or.us/DocumentCenter/View/20414',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: hhs.co.yamhill.or.us/robots.txt allows /DocumentCenter/ for CitizenRunBot. Live parse emitted 87 sitting Democratic and Republican Precinct Committeepersons with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-laramie-republican-precinct-committee
+  kind: crawl_host
+  name: 'Laramie County Republican Precinct Committee People Elected August 18, 2026'
+  publisher: 'Laramie County Clerk'
+  url: https://www.laramiecountywy.gov/files/sharedassets/public/v/1/clerk/documents/election-results/2026-primary/republican-precinct-committee-people.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Laramie County Clerk August 18, 2026 Primary Republican Precinct Committee People Summary Results PDF (Wyo. Stat. § 22-4-101). No terms of use page restricts reading public election results; reads only precinct labels, ballot candidate names, and vote totals.'
+  licence_spdx: null
+  attribution: 'Laramie County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WY
+  hosts: [www.laramiecountywy.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.laramiecountywy.gov/files/sharedassets/public/v/1/clerk/documents/election-results/2026-primary/republican-precinct-committee-people.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: laramiecountywy.gov/robots.txt allows /files/ for CitizenRunBot. Live parse emitted 133 sitting Republican Precinct Committeemen and Committeewomen with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-laramie-democratic-precinct-committee
+  kind: crawl_host
+  name: 'Laramie County Democratic Precinct Committee People Elected August 18, 2026'
+  publisher: 'Laramie County Clerk'
+  url: https://www.laramiecountywy.gov/files/sharedassets/public/v/1/clerk/documents/election-results/2026-primary/democratic-precinct-committee-people.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Laramie County Clerk August 18, 2026 Primary Democratic Precinct Committee People Summary Results PDF (Wyo. Stat. § 22-4-101). No terms of use page restricts reading public election results; reads only precinct labels, ballot candidate names, and vote totals.'
+  licence_spdx: null
+  attribution: 'Laramie County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WY
+  hosts: [www.laramiecountywy.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.laramiecountywy.gov/files/sharedassets/public/v/1/clerk/documents/election-results/2026-primary/democratic-precinct-committee-people.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: laramiecountywy.gov/robots.txt allows /files/ for CitizenRunBot. Live parse emitted 7 sitting Democratic Precinct Committeemen and Committeewomen with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-saline-precinct-committee
+  kind: crawl_host
+  name: 'Saline County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Saline County Clerk'
+  url: https://www.salinecountyks.gov/media/Election%20Office/election-results/2026%20Primary.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Saline County Clerk August 4, 2026 Primary Election Results PDF (K.S.A. § 25-3801). No terms of use page restricts reading official public election results; reads only precinct labels, party labels, ballot candidate names, and vote totals.'
+  licence_spdx: null
+  attribution: 'Saline County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: KS
+  hosts: [www.salinecountyks.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.salinecountyks.gov/media/Election%20Office/election-results/2026%20Primary.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: salinecountyks.gov/robots.txt allows /media/ for CitizenRunBot. Live parse emitted 80 sitting Democratic and Republican Precinct Committeemen and Committeewomen with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-jefferson-precinct-committee
+  kind: crawl_host
+  name: 'Jefferson County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Jefferson County Clerk'
+  url: https://www.jfcountyks.com/DocumentCenter/View/7242/Official-Canvassed-Aug-2026-Primary-Election-Results
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Canvassed Jefferson County Clerk August 4, 2026 Primary Election Summary Results PDF (K.S.A. § 25-3801). No terms of use page restricts reading official public election results; reads only precinct labels, party labels, ballot candidate names, and vote totals.'
+  licence_spdx: null
+  attribution: 'Jefferson County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: KS
+  hosts: [www.jfcountyks.com]
+  robots_decisions:
+    - {
+        url: 'https://www.jfcountyks.com/DocumentCenter/View/7242/Official-Canvassed-Aug-2026-Primary-Election-Results',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: jfcountyks.com/robots.txt allows /DocumentCenter/ for CitizenRunBot. Live parse emitted 27 sitting Democratic and Republican Precinct Committeemen and Committeewomen with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-cumberland-state-committee
+  kind: crawl_host
+  name: 'Cumberland County Party State Committee Members Elected May 19, 2026'
+  publisher: 'Cumberland County Bureau of Elections'
+  url: https://www.cumberlandcountypa.gov/DocumentCenter/View/55352
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Amended Cumberland County Bureau of Elections May 19, 2026 General Primary Summary Results PDF (25 P.S. § 2834). No terms of use page restricts reading official public election results; reads only State Committee candidate names and vote totals.'
+  licence_spdx: null
+  attribution: 'Cumberland County Bureau of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [www.cumberlandcountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.cumberlandcountypa.gov/DocumentCenter/View/55352',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: cumberlandcountypa.gov/robots.txt allows /DocumentCenter/ for CitizenRunBot. Live parse emitted 8 sitting Republican State Committee members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-democratic-state-central-committee
+  kind: crawl_host
+  name: 'Nevada State Democratic Party — State Central Committee Membership Roster'
+  publisher: 'Nevada State Democratic Party'
+  url: https://nvdems.com/party/state-central-committee/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Nevada State Democratic Party front-facing State Central Committee membership roster PDF linked from nvdems.com/party/state-central-committee/. No terms of use page published; reads only section headings, member names, and committee roles.'
+  licence_spdx: null
+  attribution: 'Nevada State Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NV
+  hosts: [nvdems.com]
+  robots_decisions:
+    - {
+        url: 'https://nvdems.com/party/state-central-committee/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: nvdems.com/robots.txt allows /party/ and /wp-content/uploads/ for CitizenRunBot. Live parse of the June 13, 2026 roster PDF emitted 145 sitting State Central Committee members, officers, and county chairs with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-republican-county-chairs
+  kind: crawl_host
+  name: 'Nevada Republican Party — County Central Committee Chairs'
+  publisher: 'Nevada Republican Party'
+  url: https://nevadagop.org/about-us/nevada-republican-county-parties/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Nevada Republican Party directory of sitting county Republican central committee chairs. No terms of use page published; reads only county committee headings and Chair names while discarding all contact fields at parse time.'
+  licence_spdx: null
+  attribution: 'Nevada Republican Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NV
+  hosts: [nevadagop.org]
+  robots_decisions:
+    - {
+        url: 'https://nevadagop.org/about-us/nevada-republican-county-parties/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: nevadagop.org/robots.txt allows /about-us/ for CitizenRunBot. Live parse emitted 13 sitting county Republican central committee chairs with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-democratic-steering-committee
+  kind: crawl_host
+  name: 'Democratic Party of Virginia — State Steering Committee'
+  publisher: 'Democratic Party of Virginia'
+  url: https://vademocrats.org/your-party/state-steering-committee/
+  terms_url: https://vademocrats.org/dpva-terms-of-service/
+  terms_read_on: 2026-12-23
+  basis: 'Official Democratic Party of Virginia State Steering Committee roster. Reviewed dpva-terms-of-service on 2026-12-23: covers SMS text messaging alerts only with no restriction on reading public leadership pages. Strips all email protection anchors at parse time.'
+  licence_spdx: null
+  attribution: 'Democratic Party of Virginia'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: VA
+  hosts: [vademocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://vademocrats.org/your-party/state-steering-committee/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: vademocrats.org/robots.txt allows /your-party/ for CitizenRunBot. Live parse emitted 38 sitting State Steering Committee officers, DNC members, CD chairs, and caucus leaders with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: de-democratic-state-executive-committee
+  kind: crawl_host
+  name: 'Delaware Democratic Party — State Executive Committee'
+  publisher: 'Delaware Democratic Party'
+  url: https://www.deldems.org/about/state-party-leadership
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Delaware Democratic Party State Executive Committee leadership roster. No terms of use page published; reads only officer/subdivision titles and member names while discarding all mailto links at parse time.'
+  licence_spdx: null
+  attribution: 'Delaware Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: DE
+  hosts: [www.deldems.org]
+  robots_decisions:
+    - {
+        url: 'https://www.deldems.org/about/state-party-leadership',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: deldems.org/robots.txt allows /about/ for CitizenRunBot. Live parse emitted 23 sitting State Executive Committee officers and subdivision leaders with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-democratic-officers
+  kind: crawl_host
+  name: 'Democratic Party of Georgia — State Party Officers'
+  publisher: 'Democratic Party of Georgia'
+  url: https://georgiademocrat.org/officers/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Democratic Party of Georgia sitting state party officers roster. No terms of use page published; reads only officer names and titles.'
+  licence_spdx: null
+  attribution: 'Democratic Party of Georgia'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: GA
+  hosts: [georgiademocrat.org]
+  robots_decisions:
+    - {
+        url: 'https://georgiademocrat.org/officers/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: georgiademocrat.org/robots.txt allows /officers/ for CitizenRunBot. Live parse emitted 7 sitting state party officers with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

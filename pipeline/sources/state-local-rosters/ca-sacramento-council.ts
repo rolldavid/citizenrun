@@ -56,7 +56,9 @@ const BLOCKED_NAME_RE =
 
 /** Maps Sacramento's Mayor row to its canonical California municipal template title. */
 export function caSacramentoOfficeTitle(unitName: string, role: string): string | null {
-  if (unitName === 'Sacramento' && role === 'Mayor') return 'Mayor of Sacramento';
+  if ((unitName === 'Sacramento' || unitName === 'Sacramento city') && role === 'Mayor') {
+    return 'Mayor of Sacramento';
+  }
   return null;
 }
 

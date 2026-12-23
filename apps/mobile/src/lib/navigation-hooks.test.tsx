@@ -18,6 +18,8 @@ import {
 } from './navigation';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+// The root layout reaches the router's route files through the bundler, which is not here.
+vi.mock('expo-router/_ctx', () => ({ ctx: (): undefined => undefined }));
 vi.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: () => Promise.resolve(),
   hideAsync: () => Promise.resolve(),

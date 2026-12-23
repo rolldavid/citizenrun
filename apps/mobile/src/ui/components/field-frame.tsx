@@ -123,16 +123,20 @@ export function FieldFrame({
   if (onPress === undefined || disabled) {
     return <View style={style}>{content}</View>;
   }
+  // The caller's function takes nothing: the press and focus events stay here.
+  const press = (): void => {
+    onPress();
+  };
   return (
     <NativePressable
       accessible={false}
       focusable={false}
       tabIndex={-1}
       style={[style, PLAIN_CURSOR]}
-      onPress={onPress}
+      onPress={press}
       // Focus given to the frame by code, as a dialog gives it to the first thing it holds, goes on
       // to the input: the frame is never a stop of its own.
-      onFocus={onPress}
+      onFocus={press}
     >
       {content}
     </NativePressable>
