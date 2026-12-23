@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { RootLayoutScreenView } from '@/features/system';
 import { rootFixtures } from '@/features/system/fixtures';
+import { getI18n } from '@/lib/i18n';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { color, size } from '@/ui/tokens';
 
@@ -172,5 +173,17 @@ describe('GetAppBarHostView', () => {
     // The reserved band never opens one.
     draw({ ...barOf(fixtures.getAppBarQrOpen), showing: false, reserveSlot: true });
     expect(screen.queryByTestId('appbar.qr')).toBeNull();
+  });
+
+  it('opens the QR popover from the bar at expanded', async () => {
+    const t = getI18n().t;
+    setViewport(1440, 900);
+    draw(barOf(fixtures.getAppBarQrOpen));
+    const popover = await screen.findByTestId('appbar.qr');
+    // The code is drawn once its drawing has loaded, inside the popover and nowhere else.
+    const code = await screen.findByLabelText(t('nudges:qr.label'));
+    expect(popover.contains(code)).toBe(true);
+    expect(screen.getAllByLabelText(t('nudges:qr.label'))).toHaveLength(1);
+    setViewport(390, 844);
   });
 });
