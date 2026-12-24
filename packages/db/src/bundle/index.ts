@@ -26,6 +26,7 @@ export type {
   TrackKind,
   TrackValues,
 } from './change-diff.ts';
+export { retireEndedOffices } from './ended-offices.ts';
 export { refreshPowerSearch } from './power-search.ts';
 export {
   DISPLAY_BANDS,

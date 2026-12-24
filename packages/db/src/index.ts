@@ -141,6 +141,11 @@ export type {
   PlaceOfficeCount,
   OfficeSummaryRow,
 } from './sql/civic.ts';
+export {
+  electionStandsAloneSql,
+  electionStandsSql,
+  governmentEndedOnSql,
+} from './sql/ended-government.ts';
 export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';
 export { personalImpactSql, singleIssueImpactSql, opportunitySql } from './sql/impact.ts';
 export {

@@ -114,6 +114,8 @@ type OfficeSpec = {
   partisan?: boolean;
   placeholder?: boolean;
   retired?: boolean;
+  /** The last day of the office's government. */
+  endedOn?: string;
   elections?: readonly ElectionSpec[];
   /** The index in `elections` of the office's next election (default 0). */
   next?: number;
@@ -134,6 +136,7 @@ async function fixtureOffice(spec: OfficeSpec = {}): Promise<Fixture> {
     name: 'Fixture County',
     state: 'ZZ',
     timezone: 'America/New_York',
+    endedOn: spec.endedOn ?? null,
   });
   const office = await insertOffice(db, {
     jurisdictionId: jurisdiction.id,
@@ -581,6 +584,31 @@ describe('J-notify.deadlines', () => {
     }
     // The open declaration on the same office is reminded.
     expect(await remindersOf(open.userId)).toHaveLength(1);
+  });
+
+  it('an election after the last day of its government has no reminder, and one on it has', async () => {
+    // The fixture elections are held on 2027-11-02.
+    const before = await fixtureOffice({ endedOn: '2027-11-01' });
+    const on = await fixtureOffice({ endedOn: '2027-11-02' });
+    const gone = [
+      (await declarer(before)).userId,
+      (await declarer(before, { electionId: null })).userId,
+      await follower(before),
+    ];
+    const reminded = [
+      (await declarer(on)).userId,
+      (await declarer(on, { electionId: null })).userId,
+      await follower(on),
+    ];
+
+    await run(at(14));
+
+    for (const userId of gone) {
+      expect(await remindersOf(userId)).toEqual([]);
+    }
+    for (const userId of reminded) {
+      expect(await remindersOf(userId)).toHaveLength(1);
+    }
   });
 
   it('inactive users are skipped', async () => {
