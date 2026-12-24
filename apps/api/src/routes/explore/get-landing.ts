@@ -21,15 +21,23 @@ export const getLandingRoute = defineRoute({
       content: { 'application/json': { schema: LandingHighlightsSchema } },
     },
     400: { description: 'The client header is missing or malformed.', content: ERROR_RESPONSE },
+    401: { description: 'The session is not valid.', content: ERROR_RESPONSE },
     426: { description: 'The build is too old.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
   meta: {
-    auth: 'none',
+    auth: 'optional',
+    staleSession: 'refuse',
     public: true,
     rateLimit: 'explore_list',
   },
-  errors: ['client_header_required', 'upgrade_required', 'rate_limited', 'daily_limit_reached'],
+  errors: [
+    'client_header_required',
+    'unauthenticated',
+    'upgrade_required',
+    'rate_limited',
+    'daily_limit_reached',
+  ],
 });
 
 /** The handler of E-EXP-07. It reads no session: every caller gets the same answer. */
