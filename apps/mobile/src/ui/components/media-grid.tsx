@@ -60,6 +60,7 @@ export type MediaGridProps = {
   | 'status'
   | 'empty'
   | 'header'
+  | 'end'
   | 'onEndReached'
   | 'onRetryMore'
   | 'onRefresh'
@@ -335,6 +336,7 @@ export function MediaGrid({
   status,
   empty,
   header,
+  end,
   onEndReached,
   onRetryMore,
   onRefresh,
@@ -444,6 +446,7 @@ export function MediaGrid({
             )}
             {...(empty === undefined ? {} : { empty })}
             {...(header === undefined ? {} : { header })}
+            {...(end === undefined ? {} : { end })}
             {...(onEndReached === undefined ? {} : { onEndReached })}
             {...(onRetryMore === undefined ? {} : { onRetryMore })}
             {...(onRefresh === undefined ? {} : { onRefresh })}

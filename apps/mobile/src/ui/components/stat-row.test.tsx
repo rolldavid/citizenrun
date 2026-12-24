@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { color } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
@@ -18,7 +18,8 @@ const STATE_NAMES = ['three', 'loggedOut', 'withPress', 'one', 'large', 'registr
 const ALL: Readonly<Record<StateName, StatRowProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
-const DOT = '·';
+const PHONE = [390, 844] as const;
+const WIDE = [1440, 900] as const;
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 
@@ -44,39 +45,56 @@ function draw(
   return screen.getByTestId(props.testID);
 }
 
-/** The dots of a row. */
-function dotsOf(row: HTMLElement): HTMLElement[] {
-  return within(row).queryAllByText(DOT);
+/** The text a word is drawn in, whichever text it is part of. */
+function textOf(row: HTMLElement, words: string): HTMLElement {
+  return within(row).getByText(words);
 }
+
+/** The text a number is drawn in: the number is followed by the space before its word. */
+function numberOf(row: HTMLElement, count: string): HTMLElement {
+  return within(row).getByText((_content, element) =>
+    [...(element?.childNodes ?? [])].some(
+      (node) => node.nodeType === Node.TEXT_NODE && node.textContent === count,
+    ),
+  );
+}
+
+afterEach(() => {
+  setViewport(...WIDE);
+});
 
 describe('StatRow', () => {
   it('renders every state', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
-    for (const theme of ['light', 'dark'] as const) {
-      for (const scale of [1, 1.3]) {
-        for (const state of STATE_NAMES) {
-          const fixture = ALL[state];
-          const row = draw(fixture, { theme, textScale: scale });
-          const name = `${state} ${theme} ${String(scale)}`;
-          // One row that wraps where the counts do not fit.
-          expect(row.style.flexDirection, name).toBe('row');
-          expect(row.style.flexWrap, name).toBe('wrap');
-          for (const stat of fixture.stats) {
-            // Each count in the label role, at full contrast, with figures of one width.
-            const words = within(row).getByText(stat.text);
-            expect(words.style.fontFamily, name).toBe(typography.label.style.fontFamily);
-            expect(parseFloat(words.style.fontSize), name).toBeCloseTo(
-              (typography.label.style.fontSize ?? 0) * scale,
-            );
-            expect(words.style.color, name).toBe(written(color[theme].text));
-            expect(words.style.fontVariantNumeric, name).toBe('tabular-nums');
-          }
-          // A dot between two counts, and none before the first or after the last.
-          const dots = dotsOf(row);
-          expect(dots, name).toHaveLength(fixture.stats.length - 1);
-          for (const dot of dots) {
-            expect(dot.style.color, name).toBe(written(color[theme].textSecondary));
+    for (const [width, height] of [PHONE, WIDE]) {
+      setViewport(width, height);
+      for (const theme of ['light', 'dark'] as const) {
+        for (const scale of [1, 1.3]) {
+          for (const state of STATE_NAMES) {
+            const fixture = ALL[state];
+            const row = draw(fixture, { theme, textScale: scale });
+            const name = `${state} ${theme} ${String(scale)} ${String(width)}`;
+            // One row that wraps where the figures do not fit.
+            expect(row.style.flexDirection, name).toBe('row');
+            expect(row.style.flexWrap, name).toBe('wrap');
+            for (const stat of fixture.stats) {
+              // The number is the strong one, at full contrast, with figures of one width.
+              const number = numberOf(row, stat.count);
+              expect(number.style.fontFamily, name).toBe(typography.bodyStrong.style.fontFamily);
+              expect(parseFloat(number.style.fontSize), name).toBeCloseTo(
+                (typography.bodyStrong.style.fontSize ?? 0) * scale,
+              );
+              expect(number.style.color, name).toBe(written(color[theme].text));
+              expect(number.style.fontVariantNumeric, name).toBe('tabular-nums');
+              // Its word is the quieter face, at full contrast too.
+              const word = textOf(row, stat.word);
+              const role = width === PHONE[0] ? 'caption' : 'body';
+              expect(word.style.fontFamily, name).toBe(typography[role].style.fontFamily);
+              expect(parseFloat(word.style.fontSize), name).toBeCloseTo(
+                (typography[role].style.fontSize ?? 0) * scale,
+              );
+            }
           }
         }
       }
@@ -112,8 +130,7 @@ describe('StatRow', () => {
       expect(row.getAttribute('role'), state).toBeNull();
       expect(row.getAttribute('aria-label'), state).toBeNull();
       for (const stat of fixture.stats) {
-        const words = within(row).getByText(stat.text);
-        const target = words.closest('[role="link"], [role="button"]');
+        const target = textOf(row, stat.word).closest('[role="link"], [role="button"]');
         if ('href' in stat) {
           expect(target?.getAttribute('role'), state).toBe('link');
           expect(target?.getAttribute('aria-label'), state).toBe(stat.text);
@@ -154,7 +171,7 @@ describe('StatRow', () => {
   it('stats with links', () => {
     const row = draw(STATES.three);
     // The posts are counted and lead nowhere.
-    const posts = within(row).getByText('4 posts');
+    const posts = textOf(row, 'posts');
     expect(posts.closest('a, [role="link"], [role="button"]')).toBeNull();
     // The followers and the following are links to their lists.
     const links = within(row).getAllByRole('link');
@@ -177,7 +194,7 @@ describe('StatRow', () => {
     expect(within(row).queryAllByRole('button')).toHaveLength(0);
     expect(row.querySelectorAll('a, [tabindex]')).toHaveLength(0);
     // The counts are still read.
-    expect(within(row).getByText('31 followers')).toBeDefined();
+    expect(row.textContent).toBe('4 posts31 followers58 following');
   });
 
   it('stats with a press', () => {
@@ -186,13 +203,25 @@ describe('StatRow', () => {
     const pressed: StatRowProps = {
       ...STATES.withPress,
       stats: [
-        { id: 'posts', text: '4 posts' },
-        { id: 'followers', text: '31 followers', onPress: onFollowers },
-        { id: 'following', text: '58 following', onPress: onFollowing },
+        { id: 'posts', count: '4', word: 'posts', text: '4 posts' },
+        {
+          id: 'followers',
+          count: '31',
+          word: 'followers',
+          text: '31 followers',
+          onPress: onFollowers,
+        },
+        {
+          id: 'following',
+          count: '58',
+          word: 'following',
+          text: '58 following',
+          onPress: onFollowing,
+        },
       ],
     };
     const row = draw(pressed);
-    expect(within(row).getByText('4 posts').closest('[role="button"], [role="link"]')).toBeNull();
+    expect(textOf(row, 'posts').closest('[role="button"], [role="link"]')).toBeNull();
     // Buttons, and no links: they open a list over the page.
     expect(within(row).queryAllByRole('link')).toHaveLength(0);
     expect(row.querySelectorAll('a')).toHaveLength(0);
@@ -224,23 +253,30 @@ describe('StatRow', () => {
     expect(screen.queryByTestId(`${STATES.withPress.testID}-followers`)).toBeNull();
   });
 
-  it('the dot is hidden', () => {
-    const row = draw(STATES.three);
-    const dots = dotsOf(row);
-    expect(dots).toHaveLength(2);
-    for (const dot of dots) {
-      expect(dot.closest('[aria-hidden="true"]')).not.toBeNull();
-      // No dot is inside a target: a link is named by its count alone.
-      expect(dot.closest('a, [role="link"], [role="button"]')).toBeNull();
+  it('is read as its sentences, number then word, with nothing between two figures', () => {
+    for (const [width, height] of [PHONE, WIDE]) {
+      setViewport(width, height);
+      const row = draw(STATES.three);
+      expect(row.textContent).toBe('4 posts31 followers58 following');
+      for (const stat of STATES.three.stats) {
+        // Each figure is one element, whose text is the sentence a person hears.
+        const word = textOf(row, stat.word);
+        const figure = [...row.children].find((child) => child.contains(word));
+        expect(figure?.textContent, stat.id).toBe(stat.text);
+      }
+      expect(row.children).toHaveLength(STATES.three.stats.length);
     }
-    // The counts are read in the order they are drawn.
-    const read = [...row.querySelectorAll<HTMLElement>('[dir="auto"]')]
-      .filter((text) => text.closest('[aria-hidden="true"]') === null)
-      .map((text) => text.textContent);
-    expect(read).toEqual(['4 posts', '31 followers', '58 following']);
-    expect(row.textContent).toBe('4 posts·31 followers·58 following');
-    // A single count has no dot.
-    expect(dotsOf(draw(STATES.one))).toHaveLength(0);
+  });
+
+  it('on a phone the word stands under its number, and elsewhere beside it', () => {
+    const stacked = (): boolean => {
+      const row = draw(STATES.three);
+      return !numberOf(row, '31').contains(textOf(row, 'followers'));
+    };
+    setViewport(...PHONE);
+    expect(stacked()).toBe(true);
+    setViewport(...WIDE);
+    expect(stacked()).toBe(false);
   });
 
   it('registry ids', () => {
@@ -251,19 +287,5 @@ describe('StatRow', () => {
     expect(followers.getAttribute('href')).toBe('/u/renee.castillo/followers');
     expect(following.getAttribute('href')).toBe('/u/renee.castillo/following');
     expect(screen.queryByTestId('gallery.stat-row-registry-ids-followers')).toBeNull();
-  });
-
-  it('no bold', () => {
-    for (const state of STATE_NAMES) {
-      const row = draw(ALL[state]);
-      for (const text of row.querySelectorAll<HTMLElement>('[dir="auto"]')) {
-        // One face and one weight for the figure and its word: the label role's.
-        expect(text.style.fontFamily, state).toBe(typography.label.style.fontFamily);
-        expect(['', String(typography.label.style.fontWeight ?? '')], state).toContain(
-          text.style.fontWeight,
-        );
-        expect(text.querySelector('b, strong'), state).toBeNull();
-      }
-    }
   });
 });

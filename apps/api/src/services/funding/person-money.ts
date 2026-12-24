@@ -22,7 +22,7 @@ import type {
   SpendingPayeeRead,
   SpendingReach,
 } from '@citizenrun/db/records';
-import { civicId, MoneyCoverageSchema } from '@citizenrun/shared';
+import { civicId, displayPersonName, MoneyCoverageSchema } from '@citizenrun/shared';
 import type {
   MoneyCoverage,
   MoneyGroup,
@@ -108,7 +108,7 @@ export async function resolveMoneyPerson(tx: Db | Tx, ref: string): Promise<Peri
     sql`select id, source_key as key, name, slug from people where id = ${resolved.id}::uuid`,
     'objects',
   );
-  return row ?? null;
+  return row === undefined ? null : { ...row, name: displayPersonName(row.name) };
 }
 
 /** A stored coverage as the wire vocabulary; an unknown value reads as not covered. */

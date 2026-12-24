@@ -23,6 +23,9 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 const t = getI18n().t;
 
+/** The roles a person presses, types in or picks: each control of one needs a name. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
 function chrome(): PublicPageChrome {
   if (fixtures.nudgePublicPage.footer === null) {
     throw new Error('the fixture holds no footer');
@@ -54,6 +57,24 @@ describe('PublicFooter', () => {
     expect(within(footer).getAllByRole('link')).toHaveLength(1);
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
+  });
+
+  it('renders every fixture with named controls', () => {
+    for (const width of [360, 1440]) {
+      setViewport(width, 900);
+      for (const [name, specimen] of Object.entries(fixtures)) {
+        if (specimen.footer === null) continue;
+        draw(specimen.footer, 'public.footer');
+        const said = `${name} at ${String(width)}`;
+        expect(screen.queryAllByRole('button'), said).toHaveLength(1);
+        expect(screen.queryAllByRole('link'), said).toHaveLength(1);
+        for (const role of CONTROL_ROLES) {
+          expect(screen.queryAllByRole(role, { name: /\S/ }), `${said}: ${role}`).toHaveLength(
+            screen.queryAllByRole(role).length,
+          );
+        }
+      }
+    }
   });
 
   it('Sign up is a link with next', () => {

@@ -377,7 +377,8 @@ export function ThreadScreenView({ vm }: { vm: ThreadViewModel }): JSX.Element {
                 kind="error"
                 art={art}
                 headingLevel={1}
-                title={errorSentence(vm.code, t)}
+                title={t('common:states.errorTitle')}
+                body={errorSentence(vm.code, t)}
                 action={{
                   label: t('common:ui.retry'),
                   onPress: vm.onRetry,

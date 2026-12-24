@@ -10,7 +10,7 @@ import { Notice } from '@/ui/components/notice';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
 import { presentDeadlineBlock } from '@/ui/present';
-import { space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import { planDeadline, presentTrackFacts } from './present-run-plan';
 import type { BlockProps } from './run-plan-parts';
@@ -21,7 +21,13 @@ type PlanHeaderBlockProps = BlockProps & {
 };
 
 const NOTICES: ViewStyle = { gap: space.x3, marginBottom: space.x6 };
-const TITLE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
+// The office's name is the link's whole target: never lower than the smallest one.
+const TITLE: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x2,
+  minHeight: size.target,
+};
 const TITLE_WORDS: ViewStyle = { flexShrink: 1, minWidth: 0 };
 const PLACE: ViewStyle = { marginTop: space.x1 };
 const DEADLINE: ViewStyle = { marginTop: space.x4 };
@@ -40,6 +46,21 @@ export function PlanHeaderBlock({
   const { declaration, plan } = data;
   const ended = declaration.endedAt !== null || data.errorCode === 'declaration_ended';
   const deadline = planDeadline(data);
+  const block =
+    deadline === null
+      ? null
+      : presentDeadlineBlock(
+          {
+            ...deadline,
+            onOpenSource: onOpenDeadlineSources,
+            itemKey: `run:${declaration.id}:deadline`,
+            // The day count changes with the clock: the id says so, and a journey's shot masks it.
+            testID: 'run.deadline-live',
+            sourceTestID: 'run.deadline-source',
+          },
+          t,
+          ctx,
+        );
   const notices: { key: string; kind: 'info' | 'warning'; text: string }[] = [];
   if (ended) {
     notices.push({ key: 'ended', kind: 'info', text: t('run:notice.ended') });
@@ -86,21 +107,13 @@ export function PlanHeaderBlock({
           {declaration.office.jurisdiction.name}
         </Text>
       </View>
-      {deadline === null ? null : (
+      {block === null ? null : (
         <View style={DEADLINE}>
+          {/* A window nobody knows is headed by its field's name: the tag under it says it is not
+              known, and the block says so once. */}
           <DeadlineBlock
-            {...presentDeadlineBlock(
-              {
-                ...deadline,
-                onOpenSource: onOpenDeadlineSources,
-                itemKey: `run:${declaration.id}:deadline`,
-                // The day count changes with the clock: the id says so, and a journey's shot masks it.
-                testID: 'run.deadline-live',
-                sourceTestID: 'run.deadline-source',
-              },
-              t,
-              ctx,
-            )}
+            {...block}
+            headline={block.state === 'unknown' ? t('office:field.filingDeadline') : block.headline}
           />
         </View>
       )}

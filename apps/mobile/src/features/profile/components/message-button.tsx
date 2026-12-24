@@ -8,21 +8,39 @@ import { Button } from '@/ui/components/button';
 export const MESSAGE_BUTTON_TEST_ID = 'profile.message-button';
 
 export type MessageButtonProps = {
-  /** The conversation with this account, or the way to start one. */
-  href: Href;
+  /** The conversation with this account, or the way to start one; null for a visitor. */
+  href: Href | null;
+  /** What a visitor's press does: it asks for an account. Null for a viewer with one. */
+  onAsk: (() => void) | null;
+  /** Default 'secondary', beside Follow. 'quiet' in a person's row of words. */
+  variant?: 'secondary' | 'quiet';
+  fullWidth?: boolean;
   t: TFunction;
 };
 
+/** Whether the page draws "Message" at all: with the link to the conversation, or for a visitor. */
+export function hasMessage(props: Pick<MessageButtonProps, 'href' | 'onAsk'>): boolean {
+  return props.href !== null || props.onAsk !== null;
+}
+
 /**
- * "Message" among a profile's actions: an outline button at Follow's height that is a link to the
- * conversation. A page draws it when its view-model holds the link, and for no other reason.
+ * "Message" among a profile's actions: a link to the conversation. A visitor gets the same button,
+ * which asks them for an account. A page draws it when its view-model holds either, and for no
+ * other reason.
  */
-export function MessageButton({ href, t }: MessageButtonProps): JSX.Element {
+export function MessageButton({
+  href,
+  onAsk,
+  variant = 'secondary',
+  fullWidth = false,
+  t,
+}: MessageButtonProps): JSX.Element {
   return (
     <Button
-      variant="secondary"
+      variant={variant}
       label={t('profile:message')}
-      href={href}
+      {...(href !== null ? { href } : onAsk === null ? {} : { onPress: onAsk })}
+      fullWidth={fullWidth}
       testID={MESSAGE_BUTTON_TEST_ID}
     />
   );

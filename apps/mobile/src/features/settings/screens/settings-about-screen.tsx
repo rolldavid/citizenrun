@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { SettingsFrame } from '@/features/settings/components/settings-frame';
+import { SettingsCard, SettingsFrame } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
 import type { SettingsT } from '@/features/settings/components/settings-translation';
 import type { SettingsAboutViewModel } from '@/features/settings/view-models/settings-about.types';
@@ -153,23 +153,25 @@ export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }):
               ]}
             />
             <View style={LINKS}>
-              {rows.map((row, index) => (
-                <ListRow
-                  key={row.testID}
-                  title={row.title}
-                  trailing={{ kind: 'chevron' }}
-                  // A page of the app opens in place; onOpen takes a page outside it to the browser.
-                  {...(row.internal
-                    ? { href: row.url }
-                    : {
-                        onPress: () => {
-                          data.onOpen(row.url);
-                        },
-                      })}
-                  divider={index < rows.length - 1}
-                  testID={row.testID}
-                />
-              ))}
+              <SettingsCard>
+                {rows.map((row, index) => (
+                  <ListRow
+                    key={row.testID}
+                    title={row.title}
+                    trailing={{ kind: 'chevron' }}
+                    // A page of the app opens in place; onOpen takes a page outside it to the browser.
+                    {...(row.internal
+                      ? { href: row.url }
+                      : {
+                          onPress: () => {
+                            data.onOpen(row.url);
+                          },
+                        })}
+                    divider={index < rows.length - 1}
+                    testID={row.testID}
+                  />
+                ))}
+              </SettingsCard>
             </View>
           </>
         );

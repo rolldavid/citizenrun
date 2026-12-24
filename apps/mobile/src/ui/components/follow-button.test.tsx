@@ -289,6 +289,28 @@ describe('FollowButton', () => {
     }
   });
 
+  it('as the lead of a header it is solid until it is pressed, and an outline button after', () => {
+    const fillOf = (props: FollowButtonProps): string =>
+      draw(props).querySelector<HTMLElement>('[style*="min-height"]')?.style.backgroundColor ?? '';
+    const lead = { ...STATES.idle, emphasis: 'lead' } as const;
+    expect(fillOf(lead)).toBe(written(color.light.brand));
+    expect(fillOf({ ...lead, following: true })).toBe(written(color.light.surface));
+    // Everywhere else it is the other way round.
+    expect(fillOf(STATES.idle)).toBe(written(color.light.surface));
+    expect(fillOf({ ...STATES.idle, following: true })).toBe(written(color.light.brand));
+    // The words, the name and the state are the same in both.
+    const button = draw({ ...lead, following: true });
+    expect(button.textContent).toBe('Following');
+    expect(lockOf(button).twin.textContent).toBe('Follow');
+  });
+
+  it('fills what holds it when asked to', () => {
+    expect(lockOf(draw({ ...STATES.idle, fullWidth: true })).hug.style.alignSelf).toBe('stretch');
+    expect(lockOf(draw({ ...STATES.idle, fullWidth: false })).hug.style.alignSelf).toBe(
+      'flex-start',
+    );
+  });
+
   it('stamps and plays the medium haptic only when turning on', () => {
     vi.useFakeTimers();
     vi.setSystemTime(clock);

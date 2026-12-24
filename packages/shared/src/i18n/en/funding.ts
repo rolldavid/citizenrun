@@ -266,7 +266,6 @@ export const funding = {
   ui: {
     section: { title: 'Funding', method: 'How this is counted' },
     screen: { title: 'Funding' },
-    entry: { title: 'Funding', subtitle: 'Committee money as filed, each row with its filing.' },
     lead: {
       raised: 'Raised, {{cycle}}',
       contributions: 'Contributions reported',
