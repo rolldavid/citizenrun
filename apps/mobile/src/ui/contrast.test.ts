@@ -254,6 +254,10 @@ describe('the contrast rules', () => {
       'tabBar',
       'heroGlass',
       'accentSoft',
+      'studioGrid',
+      'studioPlaceholder',
+      'studioSheer',
+      'studioDrop',
     ]);
   });
 

@@ -6,6 +6,7 @@ import { mediaGridLayout } from './media-grid';
 
 // The rule is pure. The parts the grid draws with load modules only a page or a phone can, and
 // this project has neither; the rule needs none of them.
+vi.mock('./icon', () => ({ Icon: (): null => null }));
 vi.mock('./list', () => ({ List: (): null => null }));
 vi.mock('./pressable', () => ({ Pressable: (): null => null }));
 vi.mock('./shared-item-card', () => ({ SharedItemCard: (): null => null }));
