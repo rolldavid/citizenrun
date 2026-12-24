@@ -44,6 +44,8 @@ export type OfficeDetailRow = {
   termYears: number | null;
   termLimitTerms: number | null;
   electorate: number | null;
+  /** `offices.seats_known`: false when `seats` states nothing (D-1111). */
+  seatsKnown: boolean;
   benefits: OfficeDetail['benefits'];
   meetingTimes: OfficeDetail['meetingTimes'];
   payChangeNote: string | null;
@@ -181,13 +183,17 @@ function partySplitOf(
     .sort((a, b) => b.count - a.count || compareParty(a.party, b.party));
 }
 
-/** Board control: null for a single-person office. */
+/**
+ * Board control: null for a single-person office, and for one whose number of seats is not known,
+ * since the block always states that number (D-1111).
+ */
 function boardControlOf(
   summary: OfficeSummary,
+  seatsKnown: boolean,
   parties: ReadonlyArray<string | null>,
 ): OfficeDetail['boardControl'] {
   const { seats, bodySize, seatsUpNext, partisan } = summary;
-  if (seats === 1 && (bodySize === null || bodySize === 1)) {
+  if (!seatsKnown || (seats === 1 && (bodySize === null || bodySize === 1))) {
     return null;
   }
   return {
@@ -389,6 +395,7 @@ export function buildOfficeDetail(
     termYears: row.termYears,
     termLimitTerms: row.termLimitTerms,
     electorateCount: row.electorate,
+    seatsKnown: row.seatsKnown,
     benefits: row.benefits,
     meetingTimes: row.meetingTimes,
     payChangeNote: row.payChangeNote,
@@ -438,7 +445,7 @@ export function buildOfficeDetail(
       fundingPointer: input.fundingPointer,
       positions: input.positions.get(holder.person.id) ?? null,
     })),
-    boardControl: boardControlOf(summary, input.holderParties),
+    boardControl: boardControlOf(summary, row.seatsKnown, input.holderParties),
     candidates: input.candidates.map((candidacy) => ({
       ...candidacy,
       recordPointer: input.recordPointers.get(candidacy.person.id) ?? null,

@@ -250,7 +250,10 @@ describe('North Dakota counties fragment', () => {
     // 1966 and every four years thereafter": 2026, then 2030, after the window.
     for (const office of ['Auditor', 'Recorder', 'Treasurer', 'Sheriff', "State's Attorney"]) {
       const title = `Cass County ${office}`;
-      expect(electionDates(CASS_COUNTY, title), title).toEqual(ELECTED_2026);
+      expect(electionDates(CASS_COUNTY, title), title).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
   });
 
@@ -279,9 +282,10 @@ describe('North Dakota counties fragment', () => {
     for (const key of [BURLEIGH_COUNTY, CASS_COUNTY, SLOPE_COUNTY]) {
       for (const office of officesOf(run, key)) {
         for (const election of electionsOf(run, office.slug)) {
-          expect(['2026-06-09', '2026-11-03', '2028-06-13', '2028-11-07'], office.title).toContain(
-            election.election_date,
-          );
+          expect(
+            ['2026-06-09', '2026-11-03', '2028-06-13', '2028-11-07', '2030-11-05'],
+            office.title,
+          ).toContain(election.election_date);
           expect(['primary', 'general']).toContain(election.kind);
           expect(election.party, office.title).toBeNull();
         }

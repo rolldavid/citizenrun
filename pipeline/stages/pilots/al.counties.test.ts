@@ -308,11 +308,15 @@ describe('Alabama counties fragment', () => {
       expect(electionDates(key, `${name} Sheriff`)).toEqual(ELECTED_2026);
       expect(electionDates(key, `${name} Coroner`)).toEqual(ELECTED_2026);
       expect(electionDates(key, `${name} Revenue Commissioner`)).toEqual(ELECTED_2026);
-      expect(electionDates(key, `${name} Circuit Clerk`)).toEqual([]);
+      expect(electionDates(key, `${name} Circuit Clerk`)).toEqual([
+        ['2030-11-05', 'general', null],
+      ]);
     }
     expect(electionDates(TUSCALOOSA, 'Tuscaloosa County Tax Assessor')).toEqual(ELECTED_2026);
     expect(electionDates(TUSCALOOSA, 'Tuscaloosa County Tax Collector')).toEqual(ELECTED_2026);
-    expect(electionDates(TUSCALOOSA, 'Tuscaloosa County License Commissioner')).toEqual([]);
+    expect(electionDates(TUSCALOOSA, 'Tuscaloosa County License Commissioner')).toEqual([
+      ['2030-11-05', 'general', null],
+    ]);
     // Mobile's license commissioner: a four-year term with no year read, so no election.
     expect(electionDates(MOBILE, 'Mobile County License Commissioner')).toEqual([]);
   });
@@ -414,7 +418,7 @@ describe('Alabama counties fragment', () => {
       for (const office of officesOf(run, key)) {
         for (const election of electionsOf(run, office.slug)) {
           expect(election.election_date >= '2024-12-11', office.title).toBe(true);
-          expect(election.election_date <= '2029-01-14', office.title).toBe(true);
+          expect(election.election_date <= '2032-11-02', office.title).toBe(true);
           expect(['primary', 'primary_runoff', 'general']).toContain(election.kind);
         }
       }

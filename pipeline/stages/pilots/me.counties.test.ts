@@ -276,19 +276,22 @@ describe('Maine counties fragment', () => {
 
   it('elections follow the schedules', () => {
     // 30-A §67(3): Cumberland's districts 3 to 5 in 2026, 1 and 2 in 2028.
-    expect(electionDates(CUMBERLAND_COUNTY, 'Cumberland County Commissioner, District 3')).toEqual(
-      ELECTED_2026,
-    );
+    expect(electionDates(CUMBERLAND_COUNTY, 'Cumberland County Commissioner, District 3')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     expect(electionDates(CUMBERLAND_COUNTY, 'Cumberland County Commissioner, District 1')).toEqual(
       ELECTED_2028,
     );
     // 30-A §67(2): Aroostook's district 1 in 2026, 2 and 3 in 2028.
-    expect(electionDates(AROOSTOOK_COUNTY, 'Aroostook County Commissioner, District 1')).toEqual(
-      ELECTED_2026,
-    );
+    expect(electionDates(AROOSTOOK_COUNTY, 'Aroostook County Commissioner, District 1')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     // Somerset's non-partisan districts: the general election only (§67(13): 3 to 5 in 2026).
     expect(electionDates(SOMERSET_COUNTY, 'Somerset County Commissioner, District 4')).toEqual([
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     expect(electionDates(SOMERSET_COUNTY, 'Somerset County Commissioner, District 2')).toEqual([
       ['2028-11-07', 'general', null],

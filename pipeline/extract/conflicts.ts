@@ -27,6 +27,7 @@ export const CONFLICT_QUOTE_MAX = 300;
 export type OfficeSeats = {
   readonly seats: number;
   readonly seats_up_next: number | null;
+  readonly seats_known?: boolean | null | undefined;
   readonly office_type_id?: string;
 };
 
@@ -71,7 +72,12 @@ export function officeSeats(inputs: OfficeInputs): ReadonlyMap<string, OfficeSea
   return new Map(
     [...inputs.offices].map(([slug, { row }]) => [
       slug,
-      { seats: row.seats, seats_up_next: row.seats_up_next, office_type_id: row.office_type_id },
+      {
+        seats: row.seats,
+        seats_up_next: row.seats_up_next,
+        seats_known: row.seats_known ?? row.seat_count_known ?? null,
+        office_type_id: row.office_type_id,
+      },
     ]),
   );
 }

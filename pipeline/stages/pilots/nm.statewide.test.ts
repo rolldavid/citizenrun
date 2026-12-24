@@ -296,6 +296,7 @@ describe('NM statewide family', () => {
         '2026-06-02 primary democratic',
         '2026-06-02 primary republican',
         '2026-11-03 general',
+        '2030-11-05 general',
       ]);
     }
     // The retirement board's rules conduct its elections (10-11-130(C)): no contest.

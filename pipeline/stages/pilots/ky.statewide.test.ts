@@ -269,7 +269,10 @@ describe('KY statewide family', () => {
     }
     expect(dates(stateOffice(LIEUTENANT).slug)).toEqual(['2027-11-02 general']);
     // Senate district 2 (even) is elected in 2026, district 1 (odd) in 2028.
-    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:21002').slug)).toEqual(Y2026);
+    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:21002').slug)).toEqual([
+      ...Y2026,
+      '2030-11-05 general',
+    ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:21001').slug)).toEqual(Y2028);
     // Every House and congressional district every even year.
     expect(dates(refOf((r) => r.district_key === 'tiger:sldl:21010').slug)).toEqual([

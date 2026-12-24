@@ -1,7 +1,7 @@
 import { TransactionRollbackError, asc, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
-import type { Db } from '../client.ts';
+import type { Db, Tx } from '../client.ts';
 import { offices } from '../schema/civic.ts';
 import { officeTypes } from '../schema/reference.ts';
 import {
@@ -155,6 +155,51 @@ function byDescNullsLast(rows: ReadonlyArray<{ id: string; value: number | null 
       return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
     })
     .map((row) => row.id);
+}
+
+/** Enough offices that the size of each index and the rows it gives decide a plan, not a tie. */
+const PLAN_OFFICES = 2_000;
+
+/**
+ * Fills the transaction with offices of the states ZX and ZZ that every filter of the plan cases
+ * keeps some of, each with a few issues, and reads their statistics. On empty tables the indexes of
+ * office_issues cost the same, and statistics left by an earlier test then pick one of them.
+ */
+async function fillForPlans(tx: Tx): Promise<{ issueId: string; officeTypeId: string }> {
+  await tx.execute(sql`insert into state_rules (state) values ('ZX') on conflict do nothing`);
+  const office = await insertOffice(tx);
+  await tx.execute(
+    sql`insert into offices (id, source_key, slug, jurisdiction_id, district_id, office_type_id, state,
+                             title, scale, pivot, term_factor, ease, rank_base, overall_base,
+                             pay_annual_cents, pay_sort_cents, pay_sort_basis, hours_per_week,
+                             fits_day_job, next_filing_deadline)
+        select md5('plan-office-' || n)::uuid, 'fixture:offices:plan-' || n, 'fixture-plan-' || n,
+               o.jurisdiction_id, o.district_id, o.office_type_id,
+               case when n % 2 = 0 then 'ZX' else 'ZZ' end, o.title, (n % 4 + 1) * 0.25, 1, 0.8,
+               n % 90 + 5, (n % 1000) / 1000.0, (n % 1000) / 1000.0, (n % 50) * 100000,
+               (n % 50) * 100000, 'annual', n % 40 + 1, case when n % 3 = 0 then 'yes' else 'no' end,
+               ${TODAY}::date + n % 300
+        from offices o, generate_series(1, ${PLAN_OFFICES}::int) n
+        where o.id = ${office.id}::uuid`,
+  );
+  // Two or three issues an office, every issue on some.
+  await tx.execute(
+    sql`insert into office_issues (office_id, issue_id, relevance)
+        select o.id, i.id, 1 + i.n % 3
+        from offices o
+        join (select id, row_number() over (order by sort) as n from issues) i
+          on hashtext(o.id::text || i.id) % 8 = 0`,
+  );
+  await tx.execute(sql`analyze offices`);
+  await tx.execute(sql`analyze office_issues`);
+  const [issue] = await tx.execute<{ id: string }>(
+    sql`select id from issues order by sort limit 1`,
+    'objects',
+  );
+  if (issue === undefined) {
+    throw new Error('No issue.');
+  }
+  return { issueId: issue.id, officeTypeId: office.officeTypeId };
 }
 
 describe('L-office-list statements', () => {
@@ -579,8 +624,9 @@ describe('L-office-list statements', () => {
     ];
     const plans = new Map<OfficeListSort, string>();
     const read = db.transaction(async (tx) => {
-      // The tables are nearly empty here, where every index costs the same: the others are dropped
-      // until the rollback, and an index that lacks a column the page reads gives no index-only scan.
+      const { issueId, officeTypeId } = await fillForPlans(tx);
+      // The other indexes of offices are dropped until the rollback: an index that lacks a column
+      // the page reads gives no index-only scan.
       await tx.execute(sql`do $$ declare i record; begin
         alter table offices drop constraint offices_pkey cascade;
         for i in select c.conname from pg_constraint c
@@ -610,12 +656,12 @@ describe('L-office-list statements', () => {
           states: ['ZX', 'ZZ'],
           filters: {
             ...NO_FILTERS,
-            issueIds: ['any'],
-            officeTypeIds: ['any'],
+            issueIds: [issueId],
+            officeTypeIds: [officeTypeId],
             minPayCents: 1,
             fitsDayJob: true,
-            maxHours: 1,
-            deadlineWithinDays: 1,
+            maxHours: 20,
+            deadlineWithinDays: 100,
             minEase: 1,
             minImpact: 1,
             excludeDistrictIds: ['00000000-0000-0000-0000-000000000001'],
@@ -633,7 +679,10 @@ describe('L-office-list statements', () => {
     expect(plans.size).toBe(sorts.length);
     for (const [sort, plan] of plans) {
       expect(plan, sort).toContain('Index Only Scan using offices_list on offices');
-      expect(plan, sort).toContain('Index Only Scan using office_issues_list on office_issues');
+      // The offices of an issue lie together in this index, which holds their ids.
+      expect(plan, sort).toContain('Index Only Scan using office_issues_issue on office_issues');
+      // No other read of either table opens its rows.
+      expect(plan, sort).not.toMatch(/(?<!Only) Scan (using \w+ )?on (offices|office_issues)\b/);
     }
   });
 
@@ -647,6 +696,7 @@ describe('L-office-list statements', () => {
     for (const [sort, index] of indexes) {
       const plans: string[] = [];
       const read = db.transaction(async (tx) => {
+        const { issueId } = await fillForPlans(tx);
         await tx.execute(sql`set local enable_seqscan = off`);
         await tx.execute(sql`set local enable_bitmapscan = off`);
         const explaining = {
@@ -665,7 +715,7 @@ describe('L-office-list statements', () => {
         ]) {
           await officeListRankedPage(explaining, {
             states: ['ZX', 'ZZ'],
-            filters: { ...NO_FILTERS, issueIds: ['any'] },
+            filters: { ...NO_FILTERS, issueIds: [issueId] },
             sort,
             todayPagoPago: TODAY,
             after,
@@ -679,9 +729,9 @@ describe('L-office-list statements', () => {
       expect(plans).toHaveLength(4);
       for (const plan of [plans[0], plans[2]]) {
         expect(plan, sort).toContain(`Index Only Scan using ${index} on offices`);
-        expect(plan, sort).toMatch(
-          /Index Only Scan using office_issues_(list|pkey) on office_issues/,
-        );
+        // One office of one issue is one entry of this index.
+        expect(plan, sort).toContain('Index Only Scan using office_issues_list on office_issues');
+        expect(plan, sort).toMatch(/Index Cond: \(\(issue_id = .* AND \(office_id = \w+\.id\)\)/);
         expect(plan, sort).toContain('Merge Append');
       }
       expect(plans[2], sort).toMatch(/Index Cond: .*12\.5/);

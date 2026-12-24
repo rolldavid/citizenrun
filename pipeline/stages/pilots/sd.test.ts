@@ -268,6 +268,7 @@ describe('South Dakota, the merged template', () => {
       ['2026-07-28', 'primary_runoff', 'libertarian'],
       ['2026-07-28', 'primary_runoff', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     // The 2026 calendar: petitions by March 31; independent certificates by April 28.
     const elections = electionsOf(r, governor.slug);
@@ -282,6 +283,7 @@ describe('South Dakota, the merged template', () => {
     const attorney = officeByTitle(r, STATE, 'South Dakota Attorney General');
     expect(datesOf(r, STATE, 'South Dakota Attorney General')).toEqual([
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     const [general] = electionsOf(r, attorney.slug);
     expect(tracksOf(r, general?.source_key ?? '').map((t) => [t.track, t.closes_on])).toEqual([
@@ -384,7 +386,9 @@ describe('South Dakota, the merged template', () => {
       ['incumbent', '2028-08-01'],
     ]);
     // The circuits are elected in 2022 and 2030, outside the window.
-    expect(datesOf(r, STATE, 'South Dakota Circuit Court Judge, Second Circuit')).toEqual([]);
+    expect(datesOf(r, STATE, 'South Dakota Circuit Court Judge, Second Circuit')).toEqual([
+      ['2030-11-05', 'general', null],
+    ]);
   });
 
   it('party committees per county for the listed parties', () => {
@@ -439,9 +443,10 @@ describe('South Dakota, the merged template', () => {
     // 7-7-1.1: sheriff, auditor and register of deeds from 1974; treasurer, state's attorney and
     // coroner from 1976; each fourth year after. 7-8-1: commissioners at every general election.
     for (const office of ['Sheriff', 'Auditor', 'Register of Deeds']) {
-      expect(datesOf(counties, MINNEHAHA_COUNTY, `Minnehaha County ${office}`), office).toEqual(
-        ELECTED_2026,
-      );
+      expect(datesOf(counties, MINNEHAHA_COUNTY, `Minnehaha County ${office}`), office).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
     for (const office of ['Treasurer', "State's Attorney", 'Coroner']) {
       expect(datesOf(counties, PENNINGTON_COUNTY, `Pennington County ${office}`), office).toEqual(

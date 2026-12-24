@@ -551,7 +551,6 @@ function narrowSchoolDistrictByGradeLevel(
   }
   return candidates;
 }
-
 function unitBelongsToCounty(
   unit: DirectoryUnitRef,
   countyKey: string,
@@ -579,6 +578,10 @@ function unitBelongsToCounty(
   return false;
 }
 
+/**
+ * Restricts candidate units to the row's named county so a missing municipality, township, or
+ * district never falls back to a same-named unit in a different county.
+ */
 function filterUnitsByCounty(
   units: readonly DirectoryUnitRef[],
   rawCounty: string,

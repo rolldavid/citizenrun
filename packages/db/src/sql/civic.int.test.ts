@@ -338,6 +338,19 @@ describe('officeSummaryRows featured officeholder and live bodies', () => {
     return row;
   }
 
+  it('an office whose number of seats is not known features no holder as if it had one seat', async () => {
+    const db = getTestDb();
+    const officeId = await heldHouseOffice(db);
+    expect((await featuredOf(db, officeId)).featuredPersonId).not.toBeNull();
+    await db.execute(sql`update offices set seats_known = false where id = ${officeId}::uuid`);
+    expect((await featuredOf(db, officeId)).featuredPersonId).toBeNull();
+    // A holder whose seat is known to be up next is still featured.
+    await db.execute(
+      sql`update officeholders set seat_up_next = true where office_id = ${officeId}::uuid`,
+    );
+    expect((await featuredOf(db, officeId)).featuredPersonId).not.toBeNull();
+  });
+
   it('the featured officeholder is null for an office whose body is listed', async () => {
     const db = getTestDb();
     await insertRecordBody(db, { congress: 'us-house', ...LISTED });

@@ -320,7 +320,7 @@ describe('Nevada municipal family', () => {
     // The declaration is filed for the primary; the general takes none.
     expect(electionRows(LAS_VEGAS, 'Las Vegas city Council Member, Ward 2')).toEqual({
       rows: [PRIMARY_2026_WITH_DECLARATION, GENERAL_2026],
-      later: 0,
+      later: 1,
     });
     expect(electionRows(LAS_VEGAS, 'Las Vegas city Council Member, Ward 1')).toEqual({
       rows: [],
@@ -335,7 +335,7 @@ describe('Nevada municipal family', () => {
     ]) {
       expect(electionRows(RENO, title), title).toEqual({
         rows: [PRIMARY_2026_WITH_DECLARATION, GENERAL_2026],
-        later: 0,
+        later: 1,
       });
     }
     expect(electionRows(RENO, 'Reno city Council Member, Ward 6')).toEqual({ rows: [], later: 2 });
@@ -343,7 +343,7 @@ describe('Nevada municipal family', () => {
     // even year.
     expect(electionRows(BOULDER_CITY, 'Boulder City city Mayor')).toEqual({
       rows: [PRIMARY_2026_WITH_DECLARATION, GENERAL_2026],
-      later: 0,
+      later: 1,
     });
     expect(electionRows(BOULDER_CITY, 'Boulder City city Council')).toEqual({
       rows: [PRIMARY_2026_WITH_DECLARATION, GENERAL_2026],

@@ -261,6 +261,7 @@ describe('WY statewide family', () => {
         '2026-08-18 primary democratic',
         '2026-08-18 primary republican',
         '2026-11-03 general',
+        '2030-11-05 general',
       ]);
     }
     // The saved stage 2 refs of the chambers were built before Wyoming had a template, so they

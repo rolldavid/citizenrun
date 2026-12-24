@@ -278,6 +278,7 @@ describe('Kansas counties fragment', () => {
     expect(electionDates(JOHNSON, chair.title)).toEqual([
       ['2026-08-04', 'primary', null],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     // § 2.02 elects three districts in 2004 and four in 2006 without naming them: a district's
     // years are not known until a result gives its cycle (D-942 O-A), and none is guessed.
@@ -368,9 +369,10 @@ describe('Kansas counties fragment', () => {
     for (const run of runs) {
       for (const office of run.expand.offices) {
         for (const election of electionsOf(run, office.slug)) {
-          expect(['2026-08-04', '2026-11-03', '2028-08-01', '2028-11-07'], office.title).toContain(
-            election.election_date,
-          );
+          expect(
+            ['2026-08-04', '2026-11-03', '2028-08-01', '2028-11-07', '2030-11-05'],
+            office.title,
+          ).toContain(election.election_date);
         }
       }
     }

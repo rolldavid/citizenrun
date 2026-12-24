@@ -255,7 +255,10 @@ describe('Florida counties fragment', () => {
       }
       for (const office of ['Commissioner, District 2', 'Commissioner, District 4']) {
         const title = `${county} ${office}`;
-        expect(electionDates(key, title), title).toEqual(CYCLE_2026);
+        expect(electionDates(key, title), title).toEqual([
+          ...CYCLE_2026,
+          ['2030-11-05', 'general', null],
+        ]);
       }
     }
     // Miami-Dade's charter offices: nonpartisan at the primary, the general holding the runoff;
@@ -263,6 +266,7 @@ describe('Florida counties fragment', () => {
     expect(electionDates(MIAMI_DADE, 'Miami-Dade County Commissioner, District 2')).toEqual([
       ['2026-08-18', 'primary', null],
       ['2026-11-03', 'general', null],
+      ['2030-08-20', 'primary', null],
     ]);
     for (const title of ['Miami-Dade County Mayor', 'Miami-Dade County Commissioner, District 3']) {
       expect(electionDates(MIAMI_DADE, title), title).toEqual([
@@ -364,7 +368,10 @@ describe('Florida counties fragment', () => {
     // Circuits 1 to 19 elect in 2024 and 2028, the 20th in 2022 and 2026 (the Division's
     // calendars); s. 99.061(1): noon of the 120th day to noon of the 116th, with the Department.
     expect(electionDates(STATE, 'State Attorney, Judicial Circuit 11')).toEqual(CYCLE_2028);
-    expect(electionDates(STATE, 'Public Defender, Judicial Circuit 20')).toEqual(CYCLE_2026);
+    expect(electionDates(STATE, 'Public Defender, Judicial Circuit 20')).toEqual([
+      ...CYCLE_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     const attorney = officeByTitle(STATE, 'State Attorney, Judicial Circuit 20');
     const primary = electionsOf(run, attorney.slug).find(
       (e) => e.kind === 'primary' && e.party === 'democratic',

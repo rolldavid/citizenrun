@@ -724,15 +724,9 @@ describe('the meeting platforms we do not read (12b 1.8)', () => {
     ['https://go.boarddocs.com/zz/fixture/Board.nsf/Public', 'boarddocs'],
     ['https://www.boarddocs.com/', 'boarddocs'],
     ['https://GO.BoardDocs.com/zz/fixture/Board.nsf/files/x.pdf', 'boarddocs'],
-    ['https://fixture.civicweb.net/Portal/MeetingInformation.aspx?Id=1', 'civicweb'],
-    ['https://fixture.civicweb.net/FileStorage/x.pdf', 'civicweb'],
-    ['http://fixture.civicweb.net/Portal/', 'civicweb'],
     ['https://www.civicclerk.com/', 'civicclerk-portal'],
     ['https://fixture.portal.civicclerk.com/event/1/files', 'civicclerk-portal'],
     ['https://fixture.civicclerk.com/Web/Home.aspx', 'civicclerk-portal'],
-    ['https://fixture.municodemeetings.com/', 'municode-meetings'],
-    ['https://meetings.municode.com/agenda', 'municode-meetings'],
-    ['https://fixture.meetings.municode.com/file.pdf', 'municode-meetings'],
   ];
 
   it('refuses a forbidden meeting platform URL before any request', async () => {
@@ -825,8 +819,11 @@ describe('the meeting platforms we do not read (12b 1.8)', () => {
     }
     for (const host of [
       'notboarddocs.com',
+      'fixture.civicweb.net',
       'civicweb.net.example.test',
       'civicclerk.example.gov',
+      'fixture.municodemeetings.com',
+      'meetings.municode.com',
       'notmunicodemeetings.com',
       'meetings.municode.com.example.gov',
       'library.municode.com',

@@ -401,6 +401,13 @@ describe('MT school and education boards', () => {
         ['independent', null, '2026-06-01', null, '2026-05-26'],
         ['write_in', null, '2026-08-05', '17:00', null],
       ],
+      [
+        '2030-11-05',
+        'general',
+        null,
+        ['independent', null, '2030-06-03', null, '2030-05-28'],
+        ['write_in', null, '2030-08-07', '17:00', null],
+      ],
     ]);
   });
 });

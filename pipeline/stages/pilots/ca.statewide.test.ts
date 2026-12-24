@@ -247,11 +247,16 @@ describe('CA statewide family', () => {
     // The window runs from 2025-10-27 to 2029-11-30. The Insurance Commissioner is elected with the
     // Governor (Ins. Code § 12900(a)); the Board's members at the gubernatorial elections (Cal.
     // Const. art. XIII, § 17): the top-two primary of 2 June 2026 and the general of 3 November.
-    expect(dates('Insurance Commissioner')).toEqual(['2026-06-02 primary', '2026-11-03 general']);
+    expect(dates('Insurance Commissioner')).toEqual([
+      '2026-06-02 primary',
+      '2026-11-03 general',
+      '2030-11-05 general',
+    ]);
     for (const n of [1, 2, 3, 4]) {
       expect(dates(`Member, State Board of Equalization, District ${String(n)}`)).toEqual([
         '2026-06-02 primary',
         '2026-11-03 general',
+        '2030-11-05 general',
       ]);
     }
     // The retirement boards conduct their own elections: no state date (D-330).

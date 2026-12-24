@@ -328,7 +328,10 @@ describe('Wyoming municipal family', () => {
       ['2026-05-05', 'general'],
       ['2028-05-02', 'general'],
     ]);
-    expect(electionRows(PINEDALE, 'Pinedale town Mayor')).toEqual([['2026-05-05', 'general']]);
+    expect(electionRows(PINEDALE, 'Pinedale town Mayor')).toEqual([
+      ['2026-05-05', 'general'],
+      ['2030-05-07', 'general'],
+    ]);
     // A mayor whose years no source gives, and a ward council with no per-ward split the template
     // can state, have no generated election (D-923; PIPE-expand step 10).
     expect(electionsOf(run, officeTitled(MILLS, 'Mills town Mayor').slug)).toEqual([]);

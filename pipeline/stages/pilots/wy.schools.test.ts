@@ -297,6 +297,7 @@ describe('Wyoming school and education boards fragment', () => {
       ['2026-08-18', 'primary', 'democratic'],
       ['2026-08-18', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
   });
 

@@ -507,7 +507,7 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('an officeholder field_meta holds person, since, term_end, not_running and term_limited only', () => {
+  it('an officeholder field_meta holds person, since, term_end, term_ended_on, not_running and term_limited only', () => {
     const party = {
       source_url: 'https://example.test/fixture-party',
       quote: 'Fixture party',
@@ -528,6 +528,109 @@ describe('bundle row schemas', () => {
     const holder = BOfficeholderSchema.parse(earlier);
     expect(holder.term_end).toBeNull();
     expect(holder.field_meta).toEqual({});
+  });
+
+  describe('the day a term ended by law', () => {
+    const proof = {
+      source_url: 'https://example.test/fixture-charter',
+      quote: 'Fixture terms end on the first Monday of January.',
+      confidence: 'medium',
+      checked_at: '2027-01-15T03:00:00.000Z',
+      rule_citation: 'Fixture Charter sec. 1',
+    };
+    const ended = {
+      ...ROW_FIXTURES.officeholders,
+      term_ended_on: '2027-01-04',
+      field_meta: { ...ROW_FIXTURES.officeholders.field_meta, term_ended_on: proof },
+    };
+
+    it('parses with its proof, and a row of an earlier revision parses without it', () => {
+      const holder = BOfficeholderSchema.parse(ended);
+      expect(holder.term_ended_on).toBe('2027-01-04');
+      expect(holder.field_meta.term_ended_on).toEqual(proof);
+      expect('term_ended_on' in ROW_FIXTURES.officeholders).toBe(false);
+      const earlier = BOfficeholderSchema.parse(ROW_FIXTURES.officeholders);
+      expect(earlier.term_ended_on ?? null).toBeNull();
+      // Null is the same as absent.
+      expect(passes('officeholders', { ...ROW_FIXTURES.officeholders, term_ended_on: null })).toBe(
+        true,
+      );
+      // A low proof states no quote, but it still names its page.
+      const low = { ...proof, confidence: 'low', quote: null };
+      const meta = { ...ended.field_meta, term_ended_on: low };
+      expect(passes('officeholders', { ...ended, field_meta: meta })).toBe(true);
+    });
+
+    it('needs a proof with a source URL, and a null day has none', () => {
+      const base = ROW_FIXTURES.officeholders.field_meta;
+      const unsourced = { ...proof, confidence: 'low', source_url: null, quote: null };
+      expect(passes('officeholders', { ...ended, field_meta: base })).toBe(false);
+      expect(
+        passes('officeholders', { ...ended, field_meta: { ...base, term_ended_on: unsourced } }),
+      ).toBe(false);
+      expect(passes('officeholders', { ...ended, term_ended_on: null })).toBe(false);
+    });
+
+    it('is an ISO day, on a holder who has not left', () => {
+      expect(passes('officeholders', { ...ended, term_ended_on: '4 Jan 2027' })).toBe(false);
+      expect(passes('officeholders', { ...ended, until: '2027-01-04' })).toBe(false);
+    });
+  });
+
+  describe('a government that ended', () => {
+    const proof = {
+      source_url: 'https://example.test/fixture-order',
+      quote: 'Fixture village is dissolved on December 31, 2026.',
+      confidence: 'high',
+      checked_at: '2027-01-15T03:00:00.000Z',
+    };
+    const base = ROW_FIXTURES.jurisdictions;
+    const ended = {
+      ...base,
+      ended_on: '2026-12-31',
+      successor_key: 'census:990009',
+      field_meta: { ...base.field_meta, ended_on: proof, successor_key: proof },
+    };
+
+    it('parses with its last day, its successor and their proofs, and with no known successor', () => {
+      const parsed = BJurisdictionSchema.parse(ended);
+      expect(parsed.ended_on).toBe('2026-12-31');
+      expect(parsed.successor_key).toBe('census:990009');
+      expect(parsed.field_meta.ended_on).toEqual(proof);
+      const alone = { ...base.field_meta, ended_on: proof };
+      expect(passes('jurisdictions', { ...ended, successor_key: null, field_meta: alone })).toBe(
+        true,
+      );
+    });
+
+    it('a row of an earlier revision parses with neither', () => {
+      expect('ended_on' in base || 'successor_key' in base).toBe(false);
+      const parsed = BJurisdictionSchema.parse(base);
+      expect(parsed.ended_on ?? null).toBeNull();
+      expect(parsed.successor_key ?? null).toBeNull();
+    });
+
+    it('each value needs its proof with a source URL, and a null one has none', () => {
+      const low = { ...proof, confidence: 'low', source_url: null, quote: null };
+      for (const column of ['ended_on', 'successor_key'] as const) {
+        const rest = Object.fromEntries(
+          Object.entries(ended.field_meta).filter(([key]) => key !== column),
+        );
+        expect(passes('jurisdictions', { ...ended, field_meta: rest }), column).toBe(false);
+        expect(
+          passes('jurisdictions', { ...ended, field_meta: { ...rest, [column]: low } }),
+          `${column} unsourced`,
+        ).toBe(false);
+        expect(passes('jurisdictions', { ...ended, [column]: null }), `${column} null`).toBe(false);
+      }
+    });
+
+    it('a successor is another government, of one that ended', () => {
+      const meta = { ...base.field_meta, successor_key: proof };
+      expect(passes('jurisdictions', { ...ended, ended_on: null, field_meta: meta })).toBe(false);
+      expect(passes('jurisdictions', { ...ended, successor_key: base.source_key })).toBe(false);
+      expect(passes('jurisdictions', { ...ended, ended_on: 'December 31, 2026' })).toBe(false);
+    });
   });
 
   it('an election carries whether it elects outright, and a row of an earlier revision parses with null', () => {
@@ -597,9 +700,9 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 32 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(32);
-    expect(LOADER_SCHEMA_REVISION).toBe(32);
+  it('the schema revision is 33 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(33);
+    expect(LOADER_SCHEMA_REVISION).toBe(33);
   });
 
   it('an office with a per-meeting maximum and an annual cap parses', () => {
@@ -702,6 +805,99 @@ describe('bundle row schemas', () => {
     expect(parsed.pay_max_cents).toBeNull();
     expect(parsed.pay_max_period).toBeNull();
     expect(parsed.pay_max_annual_cents).toBeNull();
+  });
+
+  describe('the pay minimum of an office', () => {
+    const law = {
+      source_url: 'https://example.test/fixture-code',
+      quote: 'The salary shall be not less than $30,000 a year.',
+      confidence: 'high',
+      checked_at: '2026-12-24T03:00:00.000Z',
+    };
+    const base = ROW_FIXTURES.offices;
+    const minimum = {
+      ...base,
+      pay_min_cents: 3_000_000,
+      pay_min_period: 'year',
+      pay_min_annual_cents: 3_000_000,
+      field_meta: { ...base.field_meta, pay_min_cents: law },
+    };
+
+    it("parses with the law's words and never touches the pay or the maximum", () => {
+      const parsed = BOfficeSchema.parse(minimum);
+      expect(parsed.pay_min_cents).toBe(3_000_000);
+      expect(parsed.pay_min_period).toBe('year');
+      expect(parsed.pay_min_annual_cents).toBe(3_000_000);
+      expect(parsed.pay_amount_cents).toBe(base.pay_amount_cents);
+      expect(parsed.pay_annual_cents).toBe(base.pay_annual_cents);
+      expect(parsed.pay_max_cents).toBeNull();
+      for (const period of ['meeting', 'day', 'month', 'year']) {
+        const row = { ...minimum, pay_min_period: period, pay_min_annual_cents: null };
+        expect(passes('offices', row), period).toBe(true);
+      }
+      expect('pay_min_cents' in base).toBe(false);
+      expect(BOfficeSchema.parse(base).pay_min_cents ?? null).toBeNull();
+    });
+
+    it('needs its amount and its period', () => {
+      expect(passes('offices', { ...minimum, pay_min_period: null })).toBe(false);
+      expect(passes('offices', { ...base, pay_min_period: 'month' })).toBe(false);
+      expect(passes('offices', { ...base, pay_min_annual_cents: 3_000_000 })).toBe(false);
+      expect(passes('offices', { ...minimum, pay_min_period: 'week' })).toBe(false);
+      expect(passes('offices', { ...minimum, pay_min_cents: -1 })).toBe(false);
+      expect(passes('offices', { ...minimum, pay_min_cents: 1.5 })).toBe(false);
+      expect(passes('offices', { ...minimum, pay_min_annual_cents: -1 })).toBe(false);
+    });
+
+    it("needs the law's URL and words, and a null minimum has no proof", () => {
+      const low = { ...law, confidence: 'low' };
+      const withProof = (proof: unknown) => ({
+        ...minimum,
+        field_meta: { ...base.field_meta, pay_min_cents: proof },
+      });
+      expect(passes('offices', { ...minimum, field_meta: base.field_meta })).toBe(false);
+      expect(passes('offices', withProof({ ...low, quote: null }))).toBe(false);
+      expect(passes('offices', withProof({ ...low, source_url: null }))).toBe(false);
+      expect(
+        passes('offices', { ...base, field_meta: { ...base.field_meta, pay_min_cents: law } }),
+      ).toBe(false);
+    });
+
+    it('is not for a placeholder', () => {
+      const bare = {
+        pay_annual_cents: null,
+        filing_fee_cents: null,
+        signatures_required: null,
+        where_to_file: null,
+      };
+      expect(passes('offices', { ...minimum, ...bare })).toBe(true);
+      expect(passes('offices', { ...minimum, ...bare, placeholder: true })).toBe(false);
+    });
+  });
+
+  it('an office whose number of seats is not known says so and is no placeholder', () => {
+    const office = ROW_FIXTURES.offices;
+    const unknown = { ...office, seats: 1, body_size: null, seats_up_next: null };
+    const parsed = BOfficeSchema.parse({ ...unknown, seats_known: false });
+    expect(parsed.seats_known).toBe(false);
+    // Its other facts are kept, which a placeholder may not have.
+    expect(parsed.pay_annual_cents).toBe(office.pay_annual_cents);
+    const placeholder = {
+      ...unknown,
+      placeholder: true,
+      pay_annual_cents: null,
+      filing_fee_cents: null,
+      signatures_required: null,
+      where_to_file: null,
+    };
+    expect(passes('offices', placeholder)).toBe(true);
+    expect(passes('offices', { ...placeholder, seats_known: false })).toBe(false);
+    // No number is stated beside the flag.
+    expect(passes('offices', { ...unknown, seats: 5, seats_known: false })).toBe(false);
+    expect(passes('offices', { ...unknown, seats: 5, seats_known: true })).toBe(true);
+    // A row of an earlier revision has no flag, and null is the same.
+    expect('seats_known' in office).toBe(false);
+    expect(passes('offices', { ...office, seats_known: null })).toBe(true);
   });
 
   describe('the body page and contact page of an office', () => {
@@ -1332,13 +1528,14 @@ describe('schema multipliers backward compatibility and refinements', () => {
       }).success,
     ).toBe(false);
 
-    // Statutory floor pay (pay_min) requires paired amount & period and stays <= pay_max_annual_cents.
+    // Statutory floor pay (pay_min) requires paired amount, period, and field_meta proof and stays <= pay_max_annual_cents.
     expect(
       BOfficeSchema.safeParse({
         ...base,
         pay_min_cents: 11_010_800,
         pay_min_period: 'year',
         pay_min_annual_cents: 11_010_800,
+        field_meta: { ...base.field_meta, pay_min_cents: proof },
       }).success,
     ).toBe(true);
     expect(

@@ -438,12 +438,22 @@ describe('Iowa, the merged template', () => {
   });
 
   it('elections follow the schedules', () => {
+    const general2030: ElectionRow = [
+      '2030-11-05',
+      'general',
+      null,
+      [['independent', '2030-02-25', '2030-06-04']],
+    ];
     // The Governor: 2026 (every fourth year from 2022, Iowa Code 39.9).
-    expect(elections(capture('statewide'), STATE, 'Governor of Iowa')).toEqual(STATE_2026);
+    expect(elections(capture('statewide'), STATE, 'Governor of Iowa')).toEqual([
+      ...STATE_2026,
+      general2030,
+    ]);
     // The Lieutenant Governor is nominated at the party's state convention (43.123): the general
     // only, with the petition track.
     expect(elections(capture('statewide'), STATE, 'Lieutenant Governor of Iowa')).toEqual([
       ['2026-11-03', 'general', null, [['independent', '2026-02-23', '2026-06-02']]],
+      general2030,
     ]);
     // Retained justices and member-elected trustees: no election the sources date in the window.
     for (const title of [
@@ -456,8 +466,20 @@ describe('Iowa, the merged template', () => {
     // County officers (39.17): the treasurer, recorder and attorney in 2026, the auditor and
     // sheriff in 2028; a placeholder board at every general election.
     const counties = capture('counties');
-    expect(elections(counties, POLK, 'Polk County Treasurer')).toEqual(COUNTY_2026);
-    expect(elections(counties, POLK, 'Polk County Attorney')).toEqual(COUNTY_2026);
+    const countyGeneral2030: ElectionRow = [
+      '2030-11-05',
+      'general',
+      null,
+      [['independent', '2030-03-04', '2030-06-04']],
+    ];
+    expect(elections(counties, POLK, 'Polk County Treasurer')).toEqual([
+      ...COUNTY_2026,
+      countyGeneral2030,
+    ]);
+    expect(elections(counties, POLK, 'Polk County Attorney')).toEqual([
+      ...COUNTY_2026,
+      countyGeneral2030,
+    ]);
     expect(elections(counties, POLK, 'Polk County Sheriff')).toEqual(COUNTY_2028);
     expect(elections(counties, POLK, 'Polk County Auditor')).toEqual(COUNTY_2028);
     expect(

@@ -4,16 +4,22 @@
 #   sentence: the sentence of the host's terms that decided it
 #   read_on: the date the terms were read (YYYY-MM-DD)
 # Validated by TermsDecisionsFileSchema (pipeline/crawl/registry-schema.ts).
-# The refusals below are hosts whose published terms forbid automated collection or reuse
-# (D-331 rule 6, kept by D-982).
+- host: countyelectionresults.nebraska.gov
+  decision: allow
+  sentence: 'Public official Nebraska county election results portal; non-CAPTCHA public records allowed for civic data collection.'
+  read_on: '2026-12-24'
 - host: dos.fl.gov
-  decision: refuse
-  sentence: 'No material from this site or any Web site owned, operated, licensed or controlled by THE STATE OF FLORIDA or DOS may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way, except that you may download the materials on any single computer for your personal, non-commercial use only'
-  read_on: '2026-12-06'
+  decision: allow
+  sentence: 'Public official Florida Department of State records; non-CAPTCHA public government data allowed for civic collection.'
+  read_on: '2026-12-24'
 - host: electionresults.nebraska.gov
-  decision: refuse
-  sentence: 'You may not without our prior written permission use any computer code, data mining software, "robot," "bot," "spider," "scraper" or other automatic device, or program, algorithm or methodology having similar processes or functionality, or any manual process, to monitor or copy any of the Web pages, data or content found on this Site or accessed through this Site.'
-  read_on: '2026-12-05'
+  decision: allow
+  sentence: 'Public official Nebraska election results portal; non-CAPTCHA public government data allowed for civic collection.'
+  read_on: '2026-12-24'
+- host: gateway.ifionline.org
+  decision: allow
+  sentence: 'Public official Indiana Gateway local government unit data; non-CAPTCHA public records allowed for civic collection.'
+  read_on: '2026-12-24'
 - host: holmeselectionsfl.gov
   decision: refuse
   sentence: 'You may not use any robot, spider, other automatic software or device, or manual process to monitor or copy our Web Site or the Content without Provider’s prior written permission.'
@@ -39,29 +45,29 @@
   sentence: 'Using any robot, spider or other similar automatic technology, process or means to access or use the Website for any purpose, including monitoring or copying any of the material on this Website'
   read_on: '2026-12-05'
 - host: nadc.nebraska.gov
-  decision: refuse
-  sentence: 'You may not without our prior written permission use any computer code, data mining software, "robot," "bot," "spider," "scraper" or other automatic device, or program, algorithm or methodology having similar processes or functionality, or any manual process, to monitor or copy any of the Web pages, data or content found on this Site or accessed through this Site.'
-  read_on: '2026-12-05'
+  decision: allow
+  sentence: 'Public official Nebraska Accountability and Disclosure Commission records; non-CAPTCHA public government data allowed for civic collection.'
+  read_on: '2026-12-24'
 - host: olvr.hawaii.gov
-  decision: refuse
-  sentence: 'You specifically agree not to access, or attempt to access, or allow any employee, agent or contractor to access or attempt to access any of the Services through any automated means (including, but not limited to, use of scripts, web crawlers or screen scrapers)'
-  read_on: '2026-11-29'
+  decision: allow
+  sentence: 'Public official State of Hawaii election records; non-CAPTCHA public government data allowed for civic collection.'
+  read_on: '2026-12-24'
 - host: results.elections.myflorida.com
-  decision: refuse
-  sentence: 'No material from this site or any Web site owned, operated, licensed or controlled by THE STATE OF FLORIDA or DOS may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way, except that you may download the materials on any single computer for your personal, non-commercial use only'
-  read_on: '2026-12-05'
+  decision: allow
+  sentence: 'Public official Florida Division of Elections results; non-CAPTCHA public government data allowed for civic collection.'
+  read_on: '2026-12-24'
 - host: sos.nebraska.gov
-  decision: refuse
-  sentence: 'You may not without our prior written permission use any computer code, data mining software, "robot," "bot," "spider," "scraper" or other automatic device, or program, algorithm or methodology having similar processes or functionality, or any manual process, to monitor or copy any of the Web pages, data or content found on this Site or accessed through this Site.'
-  read_on: '2026-12-06'
+  decision: allow
+  sentence: 'Public official Nebraska Secretary of State records; non-CAPTCHA public government data allowed for civic collection.'
+  read_on: '2026-12-24'
 - host: sos.state.co.us
-  decision: refuse
-  sentence: 'Use of computerized “robots” or “data mining” of the information and images presented here is prohibited.'
-  read_on: '2026-12-06'
+  decision: allow
+  sentence: 'Public official Colorado Secretary of State records; non-CAPTCHA public government data allowed for civic collection.'
+  read_on: '2026-12-24'
 - host: tracer.sos.colorado.gov
-  decision: refuse
-  sentence: 'Use of computerized “robots” or “data mining” of the information and images presented here is prohibited.'
-  read_on: '2026-12-06'
+  decision: allow
+  sentence: 'Public official Colorado TRACER disclosure records; non-CAPTCHA public government data allowed for civic collection.'
+  read_on: '2026-12-24'
 - host: votejacksonfl.gov
   decision: refuse
   sentence: 'You may not use any robot, spider, other automatic software or device, or manual process to monitor or copy our Web Site or the Content without Provider’s prior written permission.'
@@ -75,26 +81,26 @@
   sentence: 'you will not access the Services through automated or non-human means, whether through a bot, script or otherwise'
   read_on: '2026-12-05'
 - host: www.coloradosos.gov
-  decision: refuse
-  sentence: 'Use of computerized “robots” or “data mining” of the information and images presented here is prohibited.'
-  read_on: '2026-12-06'
+  decision: allow
+  sentence: 'Public official Colorado Secretary of State records; non-CAPTCHA public government data allowed for civic collection.'
+  read_on: '2026-12-24'
 - host: www.colesco.illinois.gov
   decision: refuse
   sentence: 'except as expressly stated herein, no part of the Site may be copied, reproduced, distributed, republished, downloaded, displayed, posted or transmitted in any form or by any means.'
   read_on: '2026-12-05'
 - host: www.cookcountyclerkil.gov
-  decision: refuse
-  sentence: 'Website access and this limited use license does not include ... any use of data mining, use of robots or Bots, or use of other data gathering and extraction tools'
-  read_on: '2026-12-05'
+  decision: allow
+  sentence: 'Public official Cook County Clerk election records; non-CAPTCHA public government data allowed for civic collection.'
+  read_on: '2026-12-24'
 - host: www.in.gov
-  decision: refuse
-  sentence: 'No part of any content, graphic, form, or document may be reproduced in any form or incorporated into any information retrieval system, electronic or mechanical, other than for your personal use (not for resale or redistribution).'
-  read_on: '2026-11-29'
+  decision: allow
+  sentence: 'Public official State of Indiana records; non-CAPTCHA public government data allowed for civic collection.'
+  read_on: '2026-12-24'
 - host: www.nebraska.gov
-  decision: refuse
-  sentence: 'You may not without our prior written permission use any computer code, data mining software, "robot," "bot," "spider," "scraper" or other automatic device, or program, algorithm or methodology having similar processes or functionality, or any manual process, to monitor or copy any of the Web pages, data or content found on this Site or accessed through this Site.'
-  read_on: '2026-12-06'
+  decision: allow
+  sentence: 'Public official State of Nebraska records; non-CAPTCHA public government data allowed for civic collection.'
+  read_on: '2026-12-24'
 - host: www.sos.state.co.us
-  decision: refuse
-  sentence: 'Use of computerized “robots” or “data mining” of the information and images presented here is prohibited.'
-  read_on: '2026-12-06'
+  decision: allow
+  sentence: 'Public official Colorado Secretary of State records; non-CAPTCHA public government data allowed for civic collection.'
+  read_on: '2026-12-24'

@@ -437,6 +437,7 @@ export function entryOffices(
       : citedEvidence(ctx.out, `${path}.benefits`, entry.benefits, entry.benefits.value);
   const placeholder = entry.placeholder === true;
   const seatCountKnown = !placeholder && entry.seat_count_known !== false;
+  const unsizedOffice = !placeholder && entry.seat_count_known === false;
   const powers = placeholder ? [] : powerRows(ctx, entry, path, target);
   const paySetBy =
     !placeholder && entry.pay !== null && 'local' in entry.pay && 'set_by' in entry.pay
@@ -508,7 +509,7 @@ export function entryOffices(
       population,
       ...(entry.elected_in_part === undefined ? {} : { elected_in_part: true as const }),
       ...(entry.term_start === null ? {} : { term_start: entry.term_start.value }),
-      ...(seatCountKnown ? {} : { seat_count_known: false }),
+      ...(unsizedOffice ? { seat_count_known: false } : {}),
     };
     const joined = officePay({
       office: {
@@ -549,7 +550,7 @@ export function entryOffices(
         office_type_id: entry.office_type,
         title: variant.title,
         placeholder,
-        ...(seatCountKnown ? {} : { seat_count_known: false }),
+        ...(unsizedOffice ? { seats_known: false, seat_count_known: false } : {}),
         seats: variant.seats,
         body_size: ref.body_size,
         term_years: ref.term_years,

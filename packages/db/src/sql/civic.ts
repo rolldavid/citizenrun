@@ -532,8 +532,9 @@ export async function officeSummaryRows(
     viewerId === null
       ? singleImpact
       : sql`(case when vi.has_issues then ${personalImpactSql(viewerId, 'o')} else ${singleImpact} end)`;
-  // A single-seat office: seats = 1 and body_size null or 1 (L-holders-up-next).
-  const singleSeat = sql`(o.seats = 1 and (o.body_size is null or o.body_size = 1))`;
+  // A single-seat office: seats = 1 and body_size null or 1 (L-holders-up-next), never one whose
+  // number of seats is not known (D-1111).
+  const singleSeat = sql`(o.seats_known and o.seats = 1 and (o.body_size is null or o.body_size = 1))`;
   // The Pago Pago date keeps every deadline still open somewhere; the exact test is
   // pickNextElection's, in the jurisdiction's zone. A runoff or a retention is never fileable
   // (L-target-election rule 1).

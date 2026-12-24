@@ -257,10 +257,16 @@ describe('Michigan counties fragment', () => {
       true,
       'tiger:county:26163',
     ]);
-    expect(electionDates(WAYNE, 'Wayne County Executive')).toEqual(CYCLE_2026);
+    expect(electionDates(WAYNE, 'Wayne County Executive')).toEqual([
+      ...CYCLE_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     // Macomb County Charter § 3.2: concurrent with the Governor; MCL 45.559(1): Oakland County's
     // with the county officers.
-    expect(electionDates(MACOMB, 'Macomb County Executive')).toEqual(CYCLE_2026);
+    expect(electionDates(MACOMB, 'Macomb County Executive')).toEqual([
+      ...CYCLE_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     expect(electionDates(OAKLAND, 'Oakland County Executive')).toEqual(CYCLE_2028);
     expect(officesOf(run, KEWEENAW).filter((o) => o.office_type_id === 'county-executive')).toEqual(
       [],

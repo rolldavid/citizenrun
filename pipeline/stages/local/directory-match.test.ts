@@ -184,6 +184,100 @@ describe('unit-name and jurisdiction normalization', () => {
     expect(directoryUnit({ unit_name: 'Baltimore', unit_kind: null }, units)).toBeNull();
   });
 
+  it('enforces county boundaries when a row carries county and fails closed on missing towns', () => {
+    const units: readonly DirectoryUnitRef[] = [
+      { source_key: 'census:260001', kind: 'county', name: 'Allegan County', state: 'MI' },
+      { source_key: 'census:260002', kind: 'county', name: 'Barry County', state: 'MI' },
+      {
+        source_key: 'census:260101',
+        kind: 'township',
+        name: 'Salem township',
+        state: 'MI',
+        parent_key: 'census:260001',
+      },
+      {
+        source_key: 'census:260102',
+        kind: 'township',
+        name: 'Salem township',
+        state: 'MI',
+        parent_key: 'census:260002',
+      },
+      {
+        source_key: 'census:260201',
+        kind: 'township',
+        name: 'Orangeville township',
+        state: 'MI',
+        parent_key: 'census:260002',
+      },
+      {
+        source_key: 'census:260301',
+        kind: 'city',
+        name: 'Saugatuck city',
+        state: 'MI',
+        county: 'Allegan County',
+      },
+      {
+        source_key: 'census:260401',
+        kind: 'township',
+        name: 'Unlinked township',
+        state: 'MI',
+      },
+    ];
+
+    // Missing town in Allegan County must NEVER fall back to same-named town in Barry County.
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Orangeville', unit_kind: 'township', county: 'Allegan County' },
+        units,
+      ),
+    ).toBeNull();
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Orangeville Township', unit_kind: 'township', unit_county: 'Allegan' },
+        units,
+      ),
+    ).toBeNull();
+    // Same-named town in a different county resolves cleanly when its own county matches.
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Orangeville', unit_kind: 'township', county: 'Barry County' },
+        units,
+      ),
+    ).toBe('census:260201');
+    // Ambiguous statewide township resolves uniquely with matching county (full or short county name).
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Salem', unit_kind: 'township', county: 'Allegan County' },
+        units,
+      ),
+    ).toBe('census:260101');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Salem', unit_kind: 'township', unit_county: 'Barry' },
+        units,
+      ),
+    ).toBe('census:260102');
+    // Direct county metadata on a unit also obeys county boundaries.
+    expect(
+      matchDirectoryUnit({ unit_name: 'Saugatuck', unit_kind: 'city', county: 'Allegan' }, units),
+    ).toBe('census:260301');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Saugatuck', unit_kind: 'city', county: 'Barry' }, units),
+    ).toBeNull();
+    // Unit without county/parent_key fails closed when the row specifies a county.
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Unlinked', unit_kind: 'township', county: 'Allegan County' },
+        units,
+      ),
+    ).toBeNull();
+    // Rows without a county still require a unique statewide match.
+    expect(matchDirectoryUnit({ unit_name: 'Orangeville', unit_kind: 'township' }, units)).toBe(
+      'census:260201',
+    );
+    expect(matchDirectoryUnit({ unit_name: 'Salem', unit_kind: 'township' }, units)).toBeNull();
+  });
+
   it('normalizes school districts and special districts while refusing ambiguous stems', () => {
     expect(schoolDistrictKey('Seattle SD 001')).toBe('seattle school district 1');
     expect(schoolDistrictKey('De Kalb CUSD No. 428')).toBe(

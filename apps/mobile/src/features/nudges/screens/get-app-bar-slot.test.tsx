@@ -37,18 +37,24 @@ function bar(): GetAppBarViewModel {
   return vm;
 }
 
+/** Draws the slot and waits for its drawing's module: the first case to ask for it loads it cold. */
+async function renderSlot(): Promise<void> {
+  renderWithProviders(<GetAppBarSlot />);
+  await import('./get-app-bar-host');
+}
+
 describe('GetAppBarSlot', () => {
   it('draws the bar once its drawing has loaded', async () => {
     cleanup();
     current.vm = bar();
-    renderWithProviders(<GetAppBarSlot />);
+    await renderSlot();
     expect(await screen.findByTestId('appbar.bar')).toBeDefined();
   });
 
   it('draws the reserved band for a closed bar that holds its place', async () => {
     cleanup();
     current.vm = { ...bar(), showing: false, reserveSlot: true };
-    renderWithProviders(<GetAppBarSlot />);
+    await renderSlot();
     expect(await screen.findByTestId('appbar.reserved')).toBeDefined();
     expect(screen.queryByTestId('appbar.bar')).toBeNull();
   });

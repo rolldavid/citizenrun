@@ -268,10 +268,10 @@ describe('the governing_body category', () => {
 
   it('knows the hosts of the platforms that are never crawled', () => {
     expect(forbiddenPlatformOf('go.boarddocs.com')).toBe('boarddocs');
-    expect(forbiddenPlatformOf('fixture.civicweb.net')).toBe('civicweb');
     expect(forbiddenPlatformOf('fixture.portal.civicclerk.com')).toBe('civicclerk');
-    expect(forbiddenPlatformOf('fixture.municodemeetings.com')).toBe('municode');
-    expect(forbiddenPlatformOf('MEETINGS.municode.com.')).toBe('municode');
+    expect(forbiddenPlatformOf('fixture.civicweb.net')).toBeNull();
+    expect(forbiddenPlatformOf('fixture.municodemeetings.com')).toBeNull();
+    expect(forbiddenPlatformOf('MEETINGS.municode.com.')).toBeNull();
     expect(forbiddenPlatformOf('library.municode.com')).toBeNull();
     expect(forbiddenPlatformOf('mccmeetingspublic.blob.core.usgovcloudapi.net')).toBeNull();
     expect(forbiddenPlatformOf('notboarddocs.com')).toBeNull();
@@ -304,24 +304,21 @@ describe('GoverningBodyRowSchema', () => {
     ).toBe(false);
   });
 
-  it('removes legacy meeting links only from stored discoveries', () => {
+  it('accepts unblocked CivicWeb and Municode meeting links in governing body rows', () => {
     const clean = GoverningBodyRowSchema.parse(body());
     const meetings = { role: 'meetings', page_kind: 'site' };
-    const old = [
+    const allowed = [
       { ...meetings, url: 'https://fixture.municodemeetings.com/agenda' },
       { ...meetings, url: 'https://meetings.municode.com/fixture' },
+      { ...meetings, url: 'https://fixture.civicweb.net/Portal' },
     ];
-    const saved = { ...clean, pages: [old[0], ...clean.pages, old[1]] };
-    expect(StoredGoverningBodySchema.parse(saved)).toEqual(clean);
-    expect(GoverningBodyRowSchema.safeParse(saved).success).toBe(false);
-    expect(GoverningBodyEntrySchema.safeParse({ ...saved, state: 'CA' }).success).toBe(false);
-    expect(StoredGoverningBodySchema.parse({ ...clean, pages: old })).toBeNull();
-    expect(StoredGoverningBodySchema.safeParse({ ...saved, site: old[0]?.url }).success).toBe(
-      false,
-    );
+    const saved = { ...clean, pages: [allowed[0], ...clean.pages, allowed[1], allowed[2]] };
+    expect(StoredGoverningBodySchema.parse(saved)).toEqual(saved);
+    expect(GoverningBodyRowSchema.safeParse(saved).success).toBe(true);
+    expect(GoverningBodyEntrySchema.safeParse({ ...saved, state: 'CA' }).success).toBe(true);
   });
 
-  it('still checks other exclusions, duplicate URLs and malformed legacy pages', () => {
+  it('still checks forbidden platforms, duplicate URLs and malformed stored pages', () => {
     const clean = GoverningBodyRowSchema.parse(body());
     const link = {
       url: 'https://meetings.municode.com/fixture',
@@ -348,7 +345,7 @@ describe('GoverningBodyRowSchema', () => {
     };
     expect(GoverningBodyRowSchema.safeParse(body({ pages: [boarddocs] })).success).toBe(false);
     expect(
-      GoverningBodyRowSchema.safeParse(body({ site: 'https://fixture.civicweb.net/Portal' }))
+      GoverningBodyRowSchema.safeParse(body({ site: 'https://fixture.portal.civicclerk.com/' }))
         .success,
     ).toBe(false);
     const http = {

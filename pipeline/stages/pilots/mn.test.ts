@@ -185,6 +185,7 @@ describe('Minnesota, the merged template', () => {
       ['2026-08-11', 'primary', 'democratic_farmer_labor'],
       ['2026-08-11', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     // 204B.09, subd. 1(a): the 84th to the 70th day before 11 August 2026.
     const governor = officeByTitle(r, STATE, 'Governor of Minnesota');
@@ -230,6 +231,7 @@ describe('Minnesota, the merged template', () => {
     expect(datesOf(r, TRAVERSE_COUNTY, 'Traverse County Sheriff')).toEqual([
       ['2026-08-11', 'primary', null],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     expect(datesOf(r, TRAVERSE_COUNTY, 'Traverse County Commissioner, District 1')).toEqual([]);
   });
@@ -308,6 +310,7 @@ describe('Minnesota, the merged template', () => {
       [
         ['2026-08-11', 'primary', null],
         ['2026-11-03', 'general', null],
+        ['2030-11-05', 'general', null],
       ],
     );
     expect(datesOf(r, THREE_RIVERS, 'Three Rivers Park District Commissioner, District 2')).toEqual(

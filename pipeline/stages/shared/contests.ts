@@ -233,15 +233,32 @@ function staggerGroupsOf(ref: OfficeRefRow): OfficeRefRow['stagger'] {
  * office the rules elect more often than its term, with no years of its own, keeps the contests of
  * its result-derived cycle's years when it has one (D-942 O-A); its years are unknown otherwise.
  */
-export function officeContests(
+type ResolvedSchedule = {
+  readonly isPartyOffice: boolean;
+  readonly window: ElectionWindow;
+  readonly firstYear: number;
+  readonly lastYear: number;
+  readonly contestsOf: YearContests;
+  readonly groups: OfficeRefRow['stagger'];
+  readonly inGroups: (date: string) => OfficeRefRow['stagger'];
+  readonly inPart: boolean;
+  readonly inYears: (date: string) => boolean;
+};
+
+type ScheduleResolution =
+  | { readonly kind: 'none' }
+  | { readonly kind: 'years_unknown' }
+  | { readonly kind: 'ready'; readonly resolved: ResolvedSchedule };
+
+function resolveSchedule(
   ref: OfficeRefRow,
   state: string,
   rules: StateRules,
   today: string,
-): OfficeContests {
+): ScheduleResolution {
   const isPartyOffice = PARTY_OFFICE_TYPES.has(ref.office_type_id);
   if (ref.schedule === null || (isPartyOffice && ref.party_selection !== 'primary_ballot')) {
-    return NO_CONTESTS;
+    return { kind: 'none' };
   }
   const office = toRulesOfficeRef(ref, state);
   const window = electionWindow(today);
@@ -258,7 +275,7 @@ export function officeContests(
 
   const groups = staggerGroupsOf(ref);
   if (ref.stagger.length > 0 && groups.length === 0) {
-    return YEARS_UNKNOWN;
+    return { kind: 'years_unknown' };
   }
   const inGroups = (date: string) =>
     groups.filter((g) => mod(yearOf(date) - g.first, g.every) === 0);
@@ -267,7 +284,7 @@ export function officeContests(
   // board (`seat_count_known: false`), keeps each regular election of its schedule with seatsUp null.
   const inPart =
     (ref.elected_in_part === true || ref.seat_count_known === false) && groups.length === 0;
-  // D-942 O-A: the years of the office's result-derived cycle, when the rules elect it more often
+  // The years of the office's result-derived cycle, when the rules elect it more often
   // than its term and cite no years of their own; null when the rules' years stand.
   let cycleYear: ((year: number) => boolean) | null = null;
   if (groups.length === 0 && term !== null && !inPart) {
@@ -291,7 +308,7 @@ export function officeContests(
     ) {
       const cycle = ref.derived_cycle ?? null;
       if (cycle === null) {
-        return YEARS_UNKNOWN;
+        return { kind: 'years_unknown' };
       }
       // A module that dates the schedule's every contest leaves the office's own years to its
       // cycle, as a module reading the cycle itself (cycleOf) would keep them.
@@ -299,27 +316,50 @@ export function officeContests(
     }
   }
   const inYears = (date: string) => cycleYear === null || cycleYear(yearOf(date));
+  return {
+    kind: 'ready',
+    resolved: {
+      isPartyOffice,
+      window,
+      firstYear,
+      lastYear,
+      contestsOf,
+      groups,
+      inGroups,
+      inPart,
+      inYears,
+    },
+  };
+}
 
+function windowContestsForYear(
+  ref: OfficeRefRow,
+  resolved: ResolvedSchedule,
+  year: number,
+  filterDate: (date: string) => boolean,
+): WindowContest[] {
   const kept: WindowContest[] = [];
-  for (const year of window.years) {
-    for (const contest of contestsOf(year)) {
-      if (contest.date < window.from || contest.date > window.to || !inYears(contest.date)) {
+  for (const contest of resolved.contestsOf(year)) {
+    if (!filterDate(contest.date) || !resolved.inYears(contest.date)) {
+      continue;
+    }
+    let seatsUp: number | null = resolved.inPart ? null : ref.seats;
+    if (resolved.groups.length > 0) {
+      const elected = resolved.inGroups(contest.date);
+      if (elected.length === 0) {
         continue;
       }
-      let seatsUp: number | null = inPart ? null : ref.seats;
-      if (groups.length > 0) {
-        const elected = inGroups(contest.date);
-        if (elected.length === 0) {
-          continue;
-        }
-        seatsUp = elected.reduce((sum, g) => sum + g.seats, 0);
-      }
-      kept.push({ ...contest, party: isPartyOffice ? ref.party : contest.party, seatsUp });
+      seatsUp = elected.reduce((sum, g) => sum + g.seats, 0);
     }
+    kept.push({ ...contest, party: resolved.isPartyOffice ? ref.party : contest.party, seatsUp });
   }
-  kept.sort(compareContests);
+  return kept;
+}
+
+function dedupeSortedContests(contests: WindowContest[]): WindowContest[] {
+  contests.sort(compareContests);
   const seen = new Set<string>();
-  const contests = kept.filter((contest) => {
+  return contests.filter((contest) => {
     const key = JSON.stringify(contest);
     if (seen.has(key)) {
       return false;
@@ -327,15 +367,80 @@ export function officeContests(
     seen.add(key);
     return true;
   });
+}
+
+export function officeContests(
+  ref: OfficeRefRow,
+  state: string,
+  rules: StateRules,
+  today: string,
+): OfficeContests {
+  const resolution = resolveSchedule(ref, state, rules, today);
+  if (resolution.kind === 'none') {
+    return NO_CONTESTS;
+  }
+  if (resolution.kind === 'years_unknown') {
+    return YEARS_UNKNOWN;
+  }
+  const { resolved } = resolution;
+  const kept: WindowContest[] = [];
+  for (const year of resolved.window.years) {
+    appendAll(
+      kept,
+      windowContestsForYear(
+        ref,
+        resolved,
+        year,
+        (date) => date >= resolved.window.from && date <= resolved.window.to,
+      ),
+    );
+  }
+  const contests = dedupeSortedContests(kept);
   if (contests.length > 0) {
     return { contests, yearsUnknown: false };
   }
   // None in the window: the years are unknown when no year around it holds a contest either.
-  const ever = contestsFrom(contestsOf, firstYear - PROBE_YEARS, lastYear + PROBE_YEARS).some(
+  const ever = contestsFrom(
+    resolved.contestsOf,
+    resolved.firstYear - PROBE_YEARS,
+    resolved.lastYear + PROBE_YEARS,
+  ).some(
     (contest) =>
-      inYears(contest.date) && (groups.length === 0 || inGroups(contest.date).length > 0),
+      resolved.inYears(contest.date) &&
+      (resolved.groups.length === 0 || resolved.inGroups(contest.date).length > 0),
   );
   return ever ? NO_CONTESTS : YEARS_UNKNOWN;
+}
+
+/**
+ * The first upcoming electing contest (general, retention, or outright-electing primary) after the
+ * 1,095-day window for a scheduled office whose known cycle places its next vote past `window.to`.
+ */
+export function nextScheduledContest(
+  ref: OfficeRefRow,
+  state: string,
+  rules: StateRules,
+  today: string,
+): WindowContest | null {
+  const resolution = resolveSchedule(ref, state, rules, today);
+  if (resolution.kind !== 'ready') {
+    return null;
+  }
+  const { resolved } = resolution;
+  for (let year = resolved.lastYear; year <= resolved.lastYear + PROBE_YEARS; year += 1) {
+    const candidates = dedupeSortedContests(
+      windowContestsForYear(
+        ref,
+        resolved,
+        year,
+        (date) => date > resolved.window.to && date > today,
+      ),
+    ).filter((c) => c.kind === 'general' || c.kind === 'retention' || c.electsOutright);
+    if (candidates.length > 0) {
+      return candidates[0] ?? null;
+    }
+  }
+  return null;
 }
 
 /** The office's contests in the window of `today` (officeContests without the reason). */

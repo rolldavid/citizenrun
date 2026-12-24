@@ -73,7 +73,13 @@ onFlowComplete:
 - eraseText
 - inputText: ${output.handle}
 - assertVisible: '${output.handle} is free.'
-- hideKeyboard
+# Continue stands above the keyboard. On iOS the keyboard is hidden with a short swipe from the middle
+# of the screen, where Continue is, so there it would press the button.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - tapOn:
     id: 'onboarding.handle-continue'
 - tapOn:

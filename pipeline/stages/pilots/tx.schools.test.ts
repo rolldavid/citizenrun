@@ -180,6 +180,7 @@ describe('TX school and education boards', () => {
       ['2026-05-26', 'primary_runoff', 'democratic'],
       ['2026-05-26', 'primary_runoff', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     // District 1 is on the 2024 list, so next in 2028: March 7, May 23 and November 7.
     expect(elections('State Board of Education, District 1')).toEqual([

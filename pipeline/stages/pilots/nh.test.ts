@@ -364,7 +364,10 @@ describe('New Hampshire, the merged template', () => {
       ...ELECTED_2026,
       ...ELECTED_2028,
     ]);
-    expect(datesOf(counties, ROCKINGHAM, 'Rockingham County Sheriff')).toEqual(ELECTED_2026);
+    expect(datesOf(counties, ROCKINGHAM, 'Rockingham County Sheriff')).toEqual([
+      ...ELECTED_2026,
+      '2030-11-05 general',
+    ]);
     expect(datesOf(counties, COOS, 'Coos County Commissioner, District 2')).toEqual(ELECTED_2028);
     // One selectman and one councilor at each March town election (RSA 41:8; Salem's charter).
     expect(datesOf(family('municipal'), BOW, 'Selectman, Bow town')).toEqual(MARCH_ELECTIONS);

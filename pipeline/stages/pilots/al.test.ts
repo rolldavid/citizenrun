@@ -131,6 +131,7 @@ const PARTISAN_2026: ElectionRow[] = [
 const MUNICIPAL_2025: ElectionRow[] = [
   ['2025-08-26', 'general', null, [['nonpartisan', '2025-06-10', '2025-06-24']]],
   ['2025-09-23', 'general_runoff', null, []],
+  ['2029-08-28', 'general', null, [['nonpartisan', '2029-06-12', '2029-06-26']]],
 ];
 
 describe('Alabama, the merged template', () => {
@@ -469,13 +470,14 @@ describe('Alabama, the merged template', () => {
         'Elmore County Democratic Party Executive Committee Member',
       ),
     ).toEqual([['2026-05-19', 'primary', 'democratic', PARTY_2026]]);
-    // Placeholders of step 3 have no election; the circuit clerk's next election (2030) falls
-    // outside the window.
+    // Placeholders of step 3 have no election; the circuit clerk's next election is 2030.
     expect(elections(capture('municipal'), AUBURN, 'Auburn city')).toEqual([]);
     expect(elections(capture('schools'), GULF_SHORES, 'Gulf Shores City School District')).toEqual(
       [],
     );
-    expect(elections(capture('counties'), MOBILE, 'Mobile County Circuit Clerk')).toEqual([]);
+    expect(elections(capture('counties'), MOBILE, 'Mobile County Circuit Clerk')).toEqual([
+      ['2030-11-05', 'general', null, [['independent', null, '2030-05-21']]],
+    ]);
   });
 
   it('every capture passes the expansion checks', () => {

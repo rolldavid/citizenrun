@@ -289,7 +289,10 @@ describe('Delaware counties fragment', () => {
       [SUSSEX, 'Sussex County Sheriff'],
     ];
     for (const [key, title] of midterm) {
-      expect(electionDates(key, title), title).toEqual(ELECTED_2026);
+      expect(electionDates(key, title), title).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
     // The presidential-year offices are elected in 2028.
     const presidential: [string, string][] = [

@@ -579,6 +579,7 @@ export * from './postViewRepostOfViewer.ts';
 export * from './postViewSharedOffice.ts';
 export * from './postViewStatus.ts';
 export * from './postViewViewer.ts';
+export * from './profilePhoto.ts';
 export * from './profileRunningEntry.ts';
 export * from './publicDeclarationView.ts';
 export * from './publicDeclarationViewPage.ts';

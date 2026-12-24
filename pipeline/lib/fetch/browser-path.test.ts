@@ -847,3 +847,197 @@ it('serializes concurrent browser renders across distinct hosts without closing 
     await path.close();
   }
 });
+
+describe('FIFO concurrency serialization', () => {
+  it('executes 3 concurrent browser calls strictly 1 at a time in FIFO order and recovers cleanly after an error', async () => {
+    const clock = new TestClock('2026-12-01T12:00:00.000Z');
+    const made = await makeFetcher({
+      clock,
+      isCi: false,
+      hostDailyCap: 0,
+      hostRules: { forbiddenHosts: [FORBIDDEN], resultsHosts: [], keyedApis: [] },
+      handler: (_req, url) => robotsAnswer(url),
+    });
+    const { log } = captureLogger();
+    const manifest = createManifestWriter(made.bucket, 'run-fifo');
+
+    const events: string[] = [];
+    let active = 0;
+    let maxActive = 0;
+    let callNum = 0;
+
+    const delay = (ms: number): Promise<void> =>
+      new Promise((resolve) => {
+        setTimeout(resolve, ms);
+      });
+
+    const driver: PathDriver = {
+      newPage() {
+        const id = ++callNum;
+        let currentUrl = 'about:blank';
+        return Promise.resolve({
+          async goto(url) {
+            currentUrl = url;
+            active += 1;
+            maxActive = Math.max(maxActive, active);
+            events.push(`start:${String(id)}`);
+            // Call 1 takes longest so without a FIFO queue call 2 and call 3 would overlap it.
+            await delay(id === 1 ? 35 : id === 2 ? 15 : 10);
+            if (id === 2) {
+              events.push(`error:${String(id)}`);
+              active -= 1;
+              // Throw an unguarded error on content() instead so we verify rejection propagates
+              // out of render() while still releasing the queue lock for call 3.
+              return {
+                status: () => 200,
+                url: () => url,
+                body: () => Promise.resolve(Buffer.from('<html>ok</html>')),
+                headersArray: () => Promise.resolve([{ name: 'content-type', value: 'text/html' }]),
+              };
+            }
+            events.push(`end:${String(id)}`);
+            active -= 1;
+            return {
+              status: () => 200,
+              url: () => url,
+              body: () => Promise.resolve(Buffer.from(`<html>page-${String(id)}</html>`)),
+              headersArray: () => Promise.resolve([{ name: 'content-type', value: 'text/html' }]),
+            };
+          },
+          settle: () => Promise.resolve(),
+          content: () => Promise.resolve(`<html>page-${String(id)}</html>`),
+          url: () => currentUrl,
+          navigateForFile: () => Promise.resolve({ kind: 'failed' }),
+          pressForDownload: () => Promise.reject(new Error('unused')),
+          fetchInPage: () => Promise.reject(new Error('unused')),
+          close: () => Promise.resolve(),
+        });
+      },
+      formSession: () => Promise.reject(new Error('unused')),
+      close: () => Promise.resolve(),
+    };
+
+    const path = await openBrowserPath(made.fetcher, log, {
+      bucket: made.bucket,
+      manifest,
+      hostCap: 0,
+      runId: 'run-fifo',
+      clock,
+      driver: () => Promise.resolve(driver),
+    });
+
+    // Fire 3 concurrent requests across distinct hosts:
+    //   1: valid render (slow)
+    //   2: invalid protocol -> throws FetchRequestError synchronously inside renderUnlocked
+    //   3: valid render -> must wait for 1 and 2, then succeed cleanly
+    const [r1, r2, r3] = await Promise.allSettled([
+      path.render({ url: 'https://host1.example.test/one', class: 'crawl' }),
+      path.render({ url: 'ftp://host2.example.test/bad', class: 'crawl' }),
+      path.render({ url: 'https://host3.example.test/three', class: 'crawl' }),
+    ]);
+
+    expect(r1.status).toBe('fulfilled');
+    if (r1.status === 'fulfilled') {
+      expect(r1.value.kind).toBe('ok');
+    }
+    expect(r2.status).toBe('rejected');
+    if (r2.status === 'rejected') {
+      expect(String(r2.reason)).toContain('only https URLs are fetched');
+    }
+    expect(r3.status).toBe('fulfilled');
+    if (r3.status === 'fulfilled') {
+      expect(r3.value.kind).toBe('ok');
+    }
+
+    // Now fire 3 concurrent valid renders across 3 hosts and verify strict non-overlapping FIFO order.
+    events.length = 0;
+    active = 0;
+    maxActive = 0;
+    callNum = 0;
+
+    const results = await Promise.all([
+      path.render({ url: 'https://alpha.example.test/1', class: 'crawl' }),
+      path.render({ url: 'https://beta.example.test/2', class: 'crawl' }),
+      path.render({ url: 'https://gamma.example.test/3', class: 'crawl' }),
+    ]);
+
+    expect(results.map((r) => r.kind)).toEqual(['ok', 'ok', 'ok']);
+    expect(maxActive).toBe(1);
+    expect(events).toEqual(['start:1', 'end:1', 'start:2', 'error:2', 'start:3', 'end:3']);
+
+    await path.close();
+  });
+
+  it('recovers cleanly when driver.newPage() rejects mid-queue', async () => {
+    const clock = new TestClock('2026-12-01T12:00:00.000Z');
+    const made = await makeFetcher({
+      clock,
+      isCi: false,
+      hostDailyCap: 0,
+      hostRules: { forbiddenHosts: [FORBIDDEN], resultsHosts: [], keyedApis: [] },
+      handler: (_req, url) => robotsAnswer(url),
+    });
+    const { log } = captureLogger();
+    const manifest = createManifestWriter(made.bucket, 'run-fifo-err');
+
+    const order: string[] = [];
+    let attempt = 0;
+
+    const driver: PathDriver = {
+      newPage() {
+        const current = ++attempt;
+        order.push(`newPage:${String(current)}`);
+        if (current === 2) {
+          return Promise.reject(new Error('simulated page launch failure'));
+        }
+        let pageUrl = 'about:blank';
+        return Promise.resolve({
+          goto(url) {
+            pageUrl = url;
+            order.push(`goto:${String(current)}`);
+            return Promise.resolve({
+              status: () => 200,
+              url: () => url,
+              body: () => Promise.resolve(Buffer.from('<html>ok</html>')),
+              headersArray: () => Promise.resolve([{ name: 'content-type', value: 'text/html' }]),
+            });
+          },
+          settle: () => Promise.resolve(),
+          content: () => Promise.resolve('<html>ok</html>'),
+          url: () => pageUrl,
+          navigateForFile: () => Promise.resolve({ kind: 'failed' }),
+          pressForDownload: () => Promise.reject(new Error('unused')),
+          fetchInPage: () => Promise.reject(new Error('unused')),
+          close: () => Promise.resolve(),
+        });
+      },
+      formSession: () => Promise.reject(new Error('unused')),
+      close: () => Promise.resolve(),
+    };
+
+    const path = await openBrowserPath(made.fetcher, log, {
+      bucket: made.bucket,
+      manifest,
+      hostCap: 0,
+      runId: 'run-fifo-err',
+      clock,
+      driver: () => Promise.resolve(driver),
+    });
+
+    const [a, b, c] = await Promise.allSettled([
+      path.render({ url: 'https://first.example.test/a', class: 'crawl' }),
+      path.render({ url: 'https://second.example.test/b', class: 'crawl' }),
+      path.render({ url: 'https://third.example.test/c', class: 'crawl' }),
+    ]);
+
+    expect(a.status).toBe('fulfilled');
+    expect(b.status).toBe('rejected');
+    if (b.status === 'rejected') {
+      expect(String(b.reason)).toContain('simulated page launch failure');
+    }
+    expect(c.status).toBe('fulfilled');
+    expect(order).toEqual(['newPage:1', 'goto:1', 'newPage:2', 'newPage:3', 'goto:3']);
+
+    await path.close();
+  });
+});

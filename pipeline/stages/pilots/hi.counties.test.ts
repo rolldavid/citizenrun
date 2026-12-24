@@ -388,8 +388,8 @@ describe('Hawaii counties fragment', () => {
     // Four-year offices in their cycle year.
     expect(dates(HAWAII, 'Hawaii County Mayor')).toEqual(y2028);
     expect(dates(HAWAII, 'Hawaii County Prosecuting Attorney')).toEqual(y2028);
-    expect(dates(MAUI, 'Maui County Mayor')).toEqual(y2026);
-    expect(dates(KAUAI, 'Kauai County Mayor')).toEqual(y2026);
+    expect(dates(MAUI, 'Maui County Mayor')).toEqual([...y2026, ['2030-11-05', 'general', null]]);
+    expect(dates(KAUAI, 'Kauai County Mayor')).toEqual([...y2026, ['2030-11-05', 'general', null]]);
     expect(dates(KAUAI, 'Kauai County Prosecuting Attorney')).toEqual(y2028);
     expect(dates(HONOLULU, 'Prosecuting Attorney of the City and County of Honolulu')).toEqual(
       y2028,

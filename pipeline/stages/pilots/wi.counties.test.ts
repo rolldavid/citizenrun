@@ -462,7 +462,10 @@ describe('Wisconsin counties fragment', () => {
       [SHAWANO, 'Shawano County Coroner'],
       [MENOMINEE, 'Menominee County Clerk of Circuit Court'],
     ] as const) {
-      expect(electionDates(key, title), title).toEqual(PARTISAN_2026);
+      expect(electionDates(key, title), title).toEqual([
+        ...PARTISAN_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
     // No section read gives the county executive's year (D-923).
     expect(electionDates(MILWAUKEE, 'Milwaukee County Executive')).toEqual([]);

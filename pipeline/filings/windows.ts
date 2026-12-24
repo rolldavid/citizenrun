@@ -51,6 +51,8 @@ export type DueSubject = {
 export const WINDOW_LEAD_DAYS = 1;
 /** Days after a track closes during which its window still counts as open, for withdrawals. */
 export const WINDOW_GRACE_DAYS = 7;
+/** Lookback before `closesOn` when a track has no opening date on file. */
+export const UNKNOWN_OPEN_LOOKBACK_DAYS = 90;
 /** The UTC hour of the daily run (09:29 UTC). */
 export const DAILY_HOUR_UTC = 9;
 /** The `state` of a national source (the FEC), due on the daily run only. */
@@ -68,7 +70,9 @@ function byteOrder(a: string, b: string): number {
 /**
  * One window per distinct (jurisdiction of the track's office, opens_on, closes_on), with the
  * earliest election date among its tracks. A statewide office's window has `jurisdictionKey` null.
- * A track with `opens_on` or `closes_on` null, or whose office is not listed, gives no window.
+ * When `opens_on` is null and `closes_on` is known, `opens_on` falls back to `closes_on - 90 days`
+ * so tracks with no statutory opening date stay in hourly polling before filing closes. A track
+ * with `closes_on` null, or whose office is not listed, gives no window.
  * Pure; the windows are sorted by jurisdiction, then opening and closing dates.
  */
 export function windowsFromTracks(
@@ -80,15 +84,16 @@ export function windowsFromTracks(
   const statewide = stateJurisdictionKey(state);
   const windows = new Map<string, FilingWindow>();
   for (const track of tracks) {
-    const opensOn = effectiveOpeningDate({
-      opens_on: track.opensOn,
-      closes_on: track.closesOn,
-      petition_opens: track.petitionOpens ?? null,
-      opening_basis: track.openingBasis ?? null,
-    });
-    if (opensOn === null || track.closesOn === null) {
+    if (track.closesOn === null) {
       continue;
     }
+    const opensOn =
+      effectiveOpeningDate({
+        opens_on: track.opensOn,
+        closes_on: track.closesOn,
+        petition_opens: track.petitionOpens ?? null,
+        opening_basis: track.openingBasis ?? null,
+      }) ?? addDays(track.closesOn, -UNKNOWN_OPEN_LOOKBACK_DAYS);
     const jurisdiction = jurisdictionOf.get(track.officeSlug);
     if (jurisdiction === undefined) {
       continue;

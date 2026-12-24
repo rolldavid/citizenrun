@@ -356,13 +356,16 @@ describe('OK statewide family', () => {
     // The executive officers: four-year terms from 2022 (Const. art. VI, §§ 4 and 23; the State
     // Election Board's Terms of Office list each on the 2026 ballot), so 2026 only in the window.
     for (const [, title] of EXECUTIVES) {
-      expect(dates(stateOffice(title)), title).toEqual(Y2026);
+      expect(dates(stateOffice(title)), title).toEqual([...Y2026, '2030-11-05 general']);
     }
     // The Corporation Commission: one seat at each even year's general (seats next on the ballot
     // in 2026, 2028 and 2030), so both cycles of the window.
     expect(dates(stateOffice(COMMISSION))).toEqual([...Y2026, ...Y2028]);
     // The Senate: the even-numbered districts in 2026, the odd in 2028 (14 O.S. § 80.35.14).
-    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:40048').slug)).toEqual(Y2026);
+    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:40048').slug)).toEqual([
+      ...Y2026,
+      '2030-11-05 general',
+    ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:40001').slug)).toEqual(Y2028);
     // The House and the seats in Congress: every even year.
     expect(dates(refOf((r) => r.district_key === 'tiger:sldl:40001').slug)).toEqual([

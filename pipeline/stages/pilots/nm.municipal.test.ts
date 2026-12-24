@@ -299,8 +299,14 @@ describe('New Mexico municipal family', () => {
       ['2026-03-03', 'general', null],
       ['2028-03-07', 'general', null],
     ]);
-    expect(dates(RIO_RANCHO, 'Rio Rancho city Mayor')).toEqual([['2026-03-03', 'general', null]]);
-    expect(dates(BERNALILLO, 'Bernalillo town Mayor')).toEqual([['2026-03-03', 'general', null]]);
+    expect(dates(RIO_RANCHO, 'Rio Rancho city Mayor')).toEqual([
+      ['2026-03-03', 'general', null],
+      ['2030-03-05', 'general', null],
+    ]);
+    expect(dates(BERNALILLO, 'Bernalillo town Mayor')).toEqual([
+      ['2026-03-03', 'general', null],
+      ['2030-03-05', 'general', null],
+    ]);
     expect(dates(CUBA, 'Cuba village Governing Body')).toEqual([]);
   });
 

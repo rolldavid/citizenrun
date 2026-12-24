@@ -459,9 +459,10 @@ describe('Utah, the merged template', () => {
     // recorder, surveyor and assessor from 2020 (one six-year term from 2014), each every fourth
     // year; the commissions' seat years are each county's (no contest).
     for (const office of ['Sheriff', 'Clerk', 'Auditor', 'Attorney']) {
-      expect(datesOf(counties, PIUTE_COUNTY, `Piute County ${office}`), office).toEqual(
-        elected(COUNTY_PARTIES, '2026-06-23', '2026-11-03'),
-      );
+      expect(datesOf(counties, PIUTE_COUNTY, `Piute County ${office}`), office).toEqual([
+        ...elected(COUNTY_PARTIES, '2026-06-23', '2026-11-03'),
+        ['2030-11-05', 'general', null],
+      ]);
     }
     for (const office of ['Treasurer', 'Recorder', 'Surveyor', 'Assessor']) {
       expect(datesOf(counties, PIUTE_COUNTY, `Piute County ${office}`), office).toEqual(

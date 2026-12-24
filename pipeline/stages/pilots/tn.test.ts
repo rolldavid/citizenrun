@@ -534,7 +534,14 @@ describe('Tennessee, the merged template', () => {
       ],
     ]);
     for (const office of onUnions) {
-      expect(electionsOf(r, office.slug), office.title).toEqual([]);
+      if (office.title === 'District Attorney General, Judicial District 30') {
+        expect(
+          electionsOf(r, office.slug).map((e) => [e.election_date, e.kind, e.party]),
+          office.title,
+        ).toEqual([['2030-08-01', 'general', null]]);
+      } else {
+        expect(electionsOf(r, office.slug), office.title).toEqual([]);
+      }
     }
   });
 

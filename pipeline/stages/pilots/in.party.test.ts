@@ -242,7 +242,12 @@ describe('Indiana party family', () => {
         officesOf(run, `party:IN:${geoid}:${party}`).map((o) =>
           electionsOf(run, o.slug).map((e) => [e.election_date, e.kind, e.party]),
         );
-      expect(view('democratic')).toEqual([[['2026-05-05', 'primary', 'democratic']]]);
+      expect(view('democratic')).toEqual([
+        [
+          ['2026-05-05', 'primary', 'democratic'],
+          ['2030-05-07', 'primary', 'democratic'],
+        ],
+      ]);
       expect(view('republican')).toEqual([[['2028-05-02', 'primary', 'republican']]]);
     }
   });
@@ -262,6 +267,7 @@ describe('Indiana party family', () => {
     for (const [geoid] of COUNTIES) {
       expect(tracks(`party:IN:${geoid}:democratic`).map((t) => t.row)).toEqual([
         ['party_primary', '2026-01-07', '2026-02-06', '12:00', 'County election board'],
+        ['party_primary', '2030-01-09', '2030-02-08', '12:00', 'County election board'],
       ]);
     }
     // 2028: 118 days to noon 88 days before the primary of 2 May 2028.

@@ -302,6 +302,7 @@ describe('NE school and education boards', () => {
     expect(elections('Omaha Public Schools Board of Education, District 2')).toEqual([
       ['2026-05-12', 'primary', null],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     expect(elections('Omaha Public Schools Board of Education, District 1')).toEqual([
       ['2028-05-09', 'primary', null],
@@ -311,16 +312,20 @@ describe('NE school and education boards', () => {
     expect(elections('Regent of the University of Nebraska, District 1')).toEqual([
       ['2026-05-12', 'primary', null],
       ['2026-11-03', 'general', null],
+      ['2032-11-02', 'general', null],
     ]);
     expect(elections('Regent of the University of Nebraska, District 6')).toEqual([
       ['2028-05-09', 'primary', null],
       ['2028-11-07', 'general', null],
     ]);
-    expect(elections('Regent of the University of Nebraska, District 3')).toEqual([]);
+    expect(elections('Regent of the University of Nebraska, District 3')).toEqual([
+      ['2030-11-05', 'general', null],
+    ]);
     // State Board: districts 5 to 8 in 1994 and each four years, 1 to 4 in 1996 (32-511).
     expect(elections('Member of the State Board of Education, District 5')).toEqual([
       ['2026-05-12', 'primary', null],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     expect(elections('Member of the State Board of Education, District 1')).toEqual([
       ['2028-05-09', 'primary', null],

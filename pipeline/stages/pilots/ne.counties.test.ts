@@ -260,25 +260,36 @@ describe('Nebraska counties fragment', () => {
     // register of deeds of a county over 400,000 in the 1996 and 1964 cycles, so in 2028.
     for (const office of ['Clerk', 'Treasurer', 'Sheriff', 'Attorney', 'Assessor', 'Surveyor']) {
       const title = `Butler County ${office}`;
-      expect(electionDates(BUTLER_COUNTY, title), title).toEqual(ELECTED_2026);
+      expect(electionDates(BUTLER_COUNTY, title), title).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
-    expect(electionDates(BUTLER_COUNTY, 'Butler County Clerk of the District Court')).toEqual(
-      ELECTED_2026,
-    );
-    expect(electionDates(LANCASTER_COUNTY, 'Lancaster County Register of Deeds')).toEqual(
-      ELECTED_2026,
-    );
-    expect(electionDates(LANCASTER_COUNTY, 'Lancaster County Engineer')).toEqual(ELECTED_2026);
+    expect(electionDates(BUTLER_COUNTY, 'Butler County Clerk of the District Court')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
+    expect(electionDates(LANCASTER_COUNTY, 'Lancaster County Register of Deeds')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
+    expect(electionDates(LANCASTER_COUNTY, 'Lancaster County Engineer')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     expect(electionDates(DOUGLAS_COUNTY, 'Douglas County Clerk')).toEqual(ELECTED_2028);
     expect(electionDates(DOUGLAS_COUNTY, 'Douglas County Register of Deeds')).toEqual(ELECTED_2028);
-    expect(electionDates(DOUGLAS_COUNTY, 'Douglas County Sheriff')).toEqual(ELECTED_2026);
+    expect(electionDates(DOUGLAS_COUNTY, 'Douglas County Sheriff')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
   });
 
   it("only Douglas County's districts have years a cited source gives", () => {
     // 32-528(1): the odd districts in 2026, the even in 2028.
     expect(
       electionDates(DOUGLAS_COUNTY, 'Douglas County Board of Commissioners, District 1'),
-    ).toEqual(ELECTED_2026);
+    ).toEqual([...ELECTED_2026, ['2030-11-05', 'general', null]]);
     expect(
       electionDates(DOUGLAS_COUNTY, 'Douglas County Board of Commissioners, District 2'),
     ).toEqual(ELECTED_2028);
@@ -326,7 +337,7 @@ describe('Nebraska counties fragment', () => {
       for (const office of officesOf(run, key)) {
         for (const election of electionsOf(run, office.slug)) {
           expect(election.election_date >= '2025-10-12', office.title).toBe(true);
-          expect(election.election_date <= '2029-11-15', office.title).toBe(true);
+          expect(election.election_date <= '2030-11-15', office.title).toBe(true);
           expect(['primary', 'general']).toContain(election.kind);
         }
       }

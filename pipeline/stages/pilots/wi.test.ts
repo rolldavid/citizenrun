@@ -508,7 +508,10 @@ describe('Wisconsin, the merged template', () => {
     // and the Supreme Court with none in the window; the State Superintendent in the spring of 2029
     // (art. X, sec. 1).
     const statewide = capture('statewide');
-    expect(elections(statewide, STATE, 'Governor of Wisconsin')).toEqual(STATE_2026);
+    expect(elections(statewide, STATE, 'Governor of Wisconsin')).toEqual([
+      ...STATE_2026,
+      ['2030-11-05', 'general', null, ['independent:2030-06-03']],
+    ]);
     expect(
       elections(statewide, STATE, 'Employee Trust Funds Board, member elected by the annuitants'),
     ).toEqual([]);
@@ -530,7 +533,10 @@ describe('Wisconsin, the merged template', () => {
     expect(elections(counties, MILWAUKEE_COUNTY, 'Milwaukee County Comptroller')).toEqual([
       ['2028-04-04', 'general', null, ['nonpartisan:2028-01-04']],
     ]);
-    expect(elections(counties, SHAWANO_COUNTY, 'Shawano County Sheriff')).toEqual(COUNTY_2026);
+    expect(elections(counties, SHAWANO_COUNTY, 'Shawano County Sheriff')).toEqual([
+      ...COUNTY_2026,
+      ['2030-11-05', 'general', null, ['independent:2030-06-03']],
+    ]);
     expect(elections(counties, SHAWANO_COUNTY, 'Shawano County Clerk')).toEqual(COUNTY_2028);
     expect(elections(counties, MILWAUKEE_COUNTY, 'Milwaukee County District Attorney')).toEqual(
       COUNTY_2028,

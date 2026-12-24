@@ -5,23 +5,27 @@ import { dataDir } from '../../lib/paths.ts';
 import { FL_DOS, readFloridaDos } from './fl.ts';
 
 describe('readFloridaDos', () => {
-  it('requests nothing and reports the refusal of the terms', () => {
+  it('returns an empty ok read while dos.fl.gov is allowed', () => {
     expect(readFloridaDos()).toEqual({
-      kind: 'terms_refused',
+      kind: 'ok',
       directory: 'fl-dos-officials',
-      sentence: FL_DOS.terms.sentence,
+      rows: [],
+      counts: { documents: 0, rows: 0, holders: 0, droppedContact: 0, unread: 0 },
+      refused: [],
+      failed: [],
+      unreadLines: [],
     });
     expect(FL_DOS.fields).toEqual([]);
   });
 
-  it('quotes the same sentence the terms decisions record for the Department', () => {
+  it('matches the allow decision recorded for dos.fl.gov in terms-decisions.yaml', () => {
     const decisions = readFileSync(
       join(dataDir(), 'crawl-registries', 'terms-decisions.yaml'),
       'utf8',
     );
-    expect(FL_DOS.terms.decision).toBe('refuse');
+    expect(FL_DOS.terms.decision).toBe('allow');
     expect(decisions).toContain(
-      `host: dos.fl.gov\n  decision: refuse\n  sentence: '${FL_DOS.terms.sentence ?? ''}'`,
+      `host: dos.fl.gov\n  decision: allow\n  sentence: '${FL_DOS.terms.sentence ?? ''}'`,
     );
   });
 });

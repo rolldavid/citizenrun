@@ -80,9 +80,9 @@ describe('the opportunity delta', () => {
     const other = supervisorRef(1, OTHER_UNIT).slug;
     expect(after.elections.get(other)).toEqual(before.elections.get(other));
     expect(after.elections.get(supervisorRef(2, OTHER_UNIT).slug)).toBeUndefined();
-    // Districts 1, 4 and 5 are on the 2024 cycle and districts 2 and 3 on the 2026 one, whose
-    // elections of this year the window still holds: the vacancy contest of 2024 does not put
-    // District 2 on the 2028 ballot.
+    // Districts 1, 4 and 5 are on the 2024 cycle (next election 2028) and districts 2 and 3 on
+    // the 2026 cycle (2026 in the window plus their next scheduled 2030 election): the vacancy
+    // contest of 2024 does not put District 2 on the 2028 ballot.
     const years = (n: number) => [
       ...new Set(
         delta.new_elections
@@ -92,8 +92,8 @@ describe('the opportunity delta', () => {
     ];
     expect(years(1)).toEqual(['2028']);
     expect(years(4)).toEqual(['2028']);
-    expect(years(2)).toEqual(['2026']);
-    expect(years(3)).toEqual(['2026']);
+    expect(years(2)).toEqual(['2026', '2030']);
+    expect(years(3)).toEqual(['2026', '2030']);
     expect(delta.new_elections.length).toBe(delta.elections_after - delta.elections_before);
   });
 

@@ -220,6 +220,7 @@ function row(overrides: Partial<OfficeDetailRow> = {}): OfficeDetailRow {
     termYears: null,
     termLimitTerms: null,
     electorate: null,
+    seatsKnown: true,
     benefits: null,
     meetingTimes: null,
     payChangeNote: null,
@@ -406,6 +407,15 @@ describe('buildOfficeDetail', () => {
       majority: null,
       partySplit: null,
     });
+  });
+
+  it('board control states no number of seats that is not known', () => {
+    const board = (seatsKnown: boolean) =>
+      buildOfficeDetail(
+        input({ summary: summary({ seats: 1, bodySize: 5 }), row: row({ seatsKnown }) }),
+      ).boardControl;
+    expect(board(true)).toMatchObject({ seats: 1, bodySize: 5 });
+    expect(board(false)).toBeNull();
   });
 
   it('votesBasis follows votesEstimated, and is null with no votes to win', () => {

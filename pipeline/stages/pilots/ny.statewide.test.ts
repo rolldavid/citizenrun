@@ -295,6 +295,7 @@ describe('NY statewide family', () => {
         '2026-06-23 primary republican',
         '2026-06-23 primary working_families',
         '2026-11-03 general',
+        '2030-11-05 general',
       ]);
     }
     // The retirement board seats are elected by the system's members, with no public contest.

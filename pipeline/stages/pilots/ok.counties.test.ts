@@ -236,11 +236,15 @@ describe('Oklahoma counties fragment', () => {
     // 1996, every four years.
     for (const office of ['Treasurer', 'Assessor', 'Commissioner, District 1']) {
       const title = `Cimarron County ${office}`;
-      expect(electionDates(CIMARRON_COUNTY, title), title).toEqual(CYCLE_2026);
+      expect(electionDates(CIMARRON_COUNTY, title), title).toEqual([
+        ...CYCLE_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
-    expect(electionDates(TULSA_COUNTY, 'Tulsa County Commissioner, District 3')).toEqual(
-      CYCLE_2026,
-    );
+    expect(electionDates(TULSA_COUNTY, 'Tulsa County Commissioner, District 3')).toEqual([
+      ...CYCLE_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     for (const office of ['Sheriff', 'Clerk', 'Court Clerk', 'Commissioner, District 2']) {
       const title = `Cimarron County ${office}`;
       expect(electionDates(CIMARRON_COUNTY, title), title).toEqual(CYCLE_2028);
@@ -347,7 +351,10 @@ describe('Oklahoma counties fragment', () => {
       );
     }
     // Four-year terms elected in 2022 and 2026 (19 O.S. § 215.20), on the partisan cycle.
-    expect(electionDates(STATE, 'District Attorney, District 7')).toEqual(CYCLE_2026);
+    expect(electionDates(STATE, 'District Attorney, District 7')).toEqual([
+      ...CYCLE_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     const attorney = officeByTitle(STATE, 'District Attorney, District 7');
     const primary = electionsOf(run, attorney.slug).find(
       (e) => e.kind === 'primary' && e.party === 'democratic',

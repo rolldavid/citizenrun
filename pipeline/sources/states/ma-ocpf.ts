@@ -394,6 +394,7 @@ export const maOcpfProfile: StateAdapterProfile = {
   stateNameTokens: ['MASSACHUSETTS', 'MASS', 'MA'],
   datasets: [MA_DATASET_ID],
   purposeClasses: MA_PURPOSE_CLASSES,
+  // No payeeEntityClasses: report-items files no payee entity type, so payees stay unclassified.
 };
 
 // ---------------------------------------------------------------------------------------------

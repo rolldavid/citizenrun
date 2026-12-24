@@ -371,7 +371,8 @@ export function applyBodyPagePlaceholders(input: {
   let replaced = 0;
 
   const offices = input.offices.map((office) => {
-    const unsized = office.placeholder || office.seat_count_known === false;
+    const unsized =
+      office.placeholder || office.seats_known === false || office.seat_count_known === false;
     if (!unsized || !BODY_PAGE_GRADUATABLE_TYPES.has(office.office_type_id)) {
       return office;
     }
@@ -404,6 +405,7 @@ export function applyBodyPagePlaceholders(input: {
     };
 
     const restOffice = { ...office };
+    delete restOffice.seats_known;
     delete restOffice.seat_count_known;
     const next = BOfficeSchema.parse({
       ...restOffice,

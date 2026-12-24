@@ -44,7 +44,7 @@ statewide:
       kind: 'salary'
       amount_cents: 17000000
       period: 'year'
-      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-3'
       quote: 'Until the first Monday in January 2029, the justices of the Supreme Court whose terms of office expire on the first Monday in January 2029 are entitled to receive an annual base salary of $170,000.'
       citation: 'NRS 2.050(3)'
     pay_range: null
@@ -132,7 +132,7 @@ statewide:
       kind: 'salary'
       amount_cents: 17000000
       period: 'year'
-      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-2'
       quote: 'Until the first Monday in January 2027, the justices of the Supreme Court whose terms of office expire on the first Monday in January 2027 are entitled to receive an annual base salary of $170,000.'
       citation: 'NRS 2.050(2)'
     pay_range: null
@@ -302,7 +302,7 @@ statewide:
       kind: 'salary'
       amount_cents: 17000000
       period: 'year'
-      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-2'
       quote: 'Until the first Monday in January 2027, the justices of the Supreme Court whose terms of office expire on the first Monday in January 2027 are entitled to receive an annual base salary of $170,000.'
       citation: 'NRS 2.050(2)'
     pay_range: null
@@ -390,7 +390,7 @@ statewide:
       kind: 'salary'
       amount_cents: 17000000
       period: 'year'
-      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-3'
       quote: 'Until the first Monday in January 2029, the justices of the Supreme Court whose terms of office expire on the first Monday in January 2029 are entitled to receive an annual base salary of $170,000.'
       citation: 'NRS 2.050(3)'
     pay_range: null
