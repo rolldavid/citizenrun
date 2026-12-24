@@ -509,8 +509,8 @@ function filterUnitsByCounty(
  */
 export function matchDirectoryUnit(
   row: Pick<DirectoryHolder, 'unit_name' | 'unit_kind'> & {
-    readonly unit_county?: string | null;
-    readonly county?: string | null;
+    readonly unit_county?: string | null | undefined;
+    readonly county?: string | null | undefined;
   },
   units: readonly DirectoryUnitRef[],
 ): string | null {

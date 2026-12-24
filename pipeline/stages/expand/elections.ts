@@ -34,17 +34,17 @@ function withNextScheduled(
   today: string,
 ): readonly WindowContest[] {
   if (
-    office.yearsUnknown ||
-    ref.schedule === null ||
     office.contests.some(
       (c) => c.date > today && (c.kind === 'general' || c.kind === 'retention' || c.electsOutright),
     )
   ) {
     return office.contests;
   }
-  const next = nextScheduledContest(ref, state, rules, today);
-  if (next !== null) {
-    return [...office.contests, next];
+  if (!office.yearsUnknown && ref.schedule !== null) {
+    const next = nextScheduledContest(ref, state, rules, today);
+    if (next !== null) {
+      return [...office.contests, next];
+    }
   }
   const federal = ref.origin === 's02-known' ? federalOfficeOf(ref) : null;
   if (federal === null) {

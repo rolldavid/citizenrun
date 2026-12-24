@@ -20,6 +20,8 @@ import {
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
 
+export const SOURCE_IDS = ['il-regional-enr'] as const;
+
 export const LIBERTY_HOST = 'accessliberty.com';
 export const GBS_HOST = 'results.gbsvote.com';
 export const GBS_MANIFEST_URL = 'https://results.gbsvote.com/manifest.json';

@@ -21,6 +21,8 @@ import {
   type AuditOfficerExtractionResult,
 } from './officer-page-extract.ts';
 
+export const SOURCE_IDS = ['nc-lgc-audit'] as const;
+
 export const NC_LGC_AUDITS_KEY = 'nc-lgc-audits';
 export const NC_LGC_GRID_URL =
   'https://logos.nctreasurer.gov/Audit/StampedAuditFiles/StampedAuditFilesGrid_Read';

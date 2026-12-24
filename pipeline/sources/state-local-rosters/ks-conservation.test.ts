@@ -254,11 +254,12 @@ describe('Kansas Conservation Districts hand-saved projection', () => {
 
     expect(live1).not.toBeNull();
     expect(live2).not.toBeNull();
-    expect(live1?.source_url).toBe(KS_CONSERVATION_REPORT_URL);
-    expect(live1?.rows).toHaveLength(7);
+    if (live1 === null || live2 === null) return;
+    expect(live1.source_url).toBe(KS_CONSERVATION_REPORT_URL);
+    expect(live1.rows).toHaveLength(7);
     // Rebuilt PDFs with different bytes still produce the same deterministic row digest.
-    expect(live1?.source_sha256).toBe(ksConservationRowsDigest(live1!.rows));
-    expect(live2?.source_sha256).toBe(live1?.source_sha256);
+    expect(live1.source_sha256).toBe(ksConservationRowsDigest(live1.rows));
+    expect(live2.source_sha256).toBe(live1.source_sha256);
     expect(JSON.stringify(live1)).not.toMatch(/Oakridge|Pat Admin|100 Main Street|785-555-0142/);
   });
 });

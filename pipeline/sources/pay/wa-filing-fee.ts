@@ -6,9 +6,21 @@
 import { load } from 'cheerio';
 import { parse as parseCsvSync } from 'csv-parse/sync';
 import { looksPersonal } from '@citizenrun/shared';
-import type { RegisterRecord } from '../../pay/register.ts';
+import { bucketKeyParts, bucketKeys } from '../../lib/bucket.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import type { TitleMapRow } from '../../pay/group.ts';
+import type { PayRegister, RegisterEdition, RegisterRecord } from '../../pay/register.ts';
 import type { UnitKind } from '../../pay/units.ts';
+import {
+  DatasetFileMissingError,
+  EDITION_RECORD_FILE,
+  datasetEntry,
+  ensureDatasetFile,
+  readEditionRecord,
+} from '../dataset.ts';
 
+export const SOURCE_IDS = ['wa-filing-fee'] as const;
+export const WA_FILING_FEE_DATASET = 'wa-filing-fee';
 export const WA_SCHEDULED_RACES_URL = 'https://voter.votewa.gov/ScheduledRaces.aspx';
 export const WA_FILING_FEE_STATUTE = 'RCW 29A.24.091';
 
@@ -336,3 +348,78 @@ export function toWaRegisterRecords(
   }
   return out;
 }
+
+const WA_FILING_FEE_TITLE_MAP: readonly TitleMapRow[] = Object.freeze([
+  { position: 'Mayor', office_type_id: 'mayor', title_contains: null },
+  { position: 'Councilmember', office_type_id: 'city-council', title_contains: null },
+  { position: 'Council Member', office_type_id: 'city-council', title_contains: null },
+  { position: 'City Council', office_type_id: 'city-council', title_contains: null },
+  { position: 'County Commissioner', office_type_id: 'county-commission', title_contains: null },
+  { position: 'County Councilmember', office_type_id: 'county-commission', title_contains: null },
+  { position: 'County Executive', office_type_id: 'county-executive', title_contains: null },
+  { position: 'Sheriff', office_type_id: 'sheriff', title_contains: null },
+  { position: 'County Assessor', office_type_id: 'county-assessor', title_contains: null },
+  { position: 'County Auditor', office_type_id: 'county-clerk', title_contains: null },
+  { position: 'County Clerk', office_type_id: 'county-clerk', title_contains: null },
+  { position: 'County Coroner', office_type_id: 'county-row-other', title_contains: 'Coroner' },
+  { position: 'Prosecuting Attorney', office_type_id: 'district-attorney', title_contains: null },
+  { position: 'County Treasurer', office_type_id: 'county-treasurer', title_contains: null },
+  { position: 'Superior Court Judge', office_type_id: 'trial-judge', title_contains: null },
+  { position: 'District Court Judge', office_type_id: 'trial-judge', title_contains: null },
+  { position: 'School Director', office_type_id: 'school-board', title_contains: null },
+  { position: 'Fire Commissioner', office_type_id: 'fire-district-board', title_contains: null },
+  { position: 'Port Commissioner', office_type_id: 'special-district-other', title_contains: null },
+  { position: 'PUD Commissioner', office_type_id: 'public-power-board', title_contains: null },
+]);
+
+async function* waFilingFeeRows(ctx: RunContext, state: string): AsyncIterable<RegisterRecord> {
+  if (state !== 'WA') return;
+  const editions = new Set<string>();
+  for await (const info of ctx.bucket.list(bucketKeys.datasetPrefix(WA_FILING_FEE_DATASET))) {
+    const parts = bucketKeyParts.dataset(info.key);
+    if (
+      parts !== null &&
+      info.key.endsWith(`/${EDITION_RECORD_FILE}`) &&
+      /^\d{4}$/.test(parts.edition)
+    ) {
+      editions.add(parts.edition);
+    }
+  }
+  for (const edition of [...editions].sort()) {
+    const record = await readEditionRecord(ctx, WA_FILING_FEE_DATASET, edition);
+    const file = record?.files[0];
+    if (record === null || file === undefined) continue;
+    const key = bucketKeys.dataset(WA_FILING_FEE_DATASET, edition, file.name);
+    const bytes = await ctx.bucket.getBytes(key);
+    if (bytes === null) throw new DatasetFileMissingError(key);
+    const raw = new TextDecoder('utf-8').decode(bytes);
+    const sourceUrl = file.url ?? record.source_url;
+    const parsed = file.name.toLowerCase().endsWith('.csv')
+      ? parseWaFilingFeeCsv(raw, { sourceUrl })
+      : parseWaFilingFeeHtml(raw, { sourceUrl });
+    yield* toWaRegisterRecords(parsed.records, Number(edition));
+  }
+}
+
+export const waFilingFeeRegister: PayRegister = {
+  id: WA_FILING_FEE_DATASET,
+  states: ['WA'],
+  async fetch(ctx): Promise<RegisterEdition | null> {
+    const edition = ctx.today.slice(0, 4);
+    const result = await ensureDatasetFile(ctx, {
+      dataset: WA_FILING_FEE_DATASET,
+      edition,
+      url: WA_SCHEDULED_RACES_URL,
+      file: `scheduled-races-${edition}.html`,
+    });
+    if (!('key' in result)) return null;
+    const use = datasetEntry(ctx, WA_FILING_FEE_DATASET, edition);
+    return {
+      edition: use.edition,
+      downloaded_on: use.downloaded_on,
+      source_url: use.source_url,
+    };
+  },
+  rows: (ctx, state) => waFilingFeeRows(ctx, state),
+  titleMap: () => Promise.resolve(WA_FILING_FEE_TITLE_MAP),
+};

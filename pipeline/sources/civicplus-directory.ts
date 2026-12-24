@@ -40,6 +40,8 @@ import type {
   HolderName,
 } from './state-local-rosters/types.ts';
 
+export const SOURCE_IDS = ['civicplus-directory'] as const;
+
 export const CIVICPLUS_DIRECTORY_KEY = 'civicplus-directory';
 
 /** Maximum un-seated governing-body rows accepted when the board's seat count is unknown. */

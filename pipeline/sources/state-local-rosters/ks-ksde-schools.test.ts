@@ -151,11 +151,11 @@ describe('ks-ksde-schools budget profile reader', () => {
     const ctx = fixtureContext({ bucket, fetcher, now: NOW });
 
     const res = await readKansasKsdeSchoolBoards(ctx, {
-      readPdf: async (bytes) => {
+      readPdf: (bytes) => {
         const tag = Buffer.from(bytes).toString('utf8');
-        if (tag.includes('usd-101')) return [USD_101_PAGE];
-        if (tag.includes('usd-309')) return [USD_309_PAGE];
-        return [USD_239_EMPTY_PAGE];
+        if (tag.includes('usd-101')) return Promise.resolve([USD_101_PAGE]);
+        if (tag.includes('usd-309')) return Promise.resolve([USD_309_PAGE]);
+        return Promise.resolve([USD_239_EMPTY_PAGE]);
       },
     });
 

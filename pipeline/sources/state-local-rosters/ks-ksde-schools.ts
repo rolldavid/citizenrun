@@ -147,12 +147,14 @@ export function parseKsdeOrgIndex(rawBody: string): KsdeDistrict[] | null {
   const seen = new Set<string>();
   const districts: KsdeDistrict[] = [];
 
+  const strField = (v: unknown): string =>
+    typeof v === 'string' || typeof v === 'number' ? String(v) : '';
   for (const entry of list) {
     if (entry === null || typeof entry !== 'object') continue;
     const rec = entry as Record<string, unknown>;
-    const rawOrgNo = String(rec['orgNo'] ?? rec['OrgNo'] ?? rec['org_no'] ?? '').trim();
-    const rawOrgName = String(
-      rec['orgName'] ?? rec['OrgName'] ?? rec['org_name'] ?? rec['name'] ?? '',
+    const rawOrgNo = strField(rec['orgNo'] ?? rec['OrgNo'] ?? rec['org_no']).trim();
+    const rawOrgName = strField(
+      rec['orgName'] ?? rec['OrgName'] ?? rec['org_name'] ?? rec['name'],
     ).trim();
 
     const numMatch = /^(?:D0?|USD\s*)?(\d{3})$/iu.exec(rawOrgNo);
@@ -374,8 +376,10 @@ export function parseKsdeProfileBoard(
   }
 
   const unitName = `${district.name} Unified School District ${district.usdNumber}`;
-  const rows: DirectoryRow[] = members.map((member) => {
-    const holder = holderName(member.name)!;
+  const rows: DirectoryRow[] = [];
+  for (const member of members) {
+    const holder = holderName(member.name);
+    if (holder === null) continue;
     const quoteParts = [
       `USD ${district.usdNumber} ${district.name}`,
       'Board Members',
@@ -383,25 +387,27 @@ export function parseKsdeProfileBoard(
       ...(member.role ? [member.role] : []),
       ...(member.seat ? [member.seat] : []),
     ];
-    return directoryRow({
-      directory: KS_KSDE_SCHOOL_BOARDS.key,
-      unit: {
-        state: 'KS',
-        name: unitName,
-        kind: 'school_district',
-        county: null,
-      },
-      officeTitle: 'Board of Education Member',
-      bodyName: 'Board of Education',
-      seat: member.seat,
-      holder,
-      role: member.role,
-      selection: 'elected',
-      sourceUrl: source.sourceUrl,
-      quote: quoteParts.join(' — '),
-      readOn: source.readOn,
-    });
-  });
+    rows.push(
+      directoryRow({
+        directory: KS_KSDE_SCHOOL_BOARDS.key,
+        unit: {
+          state: 'KS',
+          name: unitName,
+          kind: 'school_district',
+          county: null,
+        },
+        officeTitle: 'Board of Education Member',
+        bodyName: 'Board of Education',
+        seat: member.seat,
+        holder,
+        role: member.role,
+        selection: 'elected',
+        sourceUrl: source.sourceUrl,
+        quote: quoteParts.join(' — '),
+        readOn: source.readOn,
+      }),
+    );
+  }
 
   rows.sort(
     (a, b) =>

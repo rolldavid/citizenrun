@@ -6,9 +6,15 @@
 // columns so zero PII persists in output records.
 import { parse as parseCsvSync } from 'csv-parse/sync';
 import { looksPersonal } from '@citizenrun/shared';
-import type { RegisterRecord } from '../../pay/register.ts';
+import { bucketKeyParts, bucketKeys } from '../../lib/bucket.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import type { TitleMapRow } from '../../pay/group.ts';
+import type { PayRegister, RegisterRecord } from '../../pay/register.ts';
 import type { UnitKind } from '../../pay/units.ts';
+import { DatasetFileMissingError, EDITION_RECORD_FILE, readEditionRecord } from '../dataset.ts';
 
+export const SOURCE_IDS = ['transparent-utah'] as const;
+export const TRANSPARENT_UTAH_DATASET = 'transparent-utah';
 export const TRANSPARENT_UTAH_URL = 'https://old.transparent.utah.gov/entity_comp.php';
 export const TRANSPARENT_UTAH_LICENSE = 'CC BY 4.0';
 
@@ -526,3 +532,65 @@ export function toUtahRegisterRecords(records: readonly TransparentUtahRecord[])
   }
   return out;
 }
+
+const TRANSPARENT_UTAH_TITLE_MAP: readonly TitleMapRow[] = Object.freeze([
+  { position: 'Mayor', office_type_id: 'mayor', title_contains: null },
+  { position: 'Council Member', office_type_id: 'city-council', title_contains: null },
+  { position: 'City Council Member', office_type_id: 'city-council', title_contains: null },
+  { position: 'County Commissioner', office_type_id: 'county-commission', title_contains: null },
+  { position: 'County Council Member', office_type_id: 'county-commission', title_contains: null },
+  { position: 'Sheriff', office_type_id: 'sheriff', title_contains: null },
+  { position: 'County Clerk', office_type_id: 'county-clerk', title_contains: null },
+  { position: 'County Auditor', office_type_id: 'county-row-other', title_contains: 'Auditor' },
+  { position: 'County Treasurer', office_type_id: 'county-treasurer', title_contains: null },
+  { position: 'County Assessor', office_type_id: 'county-assessor', title_contains: null },
+  { position: 'County Recorder', office_type_id: 'county-row-other', title_contains: 'Recorder' },
+  { position: 'County Attorney', office_type_id: 'district-attorney', title_contains: null },
+  { position: 'County Surveyor', office_type_id: 'county-row-other', title_contains: 'Surveyor' },
+  { position: 'School Board Member', office_type_id: 'school-board', title_contains: null },
+  { position: 'Board of Education Member', office_type_id: 'school-board', title_contains: null },
+]);
+
+async function* transparentUtahRows(ctx: RunContext, state: string): AsyncIterable<RegisterRecord> {
+  if (state !== 'UT') return;
+  const editions = new Set<string>();
+  for await (const info of ctx.bucket.list(bucketKeys.datasetPrefix(TRANSPARENT_UTAH_DATASET))) {
+    const parts = bucketKeyParts.dataset(info.key);
+    if (
+      parts !== null &&
+      info.key.endsWith(`/${EDITION_RECORD_FILE}`) &&
+      /^\d{4}$/.test(parts.edition)
+    ) {
+      editions.add(parts.edition);
+    }
+  }
+  for (const edition of [...editions].sort()) {
+    const record = await readEditionRecord(ctx, TRANSPARENT_UTAH_DATASET, edition);
+    if (record === null) continue;
+    for (const file of record.files) {
+      const key = bucketKeys.dataset(TRANSPARENT_UTAH_DATASET, edition, file.name);
+      const bytes = await ctx.bucket.getBytes(key);
+      if (bytes === null) throw new DatasetFileMissingError(key);
+      const text = new TextDecoder('utf-8').decode(bytes);
+      const sourceUrl = file.url ?? record.source_url;
+      const parsed = file.name.toLowerCase().endsWith('.json')
+        ? parseTransparentUtahJson(
+            JSON.parse(text) as readonly Readonly<Record<string, unknown>>[],
+            {
+              fiscalYear: Number(edition),
+              sourceUrl,
+            },
+          )
+        : parseTransparentUtahCsv(text, { fiscalYear: Number(edition), sourceUrl });
+      yield* toUtahRegisterRecords(parsed.records);
+    }
+  }
+}
+
+export const transparentUtahRegister: PayRegister = {
+  id: TRANSPARENT_UTAH_DATASET,
+  states: ['UT'],
+  fetch: () => Promise.resolve(null),
+  rows: (ctx, state) => transparentUtahRows(ctx, state),
+  titleMap: () => Promise.resolve(TRANSPARENT_UTAH_TITLE_MAP),
+};

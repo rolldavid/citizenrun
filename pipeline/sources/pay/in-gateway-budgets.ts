@@ -7,8 +7,15 @@
 // Explicitly refuses Form 100R employee compensation files.
 import { parse as parseCsvSync } from 'csv-parse/sync';
 import { looksPersonal } from '@citizenrun/shared';
+import { bucketKeyParts, bucketKeys } from '../../lib/bucket.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import type { TitleMapRow } from '../../pay/group.ts';
+import type { PayRegister, RegisterRecord } from '../../pay/register.ts';
 import type { UnitKind } from '../../pay/units.ts';
+import { DatasetFileMissingError, EDITION_RECORD_FILE, readEditionRecord } from '../dataset.ts';
 
+export const SOURCE_IDS = ['in-gateway-budgets'] as const;
+export const IN_GATEWAY_BUDGETS_DATASET = 'in-gateway-budgets';
 export const IN_GATEWAY_DOWNLOAD_URL = 'https://gateway.ifionline.org/public/download.aspx';
 
 export type InBudgetOffice = 'trustee' | 'township_board' | 'council' | 'clerk_treasurer';
@@ -413,3 +420,80 @@ export function parseInGatewayForm1Text(
   });
   return parseInGatewayForm1Rows(parsed, opts);
 }
+
+/**
+ * Converts single-seat Form 1 budgeted compensation records (`trustee`, `clerk_treasurer`) into
+ * pipeline `RegisterRecord` entries. Multi-seat body totals (`township_board`, `council`) are
+ * never divided and are omitted here so board line totals are never misrepresented as per-seat pay.
+ */
+export function toInGatewayBudgetRegisterRecords(
+  records: readonly InGatewayBudgetRecord[],
+): RegisterRecord[] {
+  const out: RegisterRecord[] = [];
+  for (const record of records) {
+    if (record.isBodyTotal) continue;
+    out.push({
+      year: record.budgetYear,
+      unit: {
+        name: record.unitName,
+        county: record.county,
+        kind: record.unitKind,
+      },
+      position: record.officeLabel,
+      annual_observed: true,
+      rate: {
+        kind: 'salary',
+        amount_cents: record.amountCents,
+        period: 'year',
+      },
+      paid_cents: null,
+      health_cents: null,
+      retirement_cents: null,
+      source_url: record.sourceUrl,
+    });
+  }
+  return out;
+}
+
+const IN_GATEWAY_BUDGETS_TITLE_MAP: readonly TitleMapRow[] = Object.freeze([
+  { position: 'Township Trustee', office_type_id: 'township-officer', title_contains: 'Trustee' },
+  { position: 'Clerk-Treasurer', office_type_id: 'city-officer', title_contains: 'Clerk' },
+]);
+
+async function* inGatewayBudgetRows(ctx: RunContext, state: string): AsyncIterable<RegisterRecord> {
+  if (state !== 'IN') return;
+  const editions = new Set<string>();
+  for await (const info of ctx.bucket.list(bucketKeys.datasetPrefix(IN_GATEWAY_BUDGETS_DATASET))) {
+    const parts = bucketKeyParts.dataset(info.key);
+    if (
+      parts !== null &&
+      info.key.endsWith(`/${EDITION_RECORD_FILE}`) &&
+      /^\d{4}$/.test(parts.edition)
+    ) {
+      editions.add(parts.edition);
+    }
+  }
+  for (const edition of [...editions].sort()) {
+    const record = await readEditionRecord(ctx, IN_GATEWAY_BUDGETS_DATASET, edition);
+    if (record === null) continue;
+    for (const file of record.files) {
+      const key = bucketKeys.dataset(IN_GATEWAY_BUDGETS_DATASET, edition, file.name);
+      const bytes = await ctx.bucket.getBytes(key);
+      if (bytes === null) throw new DatasetFileMissingError(key);
+      const text = new TextDecoder('utf-8').decode(bytes);
+      const parsed = parseInGatewayForm1Text(text, {
+        budgetYear: Number(edition),
+        sourceUrl: file.url ?? record.source_url,
+      });
+      yield* toInGatewayBudgetRegisterRecords(parsed.records);
+    }
+  }
+}
+
+export const inGatewayBudgetsRegister: PayRegister = {
+  id: IN_GATEWAY_BUDGETS_DATASET,
+  states: ['IN'],
+  fetch: () => Promise.resolve(null),
+  rows: (ctx, state) => inGatewayBudgetRows(ctx, state),
+  titleMap: () => Promise.resolve(IN_GATEWAY_BUDGETS_TITLE_MAP),
+};

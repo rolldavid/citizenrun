@@ -326,9 +326,10 @@ describe('tx-tml municipal officials reader', () => {
   it('extracts WebForms fields, builds title-filtered POST payloads, and paginates end-to-end', async () => {
     const form = extractTmlWebForm(SEARCH_PAGE_HTML);
     expect(form).not.toBeNull();
-    expect(form?.titleSelectName).toBe('ctl00$TemplateBody$TitleList');
-    expect(form?.findButtonName).toBe('ctl00$TemplateBody$btnFind');
-    const body = buildTmlPostBody(form!, {
+    if (form === null) return;
+    expect(form.titleSelectName).toBe('ctl00$TemplateBody$TitleList');
+    expect(form.findButtonName).toBe('ctl00$TemplateBody$btnFind');
+    const body = buildTmlPostBody(form, {
       titleCodes: TX_TML_ELECTED_TITLE_CODES,
       clickFind: true,
     });
@@ -354,11 +355,11 @@ describe('tx-tml municipal officials reader', () => {
     let idx = 0;
 
     const result = await readTexasTmlMunicipal(ctx, {
-      fetchHtml: async (url, formBody) => {
+      fetchHtml: (url, formBody) => {
         requests.push(formBody);
         const html = responses[idx] ?? RESULT_PAGE_2_HTML;
         idx += 1;
-        return { kind: 'ok', html, finalUrl: url };
+        return Promise.resolve({ kind: 'ok', html, finalUrl: url });
       },
     });
 

@@ -18,6 +18,8 @@ import {
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
 
+export const SOURCE_IDS = ['smartresults'] as const;
+
 const SOURCE_NAME = 'smartresults';
 
 export const SMART_RESULTS_HOST = 'livevoterturnout.com';

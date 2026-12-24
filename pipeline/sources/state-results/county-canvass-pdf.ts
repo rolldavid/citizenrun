@@ -7,6 +7,8 @@ import { ContestAccumulator, cleanCell, sortTallies } from './read.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
 
+export const SOURCE_IDS = ['county-canvass-pdf'] as const;
+
 const DEFAULT_SOURCE = 'county-canvass-pdf';
 
 export type CanvassVendor = 'electionware' | 'dominion' | 'hart' | 'unknown';

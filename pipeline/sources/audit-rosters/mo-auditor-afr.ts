@@ -22,6 +22,8 @@ import {
   type AuditOfficerExtractionResult,
 } from './officer-page-extract.ts';
 
+export const SOURCE_IDS = ['mo-afr-audit'] as const;
+
 export const MO_AUDITOR_AFR_KEY = 'mo-auditor-afr';
 export const MO_AUDITOR_SEARCH_URL = 'https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports';
 export const MO_AUDITOR_BASE_URL = 'https://auditor.mo.gov';

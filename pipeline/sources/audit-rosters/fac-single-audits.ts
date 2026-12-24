@@ -24,6 +24,8 @@ import {
   type AuditOfficerExtractionResult,
 } from './officer-page-extract.ts';
 
+export const SOURCE_IDS = ['fac-single-audit'] as const;
+
 export const FAC_SINGLE_AUDITS_KEY = 'fac-single-audits';
 export const FAC_GENERAL_API_URL = 'https://api.fac.gov/general';
 export const FAC_REPORT_PDF_BASE_URL = 'https://app.fac.gov/dissemination/report/pdf';

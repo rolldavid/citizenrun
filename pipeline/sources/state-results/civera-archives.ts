@@ -21,6 +21,8 @@ import { downloadExport } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsSourceId, StateResultsSource, StoredExport } from './types.ts';
 
+export const SOURCE_IDS = ['civera-archives'] as const;
+
 export type CiveraArchiveVersion = 'v1' | 'v2';
 
 export type CiveraArchiveConfig = {

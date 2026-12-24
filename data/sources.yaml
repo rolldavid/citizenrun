@@ -11273,7 +11273,7 @@
   state: CO
   hosts: [tracer.sos.colorado.gov]
   fetch_class: adapter
-  notes: 'Adapter class single_file over the yearly exports of TRACER''s candidate search, one per election year. Columns: CandidateName, Party, ElectionYear, Jurisdiction, Office, District, CampaignStatus, CandidateStatus, CandidateID; personal-data columns: none.'
+  notes: "Adapter class single_file over the yearly exports of TRACER's candidate search, one per election year. Columns: CandidateName, Party, ElectionYear, Jurisdiction, Office, District, CampaignStatus, CandidateStatus, CandidateID; personal-data columns: none."
   recipe: co-tracer-candidates-export
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
@@ -16702,7 +16702,7 @@
   attribution: 'Indiana Gateway for Government Units'
   robots_checked_on: 2026-12-06
   ci_status: unknown
-  notes: "Opened 2026-12-06: robots.txt answered 404 (every path allowed). The report builder serves Form 100R compensation tables through ASP.NET postbacks per unit and year; unblocked from ToS-boilerplate refusal and ready for a dedicated postback reader."
+  notes: 'Opened 2026-12-06: robots.txt answered 404 (every path allowed). The report builder serves Form 100R compensation tables through ASP.NET postbacks per unit and year; unblocked from ToS-boilerplate refusal and ready for a dedicated postback reader.'
   state: IN
   robots_decisions:
     - url: 'https://gateway.ifionline.org/report_builder/Default2.aspx?rptType=employComp&rptVer=a'
@@ -60079,3 +60079,322 @@
   notes: 'Reads the KSDE annual district index and each Unified School District Profile PDF (excluding appointed USD 207 Fort Leavenworth), accepting boards with 5 to 7 clean member names and stripping all personal contact fields in memory.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-voter-focus
+  kind: crawl_host
+  name: 'Florida Voter Focus County Officeholders'
+  publisher: 'VR Systems, for Florida county supervisors of elections'
+  url: https://www.voterfocus.com/OfficeHolders/WHOfficesResult.php
+  terms_url: https://www.voterfocus.com/
+  terms_read_on: 2026-12-24
+  basis: 'Public county officeholder tables published without sign-in by Florida county supervisors of elections on voterfocus.com. Skips held/refused counties and strips all personal contact fields in memory.'
+  licence_spdx: null
+  attribution: 'Florida County Supervisors of Elections (Voter Focus)'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: FL
+  hosts: [www.voterfocus.com]
+  fetch_class: crawl
+  notes: 'Reads non-held Florida county Voter Focus officeholder pages, filtering out stale municipal rows, state/federal offices, staff, and all contact PII in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: civicplus-directory
+  kind: crawl_host
+  name: 'CivicPlus Municipal and County Directory Endpoints'
+  publisher: 'Local governments publishing public directories on CivicPlus'
+  url: https://cityofbethel.org/m/directory
+  terms_url: https://www.civicplus.com/terms-of-use/
+  terms_read_on: 2026-12-24
+  basis: 'Public local government directory pages served at /m/directory on validated municipal and county websites without login. Extracts only elected governing-body members and strips contact PII in memory.'
+  licence_spdx: null
+  attribution: 'Local governments publishing public directories on CivicPlus'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  fetch_class: crawl
+  notes: 'URL pattern: per unit, https://<host>/m/directory from data/civicplus-directories.json. Enforces governing-body title allowlist and unseated member caps while stripping contact fields in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: onboardgov
+  kind: crawl_host
+  name: 'OnBoardGOV Public Boards and Commissions Rosters'
+  publisher: 'Local governments publishing public boards on OnBoardGOV'
+  url: https://boards.charlottesville.gov/board-members/
+  terms_url: https://www.onboardgov.com/
+  terms_read_on: 2026-12-24
+  basis: 'Public boards-and-commissions portals served without sign-in on local government OnBoardGOV subdomains. Retains only seats explicitly marked elected and strips all personal contact fields in memory.'
+  licence_spdx: null
+  attribution: 'Local governments publishing public board rosters on OnBoardGOV'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  fetch_class: crawl
+  notes: 'URL pattern: per tenant, https://<host>/board-members/ from data/onboardgov-tenants.json. Rejects appointed and unknown selection rows and strips contact PII in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fac-single-audit
+  kind: dataset
+  name: 'Federal Audit Clearinghouse Single Audit Local Government Reports'
+  publisher: 'U.S. General Services Administration (Federal Audit Clearinghouse)'
+  url: https://api.fac.gov/general
+  terms_url: https://www.fac.gov/data/
+  terms_read_on: 2026-12-24
+  basis: 'U.S. federal government public-domain Single Audit dissemination index and report PDFs published under 2 CFR Part 200. Extracts governing-body officer listings while discarding preparer and contact PII in memory.'
+  licence_spdx: CC0-1.0
+  attribution: 'Federal Audit Clearinghouse (U.S. General Services Administration)'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  hosts: [api.fac.gov, app.fac.gov]
+  fetch_class: api
+  credit: false
+  notes: 'Queries FAC PostgREST general index filtered to Local entities and reads public report PDFs from app.fac.gov, stripping all auditee and auditor contact fields in memory.'
+  cadence: monthly
+  schedule: { none: 'Read by the audit-roster adapters; scheduled batch rollout pending.' }
+
+- id: nc-lgc-audit
+  kind: crawl_host
+  name: 'North Carolina LGC Stamped Local Government Audit Reports'
+  publisher: 'North Carolina Department of State Treasurer (Local Government Commission)'
+  url: https://logos.nctreasurer.gov/Audit/StampedAuditFiles/StampedAuditFilesGrid_Read
+  terms_url: https://www.nctreasurer.gov/
+  terms_read_on: 2026-12-24
+  basis: 'Public stamped annual audit filings of North Carolina counties, municipalities, and special districts published by the Local Government Commission. Extracts governing-body roster pages and discards contact PII in memory.'
+  licence_spdx: null
+  attribution: 'North Carolina Department of State Treasurer, Local Government Commission'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: NC
+  hosts: [logos.nctreasurer.gov, www.nctreasurer.gov]
+  fetch_class: adapter
+  notes: 'Reads the LGC Stamped Audit grid index and extracts governing-body officer pages from stamped audit PDFs while stripping CPA and contact fields in memory.'
+  cadence: monthly
+  schedule: { none: 'Read by the audit-roster adapters; scheduled batch rollout pending.' }
+
+- id: mo-afr-audit
+  kind: crawl_host
+  name: 'Missouri State Auditor Local Government Annual Financial Reports'
+  publisher: 'Missouri State Auditor'
+  url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports
+  terms_url: https://auditor.mo.gov/
+  terms_read_on: 2026-12-24
+  basis: 'Public annual financial report filings of Missouri political subdivisions and special districts published online by the Missouri State Auditor. Extracts governing-board officer pages and strips contact PII in memory.'
+  licence_spdx: null
+  attribution: 'Missouri State Auditor'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MO
+  hosts: [auditor.mo.gov, www.auditor.mo.gov]
+  fetch_class: adapter
+  notes: 'Reads the Missouri State Auditor LocalGov report index and extracts board member listings from public PDF/XLSX financial filings while stripping contact fields in memory.'
+  cadence: monthly
+  schedule: { none: 'Read by the audit-roster adapters; scheduled batch rollout pending.' }
+
+- id: wa-filing-fee
+  kind: dataset
+  name: 'Washington Scheduled Races Filing-Fee Salary Schedule'
+  publisher: 'Washington Secretary of State'
+  url: https://voter.votewa.gov/ScheduledRaces.aspx
+  terms_url: https://www.sos.wa.gov/about-office/privacy-policy
+  terms_read_on: 2026-12-24
+  basis: 'Public Scheduled Races filing-fee schedule published by the Washington Secretary of State. Under RCW 29A.24.091, fees above $10 equal 1% of fixed annual salary; incumbent names and contact fields are never read.'
+  licence_spdx: null
+  attribution: 'Washington Secretary of State'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: WA
+  hosts: [voter.votewa.gov]
+  fetch_class: dataset
+  credit: false
+  notes: 'Derives annual office salaries strictly for races with filing fees exceeding $10.00 (RCW 29A.24.091); excludes zero and flat $10 fees and never reads incumbent names or contact columns.'
+  cadence: yearly
+  schedule: { workflow: pipeline-daily.yml, job: pay, cron: '0 6 * * *' }
+
+- id: in-gateway-budgets
+  kind: dataset
+  name: 'Indiana Gateway Form 1 Line-Item Budget Estimates'
+  publisher: 'Indiana Department of Local Government Finance'
+  url: https://gateway.ifionline.org/public/download.aspx
+  terms_url: https://gateway.ifionline.org/
+  terms_read_on: 2026-12-24
+  basis: 'Public Form 1 local-unit line-item budget estimates published on Indiana Gateway. Reads budgeted officer compensation lines without employee names; refuses Form 100R employee payroll files.'
+  licence_spdx: null
+  attribution: 'Indiana Department of Local Government Finance (Indiana Gateway)'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: IN
+  hosts: [gateway.ifionline.org]
+  fetch_class: dataset
+  credit: false
+  notes: 'Reads Form 1 line-item budget CSV/TSV files for single-seat elected township trustees and clerk-treasurers; sums split fund lines and never divides multi-seat board totals.'
+  cadence: yearly
+  schedule: { workflow: pipeline-daily.yml, job: pay, cron: '0 6 * * *' }
+
+- id: transparent-utah
+  kind: dataset
+  name: 'Transparent Utah Local Government Compensation Exports'
+  publisher: 'Utah Office of the State Auditor'
+  url: https://old.transparent.utah.gov/entity_comp.php
+  terms_url: https://transparent.utah.gov/
+  terms_read_on: 2026-12-24
+  basis: 'Public local government compensation data published by the Utah Office of the State Auditor under CC BY 4.0. Filters strictly to 12 elected local office categories and discards all employee names, IDs, and contact fields in memory.'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Transparent Utah, Utah Office of the State Auditor (CC BY 4.0)'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: UT
+  hosts: [old.transparent.utah.gov]
+  fetch_class: dataset
+  credit: false
+  notes: 'Reads seeded Transparent Utah CSV/JSON exports filtered strictly to elected local positions; rejects appointed staff and never retains employee names or contact fields.'
+  cadence: yearly
+  schedule: { workflow: pipeline-daily.yml, job: pay, cron: '0 6 * * *' }
+
+- id: county-canvass-pdf
+  kind: crawl_host
+  name: 'County Official Canvass Summary PDFs (Electionware / Dominion / Hart)'
+  publisher: 'County election offices publishing official canvass summary PDFs'
+  url: https://www.eac.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official post-canvass election summary PDFs published by county election authorities. Enforces certified-canvass and arithmetic self-verification guards.'
+  licence_spdx: null
+  attribution: 'County election offices'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  fetch_class: adapter
+  notes: 'URL pattern: per county official canvass PDF on validated county election websites. Rejects unofficial/preliminary election-night tallies and arithmetic mismatches.'
+  cadence: on_publication
+  publication: { name: 'Certified county election canvass', every_days: 730 }
+  schedule: { none: 'Shared county canvass PDF parser invoked by state results adapters.' }
+
+- id: ne-county-results
+  kind: crawl_host
+  name: 'Nebraska County Election Results Archive'
+  publisher: 'Nebraska Secretary of State and Nebraska County Election Offices'
+  url: https://countyelectionresults.nebraska.gov/
+  terms_url: https://sos.nebraska.gov/
+  terms_read_on: 2026-12-24
+  basis: 'Public official county election result HTML tables and canvass PDFs indexed by the Nebraska Secretary of State across 87 counties.'
+  licence_spdx: null
+  attribution: 'Nebraska Secretary of State and County Election Offices'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: NE
+  hosts: [countyelectionresults.nebraska.gov]
+  results_host: true
+  fetch_class: adapter
+  notes: 'Discovers official county result links from countyelectionresults.nebraska.gov, parses county HTML tables, and delegates PDF canvasses to the county canvass PDF parser.'
+  cadence: on_publication
+  publication: { name: 'Nebraska certified county election results', every_days: 730 }
+  schedule: { none: 'Read by the Nebraska county results adapter.' }
+
+- id: civera-archives
+  kind: crawl_host
+  name: 'Public ElectionStats / Civera Election Archives'
+  publisher: 'State and county election offices publishing public ElectionStats archives'
+  url: https://electionstats.state.ma.us/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public official historical election archives running ElectionStats/Civera v1 and v2 on government-operated domains. Explicitly blocks Civera staging hosts (*.elstats2.civera.com).'
+  licence_spdx: null
+  attribution: 'State and county election offices (ElectionStats archives)'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  fetch_class: adapter
+  notes: 'URL pattern: per public ElectionStats archive host. Supports v2 CSV downloads and v1 HTML search pages while rejecting staging hosts and non-candidate summary rows.'
+  cadence: on_publication
+  publication: { name: 'Certified ElectionStats archive update', every_days: 730 }
+  schedule: { none: 'Shared ElectionStats/Civera reader invoked by archive adapters.' }
+
+- id: smartresults
+  kind: crawl_host
+  name: 'SmartResults Official County Election Summary Exports'
+  publisher: 'County election offices publishing official summaries on livevoterturnout.com'
+  url: https://www.livevoterturnout.com/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public official XML and CSV election summary exports published by county election offices via SmartResults. Enforces explicit official/certified status checks.'
+  licence_spdx: null
+  attribution: 'County election offices (SmartResults)'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  hosts: [livevoterturnout.com, www.livevoterturnout.com]
+  results_host: true
+  fetch_class: adapter
+  notes: 'Parses SmartResults summary XML and CSV exports, preserving vote-for counts and rejecting unofficial election-night feeds when requireOfficial is enabled.'
+  cadence: on_publication
+  publication: { name: 'Certified SmartResults county summary', every_days: 730 }
+  schedule: { none: 'Shared SmartResults parser invoked by county results adapters.' }
+
+- id: il-regional-enr
+  kind: crawl_host
+  name: 'Illinois Regional Election Results Portals (Liberty, GBS, Platinum)'
+  publisher: 'Illinois County Clerks and Election Commissions'
+  url: https://results.gbsvote.com/manifest.json
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public official election summary reports published by Illinois county election authorities on Liberty Systems, GBS Vote, and Platinum Technology Resource portals.'
+  licence_spdx: null
+  attribution: 'Illinois County Clerks and Election Commissions'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: IL
+  hosts: [accessliberty.com, results.gbsvote.com, platinumelectionresults.com]
+  results_host: true
+  fetch_class: adapter
+  notes: 'Parses official/certified Illinois regional election summaries across accessliberty.com, results.gbsvote.com, and platinumelectionresults.com.'
+  cadence: on_publication
+  publication: { name: 'Illinois certified county election results', every_days: 730 }
+  schedule: { none: 'Read by the Illinois regional ENR results adapters.' }
+
+- id: bond-official-statements
+  kind: crawl_host
+  name: 'Public Municipal Bond Official-Statement Advisor Portals'
+  publisher: 'Public municipal financial advisor Official Statement portals'
+  url: https://www.fiscaladvisors.com/official-statements/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Unauthenticated public municipal bond Official Statements and Preliminary Official Statements listing local governing boards. Enforces freshness guards and strips contact PII in memory.'
+  licence_spdx: null
+  attribution: 'Local government issuers via public municipal bond Official Statements'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  hosts:
+    [
+      www.fiscaladvisors.com,
+      capmark.org,
+      munistat.com,
+      www.ehlers-inc.com,
+      www.speerfinancial.com,
+      samco.postos.com,
+    ]
+  fetch_class: crawl
+  notes: 'Extracts governing-body member tables from public municipal bond OS/POS PDFs across public advisor portals while excluding bond counsel, staff, and all contact PII.'
+  cadence: monthly
+  schedule: { none: 'Read by the bond Official Statement roster extractor.' }
+
+- id: statutory-notices
+  kind: crawl_host
+  name: 'Statewide Statutory Public Notice Portals'
+  publisher: 'State and press-association public notice portals'
+  url: https://www.utah.gov/pmn/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statutory notices (Notices of Non-Election, Certificates of Election, Official Canvasses, Organizational Meetings, Oaths of Office) published online under state public-notice statutes. Enforces full-name, county+state disambiguation, freshness, and zero-PII guards.'
+  licence_spdx: null
+  attribution: 'Statewide public notice portals'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  fetch_class: crawl
+  notes: 'URL pattern: statewide public notice portals across UT, SD, MO, KS, NE, IL, MN, OH, WI, ID, NY, and PA. Strips all personal contact data in memory.'
+  cadence: weekly
+  schedule: { none: 'Read by the statutory public-notice official extractor.' }

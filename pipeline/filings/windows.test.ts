@@ -230,11 +230,14 @@ describe('windowsFromTracks', () => {
         electionDate: '2027-05-04',
       },
     ]);
-    expect(isOpen(windows[0]!, '2026-10-06')).toBe(true);
-    expect(isOpen(windows[0]!, '2026-10-05')).toBe(false);
-    expect(isOpen(windows[0]!, '2027-01-05')).toBe(true);
-    expect(isOpen(windows[0]!, '2027-01-12')).toBe(true);
-    expect(isOpen(windows[0]!, '2027-01-13')).toBe(false);
+    const first = windows[0];
+    expect(first).toBeDefined();
+    if (first === undefined) return;
+    expect(isOpen(first, '2026-10-06')).toBe(true);
+    expect(isOpen(first, '2026-10-05')).toBe(false);
+    expect(isOpen(first, '2027-01-05')).toBe(true);
+    expect(isOpen(first, '2027-01-12')).toBe(true);
+    expect(isOpen(first, '2027-01-13')).toBe(false);
   });
 
   it('gives no window for a track with a null closing date or an unlisted office', () => {

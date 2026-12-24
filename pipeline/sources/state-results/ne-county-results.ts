@@ -22,6 +22,8 @@ import { ContestAccumulator, cleanCell, decodeText, sortTallies } from './read.t
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
 
+export const SOURCE_IDS = ['ne-county-results'] as const;
+
 export const NE_COUNTY_SOURCE_ID = 'ne-county-results' as const;
 export const NE_COUNTY_INDEX_URL = 'https://countyelectionresults.nebraska.gov/';
 export const NE_COUNTY_INDEX_HOST = 'countyelectionresults.nebraska.gov';

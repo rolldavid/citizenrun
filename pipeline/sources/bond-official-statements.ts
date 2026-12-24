@@ -7,6 +7,8 @@ import { hasOrganisationWord, looksPersonal, parseName } from '@citizenrun/share
 import { load } from 'cheerio';
 import { z } from 'zod';
 
+export const SOURCE_IDS = ['bond-official-statements'] as const;
+
 /** Calendar date in ISO `YYYY-MM-DD` form. */
 export type IsoDate = string;
 

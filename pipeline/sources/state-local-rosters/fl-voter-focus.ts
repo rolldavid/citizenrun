@@ -37,6 +37,8 @@ import type {
   HolderName,
 } from './types.ts';
 
+export const SOURCE_IDS = ['fl-voter-focus'] as const;
+
 export const FL_VOTER_FOCUS_KEY = 'fl-voter-focus';
 export const FL_VOTER_FOCUS_BASE_URL =
   'https://www.voterfocus.com/OfficeHolders/WHOfficesResult.php';
@@ -655,5 +657,68 @@ export async function readFlVoterFocusCounty(
     refused: [],
     failed: [],
     unreadLines: parsed.unread,
+  };
+}
+
+/**
+ * Reads all non-held Florida Voter Focus county pages (`pass`, `overlay_first`, `untested`)
+ * and aggregates their normalized rows into a single `DirectoryRead`.
+ */
+export async function readFlVoterFocus(
+  ctx: RunContext,
+  opts: { readonly counties?: readonly FlVoterFocusCounty[] } = {},
+): Promise<DirectoryRead> {
+  const targets = (opts.counties ?? FL_VOTER_FOCUS_COUNTIES).filter(
+    (entry) => entry.gate !== 'refused_county' && entry.gate !== 'stale' && entry.gate !== 'empty',
+  );
+  const allRows: DirectoryRow[] = [];
+  const refused: string[] = [];
+  const failed: string[] = [];
+  const unreadLines: string[] = [];
+  let documents = 0;
+  let droppedContact = 0;
+
+  for (const entry of targets) {
+    const read = await readFlVoterFocusCounty(ctx, entry.slug);
+    if (read.kind === 'ok') {
+      allRows.push(...read.rows);
+      documents += read.counts.documents;
+      droppedContact += read.counts.droppedContact;
+      unreadLines.push(...read.unreadLines);
+    } else if (read.kind === 'refused') {
+      refused.push(read.url);
+    } else if (read.kind === 'deferred') {
+      break;
+    } else if (read.kind === 'fetch_error' || read.kind === 'format') {
+      failed.push(read.url);
+    }
+  }
+
+  if (allRows.length === 0) {
+    if (refused.length > 0 && failed.length === 0) {
+      return {
+        kind: 'refused',
+        directory: FL_VOTER_FOCUS_KEY,
+        url: FL_VOTER_FOCUS_BASE_URL,
+        status: null,
+      };
+    }
+    return { kind: 'format', directory: FL_VOTER_FOCUS_KEY, url: FL_VOTER_FOCUS_BASE_URL };
+  }
+
+  const cleaned = cleanRows(allRows);
+  return {
+    kind: 'ok',
+    directory: FL_VOTER_FOCUS_KEY,
+    rows: cleaned.rows,
+    counts: countsOf(
+      cleaned.rows,
+      documents,
+      droppedContact + cleaned.droppedContact,
+      unreadLines.length,
+    ),
+    refused,
+    failed,
+    unreadLines,
   };
 }

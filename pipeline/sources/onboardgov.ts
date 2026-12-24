@@ -38,6 +38,8 @@ import type {
   HolderName,
 } from './state-local-rosters/types.ts';
 
+export const SOURCE_IDS = ['onboardgov'] as const;
+
 export const ONBOARDGOV_KEY = 'onboardgov';
 
 const MAX_BYTES = 5_000_000;

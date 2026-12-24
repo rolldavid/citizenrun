@@ -5,6 +5,8 @@
 // freshness enforcement (publishedDate >= lastElectionDate), and in-memory PII stripping.
 import { hasOrganisationWord, looksPersonal, parseName } from '@citizenrun/shared';
 
+export const SOURCE_IDS = ['statutory-notices'] as const;
+
 /** Calendar date in ISO `YYYY-MM-DD` form. */
 export type IsoDate = string;
 
