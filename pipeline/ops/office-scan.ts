@@ -902,10 +902,16 @@ export async function publishPriorities(
           });
         }
         reports.push('| ' + summary(feedback.plan).join(' | ') + ' |');
-      } catch {
+      } catch (error) {
         // A missing or damaged method ledger cannot block evidence collection or erase its history.
         unavailable.push(code);
-        ctx.log.warn('collection.plan_unavailable', { state: code });
+        ctx.log.warn('collection.plan_unavailable', {
+          state: code,
+          errorClass: error instanceof Error ? error.name.slice(0, 100) : 'UnknownError',
+          errorMessage: (error instanceof Error ? error.message : String(error))
+            .replace(/https?:\/\/\S+/gu, '[url]')
+            .slice(0, 300),
+        });
       }
     }
     if (code === 'US') continue;
@@ -972,7 +978,7 @@ export async function publishPriorities(
   });
   const dispatchMetrics = summarizeBudgetedDispatch(nationalSchedule);
   const prioritizedOrder = orderWorkBySchedule(order, nationalSchedule);
-  if (!unavailable.length && !incomplete.length && !missing.length && prioritizedOrder.length) {
+  if (prioritizedOrder.length) {
     try {
       const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
       if (active?.version === version)
@@ -1079,7 +1085,7 @@ export async function publishPriorities(
     topCmsPatterns: 20,
     topResultsStates: 15,
   });
-  if (!unavailable.length && !incomplete.length) {
+  if (reports.length) {
     try {
       const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
       if (active?.version === version) {
