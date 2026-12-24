@@ -64,7 +64,7 @@ export function SignUpPrompt({
   providers,
   onMethod,
   onLogIn,
-  testID = 'sign-up-prompt',
+  testID = 'signup.prompt',
 }: SignUpPromptProps): JSX.Element {
   const { t } = useTranslation(['common', 'auth']);
   const { breakpoint } = useBreakpoint();

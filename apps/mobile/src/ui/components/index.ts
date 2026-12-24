@@ -97,6 +97,7 @@ export * from './pill';
 export * from './hero';
 export * from './featured-card';
 export * from './fact-tile';
+export * from './fact-tiles';
 export * from './group-card';
 // C-ProgressRing's and C-ProgressCard's files also export the arc and the frame they share with
 // the deadline components; `@/ui` takes the components alone.

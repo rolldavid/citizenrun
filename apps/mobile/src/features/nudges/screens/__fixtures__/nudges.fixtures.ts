@@ -41,6 +41,7 @@ function bar(overrides: Partial<GetAppBarViewModel> = {}): GetAppBarViewModel {
   return {
     showing: true,
     text: 'Deadline alerts, the camera and one-tap calendar are in the app.',
+    shortText: 'Get deadline alerts',
     buttonLabel: BUTTON,
     onGetApp: noop,
     onClose: noop,

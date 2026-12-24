@@ -1011,11 +1011,24 @@ describe('ci.yml', () => {
     expect(workflow.jobs.images?.if).toBe(
       "needs.plan.outputs.reuse == '' && needs.plan.outputs.images == 'run'",
     );
-    for (const name of ['web', 'e2e']) {
-      expect(workflow.jobs[name]?.if, name).toBe(
-        "needs.plan.outputs.reuse == '' && needs.plan.outputs.scope == 'full'",
-      );
+    const scoped = "needs.plan.outputs.reuse == '' && needs.plan.outputs.scope == 'full'";
+    for (const name of ['web', 'e2e-shard']) {
+      expect(workflow.jobs[name]?.if, name).toBe(scoped);
     }
+    // Skipped when its shards are, so that no later run takes the skip for a pass.
+    expect(workflow.jobs.e2e?.if).toBe(`always() && ${scoped}`);
+  });
+
+  it('runs every Playwright project in a job of its own, and needs them all', () => {
+    const config = readFileSync(join(ROOT, 'apps/mobile/playwright.config.ts'), 'utf8');
+    const projects = [...config.matchAll(/\{ name: '([\w-]+)', use: /g)].map((match) => match[1]);
+    expect(projects.length).toBeGreaterThan(0);
+    const strategy = workflow.jobs['e2e-shard']?.strategy as
+      { matrix?: { project?: unknown } } | undefined;
+    expect(strategy?.matrix?.project).toEqual(projects);
+    expect(steps('e2e-shard')).toContain('pnpm e2e:web --project="$PROJECT"');
+    expect(workflow.jobs.e2e?.needs).toEqual(['plan', 'e2e-shard']);
+    expect(steps('e2e').at(-1)).toContain('test "$SHARDS_RESULT" = success');
   });
 
   it('runs the suites through their package scripts, with one shard per matrix entry', () => {

@@ -92,8 +92,9 @@ function LevelChip({
     <View
       style={[
         LEVEL_CHIP,
-        { backgroundColor: theme.color.surface },
-        elevationStyle(theme.name, selected ? 'brand' : 'raised'),
+        // The panel is a surface, so a level nobody chose is filled with the well.
+        { backgroundColor: theme.color.well },
+        selected ? elevationStyle(theme.name, 'brand') : null,
       ]}
     >
       <Pressable
@@ -186,6 +187,7 @@ function ChoiceChips({
         {choices.map((choice, index) => {
           const shared = {
             size: 'sm',
+            onSurface: true,
             role: 'radio',
             selected: choice.id === selectedId,
             focusable: index === stop,
@@ -273,6 +275,7 @@ function ShowChoices({
           <Chip
             key={kind}
             size="sm"
+            onSurface={true}
             role="checkbox"
             label={presentKind(kind, t)}
             selected={isOn(kind)}

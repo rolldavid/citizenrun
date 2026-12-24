@@ -930,10 +930,11 @@ export const SELECTORS = {
   },
   // The prompt that asks a visitor for an account over the page they are on.
   signUp: {
-    prompt: 'sign-up-prompt',
-    email: 'sign-up-prompt-email',
-    logIn: 'sign-up-prompt-log-in',
-    close: 'sign-up-prompt-close',
+    prompt: 'signup.prompt',
+    promptPart: derived(
+      'signup.prompt',
+      (part: 'apple' | 'google' | 'email' | 'log-in' | 'close') => `signup.prompt-${part}`,
+    ),
   },
   // The footer of the public pages, for a visitor with no session.
   public: {

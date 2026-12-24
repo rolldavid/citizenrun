@@ -20,6 +20,11 @@ export type ChipProps = {
   selected?: boolean;
   /** 'md' (default): a control of a row. 'sm': a round chip in a list of choices or tags. */
   size?: 'md' | 'sm';
+  /**
+   * Default false: a raised chip on the page's ground. True: the chip stands on a surface, where a
+   * raised one would not show, so it is filled with the well until it is chosen.
+   */
+  onSurface?: boolean;
   /** Without it, and without `onRemove`, the chip is display-only and has no target. */
   onPress?: () => void;
   /** Adds the close icon at the chip's right end, a target of its own. */
@@ -75,6 +80,7 @@ export function Chip({
   label,
   selected,
   size: sizeName = 'md',
+  onSurface = false,
   onPress,
   onRemove,
   removeLabel,
@@ -128,8 +134,8 @@ export function Chip({
         ROOT,
         {
           borderRadius: corner,
-          backgroundColor: theme.color.surface,
-          ...elevationStyle(theme.name, on ? 'brand' : 'raised'),
+          backgroundColor: onSurface ? theme.color.well : theme.color.surface,
+          ...(onSurface && !on ? {} : elevationStyle(theme.name, on ? 'brand' : 'raised')),
         },
       ]}
       {...(onPress === undefined

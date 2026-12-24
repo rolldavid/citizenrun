@@ -23,9 +23,9 @@ import type { FullFile } from './tables.ts';
 
 // The upsert of PIPE-loader (P8-53), run in one transaction. Each table's statement
 // captures the prior row, upserts and writes its bundle_changes rows in one data-modifying
-// statement; a row whose values all equal the live ones is neither written nor recorded, so a
-// second load of the same rows writes nothing. Every statement binds the load's `now`, and no
-// bucket is touched here.
+// statement; a row whose values all equal the live ones is dropped before the insert, so it is
+// neither written, locked nor recorded, and a second load of the same rows writes nothing. Every
+// statement binds the load's `now`, and no bucket is touched here.
 
 export type UpsertContext = {
   bundleId: string;
@@ -70,8 +70,8 @@ type UpsertSpec = {
   notCompared?: readonly string[];
   /** A further condition under which an unchanged row is still written. */
   orWhere?: SQL;
-  /** The whole change test, replacing the default. */
-  where?: SQL;
+  /** The whole change test, replacing the default, over the live row `t` and the incoming row's alias. */
+  where?: (incoming: string) => SQL;
 };
 
 /** The upsert of one table with its bundle_changes rows: `insert` (before null) or `update` (the prior LOADER columns). */
@@ -79,26 +79,36 @@ function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
   const { table } = spec;
   const keys = KEY_COLUMNS[table];
   const nonKey = spec.columns.filter((name) => !keys.includes(name));
-  const resolved = (name: string): SQL => {
+  const resolved = (name: string, incoming: string): SQL => {
     const keep = spec.kept?.(name) ?? null;
-    const excluded = sql`excluded.${id(name)}`;
-    return keep === null
-      ? excluded
-      : sql`case when ${keep} then t.${id(name)} else ${excluded} end`;
+    const value = sql`${id(incoming)}.${id(name)}`;
+    return keep === null ? value : sql`case when ${keep} then t.${id(name)} else ${value} end`;
   };
-  const setItems = nonKey.map((name) => sql`${id(name)} = ${spec.set?.[name] ?? resolved(name)}`);
+  const setItems = nonKey.map(
+    (name) => sql`${id(name)} = ${spec.set?.[name] ?? resolved(name, 'excluded')}`,
+  );
   const compared = nonKey.filter((name) => !(spec.notCompared ?? []).includes(name));
-  const changed = sql`(${list(compared.map((name) => sql`t.${id(name)}`))}) is distinct from (${list(compared.map(resolved))})`;
-  const where =
-    spec.where ?? (spec.orWhere === undefined ? changed : sql`${changed} or ${spec.orWhere}`);
+  const differs = (incoming: string): SQL => {
+    if (spec.where !== undefined) {
+      return spec.where(incoming);
+    }
+    const changed = sql`(${list(compared.map((name) => sql`t.${id(name)}`))}) is distinct from (${list(compared.map((name) => resolved(name, incoming)))})`;
+    return spec.orWhere === undefined ? changed : sql`(${changed} or ${spec.orWhere})`;
+  };
   const columns = list(spec.columns.map(id));
+  const isNew = list(keys.map((key) => sql`t.${id(key)}`));
+  // ON CONFLICT DO UPDATE locks every conflicting row, even one its WHERE then leaves alone: that
+  // dirties the row's page and logs it. So only new and differing rows reach the insert.
   return sql`with src as (${spec.source}),
-    prior as (select t.* from ${id(table)} t join src on ${keyMatch(table, 'src', 't')}),
+    todo as (
+      select src.* from src left join ${id(table)} t on ${keyMatch(table, 'src', 't')}
+      where (${isNew}) is null or ${differs('src')}),
+    prior as (select t.* from ${id(table)} t join todo on ${keyMatch(table, 'todo', 't')}),
     up as (
       insert into ${id(table)} as t (${columns})
-      select ${columns} from src
+      select ${columns} from todo
       on conflict (${list(keys.map(id))}) do update set ${list(setItems)}
-      where ${where}
+      where ${differs('excluded')}
       returning ${list(keys.map((key) => sql`t.${id(key)}`))}, (t.xmax = 0) as inserted)
     insert into bundle_changes (bundle_id, table_name, row_key, op, before)
     select ${bound.b}, ${nameLiteral(table)}, ${rowKeyObject(table, 'up')},
@@ -699,7 +709,8 @@ async function givenNameAliasesStep(tx: Tx, bound: Bound): Promise<void> {
       source,
       columns: ['canonical', 'alias', 'source'],
       // An admin pair is never touched.
-      where: sql`t.source <> 'admin' and t.source is distinct from excluded.source`,
+      where: (incoming) =>
+        sql`t.source <> 'admin' and t.source is distinct from ${id(incoming)}.source`,
     }),
   );
   await run(
@@ -950,17 +961,25 @@ async function committeeMembershipsStep(tx: Tx, bound: Bound): Promise<void> {
 
 async function officeSearchStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<void> {
   const { b } = bound;
-  // index: bundle_changes_bundle; offices_jurisdiction; offices_district
+  // A parent's row counts only when its name, the one part the vector holds, changed: a new proof
+  // date on a county is no reason to write its offices again.
+  // index: bundle_changes_bundle; jurisdictions_pkey; districts_pkey; offices_jurisdiction; offices_district
   const officeIds = await ids(
     tx,
     sql`select (c.row_key ->> 'id')::uuid as id from bundle_changes c
         where c.bundle_id = ${b} and c.table_name = 'offices' and c.op in ('insert', 'update')
         union
-        select o.id from bundle_changes c join offices o on o.jurisdiction_id = (c.row_key ->> 'id')::uuid
+        select o.id from bundle_changes c
+          join jurisdictions j on j.id = (c.row_key ->> 'id')::uuid
+          join offices o on o.jurisdiction_id = j.id
         where c.bundle_id = ${b} and c.table_name = 'jurisdictions' and c.op = 'update'
+          and c.before ->> 'name' is distinct from j.name
         union
-        select o.id from bundle_changes c join offices o on o.district_id = (c.row_key ->> 'id')::uuid
+        select o.id from bundle_changes c
+          join districts d on d.id = (c.row_key ->> 'id')::uuid
+          join offices o on o.district_id = d.id
         where c.bundle_id = ${b} and c.table_name = 'districts' and c.op = 'update'
+          and c.before ->> 'name' is distinct from d.name
         order by 1`,
   );
   let written = 0;

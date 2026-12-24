@@ -38,7 +38,9 @@ const BAND: ViewStyle = {
   paddingHorizontal: space.x6,
   gap: space.x8,
 };
-const BAND_WORDS: ViewStyle = { maxWidth: size.dialogMax, gap: space.x2 };
+// The headline has the whole band; only the line under it keeps to a reading width.
+const BAND_WORDS: ViewStyle = { gap: space.x2 };
+const BAND_LINE: ViewStyle = { maxWidth: size.dialogMax };
 
 /** How wide each of the three tiles in the foot of a half is, for the half's own width. */
 export function heroTileWidth(halfWidth: number): number {
@@ -92,9 +94,11 @@ export function AuthHeroBand(): JSX.Element {
             <Text role="display" tone="onHero">
               {t('feed:landing.title')}
             </Text>
-            <Text role="body" tone="onHeroSecondary">
-              {t('auth:welcome.body')}
-            </Text>
+            <View style={BAND_LINE}>
+              <Text role="body" tone="onHeroSecondary">
+                {t('auth:welcome.body')}
+              </Text>
+            </View>
           </View>
         </View>
       </GradientSurface>

@@ -576,41 +576,75 @@ async function recomputeStatuses(
   return { changes, finalStatus };
 }
 
-// The state's counts before any write: active candidacies, those created in the 7 days before now,
-// and the elections with a filing window open today.
-async function stateBaseline(
-  tx: Tx,
+type StateBaseline = {
+  readonly active: number;
+  readonly recent: number;
+  readonly openWindows: number;
+};
+
+const NO_BASELINE: StateBaseline = { active: 0, recent: 0, openWindows: 0 };
+
+// Each state's counts before any write: active candidacies, those created in the 7 days before now,
+// and the elections with a filing window open today. One statement for every state: a state's own
+// transaction is the only one that changes its counts, and one read per state would walk every
+// office, election and track of the state each time.
+async function stateBaselines(
+  db: Db,
   ctx: RunContext,
-  state: string,
-): Promise<{ active: number; recent: number; openWindows: number }> {
+  states: readonly string[],
+): Promise<ReadonlyMap<string, StateBaseline>> {
+  if (states.length === 0) {
+    return new Map();
+  }
   const since = new Date(ctx.now.getTime() - RECENT_DAYS * DAY_MS);
-  // index: candidacies_election; offices_state
-  const [counts] = await tx.execute<{ active: number; recent: number; open_windows: number }>(
-    sql`select
-          (select count(*)::int from candidacies c
-             join elections e on e.id = c.election_id join offices o on o.id = e.office_id
-            where o.state = ${state} and c.status in (${sql.join(
-              ACTIVE_STATUSES.map((s) => sql`${s}`),
-              sql`, `,
-            )})) as active,
-          (select count(*)::int from candidacies c
-             join elections e on e.id = c.election_id join offices o on o.id = e.office_id
-            where o.state = ${state}
-              and c.created_at >= ${since.toISOString()}::timestamptz
-              and c.created_at < ${ctx.now.toISOString()}::timestamptz) as recent,
-          (select count(distinct e.id)::int from elections e
-             join offices o on o.id = e.office_id
-             join filing_tracks t on t.election_id = e.id
-            where o.state = ${state} and e.retired_at is null
-              and t.opens_on <= ${ctx.today}::date and ${ctx.today}::date <= t.closes_on)
-            as open_windows`,
+  const list = sql`${sql.param([...states])}::text[]`;
+  const active = sql`c.status = any(${sql.param([...ACTIVE_STATUSES])}::text[])`;
+  const recent = sql`(c.created_at >= ${since.toISOString()}::timestamptz
+                      and c.created_at < ${ctx.now.toISOString()}::timestamptz)`;
+  // index: elections_pkey; offices_pkey; filing_tracks_closes
+  const rows = await db.execute<{
+    state: string;
+    active: number;
+    recent: number;
+    open_windows: number;
+  }>(
+    sql`with held as (
+          select o.state::text as state, count(*) filter (where ${active})::int as active,
+                 count(*) filter (where ${recent})::int as recent
+            from candidacies c
+            join elections e on e.id = c.election_id
+            join offices o on o.id = e.office_id
+           where ${active} or ${recent}
+           group by o.state
+        ), windows as (
+          select o.state::text as state, count(*)::int as open_windows
+            from (select distinct t.election_id from filing_tracks t
+                   where t.opens_on <= ${ctx.today}::date and t.closes_on >= ${ctx.today}::date) t
+            join elections e on e.id = t.election_id
+            join offices o on o.id = e.office_id
+           where e.retired_at is null
+           group by o.state
+        )
+        select s.state, coalesce(h.active, 0) as active, coalesce(h.recent, 0) as recent,
+               coalesce(w.open_windows, 0) as open_windows
+          from unnest(${list}) as s(state)
+          left join held h on h.state = s.state
+          left join windows w on w.state = s.state`,
     'objects',
   );
-  return {
-    active: counts?.active ?? 0,
-    recent: counts?.recent ?? 0,
-    openWindows: counts?.open_windows ?? 0,
-  };
+  return new Map(
+    rows.map((row) => [
+      row.state,
+      { active: row.active, recent: row.recent, openWindows: row.open_windows },
+    ]),
+  );
+}
+
+/** Gives the planner statistics for what the states' transactions wrote; nothing else analyzes them. */
+async function analyzeMatchedTables(db: Db): Promise<void> {
+  await db.execute(
+    sql`analyze candidacies, candidacy_filings, unmatched_filings, people, person_aliases`,
+  );
 }
 
 // The statuses rule 5 may move a committee_registered candidacy to that J-notify.event tells as
@@ -689,10 +723,10 @@ async function matchState(
   state: string,
   rows: readonly StagedFiling[],
   fullSources: readonly string[],
+  baseline: StateBaseline,
 ): Promise<{ counts: StateCounts; notified: number }> {
   const record = changeRecorderFor(tx, ctx.bundleId);
   const caches: Caches = { offices: new Map(), elections: new Map() };
-  const baseline = await stateBaseline(tx, ctx, state);
   const work: StateWork = {
     counts: { known: 0, matched: 0, created: 0, queued: 0, gone: 0 },
     touched: new Set(),
@@ -818,6 +852,7 @@ export async function matchFilings(
   const holds: string[] = [];
   const failedGates: string[] = [];
   let notified = 0;
+  const baselines = await stateBaselines(db, ctx, states);
   for (const state of states) {
     try {
       const outcome = await db.transaction((tx) =>
@@ -827,6 +862,7 @@ export async function matchFilings(
           state,
           rowsByState.get(state) ?? [],
           [...(fullByState.get(state) ?? [])].sort(byCode),
+          baselines.get(state) ?? NO_BASELINE,
         ),
       );
       totals.known += outcome.counts.known;
@@ -845,6 +881,9 @@ export async function matchFilings(
         holds.push(`new_candidacies:${state}`);
       }
     }
+  }
+  if (states.length > 0) {
+    await analyzeMatchedTables(db);
   }
   totals.results_closed = await closeFromResults(db, bundleId, { now: opts.now, today });
   await recordOutcome(db, bundleId, { now: opts.now, holds, failedGates, totals, notified });

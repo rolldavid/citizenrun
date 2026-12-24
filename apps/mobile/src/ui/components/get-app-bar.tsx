@@ -14,6 +14,8 @@ import { Text } from './text';
 export type GetAppBarProps = {
   /** One line, translated. It ends in an ellipsis where the window is too narrow for it. */
   text: string;
+  /** Said in place of `text` on a phone, where the whole line would be cut. */
+  shortText?: string;
   buttonLabel: string;
   onGetApp: () => void;
   onClose: () => void;
@@ -51,6 +53,7 @@ const LINE: ViewStyle = { flexShrink: 1 };
  */
 export function GetAppBar({
   text,
+  shortText = text,
   buttonLabel,
   onGetApp,
   onClose,
@@ -70,7 +73,7 @@ export function GetAppBar({
       <View style={MIDDLE}>
         <View style={LINE}>
           <Text role="caption" numberOfLines={1}>
-            {text}
+            {layout.breakpoint === 'compact' ? shortText : text}
           </Text>
         </View>
         <View ref={buttonRef}>

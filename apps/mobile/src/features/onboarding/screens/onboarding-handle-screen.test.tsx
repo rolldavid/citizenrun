@@ -47,7 +47,7 @@ vi.mock('@/ui/shells/use-breakpoint', async (importOriginal) => {
 const FIXTURES: Readonly<Record<string, OnboardingHandleViewModel>> = fixtures;
 
 const HELPER =
-  '3 to 20 characters: letters, numbers, _ and . You can change it once every 30 days.';
+  '3 to 20 characters: letters, numbers, periods and underscores. You can change it once every 30 days.';
 
 const STATUS_LINES: Readonly<Record<string, string>> = {
   handleFree: 'test_fixture is free.',

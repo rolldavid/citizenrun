@@ -1571,25 +1571,149 @@ export async function officeListSetPage(
   return toOfficeListRows(rows, key);
 }
 
+/** Whether a filter other than the search text narrows the list. */
+function narrows(filters: OfficeListFilters): boolean {
+  return (
+    filters.issueIds !== null ||
+    filters.levels !== null ||
+    filters.officeTypeIds !== null ||
+    filters.jurisdictionKinds !== null ||
+    filters.minPayCents !== null ||
+    filters.fitsDayJob ||
+    filters.maxHours !== null ||
+    filters.deadlineWithinDays !== null ||
+    (filters.minImpact ?? null) !== null ||
+    (filters.minEase ?? null) !== null
+  );
+}
+
+/** The office's type and jurisdiction, each joined only for a filter that reads it. */
+function filterJoins(filters: OfficeListFilters): SQL {
+  const type = sql`join office_types t on t.id = o.office_type_id`;
+  const jurisdiction = sql`join jurisdictions j on j.id = o.jurisdiction_id`;
+  return sql`${filters.levels === null ? sql`` : type}
+                    ${filters.jurisdictionKinds === null ? sql`` : jurisdiction}`;
+}
+
+type RankedPageInput = {
+  states: readonly string[];
+  filters: OfficeListFilters;
+  sort: OfficeListSort;
+  /** Absent is single-issue mode. */
+  viewer?: OfficeListViewer;
+  todayPagoPago: string;
+  after: OfficeListAfter;
+  limit: number;
+};
+
+/** What every listed office of the ranked path passes, besides its state, the filters and the cursor. */
+function listedSql(input: RankedPageInput): SQL[] {
+  return [
+    sql`o.retired_at is null`,
+    sql`not o.placeholder`,
+    ...(input.sort === 'deadline'
+      ? [sql`o.next_filing_deadline >= ${input.todayPagoPago}::date`]
+      : []),
+  ];
+}
+
+/**
+ * The page of a narrowed list: every listed office of the states is read from `offices_list` alone,
+ * so a page costs the same whether many offices match or none do. Reading in sort order until enough
+ * match costs one office row each, for most of the table when the matches are few or sort last.
+ */
+function narrowedPageSql(input: RankedPageInput, key: SortKey, viewer: OfficeListViewer): SQL {
+  const { filters, todayPagoPago } = input;
+  const minImpact = filters.minImpact ?? null;
+  const where = sql.join(
+    [
+      sql`o.state = any(${sql.param(input.states)}::char(2)[])`,
+      ...listedSql(input),
+      ...officeListFilterSql({ ...filters, minImpact: null }, todayPagoPago, impactOf(viewer)),
+      // No Impact is above 100 × S × P × T, so an office below that is never scored.
+      ...(minImpact === null
+        ? []
+        : [sql`o.scale * o.pivot * o.term_factor * 100 >= ${minImpact}::numeric`]),
+      ...afterPredicate(key, input.after, false),
+    ],
+    sql` and `,
+  );
+  const limit = sql`limit ${input.limit + 1}`;
+  const listed = sql`select o.id, o.jurisdiction_id, o.next_filing_deadline, o.scale, o.pivot,
+                            o.term_factor,
+                            ${key.order ?? sql`null::text`} as sk,
+                            ${key.cmp ?? sql`null`}::text as k
+                     from offices o
+                     ${filterJoins(filters)}
+                     where ${where}
+                     order by ${key.order === null ? sql`o.id` : sql`${keyOrder(key.order, key.direction)}, o.id`}
+                     ${minImpact === null ? limit : sql``}`;
+  const order = key.order === null ? sql`o.id` : sql`${keyOrder(sql`o.sk`, key.direction)}, o.id`;
+  // The Impact is worked out for one office after another in sort order, until the page is full.
+  const page =
+    minImpact === null
+      ? listed
+      : sql`select o.* from (${listed}) o
+            ${impactJoin(viewer, filters)}
+            where (${impactOf(viewer)}) >= ${minImpact}::numeric
+            order by ${order}
+            ${limit}`;
+  // index: offices_list, office_issues_list, office_issues_pkey, user_issues_pkey, jurisdictions_pkey
+  return sql`select o.id, o.k, false as p, o.next_filing_deadline::text as "nextFilingDeadline",
+                    j.timezone, null::int as total
+             from (${page}) o
+             join jurisdictions j on j.id = o.jurisdiction_id
+             order by ${order}`;
+}
+
+/**
+ * The page of a list with no filter, or with a search text: the first rows of every state in index
+ * order, merged. With no search text the merge reads one row of each state and then only the page's own.
+ */
+function orderedPageSql(input: RankedPageInput, key: SortKey, viewer: OfficeListViewer): SQL {
+  const limit = sql`limit ${input.limit + 1}`;
+  const rest = sql.join(
+    [
+      ...listedSql(input),
+      ...officeListFilterSql(input.filters, input.todayPagoPago, impactOf(viewer)),
+      ...afterPredicate(key, input.after, false),
+    ],
+    sql` and `,
+  );
+  const branches = [...new Set(input.states)].map(
+    (state) => sql`(select o.id, o.jurisdiction_id, o.next_filing_deadline,
+                           ${key.order ?? sql`null::text`} as sk,
+                           ${key.cmp ?? sql`null`}::text as k
+                    from offices o
+                    ${filterJoins(input.filters)}
+                    ${impactJoin(viewer, input.filters)}
+                    where o.state = ${state}::char(2) and ${rest}
+                    order by ${key.order === null ? sql`o.id` : sql`${keyOrder(key.order, key.direction)}, o.id`}
+                    ${limit})`,
+  );
+  const order = key.order === null ? sql`x.id` : sql`${keyOrder(sql`x.sk`, key.direction)}, x.id`;
+  // index: offices_state_ease, offices_state_pay_sort, offices_state_pay_term,
+  // offices_state_pay_hourly, offices_state_deadline, offices_state_rank, offices_state_overall,
+  // offices_state_spt, jurisdictions_pkey
+  return sql`select x.id, x.k, false as p, x.next_filing_deadline::text as "nextFilingDeadline",
+                    j.timezone, null::int as total
+             from (select x.* from (${sql.join(branches, sql` union all `)}) x
+                   order by ${order} ${limit}) x
+             join jurisdictions j on j.id = x.jurisdiction_id
+             order by ${order}`;
+}
+
 /**
  * One page of the ranked path (steps 3 to 5) over one state or many, placeholders excluded:
- * `limit + 1` rows after `after` on the index of the sort; `total` is null (D-518). Serves every
- * sort whose index order is the sort order: `ease`, `pay`, `pay_term`, `pay_hourly`, `deadline`,
- * and `opportunity`, `overall` and `impact` for a viewer with no user_issues row (PB-12). A personal
- * `opportunity`, `overall` or `impact` list is the bound scan's (civic-ranked.ts).
+ * `limit + 1` rows after `after` in the order of the sort; `total` is null (D-518). Serves `ease`,
+ * `pay`, `pay_term`, `pay_hourly`, `deadline`, and `opportunity`, `overall` and `impact` for a viewer
+ * with no user_issues row (PB-12). A personal `opportunity`, `overall` or `impact` list is the bound
+ * scan's (civic-ranked.ts). The states are read as given, so the nation's US, which has no
+ * state_rules row, is read too (D-943).
  */
 export async function officeListRankedPage(
   db: Db | Tx,
-  input: {
-    states: readonly string[];
-    filters: OfficeListFilters;
-    sort: OfficeListSort;
-    /** Absent is single-issue mode. */
-    viewer?: OfficeListViewer;
-    todayPagoPago: string;
-    after: OfficeListAfter;
-    limit: number;
-  },
+  input: RankedPageInput,
 ): Promise<OfficeListRow[]> {
   const viewer = input.viewer ?? SINGLE_ISSUE;
   if (viewer.personal && isScoreSort(input.sort)) {
@@ -1599,58 +1723,13 @@ export async function officeListRankedPage(
     return [];
   }
   const key = sortKeyOf(input.sort, input.todayPagoPago, 'ranked', viewer);
-  const inner = (state: SQL): SQL => {
-    const where = sql.join(
-      [
-        sql`o.state = ${state}`,
-        sql`o.retired_at is null`,
-        sql`not o.placeholder`,
-        ...(input.sort === 'deadline'
-          ? [sql`o.next_filing_deadline >= ${input.todayPagoPago}::date`]
-          : []),
-        ...officeListFilterSql(input.filters, input.todayPagoPago, impactOf(viewer)),
-        ...afterPredicate(key, input.after, false),
-      ],
-      sql` and `,
-    );
-    const order = key.order === null ? sql`o.id` : sql`${keyOrder(key.order, key.direction)}, o.id`;
-    return sql`select o.id,
-                      ${key.order ?? sql`null::text`} as sk,
-                      ${key.cmp ?? sql`null`}::text as k,
-                      o.placeholder as p,
-                      o.next_filing_deadline::text as "nextFilingDeadline",
-                      j.timezone,
-                      null::int as total
-               from offices o
-               join office_types t on t.id = o.office_type_id
-               join jurisdictions j on j.id = o.jurisdiction_id
-               ${impactJoin(viewer, input.filters)}
-               where ${where}
-               order by ${order}
-               limit ${input.limit + 1}`;
-  };
-  const [only] = input.states;
-  if (input.states.length === 1 && only !== undefined) {
-    // index: offices_state_ease, offices_state_pay_sort, offices_state_pay_term,
-    // offices_state_pay_hourly, offices_state_deadline, offices_state_rank, offices_state_overall,
-    // offices_state_spt, offices_pkey
-    const rows = await db.execute<OfficeListDbRow>(inner(sql`${only}`), 'objects');
-    return toOfficeListRows(rows, key);
-  }
-  const outerOrder =
-    key.order === null ? sql`x.id` : sql`${keyOrder(sql`x.sk`, key.direction)}, x.id`;
-  // The states as given, so the nation's US, which has no state_rules row, is read too (D-943).
-  // index: offices_state_ease, offices_state_pay_sort, offices_state_pay_term,
-  // offices_state_pay_hourly, offices_state_deadline, offices_state_rank, offices_state_overall,
-  // offices_state_spt
-  const rows = await db.execute<OfficeListDbRow>(
-    sql`select x.id, x.k, x.p, x."nextFilingDeadline", x.timezone, x.total
-        from (select distinct state from unnest(${sql.param(input.states)}::char(2)[]) as u(state)) s
-        cross join lateral (${inner(sql`s.state`)}) x
-        order by ${outerOrder}
-        limit ${input.limit + 1}`,
-    'objects',
-  );
+  // A page that continues among the offices with no key starts after every office that has one.
+  const pastKeys = input.after !== null && input.after.k === null;
+  const statement =
+    input.filters.q === null && (narrows(input.filters) || pastKeys)
+      ? narrowedPageSql(input, key, viewer)
+      : orderedPageSql(input, key, viewer);
+  const rows = await db.execute<OfficeListDbRow>(statement, 'objects');
   return toOfficeListRows(rows, key);
 }
 

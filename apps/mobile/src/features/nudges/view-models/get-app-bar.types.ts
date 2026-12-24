@@ -4,6 +4,8 @@ import type { QrPopoverState } from './public-page.types';
 export type GetAppBarViewModel = {
   showing: boolean;
   text: string;
+  /** What a phone says in its place. */
+  shortText: string;
   buttonLabel: string;
   onGetApp: () => void;
   onClose: () => void;

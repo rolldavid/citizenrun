@@ -25,6 +25,18 @@ const LINKS: ViewStyle = { marginTop: space.x1 };
 /** A source is linked only where its address is a secure one. */
 const SECURE = 'https://';
 
+/**
+ * Each source once, where it is first given: one publisher gives many files, and the page credits
+ * the publisher.
+ */
+function creditedOnce(
+  sources: SettingsAboutViewModel['sources'],
+): SettingsAboutViewModel['sources'] {
+  return sources.filter(
+    (source, index) => sources.findIndex((other) => other.name === source.name) === index,
+  );
+}
+
 /** The catalog that names the two method pages. */
 const METHOD_NAMESPACES = ['method'] as const;
 type MethodT = TFunction<typeof METHOD_NAMESPACES>;
@@ -126,7 +138,7 @@ export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }):
                 {
                   kind: 'list',
                   ordered: false,
-                  items: data.sources.map((source, index) => {
+                  items: creditedOnce(data.sources).map((source, index) => {
                     // A source's place in the list is its id: the list is drawn as given.
                     const id = `settings.about-source-${String(index)}`;
                     return source.url?.startsWith(SECURE) === true ? (

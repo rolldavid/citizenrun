@@ -56,7 +56,7 @@ const IN_FEED: ViewStyle = { paddingVertical: space.x3 };
  * account and a square tile for an office, the name over the public reason, and a small Follow
  * button beside the row's link. An item nobody can follow yet has no button and stays a link. It
  * draws the first items it is given, up to three in the feed and five in the right column, and
- * nothing at all without items. In the right column the reason keeps to one line and the button
+ * nothing at all without items. In the right column the reason keeps to two lines and the button
  * stays beside the name. The reason is printed as given: the component never builds one.
  */
 export function SuggestedFollows({
@@ -111,7 +111,7 @@ export function SuggestedFollows({
                   )
                 }
                 title={shown}
-                // In the feed the reason wraps. The narrow right column holds it to one line, and
+                // In the feed the reason wraps. The narrow right column holds it to two lines, and
                 // with larger text no line is cut.
                 subtitle={
                   <>
@@ -119,7 +119,7 @@ export function SuggestedFollows({
                     <Text
                       role="caption"
                       tone="secondary"
-                      {...(placement === 'aside' && !larger ? { numberOfLines: 1 } : {})}
+                      {...(placement === 'aside' && !larger ? { numberOfLines: 2 } : {})}
                     >
                       {item.line}
                     </Text>

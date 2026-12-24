@@ -41,7 +41,7 @@ const MAP_WAIT = 'onboarding.reveal-map-loading';
 const SUMMARY = 'onboarding.reveal-summary';
 const ROW = 'onboarding.reveal-row';
 const CONTINUE = 'onboarding.reveal-continue';
-const FOURTEEN = 'You live in 14 districts with 38 elected offices.';
+const FOURTEEN = 'You live in 14 districts with 38\u00a0elected\u00a0offices.';
 const SETTLE = 240;
 // Fourteen districts and the move that settles last fourteen steps of 240 ms together.
 const STEP = Math.floor((SETTLE * 13) / 14);
@@ -253,7 +253,7 @@ describe('OnboardingRevealScreenView', () => {
   it('words one district with one office', () => {
     draw(fixtures.revealOne, STILL);
     expect(screen.getByTestId(SUMMARY).textContent).toBe(
-      'You live in 1 district with 1 elected office.',
+      'You live in 1 district with 1\u00a0elected\u00a0office.',
     );
     expect(screen.getAllByTestId(ROW)).toHaveLength(1);
     expect(outlines()).toHaveLength(1);
@@ -298,7 +298,7 @@ describe('OnboardingRevealScreenView', () => {
     expect(mapFake.lastProps()).toBeNull();
     expect(rowNames()).toHaveLength(3);
     expect(screen.getByTestId(SUMMARY).textContent).toBe(
-      'You live in 3 districts with 9 elected offices.',
+      'You live in 3 districts with 9\u00a0elected\u00a0offices.',
     );
   });
 
@@ -442,7 +442,7 @@ describe('OnboardingRevealScreenView', () => {
     // The last district: the line with both figures, every row, the caption and the notice.
     draw(vm, {}, 14);
     const line = screen.getByTestId(SUMMARY);
-    expect(line.textContent).toBe('You live in 15 districts with 38 elected offices.');
+    expect(line.textContent).toBe('You live in 15 districts with 38\u00a0elected\u00a0offices.');
     expect([...line.querySelectorAll('*')].map((part) => part.textContent)).toEqual(
       expect.arrayContaining(['15', '38']),
     );
@@ -560,7 +560,7 @@ describe('OnboardingRevealScreenView', () => {
     draw(fixtures.revealOne);
     mapReady();
     expect(screen.getByTestId(SUMMARY).textContent).toBe(
-      'You live in 1 district with 1 elected office.',
+      'You live in 1 district with 1\u00a0elected\u00a0office.',
     );
     expect(hapticsFake.calls).toEqual([SUCCESS]);
   });

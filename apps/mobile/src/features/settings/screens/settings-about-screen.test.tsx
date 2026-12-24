@@ -179,13 +179,18 @@ describe('SettingsAboutScreenView', () => {
         .map((heading) => heading.textContent),
     ).toEqual(['Where the data comes from', 'Policies and help']);
 
-    // Every source as it is given, in its order, one item each.
-    const items = within(root).getAllByRole('listitem');
-    expect(items.map((item) => item.textContent)).toEqual(
-      SOURCE_CREDITS.map((source) => source.name),
+    // Every source once, in the order given: a publisher of many files is credited by one line.
+    const credited = SOURCE_CREDITS.filter(
+      (source, index) => SOURCE_CREDITS.findIndex((other) => other.name === source.name) === index,
     );
+    expect(credited.length).toBeLessThan(SOURCE_CREDITS.length);
+    expect(new Set(credited.map((source) => source.name))).toEqual(
+      new Set(SOURCE_CREDITS.map((source) => source.name)),
+    );
+    const items = within(root).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual(credited.map((source) => source.name));
     // One link per source with a secure address, opening outside the app.
-    const linked = SOURCE_CREDITS.flatMap((source, index) =>
+    const linked = credited.flatMap((source, index) =>
       source.url?.startsWith('https://') === true ? [{ ...source, index }] : [],
     );
     expect(linked.length).toBeGreaterThan(0);

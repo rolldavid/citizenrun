@@ -90,6 +90,21 @@ describe('client', () => {
     expect(await settingsOf({})).toMatchObject({ jit: 'on' });
   });
 
+  it('keeps an idle client for five minutes', async () => {
+    const pool = createPool(getTestDatabaseUrl(), { max: 1 });
+    try {
+      expect(pool.options.idleTimeoutMillis).toBe(300_000);
+      const pidOf = async (): Promise<number | undefined> =>
+        (await pool.query<{ pid: number }>('select pg_backend_pid() as pid')).rows[0]?.pid;
+      const first = await pidOf();
+      expect(first).toBeTypeOf('number');
+      expect(pool.idleCount).toBe(1);
+      expect(await pidOf()).toBe(first);
+    } finally {
+      await pool.end();
+    }
+  });
+
   it("an idle client's error does not crash the pool", async () => {
     let reportError: (error: Error) => void = () => undefined;
     const reported = new Promise<Error>((resolve) => {

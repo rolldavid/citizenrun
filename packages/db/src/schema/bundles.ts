@@ -127,6 +127,6 @@ export const tileMaskUnions = pgTable(
       columns: [table.version],
       foreignColumns: [tileVersions.version],
     }).onDelete('cascade'),
-    check('tile_mask_unions_band_check', sql`${table.band} in (1, 2)`),
+    check('tile_mask_unions_band_check', sql`${table.band} in (0, 1, 2)`),
   ],
 );

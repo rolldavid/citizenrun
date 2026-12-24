@@ -35,6 +35,7 @@ import {
 import {
   DISTRICT_LEVELS,
   districtBandForZoom,
+  maskBandForZoom,
   districtLayer,
   layerShowsZoom,
 } from './tiles-layers.ts';
@@ -135,6 +136,17 @@ async function insertLand(): Promise<void> {
   );
 }
 
+/** The box around a display shape, its top edge a zigzag `depth` metres deep with a vertex every `step` metres. */
+function zigzagSql(geom: SQL, step: number, depth: number): SQL {
+  return sql`(select st_multi(st_makepolygon(st_makeline(array[
+                 st_makepoint(b.x0, b.y1), st_makepoint(b.x0, b.y0), st_makepoint(b.x1, b.y0)
+               ] || array(
+                 select st_makepoint(b.x1 - i * ${step}::float8, b.y1 + (i % 2) * ${depth}::float8)
+                 from generate_series(0, floor((b.x1 - b.x0) / ${step}::float8)::int - 1) i order by i
+               ) || array[st_makepoint(b.x0, b.y1)])))
+             from (select st_xmin(${geom}) x0, st_xmax(${geom}) x1, st_ymin(${geom}) y0, st_ymax(${geom}) y1) b)`;
+}
+
 type MaskRow = { id: number; props: Props; area: number | null };
 
 // A version with no tile_versions row and so no stored union.
@@ -154,7 +166,10 @@ async function maskRows(
   states: readonly string[],
   version?: string,
 ): Promise<MaskRow[]> {
-  const band = z <= 7 ? 1 : 2;
+  const band = maskBandForZoom(z);
+  if (band === null) {
+    throw new Error('No mask band at this zoom.');
+  }
   const { x, y } = tileOf(at, z);
   const built = version ?? (await storedMaskVersion(states));
   return db().execute<MaskRow>(
@@ -269,6 +284,31 @@ describe('L-tile-districts', () => {
     expect(ids.indexOf(world.districts.township.tileId)).toBeLessThan(
       ids.indexOf(world.districts.city.tileId),
     );
+  });
+
+  it('an outline is thinned below the last zoom and whole at it', async () => {
+    // Teeth of 4 metres: under one unit of a zoom 11 tile (4.8), over one of a zoom 12 tile (2.4).
+    await db().execute(
+      sql`update district_display dd
+          set geom = st_setsrid(${zigzagSql(sql`dd.geom`, 20, 4)}, 3857)
+          where district_id = ${world.districts.city.id}::uuid`,
+    );
+    const vertices = async (z: number): Promise<number> => {
+      const { x, y } = tileOf(world.labelPoints.city, z);
+      const band = districtBandForZoom(z) ?? 0;
+      const tile = { z, x, y, level: 'local', band, issues, legend: MAP_LEGEND } as const;
+      const features = districtTileFeatures(tile);
+      const [row] = await db().execute<{ n: number }>(
+        sql`select st_npoints(f.geom)::int as n from (${features}) f
+            where f.tile_id = ${world.districts.city.tileId}`,
+        'objects',
+      );
+      return row?.n ?? 0;
+    };
+    const thinned = await vertices(11);
+    expect(thinned).toBeGreaterThanOrEqual(4);
+    expect(thinned).toBeLessThan(20);
+    expect(await vertices(12)).toBeGreaterThan(200);
   });
 
   it('the feature id is tile_id', async () => {
@@ -570,8 +610,10 @@ describe('L-tile-mask', () => {
       'objects',
     );
     expect(rows).toEqual([
+      { version: covered, band: 0, kind: 'ST_MultiPolygon' },
       { version: covered, band: 1, kind: 'ST_MultiPolygon' },
       { version: covered, band: 2, kind: 'ST_MultiPolygon' },
+      { version: none, band: 0, kind: null },
       { version: none, band: 1, kind: null },
       { version: none, band: 2, kind: null },
     ]);
@@ -581,7 +623,32 @@ describe('L-tile-mask', () => {
       sql`select count(*)::int as n from tile_mask_unions where version = ${covered}::text and geom is null`,
       'objects',
     );
-    expect(after?.n).toBe(2);
+    expect(after?.n).toBe(3);
+  });
+
+  it('zooms 3 and 4 are cut from a thinner union that is still valid', async () => {
+    await insertLand();
+    // Teeth of 300 metres: under one unit of a zoom 4 tile (611).
+    await db().execute(
+      sql`update district_display dd
+          set geom = st_setsrid(${zigzagSql(sql`dd.geom`, 500, 300)}, 3857)
+          where dd.level = 'state' and dd.district_id in
+            (select id from districts where source_key = 'tiger:state:99')`,
+    );
+    const version = await storedMaskVersion(['ZZ']);
+    const [union] = await db().execute<{ thinner: boolean; valid: boolean; moved: number }>(
+      sql`select st_npoints(a.geom) * 10 < st_npoints(b.geom) as thinner, st_isvalid(a.geom) as valid,
+                 st_hausdorffdistance(a.geom, b.geom)::float8 as moved
+          from tile_mask_unions a join tile_mask_unions b on b.version = a.version and b.band = 1
+          where a.version = ${version}::text and a.band = 0`,
+      'objects',
+    );
+    expect(union?.thinner).toBe(true);
+    expect(union?.valid).toBe(true);
+    expect(union?.moved).toBeLessThan(612);
+    const [coast] = await maskRows(COAST, 4, ['ZZ'], version);
+    expect(coast?.area).toBeGreaterThan(0);
+    expect(coast?.area).toBeLessThan(FULL_TILE_AREA);
   });
 
   it('the mask is cut from the stored union, not from the land as it is now', async () => {
@@ -604,6 +671,7 @@ describe('L-tile-mask', () => {
       [WATER, 8],
       [COAST, 8],
       [COAST, 5],
+      [COAST, 4],
     ] as const) {
       expect(await maskRows(at, z, ['ZZ'], UNSTORED_VERSION), String(z)).toEqual(
         await maskRows(at, z, ['ZZ']),

@@ -43,7 +43,7 @@ function draw(props: SignUpPromptProps, at: readonly [number, number] = EXPANDED
   act(() => {
     vi.advanceTimersByTime(500);
   });
-  return screen.getByTestId(props.testID ?? 'sign-up-prompt');
+  return screen.getByTestId(props.testID ?? 'signup.prompt');
 }
 
 describe('SignUpPrompt', () => {
