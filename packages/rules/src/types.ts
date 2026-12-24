@@ -106,6 +106,22 @@ export type TrackOut = {
   readonly withdrawalDeadline: Computed<IsoDate> | null;
 };
 
+export type NoFilerOutcomeKind =
+  | 'incumbent_holds_over'
+  | 'incumbent_holds_over_until_filled'
+  | 'vacant_at_term_end'
+  | 'board_appoints';
+
+export type NoFilerRule = {
+  readonly outcome: NoFilerOutcomeKind;
+  /** False when the sitting incumbent continues in office rather than creating an open vacancy. */
+  readonly createsVacancy: boolean;
+  /** False when the statute cancels or lapses the election because nobody filed. */
+  readonly electionHeld: boolean;
+  /** Additional statutory citation when two sections jointly govern the outcome. */
+  readonly secondaryCitation?: Citation;
+};
+
 export interface StateRules {
   readonly state: string;
   readonly schedules: readonly string[]; // ids the template may name in `schedule`
@@ -142,6 +158,11 @@ export interface StateRules {
     readonly state: string;
     readonly electionDate: IsoDate;
   }): readonly TrackOut[];
+  /**
+   * Statutory outcome when no candidate files for an office (e.g. incumbent holds over with no
+   * vacancy vs. vacant at term end). Optional; returns null when no rule is encoded for the office.
+   */
+  noFilerOutcome?(input: { readonly office: OfficeRef }): Computed<NoFilerRule> | null;
 }
 
 export type RulesFixture = {
