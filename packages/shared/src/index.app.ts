@@ -96,6 +96,7 @@ export type * from './schemas/funding.ts';
 export type * from './schemas/record.ts';
 // The post, comment and profile shapes, as types only: the social screens read them.
 export type * from './schemas/posts.ts';
+export type * from './schemas/create-post.ts';
 export type * from './schemas/comments.ts';
 export type * from './schemas/user-profile.ts';
 // The message shapes, as types only: the messages screens read them.

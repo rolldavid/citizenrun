@@ -1,0 +1,2 @@
+ALTER TABLE "post_media" ADD COLUMN "slide" jsonb;--> statement-breakpoint
+ALTER TABLE "post_media" ADD CONSTRAINT "post_media_slide_check" CHECK ("slide" is null or ("kind" = 'image' and jsonb_typeof("slide") = 'object'));

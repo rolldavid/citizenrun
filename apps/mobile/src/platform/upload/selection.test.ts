@@ -507,6 +507,30 @@ describe('pickPostMedia', () => {
       expect(videoMetadata).not.toHaveBeenCalled();
     });
 
+    it("web reads a picked video's seconds, and an unknown length as unknown", async () => {
+      const file = new File(['fixture video'], 'clip.webm', { type: 'video/webm' });
+      const asset = { width: 720, height: 1280, type: 'video' as const, mimeType: file.type, file };
+      videoMetadata.mockResolvedValue(null);
+      const upload = await load('web');
+      for (const [duration, durationMs] of [
+        [6.0404, 6040],
+        [90, 90_000],
+        [Number.POSITIVE_INFINITY, null],
+        [Number.NaN, null],
+        [0, null],
+      ]) {
+        const uri = `blob:fixture/clip-${String(duration)}`;
+        pick.mockResolvedValue({
+          canceled: false,
+          assets: [{ ...asset, uri, duration: duration ?? null }],
+        });
+        expect(await upload.pickPostMedia(), String(duration)).toMatchObject({
+          kind: 'picked',
+          items: [{ kind: 'video', durationMs }],
+        });
+      }
+    });
+
     it("web fills a video's size", async () => {
       const file = new File(['fixture video'], 'clip.mp4', { type: 'video/mp4' });
       pick.mockResolvedValue({

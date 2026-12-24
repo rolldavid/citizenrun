@@ -66,6 +66,7 @@ async function settlePost(ctx: JobContext, postId: string): Promise<boolean> {
   return ctx.db.transaction(async (tx: Tx) => {
     const [post] = await tx
       .select({
+        id: posts.id,
         status: posts.status,
         authorId: posts.authorId,
         createdAt: posts.createdAt,

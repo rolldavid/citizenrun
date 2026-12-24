@@ -975,6 +975,7 @@ const EXPECTED_OBJECTS = {
     'posts_ranked_counts_check',
     'post_media_kind_check',
     'post_media_position_check',
+    'post_media_slide_check',
     'post_tags_target_type_check',
     'comments_status_check',
     'comments_ai_screen_status_check',
@@ -2637,6 +2638,22 @@ describe('the social and moderation tables', () => {
     await expectViolation(insert(10), CHECK_VIOLATION, 'post_media_position_check');
     await expectViolation(insert(0), UNIQUE_VIOLATION, 'post_media_position_key');
     await expectViolation(insert(1, 'gif'), CHECK_VIOLATION, 'post_media_kind_check');
+  });
+
+  it('only an image carries a slide, and a slide is an object', async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const postId = await newPost(author.id);
+    const insert = (position: number, kind: string, slide: string | null): Promise<unknown> =>
+      db.execute(
+        sql`insert into post_media (id, post_id, position, kind, object_key, slide)
+            values (${newId()}::uuid, ${postId}::uuid, ${position}, ${kind},
+                    ${`posts/${postId}/fixture-${String(position)}/1080.jpg`}, ${slide}::jsonb)`,
+      );
+    await insert(0, 'image', '{"v":1,"boxes":[]}');
+    await insert(1, 'video', null);
+    await expectViolation(insert(2, 'video', '{"v":1}'), CHECK_VIOLATION, 'post_media_slide_check');
+    await expectViolation(insert(3, 'image', '[]'), CHECK_VIOLATION, 'post_media_slide_check');
   });
 
   it('a 64-bit difference hash round-trips', async () => {

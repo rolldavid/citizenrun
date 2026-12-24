@@ -263,3 +263,51 @@ describe('the create machine', () => {
     expect(createReducer(failed, { type: 'clearFailure' }).failure).toBeNull();
   });
 });
+
+describe('slides in the create machine', () => {
+  function text(n: number): CreateMediaItem {
+    return {
+      ...photo(n),
+      id: `text-${String(n)}`,
+      previewUri: '',
+      slide: { background: 'cobalt', boxes: [] },
+    };
+  }
+  const idsOf = (state: CreateState) => state.media.map((item) => item.id);
+
+  it('a text slide opens the editor and joins photos at the end', () => {
+    const alone = createReducer(initialCreateState, { type: 'textAdded', item: text(1) });
+    expect(alone.stage).toBe('crop');
+    const mixed = createReducer(cropping(2), { type: 'textAdded', item: text(1) });
+    expect(idsOf(mixed)).toEqual(['media-1', 'media-2', 'text-1']);
+    const more = createReducer(alone, { type: 'added', items: photos(1) });
+    expect(idsOf(more)).toEqual(['text-1', 'media-1']);
+  });
+
+  it('refuses text beside a video and past ten items', () => {
+    const video = createReducer(initialCreateState, {
+      type: 'picked',
+      items: [clip(4000)],
+      truncated: false,
+      webVideoBlocked: false,
+    });
+    const refused = createReducer(video, { type: 'textAdded', item: text(1) });
+    expect(refused).toMatchObject({ failure: 'photos_or_video', media: video.media });
+    const full = createReducer(cropping(10), { type: 'textAdded', item: text(1) });
+    expect(full.failure).toBe('too_many_photos');
+    expect(full.media).toHaveLength(10);
+  });
+
+  it('takes what the studio edited in the editor alone', () => {
+    const media = [text(1)];
+    expect(createReducer(cropping(1), { type: 'edited', media }).media).toBe(media);
+    const details = createReducer(cropping(1), { type: 'prepared' });
+    expect(createReducer(details, { type: 'edited', media })).toBe(details);
+  });
+
+  it('a text slide takes the ratio of the post', () => {
+    const state = createReducer(initialCreateState, { type: 'textAdded', item: text(1) });
+    const square = createReducer(state, { type: 'ratio', ratio: 'square' });
+    expect(square.media[0]).toMatchObject({ width: 1080, height: 1080 });
+  });
+});

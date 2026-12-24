@@ -1,4 +1,5 @@
 import type { PostView, UploadTicket } from '@citizenrun/shared';
+import type { SlideDesign } from '@citizenrun/shared/slide';
 import { createPost, createUpload } from '@citizenrun/shared/api';
 
 import { attempt } from '@/lib/view-models/query';
@@ -12,7 +13,7 @@ export type PostTagInput = { targetType: 'office' | 'person' | 'user'; targetId:
 export type CreatePostInput = {
   id: string;
   caption: string | null;
-  media: readonly { uploadKey: string }[];
+  media: readonly { uploadKey: string; slide: SlideDesign | null }[];
   tags: readonly PostTagInput[];
 };
 
@@ -34,7 +35,9 @@ export async function sendCreatePost(body: CreatePostInput): Promise<Outcome<Pos
     createPost({
       id: body.id,
       caption: body.caption,
-      media: body.media.map((item) => ({ uploadKey: item.uploadKey })),
+      media: body.media.map(({ uploadKey, slide }) =>
+        slide === null ? { uploadKey } : { uploadKey, slide },
+      ),
       tags: body.tags.map((tag) => ({ targetType: tag.targetType, targetId: tag.targetId })),
     }),
   );

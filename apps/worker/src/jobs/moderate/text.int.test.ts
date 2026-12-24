@@ -13,7 +13,7 @@ import {
   insertUser,
 } from '@citizenrun/db/testing';
 import type { JobPayload } from '@citizenrun/shared';
-import { marker } from '@citizenrun/shared/testing';
+import { marker, slideDesign } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { FakeAi } from '../../testing/fakes/ai.ts';
@@ -445,6 +445,32 @@ describe('J-moderate.text', () => {
         settledAt: expect.any(Date) as Date,
       }),
     ]);
+  });
+
+  it('the words of slides are screened with the caption, and can hold the post', async () => {
+    const author = await insertUser(getTestDb(), { newAccount: true });
+    const post = await insertPost(getTestDb(), {
+      authorId: author.id,
+      status: 'processing',
+      caption: null,
+    });
+    await insertPostMedia(getTestDb(), { postId: post.id, slide: slideDesign('First slide') });
+    await insertPostMedia(getTestDb(), { postId: post.id });
+    await insertPostMedia(getTestDb(), { postId: post.id, slide: slideDesign('Second slide') });
+    const text = 'First slide\nSecond slide';
+    const ai = allowing();
+    ai.scriptText(text, 'hold:threat');
+    await screen({ kind: 'caption', targetId: post.id, reason: 'new_account' }, { ai });
+    expect(ai.screenRequests).toEqual([
+      { type: 'text', kind: 'caption', text, parentCaption: null },
+    ]);
+    expect((await postRow(post.id)).status).toBe('held');
+    expect((await flagsOn(post.id)).map((flag) => flag.label)).toEqual(['threat']);
+    // The reply's context is what its post says.
+    const comment = await youngComment(post, author);
+    const replies = allowing();
+    await screen({ kind: 'comment', targetId: comment.id, reason: 'new_account' }, { ai: replies });
+    expect(replies.screenRequests).toMatchObject([{ parentCaption: text }]);
   });
 
   it('the parent caption is sent as context', async () => {

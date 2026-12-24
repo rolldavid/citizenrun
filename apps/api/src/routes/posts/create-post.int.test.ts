@@ -18,8 +18,8 @@ import {
   LIMITS,
   PostViewSchema,
 } from '@citizenrun/shared';
-import type { ErrorCode, JobName, PostView } from '@citizenrun/shared';
-import { marker } from '@citizenrun/shared/testing';
+import type { ErrorCode, JobName, PostView, SlideDesign } from '@citizenrun/shared';
+import { marker, slideDesign } from '@citizenrun/shared/testing';
 import { asc, eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flagsOf } from '../../deps.ts';
@@ -52,7 +52,7 @@ type Envelope = { error: { code: string; message: string; fields: Record<string,
 type Body = {
   id: string;
   caption?: string | null;
-  media: { uploadKey: string }[];
+  media: { uploadKey: string; slide?: SlideDesign | null }[];
   tags?: { targetType: 'office' | 'person' | 'user'; targetId: string }[];
   [key: string]: unknown;
 };
@@ -744,6 +744,75 @@ describe('POST /v1/posts', () => {
       expect(await jobs(name)).toHaveLength(0);
     }
     expect(await jobs('media.process.image')).toHaveLength(2);
+  });
+
+  /** A body whose photos carry `slides`, in order. */
+  function slideBody(rows: readonly UploadRow[], slides: readonly (SlideDesign | null)[]): Body {
+    const media = rows.map((row, index) => ({ uploadKey: row.key, slide: slides[index] ?? null }));
+    return bodyOf(rows, { media });
+  }
+
+  it('slides are stored in order beside photos without one', async () => {
+    const { userId, auth } = await member();
+    const designs = [slideDesign('First'), null, slideDesign('On a photo', { background: null })];
+    const body = slideBody(await photos(userId, 3), designs);
+    await expectPost(await create(body, { auth }), 201);
+    expect((await mediaRows(body.id)).map((row) => row.slide)).toEqual(designs);
+    expect(await jobs('media.process.image')).toHaveLength(3);
+    // An established account's words with no keyword wait for nothing, as its captions do.
+    expect(await jobs('moderate.text')).toHaveLength(0);
+  });
+
+  it('a keyword on a slide holds the post as one in the caption does', async () => {
+    const { userId, auth } = await member();
+    const hidden = slideDesign(`well ${FIXTURE_THREAT} then`);
+    const body = slideBody(await photos(userId, 2), [slideDesign('Hello'), hidden]);
+    await expectPost(await create(body, { auth }), 201);
+    expect(await testApp.deps.db.select().from(moderationFlags)).toMatchObject([
+      { targetId: body.id, field: 'caption', source: 'keyword', label: 'threats', verdict: 'hold' },
+    ]);
+    expect((await jobs('moderate.text')).map((job) => job.data)).toEqual([
+      { kind: 'caption', targetId: body.id, reason: 'keyword' },
+    ]);
+  });
+
+  it("a new account's slide with no caption is screened", async () => {
+    const { userId, auth } = await member(2 * DAY_MS);
+    const body = slideBody(await photos(userId, 1), [slideDesign('Hello neighbours')]);
+    await expectPost(await create(body, { auth }), 201);
+    expect((await jobs('moderate.text')).map((job) => job.data)).toEqual([
+      { kind: 'caption', targetId: body.id, reason: 'new_account' },
+    ]);
+    expect(await jobs('moderate.release')).toHaveLength(1);
+  });
+
+  it('a slide on a video is 422 media_invalid and leaves the upload', async () => {
+    const { userId, auth } = await member();
+    const video = await videoUpload(userId);
+    const body = slideBody([video], [slideDesign('Words')]);
+    await expectEnvelope(await create(body, { auth }), 'media_invalid');
+    expect(await postRows()).toHaveLength(0);
+    expect((await uploadRow(video.id))?.consumedAt).toBeNull();
+  });
+
+  it('a bad design is 400 and its words reach no log', async () => {
+    const { userId, auth } = await member();
+    const rows = await photos(userId, 1);
+    const words = `Fixture slide ${marker()}`;
+    const bad = [
+      { ...slideDesign(words), v: 2 },
+      { ...slideDesign(words), href: 'https://example.test' },
+      { ...slideDesign(words), boxes: [] },
+      slideDesign(words, { box: { wrap: 1080 } }),
+      slideDesign(words, { box: { tone: 'violet' } }),
+      slideDesign('a'.repeat(LIMITS.slideBoxChars + 1)),
+    ];
+    for (const slide of bad) {
+      const body = { id: idAt(now()), media: [{ uploadKey: rows[0]?.key, slide }] };
+      await expectEnvelope(await create(body, { auth }), 'invalid_request');
+    }
+    await expectPost(await create(slideBody(rows, [slideDesign(words)]), { auth }), 201);
+    expect(testApp.logs.map((line) => line.raw).join('\n')).not.toContain(marker());
   });
 
   it('a caption over 2,200 code points is 400 too_long', async () => {

@@ -11,7 +11,7 @@ import {
   insertUser,
 } from '@citizenrun/db/testing';
 import { createLogger } from '@citizenrun/shared';
-import { FakeClock } from '@citizenrun/shared/testing';
+import { FakeClock, slideDesign } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -139,6 +139,21 @@ describe('the post decision', () => {
 
     await getTestDb().update(posts).set({ aiScreenStatus: 'ok' }).where(eq(posts.id, post.id));
     expect(await decide(post.id, await decideContext(clock))).toBe('live');
+  });
+
+  it("a new account's slide with no caption waits for its verdict", async () => {
+    const clock = new FakeClock();
+    const author = await insertUser(getTestDb(), { newAccount: true });
+    const post = await processingPost(author, {}, 2);
+    await insertPostMedia(getTestDb(), { postId: post.id, slide: slideDesign('Words') });
+
+    expect(await decide(post.id, await decideContext(clock))).toBe('waiting');
+    expect((await postRow(post.id)).status).toBe('processing');
+
+    // Photos that say nothing wait for nothing.
+    const plain = await processingPost(author, {}, 2);
+    await insertPostMedia(getTestDb(), { postId: plain.id });
+    expect(await decide(plain.id, await decideContext(clock))).toBe('live');
   });
 
   it('a caption from an account at least seven days old waits for nothing', async () => {

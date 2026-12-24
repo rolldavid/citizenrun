@@ -2145,6 +2145,9 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 200
+                },
+                "slide": {
+                  "$ref": "#/components/schemas/SlideDesign"
                 }
               },
               "required": [
@@ -14536,6 +14539,12 @@
           },
           "display": {
             "$ref": "#/components/schemas/Media"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -18225,6 +18234,152 @@
         "required": [
           "step"
         ]
+      },
+      "SlideBox": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1600
+          },
+          "font": {
+            "type": "string",
+            "enum": [
+              "jakarta-bold",
+              "instrument-serif",
+              "anton",
+              "zilla-slab",
+              "space-mono",
+              "caveat-brush"
+            ]
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "white",
+              "ink",
+              "sun",
+              "coral",
+              "cobalt",
+              "violet",
+              "green",
+              "plum"
+            ]
+          },
+          "plate": {
+            "type": "string",
+            "enum": [
+              "none",
+              "fill",
+              "veil"
+            ]
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "left",
+              "center",
+              "right"
+            ]
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "scale": {
+            "type": "number",
+            "minimum": 0.4,
+            "maximum": 4
+          },
+          "wrap": {
+            "type": "number",
+            "minimum": 200,
+            "maximum": 948,
+            "default": 948
+          },
+          "rotation": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "text",
+          "font",
+          "tone",
+          "plate",
+          "align",
+          "x",
+          "y",
+          "scale",
+          "rotation"
+        ],
+        "additionalProperties": false
+      },
+      "SlideDesign": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "v": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "ratio": {
+            "type": "string",
+            "enum": [
+              "square",
+              "portrait"
+            ]
+          },
+          "background": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "daybreak",
+              "dusk",
+              "dawn",
+              "cobalt",
+              "violet",
+              "plum",
+              "ink",
+              "green",
+              "coral",
+              "sun",
+              "white",
+              "sky",
+              "lilac",
+              "blush",
+              null
+            ]
+          },
+          "boxes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlideBox"
+            },
+            "minItems": 1,
+            "maxItems": 8
+          }
+        },
+        "required": [
+          "v",
+          "ratio",
+          "background",
+          "boxes"
+        ],
+        "additionalProperties": false
       },
       "SpendingPayeeRow": {
         "type": "object",

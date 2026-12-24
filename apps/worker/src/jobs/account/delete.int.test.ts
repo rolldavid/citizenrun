@@ -2034,7 +2034,7 @@ describe('J-account.delete', () => {
           created_at: original?.createdAt.toISOString(),
         },
       ],
-      content: { caption: expect.stringContaining(marker()) },
+      content: { caption: expect.stringContaining(marker()), slides: [] },
     });
     expect(stored?.objectKeys).toContain(`holds/${holdId}/${original?.key ?? ''}`);
 

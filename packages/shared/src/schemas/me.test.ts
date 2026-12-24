@@ -487,6 +487,7 @@ describe('ExportFile', () => {
           sharedOfficeId: null,
           tags: [{ targetType: 'office', targetId: OFFICE_ID }],
           mediaUrls: ['https://example.test/posts/fixture/1080.jpg'],
+          slides: [{ position: 0, design: { v: 1 } }],
         },
       ],
       comments: [
@@ -998,6 +999,7 @@ describe('social pieces of Me and ExportFile', () => {
           sharedOfficeId: null,
           tags: [{ targetType: 'user', targetId: USER_ID }],
           mediaUrls: ['https://example.test/posts/fixture/1080.jpg'],
+          slides: [{ position: 0, design: { v: 1 } }],
         },
       ],
       comments: [

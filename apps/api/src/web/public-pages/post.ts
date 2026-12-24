@@ -41,7 +41,7 @@ function heroMedia(post: PostView, t: TFunction): { html: string; src: string } 
           key: first.display.key,
           width: first.display.width,
           height: first.display.height,
-          alt: t('post:publicPage.mediaAlt', { handle }),
+          alt: first.description ?? t('post:publicPage.mediaAlt', { handle }),
         }
       : first.display.poster === null
         ? null
