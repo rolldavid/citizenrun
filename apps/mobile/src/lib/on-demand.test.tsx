@@ -1,5 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { onlineManager } from '@tanstack/react-query';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { linksFake } from '@/test/platform/links';
 
 import { drawnState, onDemand } from './on-demand';
 
@@ -7,7 +10,7 @@ type Parts = { draw: string };
 const PARTS: Parts = { draw: 'the page' };
 
 /** A fetch the test settles by hand, counted. */
-function heldFetch() {
+function heldFetch(error = new Error('the code did not arrive')) {
   const settlers: { arrive: () => void; fail: () => void }[] = [];
   const fetchParts = vi.fn(
     () =>
@@ -17,13 +20,17 @@ function heldFetch() {
             resolve(PARTS);
           },
           fail: () => {
-            reject(new Error('the code did not arrive'));
+            reject(error);
           },
         });
       }),
   );
   return { fetchParts, settlers };
 }
+
+afterEach(() => {
+  onlineManager.setOnline(true);
+});
 
 describe('onDemand', () => {
   it('asks once for every reader and gives the parts at once after that', async () => {
@@ -67,6 +74,42 @@ describe('onDemand', () => {
       expect(result.current.parts).toBe(PARTS);
     });
     expect(result.current.failed).toBe(false);
+  });
+
+  it.each([
+    ['online', true],
+    ['offline', false],
+  ] as const)('a code file that fails again on a retry, %s', async (_name, isOnline) => {
+    const file = 'https://app.example.test/_expo/static/js/web/parts-0123456789abcdef.js';
+    const { fetchParts, settlers } = heldFetch(
+      new Error(`Loading module ${file} failed.\n(error: ${file})`),
+    );
+    const { useParts } = onDemand(fetchParts);
+    const { result } = renderHook(() => useParts());
+    const reloads = () => linksFake.calls.filter((call) => call.op === 'reloadOnce');
+    settlers[0]?.fail();
+    await waitFor(() => {
+      expect(result.current.failed).toBe(true);
+    });
+    // The first failure may be a moment without a connection: it reloads nothing.
+    expect(reloads()).toEqual([]);
+
+    onlineManager.setOnline(isOnline);
+    linksFake.scriptReloadOnce('chunk_error', [true]);
+    act(() => {
+      result.current.retry();
+    });
+    settlers[1]?.fail();
+    if (isOnline) {
+      await waitFor(() => {
+        expect(reloads()).toEqual([{ op: 'reloadOnce', reason: 'chunk_error' }]);
+      });
+    } else {
+      await waitFor(() => {
+        expect(result.current.failed).toBe(true);
+      });
+      expect(reloads()).toEqual([]);
+    }
   });
 
   it('forgets a warm-up that failed, so the screen asks for itself', async () => {
