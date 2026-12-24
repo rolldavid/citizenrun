@@ -1611,6 +1611,15 @@ describe('useExploreViewModel', () => {
     expect(dataOf(hook).search.focusSeq).toBe(3);
   });
 
+  it('takes a slash request made while Explore is loading as soon as the search field is there', async () => {
+    const hook = mount();
+    expect(hook.result.current.status).toBe('loading');
+    requestSearchFocus();
+    await until(() => hook.result.current.status === 'ready');
+    expect(dataOf(hook).search.focusSeq).toBe(1);
+    expect(takeSearchFocusRequest()).toBe(false);
+  });
+
   it('follow from search is optimistic', async () => {
     const bell = fixtureUser({ id: FIXTURE_BELL_ID, handle: 'test_bell', name: 'Bell Fixture' });
     const followPath = `/v1/users/${bell.id}/follow`;
