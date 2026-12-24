@@ -111,11 +111,19 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
 
   // "I'll help", for a user with a public declaration who accepts offers (L-help-eligibility).
   const helpOf = kept === null ? (profile.data?.help ?? null) : null;
+  const askedOf = profile.data;
+  const askToHelp = useCallback(() => {
+    if (askedOf === undefined) return;
+    askForAccount(
+      { kind: 'help', userId: askedOf.id, handle: askedOf.handle },
+      { subject: userSubject(askedOf) },
+    );
+  }, [askedOf]);
   const offer = useHelpOffer({
     candidateUserId: helpOf === null ? null : (profile.data?.id ?? null),
     offered: helpOf?.offered ?? false,
     signedIn,
-    returnPath: `/u/${profile.data?.handle ?? handle}`,
+    onAsk: askToHelp,
   });
   const help: ReadyData['help'] =
     helpOf === null

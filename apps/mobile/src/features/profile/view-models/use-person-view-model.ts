@@ -116,11 +116,16 @@ export function usePersonViewModel(slug: string): PersonViewModel {
   );
   const claimRequest = useClaimPerson(detail?.id ?? null);
   const helpTarget = detail === undefined ? null : helpTargetFor(detail);
+  const askToHelp = useCallback(() => {
+    if (detail === undefined || detail.claimedBy === null) return;
+    const { id, handle } = detail.claimedBy;
+    askForAccount({ kind: 'help', userId: id, handle }, { subject: personSubject(detail, now) });
+  }, [detail, now]);
   const offer = useHelpOffer({
     candidateUserId: helpTarget?.candidateUserId ?? null,
     offered: helpTarget?.offered ?? false,
     signedIn,
-    returnPath: `/c/${detail?.slug ?? slug}`,
+    onAsk: askToHelp,
   });
   const ownedPerson = detail !== undefined && isOwner ? { id: detail.id, slug: detail.slug } : null;
   const photo = usePersonPhoto(ownedPerson);
@@ -246,7 +251,7 @@ export function usePersonViewModel(slug: string): PersonViewModel {
           offered: offer.offered,
           sending: offer.sending,
           errorCode: offer.errorCode,
-          // With no session useHelpOffer leads to sign-in and sends nothing.
+          // With no session useHelpOffer asks for an account and sends nothing.
           onToggle: () => {
             // Reported at the press that makes the offer, before it is sent; it stands when the
             // server refuses it.

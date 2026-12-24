@@ -114,6 +114,7 @@ describe('returnPathOf', () => {
     [{ kind: 'follow_person', personId: ID, slug: 'dana-example' }, '/c/dana-example', '/explore'],
     [{ kind: 'follow_user', userId: ID, handle: 'test_bell' }, '/u/test_bell', '/explore'],
     [{ kind: 'message', userId: ID, handle: 'test_bell' }, '/u/test_bell', '/u/test_bell'],
+    [{ kind: 'help', userId: ID, handle: 'test_bell' }, '/u/test_bell', '/explore'],
     [{ kind: 'like_post', postId: ID }, `/p/${ID}`, '/explore'],
     [{ kind: 'comment', postId: ID }, `/p/${ID}`, `/p/${ID}`],
     [{ kind: 'post' }, '/create', '/create'],
@@ -142,6 +143,10 @@ describe('what the device keeps', () => {
     };
     expect(rule?.normalize(extra)).toEqual(record);
     expect(core.load('visit', [['action.pending', record]], NOW)).toEqual([]);
+    const help = { ...record, action: { kind: 'help', userId: ID, handle: 'test_bell' } };
+    const next = createStorageCore();
+    expect(next.load('visit', [['action.pending', help]], NOW)).toEqual([]);
+    expect(next.get('action.pending', NOW)).toEqual(help);
   });
 
   it('refuses a value that is not one, so none can name another page', () => {

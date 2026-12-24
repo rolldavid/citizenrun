@@ -31,6 +31,7 @@ export function pageOfAction(action: AccountAction): Href {
       return `/c/${action.slug}`;
     case 'follow_user':
     case 'message':
+    case 'help':
       return `/u/${action.handle}`;
     case 'like_post':
     case 'comment':
