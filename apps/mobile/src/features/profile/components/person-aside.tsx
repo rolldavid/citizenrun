@@ -25,6 +25,8 @@ export type PersonAsideProps = {
   support: PersonSupport | null;
   /** Record or Funding is on the screen: the page does not offer the claim beside it. */
   besideMoney: boolean;
+  /** Filings is on the screen: it names the office itself, with its dates. */
+  besideFilings: boolean;
   /** Shown from the cache with no connection: a claim cannot be made. */
   stale: boolean;
   t: TFunction;
@@ -41,13 +43,15 @@ export function PersonAside({
   data,
   support,
   besideMoney,
+  besideFilings,
   stale,
   t,
   ctx,
 }: PersonAsideProps): JSX.Element {
   const expanded = useBreakpoint().breakpoint === 'expanded';
   const { person, claim } = data;
-  const office = presentPersonOfficeRow(data, t, ctx);
+  // Under the filings the row would repeat what stands right above it.
+  const office = besideFilings && !expanded ? null : presentPersonOfficeRow(data, t, ctx);
   // Elsewhere the header says it, where it is read first.
   const origin = expanded ? presentPersonOrigin(data, t) : null;
   const claims =

@@ -19,7 +19,7 @@ import { PERSON_TEST_IDS } from './person-test-ids';
 import { presentSeat } from './present-person';
 import type { PersonFact, PresentCtx, PresentedSeat } from './present-person';
 
-const SECTION: ViewStyle = { paddingTop: space.x4 };
+const SECTION: ViewStyle = { paddingTop: space.x6 };
 const NONE: ViewStyle = { paddingVertical: space.x3 };
 // The offices held, each a row card.
 const ROWS: ViewStyle = { gap: space.x2 };

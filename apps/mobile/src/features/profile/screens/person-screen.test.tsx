@@ -280,7 +280,9 @@ describe('PersonScreenView', () => {
     const office = within(header).getByTestId('person.office');
     expect(office.textContent).toBe('County Treasurer');
     expect(office.getAttribute('href')).toBe('/office/county-treasurer-wren');
-    expect(header.textContent).toContain('County Treasurer · Fixture Wren County · Democratic');
+    expect(header.textContent).toContain(
+      'County Treasurer\u00a0· Fixture Wren County\u00a0· Democratic',
+    );
     // No photo is the normal case: the initials stand in the header.
     expect(within(header).getByText('CW')).toBeTruthy();
     expect(within(header).queryByRole('img')).toBeNull();
@@ -620,8 +622,8 @@ describe('PersonScreenView', () => {
       looks.add([ink, backgroundColor, pill?.style.backgroundColor ?? 'none'].join('|'));
     }
     expect([...looks]).toHaveLength(1);
-    expect(lines[2]).toMatch(/ · Nonpartisan$/u);
-    expect(lines[3]).toMatch(/ · Democratic, working families$/u);
+    expect(lines[2]).toMatch(/\u00a0· Nonpartisan$/u);
+    expect(lines[3]).toMatch(/\u00a0· Democratic, working families$/u);
   });
 
   it('a long line wraps and is never cut', () => {
@@ -812,9 +814,18 @@ describe('PersonScreenView', () => {
       openTab('filings');
       const aside = screen.getByTestId('person.aside');
       const card = within(aside).getByTestId('person.mini-map');
-      const row = within(aside).getByTestId('person.office-row');
-      expect(row.getAttribute('href')).toBe('/office/county-treasurer-wren');
-      expect(card.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+      const row = within(aside).queryByTestId('person.office-row');
+      if (viewport === EXPANDED) {
+        expect(row?.getAttribute('href')).toBe('/office/county-treasurer-wren');
+      } else {
+        // The filings right above it hold the same row, so it is not drawn twice in a row.
+        expect(row).toBeNull();
+        openTab('posts');
+        expect(screen.getByTestId('person.office-row').getAttribute('href')).toBe(
+          '/office/county-treasurer-wren',
+        );
+        openTab('filings');
+      }
       // Under the tabs below expanded; the header says there where the page came from.
       const header = screen.getByTestId('person.header');
       const origin = screen.getByTestId('person.unclaimed-note');

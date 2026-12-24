@@ -61,8 +61,10 @@ export function PostGrid({
   const [measured, setMeasured] = useState(false);
   const layout = useBreakpoint();
   // On a phone the squares reach the window's edges and what stands over them keeps the gutter.
-  const gutter = layout.breakpoint === 'compact' ? layout.gutter : 0;
-  const bleed: ViewStyle = { marginHorizontal: -gutter };
+  const compact = layout.breakpoint === 'compact';
+  const gutter = compact ? layout.gutter : 0;
+  // The half gap at each side is cut at the window's edge, so the page is never wider than it.
+  const bleed: ViewStyle = compact ? { marginHorizontal: -gutter, overflow: 'hidden' } : {};
   // The grid's list stands half its gap outside its cells at each side: what the list draws above
   // them is set in by as much, so it keeps the place it has outside the list.
   const inList: ViewStyle = { paddingHorizontal: gutter + size.gridGap / 2 };

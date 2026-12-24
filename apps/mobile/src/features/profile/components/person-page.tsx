@@ -194,6 +194,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       data={data}
       support={support}
       besideMoney={besideMoney}
+      besideFilings={tab === 'filings'}
       stale={stale}
       t={t}
       ctx={ctx}

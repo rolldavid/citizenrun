@@ -126,11 +126,11 @@ function seat(over: Partial<PersonDetail['seats'][number]>): PersonReadyData['se
 describe('presentPersonHeader', () => {
   it('one line names the office, its place and the party as a word', () => {
     // Who runs for an office is said to run for it, and it is a link to the office.
-    expect(lineOf(CLAIMED)).toMatch(/^Running for Mayor · Fixture Alder City/u);
+    expect(lineOf(CLAIMED)).toMatch(/^Running for Mayor\u00a0· Fixture Alder City/u);
     expect(headerOf(CLAIMED).line?.officeHref).toBe(`/office/${newestOf(CLAIMED).office.slug}`);
     // Who holds one is not.
     const known = dataOf(fixtures.personPartyKnown);
-    expect(lineOf(known)).toBe('County Treasurer · Fixture Wren County · Democratic');
+    expect(lineOf(known)).toBe('County Treasurer\u00a0· Fixture Wren County\u00a0· Democratic');
     // With no seat and no race there is no line.
     expect(headerOf(dataOf(fixtures.personNoCurrentSeat)).line).toBeNull();
   });
@@ -184,7 +184,9 @@ describe('presentPersonHeader', () => {
       },
       ballot(true),
     );
-    expect(lineOf(unknown)).toBe('County Treasurer · Fixture Wren County · Party not known yet');
+    expect(lineOf(unknown)).toBe(
+      'County Treasurer\u00a0· Fixture Wren County\u00a0· Party not known yet',
+    );
     // The Facts group does not say it a second time.
     expect(presentPersonFacts(unknown, t, CTX, BIND, true).map((fact) => fact.id)).toEqual([
       'since',
@@ -202,7 +204,7 @@ describe('presentPersonHeader', () => {
         partyLabel: noParty(each.partyLabel),
       })),
     });
-    expect(lineOf(blank)).toBe('County Treasurer · Fixture Wren County');
+    expect(lineOf(blank)).toBe('County Treasurer\u00a0· Fixture Wren County');
     expect(headerOf(blank).line?.i18nKey).toBe('profile:person.officeLinePlain');
     expect(presentPersonPartyProof(blank, t, CTX, BIND)).toBeNull();
   });
@@ -231,12 +233,14 @@ describe('presentPersonHeader', () => {
         candidacies: noSeat.person.candidacies.map((each) => ({ ...each, status })),
       });
       expect(headerOf(over).tag?.label, status).toBe(label);
-      expect(lineOf(over), status).toMatch(/^County Treasurer · Fixture Wren County/u);
+      expect(lineOf(over), status).toMatch(/^County Treasurer\u00a0· Fixture Wren County/u);
     }
     // On the day of the election the person still runs, in every place that votes; after it, not,
     // even while the list still says "filed".
     expect(lineOf(noSeat, new Date('2027-11-03T09:00:00.000Z'))).toMatch(/^Running for /u);
-    expect(lineOf(noSeat, new Date('2027-11-03T13:00:00.000Z'))).toMatch(/^County Treasurer · /u);
+    expect(lineOf(noSeat, new Date('2027-11-03T13:00:00.000Z'))).toMatch(
+      /^County Treasurer\u00a0· /u,
+    );
   });
 
   it('a holder whose race is over is in office, and one who runs is named by the race', () => {
@@ -246,7 +250,7 @@ describe('presentPersonHeader', () => {
     expect(lineOf(holder)).toMatch(/^Running for Mayor/u);
     const after = new Date('2028-01-10T12:00:00.000Z');
     expect(headerOf(holder, after).tag).toEqual({ label: 'In office', variant: 'solid' });
-    expect(lineOf(holder, after)).toMatch(/^County Treasurer · /u);
+    expect(lineOf(holder, after)).toMatch(/^County Treasurer\u00a0· /u);
     // The row beside the page names the office of the line, with its term or the election's day.
     expect(presentPersonOfficeRow(holder, t, CTX)).toMatchObject({
       title: 'Mayor',
