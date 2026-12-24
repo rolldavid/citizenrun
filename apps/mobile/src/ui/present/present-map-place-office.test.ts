@@ -37,6 +37,11 @@ describe('presentMapPlaceOffice', () => {
     expect(row(known, 'Fixture State').line).toBe('Fixture Wren County, ZZ · Pays $52,900 a year');
   });
 
+  it('does not name the place again under a title that is the place', () => {
+    const board: OfficeSummary = { ...known, title: 'Fixture Wren County' };
+    expect(row(board, 'Fixture State').line).toBe('Pays $52,900 a year');
+  });
+
   it('leaves out what is not known, and never guesses it', () => {
     const office = OFFICE_FIXTURES.allUnknown;
     expect(row(office, office.jurisdiction.name)).toMatchObject({ line: '', deadline: null });

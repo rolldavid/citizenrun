@@ -617,7 +617,9 @@ export function dismissal(
     onKeyDown: (event) => {
       const { key, altKey, ctrlKey, metaKey, shiftKey } = event.nativeEvent;
       if (key !== 'Escape' || altKey || ctrlKey || metaKey || shiftKey) return;
+      // The key closes the place and goes no further: what the place lies on, the wide map, stays.
       event.preventDefault();
+      event.stopPropagation();
       onClose();
     },
   };
