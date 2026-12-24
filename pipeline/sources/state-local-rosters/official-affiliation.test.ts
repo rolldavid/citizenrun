@@ -20,7 +20,11 @@ const office = {
   seats: 1,
   label: null,
 };
-const record = { title: 'Sample city Mayor', placeholder: false, partisan: true };
+const record: { title: string; placeholder: boolean; partisan: boolean | null } = {
+  title: 'Sample city Mayor',
+  placeholder: false,
+  partisan: true,
+};
 const manual = 'https://msa.maryland.gov/msa/mdmanual/37mun/sample/html/sample.html';
 function sample(
   state: 'PA' | 'MD' = 'MD',
@@ -167,5 +171,101 @@ describe('party of a local official in a serving roster', () => {
     ]) {
       expect(csv(changed)).toBeNull();
     }
+  });
+
+  it('passes public-office directory parties through the unified gate and blocks nonpartisan offices', () => {
+    const laRow = directoryHolderOf(
+      directoryRow({
+        directory: 'la-sos-municipal-mayors',
+        unit: { name: 'Sample city', kind: 'city', state: 'LA', county: null },
+        officeTitle: 'Mayor',
+        holder: holderName('Jordan Example'),
+        party: 'No Party',
+        sourceUrl: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=300_0',
+        quote: 'Sample city Mayor, Jordan Example, No Party',
+        readOn: day,
+      }),
+    );
+    expect(laRow?.roster_party).toBe('independent');
+    const keptNullLaw = place([laRow!], {
+      state: 'LA',
+      rec: { ...record, partisan: null },
+    });
+    expect(keptNullLaw[0]?.rosterParty).toBe('independent');
+
+    const blockedNonpartisan = place([laRow!], {
+      state: 'LA',
+      rec: { ...record, partisan: false },
+    });
+    expect(blockedNonpartisan[0]?.rosterParty).toBeUndefined();
+  });
+
+  it('fills an empty party on confirmation, upgrades matching second sources, and records conflicts', () => {
+    const firstHolding = {
+      kind: 'directory' as const,
+      directory: 'oh-sheriffs',
+      officeKey: office.slug,
+      name: 'Taylor Example',
+      first: 'Taylor',
+      middle: null,
+      last: 'Example',
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: null,
+      website: null,
+      proof: {
+        source_url: 'https://buckeyesheriffs.org/directory',
+        quote: 'Taylor Example',
+        confidence: 'medium' as const,
+        checked_at: checkedAt,
+      },
+      sinceProof: null,
+      termEndProof: null,
+    };
+    const confirmingHolding = {
+      ...firstHolding,
+      directory: 'oh-ccao-county-officials',
+      rosterParty: 'republican',
+      proof: {
+        source_url: 'https://www.ccao.org/roster.pdf',
+        quote: 'Taylor Example (R)',
+        confidence: 'medium' as const,
+        checked_at: checkedAt,
+      },
+    };
+    const thirdDisagreeing = {
+      ...firstHolding,
+      directory: 'oh-other',
+      rosterParty: 'democratic',
+      proof: {
+        source_url: 'https://example.ohio.gov/roster',
+        quote: 'Taylor Example (D)',
+        confidence: 'medium' as const,
+        checked_at: checkedAt,
+      },
+    };
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [firstHolding, confirmingHolding, thirdDisagreeing],
+      seats: new Map([[office.slug, 1]]),
+      derived: [],
+    });
+    expect(merged.people).toMatchObject([
+      {
+        party: 'republican',
+        field_meta: {
+          party: {
+            source_url: 'https://www.ccao.org/roster.pdf',
+            quote: 'Taylor Example (R)',
+            conflict: [{ value: 'democratic', source_url: 'https://example.ohio.gov/roster' }],
+          },
+        },
+      },
+    ]);
+    expect(merged.partyConflicts).toHaveLength(1);
+    expect(merged.counts['roster_party_filled']).toBe(1);
+    expect(merged.counts['roster_party_conflict']).toBe(1);
   });
 });

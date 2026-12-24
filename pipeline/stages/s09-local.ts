@@ -767,6 +767,7 @@ import {
 } from '../sources/state-local-rosters/ga-fulton-commission.ts';
 import { OH_SOS_BOARDS, readOhioBoards } from '../sources/state-local-rosters/oh.ts';
 import {
+  isPublicPartyReader,
   officialPartyLabel,
   verifiedOfficialParty,
 } from '../sources/state-local-rosters/official-affiliation.ts';
@@ -3797,7 +3798,7 @@ export type RosterHolding = {
   readonly carried?: true;
   /** Source directory key when `kind === 'directory'`. */
   readonly directory?: string;
-  readonly rosterParty?: 'democratic' | 'republican';
+  readonly rosterParty?: string;
   readonly kind: RosterKind;
   readonly officeKey: string;
   readonly name: string;
@@ -5493,6 +5494,18 @@ export function placeDirectoryRows(input: {
     if (status === 'ok' && parishParty) rosterParty = parishParty;
     const countyParty = singleCounty?.get(row)?.party;
     if (status === 'ok' && countyParty) rosterParty = countyParty;
+    const officeRecord = input.records?.get(placement.slug);
+    if (
+      unit?.kind !== 'party' &&
+      row.directory !== MD_MANUAL.key &&
+      row.directory !== PA_DCED_OFFICIALS.key &&
+      isPublicPartyReader(row.directory) &&
+      (status === 'ok' || status === 'ok_partly_refused') &&
+      row.roster_party !== undefined &&
+      officeRecord?.partisan !== false
+    ) {
+      rosterParty = row.roster_party;
+    }
     if (row.directory === MD_MANUAL.key || row.directory === PA_DCED_OFFICIALS.key) {
       const office = input.records?.get(placement.slug);
       const key = holderNameKey(row.first, row.last, row.name);
@@ -5871,6 +5884,7 @@ export type RosterMergeOutput = {
   readonly people: readonly BPerson[];
   readonly officeholders: readonly BOfficeholder[];
   readonly listed: readonly ListedHolderRow[];
+  readonly partyConflicts?: readonly ConflictRow[];
   readonly counts: Readonly<Record<string, number>>;
 };
 
@@ -5983,6 +5997,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     Map<string, { readonly kind: RosterKind; readonly directory?: string }>
   >();
   const listed: ListedHolderRow[] = [];
+  const partyConflicts: ConflictRow[] = [];
 
   type ListMember = {
     readonly sourceKey: string;
@@ -6102,8 +6117,86 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         };
       }
       const person = people.get(row.person_key);
-      if (person !== undefined && person.website === null && holding.website !== null) {
-        people.set(person.source_key, { ...person, website: holding.website });
+      if (person !== undefined) {
+        let updatedPerson = person;
+        if (updatedPerson.website === null && holding.website !== null) {
+          updatedPerson = { ...updatedPerson, website: holding.website };
+        }
+        if (holding.rosterParty !== undefined) {
+          if (updatedPerson.party === null) {
+            updatedPerson = {
+              ...updatedPerson,
+              party: holding.rosterParty,
+              field_meta: { ...updatedPerson.field_meta, party: holding.proof },
+            };
+            bump('roster_party_filled');
+          } else if (updatedPerson.party === holding.rosterParty) {
+            const existingMeta = updatedPerson.field_meta?.party;
+            if (
+              existingMeta !== undefined &&
+              holding.proof.source_url !== null &&
+              existingMeta.source_url !== holding.proof.source_url &&
+              !sameOfficerSite(existingMeta.source_url, holding.proof.source_url) &&
+              existingMeta.second_source_url === undefined
+            ) {
+              updatedPerson = {
+                ...updatedPerson,
+                field_meta: {
+                  ...updatedPerson.field_meta,
+                  party: {
+                    ...existingMeta,
+                    ...(allowRaiseConfidence ? { confidence: 'high' as const } : {}),
+                    second_source_url: holding.proof.source_url,
+                  },
+                },
+              };
+              bump('roster_party_confirmed');
+            }
+          } else {
+            const existingMeta = updatedPerson.field_meta?.party;
+            const otherEntry = {
+              value: holding.rosterParty,
+              source_url: holding.proof.source_url,
+              quote: holding.proof.quote,
+              checked_at: holding.proof.checked_at,
+            };
+            const existingConflicts = existingMeta?.conflict ?? [];
+            const alreadyRecorded = existingConflicts.some(
+              (c) => c.value === otherEntry.value && c.source_url === otherEntry.source_url,
+            );
+            if (!alreadyRecorded) {
+              const nextPartyMeta: FieldMetaRow = existingMeta
+                ? { ...existingMeta, conflict: [...existingConflicts, otherEntry] }
+                : {
+                    source_url: own?.source_url ?? null,
+                    quote: own?.quote ?? null,
+                    confidence: 'medium',
+                    checked_at: own?.checked_at ?? holding.proof.checked_at,
+                    conflict: [otherEntry],
+                  };
+              updatedPerson = {
+                ...updatedPerson,
+                field_meta: { ...updatedPerson.field_meta, party: nextPartyMeta },
+              };
+              const parsedConflict = ConflictRowSchema.safeParse({
+                table: 'people' as const,
+                row_key: updatedPerson.source_key,
+                field: 'party',
+                chosen: {
+                  value: updatedPerson.party,
+                  source_url: nextPartyMeta.source_url,
+                  checked_at: nextPartyMeta.checked_at,
+                },
+                others: [otherEntry],
+              });
+              if (parsedConflict.success) partyConflicts.push(parsedConflict.data);
+              bump('roster_party_conflict');
+            }
+          }
+        }
+        if (updatedPerson !== person) {
+          people.set(updatedPerson.source_key, updatedPerson);
+        }
       }
     }
     rows.set(sourceKey, next);
@@ -6467,6 +6560,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     officeholders,
     attempts,
     listed,
+    partyConflicts,
     counts,
   };
 }
@@ -6611,6 +6705,7 @@ type RosterOutputs = {
   readonly officeholders: readonly BOfficeholder[];
   readonly facts: readonly Fact[];
   readonly listed: readonly ListedHolderRow[];
+  readonly partyConflicts?: readonly ConflictRow[];
   readonly elections: readonly CoopElectionRow[];
   readonly counts: Readonly<Record<string, number>>;
   readonly checks: StageResult['checks'];
@@ -8538,6 +8633,7 @@ async function runRosters(
     capacity: pages.capacity,
     facts,
     listed,
+    partyConflicts: merged.partyConflicts ?? [],
     elections: electionRows,
     counts,
     checks,
@@ -10235,6 +10331,9 @@ async function runState(
     officeholders.clear();
     for (const row of rosters.officeholders) officeholders.set(row.source_key, row);
     appendAll(facts, rosters.facts);
+    if (rosters.partyConflicts && rosters.partyConflicts.length > 0) {
+      appendAll(conflicts, rosters.partyConflicts);
+    }
     Object.assign(datasets, rosters.datasets);
   }
 

@@ -1,6 +1,7 @@
 // Only the party printed with a named serving official. Never infer from a race,
 // a voter file, the party of a predecessor or the body's majority.
-import { looksPersonal } from '@citizenrun/shared';
+import { PartySchema, looksPersonal } from '@citizenrun/shared';
+import { filingParty } from '../../filings/status-map.ts';
 import type { DirectoryHolder } from '../../stages/local/state.ts';
 import { MD_MANUAL } from './md.ts';
 import { PA_DCED_OFFICIALS } from './pa.ts';
@@ -11,14 +12,138 @@ type Party = NonNullable<DirectoryHolder['roster_party']>;
 const manualPage =
   /^https:\/\/msa\.maryland\.gov\/msa\/mdmanual\/(?:36loc|37mun)\/[a-z0-9]+\/html\/[a-z0-9]+\.html$/u;
 
+type PartyLabelMap = Readonly<Record<string, string | null>> | 'standard';
+
+const DRI_MAP: Readonly<Record<string, string | null>> = {
+  d: 'democratic',
+  dem: 'democratic',
+  democrat: 'democratic',
+  democratic: 'democratic',
+  r: 'republican',
+  rep: 'republican',
+  republican: 'republican',
+  i: 'independent',
+  ind: 'independent',
+  indep: 'independent',
+  independent: 'independent',
+};
+
+const DRIL_MAP: Readonly<Record<string, string | null>> = {
+  ...DRI_MAP,
+  l: 'libertarian',
+  lib: 'libertarian',
+  libertarian: 'libertarian',
+};
+
+const CT_TOWN_MAP: Readonly<Record<string, string | null>> = {
+  d: 'democratic',
+  r: 'republican',
+  u: 'independent',
+  unaffiliated: 'independent',
+  uk: null,
+};
+
+const WI_BLUE_BOOK_MAP: Readonly<Record<string, string | null>> = {
+  d: 'democratic',
+  r: 'republican',
+  i: 'independent',
+  a: null,
+};
+
+const NY_COUNTY_MAP: Readonly<Record<string, string | null>> = {
+  ...DRIL_MAP,
+  c: 'conservative',
+  con: 'conservative',
+  conservative: 'conservative',
+  wf: 'working_families',
+  wfp: 'working_families',
+  'working families': 'working_families',
+  blk: null,
+  blank: null,
+};
+
+/**
+ * Single table mapping vetted public-office directory keys to their party-label rule.
+ * State-ambiguous short codes (`I`, `L`, `C`, `CON`, `U`, `UK`, `A`, `BLK`) stay scoped to the
+ * readers whose source defines them.
+ */
+const PUBLIC_PARTY_READERS: Readonly<Record<string, PartyLabelMap>> = {
+  'la-sos-local-officials': 'standard',
+  'la-sos-municipal-mayors': 'standard',
+  'la-sos-sheriff': 'standard',
+  'la-sos-clerk': 'standard',
+  'la-sos-assessor': 'standard',
+  'la-sos-coroner': 'standard',
+  'oh-ccao-county-officials': DRIL_MAP,
+  'oh-stark-elected-officials': DRI_MAP,
+  'oh-trumbull-townships': DRI_MAP,
+  'oh-medina-officials': DRI_MAP,
+  'ok-seb-county-officers': DRIL_MAP,
+  'ia-isaca-auditors': DRI_MAP,
+  'in-acccind-clerks': DRI_MAP,
+  'il-ilsaap-states-attorneys': DRI_MAP,
+  'il-17161-elected-officials': DRI_MAP,
+  'nm-sos-county-clerks': DRIL_MAP,
+  'mi-macomb-townships': DRIL_MAP,
+  'mi-livingston-townships': DRIL_MAP,
+  'mi-macomb-school-boards': DRIL_MAP,
+  'mo-sos-county-officials': DRIL_MAP,
+  'ct-sots-town-clerks': CT_TOWN_MAP,
+  'ct-sots-registrars': CT_TOWN_MAP,
+  'wi-county-constitutional-officers': WI_BLUE_BOOK_MAP,
+  'md-msa-circuit-judges': DRI_MAP,
+  'md-msa-court-officers': DRI_MAP,
+  'ny-monroe-legislature': NY_COUNTY_MAP,
+  'nyc-council': DRIL_MAP,
+};
+
+const PUBLIC_PARTY_PATTERNS: readonly (readonly [RegExp, PartyLabelMap])[] = [
+  [/^ok-\d{5}-officials$/u, DRIL_MAP],
+  [/^ia-\d{5}-/u, DRI_MAP],
+  [/^il-\d{5}-townships$/u, DRI_MAP],
+];
+
+function publicPartyRule(directory: string): PartyLabelMap | null {
+  if (Object.hasOwn(PUBLIC_PARTY_READERS, directory)) {
+    return PUBLIC_PARTY_READERS[directory] ?? null;
+  }
+  for (const [pattern, rule] of PUBLIC_PARTY_PATTERNS) {
+    if (pattern.test(directory)) return rule;
+  }
+  return null;
+}
+
+/** True when `directory` is a vetted public-office reader whose printed party passes the gate. */
+export function isPublicPartyReader(directory: string): boolean {
+  return publicPartyRule(directory) !== null;
+}
+
+function mapReaderParty(raw: string, rule: PartyLabelMap): Party | null {
+  const cleaned = raw.trim().replace(/\s+/gu, ' ');
+  if (cleaned === '') return null;
+  const candidate =
+    rule === 'standard'
+      ? filingParty(cleaned)
+      : Object.hasOwn(rule, cleaned.toLowerCase())
+        ? (rule[cleaned.toLowerCase()] ?? null)
+        : null;
+  if (candidate === null) return null;
+  const parsed = PartySchema.safeParse(candidate);
+  return parsed.success ? parsed.data : null;
+}
+
 export function officialPartyLabel(row: DirectoryRow): Party | null {
   if (row.directory === MD_MANUAL.key && row.selection === 'elected')
     return row.party === 'D' ? 'democratic' : row.party === 'R' ? 'republican' : null;
   if (row.directory === PA_DCED_OFFICIALS.key && row.selection !== 'appointed') {
     if (row.party === 'Democrat' || row.party === 'Democratic') return 'democratic';
     if (row.party === 'Republican') return 'republican';
+    if (row.party === 'Independent') return 'independent';
+    return null;
   }
-  return null;
+  if (row.party === null) return null;
+  const rule = publicPartyRule(row.directory);
+  return rule === null ? null : mapReaderParty(row.party, rule);
 }
 
 function maryland(row: DirectoryHolder, name: string): Party | null {
@@ -92,7 +217,14 @@ function pennsylvania(row: DirectoryHolder, name: string, today: string): Party 
   // County-only CSV verification keeps its original, narrower role list.
   if (!/^(?:Mayor \/ Executive|Council Member|Commissioner|Supervisor)$/u.test(row.office_title))
     return null;
-  const labels = row.roster_party === 'democratic' ? ['Democrat', 'Democratic'] : ['Republican'];
+  const labels =
+    row.roster_party === 'democratic'
+      ? ['Democrat', 'Democratic']
+      : row.roster_party === 'republican'
+        ? ['Republican']
+        : row.roster_party === 'independent'
+          ? ['Independent']
+          : [];
   const prefixes = paKinds.get(row.unit_kind);
   return prefixes?.some((suffix) =>
     labels.some(
