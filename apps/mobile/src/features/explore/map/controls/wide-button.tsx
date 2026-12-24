@@ -81,7 +81,7 @@ export function WideButton({ on, words, onToggle }: WideButtonProps): JSX.Elemen
           </Text>
           {on ? (
             <View
-              style={[KEY, { backgroundColor: theme.color.well }]}
+              style={[KEY, { backgroundColor: hovered ? theme.color.surface : theme.color.well }]}
               testID={`${TEST_ID}-key`}
               aria-hidden={true}
               accessibilityElementsHidden={true}
