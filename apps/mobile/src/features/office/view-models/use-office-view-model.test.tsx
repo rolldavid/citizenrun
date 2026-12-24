@@ -356,7 +356,7 @@ describe('useOfficeViewModel', () => {
           request.query.cursor !== 'page-2'
             ? json(200, { items: all.slice(0, 50), nextCursor: 'page-2' })
             : failing
-              ? apiError(400, 'validation_failed')
+              ? apiError(400, 'invalid_request')
               : json(200, { items: all.slice(50), nextCursor: null }),
       },
     ]);

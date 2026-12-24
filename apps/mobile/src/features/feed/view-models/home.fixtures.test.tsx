@@ -24,11 +24,15 @@ function officesOf(entries: readonly SuggestionEntry[]): OfficeSummary[] {
 
 describe('the Home fixtures', () => {
   it('gives each suggested office its own type, so its tile draws its own picture', () => {
+    const aside = homeExpandedAsideOffice.data.aside?.suggestions;
+    if (aside === undefined || typeof aside === 'string') {
+      throw new Error('the aside holds no suggestions');
+    }
     const offices = [
       ...homeFeedOfficeSuggestion.data.items.flatMap((item) =>
         item.kind === 'suggestions' ? officesOf(item.people) : [],
       ),
-      ...officesOf(homeExpandedAsideOffice.data.aside?.suggestions ?? []),
+      ...officesOf(aside),
     ];
     expect(offices.map((office) => [office.title, office.officeTypeId])).toEqual([
       ['Fixture Town Council', 'city-council'],
