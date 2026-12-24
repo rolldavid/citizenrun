@@ -383,9 +383,9 @@ function LevelGroup({ group, gutter, onHoverOffice, testID }: GroupProps): JSX.E
         testID={`${id}-head`}
       >
         <View style={[GROUP_HEAD, sides]}>
-          <LevelMark level={group.level} size="heading" />
+          <LevelMark level={group.level} size="row" />
           <View style={GROUP_WORDS}>
-            <Text role="eyebrow" tone="secondary" tabular={true} hidden={true}>
+            <Text role="eyebrow" tone="primary" tabular={true} hidden={true}>
               {group.heading}
             </Text>
           </View>
