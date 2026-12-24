@@ -455,9 +455,12 @@ describe('ExploreScreenView', () => {
       expect(nameOf(link)).toBe(
         cell.post.media[0]?.kind === 'video' ? 'Video by Ames Fixture' : 'Photo by Ames Fixture',
       );
-      // Nothing stands over the photo: no word, no count, no badge and no icon.
+      // Nothing stands over a single photo: no word, no count, no badge and no icon. A video has
+      // its one mark.
       expect(link.textContent).toBe('');
-      expect(link.querySelector('svg')).toBeNull();
+      expect(link.querySelectorAll('svg')).toHaveLength(
+        cell.post.media[0]?.kind === 'video' || cell.post.media.length > 1 ? 1 : 0,
+      );
       expect(within(link).queryAllByRole('button')).toHaveLength(0);
     }
     // An author with no name is named by the handle.
@@ -485,7 +488,7 @@ describe('ExploreScreenView', () => {
     }
   });
 
-  it('a video cell shows its poster and no play mark', async () => {
+  it('a video cell shows its poster and one small mark', async () => {
     const vm = fixtures.exploreGrid;
     draw(vm);
     const grid = gridAt(COMPACT[0]);
@@ -502,8 +505,10 @@ describe('ExploreScreenView', () => {
     expect(picture.getAttribute('data-uri')).toBe(media.display.thumb?.url);
     expect(picture.getAttribute('data-uri')).not.toBe(media.display.url);
     expect(link.querySelector('video')).toBeNull();
-    // No play mark and no duration: the cell is its picture alone, hidden from a screen reader.
-    expect(link.querySelector('svg')).toBeNull();
+    // One mark at the corner and no duration; the picture is hidden from a screen reader.
+    const mark = within(grid).getByTestId(`${cellId(video)}-mark`);
+    expect([...link.querySelectorAll('svg')].every((drawn) => mark.contains(drawn))).toBe(true);
+    expect(link.querySelectorAll('svg')).toHaveLength(1);
     expect(link.textContent).toBe('');
     expect(picture.closest('[aria-hidden="true"]')).not.toBeNull();
     expect(nameOf(link)).toBe('Video by Ames Fixture');
