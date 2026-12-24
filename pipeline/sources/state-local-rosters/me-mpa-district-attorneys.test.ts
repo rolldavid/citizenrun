@@ -3,6 +3,8 @@ import type { RunContext } from '../../lib/runner.ts';
 import {
   ME_MPA_DISTRICTS_URL,
   ME_MPA_DISTRICT_ATTORNEYS,
+  meMpaAnchorCounty,
+  meMpaDistrictAttorneyTitle,
   parseMeMpaDistrictAttorneysHtml,
   readMeMpaDistrictAttorneys,
 } from './me-mpa-district-attorneys.ts';
@@ -78,6 +80,19 @@ describe('Maine MPA District Attorneys adapter', () => {
       ],
     ]);
     expect(parsed?.unread).toEqual(['District 3 | Interim Taylor Brooks - District Attorney']);
+  });
+
+  it('maps Maine prosecutorial districts to their statutory anchor counties and exact titles', () => {
+    expect(meMpaAnchorCounty('Prosecutorial District 1')).toBe('York County');
+    expect(meMpaAnchorCounty('District Attorney, Prosecutorial District 2')).toBe(
+      'Cumberland County',
+    );
+    expect(meMpaAnchorCounty('Prosecutorial District 8')).toBe('Aroostook County');
+    expect(meMpaAnchorCounty('Prosecutorial District 9')).toBeNull();
+    expect(
+      meMpaDistrictAttorneyTitle('York County', 'District Attorney, Prosecutorial District 1'),
+    ).toBe('District Attorney, Prosecutorial District 1');
+    expect(meMpaDistrictAttorneyTitle('York County', 'District Attorney')).toBeNull();
   });
 
   it('fails closed when fewer than the minimum expected districts are present', async () => {

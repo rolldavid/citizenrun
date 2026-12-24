@@ -124,7 +124,9 @@ function byteOrder(a: string, b: string): number {
 }
 
 function normalizeDistrictName(raw: string): string {
-  const clean = words(raw);
+  const clean = words(raw)
+    .replace(/\bClastop\b/giu, 'Clatsop')
+    .replace(/\bFork\s+Rock\b/giu, 'Fort Rock');
   if (/\bSWCD$/u.test(clean)) {
     return clean.replace(/\bSWCD$/u, 'Soil and Water Conservation District');
   }

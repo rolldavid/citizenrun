@@ -393,6 +393,8 @@ describe('runStateResults', () => {
       'ia-clarity-results',
       'ia-sos-results',
       'id-results',
+      'il-sbe-results',
+      'in-results',
       'ks-sos-results',
       'ky-sbe-results',
       'la-results',
