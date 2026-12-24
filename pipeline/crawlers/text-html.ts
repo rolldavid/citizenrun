@@ -3,9 +3,10 @@ import { load } from 'cheerio';
 import { streamlineCards, streamlineSpecialDistrictCards } from './streamline.ts';
 
 // Form controls are removed, not forms: ASP.NET pages wrap the whole body in one `<form>`, so
-// removing the form would remove the page.
+// removing the form would remove the page. Top-level `<header>` page chrome is stripped below,
+// while `<header>` elements inside `<article>` cards are preserved so card titles remain intact.
 const REMOVED =
-  'script, style, noscript, template, svg, iframe, nav, header, footer, aside, input, select, textarea, button, option, [role=navigation], [aria-hidden="true"]';
+  'script, style, noscript, template, svg, iframe, nav, footer, aside, input, select, textarea, button, option, [role=navigation], [aria-hidden="true"]';
 const BLOCKS: ReadonlySet<string> = new Set([
   'p',
   'div',
@@ -18,6 +19,7 @@ const BLOCKS: ReadonlySet<string> = new Set([
   'h5',
   'h6',
   'br',
+  'header',
   'section',
   'table',
   'dd',
@@ -116,6 +118,9 @@ export function extractHtmlText(html: string): string {
     }
   }
   $(REMOVED).remove();
+  $('header')
+    .filter((_, element) => $(element).closest('article').length === 0)
+    .remove();
   const main = $('main').first().get(0);
   if (main !== undefined) {
     return textOf(main);
