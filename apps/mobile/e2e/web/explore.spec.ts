@@ -44,6 +44,8 @@ const SEED_USER: SeedUser = {
 };
 /** The one client address the visitor's journey sends. */
 const VISITOR_ADDRESS = '198.51.100.104';
+/** A ZIP code whose districts have shapes in the seed. */
+const SEEDED_ZIP = '27503';
 const MOBILE_DIR = resolve(import.meta.dirname, '../..');
 /** The seeded stack's facts (TC-33), written at each start of the stack. */
 const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
@@ -634,14 +636,23 @@ test.describe('with no account', () => {
       'Offices across the country',
     );
 
-    await test.step('each order the menu offers', async () => {
+    await test.step('each order the menu offers, one page of offices each', async () => {
+      const furtherPages: string[] = [];
+      page.on('request', (request) => {
+        const url = new URL(request.url());
+        if (url.pathname === operationPath('listOffices') && url.searchParams.has('cursor')) {
+          furtherPages.push(url.search);
+        }
+      });
       for (const sort of ['ease', 'pay', 'deadline'] as const) {
         const sorted = page.waitForResponse(answersGet(operationPath('listOffices'), { sort }));
         await page.getByTestId(explore.sortOpen).click();
         await expect(page.getByTestId(explore.sort.id('impact'))).toHaveCount(0);
         await page.getByTestId(explore.sort.id(sort)).click();
         expect((await sorted).ok(), `GET /v1/offices sorted by ${sort} answers`).toBe(true);
+        await page.waitForLoadState('networkidle');
       }
+      expect(furtherPages, 'no further page is read before the grid is scrolled').toEqual([]);
     });
 
     await test.step('a filter and an issue', async () => {
@@ -672,6 +683,11 @@ test.describe('with no account', () => {
 
     await test.step('the whole map, and every office of a county pressed on it', async () => {
       await page.goto('/explore?view=map');
+      await waitForMapReady(page);
+      // The seed holds one state's shapes, so a ZIP code brings the map to them.
+      await afterMapIdle(page, () => page.getByTestId(explore.searchField).fill(SEEDED_ZIP));
+      await expect(page.getByTestId(explore.resultsSentence)).toContainText(SEEDED_ZIP);
+      expect(page.url()).not.toContain(SEEDED_ZIP);
       await waitForMapReady(page);
       await afterMapIdle(page, () => page.getByTestId(explore.level.id('county')).click());
       await waitForMapReady(page);
