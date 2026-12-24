@@ -17,6 +17,7 @@
 // lists, so no roll is applied.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateRulesPart } from '../../compose.ts';
+import { okLocalCertification } from '../statutory-certification.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import { MONDAY, TUESDAY, addDays, nthWeekdayOfMonth } from '../../dates.ts';
 import type { RunPlanTemplate } from '../../run-plan.ts';
@@ -291,6 +292,6 @@ export const okMunicipalPart: StateRulesPart = {
   runPlanOfficeTypes: [...OK_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,
-  certificationDate,
+  certificationDate: ({ contest }) => okLocalCertification(contest),
   runPlan,
 };

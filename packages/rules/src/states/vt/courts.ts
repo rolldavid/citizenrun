@@ -12,6 +12,7 @@
 // next day that is not one (§ 2103(13)). The Supreme Court and the other courts are appointed and
 // continued in office by the General Assembly (ch. II, §§ 32 to 34): no part of this file serves them.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { vtCountyCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   THURSDAY,
@@ -527,8 +528,6 @@ export const vtCourtsPart: StateRulesPart = {
   runPlanOfficeTypes: VT_COURT_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // The county canvassing committee meets on the third day after a primary (17 V.S.A. § 2368(2));
-  // no section read fixes the day results are final, so none is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => vtCountyCertification(contest),
   runPlan,
 };

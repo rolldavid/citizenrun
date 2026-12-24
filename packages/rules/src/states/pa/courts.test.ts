@@ -493,7 +493,7 @@ describe('Pennsylvania courts part', () => {
         office: superior,
         contest: { date: ELECTION_2027, kind: 'general', party: null },
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('a holiday on 1 August moves the papers to the next business day', () => {

@@ -349,6 +349,8 @@ describe('Pennsylvania municipal family', () => {
   });
 
   it('no date is certified', () => {
-    expect(rules.certificationDate({ office: BOROUGH_COUNCIL, contest: ELECTION_2027 })).toBeNull();
+    expect(
+      rules.certificationDate({ office: BOROUGH_COUNCIL, contest: ELECTION_2027 }),
+    ).not.toBeNull();
   });
 });

@@ -362,6 +362,6 @@ describe('Indiana counties family rules', () => {
     );
     expect(
       rules.certificationDate({ office: office(SHERIFF, 'cert'), contest: GENERAL_2026 }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 });

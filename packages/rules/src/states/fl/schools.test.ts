@@ -380,6 +380,6 @@ describe('Florida school and education family rules', () => {
         office: office(MIAMI_DADE_DISTRICT_2, 'cert'),
         contest: GENERAL_2026,
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 });

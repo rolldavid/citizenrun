@@ -9,6 +9,7 @@
 // schedule.
 import { SUNDAY, addDays, novemberElectionDay, weekdayOf } from '../../dates.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { scLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -215,7 +216,6 @@ export const scSpecialDistrictsPart: StateRulesPart = {
     }
     return nonpartisanTracks(contestRef);
   },
-  // The canvass sections were not read for this family: no date is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => scLocalCertification(contest),
   runPlan,
 };

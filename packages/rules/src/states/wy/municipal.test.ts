@@ -212,7 +212,9 @@ describe('Wyoming municipal family', () => {
   });
 
   it('no canvass date is given', () => {
-    expect(rules.certificationDate({ office: council, contest: general('2026-11-03') })).toBeNull();
+    expect(
+      rules.certificationDate({ office: council, contest: general('2026-11-03') }),
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

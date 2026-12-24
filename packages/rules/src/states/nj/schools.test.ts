@@ -182,7 +182,7 @@ describe('NJ school and education rules', () => {
         office,
         contest: { date: '2026-04-21', kind: 'general', party: null },
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

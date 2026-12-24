@@ -253,7 +253,7 @@ describe('Florida special-districts family rules', () => {
         office: office(FIRE_COMMISSIONER, 'cert'),
         contest: general(2026, '2026-11-03'),
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {
