@@ -1158,6 +1158,31 @@ describe('OfficeMap', () => {
     expect(prompt()).toBeUndefined();
   });
 
+  it('an Escape that clears the place closes nothing else, and one with no place goes on to the page', () => {
+    const heard = vi.fn();
+    document.addEventListener('keydown', heard);
+    try {
+      const drawn = draw(
+        { selection: DISTRICT, wide: { on: true, onToggle: vi.fn() } },
+        { size: DESKTOP },
+      );
+      ready();
+      const escape = (): void => {
+        act(() => {
+          mapFake.emitKeyCommand('clear');
+        });
+        fireEvent.keyDown(screen.getByTestId('explore.map'), { key: 'Escape' });
+      };
+      escape();
+      expect(heard).not.toHaveBeenCalled();
+      drawn.redraw({ selection: null, wide: { on: true, onToggle: vi.fn() } });
+      escape();
+      expect(heard).toHaveBeenCalledTimes(1);
+    } finally {
+      document.removeEventListener('keydown', heard);
+    }
+  });
+
   it('no wide map button where there is no list beside the map', () => {
     draw();
     ready();

@@ -527,8 +527,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     }
   };
 
+  // Whether the Escape on its way up from the map has cleared the place: it then closes nothing else.
+  const usedEscape = useRef(false);
   const onKeyCommand = async (command: 'select' | 'clear'): Promise<void> => {
     if (command === 'clear') {
+      usedEscape.current = selection !== null;
       clearSelection();
       return;
     }
@@ -872,6 +875,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       accessibilityElementsHidden={obscured}
       importantForAccessibility={obscured ? 'no-hide-descendants' : 'auto'}
       style={ROOT}
+      onKeyDown={(event) => {
+        if (!usedEscape.current || event.nativeEvent.key !== 'Escape') return;
+        usedEscape.current = false;
+        event.stopPropagation();
+      }}
       onLayout={(event) => {
         const { width, height } = event.nativeEvent.layout;
         setSize((before) =>
