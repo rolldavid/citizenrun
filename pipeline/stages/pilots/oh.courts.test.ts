@@ -282,9 +282,9 @@ describe('Ohio courts family', () => {
     // Every id the fragment names is the base module's or the part's, and the part's is named.
     const entries = templateOfficeEntries(fragment.template).map(({ entry }) => entry);
     const courts = entries.filter((e) => FAMILY_OFFICE_TYPES.courts.includes(e.office_type));
-    // The fragment's 24 statewide entries (14 appellate, 10 trial courts on township unions), 74 county
-    // entries and 11 municipality entries; the rest is the stubbed township.
-    expect(courts).toHaveLength(109);
+    // The fragment's 24 statewide entries (14 appellate, 10 trial courts on township unions), 87 county
+    // entries (including single-division R.C. 2301.02 start-day splits) and 11 municipality entries.
+    expect(courts).toHaveLength(122);
     for (const entry of courts) {
       expect(MODULE.schedules).toContain(entry.schedule);
       expect(MODULE.trackSets).toContain(entry.track_set);
@@ -1026,14 +1026,22 @@ describe('Ohio statute pass, court', () => {
     expect(mergedEntry('chief-justice-of-the-supreme-court').term_start?.quote).toBe(
       'shall hold office for six years commencing on the first day of January next after his election.',
     );
-    // Where the seats of one entry begin on different days (R.C. 2503.03's two justices, the
-    // additional appellate judges of R.C. 2501.011 to 2501.013, the judgeships of R.C. 2301.02 and
-    // 2153.03, a municipal court electing two judges in one year), the entry has no term start.
+    // Single-division common pleas courts and single-county divisions with statutory R.C. 2301.02
+    // / 2301.03 seat start dates now carry exact single-day or per_seat term_start rules.
+    expect(mergedEntry('common-pleas-judge-1a').term_start?.value).toEqual({
+      month: 1,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    });
+    const franklinStart = mergedEntry('common-pleas-judge-franklin').term_start?.value;
+    expect(franklinStart && 'kind' in franklinStart ? franklinStart.kind : null).toBe('per_seat');
+    expect(franklinStart && 'seats' in franklinStart ? franklinStart.seats.length : 0).toBe(17);
+
+    // Entries whose multi-seat or multi-division start dates remain unmapped still carry null.
     for (const key of [
       'justice-of-the-supreme-court',
       'tenth-district-court-of-appeals-judge',
-      'common-pleas-judge-franklin',
-      'common-pleas-judge-1a',
       'common-pleas-juvenile-court-judge-cuyahoga',
       'municipal-court-judge-franklin',
       'municipal-court-judge-delaware',
