@@ -1750,6 +1750,12 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
        * (D-1111).
        */
       termEndedOn: nullableDate,
+      /** The proof of each date above that has one, as an office's holder has them. */
+      fieldMeta: z.object({
+        since: FieldMetaSchema.optional(),
+        termEnd: FieldMetaSchema.optional(),
+        termEndedOn: FieldMetaSchema.optional(),
+      }),
       current: z.boolean(),
       /** The person's party in that seat's office's context (D-944). */
       partyLabel: PartyLabelSchema,

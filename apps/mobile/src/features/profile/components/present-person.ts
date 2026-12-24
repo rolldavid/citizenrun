@@ -14,12 +14,14 @@ import type { FilingTimelineStep } from '@/ui/components/filing-timeline';
 import type { ListRowProps } from '@/ui/components/list-row';
 import { OfficeTile } from '@/ui/components/office-tile';
 import type { PositionSummaryProps } from '@/ui/components/position-summary';
+import type { SourceLinkProps } from '@/ui/components/source-link';
 import { formatList } from '@/ui/present/list';
 import { presentFactMark, presentFieldProof } from '@/ui/present/present-field-proof';
 import type { FieldProofBind } from '@/ui/present/present-field-proof';
 import { presentPartyFacts, presentPartyProof } from '@/ui/present/present-party';
 import type { PartyTags } from '@/ui/present/present-party';
 import { presentPosition } from '@/ui/present/present-position';
+import { sourceLine } from '@/ui/present/present-sources';
 
 import { candidacyTagFor, timelineStatusLabel } from './candidacy-status';
 import type { CandidacyTag } from './candidacy-status';
@@ -69,7 +71,10 @@ export type PresentedSeat = {
   row: ListRowProps & { subtitle: string };
   /** The office and its term as one line; null where the row's own words say all of it. */
   line: string | null;
-  /** How a date of the seat was worked out, or how old it is; null for a date read and fresh. */
+  /**
+   * The last day of a term that ended, or how a date of the seat was worked out or how old it is;
+   * null for a date read and fresh.
+   */
   note: string | null;
 };
 
@@ -369,12 +374,15 @@ export function presentSeat(
   } else {
     subtitle = t('profile:person.sinceUnknown');
   }
-  // One note, under a term that is said: the term end's before the start's.
+  // One note, under a term that is said: the last day of a term that ended, else how the term end was
+  // worked out before how the start was.
   const note =
-    line === null || seat.termEndedOn !== null
+    line === null
       ? null
-      : (dateNote(end === null ? null : (facts?.termEndsOn.proof ?? null), t, ctx) ??
-        dateNote(since === null ? null : (facts?.since.proof ?? null), t, ctx));
+      : seat.termEndedOn !== null
+        ? t('profile:seat.ran', { end: formatDate(seat.termEndedOn, ctx.locale, 'medium') })
+        : (dateNote(end === null ? null : (facts?.termEndsOn.proof ?? null), t, ctx) ??
+          dateNote(since === null ? null : (facts?.since.proof ?? null), t, ctx));
   return {
     row: {
       // A seat names its office without the office's type, so the tile carries no glyph.
@@ -387,6 +395,36 @@ export function presentSeat(
     },
     line,
     note,
+  };
+}
+
+/** The source of the day a seat's term ended: its row under the seat, and the footing it opens. */
+export type SeatSource = Pick<SourceLinkProps, 'confidence' | 'text' | 'testID'> & {
+  proof: FieldProofProps;
+};
+
+/**
+ * The source of the day a term ended with no successor on file (D-1114); null for every other
+ * seat, and for a day with no stored source.
+ */
+export function presentSeatSource(
+  item: PersonReadyData['seats'][number],
+  facts: PersonDepth['seats'][number] | null,
+  t: TFunction,
+  ctx: PresentCtx,
+  bind: FieldProofBind,
+): SeatSource | null {
+  const { value = null, proof = null } = facts?.termEndedOn ?? {};
+  const meta = proof?.meta ?? null;
+  if (value === null || proof === null || meta === null) {
+    return null;
+  }
+  const day = t('profile:facts.day', { date: formatDate(value, ctx.locale, 'medium') });
+  return {
+    confidence: meta.confidence,
+    text: sourceLine(meta, t, ctx),
+    testID: `${PERSON_TEST_IDS.seatSource}-${item.seat.office.slug}`,
+    proof: presentFieldProof(t('profile:facts.termRan'), day, proof, t, ctx, bind),
   };
 }
 
@@ -511,7 +549,7 @@ export function presentPersonFacts(
     }
     // The day the bundle says the term ended, else the day it was to end.
     const endDay = ended ?? seat.termEndsOn.value;
-    const endProof = ended === null ? seat.termEndsOn.proof : null;
+    const endProof = ended === null ? seat.termEndsOn.proof : seat.termEndedOn.proof;
     const over = ended !== null || (endDay !== null && termHasRun(endDay, zone, ctx.now));
     const endLabel = over ? t('profile:facts.termRan') : t('profile:facts.termEnds');
     const endText =

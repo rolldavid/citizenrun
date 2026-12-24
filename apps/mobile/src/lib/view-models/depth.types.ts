@@ -108,6 +108,12 @@ export type OfficeDepth = {
 
 export type PersonDepth = {
   party: PartyFacts;
-  seats: readonly { officeId: string; since: Fact<string>; termEndsOn: Fact<string> }[];
+  seats: readonly {
+    officeId: string;
+    since: Fact<string>;
+    termEndsOn: Fact<string>;
+    /** The last day of a term that ended with no successor on file; null for every other seat. */
+    termEndedOn: Fact<string>;
+  }[];
   nextElection: Fact<string>;
 };

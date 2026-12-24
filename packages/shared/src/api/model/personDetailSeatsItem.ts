@@ -3,6 +3,7 @@
  */
 import type { OfficeRef } from './officeRef.ts';
 import type { PartyLabel } from './partyLabel.ts';
+import type { PersonDetailSeatsItemFieldMeta } from './personDetailSeatsItemFieldMeta.ts';
 
 export type PersonDetailSeatsItem = {
   office: OfficeRef;
@@ -30,6 +31,7 @@ export type PersonDetailSeatsItem = {
    * @pattern ^\d{4}-\d{2}-\d{2}$
    */
   termEndedOn: string | null;
+  fieldMeta: PersonDetailSeatsItemFieldMeta;
   current: boolean;
   partyLabel: PartyLabel;
 };

@@ -751,6 +751,32 @@ describe('PersonScreenView', () => {
     expect(nameOf(seat)).toBe('County Treasurer. Term ended Oct 31, 2026 · holder not known yet');
   });
 
+  it.each([
+    ['the days the holder is named', fixtures.personTermEnded],
+    ['after them', fixtures.personSeatNotKnown],
+  ])('%s: the day a term ended stands with its source, one tap from the quote', (_name, vm) => {
+    setViewport(...COMPACT);
+    draw(vm);
+    openTab('filings');
+    expect(screen.getByTestId('person.seat-county-treasurer-wren').textContent).toContain(
+      'Oct 31, 2026',
+    );
+    const source = screen.getByTestId('person.term-source-county-treasurer-wren');
+    expect(nameOf(source)).toContain('wrencounty.example');
+    fireEvent.click(source);
+    const sheet = screen.getByTestId('common.field-proof-sheet');
+    expect(sheet.textContent).toContain('Term ran to');
+    expect(sheet.textContent).toContain('Oct 31, 2026');
+    expect(sheet.textContent).toContain('runs through October 31, 2026');
+  });
+
+  it('a seat whose term has not ended has no source row of its own', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personOfficeholder);
+    openTab('filings');
+    expect(screen.queryByTestId('person.term-source-county-treasurer-wren')).toBeNull();
+  });
+
   it('no seat and no race: no tag, no line, no facts and no party', () => {
     setViewport(...COMPACT);
     draw(fixtures.personNoCurrentSeat);

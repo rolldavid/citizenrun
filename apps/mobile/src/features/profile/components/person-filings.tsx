@@ -12,13 +12,15 @@ import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import { ListRow, RowNameContext } from '@/ui/components/list-row';
 import { RowIcon } from '@/ui/components/row-icon';
 import { SectionHeader } from '@/ui/components/section-header';
+import { SourceLink } from '@/ui/components/source-link';
 import { Text } from '@/ui/components/text';
+import type { FieldProofBind } from '@/ui/present/present-field-proof';
 import { space } from '@/ui/tokens';
 
 import { CandidacyTimeline } from './candidacy-timeline';
 import { PERSON_TEST_IDS } from './person-test-ids';
-import { presentSeat } from './present-person';
-import type { PersonFact, PresentCtx, PresentedSeat } from './present-person';
+import { presentSeat, presentSeatSource } from './present-person';
+import type { PersonFact, PresentCtx, PresentedSeat, SeatSource } from './present-person';
 
 const SECTION: ViewStyle = { paddingTop: space.x6 };
 const NONE: ViewStyle = { paddingVertical: space.x3 };
@@ -66,15 +68,20 @@ function PersonFacts({
 
 /**
  * One office held, as a row card that opens the office. A term with its end is longer than a line
- * on a phone, so it wraps and is never cut, and a date that was worked out says so under it.
+ * on a phone, so it wraps and is never cut, and a date that was worked out says so under it. Under
+ * a term that ended with no successor on file stands the source of its last day (D-1114).
  */
 function SeatRow({
   seat,
+  source,
   current,
+  onOpenSource,
   t,
 }: {
   seat: PresentedSeat;
+  source: SeatSource | null;
   current: boolean;
+  onOpenSource: (proof: FieldProofProps) => void;
   t: TFunction;
 }): JSX.Element {
   const { row, line, note } = seat;
@@ -82,39 +89,53 @@ function SeatRow({
   const said =
     line ?? t('common:ui.factTile.withCaption', { name: row.title, caption: row.subtitle });
   return (
-    <RowNameContext.Provider
-      value={
-        note === null ? said : t('common:ui.factTile.withCaption', { name: said, caption: note })
-      }
-    >
-      <ListRow
-        {...row}
-        subtitle={
-          <>
-            <WordSpace />
-            <Text role="caption" tone="secondary">
-              {row.subtitle}
-            </Text>
-            {note === null ? null : (
-              <>
-                <WordSpace />
-                <Text role="caption" tone="secondary">
-                  {note}
-                </Text>
-              </>
-            )}
-          </>
+    <View>
+      <RowNameContext.Provider
+        value={
+          note === null ? said : t('common:ui.factTile.withCaption', { name: said, caption: note })
         }
-        leading={leading}
-        form="floating"
-      />
-    </RowNameContext.Provider>
+      >
+        <ListRow
+          {...row}
+          subtitle={
+            <>
+              <WordSpace />
+              <Text role="caption" tone="secondary">
+                {row.subtitle}
+              </Text>
+              {note === null ? null : (
+                <>
+                  <WordSpace />
+                  <Text role="caption" tone="secondary">
+                    {note}
+                  </Text>
+                </>
+              )}
+            </>
+          }
+          leading={leading}
+          form="floating"
+        />
+      </RowNameContext.Provider>
+      {source === null ? null : (
+        <SourceLink
+          confidence={source.confidence}
+          text={source.text}
+          testID={source.testID}
+          onPress={() => {
+            onOpenSource(source.proof);
+          }}
+        />
+      )}
+    </View>
   );
 }
 
 export type PersonFilingsProps = {
   data: PersonReadyData;
   facts: readonly PersonFact[];
+  /** What the footings of the seats bind their actions to. */
+  bind: FieldProofBind;
   /** Opens the footing of a fact. */
   onOpenProof: (proof: FieldProofProps) => void;
   t: TFunction;
@@ -128,6 +149,7 @@ export type PersonFilingsProps = {
 export function PersonFilings({
   data,
   facts,
+  bind,
   onOpenProof,
   t,
   ctx,
@@ -160,7 +182,9 @@ export function PersonFilings({
               <SeatRow
                 key={`${item.seat.office.id}-${String(index)}`}
                 seat={presentSeat(item, data.depth.seats[index] ?? null, t, ctx)}
+                source={presentSeatSource(item, data.depth.seats[index] ?? null, t, ctx, bind)}
                 current={item.seat.current}
+                onOpenSource={onOpenProof}
                 t={t}
               />
             ))}

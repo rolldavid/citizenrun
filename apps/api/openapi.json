@@ -13478,6 +13478,20 @@
                   ],
                   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                 },
+                "fieldMeta": {
+                  "type": "object",
+                  "properties": {
+                    "since": {
+                      "$ref": "#/components/schemas/FieldMeta"
+                    },
+                    "termEnd": {
+                      "$ref": "#/components/schemas/FieldMeta"
+                    },
+                    "termEndedOn": {
+                      "$ref": "#/components/schemas/FieldMeta"
+                    }
+                  }
+                },
                 "current": {
                   "type": "boolean"
                 },
@@ -13493,6 +13507,7 @@
                 "termEnd",
                 "timezone",
                 "termEndedOn",
+                "fieldMeta",
                 "current",
                 "partyLabel"
               ]

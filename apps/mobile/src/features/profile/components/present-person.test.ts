@@ -597,6 +597,7 @@ describe('presentSeat', () => {
     const shown = presentSeat(marked, null, t, CTX);
     expect(shown.row.subtitle).toBe('Term ended, successor not confirmed');
     expect(shown.line).toBe('County Treasurer · term ended, successor not confirmed');
+    expect(shown.note).toBe('Term ran to Jan 4, 2027');
     const after = presentSeat(seat({ ...ended, current: false }), null, t, CTX);
     expect(after.row.subtitle).toBe('Term ended Jan 4, 2027 · holder not known yet');
     expect(after.line).toBeNull();
@@ -662,6 +663,7 @@ describe('presentSeat', () => {
         officeId,
         since: { value: '2021-01-04', proof: null },
         termEndsOn: { value: '2029-01-02', proof: fromResult(2024) },
+        termEndedOn: { value: null, proof: null },
       },
       t,
       CTX,
@@ -674,6 +676,7 @@ describe('presentSeat', () => {
         officeId,
         since: { value: '2021-01-04', proof: fromResult(null) },
         termEndsOn: { value: '2029-01-02', proof: null },
+        termEndedOn: { value: null, proof: null },
       },
       t,
       CTX,
@@ -686,6 +689,7 @@ describe('presentSeat', () => {
         officeId,
         since: { value: '2015-01-01', proof: null },
         termEndsOn: { value: '2018-12-31', proof: fromResult(2014) },
+        termEndedOn: { value: null, proof: null },
       },
       t,
       CTX,

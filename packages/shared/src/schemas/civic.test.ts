@@ -645,7 +645,7 @@ describe('FieldReportInput', () => {
     ).toBe(false);
   });
 
-  it('field report fields are the 24 of the list', () => {
+  it('field report fields are the 26 of the list', () => {
     expect(FIELD_REPORT_FIELDS).toHaveLength(26);
     // The two about the holder come first, where a person who knows of one looks.
     expect(FIELD_REPORT_FIELDS.slice(0, 2)).toEqual(['wrong_person', 'no_longer_in_office']);

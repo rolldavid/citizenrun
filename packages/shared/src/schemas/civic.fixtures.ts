@@ -955,6 +955,7 @@ export const personDetailWithPartyFixture: PersonDetail = {
       termEnd: null,
       timezone: 'America/New_York',
       termEndedOn: null,
+      fieldMeta: {},
       current: true,
       partyLabel: partyLabelNonpartisanFixture,
     },

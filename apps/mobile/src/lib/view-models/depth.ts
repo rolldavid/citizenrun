@@ -267,11 +267,11 @@ export function personDepthOf(
       current?.partyLabel ?? person.partyLabel,
       person.fieldMeta.party,
     ),
-    // A seat's dates carry no FieldMeta.
     seats: person.seats.map((seat) => ({
       officeId: seat.office.id,
-      since: { value: seat.since, proof: null },
-      termEndsOn: { value: seat.termEnd, proof: null },
+      since: { value: seat.since, proof: proofOf(seat.fieldMeta.since) },
+      termEndsOn: { value: seat.termEnd, proof: proofOf(seat.fieldMeta.termEnd) },
+      termEndedOn: { value: seat.termEndedOn, proof: proofOf(seat.fieldMeta.termEndedOn) },
     })),
     nextElection: {
       value: next?.electionDate ?? null,

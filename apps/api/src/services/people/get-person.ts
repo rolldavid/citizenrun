@@ -13,7 +13,7 @@ import type { CivicReadContext } from '../civic/loaders.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
 import { candidateToolsOn } from '../help/candidate-tools.ts';
 import { helpAvailability } from '../help/eligibility.ts';
-import { partyLabelInOffice } from '../offices/office-detail.ts';
+import { officeholderFieldMeta, partyLabelInOffice } from '../offices/office-detail.ts';
 import { resolveRecordContext } from '../records/context.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 import { personPositions, viewerPositionIssues } from './positions.ts';
@@ -64,6 +64,8 @@ type SeatRow = {
   jurisdictionName: string;
   retiredAt: string | null;
   partisan: boolean | null;
+  /** officeholders.field_meta as stored: the proof of the seat's dates. */
+  fieldMeta: unknown;
   /** offices.field_meta.partisan as stored. */
   partisanMeta: unknown;
 };
@@ -122,6 +124,7 @@ async function readSeats(
                j.timezone,
                (${ended.endedOn})::text as "termEndedOn",
                ${current} as current,
+               oh.field_meta as "fieldMeta",
                o.id,
                o.slug,
                o.title,
@@ -152,6 +155,7 @@ async function readSeats(
     termEnd: row.termEnd,
     timezone: row.timezone,
     termEndedOn: row.termEndedOn,
+    fieldMeta: seatProofs(row, input),
     current: row.current,
     partyLabel: partyLabelInOffice(
       input.partyLabel,
@@ -159,6 +163,18 @@ async function readSeats(
       input.now,
     ),
   }));
+}
+
+/** The proof of a seat's dates; a stored proof that does not parse is logged and left out. */
+function seatProofs(
+  row: SeatRow,
+  input: { now: Date; ctx: CivicReadContext },
+): PersonDetail['seats'][number]['fieldMeta'] {
+  const proof = officeholderFieldMeta(row.fieldMeta, row, { now: input.now });
+  for (const column of proof.invalid) {
+    input.ctx.log.warn('civic.field_meta_invalid', { column });
+  }
+  return proof.entries;
 }
 
 /** The proof of a nonpartisan seat's `partisan`; read only when it decides the label. */

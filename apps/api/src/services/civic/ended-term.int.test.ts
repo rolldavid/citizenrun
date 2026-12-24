@@ -118,6 +118,7 @@ describe('a term that ended with no successor on file', () => {
       openSeat: 'not_running',
     });
     expect(read.seat).toMatchObject({ current: true, termEndedOn: null });
+    expect(read.seat?.fieldMeta.termEndedOn).toBeUndefined();
     expect(read.featured).toBe(held.personId);
     expect(personPreviewStatus(read.person).status).toBe('holds');
     expect(read.officePage).toContain(NAME);
@@ -144,7 +145,12 @@ describe('a term that ended with no successor on file', () => {
       holdersNotKnown: 0,
       openSeat: null,
     });
-    expect(read.seat).toMatchObject({ current: true, until: null, termEndedOn: ENDED_ON });
+    expect(read.seat).toMatchObject({
+      current: true,
+      until: null,
+      termEndedOn: ENDED_ON,
+      fieldMeta: { termEndedOn: { sourceUrl: PROOF.source_url, quote: PROOF.quote } },
+    });
     expect(read.featured).toBe(held.personId);
     expect(personPreviewStatus(read.person).status).toBe('term_ended');
     expect(read.officePage).toContain(`${NAME} (${MARK})`);
@@ -162,7 +168,12 @@ describe('a term that ended with no successor on file', () => {
       holdersNotKnown: 1,
       openSeat: null,
     });
-    expect(read.seat).toMatchObject({ current: false, until: null, termEndedOn: ENDED_ON });
+    expect(read.seat).toMatchObject({
+      current: false,
+      until: null,
+      termEndedOn: ENDED_ON,
+      fieldMeta: { termEndedOn: { sourceUrl: PROOF.source_url } },
+    });
     expect(read.featured).toBeNull();
     expect(personPreviewStatus(read.person).status).toBe('none');
     expect(read.officePage).not.toContain(NAME);
