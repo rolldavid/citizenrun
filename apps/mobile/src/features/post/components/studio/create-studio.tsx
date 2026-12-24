@@ -7,6 +7,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { PostStudioViewModel, StudioSlide } from '@/features/post/view-models/create.types';
+import { useHeldBack } from '@/features/post/view-models/use-held-back';
 import { Button } from '@/ui/components/button';
 import { IconButton } from '@/ui/components/icon-button';
 import { Notice } from '@/ui/components/notice';
@@ -20,6 +21,7 @@ import { useAnnouncer } from '@/ui/use-announcer';
 import { CreateNotice, PausedBanner } from '../create-notice';
 import type { CaptureMode } from '../create-notice';
 import { DiscardDialog } from '../discard-dialog';
+import { stepOut } from '../create-frame';
 import { pausedBannerText, presentPost } from '../present-create';
 import { TagSheet } from '../tag-sheet';
 import { usePostT } from '../use-post-t';
@@ -598,6 +600,13 @@ export function CreateStudio({
   // A search that is under way is a picker in use.
   const [tagsOpen, setTagsOpen] = useState(vm.tagPicker.status !== 'idle');
 
+  const tagsShown = tagsOpen && stage === 'details';
+  useHeldBack(!inDialog && stage !== 'start', () => {
+    if (vm.confirmDiscard) vm.onKeepEditing();
+    else if (tagsShown) setTagsOpen(false);
+    else stepOut(vm);
+  });
+
   useStudioToasts(studio, t);
   const root = useRef<ViewInstance>(null);
   const rest = useStageFocus(stage, root);
@@ -666,7 +675,7 @@ export function CreateStudio({
       ) : null}
       <TagSheet
         vm={vm}
-        open={tagsOpen && stage === 'details'}
+        open={tagsShown}
         onClose={() => {
           setTagsOpen(false);
         }}

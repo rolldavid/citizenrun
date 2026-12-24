@@ -21,7 +21,7 @@ import type {
   PreparedFile,
 } from '@/platform/upload';
 
-import { postUpload, usePostUpload } from '../data/post-upload';
+import { nextPostDraft, postUpload, usePostUpload } from '../data/post-upload';
 import type { PostUploadJob } from '../data/post-upload';
 import { useTagSearch } from '../data/tag-search';
 
@@ -146,8 +146,12 @@ function tagOf(result: TagResult): ChosenTag {
 export function useCreateViewModel(input: {
   presentation: 'screen' | 'dialog';
   onClose?: () => void;
+  /** The post was handed over or discarded. A screen stays mounted behind Home: its owner starts a new one. */
+  onEnded?: () => void;
+  /** Whether the screen is the one in front; a dialog always is. */
+  inFront?: boolean;
 }): PostStudioViewModel {
-  const { presentation } = input;
+  const { presentation, inFront = true } = input;
   const { me } = useMe();
   const client = useQueryClient();
   const online = useIsOnline();
@@ -162,7 +166,13 @@ export function useCreateViewModel(input: {
   const [picking, setPicking] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [tags, setTags] = useState<readonly ChosenTag[]>([]);
-  const [draftCaption] = useState(() => storage.get('draft:post')?.text ?? '');
+  const [draftCaption, setDraftCaption] = useState(nextPostDraft);
+  // A post that failed leaves its caption as the draft: a screen that was behind reads it on its return.
+  const [wasInFront, setWasInFront] = useState(inFront);
+  if (inFront !== wasInFront) {
+    setWasInFront(inFront);
+    if (inFront && state.stage === 'pick') setDraftCaption(nextPostDraft());
+  }
 
   // The picked file of each item, by item id; the files "Next" prepared; the post's one id.
   const pickedById = useRef(new Map<string, PickedMedia>());
@@ -178,9 +188,11 @@ export function useCreateViewModel(input: {
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingDraft = useRef<string | null>(null);
   const onClose = useRef(input.onClose);
+  const onEnded = useRef(input.onEnded);
 
   useEffect(() => {
     onClose.current = input.onClose;
+    onEnded.current = input.onEnded;
   });
 
   const flags = useMemo(
@@ -304,7 +316,8 @@ export function useCreateViewModel(input: {
     [handlePick],
   );
   const { dragging } = upload.useFileDrop({
-    enabled: presentation === 'dialog' && state.stage !== 'details',
+    // On the details too, where the files are let go: the browser would open them in the app's place.
+    enabled: presentation === 'dialog',
     onDrop: handleDrop,
   });
 
@@ -397,6 +410,7 @@ export function useCreateViewModel(input: {
     const leaving = new AbortController();
     preparation.current = leaving;
     const { signal } = leaving;
+    const isOver = (): boolean => signal.aborted || !mounted.current || handedOver.current;
     const prepare = async (): Promise<void> => {
       const items: PreparedItem[] = [];
       const releaseItems = (): void => {
@@ -413,7 +427,7 @@ export function useCreateViewModel(input: {
           continue;
         }
         releaseItems();
-        if (!mounted.current) return;
+        if (isOver()) return;
         if (outcome.kind === 'rejected') {
           send({
             type: 'prepareRefused',
@@ -427,7 +441,7 @@ export function useCreateViewModel(input: {
         }
         return;
       }
-      if (signal.aborted || !mounted.current || handedOver.current) {
+      if (isOver()) {
         releaseItems();
         return;
       }
@@ -517,6 +531,8 @@ export function useCreateViewModel(input: {
           slides: prepared.current.map((item) => item.slide),
         };
       }
+      // Written before the upload begins, which takes the draft as its own.
+      flushDraft();
       // One id per post, kept for every retry (D-239).
       postId.current ??= newId();
       const started = postUpload.start(
@@ -534,7 +550,6 @@ export function useCreateViewModel(input: {
       handedOver.current = true;
       pickedById.current.clear();
       prepared.current = [];
-      flushDraft();
       if (presentation === 'screen') {
         replaceWith('/');
       } else {
@@ -543,6 +558,7 @@ export function useCreateViewModel(input: {
         // would leave a second, hidden Home in the stack.
         if (currentPath() !== '/') navigateTo('/');
       }
+      onEnded.current?.();
     },
     [client, flushDraft, presentation, tags],
   );
@@ -581,6 +597,8 @@ export function useCreateViewModel(input: {
   }, [edit, leave, send]);
 
   const onDiscard = useCallback(() => {
+    // Slides still being made for the details are not made any more.
+    preparation.current?.abort();
     cancelDraftTimer();
     pendingDraft.current = null;
     releasePrepared();
@@ -590,6 +608,7 @@ export function useCreateViewModel(input: {
     setState(initialCreateState);
     showUi(initialStudioUi);
     leave();
+    onEnded.current?.();
   }, [cancelDraftTimer, leave, releasePicked, releasePrepared, showUi]);
 
   useEffect(() => {

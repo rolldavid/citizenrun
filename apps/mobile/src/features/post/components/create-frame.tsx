@@ -1,6 +1,7 @@
 import type { JSX, ReactNode } from 'react';
 
 import type { PostStudioViewModel } from '@/features/post/view-models/create.types';
+import { useScreenFocused } from '@/lib/navigation';
 import { Dialog } from '@/ui/components/dialog';
 import { Screen } from '@/ui/components/screen';
 import { useAskFullScreen } from '@/ui/shells/full-screen';
@@ -18,25 +19,14 @@ export function stepOut({ studio, onBack }: PostStudioViewModel): void {
   else onBack();
 }
 
-/**
- * SCR-create's frame, there at once while what it holds loads: the whole screen on a phone, and a
- * dialog over the app from the medium shell up. While the question about lost work stands over the
- * dialog, it stays. A phone's tab bar gives its room once something is being made.
- */
-export function CreateFrame({
-  vm,
-  children,
-}: {
-  vm: PostStudioViewModel;
-  children: ReactNode;
-}): JSX.Element {
+type FrameProps = { vm: PostStudioViewModel; children: ReactNode };
+
+function DialogFrame({ vm, children }: FrameProps): JSX.Element {
   const { t } = usePostT();
-  const inDialog = vm.presentation === 'dialog';
   const onClose = useGuardedClose(vm.confirmDiscard, () => {
     stepOut(vm);
   });
-  useAskFullScreen(!inDialog && vm.studio.stage !== 'start');
-  return inDialog ? (
+  return (
     <Dialog
       open={true}
       size="media"
@@ -46,10 +36,30 @@ export function CreateFrame({
     >
       {children}
     </Dialog>
-  ) : (
+  );
+}
+
+function ScreenFrame({ vm, children }: FrameProps): JSX.Element {
+  // The screen stays mounted behind the other tabs, where it asks for nothing.
+  const focused = useScreenFocused();
+  useAskFullScreen(focused && vm.studio.stage !== 'start');
+  return (
     // On a phone the width of a feed is the window's own: the slide runs from edge to edge.
     <Screen appBar={null} scroll={false} width="feed" testID="post.create">
       {children}
     </Screen>
+  );
+}
+
+/**
+ * SCR-create's frame, there at once while what it holds loads: the whole screen on a phone, and a
+ * dialog over the app from the medium shell up. While the question about lost work stands over the
+ * dialog, it stays. A phone's tab bar gives its room once something is being made.
+ */
+export function CreateFrame(props: FrameProps): JSX.Element {
+  return props.vm.presentation === 'dialog' ? (
+    <DialogFrame {...props} />
+  ) : (
+    <ScreenFrame {...props} />
   );
 }

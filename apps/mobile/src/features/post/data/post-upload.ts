@@ -10,6 +10,7 @@ import { getSessionPresence, subscribeSessionPresence } from '@/lib/session-stat
 import { failureCode } from '@/lib/view-models/query';
 import type { ApiFailure } from '@/lib/view-models/query';
 import { storage } from '@/platform/storage';
+import type { DraftText } from '@/platform/storage';
 import { upload } from '@/platform/upload';
 import type { PickedMedia, PickedVideo, PreparedFile } from '@/platform/upload';
 import { playHaptic } from '@/ui/haptic';
@@ -47,6 +48,7 @@ type Running = {
   keys: (string | null)[]; // the key of each file the bucket took
   tickets: (UploadTicket | null)[]; // a ticket kept for a retry after a network failure
   busy: boolean; // a phase is running; a second retry does nothing
+  draft: DraftText | null; // the caption's draft as it stood when the job began
 };
 
 type Step = { kind: 'next' } | { kind: 'stop' };
@@ -67,13 +69,31 @@ function releaseAll(current: Running): void {
   upload.release([...current.job.picked, ...preparedFilesOf(current)]);
 }
 
+/** Whether the caption's draft on the device is still the job's own, and not one written since. */
+function holdsDraft(current: Running): boolean {
+  const draft = storage.get('draft:post');
+  return (
+    draft !== null && draft.text === current.draft?.text && draft.savedAt === current.draft.savedAt
+  );
+}
+
+function removeDraft(current: Running): void {
+  if (holdsDraft(current)) storage.remove('draft:post');
+}
+
+/** The draft of the next post's caption: that of a post being sent stays its own until the post ends. */
+export function nextPostDraft(): string {
+  if (running !== null && holdsDraft(running)) return '';
+  return storage.get('draft:post')?.text ?? '';
+}
+
 /** Ends the job: aborts what runs, releases its files and removes the caption's draft. */
 function discard(current: Running): void {
   if (running !== current) return;
   current.abort.abort();
   running = null;
   releaseAll(current);
-  storage.remove('draft:post');
+  removeDraft(current);
   setState(null);
 }
 
@@ -249,7 +269,7 @@ function succeed(current: Running): void {
   if (running !== current) return;
   running = null;
   postUploadState.recordPost(current.job.postId);
-  storage.remove('draft:post');
+  removeDraft(current);
   releaseAll(current);
   setState(null);
 }
@@ -369,6 +389,7 @@ export const postUpload: {
       keys: Array.from({ length: count }, () => null),
       tickets: Array.from({ length: count }, () => null),
       busy: false,
+      draft: storage.get('draft:post'),
     };
     running = current;
     // The first phase sets the row's state before its first await, so the row shows at once.
