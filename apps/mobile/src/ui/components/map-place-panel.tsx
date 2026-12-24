@@ -124,6 +124,9 @@ const ROW: ViewStyle = {
   minHeight: size.listRowMin,
   paddingVertical: space.x2,
 };
+// A row and a level's head stand this far inside the edges, so their fill and their focus ring show whole.
+const INSET = space.x2;
+const INSIDE: ViewStyle = { paddingHorizontal: INSET };
 const LEADING: ViewStyle = { marginRight: space.x3 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const TAIL: ViewStyle = {
@@ -304,7 +307,13 @@ function MapSheetRow({
     onHoverOffice?.(null);
   };
   return (
-    <View onPointerEnter={enter} onPointerLeave={leave} onFocus={enter} onBlur={leave}>
+    <View
+      style={INSIDE}
+      onPointerEnter={enter}
+      onPointerLeave={leave}
+      onFocus={enter}
+      onBlur={leave}
+    >
       <Pressable
         {...(linkRef === undefined ? {} : { ref: linkRef })}
         role="link"
@@ -313,11 +322,11 @@ function MapSheetRow({
         label=""
         hover="fill"
         feedback="moveAndFill"
-        radius={radius.none}
+        radius={radius.control}
         testID={`${testID}-${office.id}`}
       >
         {({ hovered, pressed }) => (
-          <View style={[ROW, { paddingHorizontal: gutter }]}>
+          <View style={[ROW, { paddingHorizontal: gutter - INSET }]}>
             <View style={LEADING}>
               <OfficeTile
                 illustration={office.illustration}
@@ -390,26 +399,28 @@ function LevelGroup({ group, gutter, onHoverOffice, testID }: GroupProps): JSX.E
   }, [brought]);
   return (
     <View testID={id}>
-      <Pressable
-        role="button"
-        label={group.heading}
-        state={{ expanded: group.open }}
-        hover="fill"
-        feedback="fill"
-        radius={radius.none}
-        onPress={group.onToggle}
-        testID={`${id}-head`}
-      >
-        <View style={[GROUP_HEAD, sides]}>
-          <LevelMark level={group.level} size="row" />
-          <View style={GROUP_WORDS}>
-            <Text role="eyebrow" tone="primary" tabular={true} hidden={true}>
-              {group.heading}
-            </Text>
+      <View style={INSIDE}>
+        <Pressable
+          role="button"
+          label={group.heading}
+          state={{ expanded: group.open }}
+          hover="fill"
+          feedback="fill"
+          radius={radius.control}
+          onPress={group.onToggle}
+          testID={`${id}-head`}
+        >
+          <View style={[GROUP_HEAD, { paddingHorizontal: gutter - INSET }]}>
+            <LevelMark level={group.level} size="row" />
+            <View style={GROUP_WORDS}>
+              <Text role="eyebrow" tone="primary" tabular={true} hidden={true}>
+                {group.heading}
+              </Text>
+            </View>
+            <Icon name={group.open ? 'chevronUp' : 'chevronDown'} size="medium" tone="secondary" />
           </View>
-          <Icon name={group.open ? 'chevronUp' : 'chevronDown'} size="medium" tone="secondary" />
-        </View>
-      </Pressable>
+        </Pressable>
+      </View>
       {group.open ? (
         <>
           {group.failed == null ? null : (
