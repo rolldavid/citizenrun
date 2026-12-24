@@ -652,7 +652,7 @@ test.describe('the public pages are taken over from the server', () => {
       await expect(asked).toBeVisible();
       await expect(page).toHaveURL((url) => url.pathname === path);
       await expectNoA11yViolations(page);
-      await asked.getByTestId('sign-up-prompt-email').click();
+      await asked.getByTestId(SELECTORS.signUp.promptPart.id('email')).click();
       await expect(page).toHaveURL((url) => url.pathname === '/sign-in');
       expect(signInTarget(page.url(), base)).toEqual({ path: '/sign-in', next: path });
       expect(writes, 'no write was sent').toEqual([]);
@@ -672,11 +672,11 @@ test.describe('the public pages are taken over from the server', () => {
         await expect(prompt).toContainText(title);
         expect(new URL(page.url()).pathname).toBe(officePath);
         await expectNoA11yViolations(page);
-        await page.getByTestId(SELECTORS.signUp.close).click();
+        await page.getByTestId(SELECTORS.signUp.promptPart.id('close')).click();
         await expect(prompt).toHaveCount(0);
       }
       await page.getByTestId(office.followButton).filter({ visible: true }).click();
-      await page.getByTestId(SELECTORS.signUp.logIn).click();
+      await page.getByTestId(SELECTORS.signUp.promptPart.id('log-in')).click();
       await expect(page).toHaveURL((url) => url.pathname === '/sign-in');
       expect(signInTarget(page.url(), base)).toEqual({ path: '/sign-in', next: officePath });
       expect(writes, 'no write was sent').toEqual([]);

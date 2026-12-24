@@ -42,7 +42,7 @@ describe('ZipField', () => {
     expect(document.activeElement).toBe(input);
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(onSubmit).toHaveBeenCalledTimes(2);
-    // The web's field gives the focus up a tick after Enter, unless it is told not to.
+    // The web's field gives the focus up a tick after Enter, and it is given back.
     await new Promise((resolve) => setTimeout(resolve, 5));
     expect(document.activeElement).toBe(input);
   });

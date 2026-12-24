@@ -462,7 +462,7 @@ test('step 6: a visitor with no session has the same actions and signs up in pla
     await follow.click();
     await expect(page.getByTestId(SELECTORS.signUp.prompt)).toBeVisible();
     expect(new URL(page.url()).pathname).toBe(path);
-    await page.getByTestId(SELECTORS.signUp.logIn).click();
+    await page.getByTestId(SELECTORS.signUp.promptPart.id('log-in')).click();
     await expect(page).toHaveURL((url) => url.pathname === '/sign-in');
     expect(new URL(page.url()).searchParams.get('next')).toBe(path);
   } finally {

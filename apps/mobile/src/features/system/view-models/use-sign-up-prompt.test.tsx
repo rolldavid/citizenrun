@@ -110,7 +110,7 @@ describe('useSignUpPrompt', () => {
     setSessionPresence('absent');
     setViewport(at[0], at[1]);
     press(draw(RUN));
-    const prompt = await screen.findByTestId('sign-up-prompt');
+    const prompt = await screen.findByTestId('signup.prompt');
     expect(prompt.textContent).toContain('County Clerk');
     expect(prompt.textContent).toContain('Fixture Wren County, ZZ');
     expect(
@@ -127,19 +127,19 @@ describe('useSignUpPrompt', () => {
       setViewport(...EXPANDED);
       const button = draw(FOLLOW);
       press(button);
-      const prompt = await screen.findByTestId('sign-up-prompt');
+      const prompt = await screen.findByTestId('signup.prompt');
       // The keyboard is in the prompt before it can press a key there.
       await waitFor(() => {
         expect(prompt.contains(document.activeElement)).toBe(true);
       });
       if (way === 'close') {
-        fireEvent.click(screen.getByTestId('sign-up-prompt-close'));
+        fireEvent.click(screen.getByTestId('signup.prompt-close'));
       } else {
         fireEvent.keyDown(document, { key: 'Escape' });
         fireEvent.keyUp(document, { key: 'Escape' });
       }
       await waitFor(() => {
-        expect(screen.queryByTestId('sign-up-prompt')).toBeNull();
+        expect(screen.queryByTestId('signup.prompt')).toBeNull();
       });
       expect(document.activeElement).toBe(button);
       expect(signUpRequest()).toBeNull();
@@ -148,7 +148,7 @@ describe('useSignUpPrompt', () => {
       expect(routerCalls).toEqual([]);
       // The same press asks again.
       press(button);
-      expect(await screen.findByTestId('sign-up-prompt')).toBeDefined();
+      expect(await screen.findByTestId('signup.prompt')).toBeDefined();
     },
   );
 
@@ -160,7 +160,7 @@ describe('useSignUpPrompt', () => {
   ] as const)('%s keeps the press for sign-in and opens it', async (button, method) => {
     setSessionPresence('absent');
     press(draw(RUN));
-    fireEvent.click(await screen.findByTestId(`sign-up-prompt-${button}`));
+    fireEvent.click(await screen.findByTestId(`signup.prompt-${button}`));
     expect(routerCalls).toEqual([
       { op: 'push', path: '/sign-in?next=%2Foffice%2Fwren-county-clerk' },
     ]);
@@ -173,7 +173,7 @@ describe('useSignUpPrompt', () => {
   it('opens sign-in once for a double press', async () => {
     setSessionPresence('absent');
     press(draw(RUN));
-    const email = await screen.findByTestId('sign-up-prompt-email');
+    const email = await screen.findByTestId('signup.prompt-email');
     fireEvent.click(email);
     fireEvent.click(email);
     expect(routerCalls).toHaveLength(1);
@@ -185,17 +185,17 @@ describe('useSignUpPrompt', () => {
     act(() => {
       askForAccount(RUN, { from: 'explore', subject: SUBJECT });
     });
-    fireEvent.click(await screen.findByTestId('sign-up-prompt-email'));
+    fireEvent.click(await screen.findByTestId('signup.prompt-email'));
     expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Fexplore' }]);
     expect(takePendingAction()?.from).toBe('explore');
     await waitFor(() => {
-      expect(screen.queryByTestId('sign-up-prompt')).toBeNull();
+      expect(screen.queryByTestId('signup.prompt')).toBeNull();
     });
     // From a district of Explore's map, to that district.
     act(() => {
       askForAccount(RUN, { from: 'explore', office: 'wren-county-board', subject: SUBJECT });
     });
-    fireEvent.click(await screen.findByTestId('sign-up-prompt-email'));
+    fireEvent.click(await screen.findByTestId('signup.prompt-email'));
     expect(routerCalls.at(-1)).toEqual({
       op: 'push',
       path: '/sign-in?next=%2Fexplore%3Fview%3Dmap%26office%3Dwren-county-board',
@@ -206,9 +206,9 @@ describe('useSignUpPrompt', () => {
     authFake.scriptAvailability({ apple: false, google: true });
     setSessionPresence('absent');
     press(draw(RUN));
-    await screen.findByTestId('sign-up-prompt');
-    expect(screen.queryByTestId('sign-up-prompt-apple')).toBeNull();
-    expect(screen.getByTestId('sign-up-prompt-google')).toBeDefined();
+    await screen.findByTestId('signup.prompt');
+    expect(screen.queryByTestId('signup.prompt-apple')).toBeNull();
+    expect(screen.getByTestId('signup.prompt-google')).toBeDefined();
   });
 
   it('opens with email alone when the providers do not answer in time', async () => {
@@ -216,29 +216,29 @@ describe('useSignUpPrompt', () => {
     const prepare = vi.spyOn(auth, 'prepare').mockReturnValue(new Promise(() => undefined));
     setSessionPresence('absent');
     press(draw(RUN));
-    expect(screen.queryByTestId('sign-up-prompt')).toBeNull();
-    await screen.findByTestId('sign-up-prompt', {}, { timeout: PROVIDERS_WAIT_MS * 5 });
-    expect(screen.queryByTestId('sign-up-prompt-google')).toBeNull();
-    expect(screen.getByTestId('sign-up-prompt-email')).toBeDefined();
+    expect(screen.queryByTestId('signup.prompt')).toBeNull();
+    await screen.findByTestId('signup.prompt', {}, { timeout: PROVIDERS_WAIT_MS * 5 });
+    expect(screen.queryByTestId('signup.prompt-google')).toBeNull();
+    expect(screen.getByTestId('signup.prompt-email')).toBeDefined();
     prepare.mockRestore();
   });
 
   it('names a person by the handle where the caller has nothing to show', async () => {
     setSessionPresence('absent');
     press(draw({ kind: 'follow_user', userId: ID, handle: 'test_bell' }, null));
-    const prompt = await screen.findByTestId('sign-up-prompt');
+    const prompt = await screen.findByTestId('signup.prompt');
     expect(prompt.getAttribute('aria-label')).toContain('@test_bell');
   });
 
   it('goes with the page it was asked on', async () => {
     setSessionPresence('absent');
     press(draw(RUN));
-    await screen.findByTestId('sign-up-prompt');
+    await screen.findByTestId('signup.prompt');
     act(() => {
       setRoute('/explore');
     });
     await waitFor(() => {
-      expect(screen.queryByTestId('sign-up-prompt')).toBeNull();
+      expect(screen.queryByTestId('signup.prompt')).toBeNull();
     });
     expect(takePendingAction()).toBeNull();
   });
@@ -253,7 +253,7 @@ describe('useSignUpPrompt', () => {
     expect(stub.requests.map(({ method, path }) => `${method} ${path}`)).toEqual([
       `POST /v1/offices/${ID}/follow`,
     ]);
-    expect(screen.queryByTestId('sign-up-prompt')).toBeNull();
+    expect(screen.queryByTestId('signup.prompt')).toBeNull();
     expect(takePendingAction()).toBeNull();
     expect(routerCalls).toEqual([]);
   });
@@ -269,7 +269,7 @@ describe('useSignUpPrompt', () => {
     await waitFor(() => {
       expect(pendingActionResult()?.status).toBe('done');
     });
-    expect(screen.queryByTestId('sign-up-prompt')).toBeNull();
+    expect(screen.queryByTestId('signup.prompt')).toBeNull();
   });
 
   it('opens Create, a comment and nothing of their own account for a person with one', () => {
