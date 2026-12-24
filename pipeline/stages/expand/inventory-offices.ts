@@ -113,7 +113,9 @@ function chooseRows(input: InventoryOfficesInput): {
     const stepThree = existing.filter((o) => o.placeholder && !o.fromPlaceholderEntry);
     if (stepThree.length > 0) {
       // (1) A unit step 3 gives a placeholder: every row, and no placeholder.
-      for (const row of rows) chosen.push({ row, unit, replacedEntry: null });
+      const inherited =
+        stepThree.length === 1 && stepThree[0]?.partisan != null ? stepThree[0] : null;
+      for (const row of rows) chosen.push({ row, unit, replacedEntry: inherited });
       replaced.push(...stepThree.map((o) => o.slug));
       continue;
     }

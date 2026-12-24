@@ -24,7 +24,38 @@ special_districts:
     classifier:
       function_names: ['24 - LOCAL FIRE PROTECTION']
       name_patterns: ['^(?!.*\bjoint powers\b).*\bfire\b.*\bdist(rict)?\b']
-    offices: []
+    offices:
+      - key: 'fire-protection-district-directors'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'wy_district_director'
+        track_set: 'wy_district_director'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
+          citation: 'W.S. §§ 22-29-113(j), 22-29-103(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'water-sewer-district'
     enabling_statute:
       value: 'W.S. 41-10-101 et seq. (water and sewer district law)'
@@ -313,7 +344,38 @@ special_districts:
         - '\bservices? and improvement\b'
         - '\bI\s*&\s*S\b'
         - '^(?!.*\b(watershed|sanitary|joint powers|water users)\b).*\bimprove?ment dist(rict)?\b'
-    offices: []
+    offices:
+      - key: 'improvement-service-district-directors'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'wy_district_director'
+        track_set: 'wy_district_director'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
+          citation: 'W.S. §§ 22-29-113(j), 22-29-103(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'joint-powers-board'
     enabling_statute:
       value: 'W.S. 16-1-101 et seq. (Wyoming Joint Powers Act)'

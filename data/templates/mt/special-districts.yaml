@@ -51,7 +51,11 @@ special_districts:
           citation: MCA 7-33-2106(1)(d)
         schedule: 'mt_district_may'
         track_set: 'mt_district_may'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
+          quote: 'Special District elections are nonpartisan. Party reference is not required.'
+          citation: 'Yellowstone County Elections; MCA §§ 13-1-505, 7-33-2106(2), 76-15-303'
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -127,7 +131,11 @@ special_districts:
           citation: 'MCA 7-13-2234(1)'
         schedule: 'mt_district_may'
         track_set: 'mt_district_may'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
+          quote: 'Special District elections are nonpartisan. Party reference is not required.'
+          citation: 'Yellowstone County Elections; MCA §§ 13-1-505, 7-33-2106(2), 76-15-303'
         powers:
           - power: 'water-supply-rates'
             relevance: 3
@@ -239,7 +247,11 @@ special_districts:
         term_limit_terms: null
         schedule: 'mt_district_conservation'
         track_set: 'mt_district_conservation'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
+          quote: 'Special District elections are nonpartisan. Party reference is not required.'
+          citation: 'Yellowstone County Elections; MCA §§ 13-1-505, 7-33-2106(2), 76-15-303'
         powers:
           - power: 'soil-water-conservation'
             relevance: 3
@@ -312,7 +324,11 @@ special_districts:
         term_limit_terms: null
         schedule: 'mt_district_may'
         track_set: 'mt_district_may'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
+          quote: 'Special District elections are nonpartisan. Party reference is not required.'
+          citation: 'Yellowstone County Elections; MCA §§ 13-1-505, 7-33-2106(2), 76-15-303'
         powers:
           - power: 'public-fund-investment'
             relevance: 2

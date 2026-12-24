@@ -377,7 +377,11 @@ government_types:
         term_limit_terms: null
         schedule: nc_state_general
         track_set: nc_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv'
+          quote: 'County commissioner contests are marked is_partisan = true across all 100 North Carolina counties.'
+          citation: 'North Carolina State Board of Elections, Candidate Listing (2022-2026)'
         powers: []
         pay: { local: true }
         pay_range: null

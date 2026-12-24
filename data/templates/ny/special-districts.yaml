@@ -70,7 +70,11 @@ special_districts:
           citation: 'N.Y. Public Officers Law § 4(1)'
         schedule: 'ny_district_fire_july'
         track_set: 'ny_district_fire_other_day'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'Many village elections and all school district and fire district elections are held on a nonpartisan basis'
+          citation: 'New York Department of State, Local Government Handbook (2024), § 10.1.6; Town Law § 176(7)'
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -148,7 +152,11 @@ special_districts:
           citation: 'N.Y. Public Officers Law § 4(1)'
         schedule: 'ny_district_fire_july'
         track_set: 'ny_district_fire_other_day'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'Many village elections and all school district and fire district elections are held on a nonpartisan basis'
+          citation: 'New York Department of State, Local Government Handbook (2024), § 10.1.6; Town Law § 176(7)'
         powers:
           - power: 'public-fund-investment'
             relevance: 2
@@ -248,7 +256,11 @@ special_districts:
           citation: 'N.Y. Public Officers Law § 4(1)'
         schedule: 'ny_district_fire_november'
         track_set: 'ny_district_fire_other_day'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'Many village elections and all school district and fire district elections are held on a nonpartisan basis'
+          citation: 'New York Department of State, Local Government Handbook (2024), § 10.1.6; Town Law § 176(7)'
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -326,7 +338,11 @@ special_districts:
           citation: 'N.Y. Public Officers Law § 4(1)'
         schedule: 'ny_district_fire_november'
         track_set: 'ny_district_fire_other_day'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'Many village elections and all school district and fire district elections are held on a nonpartisan basis'
+          citation: 'New York Department of State, Local Government Handbook (2024), § 10.1.6; Town Law § 176(7)'
         powers:
           - power: 'public-fund-investment'
             relevance: 2
@@ -426,7 +442,11 @@ special_districts:
           citation: 'N.Y. Public Officers Law § 4(1)'
         schedule: 'ny_district_fire_belfast'
         track_set: 'ny_district_fire_other_day'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'Many village elections and all school district and fire district elections are held on a nonpartisan basis'
+          citation: 'New York Department of State, Local Government Handbook (2024), § 10.1.6; Town Law § 176(7)'
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -504,7 +524,11 @@ special_districts:
           citation: 'N.Y. Public Officers Law § 4(1)'
         schedule: 'ny_district_fire_belfast'
         track_set: 'ny_district_fire_other_day'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'Many village elections and all school district and fire district elections are held on a nonpartisan basis'
+          citation: 'New York Department of State, Local Government Handbook (2024), § 10.1.6; Town Law § 176(7)'
         powers:
           - power: 'public-fund-investment'
             relevance: 2
@@ -605,7 +629,11 @@ special_districts:
           citation: 'N.Y. Public Officers Law § 4(1)'
         schedule: 'ny_district_fire'
         track_set: 'ny_district_fire'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'Many village elections and all school district and fire district elections are held on a nonpartisan basis'
+          citation: 'New York Department of State, Local Government Handbook (2024), § 10.1.6; Town Law § 176(7)'
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -683,7 +711,11 @@ special_districts:
           citation: 'N.Y. Public Officers Law § 4(1)'
         schedule: 'ny_district_fire'
         track_set: 'ny_district_fire'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'Many village elections and all school district and fire district elections are held on a nonpartisan basis'
+          citation: 'New York Department of State, Local Government Handbook (2024), § 10.1.6; Town Law § 176(7)'
         powers:
           - power: 'public-fund-investment'
             relevance: 2

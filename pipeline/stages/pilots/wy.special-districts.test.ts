@@ -203,11 +203,11 @@ describe('WY special-districts fragment', () => {
         ]),
       ]),
     ).toEqual([
-      ['fire-protection-district', true, []],
+      ['fire-protection-district', true, [['special-district-other', null, null]]],
       ['water-sewer-district', true, [['water-district-board', 5, 4]]],
       ['hospital-district', true, [['hospital-district-board', 5, 4]]],
       ['conservation-district', true, [['soil-water-conservation-board', 5, 4]]],
-      ['improvement-service-district', true, []],
+      ['improvement-service-district', true, [['special-district-other', null, null]]],
       ['joint-powers-board', false, []],
       ['irrigation-district', false, []],
       ['cemetery-district', true, [['special-district-other', 6, null]]],
@@ -367,7 +367,7 @@ describe('WY special-districts fragment', () => {
       counts.set(block.key, (counts.get(block.key) ?? 0) + 1);
       if (!block.elected.value) {
         notElected += 1;
-      } else if (block.offices.length === 0) {
+      } else if (block.offices.length === 0 || block.offices.every((o) => o.placeholder === true)) {
         onPlaceholder += 1;
       } else {
         withBoard += 1;
@@ -570,7 +570,9 @@ describe('Wyoming statute pass, special-district', () => {
 
   it('statute powers carry their quotes', () => {
     expect(Object.keys(CITED)).toEqual(
-      merged.template.template.special_districts.flatMap((b) => b.offices.map((o) => o.key)),
+      merged.template.template.special_districts.flatMap((b) =>
+        b.offices.filter((o) => o.placeholder !== true).map((o) => o.key),
+      ),
     );
     for (const [key, cited] of Object.entries(CITED)) {
       const written = mergedEntry(key);

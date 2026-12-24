@@ -54,7 +54,11 @@ special_districts:
           citation: ORS 255.335(4)
         schedule: 'or_district_may_odd'
         track_set: 'or_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
         powers:
           - power: 'property-tax-levy'
             relevance: 3
@@ -146,7 +150,11 @@ special_districts:
           citation: ORS 255.335(4)
         schedule: 'or_district_may_odd'
         track_set: 'or_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
         powers:
           - power: 'water-supply-rates'
             relevance: 3
@@ -234,7 +242,38 @@ special_districts:
         - '91 - WATER SUPPLY UTILITY'
       name_patterns:
         - '\bsanita(ry|tion) (sewer )?district\b'
-    offices: []
+    offices:
+      - key: 'sanitary-district-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'water-control-district'
     enabling_statute:
       value: 'ORS chapter 553 (water control districts)'
@@ -257,7 +296,38 @@ special_districts:
         - '91 - WATER SUPPLY UTILITY'
       name_patterns:
         - '\bwater control\b'
-    offices: []
+    offices:
+      - key: 'water-control-district-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'water-improvement-district'
     enabling_statute:
       value: 'ORS chapter 552 (water improvement districts)'
@@ -279,7 +349,38 @@ special_districts:
         - '51 - DRAINAGE'
       name_patterns:
         - '\bwater improvement district\b'
-    offices: []
+    offices:
+      - key: 'water-improvement-district-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'joint-water-and-sanitary-authority'
     enabling_statute:
       value: 'ORS 450.600 to 450.989 (joint water and sanitary authorities)'
@@ -297,7 +398,38 @@ special_districts:
         - '80 - SEWERAGE'
       name_patterns:
         - '\bwater(-| and )sanitary authority\b'
-    offices: []
+    offices:
+      - key: 'joint-water-and-sanitary-authority-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'sanitary-authority'
     enabling_statute:
       value: 'ORS 450.600 to 450.989 (sanitary authorities)'
@@ -352,7 +484,11 @@ special_districts:
           citation: ORS 255.335(4)
         schedule: 'or_district_may_odd'
         track_set: 'or_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -399,7 +535,38 @@ special_districts:
         - '91 - WATER SUPPLY UTILITY'
       name_patterns:
         - '^(?!.*\bsanitary\b).*\bwater authority\b'
-    offices: []
+    offices:
+      - key: 'water-authority-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'health-district'
     enabling_statute:
       value: 'ORS 440.305 to 440.410 (health districts)'
@@ -451,7 +618,11 @@ special_districts:
           citation: ORS 255.335(4)
         schedule: 'or_district_may_odd'
         track_set: 'or_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
         powers:
           - power: 'public-hospital-governance'
             relevance: 3
@@ -492,7 +663,38 @@ special_districts:
       function_names:
         - '88 - SOIL AND WATER CONSERVATION'
       name_patterns: []
-    offices: []
+    offices:
+      - key: 'soil-and-water-conservation-district-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'special-road-district'
     enabling_statute:
       value: 'ORS 371.305 to 371.360 (special road districts)'
@@ -509,7 +711,38 @@ special_districts:
         - '44 - HIGHWAYS'
       name_patterns:
         - '^(?!.*\bassessment\b).*\broad district\b'
-    offices: []
+    offices:
+      - key: 'special-road-district-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'cemetery-maintenance-district'
     enabling_statute:
       value: 'ORS chapter 265 (cemetery maintenance districts)'
@@ -526,7 +759,38 @@ special_districts:
         - '02 - CEMETERIES'
       name_patterns:
         - '\bcemetery\b'
-    offices: []
+    offices:
+      - key: 'cemetery-maintenance-district-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'park-and-recreation-district'
     enabling_statute:
       value: 'ORS chapter 266 (park and recreation districts)'
@@ -544,7 +808,38 @@ special_districts:
         - '99 - OTHER MULTI-FUNCTION DISTRICTS'
       name_patterns:
         - '\b(parks?|recreation|aquatic|pool)\b.*\bdistrict\b'
-    offices: []
+    offices:
+      - key: 'park-and-recreation-district-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'library-district'
     enabling_statute:
       value: 'ORS 357.216 to 357.286 (library districts)'
@@ -598,7 +893,11 @@ special_districts:
           citation: 'ORS 357.236(2)'
         schedule: 'or_district_may_odd'
         track_set: 'or_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -680,7 +979,11 @@ special_districts:
           citation: ORS 255.335(4)
         schedule: 'or_district_may_odd'
         track_set: 'or_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -783,7 +1086,11 @@ special_districts:
           citation: 'ORS 261.420'
         schedule: 'or_district_general_even'
         track_set: 'or_district_pud'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
         powers:
           - power: 'public-power-governance'
             relevance: 3
@@ -872,7 +1179,11 @@ special_districts:
           citation: ORS 255.335(4)
         schedule: 'or_district_may_odd'
         track_set: 'or_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
         powers:
           - power: 'transit-service-fares'
             relevance: 3
@@ -919,7 +1230,38 @@ special_districts:
         - '44 - HIGHWAYS'
       name_patterns:
         - '\broad assessment district\b'
-    offices: []
+    offices:
+      - key: 'road-assessment-district-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'county-service-district'
     enabling_statute:
       value: 'ORS chapter 451 (county service districts)'
@@ -973,7 +1315,38 @@ special_districts:
         - '89 - OTHER SINGLE FUNCTION DISTRICTS'
       name_patterns:
         - '\b(9-?1-?1|emergency communications|communications) district\b'
-    offices: []
+    offices:
+      - key: '9-1-1-communications-district-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'port-of-portland'
     enabling_statute:
       value: 'ORS chapter 778 (the Port of Portland)'

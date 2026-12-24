@@ -316,7 +316,7 @@ describe('North Dakota municipal fragment', () => {
       expect(electionDates(MENOKEN_TOWNSHIP, `Menoken township ${title}`), title).toEqual([]);
     }
     const supervisors = officeByTitle(MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors');
-    expect([supervisors.seats, supervisors.body_size, supervisors.partisan]).toEqual([3, 3, null]);
+    expect([supervisors.seats, supervisors.body_size, supervisors.partisan]).toEqual([3, 3, false]);
   });
 
   it('a city filer petitions by four p.m. of the sixty-fourth day before the election', () => {

@@ -449,13 +449,13 @@ describe('Oregon, the merged template', () => {
         ],
       ],
     ]);
-    // Placeholders have no election: the charter board, the school board, the unclassified district.
+    // Charter placeholder has no election; school district placeholder carries the May district schedule.
     expect(
       elections(capture('counties'), MULTNOMAH, 'Multnomah County Board of Commissioners'),
     ).toEqual([]);
-    expect(elections(capture('schools'), PORTLAND_SCHOOLS, 'Portland School District 1J')).toEqual(
-      [],
-    );
+    expect(
+      elections(capture('schools'), PORTLAND_SCHOOLS, 'Portland School District 1J')[0],
+    ).toEqual(districtMay2027);
   });
 
   it('every capture passes the expansion checks', () => {

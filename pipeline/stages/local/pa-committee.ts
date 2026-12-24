@@ -137,7 +137,11 @@ export function philadelphiaSeats(input: {
   for (const [race, group] of byRace) {
     const target = targets.get(race);
     if (!target || group.length > 2) continue;
-    const keys = group.map((r) => (r.roster_party ? confirmed(r, r.roster_party, day) : null));
+    const keys = group.map((r) =>
+      r.roster_party === 'democratic' || r.roster_party === 'republican'
+        ? confirmed(r, r.roster_party, day)
+        : null,
+    );
     if (keys.includes(null) || new Set(keys).size !== group.length) continue;
     for (const row of group) placed.set(row, target);
   }

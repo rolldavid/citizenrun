@@ -4668,7 +4668,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -4720,7 +4724,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -4772,7 +4780,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -4824,7 +4836,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -4876,7 +4892,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -4928,7 +4948,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -4980,7 +5004,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5032,7 +5060,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5084,7 +5116,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5136,7 +5172,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5188,7 +5228,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5240,7 +5284,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5292,7 +5340,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5344,7 +5396,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5396,7 +5452,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5448,7 +5508,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5500,7 +5564,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5552,7 +5620,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5604,7 +5676,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5656,7 +5732,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5708,7 +5788,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5760,7 +5844,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5812,7 +5900,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5864,7 +5956,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5916,7 +6012,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -5968,7 +6068,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6020,7 +6124,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6072,7 +6180,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6124,7 +6236,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6176,7 +6292,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6228,7 +6348,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6280,7 +6404,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6332,7 +6460,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6384,7 +6516,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6436,7 +6572,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6488,7 +6628,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6540,7 +6684,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6592,7 +6740,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6644,7 +6796,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6696,7 +6852,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6748,7 +6908,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6800,7 +6964,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6852,7 +7020,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6904,7 +7076,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -6956,7 +7132,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -7008,7 +7188,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -7060,7 +7244,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -7112,7 +7300,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -7164,7 +7356,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -7216,7 +7412,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -7268,7 +7468,11 @@ statewide:
     retention: null
     schedule: 'ga_court_unscheduled'
     track_set: 'ga_court_unscheduled'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+      quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+      citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
     powers:
       - power: 'charging-decisions'
         relevance: 3
@@ -9214,7 +9418,11 @@ government_types:
         retention: null
         schedule: 'ga_court_unscheduled'
         track_set: 'ga_court_unscheduled'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.legis.ga.gov/api/legislation/document/20252026/248549'
+          quote: 'All probate judges shall be elected on a nonpartisan basis'
+          citation: 'Ga. H.R. 251 (Constitutional Amendment 2, ratified Nov. 3, 2026)'
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -9273,7 +9481,11 @@ government_types:
         retention: null
         schedule: 'ga_court_unscheduled'
         track_set: 'ga_court_unscheduled'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://gov.georgia.gov/document/2025-signed-legislation/hb-426/download'
+          quote: 'As of July 1, 2025, no local Act providing for partisan election of a chief magistrate or other magistrate shall be enacted or enforceable.'
+          citation: 'O.C.G.A. § 15-10-20(c) (as amended by H.B. 426, 2025)'
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -9574,7 +9786,11 @@ government_types:
         retention: null
         schedule: 'ga_court_unscheduled'
         track_set: 'ga_court_unscheduled'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.legis.ga.gov/api/legislation/document/20252026/248549'
+          quote: 'All probate judges shall be elected on a nonpartisan basis'
+          citation: 'Ga. H.R. 251 (Constitutional Amendment 2, ratified Nov. 3, 2026)'
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -9628,7 +9844,11 @@ government_types:
         retention: null
         schedule: 'ga_court_unscheduled'
         track_set: 'ga_court_unscheduled'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.legis.ga.gov/api/legislation/document/20252026/248549'
+          quote: 'All probate judges shall be elected on a nonpartisan basis'
+          citation: 'Ga. H.R. 251 (Constitutional Amendment 2, ratified Nov. 3, 2026)'
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -9682,7 +9902,11 @@ government_types:
         retention: null
         schedule: 'ga_court_unscheduled'
         track_set: 'ga_court_unscheduled'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.legis.ga.gov/api/legislation/document/20252026/248549'
+          quote: 'All probate judges shall be elected on a nonpartisan basis'
+          citation: 'Ga. H.R. 251 (Constitutional Amendment 2, ratified Nov. 3, 2026)'
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -9736,7 +9960,11 @@ government_types:
         retention: null
         schedule: 'ga_court_unscheduled'
         track_set: 'ga_court_unscheduled'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.legis.ga.gov/api/legislation/document/20252026/248549'
+          quote: 'All probate judges shall be elected on a nonpartisan basis'
+          citation: 'Ga. H.R. 251 (Constitutional Amendment 2, ratified Nov. 3, 2026)'
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -9790,7 +10018,11 @@ government_types:
         retention: null
         schedule: 'ga_court_unscheduled'
         track_set: 'ga_court_unscheduled'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.legis.ga.gov/api/legislation/document/20252026/248549'
+          quote: 'All probate judges shall be elected on a nonpartisan basis'
+          citation: 'Ga. H.R. 251 (Constitutional Amendment 2, ratified Nov. 3, 2026)'
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -9844,7 +10076,11 @@ government_types:
         retention: null
         schedule: 'ga_court_unscheduled'
         track_set: 'ga_court_unscheduled'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.legis.ga.gov/api/legislation/document/20252026/248549'
+          quote: 'All probate judges shall be elected on a nonpartisan basis'
+          citation: 'Ga. H.R. 251 (Constitutional Amendment 2, ratified Nov. 3, 2026)'
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -9898,7 +10134,11 @@ government_types:
         retention: null
         schedule: 'ga_court_unscheduled'
         track_set: 'ga_court_unscheduled'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.legis.ga.gov/api/legislation/document/20252026/248549'
+          quote: 'All probate judges shall be elected on a nonpartisan basis'
+          citation: 'Ga. H.R. 251 (Constitutional Amendment 2, ratified Nov. 3, 2026)'
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -9960,7 +10200,11 @@ government_types:
         retention: null
         schedule: 'ga_court_unscheduled'
         track_set: 'ga_court_unscheduled'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://gov.georgia.gov/document/2025-signed-legislation/hb-426/download'
+          quote: 'As of July 1, 2025, no local Act providing for partisan election of a chief magistrate or other magistrate shall be enacted or enforceable.'
+          citation: 'O.C.G.A. § 15-10-20(c) (as amended by H.B. 426, 2025)'
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -10042,7 +10286,11 @@ government_types:
         retention: null
         schedule: 'ga_court_unscheduled'
         track_set: 'ga_court_unscheduled'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://gov.georgia.gov/document/2025-signed-legislation/hb-426/download'
+          quote: 'As of July 1, 2025, no local Act providing for partisan election of a chief magistrate or other magistrate shall be enacted or enforceable.'
+          citation: 'O.C.G.A. § 15-10-20(c) (as amended by H.B. 426, 2025)'
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -10124,7 +10372,11 @@ government_types:
         retention: null
         schedule: 'ga_court_unscheduled'
         track_set: 'ga_court_unscheduled'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://gov.georgia.gov/document/2025-signed-legislation/hb-426/download'
+          quote: 'As of July 1, 2025, no local Act providing for partisan election of a chief magistrate or other magistrate shall be enacted or enforceable.'
+          citation: 'O.C.G.A. § 15-10-20(c) (as amended by H.B. 426, 2025)'
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -10206,7 +10458,11 @@ government_types:
         retention: null
         schedule: 'ga_court_unscheduled'
         track_set: 'ga_court_unscheduled'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://gov.georgia.gov/document/2025-signed-legislation/hb-426/download'
+          quote: 'As of July 1, 2025, no local Act providing for partisan election of a chief magistrate or other magistrate shall be enacted or enforceable.'
+          citation: 'O.C.G.A. § 15-10-20(c) (as amended by H.B. 426, 2025)'
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -10288,7 +10544,11 @@ government_types:
         retention: null
         schedule: 'ga_court_unscheduled'
         track_set: 'ga_court_unscheduled'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://gov.georgia.gov/document/2025-signed-legislation/hb-426/download'
+          quote: 'As of July 1, 2025, no local Act providing for partisan election of a chief magistrate or other magistrate shall be enacted or enforceable.'
+          citation: 'O.C.G.A. § 15-10-20(c) (as amended by H.B. 426, 2025)'
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -10370,7 +10630,11 @@ government_types:
         retention: null
         schedule: 'ga_court_unscheduled'
         track_set: 'ga_court_unscheduled'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://gov.georgia.gov/document/2025-signed-legislation/hb-426/download'
+          quote: 'As of July 1, 2025, no local Act providing for partisan election of a chief magistrate or other magistrate shall be enacted or enforceable.'
+          citation: 'O.C.G.A. § 15-10-20(c) (as amended by H.B. 426, 2025)'
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -10452,7 +10716,11 @@ government_types:
         retention: null
         schedule: 'ga_court_unscheduled'
         track_set: 'ga_court_unscheduled'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://gov.georgia.gov/document/2025-signed-legislation/hb-426/download'
+          quote: 'As of July 1, 2025, no local Act providing for partisan election of a chief magistrate or other magistrate shall be enacted or enforceable.'
+          citation: 'O.C.G.A. § 15-10-20(c) (as amended by H.B. 426, 2025)'
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2

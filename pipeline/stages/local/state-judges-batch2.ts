@@ -288,6 +288,7 @@ export function stateJudgeSeatsBatch2(input: StateJudgesBatch2Input): RosterHold
       if (deduped.size === 0 || deduped.size > target.seats) continue;
       placedOffices.add(target.slug);
 
+      const officeRecord = records.get(target.slug);
       for (const row of deduped.values()) {
         if (!row.name) continue;
         const proof = {
@@ -301,12 +302,16 @@ export function stateJudgeSeatsBatch2(input: StateJudgesBatch2Input): RosterHold
 
         out.push({
           kind: 'directory',
+          directory: row.directory,
           officeKey: target.slug,
           name: row.name,
           first: row.first,
           middle: row.middle,
           last: row.last,
           suffix: row.suffix,
+          ...(row.roster_party && officeRecord?.partisan !== false
+            ? { rosterParty: row.roster_party }
+            : {}),
           seatLabel: null,
           since,
           termEnd,

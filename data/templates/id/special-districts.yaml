@@ -48,7 +48,11 @@ special_districts:
           citation: 'Idaho Code § 31-1409(1)'
         schedule: 'id_district_november_odd'
         track_set: 'id_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://archive.voteidaho.gov/download/2027-election-calendar.pdf'
+          quote: 'Nonpartisan Candidate Filing Period : Petitions must be filed by 5 p.m. with the county clerk to nominate political subdivision candidates for the May 18 election. [§ 34-1404, Idaho Code]'
+          citation: 'Idaho Code § 34-1404; Idaho Secretary of State, 2027 Election Calendar'
         powers:
           - power: 'property-tax-levy'
             relevance: 3
@@ -126,7 +130,11 @@ special_districts:
         term_limit_terms: null
         schedule: 'id_district_may_odd'
         track_set: 'id_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://archive.voteidaho.gov/download/2027-election-calendar.pdf'
+          quote: 'Nonpartisan Candidate Filing Period : Petitions must be filed by 5 p.m. with the county clerk to nominate political subdivision candidates for the May 18 election. [§ 34-1404, Idaho Code]'
+          citation: 'Idaho Code § 34-1404; Idaho Secretary of State, 2027 Election Calendar'
         powers:
           - power: 'water-supply-rates'
             relevance: 3
@@ -269,7 +277,11 @@ special_districts:
         term_limit_terms: null
         schedule: 'id_district_may_odd'
         track_set: 'id_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://archive.voteidaho.gov/download/2027-election-calendar.pdf'
+          quote: 'Nonpartisan Candidate Filing Period : Petitions must be filed by 5 p.m. with the county clerk to nominate political subdivision candidates for the May 18 election. [§ 34-1404, Idaho Code]'
+          citation: 'Idaho Code § 34-1404; Idaho Secretary of State, 2027 Election Calendar'
         powers:
           - power: 'public-hospital-governance'
             relevance: 3
@@ -347,7 +359,11 @@ special_districts:
           citation: 'Idaho Code § 22-2721(5)'
         schedule: 'id_district_november_odd'
         track_set: 'id_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://archive.voteidaho.gov/download/2027-election-calendar.pdf'
+          quote: 'Nonpartisan Candidate Filing Period : Petitions must be filed by 5 p.m. with the county clerk to nominate political subdivision candidates for the May 18 election. [§ 34-1404, Idaho Code]'
+          citation: 'Idaho Code § 34-1404; Idaho Secretary of State, 2027 Election Calendar'
         powers:
           - power: 'soil-water-conservation'
             relevance: 3
@@ -425,7 +441,11 @@ special_districts:
         term_limit_terms: null
         schedule: 'id_district_november_odd'
         track_set: 'id_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://archive.voteidaho.gov/download/2027-election-calendar.pdf'
+          quote: 'Nonpartisan Candidate Filing Period : Petitions must be filed by 5 p.m. with the county clerk to nominate political subdivision candidates for the May 18 election. [§ 34-1404, Idaho Code]'
+          citation: 'Idaho Code § 34-1404; Idaho Secretary of State, 2027 Election Calendar'
         powers:
           - power: 'property-tax-levy'
             relevance: 3
@@ -572,7 +592,11 @@ special_districts:
           citation: 'Idaho Code § 40-1404'
         schedule: 'id_district_general_even'
         track_set: 'id_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://archive.voteidaho.gov/download/2027-election-calendar.pdf'
+          quote: 'Nonpartisan Candidate Filing Period : Petitions must be filed by 5 p.m. with the county clerk to nominate political subdivision candidates for the May 18 election. [§ 34-1404, Idaho Code]'
+          citation: 'Idaho Code § 34-1404; Idaho Secretary of State, 2027 Election Calendar'
         powers:
           - power: 'property-tax-levy'
             relevance: 3
@@ -650,7 +674,11 @@ special_districts:
           citation: Idaho Code 40-1304
         schedule: 'id_district_may_odd'
         track_set: 'id_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://archive.voteidaho.gov/download/2027-election-calendar.pdf'
+          quote: 'Nonpartisan Candidate Filing Period : Petitions must be filed by 5 p.m. with the county clerk to nominate political subdivision candidates for the May 18 election. [§ 34-1404, Idaho Code]'
+          citation: 'Idaho Code § 34-1404; Idaho Secretary of State, 2027 Election Calendar'
         powers:
           - power: 'local-transport-funding'
             relevance: 3
@@ -733,7 +761,11 @@ special_districts:
         term_limit_terms: null
         schedule: 'id_district_may_odd'
         track_set: 'id_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://archive.voteidaho.gov/download/2027-election-calendar.pdf'
+          quote: 'Nonpartisan Candidate Filing Period : Petitions must be filed by 5 p.m. with the county clerk to nominate political subdivision candidates for the May 18 election. [§ 34-1404, Idaho Code]'
+          citation: 'Idaho Code § 34-1404; Idaho Secretary of State, 2027 Election Calendar'
         powers:
           - power: 'property-tax-levy'
             relevance: 3
@@ -821,7 +853,11 @@ special_districts:
           citation: 'Idaho Code § 31-4305'
         schedule: 'id_district_november_odd'
         track_set: 'id_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://archive.voteidaho.gov/download/2027-election-calendar.pdf'
+          quote: 'Nonpartisan Candidate Filing Period : Petitions must be filed by 5 p.m. with the county clerk to nominate political subdivision candidates for the May 18 election. [§ 34-1404, Idaho Code]'
+          citation: 'Idaho Code § 34-1404; Idaho Secretary of State, 2027 Election Calendar'
         powers:
           - power: 'property-tax-levy'
             relevance: 3
@@ -919,7 +955,11 @@ special_districts:
         term_limit_terms: null
         schedule: 'id_district_may_odd'
         track_set: 'id_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://archive.voteidaho.gov/download/2027-election-calendar.pdf'
+          quote: 'Nonpartisan Candidate Filing Period : Petitions must be filed by 5 p.m. with the county clerk to nominate political subdivision candidates for the May 18 election. [§ 34-1404, Idaho Code]'
+          citation: 'Idaho Code § 34-1404; Idaho Secretary of State, 2027 Election Calendar'
         powers:
           - power: 'property-tax-levy'
             relevance: 3

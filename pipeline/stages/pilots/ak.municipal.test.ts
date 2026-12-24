@@ -242,7 +242,7 @@ describe('Alaska municipal fragment', () => {
     expect(body.office_type_id).toBe('city-council');
     expect(body.seats).toBe(1);
     expect(body.seats_up_next).toBeNull();
-    expect(body.partisan).toBeNull();
+    expect(body.partisan).toBe(false);
     expect(body.pay_annual_cents).toBeNull();
     expect(run.expand.officePowers.filter((p) => p.office_key === body.slug)).toEqual([]);
     // Its charter sets the day of its election, which no entry reads: no election (D-330).

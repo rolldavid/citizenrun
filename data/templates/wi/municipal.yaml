@@ -185,7 +185,11 @@ government_types:
           citation: 'Wis. Stat. 61.23(2)'
         schedule: wi_muni_village_officers
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
+          quote: '''Spring election'' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners.'
+          citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
         powers:
           - power: zoning-land-use
             relevance: 1
@@ -262,7 +266,11 @@ government_types:
           citation: 'Wis. Stat. 61.23(2)'
         schedule: wi_muni_village_officers
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
+          quote: '''Spring election'' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners.'
+          citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
         powers:
           - power: election-administration
             relevance: 2
@@ -329,7 +337,11 @@ government_types:
           citation: 'Wis. Stat. 61.23(2)'
         schedule: wi_muni_village_officers
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
+          quote: '''Spring election'' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners.'
+          citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
         powers:
           - power: public-fund-investment
             relevance: 2
@@ -396,7 +408,11 @@ government_types:
           citation: 'Wis. Stat. 61.23(2)'
         schedule: wi_muni_village_officers
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
+          quote: '''Spring election'' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners.'
+          citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
         powers: []
         pay:
           local: true
@@ -470,7 +486,11 @@ government_types:
           citation: 'Wis. Stat. 61.23(2)'
         schedule: wi_muni_village_trustees
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
+          quote: '''Spring election'' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners.'
+          citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -574,7 +594,11 @@ government_types:
           citation: 'Wis. Stat. 61.23(2)'
         schedule: wi_muni_village_trustees
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
+          quote: '''Spring election'' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners.'
+          citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -678,7 +702,11 @@ government_types:
           citation: 'Wis. Stat. 60.30(4)(b)'
         schedule: wi_muni_town
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
+          quote: '''Spring election'' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners.'
+          citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
         powers:
           - power: public-fund-investment
             relevance: 2
@@ -746,7 +774,11 @@ government_types:
           citation: 'Wis. Stat. 60.30(4)(b)'
         schedule: wi_muni_town
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
+          quote: '''Spring election'' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners.'
+          citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
         powers:
           - power: election-administration
             relevance: 3
@@ -814,7 +846,11 @@ government_types:
           citation: 'Wis. Stat. 60.30(4)(b)'
         schedule: wi_muni_town
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
+          quote: '''Spring election'' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners.'
+          citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
         powers:
           - power: public-fund-investment
             relevance: 2

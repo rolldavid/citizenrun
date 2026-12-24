@@ -326,6 +326,7 @@ describe('WA pilot expansion', () => {
       'municipal-mayor': 7,
       'port-commissioner': 18,
       'pud-commissioner': 9,
+      'public-hospital-district-commissioners': 2,
     };
     const byKey: Record<string, number> = {};
     for (const ref of run.expand.officeRefs) {
@@ -340,7 +341,7 @@ describe('WA pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(92);
+    expect(run.expand.counts['election_years_unknown']).toBe(94);
     const [director] = officesByName('Olympia School District');
     expect(director?.title).toBe('Olympia School District Director');
     expect(electionsOf(run, director?.slug ?? '')).toEqual([]);

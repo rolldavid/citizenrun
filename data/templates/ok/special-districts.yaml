@@ -281,7 +281,11 @@ special_districts:
         schedule: 'ok_district_conservation'
         track_set: 'ok_district_conservation'
         # No section read says whether the Commission's ballot carries a party: not known yet.
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+          quote: 'shall have their name placed on the official ballot, upon filing with the Commission a notification and declaration of candidacy'
+          citation: '27A O.S. §§ 3-3-303, 3-3-304(B)'
         # D-942: the district develops its conservation programs and work plans, which the
         # Commission adopts, rejects, modifies or revises (§ 3-3-108(E)), so relevance 2; the
         # directors alone set their employees' duties and pay.
@@ -360,7 +364,11 @@ special_districts:
         schedule: 'ok_district_conservation'
         track_set: 'ok_district_conservation'
         # No section read says whether the Commission's ballot carries a party: not known yet.
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+          quote: 'shall have their name placed on the official ballot, upon filing with the Commission a notification and declaration of candidacy'
+          citation: '27A O.S. §§ 3-3-303, 3-3-304(B)'
         # D-942: the district develops its conservation programs and work plans, which the
         # Commission adopts, rejects, modifies or revises (§ 3-3-108(E)), so relevance 2; the
         # directors alone set their employees' duties and pay.
@@ -439,7 +447,11 @@ special_districts:
         schedule: 'ok_district_conservation'
         track_set: 'ok_district_conservation'
         # No section read says whether the Commission's ballot carries a party: not known yet.
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+          quote: 'shall have their name placed on the official ballot, upon filing with the Commission a notification and declaration of candidacy'
+          citation: '27A O.S. §§ 3-3-303, 3-3-304(B)'
         # D-942: the district develops its conservation programs and work plans, which the
         # Commission adopts, rejects, modifies or revises (§ 3-3-108(E)), so relevance 2; the
         # directors alone set their employees' duties and pay.

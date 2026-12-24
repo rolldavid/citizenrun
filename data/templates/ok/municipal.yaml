@@ -506,7 +506,11 @@ government_types:
         term_limit_terms: null
         schedule: ok_muni_local
         track_set: ok_muni_local_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf'
+          quote: 'Municipal elections shall be nonpartisan and all candidates shall file as independent candidates unless, prior to the date for notifying the county election board of the call for the election, the municipality has in effect an ordinance providing for a partisan primary election'
+          citation: '11 O.S. § 16-105.1'
         powers:
           - power: zoning-land-use
             relevance: 2

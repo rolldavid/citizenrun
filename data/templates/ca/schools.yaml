@@ -86,7 +86,38 @@ government_types:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=35012
       quote: (c)Notwithstanding subdivision (a), and except as provided in this subdivision and Section 5018, the governing board of an elementary school district other than a union or joint union elementary school district shall consist of three regular members selected at large from the territory comprising the school district.
       citation: Cal. Education Code § 35012(c)
-    offices: []
+    offices:
+      - key: 'elementary-school-board'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ca_udel_odd'
+        track_set: 'ca_local_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.sos.ca.gov/elections/primary-elections-california'
+          quote: 'The only "partisan offices" now are the offices of U.S. President and county central committee.'
+          citation: 'California Secretary of State, Primary Elections in California'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: community-college-district
     kind: school_district
     unit_type_codes: null

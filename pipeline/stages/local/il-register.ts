@@ -85,7 +85,6 @@ export function registerSeats(input: Input) {
       row.seat !== null ||
       row.body_name !== null ||
       row.role !== null ||
-      row.roster_party !== undefined ||
       row.term_start !== null ||
       row.council_term !== undefined ||
       row.term_years !== null ||

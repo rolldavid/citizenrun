@@ -153,7 +153,14 @@ describe('Illinois school and education fragment', () => {
         expect(office.eligibility).toEqual([]);
         expect(office.powers).toEqual([]);
         expect(office.pay).toBeNull();
-        expect({ ...moved, eligibility: [], powers: [], pay: null, term_start: null }).toEqual(
+        expect({
+          ...moved,
+          eligibility: [],
+          powers: [],
+          pay: null,
+          term_start: null,
+          partisan: null,
+        }).toEqual(
           office,
         );
       });
