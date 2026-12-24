@@ -1,5 +1,11 @@
 import type { Db } from '@citizenrun/db';
-import { insertOffice, insertOfficeholder, insertPerson } from '@citizenrun/db/testing';
+import {
+  insertOffice,
+  insertOfficeholder,
+  insertPerson,
+  insertRecordBody,
+} from '@citizenrun/db/testing';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -121,6 +127,31 @@ describe('featuredPersonIds', () => {
     expect(featured.get(office.id)).toBeNull();
   });
 
+  it("nobody for an office whose body's records are live, from one more read for the set", async () => {
+    await insertRecordBody(db, { congress: 'us-house', stage: 'listed', listedOn: '2026-01-05' });
+    const live: string[] = [];
+    for (let i = 0; i < 3; i += 1) {
+      const office = await insertOffice(db, { officeTypeId: 'us-house', seats: 1 });
+      await insertOfficeholder(db, { officeId: office.id, since: '2025-01-03' });
+      live.push(office.id);
+    }
+    const other = await insertOffice(db, { seats: 1 });
+    const holder = await insertOfficeholder(db, { officeId: other.id, since: '2025-01-03' });
+    const read = async (ids: string[]) => {
+      testApp.resetStatementCount();
+      const featured = await featuredPersonIds(db, ids, testApp.deps.clock.now());
+      return { featured, statements: testApp.statementCount() };
+    };
+    const off = await read([...live, other.id]);
+    expect([...off.featured.values()].every((id) => id !== null)).toBe(true);
+    await db.execute(sql`update app_flags set enabled = true where key = 'records_on'`);
+    const on = await read([...live, other.id]);
+    expect(live.map((id) => on.featured.get(id))).toEqual([null, null, null]);
+    expect(on.featured.get(other.id)).toBe(holder.personId);
+    expect(on.statements).toBe(3);
+    expect((await read(live.slice(0, 1))).statements).toBe(3);
+  });
+
   it('every requested id is a key', async () => {
     const held = await insertOffice(db, { seats: 1 });
     const holder = await insertOfficeholder(db, { officeId: held.id, since: '2021-01-01' });
@@ -136,7 +167,7 @@ describe('featuredPersonIds', () => {
     expect((await featuredPersonIds(db, [], testApp.deps.clock.now())).size).toBe(0);
   });
 
-  it('one statement for 50 offices', async () => {
+  it('the same two statements for 1 and for 50 offices: the holders, and the records switch', async () => {
     const ids: string[] = [];
     for (let i = 0; i < 50; i += 1) {
       const office = await insertOffice(db, { seats: 1 });
@@ -156,6 +187,6 @@ describe('featuredPersonIds', () => {
     expect(many.size).toBe(50);
     expect([...many.values()].every((id) => id !== null)).toBe(true);
     expect(forMany).toBe(forOne);
-    expect(forOne).toBe(1);
+    expect(forOne).toBe(2);
   });
 });

@@ -937,24 +937,33 @@ export async function officeSummaryRows(
 }
 
 /**
+ * The offices among `officeIds` whose body's records are live (L-22), in one read for the set. The
+ * kill switch is read through a flag reader made for this call, whose fixed clock reads no wall
+ * time, so every call reads it afresh. No statement for an empty list.
+ */
+export async function officesWithLiveRecords(
+  db: Db | Tx,
+  officeIds: readonly string[],
+): Promise<Set<string>> {
+  if (officeIds.length === 0) {
+    return new Set();
+  }
+  const flags = createFlagReader(db, { now: () => new Date(0) });
+  return recordsLiveOfficeIds(db, officeIds, { recordsOn: await flags.isOn('records_on') });
+}
+
+/**
  * L-office-summary step 8 (L-22, D-591): an office whose body is live shows no featured
- * officeholder. Only offices that have one are looked up; the kill switch is read through a flag
- * reader made for this call, whose fixed clock reads no wall time, so every call reads it afresh.
- * The person is removed and nothing is put in its place; `winLineHolder` stays (12c 13.1, D-948), and
- * so does the day a term ended: it says of the office that no holder is confirmed (D-1111).
+ * officeholder. Only offices that have one are looked up. The person is removed and nothing is put
+ * in its place; `winLineHolder` stays (12c 13.1, D-948), and so does the day a term ended: it says
+ * of the office that no holder is confirmed (D-1111).
  */
 async function withoutLiveFeatured(
   db: Db | Tx,
   rows: OfficeSummaryRow[],
 ): Promise<OfficeSummaryRow[]> {
   const featured = rows.flatMap((row) => (row.featuredPersonId === null ? [] : [row.id]));
-  if (featured.length === 0) {
-    return rows;
-  }
-  const flags = createFlagReader(db, { now: () => new Date(0) });
-  const live = await recordsLiveOfficeIds(db, featured, {
-    recordsOn: await flags.isOn('records_on'),
-  });
+  const live = await officesWithLiveRecords(db, featured);
   if (live.size === 0) {
     return rows;
   }

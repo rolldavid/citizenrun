@@ -1,4 +1,10 @@
-import { activePeople, endedTermSql, officeTodaySql, people } from '@citizenrun/db';
+import {
+  activePeople,
+  endedTermSql,
+  officesWithLiveRecords,
+  officeTodaySql,
+  people,
+} from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import type { OfficeSummary, PersonSummary } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -12,7 +18,7 @@ const fp = alias(people, 'p');
 type FeaturedHolder = { personId: string; termEndedOn: string | null };
 
 /**
- * D-485: the officeholder a run-against card features, or null; one statement for the whole set.
+ * D-485: the officeholder a run-against card features, or null, read for the whole set at once.
  *
  * For a single-seat office, the current officeholder. For a multi-seat body, and an office whose
  * number of seats is not known (D-1111), the current officeholder whose seat is up next. When there
@@ -20,9 +26,10 @@ type FeaturedHolder = { personId: string; termEndedOn: string | null };
  * earliest start date; ties after that go to
  * the smaller person id. "Current" means the holding has no end date on both branches: a holder
  * who has left never stands for the seat, nor does one whose term ended longer ago than the office
- * page names them (D-1111). Only people who are not retired, not merged and not
- * roster-only are featured. Every requested id is a key of the result; an office with no such
- * holder maps to null. It reads nothing of a viewer, so a caller with no viewer may use it.
+ * page names them (D-1111). Only people who are not retired, not merged and not roster-only are
+ * featured, and nobody for an office whose body's records are live (L-22). Every requested id is a
+ * key of the result; an office with no such holder maps to null. It reads nothing of a viewer, so a
+ * caller with no viewer may use it.
  */
 async function featuredHolders(
   tx: Tx | Db,
@@ -54,7 +61,14 @@ async function featuredHolders(
         order by oh.office_id, ${inTerm} desc, oh.since asc nulls last, oh.person_id`,
     'objects',
   );
+  const live = await officesWithLiveRecords(
+    tx,
+    rows.map((row) => row.office_id),
+  );
   for (const row of rows) {
+    if (live.has(row.office_id)) {
+      continue;
+    }
     featured.set(row.office_id, { personId: row.person_id, termEndedOn: row.term_ended_on });
   }
   return featured;
@@ -78,7 +92,8 @@ export type FeaturedOffice = { office: OfficeSummary; featuredPerson: PersonSumm
  * from the same officeholders row (D-1114). An office whose summary features a holder keeps that
  * one: the summary's start, party and mark are that holder's. For an office whose summary features
  * nobody, the holder of featuredHolders stands in, and `office.featuredHolderTermEndedOn` is that
- * holder's. Every given office is a key.
+ * holder's; an office whose body's records are live has no stand-in (L-22). Every given office is a
+ * key.
  */
 export async function loadFeaturedOffices(
   tx: Tx | Db,
