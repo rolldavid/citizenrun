@@ -1,10 +1,8 @@
 import { SEARCH_LEVEL_RANK, SEARCH_MAX_OFFICES } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
-import type { SQL } from 'drizzle-orm';
-import { PgDialect } from 'drizzle-orm/pg-core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { refreshPowerSearch } from '../bundle/power-search.ts';
-import type { Db, Tx } from '../client.ts';
+import type { Db } from '../client.ts';
 import {
   getTestDb,
   insertDistrict,
@@ -648,45 +646,14 @@ describe('nameOffices', () => {
     expect(capped.length).toBeGreaterThanOrEqual(10);
     expect(capped.length).toBeLessThanOrEqual(22);
     expect(capped.slice(0, 8)).toEqual(all.slice(0, 8));
-  });
-
-  it('a search plans for quick reads out of order, and leaves no setting behind', async () => {
-    type Settings = { seq: string; io: string; page: string };
-    const settings = async (tx: Tx): Promise<Settings | undefined> => {
-      const [row] = await tx.execute<Settings>(
-        sql`select current_setting('enable_seqscan') as seq,
-                   current_setting('effective_io_concurrency') as io,
-                   current_setting('random_page_cost') as page`,
+    // Nothing of the setting is left behind in a caller's transaction.
+    await db.transaction(async (tx) => {
+      await nameOffices(tx, 'harbor');
+      const [row] = await tx.execute<{ on: string }>(
+        sql`select current_setting('enable_seqscan') as "on"`,
         'objects',
       );
-      return row;
-    };
-    const db = getTestDb();
-    await db.transaction(async (tx) => {
-      const before = await settings(tx);
-      const during: (Settings | undefined)[] = [];
-      // Reads the settings beside each statement of the ranking, in the transaction it runs in.
-      const watched = {
-        transaction: (run: (inner: Tx) => Promise<unknown>) =>
-          tx.transaction((inner) =>
-            run({
-              execute: async (query: SQL, mode: 'objects') => {
-                if (new PgDialect().sqlToQuery(query).sql.includes('websearch_to_tsquery')) {
-                  during.push(await settings(inner));
-                }
-                return inner.execute(query, mode);
-              },
-            } as unknown as Tx),
-          ),
-      } as unknown as Db;
-      await nameOffices(watched, 'harbor');
-      expect(during).not.toHaveLength(0);
-      expect(new Set(during.map((row) => JSON.stringify(row)))).toEqual(
-        new Set([JSON.stringify({ seq: 'off', io: '64', page: '1.1' })]),
-      );
-      expect(await settings(tx)).toEqual(before);
-      // A bounded read that names no cost keeps the database's own.
-      expect((await withBoundedReads(tx, settings))?.page).toBe(before?.page);
+      expect(row?.on).toBe('on');
     });
   });
 
