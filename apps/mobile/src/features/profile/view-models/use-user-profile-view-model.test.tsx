@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { takePendingAction } from '@/lib/pending-action';
+import { resetSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import type * as PublicPageDataModule from '@/lib/public-page-data';
 import { resetSessionPresence } from '@/lib/session-state';
 import { peekPendingShare, recipientFor, resetShareHandoff } from '@/lib/share-handoff';
@@ -562,7 +563,7 @@ describe('useUserProfileViewModel on a public page', () => {
     expect(dataOf(hook.result.current).profile.handle).toBe(HANDLE);
   });
 
-  it('logged out: Follow leads to sign-in, lists are not openable', async () => {
+  it('logged out: Follow and Message ask in place, lists are not openable', async () => {
     setViewerPresence('signedOut');
     stub.use(profileRoutes());
     const hook = await mount({ signedIn: false });
@@ -575,16 +576,24 @@ describe('useUserProfileViewModel on a public page', () => {
     act(() => {
       data.onToggleFollow?.();
     });
-    expect(routerCalls.at(-1)?.op).toBe('push');
-    const path = routerCalls.at(-1)?.path ?? '';
-    expect(path.startsWith('/sign-in?')).toBe(true);
-    expect(nextOf(path)).toBe(`/u/${HANDLE}`);
-    expect(requestsTo(FOLLOW_PATH, 'POST')).toEqual([]);
-    expect(takePendingAction()?.action).toMatchObject({ kind: 'follow_user', handle: HANDLE });
+    // The prompt opens over the page, about this account: nothing is sent, kept or navigated to.
+    const subject = {
+      kind: 'person',
+      title: BELL.name,
+      detail: `@${HANDLE}`,
+      image: BELL.avatar === null ? null : { key: BELL.avatar.key, url: BELL.avatar.url },
+    };
+    expect(signUpRequest()?.action).toMatchObject({ kind: 'follow_user', handle: HANDLE });
+    expect(signUpRequest()?.subject).toEqual(subject);
     act(() => {
       data.onAskToMessage?.();
     });
-    expect(takePendingAction()?.action).toMatchObject({ kind: 'message', handle: HANDLE });
+    expect(signUpRequest()?.action).toMatchObject({ kind: 'message', handle: HANDLE });
+    expect(signUpRequest()?.subject).toEqual(subject);
+    expect(routerCalls).toEqual([]);
+    expect(takePendingAction()).toBeNull();
+    expect(requestsTo(FOLLOW_PATH, 'POST')).toEqual([]);
+    resetSignUpRequest();
   });
 
   it('publicPage set without a session on the web, null when signed in and in the phone apps', async () => {

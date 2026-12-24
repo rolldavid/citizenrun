@@ -52,7 +52,7 @@ describe('Pennsylvania Unified Judicial System court clerks adapter', () => {
     const protoHtml = `
       <table><tbody>
         <tr><td headers="county">Chester County</td><td headers="name_address"><strong>Jordan Mercer</strong><br/>100 Main St, West Chester, PA 19380</td><td headers="contact">610-555-0100</td></tr>
-        <tr><td headers="county">Armstrong County</td><td headers="name_address"><strong>Taylor Brooks</strong><br/>500 Market St</td></tr>
+        <tr><td headers="county">Armstrong County</td><td headers="name_address"><strong>Taylor A. Brooks</strong><br/>500 Market St</td></tr>
         <tr><td headers="county">Cameron County</td><td headers="name_address"><strong>Casey Quinn</strong><br/>20 E 5th St</td></tr>
         <tr><td headers="county">Allegheny County</td><td headers="name_address"><strong>Alex Morgan</strong><br/>436 Grant St</td></tr>
       </tbody></table>
@@ -89,7 +89,7 @@ describe('Pennsylvania Unified Judicial System court clerks adapter', () => {
     expect(built).not.toBeNull();
     expect(built?.droppedContact).toBe(0);
     expect(built?.rows.map((row) => [row.unit.name, row.officeTitle, row.holder?.full])).toEqual([
-      ['Armstrong County', 'Prothonotary and Clerk of Courts', 'Taylor Brooks'],
+      ['Armstrong County', 'Prothonotary and Clerk of Courts', 'Taylor A. Brooks'],
       [
         'Armstrong County',
         "Register of Wills, Recorder of Deeds and Clerk of Orphans' Court",

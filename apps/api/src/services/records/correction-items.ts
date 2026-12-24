@@ -1,7 +1,7 @@
 import type { Db, Tx } from '@citizenrun/db';
 import { activeOverridesFor, issueFamilies } from '@citizenrun/db/records';
 import type { ActiveOverrideRow, TargetRef } from '@citizenrun/db/records';
-import { LabelChangeReasonSchema, MONEY_TARGET_TYPES } from '@citizenrun/shared';
+import { displayPersonName, LabelChangeReasonSchema, MONEY_TARGET_TYPES } from '@citizenrun/shared';
 import type { CorrectionItem, LabelChangeReason, MoneyTargetType } from '@citizenrun/shared';
 import { parseTopicLinkKey } from '@citizenrun/shared/funding';
 import {
@@ -179,7 +179,7 @@ async function peopleOf(tx: Db | Tx, ids: readonly string[]): Promise<Map<string
         where id = any(${sql.param([...ids])}::uuid[])`,
     'objects',
   );
-  return new Map(rows.map((row) => [row.id, row]));
+  return new Map(rows.map((row) => [row.id, { ...row, name: displayPersonName(row.name) }]));
 }
 
 /** The measures named by id or key, each with the body it is shown under (its own, else its newest roll call's). */

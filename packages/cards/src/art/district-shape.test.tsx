@@ -61,6 +61,38 @@ describe('DistrictShape', () => {
     ).toEqual([]);
   });
 
+  it('draws a line of the width asked for, whatever the scale of the shape', () => {
+    const [group] = draw(
+      <DistrictShape
+        svg={TALL}
+        bbox={TALL_BOX}
+        x={0}
+        y={0}
+        size={80}
+        fill="c-accent"
+        line={{ color: 'c-rule', width: 2 }}
+      />,
+    );
+    // The shape is drawn at 0.08 of its own units, so 2 of the canvas is 25 of them.
+    expect(group?.children[0]?.props).toEqual({
+      d: TALL,
+      fill: 'c-accent',
+      fillRule: 'evenodd',
+      stroke: 'c-rule',
+      strokeWidth: 25,
+    });
+    const [root] = draw(
+      <DistrictShapeSvg
+        svg={TALL}
+        bbox={TALL_BOX}
+        size={80}
+        fill="c-accent"
+        line={{ color: 'c-rule', width: 2 }}
+      />,
+    );
+    expect(root?.children[0]?.children[0]?.props.strokeWidth).toBe(25);
+  });
+
   it('stands alone in a square of its size', () => {
     const [root] = draw(<DistrictShapeSvg svg={TALL} bbox={TALL_BOX} size={80} fill="c-accent" />);
     expect(root?.type).toBe(Svg);

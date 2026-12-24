@@ -123,6 +123,10 @@ import { PostCard } from '@/ui/components/post-card';
 import { PostStateBlock } from '@/ui/components/post-state-block';
 import type { PostStateBlockProps } from '@/ui/components/post-state-block';
 import { InteractionPreview, Pressable } from '@/ui/components/pressable';
+import { CandidateHeader } from '@/ui/components/candidate-header';
+import { LeavePopover } from '@/ui/components/leave-popover';
+import type { LeavePopoverProps } from '@/ui/components/leave-popover';
+import { MapCard } from '@/ui/components/map-card';
 import { ProfileHeader } from '@/ui/components/profile-header';
 import { Progress } from '@/ui/components/progress';
 import { PromptCard } from '@/ui/components/prompt-card';
@@ -364,6 +368,9 @@ import * as positionSummaryFixtures from '@/ui/components/position-summary.fixtu
 import * as postCardFixtures from '@/ui/components/post-card.fixtures';
 import * as postStateBlockFixtures from '@/ui/components/post-state-block.fixtures';
 import * as pressableFixtures from '@/ui/components/pressable.fixtures';
+import * as candidateHeaderFixtures from '@/ui/components/candidate-header.fixtures';
+import * as leavePopoverFixtures from '@/ui/components/leave-popover.fixtures';
+import * as mapCardFixtures from '@/ui/components/map-card.fixtures';
 import * as profileHeaderFixtures from '@/ui/components/profile-header.fixtures';
 import * as progressFixtures from '@/ui/components/progress.fixtures';
 import * as promptCardFixtures from '@/ui/components/prompt-card.fixtures';
@@ -958,6 +965,44 @@ function QrCodeSpecimen({ fixture }: { fixture: QrCodeProps }): JSX.Element {
     <Suspense fallback={<Skeleton shape="block" width={size.qrCode} height={size.qrCode} />}>
       <LoadedQrCode {...fixture} />
     </Suspense>
+  );
+}
+
+/**
+ * One state of C-LeavePopover: the button that opens it, which is its anchor, and the popover,
+ * closed until then.
+ */
+function LeavePopoverSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: LeavePopoverProps;
+}): JSX.Element {
+  const anchor = useRef<HostInstance>(null);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <View ref={anchor} style={ANCHOR_START}>
+        <Button
+          variant="quiet"
+          label={`Open ${state}`}
+          trailingIcon="external"
+          testID={`gallery.open-leave-popover-${kebab(state)}`}
+          onPress={() => {
+            setOpen(true);
+          }}
+        />
+      </View>
+      <LeavePopover
+        {...fixture}
+        anchor={anchor}
+        open={open}
+        onClose={() => {
+          setOpen(false);
+        }}
+      />
+    </>
   );
 }
 
@@ -2722,6 +2767,21 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   )),
   section('C-OfficeTile', 'office-tile', 'narrow', OfficeTile, officeTileFixtures),
   section('C-ProfileHeader', 'profile-header', 'wide', ProfileHeader, profileHeaderFixtures),
+  section(
+    'C-CandidateHeader',
+    'candidate-header',
+    'wide',
+    CandidateHeader,
+    candidateHeaderFixtures,
+  ),
+  section('C-MapCard', 'map-card', 'wide', MapCard, mapCardFixtures),
+  fixtureSection<LeavePopoverProps>(
+    'C-LeavePopover',
+    'leave-popover',
+    'wide',
+    leavePopoverFixtures,
+    (fixture, state) => <LeavePopoverSpecimen state={state} fixture={fixture} />,
+  ),
   // A card is as wide as its canvas, which a cell of a column's width cannot hold.
   fixtureSection<CardShellProps>(
     'C-CardShell',

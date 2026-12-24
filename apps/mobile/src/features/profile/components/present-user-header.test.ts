@@ -16,7 +16,13 @@ function counted(counts: UserProfile['counts']): UserProfile {
   return { ...BELL, counts };
 }
 
-const NO_LISTS = { actions: [], notice: null, onOpenFollowers: null, onOpenFollowing: null };
+const NO_LISTS = {
+  locale: 'en',
+  actions: [],
+  notice: null,
+  onOpenFollowers: null,
+  onOpenFollowing: null,
+};
 
 describe('presentUserHeader', () => {
   it('counts are whole sentences', () => {
@@ -27,9 +33,16 @@ describe('presentUserHeader', () => {
       '1,204 followers',
       '87 following',
     ]);
+    // The number and its word apart, for the two are drawn in two faces.
+    expect(header.stats.map(({ count, word }) => [count, word])).toEqual([
+      ['18', 'posts'],
+      ['1,204', 'followers'],
+      ['87', 'following'],
+    ]);
     // One of each reads as one.
     const one = presentUserHeader(counted({ posts: 1, followers: 1, following: 1 }), t, NO_LISTS);
     expect(one.stats.map((stat) => stat.text)).toEqual(['1 post', '1 follower', '1 following']);
+    expect(one.stats.map((stat) => stat.word)).toEqual(['post', 'follower', 'following']);
     // None is said as none, never left out.
     const none = presentUserHeader(counted({ posts: 0, followers: 0, following: 0 }), t, NO_LISTS);
     expect(none.stats.map((stat) => stat.text)).toEqual(['0 posts', '0 followers', '0 following']);
@@ -41,13 +54,21 @@ describe('presentUserHeader', () => {
     const header = presentUserHeader(BELL, t, { ...NO_LISTS, onOpenFollowers, onOpenFollowing });
     const [posts, followers, following] = header.stats;
     // The posts are under the header already: their count leads nowhere.
-    expect(posts).toEqual({ id: 'posts', text: '18 posts' });
+    expect(posts).toEqual({ id: 'posts', count: '18', word: 'posts', text: '18 posts' });
     expect(followers).toEqual({
       id: 'followers',
+      count: '1,204',
+      word: 'followers',
       text: '1,204 followers',
       onPress: onOpenFollowers,
     });
-    expect(following).toEqual({ id: 'following', text: '87 following', onPress: onOpenFollowing });
+    expect(following).toEqual({
+      id: 'following',
+      count: '87',
+      word: 'following',
+      text: '87 following',
+      onPress: onOpenFollowing,
+    });
     // A list is a sheet over the profile, never a page of its own.
     expect(header.stats.some((stat) => 'href' in stat)).toBe(false);
     expect(header.statPartTestIDs).toEqual({
@@ -60,7 +81,7 @@ describe('presentUserHeader', () => {
     const header = presentUserHeader(BELL, t, NO_LISTS);
     expect(header.stats).toHaveLength(3);
     for (const stat of header.stats) {
-      expect(Object.keys(stat).sort()).toEqual(['id', 'text']);
+      expect(Object.keys(stat).sort()).toEqual(['count', 'id', 'text', 'word']);
     }
   });
 
@@ -73,8 +94,6 @@ describe('presentUserHeader', () => {
     expect(header.testID).toBe('profile.header');
     // Nothing a person from public records has, and nothing the account keeps to itself.
     expect(header.tag).toBeNull();
-    expect(header.lines).toEqual([]);
-    expect(header.photoCredit).toBeNull();
     expect(header.notice).toBeNull();
     // An account with no link shows none.
     const plain = presentUserHeader({ ...BELL, link: null, linkDomain: null }, t, NO_LISTS);
@@ -86,6 +105,7 @@ describe('presentUserHeader', () => {
   it('the blocked header carries only the notice and actions', () => {
     const actions = [] as const;
     const header = presentUserHeader(userBlocked.data.profile, t, {
+      locale: 'en',
       actions,
       notice: 'You blocked this account.',
       onOpenFollowers: vi.fn<() => void>(),

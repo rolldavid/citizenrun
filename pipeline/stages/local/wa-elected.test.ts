@@ -3,7 +3,7 @@ import { spokane } from '../../sources/state-local-rosters/wa-spokane.ts';
 import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
 import { waElectedMember, waElectedSource } from '../../sources/state-local-rosters/wa-elected.ts';
 import { directoryHolderOf, placeDirectoryRows, mergeRosterHolders } from '../s09-local.ts';
-import { waElectionFallback, waInactiveReports } from './wa-elected.ts';
+import { waElectionFallback, waInactiveReports, waRosterDistrict } from './wa-elected.ts';
 const day = '2026-12-21';
 function fixture(label = '02-101', geoid = '002101', county = 'pierce', seat = label) {
   const s = waElectedSource('wa-' + county + '-elected-pcos');
@@ -211,5 +211,32 @@ describe('VoteWA precinct officer evidence', () => {
     );
     expect(waElectionFallback(holdings, [], [{ office_key: target.slug }])).toEqual([]);
     expect(waElectionFallback([...holdings, newer], [], [])).toEqual([newer]);
+  });
+
+  it('matches Kitsap County 2026 precinct district keys in waRosterDistrict', () => {
+    expect(
+      waRosterDistrict('53035', 'tiger:vtd:53035000422', {
+        district_key: 'precinct:WA:53035:KP00000422',
+        partisan: true,
+      }),
+    ).toBe(true);
+    expect(
+      waRosterDistrict('53035', 'tiger:vtd:53035000422', {
+        district_key: 'precinct:WA:53035:KP00000423',
+        partisan: true,
+      }),
+    ).toBe(false);
+    expect(
+      waRosterDistrict('53035', 'tiger:vtd:53035000000', {
+        district_key: 'precinct:WA:53035:KP00000000',
+        partisan: true,
+      }),
+    ).toBe(false);
+    expect(
+      waRosterDistrict('53033', 'tiger:vtd:53033000422', {
+        district_key: 'precinct:WA:53035:KP00000422',
+        partisan: true,
+      }),
+    ).toBe(false);
   });
 });

@@ -439,6 +439,8 @@ export const SELECTORS = {
   profile: {
     screen: 'profile.screen',
     settings: 'profile.settings',
+    // The office an account runs for, in its header.
+    runningChip: 'profile.running-chip',
     header: 'profile.header',
     // The whole content of another user's page.
     content: 'profile.content',
@@ -472,7 +474,6 @@ export const SELECTORS = {
   },
   person: {
     facts: 'person.facts',
-    partyTags: 'person.party-tags',
     partyNote: 'person.party-note',
     miniMap: 'person.mini-map',
     miniMapPart: derived(
@@ -480,11 +481,19 @@ export const SELECTORS = {
       (part: 'frame' | 'credit' | 'map') => `person.mini-map-${part}`,
     ),
     screen: 'person.screen',
+    // The page's sections; Record and Funding are tabs only where the page asks for no help.
+    tab: derived(
+      'person.tab',
+      (tab: 'posts' | 'record' | 'funding' | 'filings') => `person.tab-${tab}`,
+    ),
+    // The office the header names, and its row beside the page.
+    office: 'person.office',
+    officeRow: 'person.office-row',
     menu: 'person.menu',
     // The posts block of a person's page, and its grid.
     posts: 'person.posts',
     postGrid: 'person.post-grid',
-    // The fixed row that opens the person's Funding where the page shows "I'll help".
+    // The links beside the tabs that open Funding and the Record where the page shows "I'll help".
     fundingEntry: 'person.funding-entry',
     recordEntry: 'person.record-entry',
     // The header's parts: the status tag, "Created from public filings" and the campaign's website.
@@ -494,8 +503,11 @@ export const SELECTORS = {
     // The actions of a person's page. "I'll help" is the same button on an account's page.
     follow: 'person.follow',
     helpButton: 'person.help-button',
+    // Donate and Volunteer each open a small window first: the site, and the link that leaves.
+    donateOpen: 'person.donate-open',
     donate: 'person.donate',
     donateDomain: 'person.donate-domain',
+    volunteerOpen: 'person.volunteer-open',
     volunteer: 'person.volunteer',
     volunteerDomain: 'person.volunteer-domain',
     claim: 'person.claim',
@@ -662,7 +674,6 @@ export const SELECTORS = {
     suspendedAppeal: 'system.suspended-appeal',
     suspendedContinue: 'system.suspended-continue',
     suspendedBanner: 'system.suspended-banner',
-    notFoundHome: 'system.not-found-home',
     updateAction: 'system.update-action',
   },
   safety: {

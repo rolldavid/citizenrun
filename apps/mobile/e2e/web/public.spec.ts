@@ -26,7 +26,7 @@ import { shot } from './helpers/shot.ts';
 // pages with their footer, the announcement bar, the keyboard, and where "Open in app" leads; and
 // that the inbox's nudge shows once a visit to a member. In all four projects.
 
-const { appbar, feed, landing, messages, office, shell } = SELECTORS;
+const { appbar, feed, landing, messages, office, person, profile, shell } = SELECTORS;
 const publicIds = SELECTORS.public;
 
 const CASE_TIMEOUT_MS = 180_000;
@@ -52,11 +52,13 @@ const IPHONE_AGENT =
 const ANDROID_AGENT =
   'Mozilla/5.0 (Linux; Android 14; Pixel 6a) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
 
-/** A public page: its name, its path and the id of its footer. */
+/** A public page: its name, its path and the id of what the app draws last: its footer, or the page. */
 type PublicPage = {
   name: 'office' | 'person' | 'user' | 'post';
   path: string;
-  footer: string;
+  ready: string;
+  /** The id of its footer; null for a profile, which reads the same for a visitor and a member. */
+  footer: string | null;
 };
 
 function isDesktop(testInfo: TestInfo): boolean {
@@ -95,33 +97,44 @@ async function publicPages(
     {
       name: 'office',
       path: `/office/${facts.officeWithDeadline}`,
+      ready: office.publicFooter,
       footer: office.publicFooter,
     },
   ];
   if (facts.claimedPerson === null) {
     testInfo.annotations.push(NO_CANDIDACY);
   } else {
-    pages.push({ name: 'person', path: `/c/${facts.claimedPerson}`, footer: publicIds.footer });
+    pages.push({
+      name: 'person',
+      path: `/c/${facts.claimedPerson}`,
+      ready: person.screen,
+      footer: null,
+    });
   }
   pages.push(
-    { name: 'user', path: `/u/${POSTER}`, footer: publicIds.footer },
-    { name: 'post', path: `/p/${await postOfSeed02(request)}`, footer: publicIds.footer },
+    { name: 'user', path: `/u/${POSTER}`, ready: profile.content, footer: null },
+    {
+      name: 'post',
+      path: `/p/${await postOfSeed02(request)}`,
+      ready: publicIds.footer,
+      footer: publicIds.footer,
+    },
   );
   return pages;
 }
 
-/** Opens a public page and waits until the app has it: its footer drawn and the network quiet. */
+/** Opens a public page and waits until the app has it: drawn, and the network quiet. */
 async function openPublic(page: Page, target: PublicPage): Promise<Response> {
   const response = await page.goto(target.path);
   if (response === null) {
     throw new Error(`${target.path} has no answer`);
   }
-  await publicReady(page, target.footer);
+  await publicReady(page, target.ready);
   return response;
 }
 
-async function publicReady(page: Page, footer: string): Promise<void> {
-  await expect(page.getByTestId(footer)).toBeVisible();
+async function publicReady(page: Page, ready: string): Promise<void> {
+  await expect(page.getByTestId(ready)).toBeVisible();
   await page.waitForLoadState('networkidle');
 }
 
@@ -242,9 +255,13 @@ test('public pages', async ({ page }, testInfo) => {
   for (const target of await publicPages(page.request, testInfo)) {
     const response = await openPublic(page, target);
     expect(response.status(), target.name).toBe(200);
-    const footer = page.getByTestId(target.footer);
-    await expect(footer.getByTestId(publicIds.openInApp)).toBeVisible();
-    await expect(footer.getByTestId(publicIds.signUp)).toBeVisible();
+    if (target.footer === null) {
+      await expect(page.getByTestId(publicIds.footer)).toHaveCount(0);
+    } else {
+      const footer = page.getByTestId(target.footer);
+      await expect(footer.getByTestId(publicIds.openInApp)).toBeVisible();
+      await expect(footer.getByTestId(publicIds.signUp)).toBeVisible();
+    }
     if (target.name === 'office' && isDesktop(testInfo)) {
       await expect(page.getByTestId(office.actions)).toBeVisible();
     }
@@ -265,13 +282,14 @@ test('announcement bar', async ({ page }) => {
   const target: PublicPage = {
     name: 'office',
     path: `/office/${readSeedFacts().officeWithDeadline}`,
+    ready: office.publicFooter,
     footer: office.publicFooter,
   };
   const bar = page.getByTestId(appbar.close);
   const reloadAt = async (offset: number): Promise<void> => {
     await page.clock.setFixedTime(new Date(E2E_NOW.getTime() + offset));
     await page.reload();
-    await publicReady(page, target.footer);
+    await publicReady(page, target.ready);
   };
 
   await openPublic(page, target);
@@ -392,7 +410,12 @@ test('open in app targets', async ({ browser, baseURL }, testInfo) => {
   }
   const { host } = new URL(baseURL);
   const path = `/office/${readSeedFacts().officeWithDeadline}`;
-  const target: PublicPage = { name: 'office', path, footer: office.publicFooter };
+  const target: PublicPage = {
+    name: 'office',
+    path,
+    ready: office.publicFooter,
+    footer: office.publicFooter,
+  };
   const universal = `https://${host}${path}`;
   // The web export's variant, as the app's configuration reads it: development when none is named.
   const variant = process.env.APP_VARIANT;
