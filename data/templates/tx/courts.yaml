@@ -59188,6 +59188,11 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm'
+          quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+          citation: "Tex. Gov't Code § 601.003(a)"
         schedule: tx_no_public_election
         track_set: tx_partisan
         partisan:

@@ -668,13 +668,24 @@ describe('Hawaii statute pass, county', () => {
         '2027-01-02',
       );
     }
-    // Kauai's terms begin on "the first working day of December" (Charter §§ 3.03, 7.01, 9A.01),
-    // neither a fixed day nor an nth weekday, and the County of Hawaii's charter could not be read:
-    // neither writes a rule.
+    // Kauai's terms begin on the first working day of December (Charter §§ 3.03, 7.01, 9A.01);
+    // December 1 is exact for 2026 and 2028. The County of Hawaii's charter could not be read.
+    for (const [key, title, citation] of [
+      [KAUAI, 'Kauai County Council Member', 'Kauai County Charter § 3.03'],
+      [KAUAI, 'Kauai County Mayor', 'Kauai County Charter § 7.01'],
+      [KAUAI, 'Kauai County Prosecuting Attorney', 'Kauai County Charter § 9A.01'],
+    ] as const) {
+      const start = entryOf(key, title).term_start;
+      expect(start?.value, title).toEqual({
+        month: 12,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 0,
+      });
+      expect(start?.citation, title).toBe(citation);
+      expect(start === null ? null : termStartDate(start.value, 2026), title).toBe('2026-12-01');
+    }
     for (const [key, title] of [
-      [KAUAI, 'Kauai County Council Member'],
-      [KAUAI, 'Kauai County Mayor'],
-      [KAUAI, 'Kauai County Prosecuting Attorney'],
       [HAWAII, 'Hawaii County Mayor'],
       [HAWAII, 'Hawaii County Prosecuting Attorney'],
       [HAWAII, 'Hawaii County Council Member, District 1'],

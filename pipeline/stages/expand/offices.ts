@@ -6,6 +6,7 @@ import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
 import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
 import { MS_JUDICIAL, mississippiSalary } from '../../pay/mississippi-salary.ts';
+import { OHIO_EXECUTIVE_STATUTE, ohioExecutiveSalary } from '../../pay/ohio-statutory.ts';
 import { isWestVirginiaCourt, westVirginiaSalary } from '../../pay/west-virginia-salary.ts';
 import { vermontExecutive } from '../../pay/vermont-salary.ts';
 import type { Evidence } from '../../lib/confidence.ts';
@@ -264,6 +265,25 @@ function entryPayEvidence(
       ctx.out.grounded[payPath]?.grounded === true,
     );
     if (!rate) return null;
+    return citedEvidence(
+      ctx.out,
+      payPath,
+      { ...pay, citation: rate.citation },
+      { ...stated, amount_cents: rate.amount },
+    );
+  }
+  if (pay.source_url === OHIO_EXECUTIVE_STATUTE) {
+    const rate = ohioExecutiveSalary(pay.quote, ctx.today, entry.office_type, entry.key);
+    if (
+      ctx.state !== 'OH' ||
+      pay.kind !== 'salary' ||
+      pay.period !== 'year' ||
+      rate === null ||
+      rate.base2026 !== pay.amount_cents ||
+      (ctx.today >= '2027-01-01' && ctx.out.grounded[payPath]?.grounded !== true)
+    ) {
+      return null;
+    }
     return citedEvidence(
       ctx.out,
       payPath,

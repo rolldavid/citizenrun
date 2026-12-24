@@ -2146,6 +2146,11 @@ government_types:
           quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
           citation: 'City of Houston, City Council (official page)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 2, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://www.houstontx.gov/council/'
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
         schedule: tx_muni_charter_november
         track_set: tx_local
         partisan:
@@ -2221,6 +2226,11 @@ government_types:
           quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
           citation: 'City of Houston, City Council (official page)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 2, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://www.houstontx.gov/council/'
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
         schedule: tx_muni_charter_november
         track_set: tx_local
         partisan:
