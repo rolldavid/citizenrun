@@ -59,6 +59,72 @@ const pages = [
 const unsafe =
   /\b(?:vacant|vacancy|open|unfilled|not|none|pending|tbd|unknown|elect|former|acting|retired|resigned|deceased|interim|deputy|assistant|appointed|appointment|commissioner|clerk|trustee|supervisor|township|office|and|or)\b/i;
 
+// Every other table under a named paragraph: City of X, Village of X, School Board, Library.
+function jasperOtherBodies(html: string | Buffer, day: string): DirectoryRow[] {
+  const $ = load(html);
+  const rows: DirectoryRow[] = [];
+  $('table.tablepress').each((_, element) => {
+    const item = $(element).closest('.accordion-item');
+    const group = words(item.find('h2').first().text());
+    const near = words($(element).prev('p').text());
+    const place = /^(City|Village) of (.+)$/u.exec(near);
+    const unit = place
+      ? { kind: place[1] === 'City' ? ('city' as const) : ('village' as const), name: place[2] ?? '' }
+      : /School Board/u.test(group)
+        ? { kind: 'school_district' as const, name: 'Jasper County Community Unit School District 1' }
+        : /Library/u.test(group)
+          ? { kind: 'special_district' as const, name: group.replace(/ Trustees$/u, '') }
+          : null;
+    if (unit === null) return;
+    $(element)
+      .find('tr')
+      .slice(1)
+      .each((__, line) => {
+        const c = $(line)
+          .children('td')
+          .toArray()
+          .map((cell) => words($(cell).text()));
+        const title = c[0] ?? '';
+        const end = c[4] ?? '';
+        const body = place === null;
+        const role = /President|Secretary/u.test(title) && body ? title : null;
+        const office = body
+          ? unit.kind === 'school_district'
+            ? 'Board of Education Member'
+            : 'Library Trustee'
+          : /^(?:Mayor|President)/u.test(title)
+            ? title.startsWith('Mayor')
+              ? 'Mayor'
+              : 'Village President'
+            : /^Clerk$|^Treasurer$/u.test(title)
+              ? title
+              : /^Trustee|^Alder|^Council/u.test(title)
+                ? title.replace(/^Aldermen/u, 'Alderman').replace(/s$/u, '')
+                : null;
+        if (office === null || !/^20\d\d$/u.test(end) || end < day.slice(0, 4)) return;
+        const ward = /\s-\sWard\s(\d+)/u.exec(c[1] ?? '')?.[1];
+        const holder = holderName((c[1] ?? '').replace(/\s-\sWard.*$/u, '').replace(/\([^)]*\)/gu, ' '));
+        if (holder === null || unsafe.test(holder.full)) return;
+        rows.push(
+          directoryRow({
+            directory: jasper.key,
+            unit: { state: 'IL', county: 'Jasper', ...unit },
+            officeTitle: office,
+            seat: ward === undefined ? null : `Ward ${ward}`,
+            holder,
+            role,
+            readOn: day,
+            termEnd: end,
+            selection: /appointed/iu.test(c[2] ?? '') ? 'appointed' : 'elected',
+            sourceUrl: jasper.url,
+            quote: [unit.name, ...c].join(' \u2026 '),
+          }),
+        );
+      });
+  });
+  return rows.filter((row) => !rowCarriesContact(row));
+}
+
 export function illinoisTownOfficer(
   s: Source,
   town: string,
@@ -240,11 +306,12 @@ export async function readIllinoisTownships(ctx: RunContext, s: Source): Promise
             4,
       );
       if (!complete.length) return { kind: 'format', directory, url };
+      const extra = s.key === jasper.key ? jasperOtherBodies(res.bytes, ctx.today) : [];
       return {
         kind: 'ok',
         directory,
-        rows: complete,
-        counts: countsOf(complete, 1, 0, parsed.size - complete.length),
+        rows: [...complete, ...extra],
+        counts: countsOf([...complete, ...extra], 1, 0, parsed.size - complete.length),
         failed: [],
         refused: [],
         unreadLines: [],
