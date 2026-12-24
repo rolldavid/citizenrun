@@ -71,9 +71,10 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
 });
 
 // The image library does not load in this environment. This stands in for its view: a picture
-// named by nothing.
+// named by nothing but its address.
 vi.mock('expo-image', () => ({
-  Image: (): ReactElement => createElement('div', { 'data-stand-in': 'photo' }),
+  Image: ({ source }: { source?: { uri?: string } }): ReactElement =>
+    createElement('div', { 'data-stand-in': 'photo', 'data-address': source?.uri }),
 }));
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
@@ -282,7 +283,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture with named controls', { timeout: 60_000 }, () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(55);
+    expect(Object.keys(FIXTURES)).toHaveLength(56);
     drawsEveryFixture(COMPACT, 'light');
   });
 
@@ -800,6 +801,42 @@ describe('PersonScreenView', () => {
     expect(within(header).getByText('Photo: Fixture Photographer, CC-BY-4.0.')).toBeTruthy();
     draw(fixtures.personOfficeholder);
     expect(screen.queryByText(/^Photo/u)).toBeNull();
+  });
+
+  it('a share-alike photo stands whole under the header, which keeps the initials', async () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.personWholePhoto);
+      const header = screen.getByTestId('person.header');
+      const block = screen.getByTestId('person.photo');
+      const { profilePhoto } = dataOf(fixtures.personWholePhoto).person;
+      if (profilePhoto === null) throw new Error('the fixture has a whole photo');
+      expect(header.contains(block)).toBe(false);
+      expect(header.textContent).toContain('CW');
+      expect(block.textContent).toBe(
+        'Photo: Fixture Photographer. CC BY-SA 4.0 Source: commons.example',
+      );
+      expect(
+        within(block)
+          .getAllByRole('link')
+          .map((link) => link.getAttribute('href')),
+      ).toEqual([profilePhoto.licenseUrl, profilePhoto.sourceUrl]);
+      // Drawn once on the whole page, whatever tab is open: in no avatar, row or card of it.
+      const address = profilePhoto.media.url;
+      await waitFor(() => {
+        expect(block.innerHTML).toContain(address);
+      });
+      for (const tab of ['filings', 'posts'] as const) {
+        openTab(tab);
+        expect(document.body.innerHTML.split(address), tab).toHaveLength(2);
+      }
+      // Its own proportions, square corners.
+      const frame = block.firstElementChild as HTMLElement;
+      expect(frame.style.aspectRatio).toBe('0.8 / 1');
+      expect(frame.style.borderTopLeftRadius).toBe('');
+    }
+    draw(fixtures.personOfficeholder);
+    expect(screen.queryByTestId('person.photo')).toBeNull();
   });
 
   it('a seat whose government ended closes on that day, with its source', () => {

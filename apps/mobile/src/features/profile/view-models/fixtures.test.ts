@@ -243,6 +243,7 @@ describe("a person's page fixtures", () => {
         'personNotFound',
         'personNoPhoto',
         'personPhotoCredit',
+        'personWholePhoto',
         'personFromFilings',
         'personRetired',
         'personAllUnknown',

@@ -214,6 +214,7 @@ export const profile = {
     credit: 'Photo: {{credit}}, {{license}}.',
     creditNoLicense: 'Photo: {{credit}}.',
     creditUnknown: 'Photo credit not known yet.',
+    source: 'Source: {{domain}}',
   },
   publicPage: {
     personTitle: '{{name}} | {{appName}}',

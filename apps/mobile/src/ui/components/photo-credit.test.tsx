@@ -55,8 +55,8 @@ describe('PhotoCredit', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the three states', () => {
-    expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
+  it('the fixtures hold the plain states and the one with links', () => {
+    expect(Object.keys(STATES)).toEqual([...STATE_NAMES, 'shareAlike']);
     expect(STATES.ccBy.text).toBe('Fixture Photographer, CC BY 4.0, cropped');
     expect(STATES.publicDomain.text).toBe('Fixture Photographer, public domain');
     expect(STATES.long.text.length).toBeGreaterThan(80);
@@ -94,6 +94,24 @@ describe('PhotoCredit', () => {
         expect(words.style.animationName, state).toBe('');
       }
     }
+  });
+
+  it('names the licence and the source as links that leave the app', () => {
+    cleanup();
+    renderWithProviders(<PhotoCredit {...STATES.shareAlike} />);
+    const links = screen.getAllByRole('link');
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
+      ['Source: example.test', 'https://example.test/fixture-photo'],
+    ]);
+    for (const link of links) {
+      expect(link.getAttribute('target')).toBe('_blank');
+      expect(link.getAttribute('rel')).toContain('noopener');
+    }
+    // One line of words, with a space between its parts.
+    expect(links[0]?.parentElement?.textContent).toBe(
+      'Photo: Fixture Photographer. CC BY-SA 4.0 Source: example.test',
+    );
   });
 
   it('meta and grey', () => {

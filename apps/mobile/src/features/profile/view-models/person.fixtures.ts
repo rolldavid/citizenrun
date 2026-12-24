@@ -27,6 +27,7 @@ import {
   fixtureUser,
 } from '@/lib/view-models/__fixtures__/social';
 import { AVATAR_PHOTO_FIXTURE } from '@/ui/components/__fixtures__/avatar-photo';
+import { FIXTURE_PHOTO_4X5 } from '@/ui/components/__fixtures__/media';
 
 import type { PublicPageChrome } from '@/features/nudges';
 
@@ -274,6 +275,30 @@ export const personPhotoCredit: PersonViewModel = ready(
       photoLicense: 'CC-BY-4.0',
       photoSourceUrl: 'https://commons.example/carol',
       photoSource: 'public_record',
+    },
+    true,
+  ),
+);
+
+/** A share-alike photo: the initials in the header, and the whole photo under it (D-1111). */
+export const personWholePhoto: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      profilePhoto: {
+        media: {
+          ...FIXTURE_PHOTO,
+          key: FIXTURE_PHOTO_4X5.key,
+          url: FIXTURE_PHOTO_4X5.url,
+          width: 320,
+          height: 400,
+        },
+        credit: 'Fixture Photographer',
+        licenseId: 'CC-BY-SA-4.0',
+        licenseName: 'CC BY-SA 4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+        sourceUrl: 'https://commons.example/carol-whole',
+      },
     },
     true,
   ),

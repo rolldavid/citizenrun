@@ -5,7 +5,7 @@ import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import { civicReadContextOf, loadOfficeSummaries } from '../../services/civic/loaders.ts';
 import { loadPersonDetail } from '../../services/people/get-person.ts';
-import { escapeHtml } from '../escape.ts';
+import { escapeHtml, isSafeHref } from '../escape.ts';
 import { buildPublicPageData, publicPageResult } from '../inject.ts';
 import type { PublicPageResult } from '../inject.ts';
 import { previewImageMeta } from '../og.ts';
@@ -62,6 +62,36 @@ function photoFigure(detail: PersonDetail, t: TFunction): { html: string; src: s
     html: `<figure class="os-hero__media os-hero__media--photo">${img}${caption}</figure>`,
     src,
   };
+}
+
+// A photo whose licence keeps it off every crop and preview, whole and under the name (D-1111), with
+// its credit, its licence and its source. It is never the page's preload or its preview image.
+function wholePhotoFigure(detail: PersonDetail, t: TFunction): string {
+  const { profilePhoto } = detail;
+  if (
+    profilePhoto === null ||
+    profilePhoto.media.width === null ||
+    profilePhoto.media.height === null
+  ) {
+    return '';
+  }
+  const { media, credit, licenseName, licenseUrl, sourceUrl } = profilePhoto;
+  const src = `/m/${media.key}`;
+  if (!isSafeHref(src)) {
+    return '';
+  }
+  const alt = t('profile:publicPage.photoAlt', { name: detail.name });
+  const domain = sourceDomain(sourceUrl);
+  const caption = [
+    escapeHtml(t('profile:photo.creditNoLicense', { credit })),
+    heroLink(licenseUrl, licenseName, null),
+    ...(domain === null ? [] : [heroLink(sourceUrl, t('profile:photo.source', { domain }), null)]),
+  ].join(' ');
+  return (
+    '<figure class="os-hero__photo">' +
+    `<img src="${escapeHtml(src)}" width="${String(media.width)}" height="${String(media.height)}" alt="${escapeHtml(alt)}" decoding="async">` +
+    `<figcaption class="os-hero__credit os-hero__link">${caption}</figcaption></figure>`
+  );
 }
 
 /**
@@ -140,6 +170,7 @@ export async function personPage(
     (figure?.html ?? '') +
     `<h1 class="os-hero__title">${escapeHtml(detail.name)}</h1>` +
     subtitle +
+    wholePhotoFigure(detail, t) +
     timeline +
     link +
     '</div>';

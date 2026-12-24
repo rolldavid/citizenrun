@@ -4371,6 +4371,7 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'c-slug-person-not-found', path: '/dev/screens/c-slug/personNotFound', auth: 'none' },
   { id: 'c-slug-person-no-photo', path: '/dev/screens/c-slug/personNoPhoto', auth: 'none' },
   { id: 'c-slug-person-photo-credit', path: '/dev/screens/c-slug/personPhotoCredit', auth: 'none' },
+  { id: 'c-slug-person-whole-photo', path: '/dev/screens/c-slug/personWholePhoto', auth: 'none' },
   {
     id: 'c-slug-person-government-ended',
     path: '/dev/screens/c-slug/personGovernmentEnded',

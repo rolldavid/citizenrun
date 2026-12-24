@@ -25,6 +25,7 @@ import { sourceLine } from '@/ui/present/present-sources';
 
 import { candidacyTagFor, timelineStatusLabel } from './candidacy-status';
 import type { CandidacyTag } from './candidacy-status';
+import type { PersonPhotoProps } from './person-photo';
 import { PERSON_TEST_IDS } from './person-test-ids';
 
 export { candidacyTagFor } from './candidacy-status';
@@ -102,6 +103,32 @@ function photoCreditText(person: PersonDetail, t: TFunction): string {
     return t('profile:photo.creditNoLicense', { credit: person.photoCredit });
   }
   return t('profile:photo.credit', { credit: person.photoCredit, license: person.photoLicense });
+}
+
+/**
+ * The whole photo under the header, for a licence that keeps it there (D-1111): with its credit,
+ * the licence by the name people read, and where it came from. Null for every other person.
+ */
+export function presentWholePhoto(person: PersonDetail, t: TFunction): PersonPhotoProps | null {
+  const { profilePhoto } = person;
+  if (profilePhoto === null) {
+    return null;
+  }
+  const { media, credit, licenseName, licenseUrl, sourceUrl } = profilePhoto;
+  const source = parseSafeUrl(sourceUrl, SOURCE_URL_MAX);
+  return {
+    image: media,
+    alt: t('profile:publicPage.photoAlt', { name: person.name }),
+    credit: {
+      text: t('profile:photo.creditNoLicense', { credit }),
+      license: { name: licenseName, url: licenseUrl },
+      source:
+        source === null
+          ? null
+          : { name: t('profile:photo.source', { domain: source.domain }), url: source.url },
+    },
+    testID: PERSON_TEST_IDS.photo,
+  };
 }
 
 /** The header's one link: the campaign's website where there is one, else the owner's own link. */
