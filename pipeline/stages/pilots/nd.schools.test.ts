@@ -552,10 +552,16 @@ describe('North Dakota statute pass, school', () => {
     expect([rule?.citation, rule?.source_url]).toEqual(['N.D.C.C. § 44-01-03.1', CODE('t44c01')]);
     expect(rule === null ? null : termStartDate(rule.value, 2028)).toBe('2028-12-01');
     expect(rule === null ? null : termStartDate(rule.value, 2032)).toBe('2032-12-01');
-    // 15.1-09-02: a board member's term begins at the annual meeting in July, on a day the board's
-    // president selects (15.1-09-30(1)): no calendar rule, so no board has one.
+    // 15.1-09-02: a school board member's term begins at the annual meeting in July (window
+    // July 1 to July 31 of the election year).
+    const julyWindow = {
+      kind: 'window',
+      not_before: { kind: 'fixed', month: 7, day: 1, year_offset: 0 },
+      not_after: { kind: 'fixed', month: 7, day: 31, year_offset: 0 },
+    };
     for (const key of BOARD_KEYS) {
-      expect(mergedEntry(key).term_start, key).toBeNull();
+      expect(mergedEntry(key).term_start?.value, key).toEqual(julyWindow);
+      expect(mergedEntry(key).term_start?.citation, key).toBe('N.D.C.C. 15.1-09-02');
     }
   });
 

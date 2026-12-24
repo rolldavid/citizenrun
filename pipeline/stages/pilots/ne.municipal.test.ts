@@ -383,30 +383,39 @@ describe('Nebraska statute pass, municipal', () => {
     ]);
   });
 
-  it('terms that begin at a council meeting or weeks after the election carry no term start', () => {
-    // Omaha's terms "commence on the fourth Monday after such election" (14-201(1)); first-class
-    // terms on "the first regular meeting of the city council in December" (16-302.01); the
-    // second-class mayor and council and the village board likewise (17-107(1), 17-104, 17-202).
-    // A term start is a month with a day or an nth weekday, so none of these is written; Lincoln's
-    // is its charter's. Township boards follow Neb. Const. art. XVII, sec. 5 (first Thursday in
-    // January for 2027 and 2029).
+  it('terms start as the law says for Omaha, statutory mayors, and township boards', () => {
+    // Omaha's terms commence on the fourth Monday after the election (14-201); first- and
+    // second-class mayors begin at the first regular council meeting in December (17-107,
+    // 16-302.01: window Dec 1 to Dec 31); township boards follow Neb. Const. art. XVII, sec. 5
+    // (first Thursday on or after Jan 3). Lincoln and council/village placeholders stay null.
+    for (const key of ['omaha-mayor', 'omaha-city-council']) {
+      expect(entry(key).term_start?.value, key).toEqual({
+        kind: 'days_after_election',
+        days: null,
+        nth_weekday: { n: 4, weekday: 'mon' },
+      });
+    }
+    for (const key of ['first-class-mayor', 'second-class-mayor']) {
+      expect(entry(key).term_start?.value, key).toEqual({
+        kind: 'window',
+        not_before: { kind: 'fixed', month: 12, day: 1, year_offset: 0 },
+        not_after: { kind: 'fixed', month: 12, day: 31, year_offset: 0 },
+      });
+    }
     for (const key of [
-      'omaha-mayor',
-      'omaha-city-council',
       'lincoln-mayor',
       'lincoln-city-council',
-      'first-class-mayor',
       'first-class-city-council',
-      'second-class-mayor',
       'second-class-city-council',
       'village-board-of-trustees',
     ]) {
       expect(entry(key).term_start, key).toBeNull();
     }
     expect(entry('township-board').term_start?.value).toEqual({
+      kind: 'on_or_after',
       month: 1,
-      day: null,
-      nth_weekday: { n: 1, weekday: 'thu' },
+      from_day: 3,
+      weekday: 'thu',
       year_offset: 1,
     });
   });

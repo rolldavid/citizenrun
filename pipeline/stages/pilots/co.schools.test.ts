@@ -479,11 +479,19 @@ describe('Colorado statute pass, school', () => {
     );
   });
 
-  it('no school term start is fixed by the law', () => {
-    // A school director takes office "no later than fifteen days" after the abstract of votes
-    // (C.R.S. 22-31-104(3)), a day no calendar rule gives; title 23 fixes no day for trustees or
-    // Regents, and the Constitution's art. IX sec. 12 gives the Regents' term only in years.
-    for (const key of [...SCHOOL_BOARDS, 'board-of-trustees', ...REGENTS]) {
+  it('school term starts follow C.R.S. 22-31-104(3) while trustees and Regents stay unset', () => {
+    // A school director takes office no later than fifteen days after receiving the official
+    // abstract of votes (C.R.S. 22-31-104(3)), bounded within 37 days of election day; title 23
+    // fixes no day for trustees or Regents.
+    for (const key of SCHOOL_BOARDS) {
+      expect(entries.get(key)?.term_start?.value, key).toEqual({
+        kind: 'window',
+        not_before: { kind: 'days_after_election', days: 0 },
+        not_after: { kind: 'days_after_election', days: 37 },
+      });
+      expect(entries.get(key)?.term_start?.citation, key).toBe('C.R.S. 22-31-104(3)');
+    }
+    for (const key of ['board-of-trustees', ...REGENTS]) {
       expect(entries.get(key)?.term_start, key).toBeNull();
     }
   });

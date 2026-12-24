@@ -439,13 +439,17 @@ describe('Idaho statute pass, municipal', () => {
     expect(powersOf(mergedOffice(WARM_RIVER, 'Warm River city Council').slug)).toEqual([]);
   });
 
-  it('terms start as the law says: at the first council meeting in January, which no rule dates', () => {
-    // 50-702: councilmen "shall be installed at the first meeting in January following election";
-    // 50-601: the mayor "shall take office at the time and in the manner provided for installation
-    // of councilmen". Each council sets that meeting's day, so no entry carries a term-start rule
-    // (O-D) and a holder's term end reads "not known yet".
+  it('terms start as the law says: at the first council meeting in January', () => {
+    // Idaho Code 50-702 and 50-601 install city officers at the first meeting in January following
+    // the election (window Jan 1 to Jan 31 of the following year).
+    const janWindow = {
+      kind: 'window',
+      not_before: { kind: 'fixed', month: 1, day: 1, year_offset: 1 },
+      not_after: { kind: 'fixed', month: 1, day: 31, year_offset: 1 },
+    };
     for (const key of ['mayor', 'boise-city-council', 'city-council']) {
-      expect(entry(key).term_start, key).toBeNull();
+      expect(entry(key).term_start?.value, key).toEqual(janWindow);
+      expect(entry(key).term_start?.citation, key).toBe('Idaho Code 50-702, 50-601');
     }
   });
 });

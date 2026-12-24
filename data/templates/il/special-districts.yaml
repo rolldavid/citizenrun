@@ -53,6 +53,16 @@ special_districts:
           quote: 'Such trustees shall take office on the first Tuesday after the first Monday in the month following the month of their election and shall hold their offices for six years and until their successors shall be elected and qualified.'
           citation: '70 ILCS 2605/3'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 12
+            from_day: 2
+            weekday: tue
+            year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: 'Term begins: December 8, 2026'
+          citation: 70 ILCS 2605/3
         schedule: 'il_general'
         track_set: 'il_established_party'
         partisan:

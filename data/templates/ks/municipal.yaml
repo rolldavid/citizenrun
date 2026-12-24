@@ -47,7 +47,22 @@ government_types:
             first: 2025
         term_years: null
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_021_0020.html
+          quote: on a date established by resolution of the city on or after December 1 following the certification of the election and no later than the second Monday in January following certification of the election
+          citation: K.S.A. 25-2120, 25-313(b)
         schedule: ks_muni_city
         track_set: ks_muni_city_filing
         partisan: &id001
@@ -94,7 +109,22 @@ government_types:
           quote: Council members are elected from each of the city's six wards and serve staggered, four-year terms.
           citation: Overland Park governing body
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_021_0020.html
+          quote: on a date established by resolution of the city on or after December 1 following the certification of the election and no later than the second Monday in January following certification of the election
+          citation: K.S.A. 25-2120, 25-313(b)
         schedule: ks_muni_city
         track_set: ks_muni_city_filing
         partisan: *id001
@@ -496,7 +526,22 @@ government_types:
           quote: The mayor, council members and city treasurer shall hold their offices for a term of two years.
           citation: K.S.A. 14-201
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_021_0020.html
+          quote: on a date established by resolution of the city on or after December 1 following the certification of the election and no later than the second Monday in January following certification of the election
+          citation: K.S.A. 25-2120, 25-313(b)
         schedule: ks_muni_city
         track_set: ks_muni_city_filing
         partisan: *id001
@@ -544,7 +589,22 @@ government_types:
           quote: The mayor, council members and city treasurer shall hold their offices for a term of two years.
           citation: K.S.A. 14-201
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_021_0020.html
+          quote: on a date established by resolution of the city on or after December 1 following the certification of the election and no later than the second Monday in January following certification of the election
+          citation: K.S.A. 25-2120, 25-313(b)
         schedule: ks_muni_city
         track_set: ks_muni_city_filing
         partisan: *id001
@@ -658,7 +718,22 @@ government_types:
           quote: Every two years an election shall be held for a mayor, and five council members. The mayor and council members shall hold their offices for two years and until their successors are elected and qualified.
           citation: K.S.A. 15-201
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_021_0020.html
+          quote: on a date established by resolution of the city on or after December 1 following the certification of the election and no later than the second Monday in January following certification of the election
+          citation: K.S.A. 25-2120, 25-313(b)
         schedule: ks_muni_city
         track_set: ks_muni_city_filing
         partisan: *id001
@@ -709,7 +784,22 @@ government_types:
           quote: Every two years an election shall be held for a mayor, and five council members. The mayor and council members shall hold their offices for two years and until their successors are elected and qualified.
           citation: K.S.A. 15-201
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_021_0020.html
+          quote: on a date established by resolution of the city on or after December 1 following the certification of the election and no later than the second Monday in January following certification of the election
+          citation: K.S.A. 25-2120, 25-313(b)
         schedule: ks_muni_city
         track_set: ks_muni_city_filing
         partisan: *id001

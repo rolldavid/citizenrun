@@ -434,9 +434,20 @@ describe('Illinois statute pass, special-district', () => {
     if (library.term_start !== null) {
       expect(termStartDate(library.term_start.value, 2027)).toBe('2027-05-17');
     }
-    for (const key of ['metropolitan-water-reclamation-district', 'park-district']) {
-      expect(entryOf(key).term_start, key).toBeNull();
+    // MWRD trustees start on the first Tuesday after the first Monday in December (on or after
+    // December 2, 70 ILCS 2605/3); park districts fix no day.
+    const mwrd = entryOf('metropolitan-water-reclamation-district');
+    expect(mwrd.term_start?.value).toEqual({
+      kind: 'on_or_after',
+      month: 12,
+      from_day: 2,
+      weekday: 'tue',
+      year_offset: 0,
+    });
+    if (mwrd.term_start !== null) {
+      expect(termStartDate(mwrd.term_start.value, 2026)).toBe('2026-12-08');
     }
+    expect(entryOf('park-district').term_start).toBeNull();
   });
 
   it('school and district pay and ceilings', () => {

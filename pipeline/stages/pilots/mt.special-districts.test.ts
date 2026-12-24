@@ -504,10 +504,15 @@ describe('Montana statute pass, special-district', () => {
       expect(termStartDate(water.term_start.value, 2026)).toBe('2026-06-01');
       expect(termStartDate(water.term_start.value, 2027)).toBe('2027-06-07');
     }
-    // Fire trustees' and resort directors' terms begin on the election day itself (7-33-2106(1)(d),
-    // 7-6-1543(3)), the first Tuesday after the first Monday in May, which no rule of the schema
-    // states; the conservation act fixes no day.
-    for (const key of ['rural-fire-district', 'resort-area-district', 'conservation-district']) {
+    // Rural fire trustees begin on election day itself (MCA 7-33-2106(1)(d)); resort and
+    // conservation districts stay null.
+    expect(entryOf('rural-fire-district').term_start?.value).toEqual({
+      kind: 'days_after_election',
+      days: 0,
+      nth_weekday: null,
+    });
+    expect(entryOf('rural-fire-district').term_start?.citation).toBe('MCA 7-33-2106(1)(d)');
+    for (const key of ['resort-area-district', 'conservation-district']) {
       expect(entryOf(key).term_start, key).toBeNull();
     }
   });

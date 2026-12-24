@@ -538,19 +538,20 @@ describe('Nebraska statute pass, county', () => {
     expect(board.every(([, , url, quote]) => url !== null && quote !== null)).toBe(true);
   });
 
-  it('county terms start on the first Thursday in January after the election', () => {
+  it('county terms start on the first Thursday after the first Tuesday in January', () => {
     // Neb. Const. art. XVII, sec. 5 starts county terms on the first Thursday after the first
-    // Tuesday in January (exact as the first Thursday in January for 2027 and 2029).
+    // Tuesday in January (on or after January 3).
     const county = merged.government_types.find((t) => t.key === 'county');
     expect(county?.offices.length).toBe(21);
-    const firstThu = {
+    const firstThuAfterFirstTue = {
+      kind: 'on_or_after',
       month: 1,
-      day: null,
-      nth_weekday: { n: 1, weekday: 'thu' },
+      from_day: 3,
+      weekday: 'thu',
       year_offset: 1,
     };
     for (const office of county?.offices ?? []) {
-      expect(office.term_start?.value, office.key).toEqual(firstThu);
+      expect(office.term_start?.value, office.key).toEqual(firstThuAfterFirstTue);
       expect(office.term_start?.citation, office.key).toBe('Neb. Const. art. XVII, sec. 5');
     }
   });

@@ -1562,7 +1562,22 @@ government_types:
           quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
           citation: 'Columbus Charter § 3-100(2)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH
+          quote: commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election
+          citation: Columbus Charter 3-100(2)
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
@@ -1643,7 +1658,22 @@ government_types:
           quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
           citation: 'Columbus Charter § 3-100(2)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH
+          quote: commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election
+          citation: Columbus Charter 3-100(2)
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
@@ -1724,7 +1754,22 @@ government_types:
           quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
           citation: 'Columbus Charter § 3-100(2)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH
+          quote: commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election
+          citation: Columbus Charter 3-100(2)
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
@@ -1805,7 +1850,22 @@ government_types:
           quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
           citation: 'Columbus Charter § 3-100(2)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH
+          quote: commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election
+          citation: Columbus Charter 3-100(2)
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
@@ -1886,7 +1946,22 @@ government_types:
           quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
           citation: 'Columbus Charter § 3-100(2)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH
+          quote: commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election
+          citation: Columbus Charter 3-100(2)
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
@@ -1967,7 +2042,22 @@ government_types:
           quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
           citation: 'Columbus Charter § 3-100(2)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH
+          quote: commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election
+          citation: Columbus Charter 3-100(2)
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
@@ -2048,7 +2138,22 @@ government_types:
           quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
           citation: 'Columbus Charter § 3-100(2)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH
+          quote: commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election
+          citation: Columbus Charter 3-100(2)
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
@@ -2129,7 +2234,22 @@ government_types:
           quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
           citation: 'Columbus Charter § 3-100(2)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH
+          quote: commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election
+          citation: Columbus Charter 3-100(2)
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
@@ -2210,7 +2330,22 @@ government_types:
           quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
           citation: 'Columbus Charter § 3-100(2)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH
+          quote: commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election
+          citation: Columbus Charter 3-100(2)
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:
@@ -2291,7 +2426,22 @@ government_types:
           quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
           citation: 'Columbus Charter § 3-100(2)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH
+          quote: commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election
+          citation: Columbus Charter 3-100(2)
         schedule: 'ga_muni_consolidated'
         track_set: 'ga_muni_consolidated'
         partisan:

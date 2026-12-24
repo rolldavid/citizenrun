@@ -570,8 +570,17 @@ describe('Minnesota statute pass, municipal', () => {
     // The November 2026 city election seats its officers on Monday 4 January 2027.
     const rule = entry('city-mayor').term_start?.value;
     expect(rule === undefined ? null : termStartDate(rule, 2026)).toBe('2027-01-04');
-    // The charter cities' terms are their charters'; no section read fixes the day a March town's
-    // officers take office (367.03, subd. 4 fixes it only for towns electing in November).
+    // March town officers qualify by oath within 10 days of receiving the certificate after the
+    // 7-day contest period (Minn. Stat. 367.25, 205.185, 209.021: window 8 to 20 days after
+    // election). Charter cities stay null.
+    const townWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 8 },
+      not_after: { kind: 'days_after_election', days: 20 },
+    };
+    for (const key of ['town-supervisors', 'town-clerk', 'town-treasurer']) {
+      expect(entry(key).term_start?.value, key).toEqual(townWindow);
+    }
     for (const key of [
       'minneapolis-mayor',
       'minneapolis-council',
@@ -579,9 +588,6 @@ describe('Minnesota statute pass, municipal', () => {
       'st-paul-council',
       'new-hope-mayor',
       'new-hope-council',
-      'town-supervisors',
-      'town-clerk',
-      'town-treasurer',
     ]) {
       expect(entry(key).term_start, key).toBeNull();
     }

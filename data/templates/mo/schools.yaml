@@ -48,6 +48,18 @@ government_types:
           quote: 'The government and control of a seven-director school district, other than an urban district, is vested in a board of education of seven members, who hold their office for three years, except as provided in sections 162.241 and 162.563, and until their successors are duly elected and qualified.'
           citation: 'RSMo 162.261.1'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 14
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=162.301
+          quote: within fourteen days after each election, the board shall meet. The newly elected members shall qualify by taking the oath of office
+          citation: RSMo 162.301.1
         schedule: 'mo_school_april'
         track_set: 'mo_school_declaration'
         partisan: null
@@ -553,6 +565,17 @@ government_types:
           quote: 'Thereafter, the trustees shall be elected for terms of six years each.'
           citation: 'RSMo 178.820.1'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=178.820
+          quote: such terms shall be effective until the first Tuesday in April coinciding with or next following such period of years, or until the successors
+          citation: RSMo 178.820.1
         schedule: 'mo_school_april_cycle'
         track_set: 'mo_school_declaration'
         partisan: null

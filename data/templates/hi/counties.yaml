@@ -54,6 +54,17 @@ government_types:
           quote: '4 years, December 2024 to November 2028'
           citation: "Office of Elections, Candidate's Manual, 2024 Elections: County of Hawaii Office, Mayor"
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 0
+          source_url: https://records.hawaiicounty.gov/weblink/1/edoc/78959/County%20Charter.pdf
+          quote: at twelve o'clock meridian on the first Monday of December
+          citation: Hawaii County Charter 3-2, 5-1.1, 9-1
         schedule: 'hi_county_hawaii'
         track_set: 'hi_county_nonpartisan'
         partisan:
@@ -118,6 +129,17 @@ government_types:
           quote: '4 years, December 2024 to November 2028'
           citation: "Office of Elections, Candidate's Manual, 2024 Elections: County of Hawaii Office, Prosecuting Attorney"
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 0
+          source_url: https://records.hawaiicounty.gov/weblink/1/edoc/78959/County%20Charter.pdf
+          quote: at twelve o'clock meridian on the first Monday of December
+          citation: Hawaii County Charter 3-2, 5-1.1, 9-1
         schedule: 'hi_county_hawaii'
         track_set: 'hi_county_nonpartisan'
         partisan:
@@ -183,6 +205,17 @@ government_types:
           quote: '2 years, December 2026 to November 2028'
           citation: "Office of Elections, Candidate's Manual, 2026 Elections: County of Hawaii Office, Councilmember"
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 0
+          source_url: https://records.hawaiicounty.gov/weblink/1/edoc/78959/County%20Charter.pdf
+          quote: at twelve o'clock meridian on the first Monday of December
+          citation: Hawaii County Charter 3-2, 5-1.1, 9-1
         schedule: 'hi_county_hawaii'
         track_set: 'hi_county_nonpartisan'
         partisan:

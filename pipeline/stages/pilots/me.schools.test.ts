@@ -337,16 +337,26 @@ describe('Maine statute pass, school', () => {
   });
 
   it('terms start as the law says', () => {
-    // 20-A M.R.S. 1003 starts a new member's term "Immediately upon being elected and sworn in" or
-    // on a date the town's voters fix (also 1653(1)(C), 1472-C, 2305(2)): no entry states one rule.
+    // 20-A M.R.S. 1003 starts a municipal school committee member immediately on election and oath
+    // or on a voter-fixed date up to July 1; regional unit boards stay null.
+    const schoolWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'fixed', month: 7, day: 1, year_offset: 0 },
+    };
     for (const key of BOARD_KEYS) {
-      expect(entry(key).term_start, key).toBeNull();
+      if (key === 'school-committee') {
+        expect(entry(key).term_start?.value, key).toEqual(schoolWindow);
+        expect(entry(key).term_start?.citation, key).toBe('20-A M.R.S. 1003');
+      } else {
+        expect(entry(key).term_start, key).toBeNull();
+      }
     }
     const normalised = merged.template.template.government_types
       .flatMap((g) => g.offices)
       .filter((o) => BOARD_KEYS.includes(o.key));
-    expect(normalised.map((o) => [o.key, o.term_start])).toEqual(
-      BOARD_KEYS.map((key) => [key, null]),
+    expect(normalised.map((o) => [o.key, o.term_start?.value ?? null])).toEqual(
+      BOARD_KEYS.map((key) => [key, key === 'school-committee' ? schoolWindow : null]),
     );
   });
 

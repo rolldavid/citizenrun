@@ -45,7 +45,14 @@ special_districts:
           quote: 'each member shall be elected for a term of 4 years and serve until the member’s successor assumes office.'
           citation: 's. 191.005(1)(a), F.S.'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 10
+            nth_weekday: null
+          source_url: https://www.flsenate.gov/Laws/Statutes/2025/191.005
+          quote: shall assume office 10 days following the member's election
+          citation: Fla. Stat. 191.005(3)
         schedule: 'fl_district_general'
         track_set: 'fl_district_qualifying'
         partisan:

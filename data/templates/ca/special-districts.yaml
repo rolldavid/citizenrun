@@ -1147,10 +1147,15 @@ special_districts:
           citation: Cal. Harbors and Navigation Code § 6050
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
-          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HNC&sectionNum=6050'
-          quote: "Each district formed pursuant to this part shall be governed by a board of five harbor commissioners, who shall hold office for the term of four years from 12 o'clock noon on the first Monday after the first day of January succeeding their election, and until their successors are elected and qualified."
-          citation: 'Cal. Harbors and Navigation Code § 6050'
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: mon
+            year_offset: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HNC&sectionNum=6050
+          quote: Each district formed pursuant to this part shall be governed by a board of five harbor commissioners, who shall hold office for the term of four years from 12 o'clock noon on the first Monday after the first day of January succeeding their election, and until their successors are elected and qualified.
+          citation: Cal. Harbors and Navigation Code § 6050
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
         partisan:
