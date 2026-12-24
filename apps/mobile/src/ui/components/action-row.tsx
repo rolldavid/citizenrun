@@ -305,14 +305,17 @@ function FollowControl({ on, onToggle, layout, testID }: ToggleProps): JSX.Eleme
     : { haptic: 'medium' as const };
   // Beside the bar's large Run, Follow is as high as it.
   const buttonSize = layout === 'sticky' ? 'lg' : 'md';
+  // In the bar the check would take the room of Run's own words on a phone: there the brand fill and
+  // "Following" say it.
+  const checked = layout !== 'sticky';
   return (
-    <WidthLock twin={on ? { label: follow, done: false } : { label: following, done: true }}>
+    <WidthLock twin={on ? { label: follow, done: false } : { label: following, done: checked }}>
       <Animated.View style={stamp}>
         <Button
           variant={on ? 'primary' : 'secondary'}
           size={buttonSize}
           label={on ? following : follow}
-          done={on}
+          done={on && checked}
           selected={on}
           fullWidth={true}
           onPress={onToggle}
