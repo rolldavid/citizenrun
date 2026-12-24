@@ -79,13 +79,12 @@ function SeatRow({
 }): JSX.Element {
   const { row, line, note } = seat;
   const leading = <RowIcon name={current ? 'pin' : 'clock'} />;
-  if (line === null) {
-    return <ListRow {...row} leading={leading} form="floating" />;
-  }
+  const said =
+    line ?? t('common:ui.factTile.withCaption', { name: row.title, caption: row.subtitle });
   return (
     <RowNameContext.Provider
       value={
-        note === null ? line : t('common:ui.factTile.withCaption', { name: line, caption: note })
+        note === null ? said : t('common:ui.factTile.withCaption', { name: said, caption: note })
       }
     >
       <ListRow

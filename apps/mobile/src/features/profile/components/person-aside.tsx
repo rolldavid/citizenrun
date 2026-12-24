@@ -5,7 +5,8 @@ import type { ViewStyle } from 'react-native';
 
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
 import { Button } from '@/ui/components/button';
-import { ListRow } from '@/ui/components/list-row';
+import { WordSpace } from '@/ui/components/fact-row';
+import { ListRow, RowNameContext } from '@/ui/components/list-row';
 import { Text } from '@/ui/components/text';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
@@ -62,7 +63,28 @@ export function PersonAside({
   return (
     <View style={expanded ? STACK : UNDER_TABS} testID={PERSON_TEST_IDS.aside}>
       <PersonWhere where={data.where} still={settling} t={t} />
-      {office === null ? null : <ListRow {...office} form="floating" />}
+      {office === null ? null : (
+        // What it says of the term is longer than a line on a phone, so it wraps and is never cut.
+        <RowNameContext.Provider
+          value={t('common:ui.factTile.withCaption', {
+            name: office.title,
+            caption: office.subtitle,
+          })}
+        >
+          <ListRow
+            {...office}
+            subtitle={
+              <>
+                <WordSpace />
+                <Text role="caption" tone="secondary">
+                  {office.subtitle}
+                </Text>
+              </>
+            }
+            form="floating"
+          />
+        </RowNameContext.Provider>
+      )}
       {support === null ? null : <PersonSupportLinks support={support} />}
       {origin === null ? null : (
         <Text role="caption" tone="secondary" testID={PERSON_TEST_IDS.unclaimedNote}>

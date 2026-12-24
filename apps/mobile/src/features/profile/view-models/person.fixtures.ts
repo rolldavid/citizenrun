@@ -385,6 +385,15 @@ export const personSeatMapApproximate = ready({
     officeTitle: TREASURER.title,
   },
 });
+const ENDED_SEAT: Seat = { ...TREASURER_SEAT, termEnd: '2026-10-31', termEndedOn: '2026-10-31' };
+/** The current seat's term is over and no successor is on file. */
+export const personTermEnded = ready(
+  dataOf({ ...CAROL_WYNN, seats: [ENDED_SEAT, DEPUTY_SEAT] }, true),
+);
+/** The same seat once the days it is shown for are over: who holds it is not known. */
+export const personSeatNotKnown = ready(
+  dataOf({ ...CAROL_WYNN, seats: [{ ...ENDED_SEAT, current: false }, DEPUTY_SEAT] }, false),
+);
 export const personNoCurrentSeat = ready(dataOf({ ...CAROL_WYNN, seats: [DEPUTY_SEAT] }, false));
 
 // The candidate states. Carol Wynn stands again for her seat and her profile is unclaimed; Dana

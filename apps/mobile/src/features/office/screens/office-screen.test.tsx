@@ -944,6 +944,31 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByTestId('office.posts-more')).toBeNull();
   });
 
+  it('a term that ended has its mark, and the official pages open outside', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeTermEnded);
+    expect(screen.getAllByText(/Term ended, successor not confirmed/).length).toBeGreaterThan(0);
+    const page = screen.getByTestId('office.official-link-bodyPage');
+    expect(nameOf(page)).toContain('Official page');
+    expect(page.getAttribute('href')).toBe('https://www.wrentown.example/select-board');
+    const contact = screen.getByTestId('office.official-link-contact');
+    expect(nameOf(contact)).toContain('Contact the town');
+    expect(contact.getAttribute('href')).toBe('https://www.wrentown.example/contact');
+    expect(contact.getAttribute('target')).toBe('_blank');
+    expect(contact.getAttribute('rel')).toContain('noopener');
+
+    draw(fixtures.officeHoldersNotKnown);
+    expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
+      'Who holds 2 seats is not known yet.',
+    );
+    expect(screen.queryByTestId('office.official-link-contact')).toBeNull();
+
+    // An office with neither link has no block for them.
+    draw(fixtures.officeReady);
+    expect(screen.queryByTestId('office.official-link-bodyPage')).toBeNull();
+    expect(screen.queryByText('Official pages')).toBeNull();
+  });
+
   it('no posts block when there are none', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeReady);
@@ -1533,8 +1558,14 @@ describe('OfficeScreenView', () => {
     fireEvent.click(screen.getByTestId('office.report-open'));
     const sheet = screen.getByTestId('office.report-sheet');
     expect(within(sheet).getByRole('heading', { name: 'Report a mistake' })).toBeTruthy();
-    // Something else about the office, then the 24 fields.
-    expect(within(sheet).getAllByRole('radio')).toHaveLength(25);
+    // Something else about the office, the two about its holder, then the 24 fields.
+    const choices = within(sheet).getAllByRole('radio');
+    expect(choices).toHaveLength(27);
+    expect(choices.slice(0, 3).map((choice) => choice.textContent)).toEqual([
+      'Something else about this office',
+      'The wrong person is named as the holder',
+      'The holder is no longer in office',
+    ]);
 
     const send = screen.getByTestId('office.report-send');
     expect(nameOf(send)).toBe('Add a note or a link');
@@ -1564,6 +1595,14 @@ describe('OfficeScreenView', () => {
     fireEvent.click(screen.getByTestId('office.report-send'));
     expect(onSubmit).toHaveBeenLastCalledWith({
       field: 'filing_fee_cents',
+      message: null,
+      sourceUrl: 'https://wrencounty.example/fees',
+    });
+    // What can be wrong about the holder is a choice of its own.
+    fireEvent.click(screen.getByText('The holder is no longer in office'));
+    fireEvent.click(screen.getByTestId('office.report-send'));
+    expect(onSubmit).toHaveBeenLastCalledWith({
+      field: 'no_longer_in_office',
       message: null,
       sourceUrl: 'https://wrencounty.example/fees',
     });

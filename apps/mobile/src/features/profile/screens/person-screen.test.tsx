@@ -282,7 +282,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture with named controls', { timeout: 60_000 }, () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(52);
+    expect(Object.keys(FIXTURES)).toHaveLength(54);
     drawsEveryFixture(COMPACT, 'light');
   });
 
@@ -729,6 +729,26 @@ describe('PersonScreenView', () => {
     // The term wraps on a phone: nothing cuts it at one line.
     expect(term.style.whiteSpace).not.toBe('nowrap');
     expect(term.style.textOverflow).toBe('');
+  });
+
+  it('what it says of a term that ended is never cut', () => {
+    setViewport(...COMPACT);
+    const whole = (row: HTMLElement, words: string): void => {
+      const said = within(row).getByText(words);
+      expect(said.style.whiteSpace).not.toBe('nowrap');
+      expect(said.style.textOverflow).toBe('');
+    };
+    draw(fixtures.personTermEnded);
+    const row = screen.getByTestId('person.office-row');
+    whole(row, 'Term ended, successor not confirmed');
+    expect(nameOf(row)).toBe('County Treasurer. Term ended, successor not confirmed');
+
+    draw(fixtures.personSeatNotKnown);
+    expect(screen.queryByTestId('person.office-row')).toBeNull();
+    openTab('filings');
+    const seat = screen.getByTestId('person.seat-county-treasurer-wren');
+    whole(seat, 'Term ended Oct 31, 2026 · holder not known yet');
+    expect(nameOf(seat)).toBe('County Treasurer. Term ended Oct 31, 2026 · holder not known yet');
   });
 
   it('no seat and no race: no tag, no line, no facts and no party', () => {

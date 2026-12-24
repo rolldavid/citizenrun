@@ -1270,6 +1270,64 @@ export const officeBoard: OfficeViewModel = ready({
   })),
 });
 
+const TOWN_PAGE = 'https://www.wrentown.example/select-board';
+const TOWN_CONTACT = 'https://www.wrentown.example/contact';
+const TOWN = { ...OFFICE.jurisdiction, name: 'Fixture Wren town', kind: 'city' as const };
+
+/** A holder whose term is over with no successor on file, on a town's office with its two pages. */
+export const officeTermEnded: OfficeViewModel = (() => {
+  const ended: Officeholder = {
+    ...CAROL_HOLDER,
+    termEnd: '2026-10-31',
+    termEndedOn: '2026-10-31',
+    fieldMeta: { termEndedOn: proof(TOWN_PAGE, 'The term runs through October 31, 2026.') },
+  };
+  return ready({
+    ...withOffice({
+      jurisdiction: TOWN,
+      officeholders: [ended],
+      bodyPageUrl: TOWN_PAGE,
+      contactUrl: TOWN_CONTACT,
+      fieldMeta: {
+        ...OFFICE.fieldMeta,
+        bodyPageUrl: proof(TOWN_PAGE, 'Select Board'),
+        contactUrl: proof(TOWN_CONTACT, 'Contact us'),
+      },
+    }),
+    officeholders: [
+      {
+        holder: ended,
+        entry: { person: CAROL_WYNN, href: '/c/carol-wynn', onToggleFollow: null },
+      },
+    ],
+  });
+})();
+
+/** A board with one seat past its term, one whose term simply ran out, and two nobody is known to hold. */
+export const officeHoldersNotKnown: OfficeViewModel = (() => {
+  const [first, ...others] = BOARD_HOLDERS;
+  if (first === undefined) {
+    throw new Error('The board has holders.');
+  }
+  const holders: Officeholder[] = [
+    { ...first, termEnd: '2026-10-31', termEndedOn: '2026-10-31' },
+    ...others.map((each) => ({ ...each, termEnd: '2026-11-01' })),
+  ];
+  return ready({
+    ...withOffice({
+      seats: 5,
+      bodySize: 5,
+      holdersNotKnown: 2,
+      officeholders: holders,
+      bodyPageUrl: TOWN_PAGE,
+    }),
+    officeholders: holders.map((each) => ({
+      holder: each,
+      entry: { person: each.person, href: `/c/${each.person.slug}`, onToggleFollow: null },
+    })),
+  });
+})();
+
 export const officeApproximate: OfficeViewModel = ready(
   withOffice({ district: { ...OFFICE.district, geometryQuality: 'county_approx' } }),
 );

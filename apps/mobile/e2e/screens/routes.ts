@@ -3970,6 +3970,16 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/office-slug/officeRetired',
     auth: 'none',
   },
+  {
+    id: 'office-slug-office-term-ended',
+    path: '/dev/screens/office-slug/officeTermEnded',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-holders-not-known',
+    path: '/dev/screens/office-slug/officeHoldersNotKnown',
+    auth: 'none',
+  },
   { id: 'office-slug-office-board', path: '/dev/screens/office-slug/officeBoard', auth: 'none' },
   {
     id: 'office-slug-office-approximate',
@@ -4323,6 +4333,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'c-slug-person-no-current-seat',
     path: '/dev/screens/c-slug/personNoCurrentSeat',
+    auth: 'none',
+  },
+  { id: 'c-slug-person-term-ended', path: '/dev/screens/c-slug/personTermEnded', auth: 'none' },
+  {
+    id: 'c-slug-person-seat-not-known',
+    path: '/dev/screens/c-slug/personSeatNotKnown',
     auth: 'none',
   },
   {

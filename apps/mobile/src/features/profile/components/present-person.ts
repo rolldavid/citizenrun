@@ -398,7 +398,7 @@ export function presentPersonOfficeRow(
   data: PersonReadyData,
   t: TFunction,
   ctx: PresentCtx,
-): ListRowProps | null {
+): (ListRowProps & { subtitle: string }) | null {
   const named = presentPersonOffice(data, ctx.now);
   if (named === null) {
     return null;
