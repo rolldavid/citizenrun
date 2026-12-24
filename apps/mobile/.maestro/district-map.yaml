@@ -1,38 +1,18 @@
 appId: ${APP_ID}
 tags:
   - district-map
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
 - launchApp:
     clearState: true
     clearKeychain: true
 # Seed user 01 signs in with the email code; an account that exists goes straight in.
-- extendedWaitUntil:
-    visible:
-      id: 'auth.welcome-start'
-    timeout: 30000
-- tapOn:
-    id: 'auth.welcome-start'
-- tapOn:
-    id: 'auth.email-option'
-- tapOn:
-    id: 'auth.email-field'
-- inputText: seed_user_01@example.test
-- hideKeyboard
-- tapOn:
-    id: 'auth.email-continue'
-# The code is sent before the code step shows.
-- extendedWaitUntil:
-    visible:
-      id: 'auth.code-field'
-    timeout: 15000
-- runScript:
-    file: scripts/read-code.js
+- runFlow:
+    file: subflows/sign-in-seed.yaml
     env:
       EMAIL: seed_user_01@example.test
-- tapOn:
-    id: 'auth.code-field'
-# The field sends the code at the sixth digit.
-- inputText: ${output.code}
 - openLink: ${APP_SCHEME}://office/${officeWithDeadline}
 # The iOS simulator asks before it opens a link in the app.
 - tapOn:
@@ -40,8 +20,12 @@ tags:
     optional: true
 - extendedWaitUntil:
     visible:
-      id: 'office.deal-line'
+      id: 'office.run-button'
     timeout: 30000
+# Below the first screen on a small phone.
+- scrollUntilVisible:
+    element:
+      id: 'office.deal-line'
 - scrollUntilVisible:
     element:
       id: 'office.mini-map'
@@ -56,6 +40,19 @@ tags:
     id: 'explore.map-sheet-close'
 - assertNotVisible:
     id: 'explore.map-sheet'
-- back
+# Android has its back button. An iPhone goes back with a swipe from the left edge, above the map: on the
+# map the swipe moves the map.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: '0%, 22%'
+          end: '90%, 22%'
 - assertVisible:
     id: 'office.mini-map'

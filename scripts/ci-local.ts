@@ -1120,6 +1120,9 @@ export function candidateTagArgs(facts: Readonly<Record<string, unknown>>): stri
   return facts['claimedPerson'] === null ? ['--exclude-tags', 'candidate'] : [];
 }
 
+/** The seed account the candidate flow signs in as on the emulator; the simulator's is another. */
+const ANDROID_HELPER_EMAIL = 'seed_user_17@example.test';
+
 /** `maestro test` with the candidate tag filter, the development identifiers, the push flag and the seed facts. */
 export function maestroTestArgs(options: {
   env: Env;
@@ -1136,6 +1139,8 @@ export function maestroTestArgs(options: {
     '-e',
     `APP_SCHEME=${development.scheme}`,
     '-e',
+    `HELPER_EMAIL=${ANDROID_HELPER_EMAIL}`,
+    '-e',
     `PUSH_CONFIGURED=${String(pushConfigured(options.projectId, options.env))}`,
     ...durhamPointArgs(options.facts),
     ...seedFactArgs(options.facts),
@@ -1144,10 +1149,10 @@ export function maestroTestArgs(options: {
 
 /**
  * The seeded stack's ports the emulator reaches as its own `localhost`: the map's style, tile and
- * sprite URLs and the fixture base map name `localhost`, while the app's API origin stays
- * `10.0.2.2` (01 section 12.2).
+ * sprite URLs, the fixture base map and the object store's upload URLs name `localhost`, while the
+ * app's API origin stays `10.0.2.2` (01 section 12.2).
  */
-export const ANDROID_REVERSED_PORTS = [8080, 8090] as const;
+export const ANDROID_REVERSED_PORTS = [8080, 8090, 8333] as const;
 
 /** One command of a job, without a shell. */
 export type JobCommand = { command: string; args: string[] };

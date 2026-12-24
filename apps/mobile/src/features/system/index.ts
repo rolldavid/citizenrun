@@ -27,6 +27,7 @@ export type { SuspendedViewModel } from './view-models/suspended.types';
 export { RootLayoutScreenView, useRootNav } from './screens/root-layout-screen';
 export type { RootLayoutScreenViewProps, RootNav } from './screens/root-layout-screen';
 export { RootTabBar } from './screens/root-tab-bar';
+export { useTabsBack } from './screens/use-tabs-back';
 export { NotFoundScreen, NotFoundScreenView } from './screens/not-found-screen';
 export { SystemUpdateScreen, SystemUpdateScreenView } from './screens/system-update-screen';
 export { SystemErrorScreenView } from './screens/system-error-screen';

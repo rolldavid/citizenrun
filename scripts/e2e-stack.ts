@@ -21,6 +21,12 @@ import { mapEnvFor, startMapFixtureServer } from './e2e-map-server.ts';
 import { fetchModels } from './fetch-models.ts';
 import type { MapFixtureServer } from './e2e-map-server.ts';
 import {
+  CLEAR_SIGN_IN_LIMITS_SQL,
+  SIGN_IN_LIMITS_PORT,
+  startSignInLimitsServer,
+} from './e2e-sign-in-limits.ts';
+import type { SignInLimitsServer } from './e2e-sign-in-limits.ts';
+import {
   SCORE_QUEUES,
   STACK_WAIT_LIMIT_MS,
   STACK_WAIT_QUEUES,
@@ -1156,6 +1162,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     return 2;
   }
   let fixtures: MapFixtureServer | null = null;
+  let signInLimits: SignInLimitsServer | null = null;
   try {
     if (args.up) {
       const up = await run('docker', ['compose', 'up', '-d', '--wait'], {
@@ -1194,9 +1201,17 @@ export async function main(argv: readonly string[]): Promise<number> {
         root: join(root, MAP_FIXTURE_ROOT),
       });
     }
+    if (args.mode === 'seeded') {
+      const database = stackDatabaseUrl('seeded', base);
+      signInLimits = await startSignInLimitsServer({
+        port: SIGN_IN_LIMITS_PORT,
+        clear: () => psql(root, base, CLEAR_SIGN_IN_LIMITS_SQL, database),
+      });
+    }
   } catch (error) {
     console.error(error instanceof Error ? error.message : 'e2e-stack: failed');
     await fixtures?.close();
+    await signInLimits?.close();
     return 1;
   }
   console.log(
@@ -1227,6 +1242,7 @@ export async function main(argv: readonly string[]): Promise<number> {
   /** The API process a restart is replacing; its exit is not a crash. */
   let replaced: Running | null = null;
   let fixturesClosed: Promise<void> = Promise.resolve();
+  let signInLimitsClosed: Promise<void> = Promise.resolve();
   const running = (): Running[] => (api === null ? [worker] : [worker, api]);
   const stopAll = (): void => {
     stopping = true;
@@ -1237,9 +1253,13 @@ export async function main(argv: readonly string[]): Promise<number> {
       fixturesClosed = fixtures.close();
       fixtures = null;
     }
+    if (signInLimits !== null) {
+      signInLimitsClosed = signInLimits.close();
+      signInLimits = null;
+    }
   };
   const allExited = (): Promise<unknown> =>
-    Promise.all([...running().map((child) => child.exited), fixturesClosed]);
+    Promise.all([...running().map((child) => child.exited), fixturesClosed, signInLimitsClosed]);
 
   return new Promise<number>((resolve) => {
     const onSignal = (): void => {

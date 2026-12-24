@@ -7,6 +7,9 @@ tags:
   - m03
   - m06
   - signup
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
 - launchApp:
     clearState: true
@@ -26,6 +29,7 @@ tags:
     id: 'auth.welcome-start'
 - tapOn:
     id: 'auth.email-option'
+- runScript: scripts/clear-sign-in-limits.js
 - runScript: scripts/new-account.js
 - tapOn:
     id: 'auth.email-field'
@@ -62,6 +66,12 @@ tags:
 - tapOn:
     id: 'onboarding.handle-field'
 - inputText: seed_user_01
+# The field's answer is drawn under it. With the keyboard up it stands behind the footer of a small
+# screen, so the page is drawn up by the field first.
+- swipe:
+    from:
+      id: 'onboarding.handle-field'
+    direction: UP
 - assertVisible: 'Taken. Try another.'
 - eraseText
 - inputText: ${output.handle}

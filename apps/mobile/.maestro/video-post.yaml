@@ -7,12 +7,27 @@ appId: ${APP_ID}
 tags:
   - m05
   - video-post
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
 - launchApp:
     clearState: true
     clearKeychain: true
-- addMedia:
-    - media/video-720p-10s.mp4
+# After a tap on iOS, Maestro waits up to three seconds for a still screen whatever the tap asks for. The
+# short clip is sent by then and its upload row gone, so an iPhone gets a longer one.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - addMedia:
+          - media/video-720p-10s.mp4
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - addMedia:
+          - media/video-720p-30s.mp4
 - runFlow:
     file: subflows/sign-in-seed.yaml
     env:
@@ -43,14 +58,17 @@ tags:
       - tapOn:
           text: 'Video.*'
           index: 0
-      - tapOn: 'Add'
+      # "Add" until iOS 26; iOS 27 draws a tick that is read as "Done".
+      - tapOn: 'Add|Done'
 # A clip has no crop stage: the details come next.
 - extendedWaitUntil:
     visible:
       id: 'post.submit'
     timeout: 30000
+# The upload row is on screen for a few seconds, so the tap does not wait for the screen to rest.
 - tapOn:
     id: 'post.submit'
+    waitToSettleTimeoutMs: 200
 # Home, at once: the phone compresses the clip and sends it under the upload row.
 - extendedWaitUntil:
     visible:
