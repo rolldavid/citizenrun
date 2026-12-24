@@ -409,6 +409,14 @@ function followBackOf(row: ActivityRow): ActivityRowProps['followBack'] {
   };
 }
 
+/** The picture of the post a row is about; null where the post has none, or the row is about none. */
+function thumbOf(n: NotificationView): NonNullable<ActivityRowProps['thumb']> | null {
+  if (!('post' in n) || n.post.thumb === null) {
+    return null;
+  }
+  return { key: n.post.thumb.key, url: n.post.thumb.url };
+}
+
 /** "This is me", where the row offers it: on a claim prompt whose profile can still be claimed. */
 function claimOf(row: ActivityRow): ActivityRowProps['claim'] {
   const { action } = row;
@@ -439,6 +447,7 @@ export function presentActivityRow(
     ageLabel: relativeAge(row.notification.createdAt, ctx.now, ctx.locale, t),
     unread: !row.notification.read,
     pinned: place === 'pinned',
+    thumb: thumbOf(row.notification),
     followBack: followBackOf(row),
     claim: claimOf(row),
     href: row.href,

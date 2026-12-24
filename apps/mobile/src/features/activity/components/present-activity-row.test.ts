@@ -890,4 +890,16 @@ describe('presentActivityRow', () => {
     expect(strongOf(props?.text)).toEqual(['@test_ames', 'Fixture County Treasurer']);
     expect(saidOf(props?.text)).not.toMatch(/[\uE000\uE001]/);
   });
+
+  it('a row about a post carries its picture, and only that row does', () => {
+    const thumb = { key: 'fixture/thumb.jpg', url: '/fixture/thumb.jpg', width: 320, height: 320 };
+    const post = { ...POST, thumb };
+    const about = (n: NotificationView) => presentActivityRow(rowOf(n), t, ctx, 'day')?.thumb;
+    const picture = { key: thumb.key, url: thumb.url };
+    expect(about({ ...by([AMES]), type: 'like', post })).toEqual(picture);
+    expect(about({ ...by([AMES]), type: 'comment', post, comment: COMMENT })).toEqual(picture);
+    // A repost, a share and a post of words send none.
+    expect(about({ ...by([AMES]), type: 'like', post: POST })).toBeNull();
+    expect(about({ ...by([AMES]), type: 'follow' })).toBeNull();
+  });
 });

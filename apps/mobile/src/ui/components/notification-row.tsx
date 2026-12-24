@@ -1,5 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import type { JSX, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -43,6 +43,8 @@ export type NotificationRowProps = {
   unread: boolean;
   /** Draws the row as a notice with the pin icon, with no age and no dot. */
   pinned?: boolean;
+  /** The post the row is about, by its picture: part of the row's own target. A notice draws none. */
+  thumb?: { key: string; url: string } | null;
   /** A small C-Button or a C-FollowButton: a target of its own, beside the row or under the notice. */
   action?: ReactElement | null;
   href: string | null;
@@ -75,7 +77,19 @@ const ICON_BOX: ViewStyle = {
   alignItems: 'center',
   justifyContent: 'center',
 };
-// The action and the dot: 8 from the words and 8 from each other.
+/** The image library's view, loaded when the first picture is drawn: a row with none never asks for it. */
+const ThumbImage = lazy(async () => ({ default: (await import('expo-image')).Image }));
+
+// The post's picture: a square as high as a target, on a quiet ground until it has loaded.
+const THUMB: ViewStyle = {
+  width: size.target,
+  height: size.target,
+  borderRadius: radius.small,
+  overflow: 'hidden',
+};
+// Typed by what it holds: the style of an image.
+const THUMB_PICTURE = { width: size.target, height: size.target } as const;
+// The picture, the action and the dot: 8 from the words and 8 from each other.
 const TAIL: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
@@ -174,10 +188,30 @@ function LeadingElement({ leading }: { leading: Leading }): JSX.Element {
   }
 }
 
+/** The post's picture at a row's end. The sentence says what the row is about, so it says nothing. */
+function Thumb({ thumb, testID }: { thumb: { key: string; url: string }; testID: string }) {
+  const theme = useTheme();
+  return (
+    <View style={[THUMB, { backgroundColor: theme.color.well }]} testID={testID} {...UNSEEN}>
+      <Suspense fallback={null}>
+        <ThumbImage
+          source={{ uri: thumb.url }}
+          recyclingKey={thumb.key}
+          contentFit="cover"
+          alt=""
+          accessibilityLabel=""
+          style={THUMB_PICTURE}
+        />
+      </Suspense>
+    </View>
+  );
+}
+
 /**
  * C-NotificationRow: one row of Activity. A row card with what the notification is about at its
  * start, one sentence of at most three lines with the names in the strong face, and its age under
- * it; unread adds a round brand dot at the end and says so in the name. With an address the row
+ * it; unread adds a round brand dot at the end and says so in the name. A row about a post ends in
+ * the post's picture, which is part of the row. With an address the row
  * is a link, and an action stands beside it as a target of its own, so a press on one never
  * reaches the other. A press is reported once before the address is followed, and a row with a
  * press and no address is a button. A pinned row is an information notice with the pin icon
@@ -191,6 +225,7 @@ export function NotificationRow({
   ageLabel,
   unread,
   pinned = false,
+  thumb = null,
   action = null,
   href,
   onPress,
@@ -201,10 +236,12 @@ export function NotificationRow({
   // A row that draws an avatar over its target moves as one with it when pressed.
   const [touch, tell] = useState(UNTOUCHED);
   const press = usePressMotion('control', touch.pressed);
-  const crowded = useCrowdedBeside(!pinned && action !== null);
   // At the default text size the sentence is cut at three lines; with larger text it is drawn
   // whole, so a report's outcome and a comment's words are never cut short.
-  const lines = useLargerText() ? {} : { numberOfLines: 3 };
+  const larger = useLargerText();
+  const lines = larger ? {} : { numberOfLines: 3 };
+  // The sentence keeps a column of its own beside the action until larger text narrows it.
+  const crowded = useCrowdedBeside(!pinned && action !== null) && larger;
   // A row with an address or a press is one target: a link where it leads somewhere, else a button.
   const isTarget = href !== null || onPress !== undefined;
   const role = href === null ? 'button' : 'link';
@@ -270,9 +307,11 @@ export function NotificationRow({
   const dot = unread ? (
     <View style={[DOT, { backgroundColor: theme.color.brand }]} {...UNSEEN} />
   ) : null;
+  const picture = thumb === null ? null : <Thumb thumb={thumb} testID={`${testID}-thumb`} />;
   const tail =
-    action === null && dot === null ? null : (
+    action === null && dot === null && picture === null ? null : (
       <View style={TAIL}>
+        {picture}
         {action}
         {dot}
       </View>
@@ -284,7 +323,12 @@ export function NotificationRow({
       <>
         <View style={CARD_LINE}>
           {first}
-          {dot === null ? null : <View style={TAIL}>{dot}</View>}
+          {dot === null && picture === null ? null : (
+            <View style={TAIL}>
+              {picture}
+              {dot}
+            </View>
+          )}
         </View>
         <View style={ACTION_UNDER}>{action}</View>
       </>
