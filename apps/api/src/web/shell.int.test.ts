@@ -939,11 +939,25 @@ describe('the landing page and the public pages', () => {
     }
   });
 
-  it('an office that closes later than soon is not shown, as GET /v1/landing shows none', async () => {
+  it('with nothing that closes soon, one office with a later deadline is shown alone', async () => {
     const testApp = await createTestApp();
-    await closingOffice(testApp, 'CA', 300, { officeTypeId: 'mayor', rankBase: '50' });
+    // Sooner, but not a seat anyone can run for; and one that leaves too little time.
+    await closingOffice(testApp, 'TX', 200, { officeTypeId: 'sheriff' });
+    await closingOffice(testApp, 'OH', 150, { officeTypeId: 'district-attorney' });
+    await closingOffice(testApp, 'WA', 3, { officeTypeId: 'mayor' });
+    const later = await closingOffice(testApp, 'CA', 300, { officeTypeId: 'mayor' });
     const html = await (await send(testApp, 'GET', '/')).text();
-    expect(landingOffices(html)).toEqual([]);
+    expect(landingOffices(html).map((office) => office.id)).toEqual([later.id]);
+    const asked = await testApp.request.get('/v1/landing', { auth: null });
+    const { offices: listed } = LandingHighlightsSchema.parse(await asked.json());
+    expect(listed.map((office) => office.id)).toEqual([later.id]);
+  });
+
+  it('with only kinds of office few run for by choice, the first of those is shown', async () => {
+    const testApp = await createTestApp();
+    const sheriff = await closingOffice(testApp, 'TX', 200, { officeTypeId: 'sheriff' });
+    const html = await (await send(testApp, 'GET', '/')).text();
+    expect(landingOffices(html).map((office) => office.id)).toEqual([sheriff.id]);
   });
 
   it('the sample is cached for one hour', async () => {

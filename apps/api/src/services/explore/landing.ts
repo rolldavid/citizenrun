@@ -50,6 +50,18 @@ export const LANDING_OFFICE_TYPES = [
   'water-district-board',
 ] as const;
 
+/** Kinds of office few visitors could run for: they need a law degree, or no filing fills them. */
+const LANDING_NEVER_TYPES = [
+  'attorney-general',
+  'district-attorney',
+  'party-committee',
+  'party-precinct-committee',
+  'state-appellate-judge',
+  'trial-judge',
+  'us-president',
+  'us-vice-president',
+] as const;
+
 /** A stored requirement that names a licence, a bar admission or a certificate leaves the office out. */
 const LICENCE_WORDS =
   '(licen[sc]|attorney|lawyer|admitted to (the )?(practice|bar)|state bar|certifi)';
@@ -78,6 +90,30 @@ async function nearDeadline(deps: Deps, now: Date): Promise<Pick[]> {
           limit ${PER_STATE}
         ) t
         order by t.next_filing_deadline, t.id`,
+    'objects',
+  );
+}
+
+/**
+ * The one office shown while nothing closes soon: of the deadlines still ahead, the first that leaves
+ * time to file, of a kind anyone can run for where there is one.
+ */
+async function laterDeadline(deps: Deps, now: Date): Promise<Pick[]> {
+  const today = localDateTimeIn(TODAY_ZONE, now).date;
+  const open = sql`o.office_type_id = any(${sql.param([...LANDING_OFFICE_TYPES])}::text[])`;
+  const inTime = sql`o.next_filing_deadline >= ${today}::date + ${LANDING_DEADLINE_MIN_DAYS}::int`;
+  // index: offices_state_deadline
+  return deps.db.execute<Pick>(
+    sql`select o.id, o.state::text as state, o.office_type_id as "officeTypeId"
+        from offices o
+        where o.state in (select s.state from state_rules s) and o.retired_at is null
+          and o.next_filing_deadline > ${today}::date
+          and not o.placeholder and o.retention_only is not true
+          and o.pay_annual_cents > 0
+          and o.office_type_id <> all(${sql.param([...LANDING_NEVER_TYPES])}::text[])
+          and (o.eligibility is null or o.eligibility::text !~* ${LICENCE_WORDS})
+        order by (${inTime}) desc, (${open}) desc, o.next_filing_deadline, o.id
+        limit 1`,
     'objects',
   );
 }
@@ -209,9 +245,12 @@ function sourceOf(deps: Deps): Source {
   let source = sources.get(deps);
   if (source === undefined) {
     source = {
-      offices: kept(deps, 'offices', LANDING_OFFICES_KEEP_MS, [], async (now) =>
-        variedPicks(await nearDeadline(deps, now), LANDING_OFFICES_MAX),
-      ),
+      offices: kept(deps, 'offices', LANDING_OFFICES_KEEP_MS, [], async (now) => {
+        const soon = await nearDeadline(deps, now);
+        return soon.length === 0
+          ? (await laterDeadline(deps, now)).map((row) => row.id)
+          : variedPicks(soon, LANDING_OFFICES_MAX);
+      }),
       strip: kept(deps, 'strip', LANDING_STRIP_KEEP_MS, { posts: [], candidates: [] }, (now) =>
         stripIds(deps, now),
       ),
