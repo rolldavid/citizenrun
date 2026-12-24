@@ -60,7 +60,8 @@ export const feed = {
     promiseFull_other:
       'Get paid <n>{{pay}}</n> {{period}}, for about {{count}} hours a week, to have {{impact}} impact on {{issue}}.',
     promiseVotes: 'It takes about <n>{{votes}}</n> votes to win.',
-    promiseSource: 'That one is {{office}} in {{place}}. Every figure links to its source.',
+    promiseSource: 'That one is {{office}} in {{place}}.',
+    promiseSources: '<src>See its pay and deadline sources</src>.',
     promisePlain:
       'See what each office pays, what it decides and how many votes it takes. Then follow the people running, or run.',
     exploreOffices: 'Explore offices',

@@ -459,7 +459,7 @@ function landingHeroRules(): string[] {
     `.os-landing__title{${cssRole('display')}}`,
     `.os-landing__lead{${cssRole('leadCompact')};padding-top:${px(space.x3)}}`,
     `.os-landing__lead strong{font-weight:${String(FONT_CSS[typeRoles.leadStrong.face].weight)}}`,
-    `.os-landing__source{${cssRole('label')};padding-top:${px(space.x2)};color:var(--on-hero-secondary)}`,
+    `.os-landing__source{${cssRole('label')};padding-top:${px(space.x2)};color:var(--on-hero-secondary)}.os-landing__source a{color:var(--on-brand);text-decoration-thickness:${px(rule.underline)};text-underline-offset:0.18em}`,
     // The room of the ZIP field and the line under it, which the app draws.
     `.os-landing__room{height:${room(space.x3)}}`,
     `.os-landing__card{width:var(--card);height:calc(var(--card)*1.25 + ${px(size.cardHeaderMin + size.actionRow)});flex:none;border-radius:var(--radius-card);background:var(--surface);box-shadow:var(--shadow-overlay)}`,

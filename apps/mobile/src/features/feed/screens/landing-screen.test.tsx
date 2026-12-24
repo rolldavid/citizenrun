@@ -186,6 +186,27 @@ describe('LandingScreenView', () => {
     expect(screen.getByTestId('landing.soon')).toBeTruthy();
   });
 
+  it('what stands under the people waits for them, so it is never pushed down', () => {
+    draw({ ...landingSample, people: [], pictures: [], raceLoading: true }, DESKTOP);
+    expect(screen.getByTestId('landing.race')).toBeTruthy();
+    expect(screen.getByTestId('landing.pictures-loading')).toBeTruthy();
+    expect(screen.queryByTestId('landing.count')).toBeNull();
+    expect(screen.queryByTestId('landing.footer')).toBeNull();
+    draw(landingNoSample, DESKTOP);
+    expect(screen.queryByTestId('landing.pictures-loading')).toBeNull();
+    expect(screen.getByTestId('landing.footer')).toBeTruthy();
+  });
+
+  it('claims sources only for the figures that have them, and leads to them', () => {
+    const page = draw(landingSample, DESKTOP).textContent;
+    expect(page).not.toContain('Every figure');
+    expect(screen.getByTestId('landing.office-sources').getAttribute('href')).toBe(
+      landingSample.featured?.href,
+    );
+    draw(everyFixture.landingAllUnknown, DESKTOP);
+    expect(screen.queryByTestId('landing.office-sources')).toBeNull();
+  });
+
   it('the header: Log in, Sign up and Explore, and nothing about how we count', () => {
     draw(landingSample, DESKTOP);
     const names = (): (string | null)[] =>

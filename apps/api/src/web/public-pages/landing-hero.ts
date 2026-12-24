@@ -28,8 +28,15 @@ const issueName: IssueNamer = (id, t) =>
       )
     : null;
 
-/** The `#os-hero` block of `/`, about the featured office, or about no office when there is none. */
-export function landingHero(featured: OfficeSummary | null, ctx: PageContext): string {
+/**
+ * The `#os-hero` block of `/`, about the featured office, or about no office when there is none.
+ * `signIn` is where both ways in lead: the sign-in page, with where the visitor was going.
+ */
+export function landingHero(
+  featured: OfficeSummary | null,
+  signIn: `/${string}`,
+  ctx: PageContext,
+): string {
   const { t, appName } = ctx;
   const promise = landingPromise(featured, t, 'en', issueName);
   const sentence = promise.sentence
@@ -38,21 +45,27 @@ export function landingHero(featured: OfficeSummary | null, ctx: PageContext): s
     )
     .join('');
   const way = (name: string, href: string, label: string): string =>
-    `<a class="os-landing__${name}" href="${href}">${escapeHtml(label)}</a>`;
+    `<a class="os-landing__${name}" href="${escapeHtml(href)}">${escapeHtml(label)}</a>`;
+  const { source, sourcesPath } = promise;
+  const said = (source ?? [])
+    .map(({ text, tag }) =>
+      tag === null || sourcesPath === null
+        ? escapeHtml(text)
+        : `<a href="${escapeHtml(sourcesPath)}">${escapeHtml(text)}</a>`,
+    )
+    .join('');
   return (
     `<div id="os-hero" class="${featured === null ? 'os-landing os-landing--alone' : 'os-landing'}">` +
     '<div class="os-landing__hero"><div class="os-landing__header">' +
     `<div class="os-landing__lockup" role="img" aria-label="${escapeHtml(appName)}">${LOCKUP}</div>` +
     `<nav class="os-landing__ways" aria-label="${escapeHtml(t('common:ui.nav.main'))}">` +
-    way('log-in', '/sign-in', t('common:ui.visitor.logIn')) +
-    way('sign-up', '/sign-in', t('common:ui.visitor.signUp')) +
+    way('log-in', signIn, t('common:ui.visitor.logIn')) +
+    way('sign-up', signIn, t('common:ui.visitor.signUp')) +
     way('explore', '/explore', t('common:ui.nav.explore')) +
     '</nav></div><div class="os-landing__row"><div class="os-landing__words">' +
     `<h1 class="os-landing__title">${escapeHtml(t('feed:landing.title'))}</h1>` +
     `<p class="os-landing__lead">${sentence}</p>` +
-    (promise.source === null
-      ? ''
-      : `<p class="os-landing__source">${escapeHtml(promise.source)}</p>`) +
+    (source === null ? '' : `<p class="os-landing__source">${said}</p>`) +
     '<div class="os-landing__room"></div></div><div class="os-landing__card"></div></div></div></div>'
   );
 }

@@ -61,7 +61,11 @@ describe('presentPromise', () => {
       '$52,900',
       '2,100',
     ]);
-    expect(promise.source).toContain('That one is County Treasurer in ');
+    // No source is recorded for its pay, so none is claimed.
+    expect(promise.source).toEqual([
+      { text: 'That one is County Treasurer in Fixture County, ZZ.', tag: null },
+    ]);
+    expect(promise.sourcesPath).toBeNull();
   });
 
   it('leaves out the clause of each part that is not known', () => {
@@ -115,7 +119,11 @@ describe('presentPromise', () => {
         'en',
       ),
     ]) {
-      expect(promise).toEqual({ sentence: [{ text: plain, tag: null }], source: null });
+      expect(promise).toEqual({
+        sentence: [{ text: plain, tag: null }],
+        source: null,
+        sourcesPath: null,
+      });
     }
   });
 });
