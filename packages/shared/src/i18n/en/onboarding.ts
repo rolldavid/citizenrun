@@ -15,7 +15,8 @@ export const onboarding = {
     title: 'Pick your handle',
     body: 'It is how people find and tag you.',
     label: 'Handle',
-    helper: '3 to 20 characters: letters, numbers, _ and . You can change it once every 30 days.',
+    helper:
+      '3 to 20 characters: letters, numbers, periods and underscores. You can change it once every 30 days.',
     continue: 'Continue',
     needHandle: 'Pick a handle that is free',
     free: 'That one is free.',
@@ -59,14 +60,15 @@ export const onboarding = {
   },
   reveal: {
     // The office count picks the key by its plural category; the plural is the district count's.
+    // The office count and its noun stay on one line.
     summaryOneOffice_one:
-      'You live in <n>{{count}}</n> district with <n>{{offices}}</n> elected office.',
+      'You live in <n>{{count}}</n> district with <n>{{offices}}</n>\u00a0elected\u00a0office.',
     summaryOneOffice_other:
-      'You live in <n>{{count}}</n> districts with <n>{{offices}}</n> elected office.',
+      'You live in <n>{{count}}</n> districts with <n>{{offices}}</n>\u00a0elected\u00a0office.',
     summaryManyOffices_one:
-      'You live in <n>{{count}}</n> district with <n>{{offices}}</n> elected offices.',
+      'You live in <n>{{count}}</n> district with <n>{{offices}}</n>\u00a0elected\u00a0offices.',
     summaryManyOffices_other:
-      'You live in <n>{{count}}</n> districts with <n>{{offices}}</n> elected offices.',
+      'You live in <n>{{count}}</n> districts with <n>{{offices}}</n>\u00a0elected\u00a0offices.',
     mayInclude_one: '{{count}} more district may include you. Each office page says how to check.',
     mayInclude_other:
       '{{count}} more districts may include you. Each office page says how to check.',

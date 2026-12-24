@@ -311,7 +311,7 @@ describe('OnboardingLocationScreenView', () => {
     expect(screen.queryByText(TITLE)).toBeNull();
     expect(screen.queryByRole('progressbar')).toBeNull();
     expect(screen.getByTestId('onboarding.reveal-summary').textContent).toBe(
-      'You live in 14 districts with 38 elected offices.',
+      'You live in 14 districts with 38\u00a0elected\u00a0offices.',
     );
     expect(screen.getAllByTestId('onboarding.reveal-row')).toHaveLength(14);
     expect(screen.getByTestId('onboarding.reveal-continue')).toBeTruthy();
