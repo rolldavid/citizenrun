@@ -25414,26 +25414,15 @@
           "explore"
         ],
         "x-route": {
-          "auth": "optional",
-          "staleSession": "refuse",
+          "auth": "none",
           "public": true,
           "rateLimit": "explore_list"
         },
         "x-errors": [
           "client_header_required",
-          "unauthenticated",
           "upgrade_required",
           "rate_limited",
           "daily_limit_reached"
-        ],
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {}
         ],
         "responses": {
           "200": {
@@ -25448,16 +25437,6 @@
           },
           "400": {
             "description": "The client header is missing or malformed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "The session is not valid.",
             "content": {
               "application/json": {
                 "schema": {
