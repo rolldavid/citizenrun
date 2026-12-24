@@ -2049,7 +2049,7 @@ describe('loadBundle with an ended government', () => {
     holder.source_key = officeholderKey(
       officeSlug(1),
       String(holder.person_key),
-      holder.since === null || holder.since === undefined ? null : String(holder.since),
+      typeof holder.since === 'string' ? holder.since : null,
     );
     return files;
   }
