@@ -683,6 +683,8 @@ function isNotFound(err: unknown): boolean {
 /** Tries of one store call when it fails with an answer a later try may clear. */
 export const STORE_ATTEMPTS = 4;
 const STORE_RETRY_BASE_MS = 500;
+/** How long a body read waits for the store's next bytes before it is read on from there. */
+const READ_STALL_MS = 60_000;
 
 /**
  * True for a store answer a later try may clear: status 408 or 499 or the code `RequestCanceled`,
@@ -959,6 +961,26 @@ function interruptedRead(error: unknown): boolean {
   );
 }
 
+/**
+ * The next bytes of a body, or its end. A connection can stay open while no byte arrives: after
+ * `stallMs` the body is closed with a timeout, which `storeBody` resumes from as from a reset. Only
+ * the wait for the store is timed, never the time a reader takes over the bytes it has.
+ */
+async function nextBytes(
+  source: Readable,
+  parts: AsyncIterator<Buffer>,
+  stallMs: number,
+): Promise<IteratorResult<Buffer>> {
+  const stalled = setTimeout(() => {
+    source.destroy(Object.assign(new Error('the store sent no bytes'), { code: 'ETIMEDOUT' }));
+  }, stallMs);
+  try {
+    return await parts.next();
+  } finally {
+    clearTimeout(stalled);
+  }
+}
+
 function storeBody(
   first: GetObjectCommandOutput,
   attempts: number,
@@ -966,6 +988,7 @@ function storeBody(
   bucket: string,
   key: string,
   log: Logger,
+  stallMs: number,
 ): Readable {
   let source = toReadable(first.Body);
   const tag = first.ETag;
@@ -1019,10 +1042,13 @@ function storeBody(
             throw new Error('store could not verify the remainder of an interrupted read');
           }
         }
-        for await (const part of source as AsyncIterable<Buffer>) {
-          offset += part.byteLength;
+        const parts = (source as AsyncIterable<Buffer>)[Symbol.asyncIterator]();
+        for (;;) {
+          const next = await nextBytes(source, parts, stallMs);
+          if (next.done === true) break;
+          offset += next.value.byteLength;
           if (offset > size) throw new Error('store body exceeded its declared length');
-          yield part;
+          yield next.value;
         }
         if (offset !== size) throw new Error('store body ended before its declared length');
         return;
@@ -1073,7 +1099,8 @@ function storeBody(
  */
 export function createDataBucket(
   config: BucketConfig,
-  opts: { dryRun: boolean; log: Logger },
+  // `readStallMs` replaces READ_STALL_MS in a test.
+  opts: { dryRun: boolean; log: Logger; readStallMs?: number },
 ): DataBucket {
   const client = createS3Client({
     endpoint: config.endpoint,
@@ -1106,7 +1133,15 @@ export function createDataBucket(
             return client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
           });
           return {
-            body: storeBody(result, attempts, client, bucket, key, opts.log),
+            body: storeBody(
+              result,
+              attempts,
+              client,
+              bucket,
+              key,
+              opts.log,
+              opts.readStallMs ?? READ_STALL_MS,
+            ),
             contentType: result.ContentType ?? null,
             size: result.ContentLength ?? 0,
           };

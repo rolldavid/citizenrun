@@ -398,6 +398,12 @@ describe('the bundle writer', () => {
       checks: [{ check: 'referential_integrity', count: 1, kinds: { 'offices.district_key': 1 } }],
     });
     expect(stopped?.raw).not.toContain('tiger:county:99999');
+    // Each step says so when it starts, so the last one named is where the run stopped.
+    expect(
+      lines
+        .filter((line) => line.parsed['event'] === 'bundle.step')
+        .map((line) => line.parsed['step']),
+    ).toEqual(['rules_fixtures', 'loader', 'state_stages', 'assembly', 'checks']);
   });
 
   it('the manifest is written after every file and the pointer after the manifest', async () => {

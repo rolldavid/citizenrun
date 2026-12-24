@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { once } from 'node:events';
+import { setTimeout as delay } from 'node:timers/promises';
 import { describe, expect, it } from 'vitest';
 import { captureLogger } from '../testing/capture-log.ts';
 import { createDataBucket, STORE_ATTEMPTS } from './bucket.ts';
@@ -15,6 +16,7 @@ type Seen = { range: string | undefined; match: string | undefined; version: str
 async function withStore(
   respond: (index: number, res: ServerResponse, req: IncomingMessage) => void,
   verify: (store: DataBucket, seen: Seen[]) => Promise<void>,
+  opts: { readStallMs?: number } = {},
 ): Promise<void> {
   const seen: Seen[] = [];
   const server = createServer((req, res) => {
@@ -39,7 +41,7 @@ async function withStore(
       secretAccessKey: 'test',
       forcePathStyle: true,
     },
-    { log, dryRun: true },
+    { log, dryRun: true, ...opts },
   );
   try {
     await verify(store, seen);
@@ -169,6 +171,52 @@ describe('interrupted bucket bodies', () => {
         await closed;
         expect(seen).toHaveLength(1);
       },
+    );
+  });
+
+  it('resumes a body that stalls without an error at the next byte', async () => {
+    await withStore(
+      (index, res) => {
+        if (index === 0) {
+          // The bytes stop, and the connection stays open.
+          res.writeHead(200, headers(0));
+          res.write(payload.subarray(0, first));
+          return;
+        }
+        res.writeHead(206, headers(first));
+        res.end(payload.subarray(first));
+      },
+      async (store, seen) => {
+        expect(await store.getBytes('text')).toEqual(new Uint8Array(payload));
+        expect(seen.map((request) => request.range)).toEqual([
+          undefined,
+          `bytes=${String(first)}-`,
+        ]);
+      },
+      { readStallMs: 100 },
+    );
+  });
+
+  it('gives a slow reader all the time it takes', async () => {
+    await withStore(
+      (_, res) => {
+        res.writeHead(200, headers(0));
+        res.write(payload.subarray(0, first), () => {
+          setImmediate(() => res.end(payload.subarray(first)));
+        });
+      },
+      async (store, seen) => {
+        const found = await store.getStream('text');
+        if (!found) throw new Error('missing object');
+        const chunks: Buffer[] = [];
+        for await (const bytes of found.body as AsyncIterable<Buffer>) {
+          chunks.push(bytes);
+          await delay(250);
+        }
+        expect(Buffer.concat(chunks)).toEqual(payload);
+        expect(seen).toHaveLength(1);
+      },
+      { readStallMs: 100 },
     );
   });
 });
