@@ -118,6 +118,49 @@ describe('the labels', () => {
     expect(await refreshDistrictLabels(db())).toBe(0);
   });
 
+  it('names an area from about the zoom that shows it 110 pixels wide, not before its outline', async () => {
+    const jurisdiction = await insertJurisdiction(db(), { state: 'ZZ' });
+    // At zoom 7 a degree is 182 pixels: 0.6 of one is 110 pixels, and 0.15 is 110 at zoom 9.
+    const made: [string, string, number][] = [
+      ['tiger:county:99001', 'county', 0.6],
+      ['tiger:county:99003', 'county', 0.2],
+      ['tiger:county:99005', 'county', 3],
+      ['tiger:county:99007', 'county', 20],
+      ['tiger:sldl:99001', 'state', 3],
+      ['tiger:unsd:9900001', 'local', 0.15],
+      ['tiger:unsd:9900002', 'local', 3],
+      ['ward:zz:1', 'local', 0.01],
+      ['special:zz:1', 'special', 3],
+      ['precinct:zz:1', 'special', 3],
+    ];
+    for (const [sourceKey, level, width] of made) {
+      await insertDistrict(db(), {
+        sourceKey,
+        level,
+        name: sourceKey,
+        population: 9_000,
+        jurisdictionId: jurisdiction.id,
+        wkt: wktOf([-100, 40, -100 + width, 40.2]),
+      });
+    }
+    await refreshDistrictLabels(db());
+    const zooms = Object.fromEntries(
+      Object.entries(await labels()).map(([key, [, , zoom]]) => [key, zoom]),
+    );
+    expect(zooms).toEqual({
+      'tiger:county:99001': 7,
+      'tiger:county:99003': 8,
+      'tiger:county:99005': 5,
+      'tiger:county:99007': 5,
+      'tiger:sldl:99001': 7,
+      'tiger:unsd:9900001': 9,
+      'tiger:unsd:9900002': 8,
+      'ward:zz:1': 11,
+      'special:zz:1': 9,
+      'precinct:zz:1': 13,
+    });
+  });
+
   it('names a city listed twice once, and two governments of one name twice', async () => {
     const jurisdiction = await insertJurisdiction(db(), { state: 'ZZ' });
     const district = (sourceKey: string, name: string, population: number, box: LngLatBounds) =>

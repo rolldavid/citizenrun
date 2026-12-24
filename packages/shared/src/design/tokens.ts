@@ -728,7 +728,7 @@ export const mapStyle = {
   labelHalo: 2,
   labelMaxWidthEms: 8,
   labelPadding: 4, // the clear space a name keeps from the next one
-  labelSlideEms: 1, // how far above or below its point a county's name may stand to clear another name
+  labelSlideEms: 2.4, // how far from its point a name stands to clear the largest pin on that point
   collisionPadding: 8,
   controlInset: 12,
   legendMinWidth: 184,
