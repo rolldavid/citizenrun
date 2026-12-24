@@ -28,6 +28,7 @@ const LINE: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
   alignItems: 'center',
+  minHeight: size.target,
   columnGap: space.x2 + space.pip,
   marginTop: space.x1,
 };
@@ -64,7 +65,10 @@ export function UnknownLine({
   const tell = t('office:missing.tell');
   return (
     <View style={LINE} testID={`${OFFICE_TEST_IDS.missing}-${section}`}>
-      <Tag variant="unknown" label={t('office:missing.tag')} />
+      {/* The tag holds itself to the start of what it stands in: here, to the middle of the line. */}
+      <View>
+        <Tag variant="unknown" label={t('office:missing.tag')} />
+      </View>
       <View style={NAMES}>
         <Text role="caption" tone="secondary">
           {missing}

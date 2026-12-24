@@ -12,7 +12,7 @@ import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { markStandsWithMissing, presentPageSources, presentRecordMark } from './present-office';
 
-const REPORT: ViewStyle = { alignItems: 'flex-start', marginTop: space.x4 };
+const ACTIONS: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x3 };
 
 /**
  * Block 14: how complete the record is, at the right of the head when the office carries the
@@ -41,19 +41,19 @@ export function OfficeSources({
           )
         }
       />
-      {sources.length === 0 ? null : (
-        <Button
-          variant="secondary"
-          icon="layers"
-          label={t('office:sources.view', { count: sources.length })}
-          onPress={() => {
-            page.openSources(title, sources);
-          }}
-          testID={`${OFFICE_TEST_IDS.sourcesOpen}-1`}
-        />
-      )}
-      {data.fieldReport === null ? null : (
-        <View style={REPORT}>
+      <View style={ACTIONS}>
+        {sources.length === 0 ? null : (
+          <Button
+            variant="secondary"
+            icon="layers"
+            label={t('office:sources.view', { count: sources.length })}
+            onPress={() => {
+              page.openSources(title, sources);
+            }}
+            testID={`${OFFICE_TEST_IDS.sourcesOpen}-1`}
+          />
+        )}
+        {data.fieldReport === null ? null : (
           <Button
             variant="secondary"
             label={stale ? t('common:states.offlineAction') : t('office:report.open')}
@@ -61,8 +61,8 @@ export function OfficeSources({
             onPress={page.openReport}
             testID={OFFICE_TEST_IDS.reportOpen}
           />
-        </View>
-      )}
+        )}
+      </View>
     </View>
   );
 }

@@ -37,6 +37,7 @@ import {
   presentNotices,
   presentPageSources,
   presentPay,
+  roundEstimate,
   presentRecordMark,
   presentRun,
   presentRunning,
@@ -402,7 +403,7 @@ describe('pay and time', () => {
       ['Fits around a job', 'Likely', false],
       ['Meets', 'In the daytime', false],
       ['Pay over one term', '$211,600', false],
-      ['Pay per hour', '$50.87 an hour', true],
+      ['Pay per hour', '$51 an hour', true],
     ]);
     expect(rows.map((row) => row.testID)).toContain('office.field-hoursPerWeek');
     // Full-time is said in words, and the rate is drawn only where it is known.
@@ -596,7 +597,7 @@ describe('the board and filing', () => {
       ['Signatures', '25'],
       ['Where to file', OFFICE.whereToFile],
       ['Election day', 'Tuesday, April 6, 2027'],
-      ['Cost to run', '$6,927.60'],
+      ['Cost to run', '$6,950'],
     ]);
     // The cost to run is an estimate: it reads "about" and opens no source.
     const cost = filing.rows.find((row) => row.key === 'costToRunCents');
@@ -1793,6 +1794,12 @@ describe('what it takes to win, how to run and how to support', () => {
       full?.headline.map((line) => line.text),
     );
     expect(waiting?.parts.map((part) => part.key)).toEqual(full?.parts.map((part) => part.key));
+  });
+
+  it('an estimate is rounded, and a small one to a whole', () => {
+    expect([7.25, 50.87, 347, 1151, 6927.6, 12_345].map(roundEstimate)).toEqual([
+      7, 51, 345, 1150, 6950, 12_500,
+    ]);
   });
 
   it('the headline leads the block', () => {

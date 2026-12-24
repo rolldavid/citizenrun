@@ -167,12 +167,7 @@ describe('FactTile', () => {
           );
           expect(value.style.color, name).toBe(written(color[theme].text));
           expect(value.style.opacity, name).toBe('');
-          const role =
-            props.valueRole === 'heading'
-              ? 'heading'
-              : props.form === 'wash'
-                ? 'numeralHero'
-                : 'numeralTitle';
+          const role = props.valueRole === 'heading' ? 'heading' : 'numeralTitle';
           expect(value.style.fontSize, name).toBe(
             `${String(typography[role].style.fontSize ?? 0)}px`,
           );
@@ -316,7 +311,7 @@ describe('FactTile', () => {
       );
       expect(word.style.fontFamily, theme).toBe(typography.bodyStrong.style.fontFamily);
       expect(figure.style.fontSize, theme).toBe(
-        `${String(typography.numeralHero.style.fontSize ?? 0)}px`,
+        `${String(typography.numeralTitle.style.fontSize ?? 0)}px`,
       );
       expect(window.getComputedStyle(word).color, theme).toBe(written(color[theme].text));
       expect(word.style.opacity, theme).toBe('');
@@ -353,14 +348,14 @@ describe('FactTile', () => {
     );
   });
 
-  it('a lead tile keeps half a row at large text and draws every value large', () => {
+  it('a lead tile keeps half a row at large text, where its value steps down a size', () => {
     for (const scale of [1, 1.3]) {
       const { slot, box } = draw(STATES.lead, { textScale: scale });
       const where = `at ${String(scale)}`;
       expect(slot.style.flexBasis, where).toBe('40%');
       const value = within(box).getByText('4 years');
       expect(parseFloat(value.style.fontSize), where).toBeCloseTo(
-        (typography.numeralTitle.style.fontSize ?? 0) * scale,
+        (typography[scale === 1 ? 'numeralTitle' : 'numeralHeading'].style.fontSize ?? 0) * scale,
       );
     }
     // A plain tile of the same fact takes a whole row there.
@@ -509,12 +504,12 @@ describe('FactTile', () => {
     expect(pressed.box.style.backgroundColor).toBe(written(color.light.pressedBg));
   });
 
-  it('the large figure of a wash tile steps down a size at large text', () => {
+  it('the figure of a wash tile is as large as a lead tile and grows with the text', () => {
     const size = (scale: number): number =>
       parseFloat(
         within(draw(STATES.wash, { textScale: scale }).box).getByText('$48,000').style.fontSize,
       );
-    expect(size(1)).toBe(typography.numeralHero.style.fontSize);
-    expect(size(1.3)).toBeCloseTo((typography.numeralDisplay.style.fontSize ?? 0) * 1.3);
+    expect(size(1)).toBe(typography.numeralTitle.style.fontSize);
+    expect(size(1.3)).toBeCloseTo((typography.numeralTitle.style.fontSize ?? 0) * 1.3);
   });
 });

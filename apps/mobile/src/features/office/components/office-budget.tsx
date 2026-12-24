@@ -1,11 +1,10 @@
 import type { JSX } from 'react';
 import { View } from 'react-native';
 
-import { BigNumber } from '@/ui/components/big-number';
 import { SectionHeader } from '@/ui/components/section-header';
 import { SourceLink } from '@/ui/components/source-link';
 
-import { SOURCES, WashFigure, saidWith } from './office-facts';
+import { SOURCES, WashFigure, WashValue, saidWith } from './office-facts';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
@@ -27,6 +26,7 @@ export function OfficeBudget({ data, t, ctx }: OfficeBlockProps): JSX.Element | 
     <View>
       <SectionHeader label={t('office:section.budget')} />
       <WashFigure
+        label={budget.number.label}
         caption={caption}
         press={
           budget.onPress === undefined
@@ -39,7 +39,7 @@ export function OfficeBudget({ data, t, ctx }: OfficeBlockProps): JSX.Element | 
               }
         }
       >
-        <BigNumber {...budget.number} />
+        <WashValue value={budget.number.value} testID={budget.number.testID} />
       </WashFigure>
       {budget.sources.length === 0 ? null : (
         <View style={SOURCES}>

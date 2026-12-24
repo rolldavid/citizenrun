@@ -34,6 +34,8 @@ const FACT: ViewStyle = {
   minHeight: size.target,
   paddingVertical: space.x1,
 };
+// A row a target high has room of its own over and under its words: the card gives that much back.
+const FACTS: ViewStyle = { marginVertical: -space.x2 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const CHIPS: ViewStyle = {
   flexDirection: 'row',
@@ -43,8 +45,8 @@ const CHIPS: ViewStyle = {
 };
 
 /**
- * Block 3: the deal in whole sentences under its head, only those the page can write, then the issues the office moves as small
- * chips. A sentence that states a figure opens what explains it: pay the pay section, impact the
+ * Block 3: the deal in whole sentences under its head, only those the page can write, then the issues
+ * the office moves as small chips. A sentence that states a figure opens what explains it: pay the pay section, impact the
  * panel its score is worked out in, the votes to win the block that says what winning takes (the
  * Ease panel on a page without that block), and electoral votes the block that says how the
  * office is won.
@@ -98,34 +100,36 @@ export function OfficeDeal({
       {parts.length === 0 ? null : (
         <View testID={OFFICE_TEST_IDS.dealLine}>
           <GroupCard>
-            {parts.map(({ id, text, onPress }) => {
-              const row = (
-                <View style={FACT}>
-                  <Icon name="check" tone="brand" size="medium" />
-                  <View style={WORDS}>
-                    <Text role="body">{text}</Text>
+            <View style={FACTS}>
+              {parts.map(({ id, text, onPress }) => {
+                const row = (
+                  <View style={FACT}>
+                    <Icon name="check" tone="brand" size="medium" />
+                    <View style={WORDS}>
+                      <Text role="body">{text}</Text>
+                    </View>
+                    {onPress === undefined ? null : (
+                      <Icon name="chevronRight" size="medium" tone="secondary" />
+                    )}
                   </View>
-                  {onPress === undefined ? null : (
-                    <Icon name="chevronRight" size="medium" tone="secondary" />
-                  )}
-                </View>
-              );
-              return onPress === undefined ? (
-                <View key={id}>{row}</View>
-              ) : (
-                <Pressable
-                  key={id}
-                  role="button"
-                  label={text}
-                  hint={t('common:ui.deal.opensInputs')}
-                  onPress={onPress}
-                  radius={radius.small}
-                  testID={`${OFFICE_TEST_IDS.dealLine}-${id}`}
-                >
-                  {row}
-                </Pressable>
-              );
-            })}
+                );
+                return onPress === undefined ? (
+                  <View key={id}>{row}</View>
+                ) : (
+                  <Pressable
+                    key={id}
+                    role="button"
+                    label={text}
+                    hint={t('common:ui.deal.opensInputs')}
+                    onPress={onPress}
+                    radius={radius.small}
+                    testID={`${OFFICE_TEST_IDS.dealLine}-${id}`}
+                  >
+                    {row}
+                  </Pressable>
+                );
+              })}
+            </View>
           </GroupCard>
         </View>
       )}

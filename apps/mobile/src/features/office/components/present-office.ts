@@ -712,6 +712,27 @@ function votesTile(
   };
 }
 
+/**
+ * The source under a lead tile, with the day first: a tile is half a phone wide, and a site's name
+ * too long for the line then takes the next one whole.
+ */
+function checkedLine(
+  proof: Parameters<typeof sourceLine>[0],
+  t: TFunction,
+  ctx: CardContext,
+): string {
+  const domain = sourceDomain(proof.sourceUrl);
+  if (domain === null) {
+    return sourceLine(proof, t, ctx);
+  }
+  const day = proof.checkedAt.slice(0, 10);
+  const thisYear = day.startsWith(String(ctx.now.getUTCFullYear()));
+  return t('office:lead.checked', {
+    date: formatDate(day, ctx.locale, thisYear ? 'short' : 'medium'),
+    domain,
+  });
+}
+
 /** The term or the hours, with the source each stands on under it. */
 function factTile(
   office: OfficeDetail,
@@ -743,7 +764,7 @@ function factTile(
     icon: key === 'term' ? 'calendar' : 'clock',
     value,
     valueRole: 'numeral',
-    line: proof === null ? null : sourceLine(proof, t, ctx),
+    line: proof === null ? null : checkedLine(proof, t, ctx),
     form: 'lead',
   };
 }
@@ -1115,7 +1136,7 @@ type PanelFooting = { mark: FactMark | null; proof: FieldProofProps | null; onPr
  */
 export type PayFigure =
   | ({ kind: 'unpaid'; text: string; testID: string } & PanelFooting)
-  | ({ kind: 'number'; number: BigNumberProps } & PanelFooting)
+  | ({ kind: 'number'; number: BigNumberProps & { testID: string } } & PanelFooting)
   | { kind: 'upTo'; tile: FactTileProps & { testID: string } };
 
 export type PayProps = {
@@ -1131,6 +1152,24 @@ function compactMoney(cents: number, t: TFunction, ctx: CardContext): string {
   return t('office:money.compact', {
     amount: formatCompact(roundDiv(cents, CENTS_PER_DOLLAR), ctx.locale, t),
   });
+}
+
+/**
+ * An estimate as it is said after "about": whole below a hundred, and to a half of its third figure
+ * from there, so 1,151 hours read as 1,150. A count that is known is never rounded.
+ */
+export function roundEstimate(count: number): number {
+  const PLAIN_BELOW = 100;
+  if (count < PLAIN_BELOW) {
+    return Math.round(count);
+  }
+  const step = 5 * 10 ** (Math.floor(Math.log10(count)) - 2);
+  return Math.round(count / step) * step;
+}
+
+/** A sum nobody has counted, in whole dollars: "$6,950". */
+export function formatEstimate(cents: number, ctx: CardContext): string {
+  return formatMoney(roundEstimate(cents / CENTS_PER_DOLLAR) * CENTS_PER_DOLLAR, ctx.locale);
 }
 
 /** The pay figure: whole below $100,000, compact from there, so it fits the narrowest measure. */
@@ -1475,11 +1514,15 @@ export function presentPay(
   );
   // Drawn only where it is known: an office with no hours has no rate to show.
   if (office.effectiveHourlyCents !== null) {
+    const hourlyProof = weakest(pay.proof, meta.hoursPerWeek);
     add(
       'effectiveHourlyCents',
-      toDisplayValue(
-        { value: office.effectiveHourlyCents, meta: weakest(pay.proof, meta.hoursPerWeek) },
-        (cents) => t('office:pay.hourlyValue', { amount: formatMoney(cents, ctx.locale) }),
+      toDisplayValue({ value: office.effectiveHourlyCents, meta: hourlyProof }, (cents) =>
+        t('office:pay.hourlyValue', {
+          amount: isAbout(cents, hourlyProof, null)
+            ? formatEstimate(cents, ctx)
+            : formatMoney(cents, ctx.locale),
+        }),
       ),
       [pay.field, 'hoursPerWeek'],
     );
@@ -1574,7 +1617,7 @@ export function presentControls(
 // Block 7: the budget
 
 export type BudgetProps = {
-  number: BigNumberProps;
+  number: BigNumberProps & { testID: string };
   /** What the sum counts, as its source names it: "Census of Governments". Null when not sent. */
   caption: string | null;
   /** The one caption that takes the caption's place: disputed, past its target, or worked out. */
@@ -2237,7 +2280,7 @@ export function presentFiling(
       label: t('office:filing.costToRun'),
       value: toDisplayValue(
         { value: office.effort?.costCents ?? null, meta: null },
-        (cents) => formatMoney(cents, ctx.locale),
+        (cents) => formatEstimate(cents, ctx),
         true,
       ),
       testID: `${OFFICE_TEST_IDS.field}-costToRunCents`,

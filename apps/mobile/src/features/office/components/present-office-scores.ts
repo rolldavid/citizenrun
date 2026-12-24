@@ -33,7 +33,14 @@ import { size, space } from '@/ui/tokens';
 
 import { OfficeResultWords, OfficeResultYear } from './office-result-year';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import { dealPayAndHours, issueName, payOf, plainProof } from './present-office';
+import {
+  dealPayAndHours,
+  formatEstimate,
+  issueName,
+  payOf,
+  plainProof,
+  roundEstimate,
+} from './present-office';
 import type { OfficePageActions } from './present-office';
 
 // SCR-office-slug: the wording of the blocks that state the office's scores, its lean and its past
@@ -786,12 +793,12 @@ export function presentEffort(office: OfficeDetail, t: TFunction, ctx: CardConte
   return {
     hours: toDisplayValue(
       { value: effort?.hours ?? null, meta: null },
-      (hours) => t('office:effort.hours', { count: hours }),
+      (hours) => t('office:effort.hours', { count: roundEstimate(hours) }),
       true,
     ),
     cost: toDisplayValue(
       { value: effort?.costCents ?? null, meta: null },
-      (cents) => formatMoney(cents, ctx.locale),
+      (cents) => formatEstimate(cents, ctx),
       true,
     ),
     assumptions: (effort?.assumptions ?? []).flatMap((entry) => {

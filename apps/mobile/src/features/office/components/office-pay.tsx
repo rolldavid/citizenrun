@@ -1,17 +1,13 @@
 import type { JSX } from 'react';
 import { View } from 'react-native';
 
-import { BigNumber } from '@/ui/components/big-number';
 import { FactTile } from '@/ui/components/fact-tile';
 import { FactTiles } from '@/ui/components/fact-tiles';
 import { SectionHeader } from '@/ui/components/section-header';
 import { SourceLink } from '@/ui/components/source-link';
 import { Text } from '@/ui/components/text';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { useTheme } from '@/ui/theme';
-import { textScale } from '@/ui/tokens';
 
-import { FactGrid, SOURCES, UNDER, WashFigure, saidWith } from './office-facts';
+import { FactGrid, SOURCES, UNDER, WashFigure, WashValue, saidWith } from './office-facts';
 import type { WashPress } from './office-facts';
 import { UnknownLine } from './office-missing';
 import { useOfficeSheets } from './office-sheets';
@@ -20,20 +16,16 @@ import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentPay } from './present-office';
 
 /**
- * Block 5: the pay stated large once, on the wash; then what the office asks and gives as tiles;
- * then the sources the section stands on. At large text the figure steps down a size, as a wash
- * tile's does (C-FactTile), so it stands whole inside its panel on a phone: a figure is never cut.
- * Where only the most the law allows is known, the figure is that as a wash tile, with "up to"
+ * Block 5: the pay on the wash, as large as the page's lead tiles; then what the office asks and
+ * gives as tiles; then the sources the section stands on. Where only the most the law allows is known, the figure is that as a wash tile, with "up to"
  * before it: never the pay itself (D-317). The figure and every tile with a proof of its own open
- * that proof, and what nobody knows is one line under them. They carry the one caption that says a value is disputed or past its target (D-945).
+ * that proof, and what nobody knows is one line under them. They carry the one caption that says a
+ * value is disputed or past its target (D-945).
  */
 export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
-  const theme = useTheme();
-  const layout = useBreakpoint();
   const pay = presentPay(data.office, t, ctx, page, data.depth);
   const { figure } = pay;
-  const largeText = Math.max(layout.fontScale, theme.textScale) >= textScale.tightFrom;
   /** What makes the wash panel one target: the name it is read by, with its caption after it. */
   const pressOf = (name: string, caption: string | null, onPress?: () => void): WashPress | null =>
     onPress === undefined
@@ -64,10 +56,12 @@ export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
         </WashFigure>
       ) : (
         <WashFigure
-          caption={caption}
+          // One caption: the period, or how the value stands, and then the period is over it.
+          label={caption === null ? t('office:pay.label') : figure.number.label}
+          caption={caption ?? figure.number.label}
           press={pressOf(figure.number.accessibilityLabel, caption, figure.onPress)}
         >
-          <BigNumber {...figure.number} size={largeText ? 'display' : figure.number.size} />
+          <WashValue value={figure.number.value} testID={figure.number.testID} />
         </WashFigure>
       );
   }

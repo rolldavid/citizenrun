@@ -168,8 +168,8 @@ export function FactTile({
           : value.text;
   // The mark stands where the line does: a tile has one caption.
   const caption = mark === null ? line : mark.text;
-  // The one large figure steps down a size at large text, so it stays inside its tile on a phone.
-  const numeral = wash ? (stacked ? 'numeralDisplay' : 'numeralHero') : 'numeralTitle';
+  // Half a row holds a sum at a lead tile's size, but not once the text is large: it steps down one.
+  const numeral = lead && stacked ? 'numeralHeading' : 'numeralTitle';
   const role = valueRole === 'numeral' || lead ? numeral : 'heading';
   // The small word before a figure: that it is an estimate, or the most the law allows.
   const before = upTo ? t('qualifier.upTo') : about ? t('about') : null;

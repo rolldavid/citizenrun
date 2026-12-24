@@ -38,9 +38,6 @@ export type OfficeHeroProps = {
   onBack: () => void;
 };
 
-/** The drawing's side on the hero's plate. */
-const DRAWING = size.avatar.xl;
-
 /** The lines of the page the title may take, with its drawing beside it. */
 const TITLE_LINES = 2;
 
@@ -280,7 +277,13 @@ export function OfficeHero({ data, t, ctx, onBack }: OfficeHeroProps): JSX.Eleme
       titleRole="title"
       titleLines={TITLE_LINES}
       lines={hero.lines}
-      drawing={<OfficeArtSvg id={hero.illustrationId} size={DRAWING} roles={PLATE_ROLES} />}
+      drawing={
+        <OfficeArtSvg
+          id={hero.illustrationId}
+          size={layout.showsRightColumn ? size.heroPlate.wide : size.heroPlate.base}
+          roles={PLATE_ROLES}
+        />
+      }
       testID={OFFICE_TEST_IDS.heroSurface}
     />
   );

@@ -1087,13 +1087,13 @@ describe('OfficeScreenView', () => {
 
     // The campaign's time and cost are estimates, and so is the cost to run under Election day.
     expect(screen.getByTestId('office.field-effortHours').textContent).toMatch(
-      /about 1,151 hours/iu,
+      /about 1,150 hours/iu,
     );
     expect(screen.getByTestId('office.field-effortCostCents').textContent).toMatch(
-      /about \$6,927\.60/iu,
+      /about \$6,950/iu,
     );
     expect(screen.getByTestId('office.field-costToRunCents').textContent).toMatch(
-      /about \$6,927\.60/iu,
+      /about \$6,950/iu,
     );
     expect(
       follows(
@@ -1247,9 +1247,12 @@ describe('OfficeScreenView', () => {
   it('every act-on field shows its footing', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeReady);
-    // The pay: a source row in its section.
+    // The pay: what it is over it, its period under it, and a source row in its section.
     const pay = screen.getByTestId('office.field-payAmountCents');
-    expect(nameOf(pay)).toBe('Pays $52,900 a year.');
+    expect(pay.textContent).toBe('$52,900');
+    expect(pay.parentElement?.textContent.replace(/\s+/gu, ' ')).toMatch(
+      /^Pay ?\$52,900 ?a year$/u,
+    );
     expect(within(sectionOf(pay)).getByTestId('office.source-link-pay-1')).toBeTruthy();
     // The fee and the place: each row is a button that opens its footing.
     for (const field of ['filingFeeCents', 'whereToFile']) {
@@ -1392,8 +1395,7 @@ describe('OfficeScreenView', () => {
     const about = english('common:about');
     // The pay, stated large: the word stands before the figure, on its line.
     const pay = screen.getByTestId('office.field-payAmountCents');
-    expect(pay.textContent.startsWith(`${about}$52,900`)).toBe(true);
-    expect(nameOf(pay)).toBe(`Pays ${about} $52,900 a year.`);
+    expect(pay.textContent).toBe(`${about} $52,900`);
     // The pay and the votes on the hero's tiles, and in the deal's sentences.
     const facts = screen.getByTestId('office.first-facts');
     expect(facts.textContent).toMatch(new RegExp(`${about}\\s?\\$52,900`, 'u'));
@@ -2008,19 +2010,16 @@ describe('OfficeScreenView', () => {
     expect(discs(over)).toHaveLength(1);
   });
 
-  it('the pay figure steps down a size at large text, so it stands whole in its panel on a narrow phone', () => {
+  it('the pay stands as large as the lead tiles, and grows with large text on a narrow phone', () => {
     setViewport(360, 740);
-    const figure = (): HTMLElement =>
-      within(screen.getByTestId('office.field-payAmountCents')).getByText('$52,900');
+    const figure = (): HTMLElement => screen.getByTestId('office.field-payAmountCents');
     draw(fixtures.officeTextScale);
-    expect(Number.parseFloat(figure().style.fontSize)).toBe(typeRoles.numeralHero.size);
+    expect(Number.parseFloat(figure().style.fontSize)).toBe(typeRoles.numeralTitle.size);
     draw(fixtures.officeTextScale, { textScale: 1.3 });
-    const large = Number.parseFloat(figure().style.fontSize);
-    expect(large).toBeCloseTo(typeRoles.numeralDisplay.size * 1.3, 5);
-    // No larger than the figure at the default size, which the panel holds at this width.
-    expect(large).toBeLessThanOrEqual(typeRoles.numeralHero.size);
-    // The sentence a screen reader hears does not change with the size.
-    expect(nameOf(screen.getByTestId('office.field-payAmountCents'))).toBe('Pays $52,900 a year.');
+    expect(Number.parseFloat(figure().style.fontSize)).toBeCloseTo(
+      typeRoles.numeralTitle.size * 1.3,
+      5,
+    );
   });
 
   it('the notices stand under the hero', () => {
@@ -2179,10 +2178,7 @@ describe('the office in depth', () => {
       setViewport(...COMPACT);
       const onSubmit = vi.fn();
       draw(withReport(fixtures.officeDepthReady, { onSubmit }));
-      // The figure keeps the sentence a screen reader hears; its panel is the target.
-      expect(nameOf(screen.getByTestId('office.field-payAmountCents'))).toBe(
-        'Pays $52,900 a year.',
-      );
+      // The panel is the target, named with the whole sentence.
       const panel = screen.getByTestId('office.proof-open-pay');
       expect(panel.getAttribute('role')).toBe('button');
       expect(nameOf(panel)).toBe('Pays $52,900 a year.');

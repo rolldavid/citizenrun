@@ -546,8 +546,8 @@ describe('the campaign', () => {
   it('effort', () => {
     const effort = presentEffort(OFFICE, t, ctx);
     // Both are estimates: each is drawn with "about" before it.
-    expect(effort.hours).toEqual({ text: '1,151 hours', about: true });
-    expect(effort.cost).toEqual({ text: '$6,927.60', about: true });
+    expect(effort.hours).toEqual({ text: '1,150 hours', about: true });
+    expect(effort.cost).toEqual({ text: '$6,950', about: true });
     expect(effort.assumptions).toEqual([
       { key: 'conversations_per_vote', text: '3 conversations for each vote needed' },
       { key: 'conversations_per_hour', text: '12 conversations an hour' },
