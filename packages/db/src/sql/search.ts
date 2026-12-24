@@ -230,39 +230,51 @@ function nameOfficesSql(
   everyPlace: boolean,
 ): SQL {
   const columns = sql`o.id, o.title, o.search, o.jurisdiction_id`;
+  const places = everyPlace ? sql`jurisdictions` : sql`near`;
+  const score = sql`greatest(ts_rank_cd(h.search, q.tsq, 32), similarity(h.title, ${normalized}),
+                  ${everyPlace ? sql`similarity(p.name, ${normalized})` : sql`p.near`})`;
   return sql`-- index: offices_search, offices_title_near, offices_pkey, jurisdictions_name_near, offices_jurisdiction
 with q as (select websearch_to_tsquery('english', ${normalized}) as tsq),
 near as materialized (
   select j.id, j.retired_at, similarity(j.name, ${normalized}) as near
   from jurisdictions j where j.name % ${normalized}                     -- jurisdictions_name_near
 ),
-hits as (
-  (select ${columns} from offices o
-    where o.search @@ websearch_to_tsquery('english', ${normalized}) and o.retired_at is null   -- offices_search
-    limit ${most.words})
-  union all
-  (select ${columns}
-   from (select o.id from offices o
-          where o.title % ${normalized} and o.retired_at is null        -- offices_title_near
-          order by similarity(o.title, ${normalized}) desc, o.id
-          limit ${most.titles}) t
-   join offices o on o.id = t.id)
-  union all
-  (select ${columns}
-   from (select n.id, n.near from near n where n.retired_at is null
-          order by n.near desc, n.id limit ${most.places}) j
-   cross join lateral (select ${columns} from offices o
-                        where o.jurisdiction_id = j.id and o.retired_at is null) o   -- offices_jurisdiction
-   order by j.near desc, j.id, o.id
-   limit ${most.places})
+named as materialized (
+  select h.id, similarity(h.title, ${normalized}) as title_score, ${score} as score
+  from (
+    (select ${columns} from offices o
+      where o.search @@ websearch_to_tsquery('english', ${normalized}) and o.retired_at is null   -- offices_search
+      limit ${most.words})
+    union all
+    (select ${columns}
+     from (select o.id from offices o
+            where o.title % ${normalized} and o.retired_at is null        -- offices_title_near
+            order by similarity(o.title, ${normalized}) desc, o.id
+            limit ${most.titles}) t
+     join offices o on o.id = t.id)
+  ) h
+  cross join q
+  left join ${places} p on p.id = h.jurisdiction_id
+),
+-- The 50th best so far: an office found by its place alone scores its place's similarity.
+edge as (
+  select (select max(n.score) from named n group by n.id
+          order by max(n.score) desc offset 49 limit 1) as score
 ),
 scored as (
-  select h.id, similarity(h.title, ${normalized}) as title_score,
-         greatest(ts_rank_cd(h.search, q.tsq, 32), similarity(h.title, ${normalized}),
-                  ${everyPlace ? sql`similarity(p.name, ${normalized})` : sql`p.near`}) as score
-  from hits h
+  select n.id, n.title_score, n.score from named n
+  union all
+  select h.id, similarity(h.title, ${normalized}), ${score}
+  from (select ${columns}
+        from (select n.id, n.near from near n, edge
+               where n.retired_at is null and n.near >= coalesce(edge.score, 0)
+               order by n.near desc, n.id limit ${most.places}) j
+        cross join lateral (select ${columns} from offices o
+                             where o.jurisdiction_id = j.id and o.retired_at is null) o   -- offices_jurisdiction
+        order by j.near desc, j.id, o.id
+        limit ${most.places}) h
   cross join q
-  left join ${everyPlace ? sql`jurisdictions` : sql`near`} p on p.id = h.jurisdiction_id
+  left join ${places} p on p.id = h.jurisdiction_id
 )
 select s.id, max(s.score) as score
 from scored s
