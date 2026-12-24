@@ -4,6 +4,7 @@ import type { ViewStyle } from 'react-native';
 
 import { Button } from '@/ui/components/button';
 import { SearchField } from '@/ui/components/search-field';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTight } from '@/ui/shells/use-tight';
 import { size, space } from '@/ui/tokens';
 
@@ -66,13 +67,16 @@ const ROW_BUTTON: ViewStyle = { flexShrink: 0 };
 function ExploreSearchField({ data, field }: RowProps): JSX.Element {
   const { t } = useExploreT();
   const tight = useTight();
+  const { breakpoint } = useBreakpoint();
+  // Beside two buttons a phone's field has no room for the whole sentence, and a cut one says less.
+  const short = tight || breakpoint === 'compact';
   const { search, visitor } = data;
   return (
     <SearchField
       key={field.fieldKey}
       label={t('explore:search.label')}
       placeholder={
-        tight
+        short
           ? t('explore:search.shortPlaceholder')
           : visitor === null
             ? t('explore:search.placeholder')
