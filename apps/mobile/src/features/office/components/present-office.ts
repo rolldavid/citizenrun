@@ -264,6 +264,10 @@ export function fieldLabel(field: string, t: TFunction): string {
 /** The name of a field a report can be about (L-field-report-fields). */
 export function reportFieldLabel(field: FieldReportField, t: TFunction): string {
   switch (field) {
+    case 'wrong_person':
+      return t('office:report.wrongPerson');
+    case 'no_longer_in_office':
+      return t('office:report.noLongerInOffice');
     case 'title':
       return fieldLabel('title', t);
     case 'seats':

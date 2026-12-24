@@ -4804,6 +4804,8 @@
           "null"
         ],
         "enum": [
+          "wrong_person",
+          "no_longer_in_office",
           "title",
           "seats",
           "body_size",

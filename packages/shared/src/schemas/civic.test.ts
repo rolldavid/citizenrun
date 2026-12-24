@@ -646,11 +646,13 @@ describe('FieldReportInput', () => {
   });
 
   it('field report fields are the 24 of the list', () => {
-    expect(FIELD_REPORT_FIELDS).toHaveLength(24);
+    expect(FIELD_REPORT_FIELDS).toHaveLength(26);
+    // The two about the holder come first, where a person who knows of one looks.
+    expect(FIELD_REPORT_FIELDS.slice(0, 2)).toEqual(['wrong_person', 'no_longer_in_office']);
     expect(FIELD_REPORT_FIELDS).toContain('title');
     expect(FIELD_REPORT_FIELDS).toContain('petition_due');
     expect(FIELD_REPORT_FIELDS).not.toContain('fits_day_job');
-    expect(new Set(FIELD_REPORT_FIELDS).size).toBe(24);
+    expect(new Set(FIELD_REPORT_FIELDS).size).toBe(26);
     expect(FieldReportInputSchema.safeParse({ field: 'fits_day_job', message: 'x' }).success).toBe(
       false,
     );

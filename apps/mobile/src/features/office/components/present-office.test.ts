@@ -661,7 +661,11 @@ describe('the board and filing', () => {
 describe('labels and sources', () => {
   it('field labels cover the report list', () => {
     const labels = FIELD_REPORT_FIELDS.map((field) => reportFieldLabel(field, t));
-    expect(labels).toHaveLength(24);
+    expect(labels).toHaveLength(26);
+    expect(labels.slice(0, 2)).toEqual([
+      'The wrong person is named as the holder',
+      'The holder is no longer in office',
+    ]);
     for (const label of labels) {
       expect(label).not.toBe('');
       expect(label).not.toContain('office:');

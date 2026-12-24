@@ -392,6 +392,8 @@ export const office = {
     title: 'Report a mistake',
     field: 'What is wrong',
     wholeOffice: 'Something else about this office',
+    wrongPerson: 'The wrong person is named as the holder',
+    noLongerInOffice: 'The holder is no longer in office',
     message: 'What should it say?',
     source: 'Link to an official source',
     send: 'Send',

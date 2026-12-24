@@ -1799,8 +1799,13 @@ export const PERSON_RECORD_KEYS = ['record', 'funding'] as const;
 // ---------------------------------------------------------------------------------------------------
 // Field reports
 
-/** The office and election columns a field report may name (L-field-report-fields). */
+/**
+ * What a field report may name (L-field-report-fields): two things that can be wrong about who holds
+ * the office, then the office and election columns.
+ */
 export const FIELD_REPORT_FIELDS = [
+  'wrong_person',
+  'no_longer_in_office',
   'title',
   'seats',
   'body_size',
