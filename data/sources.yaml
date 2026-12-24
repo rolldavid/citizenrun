@@ -60119,3 +60119,131 @@
   notes: 'Verified 2026-12-23: ohiodems.org/robots.txt allows /party-leadership/ for CitizenRunBot. Live parse emitted 4 sitting state party officers with zero contact PII.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-boe-lookup
+  kind: crawl_host
+  name: 'Ohio County Boards of Elections — Elected Officials Lookup (All Local Officials)'
+  publisher: 'Ohio County Boards of Elections'
+  url: https://lookup.boe.ohio.gov/vtrapp/lucas/cnm.aspx
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official public records of sitting elected county, municipal, village, township, school board, and local court officials published by 64 Ohio county boards of elections on lookup.boe.ohio.gov. No restrictive terms of use page was found; reads only office title, seat count, holder name, party, and term dates while stripping contact divs in memory.'
+  licence_spdx: null
+  attribution: 'Ohio County Boards of Elections'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: OH
+  hosts: [lookup.boe.ohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/lucas/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-24,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-24: robots.txt on lookup.boe.ohio.gov answered 404 (all paths allowed). Queries category X3 across 64 Ohio county boards of elections via in-memory streaming, drops all address/phone/email divs at parse time, enforces seat counts, and handles appointed village roles safely.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-sos-roster
+  kind: crawl_host
+  name: 'Missouri Secretary of State Official Roster (Statewide, Judicial, and County Officials)'
+  publisher: 'Missouri Secretary of State'
+  url: https://www.sos.mo.gov/publications/moroster
+  terms_url: https://www.sos.mo.gov/ipolicy
+  terms_read_on: 2026-12-24
+  basis: 'Official Missouri Roster publication issued by the Missouri Secretary of State covering sitting statewide executive officials, appellate judges, circuit and associate circuit judges across all 46 judicial circuits, and county officials. No restrictive terms of use bar reading public official rosters.'
+  licence_spdx: null
+  attribution: 'Missouri Secretary of State'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MO
+  hosts: [www.sos.mo.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.mo.gov/publications/moroster',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-24,
+      }
+    - {
+        url: 'https://www.sos.mo.gov/CMSImages/Publications/MORoster/2025-2026_MO_Roster.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-24,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-24: robots.txt on www.sos.mo.gov allows /publications/ and /CMSImages/Publications/. Discovers the latest Missouri Roster PDF edition and streams it strictly in memory while discarding courthouse addresses, PO boxes, phone numbers, and emails.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-sbe-officials
+  kind: crawl_host
+  name: 'Illinois State Board of Elections — Party, County, and Judicial Officers Books'
+  publisher: 'Illinois State Board of Elections'
+  url: https://www.elections.il.gov/Downloads/ElectionOperations/PDF/partyofficials.pdf
+  terms_url: https://www.elections.il.gov/abouttheboard/privacy.aspx
+  terms_read_on: 2026-12-24
+  basis: 'Public records of the Illinois State Board of Elections (10 ILCS 5/7-9 and 5 ILCS 140); its Privacy Notice states that information on the site is public record open to inspection and copying and places no limit on automated reading.'
+  licence_spdx: null
+  attribution: 'Illinois State Board of Elections'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: IL
+  hosts: [www.elections.il.gov, elections.il.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.elections.il.gov/Downloads/ElectionOperations/PDF/partyofficials.pdf',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-24,
+      }
+    - {
+        url: 'https://www.elections.il.gov/Downloads/ElectionOperations/PDF/coofficers.pdf',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-24,
+      }
+    - {
+        url: 'https://www.elections.il.gov/Downloads/ElectionOperations/PDF/judicialofficers.pdf',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-24,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-24: streams partyofficials.pdf, coofficers.pdf, and judicialofficers.pdf strictly in memory without persisting raw files containing home addresses or phone numbers. Preserves county, precinct, ward, and township labels and applies edition-date and replacement-note rules.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-dls-officials
+  kind: crawl_host
+  name: 'Massachusetts Division of Local Services — Municipal Officials Directory'
+  publisher: 'Massachusetts Department of Revenue, Division of Local Services'
+  url: https://dlsgateway.dor.state.ma.us/gateway/DLSPublic/Search/Search
+  terms_url: https://www.mass.gov/privacypolicy
+  terms_read_on: 2026-12-24
+  basis: 'Public municipal officials directory published by the Massachusetts Department of Revenue, Division of Local Services. Streams JSON responses strictly in memory, projects only municipality, department, office title, official name, election flag, and term dates, and discards all contact fields.'
+  licence_spdx: null
+  attribution: 'Massachusetts Department of Revenue, Division of Local Services'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MA
+  hosts: [dlsgateway.dor.state.ma.us]
+  robots_decisions:
+    - {
+        url: 'https://dlsgateway.dor.state.ma.us/gateway/DLSPublic/Search/Search',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-24,
+      }
+    - {
+        url: 'https://dlsgateway.dor.state.ma.us/gateway/DLSPublic/Search/GetData',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-24,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-24: robots.txt on dlsgateway.dor.state.ma.us answered 404 (all paths allowed). Queries /gateway/DLSPublic/Search/GetData department-by-department strictly in memory (`transientStream: true`) so raw payloads carrying emails, phones, and home addresses never touch disk, bucket storage, or logs.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

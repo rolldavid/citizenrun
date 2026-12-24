@@ -2647,6 +2647,16 @@ import {
   MO_CIRCUIT_JUDGES,
   readMoCircuitJudges,
 } from '../sources/state-local-rosters/mo-circuit-judges.ts';
+import { OH_BOE_LOOKUP, readOhioBoeLookup } from '../sources/state-local-rosters/oh-boe-lookup.ts';
+import { MO_SOS_ROSTER, readMoSosRoster } from '../sources/state-local-rosters/mo-sos-roster.ts';
+import {
+  IL_SBE_OFFICIALS,
+  readIlSbeOfficials,
+} from '../sources/state-local-rosters/il-sbe-officials.ts';
+import {
+  MA_DLS_OFFICIALS,
+  readMaDlsOfficials,
+} from '../sources/state-local-rosters/ma-dls-officials.ts';
 import {
   IL_COOK_CIRCUIT_JUDGES,
   readIlCookCircuitJudges,
@@ -8929,6 +8939,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MA_REPUBLICAN_LOCAL_COMMITTEE_CHAIRS.key, readMassGopLocalChairs],
     [MA_REPUBLICAN_STATE_COMMITTEE.key, readMassGopStateCommittee],
     [MA_DEMOCRATIC_STATE_COMMITTEE.key, readMassDemsStateCommittee],
+    [MA_DLS_OFFICIALS.key, (ctx) => readMaDlsOfficials(ctx)],
   ],
   ME: [
     [ME_MCCA_COUNTY_OFFICIALS.key, readMeMccaCountyOfficials],
@@ -9043,6 +9054,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MO_APPELLATE_JUDGES.key, (ctx) => readMoAppellateJudges(ctx)],
     [MO_MCTA_TREASURERS.key, readMoMctaTreasurers],
     [MO_CIRCUIT_JUDGES.key, (ctx) => readMoCircuitJudges(ctx)],
+    [MO_SOS_ROSTER.key, (ctx) => readMoSosRoster(ctx)],
     [MO_CLAY_CENTRAL_COMMITTEE.key, (ctx) => readMoClayEvCentralCommittee(ctx)],
     [MO_JACKSON_CENTRAL_COMMITTEE.key, (ctx) => readMoJacksonCentralCommittee(ctx)],
     [MO_GREENE_CENTRAL_COMMITTEE.key, (ctx) => readMoGreeneCentralCommittee(ctx)],
@@ -9250,6 +9262,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [OH_CAAO_AUDITORS.key, readOhCaaoAuditors],
     [OH_CTAO_TREASURERS.key, (ctx) => readOhCtaoTreasurers(ctx)],
     [OH_CCAO_COUNTY_OFFICIALS.key, (ctx) => readOhCcaoCountyOfficials(ctx)],
+    [OH_BOE_LOOKUP.key, (ctx) => readOhioBoeLookup(ctx)],
     ...ohioCommitteeSources.map((s): DirectoryReader => [
       s.key,
       (ctx) => readOhioCommittee(ctx, s),
@@ -9467,6 +9480,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       IL_MONTGOMERY_REPUBLICAN_COMMITTEEPERSONS.key,
       (ctx) => readIlMontgomeryRepublicanCommitteepersons(ctx),
     ],
+    [IL_SBE_OFFICIALS.key, (ctx) => readIlSbeOfficials(ctx)],
   ],
   RI: [
     [RI_MUNICIPAL_WEBSITES.key, (ctx) => readRhodeIslandMunicipalWebsites(ctx)],
