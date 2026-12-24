@@ -19,7 +19,7 @@ export function holdersUpNext(
   holders: readonly ScoringHolder[],
   seats: number,
   bodySize: number | null,
-  seatsKnown = true,
+  seatsKnown: boolean,
 ): HolderUpNext[] {
   const current = holders.filter((h) => h.until === null);
   // A single seat is always filled at its next election (L-holders-up-next).

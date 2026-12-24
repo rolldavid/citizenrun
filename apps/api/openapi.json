@@ -10770,6 +10770,9 @@
               "null"
             ]
           },
+          "seatsKnown": {
+            "type": "boolean"
+          },
           "benefits": {
             "type": [
               "array",
@@ -11678,6 +11681,7 @@
           "termYears",
           "termLimitTerms",
           "electorateCount",
+          "seatsKnown",
           "benefits",
           "meetingTimes",
           "payChangeNote",

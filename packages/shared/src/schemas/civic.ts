@@ -1207,6 +1207,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   termYears: nullableInt,
   termLimitTerms: nullableInt,
   electorateCount: nullableInt,
+  /** False when the number of seats is not known: `seats` is then 1 and says nothing (D-1111). */
+  seatsKnown: z.boolean(),
   benefits: z.array(BenefitSchema).nullable(),
   meetingTimes: z.array(MeetingTimeSchema).nullable(),
   payChangeNote: nullableText,

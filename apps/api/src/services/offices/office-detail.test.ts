@@ -220,6 +220,7 @@ function row(overrides: Partial<OfficeDetailRow> = {}): OfficeDetailRow {
     termYears: null,
     termLimitTerms: null,
     electorate: null,
+    seatsKnown: true,
     benefits: null,
     meetingTimes: null,
     payChangeNote: null,

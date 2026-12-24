@@ -167,7 +167,7 @@ function retentionNextOf(
   if (next === null || next.kind !== 'retention') {
     return null;
   }
-  const upNext = holder.seatUpNext ?? (office.seats === 1 ? true : null);
+  const upNext = holder.seatUpNext ?? (office.seatsKnown && office.seats === 1 ? true : null);
   return upNext === true ? next.electionDate : null;
 }
 

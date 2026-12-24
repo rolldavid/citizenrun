@@ -44,6 +44,8 @@ export type OfficeDetailRow = {
   termYears: number | null;
   termLimitTerms: number | null;
   electorate: number | null;
+  /** `offices.seats_known`: false when `seats` states nothing (D-1111). */
+  seatsKnown: boolean;
   benefits: OfficeDetail['benefits'];
   meetingTimes: OfficeDetail['meetingTimes'];
   payChangeNote: string | null;
@@ -389,6 +391,7 @@ export function buildOfficeDetail(
     termYears: row.termYears,
     termLimitTerms: row.termLimitTerms,
     electorateCount: row.electorate,
+    seatsKnown: row.seatsKnown,
     benefits: row.benefits,
     meetingTimes: row.meetingTimes,
     payChangeNote: row.payChangeNote,

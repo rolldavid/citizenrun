@@ -29,7 +29,8 @@ type VotesRow = {
   marginVotes: number | null;
   contested: boolean | null;
   certified: boolean;
-  seats: number;
+  /** Null when the office's number of seats is not known (D-1111). */
+  seats: number | null;
   seatsUpNext: number | null;
   electorate: number | null;
   population: number | null;
@@ -48,7 +49,8 @@ export async function writeVotesFile(ctx: JobContext, writer: NdjsonGzWriter): P
                  to_char(r.election_date, 'YYYY-MM-DD') as "electionDate", r.kind,
                  r.turnout_class as "turnoutClass", t.electorate as "electorateKind",
                  r.total_votes as "totalVotes", r.winner_votes as "winnerVotes",
-                 r.margin_votes as "marginVotes", r.contested, r.certified, o.seats,
+                 r.margin_votes as "marginVotes", r.contested, r.certified,
+                 case when o.seats_known then o.seats end as seats,
                  o.seats_up_next as "seatsUpNext", o.electorate, d.population,
                  d.population_18 as "population18", d.geometry_quality as "geometryQuality"
           from results r
