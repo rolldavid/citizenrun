@@ -313,32 +313,36 @@ async function shapefileInputs(zipPath: string): Promise<Record<string, Uint8Arr
   return inputs;
 }
 
-function stateFilter(stateFips: string | null): string {
+function stateFilter(stateFips: string | null, field: string): string {
   if (stateFips === null) {
     return '';
   }
   if (!FIPS.test(stateFips)) {
     throw new TypeError('a state FIPS code is two digits');
   }
-  return ` -filter "STATEFP=='${stateFips}'"`;
+  return ` -filter "${field}=='${stateFips}'"`;
 }
 
 /**
  * PIPE-geometry steps 1 and 2: the layer's shapefile from its archive, filtered to the state when
  * `stateFips` is given (a national file), cleaned once, as features in EPSG:4326 (NAD83 taken as
- * WGS84 with no datum shift, P8-12).
+ * WGS84 with no datum shift, P8-12). `fields` names the id, name and state fields of a layer that
+ * writes them with a year suffix.
  */
 export async function readLayer(
   zipPath: string,
   layer: LayerId,
-  opts: { stateFips: string | null },
+  opts: { stateFips: string | null; fields?: { id: string; name: string; state: string } },
 ): Promise<{ features: LayerFeature[]; invalid: string[] }> {
   const inputs = await shapefileInputs(zipPath);
   const json = await runMapshaper(
-    `-i in.shp encoding=utf8 ${INPUT_PRECISION}${stateFilter(opts.stateFips)} -clean -o out.json format=geojson ${OUTPUT_PRECISION}`,
+    `-i in.shp encoding=utf8 ${INPUT_PRECISION}${stateFilter(opts.stateFips, opts.fields?.state ?? 'STATEFP')} -clean -o out.json format=geojson ${OUTPUT_PRECISION}`,
     inputs,
   );
-  return featuresFromGeoJson(json, { layer });
+  return featuresFromGeoJson(json, {
+    layer,
+    ...(opts.fields === undefined ? {} : { fields: opts.fields }),
+  });
 }
 
 /**
