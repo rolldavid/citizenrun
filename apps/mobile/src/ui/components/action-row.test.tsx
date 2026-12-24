@@ -1327,11 +1327,14 @@ describe('ActionRow', () => {
     const part = postIds(STATES.postLargeCounts);
     expect(screen.getByTestId(part.like).textContent).toBe('12.4K');
     expect(screen.getByTestId(part.comment).textContent).toBe('10.3K');
-    // The name says the whole count.
-    expect(screen.getByTestId(part.like).getAttribute('aria-label')).toBe('Like, 12400 likes');
-    // One short of ten thousand is written out.
+    // The name says the count as it is drawn, then the whole count.
+    const nameOf = (id: string): string | null => screen.getByTestId(id).getAttribute('aria-label');
+    expect(nameOf(part.like)).toBe('12.4K. Like, 12,400 likes');
+    expect(nameOf(part.comment)).toBe('10.3K. Comments, 10,250 comments');
+    // One short of ten thousand is written out, and the name holds it as written.
     draw({ ...STATES.postIdle, likeCount: 9_999, commentCount: 10_000 });
     expect(screen.getByTestId(postIds(STATES.postIdle).like).textContent).toBe('9,999');
+    expect(nameOf(postIds(STATES.postIdle).like)).toBe('Like, 9,999 likes');
     expect(screen.getByTestId(postIds(STATES.postIdle).comment).textContent).toBe('10K');
   });
 
