@@ -191,8 +191,48 @@ describe('CreateScreenView', () => {
     ];
     for (const [index, words] of whole.entries()) {
       const tile = screen.getByTestId(`post.starter-${String(index + 1)}`);
-      const lines = [...tile.querySelectorAll('text')].map((line) => line.textContent.trim());
+      // The picture lies under the button and never in it; the name says its words.
+      const picture = tile.parentElement?.parentElement;
+      const lines = [...(picture?.querySelectorAll('text') ?? [])].map((line) =>
+        line.textContent.trim(),
+      );
       expect(lines.join(' ')).toBe(words);
+      expect(nameOf(tile)).toContain(words);
+    }
+  });
+
+  it('the name of every control holds the words in it, in every state', async () => {
+    const plain = (text: string): string =>
+      text
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim();
+    // A word that is faded out, as the other half of a crossfade is, is not shown.
+    const shownIn = (element: Element): string =>
+      getComputedStyle(element).opacity === '0'
+        ? ''
+        : [...element.childNodes]
+            .map((node) => (node instanceof Element ? shownIn(node) : (node.textContent ?? '')))
+            .join('');
+    for (const [name, vm] of Object.entries(BY_NAME)) {
+      await draw(vm);
+      for (const control of controls()) {
+        const label = control.getAttribute('aria-label');
+        if (label === null || control.matches('input, textarea')) continue;
+        // One letter alone is a drawing: what the words look like on a plate.
+        const shown = plain(shownIn(control));
+        if (shown.length < 2) continue;
+        expect(plain(label), `${name}: ${label}`).toContain(shown);
+      }
+    }
+  });
+
+  it('the strip is a list whose every slide, and the way to add one, is an item', async () => {
+    await draw(fixture('createPhotoMany'));
+    const strip = screen.getByRole('list', { name: 'Slides' });
+    expect(strip.children.length).toBeGreaterThan(1);
+    for (const item of strip.children) {
+      expect(item.getAttribute('role') ?? item.tagName.toLowerCase()).toMatch(/^(listitem|li)$/);
     }
   });
 

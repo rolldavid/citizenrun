@@ -26,7 +26,7 @@ export const post = {
     startTitle: 'Share photos or a video',
     startWords: 'Or start with words',
     mixHelper: 'Mix up to 10 photos and text slides in one post. A video is posted alone.',
-    starterLabel: 'Write on {{background}}, {{font}}',
+    starterLabel: '{{words}}: write on {{background}}, {{font}}',
     starter: {
       bigNews: 'Big news',
       vote: 'Vote Tuesday',

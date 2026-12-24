@@ -98,10 +98,9 @@ export function ChoiceGroup<Id extends string>({
           onPress={() => {
             if (asButtons || !chosen) onChange(option.id);
           }}
+          picture={children(option, chosen)}
           testID={`${testID}-${option.id}`}
-        >
-          {children(option, chosen)}
-        </Pressable>
+        />
       </View>
     );
   });

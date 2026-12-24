@@ -1203,4 +1203,24 @@ describe('Pressable', () => {
     });
     expect(onFocusChange).toHaveBeenCalledTimes(2);
   });
+
+  it('a picture lies under the target, out of its text and of a screen reader', () => {
+    const onPress = vi.fn();
+    renderWithProviders(
+      <Pressable
+        role="button"
+        label="Add text in Bold"
+        picture={<Text role="label">Aa</Text>}
+        onPress={onPress}
+        testID="picture"
+      />,
+    );
+    const target = screen.getByTestId('picture');
+    const drawn = screen.getByText('Aa');
+    expect(target.textContent).toBe('');
+    expect(target.contains(drawn)).toBe(false);
+    expect(drawn.closest('[aria-hidden="true"]')).not.toBeNull();
+    fireEvent.click(target);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
 });

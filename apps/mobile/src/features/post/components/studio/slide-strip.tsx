@@ -123,7 +123,7 @@ function Thumb({
     };
   }, [lifted, carriedX, carriedY, x, y, grown]);
   return (
-    <Animated.View style={[PLACED, cell, { zIndex: lifted ? z.sticky : 0 }, moved]}>
+    <Animated.View role="listitem" style={[PLACED, cell, { zIndex: lifted ? z.sticky : 0 }, moved]}>
       <View
         onKeyDown={(event) => {
           const { key, altKey, metaKey } = event.nativeEvent;
@@ -141,20 +141,21 @@ function Thumb({
           radius={radius.small}
           drawn={cell}
           onPress={onSelect}
-          testID={testID}
-        >
-          <View
-            style={[
-              { borderRadius: radius.small },
-              selected ? outlineOf(theme.color.brand) : null,
-              lifted ? elevationStyle(theme.name, 'overlay') : null,
-            ]}
-          >
-            <View style={[THUMB, cell]}>
-              <SlidePicture slide={slide} ratio={ratio} width={cell.width} />
+          picture={
+            <View
+              style={[
+                { borderRadius: radius.small },
+                selected ? outlineOf(theme.color.brand) : null,
+                lifted ? elevationStyle(theme.name, 'overlay') : null,
+              ]}
+            >
+              <View style={[THUMB, cell]}>
+                <SlidePicture slide={slide} ratio={ratio} width={cell.width} />
+              </View>
             </View>
-          </View>
-        </Pressable>
+          }
+          testID={testID}
+        />
       </View>
     </Animated.View>
   );
@@ -395,6 +396,7 @@ export function SlideStrip({
             <View
               ref={addButton}
               collapsable={false}
+              role="listitem"
               style={[PLACED, { left: addAt.x, top: addAt.y }]}
             >
               <Pressable

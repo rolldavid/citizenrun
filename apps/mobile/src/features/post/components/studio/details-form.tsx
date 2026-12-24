@@ -6,6 +6,7 @@ import type { ViewStyle } from 'react-native';
 
 import type { ChosenTag, PostStudioViewModel } from '@/features/post/view-models/create.types';
 import { Avatar } from '@/ui/components/avatar';
+import { WordSpace } from '@/ui/components/fact-row';
 import { Icon } from '@/ui/components/icon';
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
@@ -141,6 +142,7 @@ export function StudioDetails({
             <View style={WORDS}>
               <Text role="label">{row}</Text>
             </View>
+            {tags === null ? null : <WordSpace />}
             {tags === null ? null : (
               <Text role="caption" tone="secondary" tabular={true}>
                 {tags}

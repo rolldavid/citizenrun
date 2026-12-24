@@ -292,32 +292,36 @@ export function Starters({
           label={t('post:studio.starterLabel', {
             background: backgroundName(background, t),
             font: fontName(font, t),
+            words: words(t),
           })}
           radius={corner}
           disabled={paused}
           onPress={() => {
             vm.studio.onStartText(background, font);
           }}
-          testID={`post.starter-${String(index + 1)}`}
-        >
-          <View style={[{ borderRadius: corner }, elevationStyle(theme.name, 'raised')]}>
-            <View style={{ borderRadius: corner, overflow: 'hidden' }}>
-              <SlidePicture
-                slide={{
-                  id: background,
-                  kind: 'text',
-                  background,
-                  boxes: [newStudioBox(background, background, { font, ...look, text: words(t) })],
-                }}
-                ratio="portrait"
-                width={tile}
-              />
-              <View
-                style={[TILE_EDGE, { borderRadius: corner, borderColor: theme.color.ruleSoft }]}
-              />
+          picture={
+            <View style={[{ borderRadius: corner }, elevationStyle(theme.name, 'raised')]}>
+              <View style={{ borderRadius: corner, overflow: 'hidden' }}>
+                <SlidePicture
+                  slide={{
+                    id: background,
+                    kind: 'text',
+                    background,
+                    boxes: [
+                      newStudioBox(background, background, { font, ...look, text: words(t) }),
+                    ],
+                  }}
+                  ratio="portrait"
+                  width={tile}
+                />
+                <View
+                  style={[TILE_EDGE, { borderRadius: corner, borderColor: theme.color.ruleSoft }]}
+                />
+              </View>
             </View>
-          </View>
-        </Pressable>
+          }
+          testID={`post.starter-${String(index + 1)}`}
+        />
       ))}
     </View>
   );
