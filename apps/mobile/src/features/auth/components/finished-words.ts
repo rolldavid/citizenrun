@@ -12,7 +12,11 @@ type Words = { t: AuthT; common: TFunction };
 type Kind = PendingAction['kind'];
 
 /** What a press that was finished after sign-up says; null where the page it opened is the answer. */
-export function finishedText(kind: Kind, name: string | null, { t }: Pick<Words, 't'>): string | null {
+export function finishedText(
+  kind: Kind,
+  name: string | null,
+  { t }: Pick<Words, 't'>,
+): string | null {
   switch (kind) {
     case 'run':
       return name === null
