@@ -296,7 +296,7 @@ function committeeCounty(ref: OfficeRefRow): string | null {
 }
 
 /**
- * The `electorate` of each county party committee office (R-037: the party's registered voters in
+ * The `electorate` of each county party committee office (the party's registered voters in
  * its area) from the state's registration by party: an office of type `party-committee` whose
  * area is one county takes its party's count in that county's newest county row, with the file as
  * its source. An office whose county or party the file does not count stays without one, never
