@@ -1671,6 +1671,8 @@ export type FormViewPage = z.infer<typeof FormViewPageSchema>;
 
 /** The person page: every summary key and the page's own. */
 export const PersonDetailSchema = PersonSummarySchema.extend({
+  /** The name as its source prints it; null when `name` is the same. */
+  nameAsFiled: nullableText,
   photoLicense: nullableText,
   photoSourceUrl: nullableText,
   photoSource: z.enum(['public_record', 'owner']).nullable(),

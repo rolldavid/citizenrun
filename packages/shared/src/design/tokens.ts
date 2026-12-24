@@ -639,6 +639,7 @@ export const size = {
   },
   dialogMax: 480,
   emptyLine: 384, // the line under the title of an empty state
+  bioLine: 544, // the widest a profile's bio runs
   signUpDialog: 440,
   popoverMin: 200,
   accountMenu: 288, // a setting's name and its value on one line

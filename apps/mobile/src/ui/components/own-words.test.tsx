@@ -106,8 +106,8 @@ describe('OwnWords', () => {
           if (fixture.line !== null) {
             // The words as sent, in body.
             const line = inside.getByText(fixture.line);
-            expect(parseFloat(line.style.fontSize), name).toBeCloseTo(16 * scale);
-            expect(line.style.color, name).toBe(written(color[theme].text));
+            expect(parseFloat(line.style.fontSize), name).toBeCloseTo(13 * scale);
+            expect(line.style.color, name).toBe(written(color[theme].textSecondary));
             // Nothing stands before the quote.
             expect(root.textContent.startsWith(fixture.line), name).toBe(true);
             last = line;

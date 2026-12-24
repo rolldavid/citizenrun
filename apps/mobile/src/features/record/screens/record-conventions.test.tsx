@@ -82,6 +82,9 @@ const ALLOWED_ROLES: readonly string[] = [
   'eyebrow',
 ];
 
+/** What a topic's counts read: "7 of 9". */
+const COUNTS = /^[\d,]+ of [\d,]+$/u;
+
 /** The blocks whose text is plain type. */
 const PLAIN_BLOCKS = [
   'record.section',
@@ -314,6 +317,13 @@ describe('plain type only', () => {
         }
         count('plain type only');
         for (const node of textNodes(block)) {
+          if (COUNTS.test(node.text)) {
+            // A topic's counts, whichever way they fall: number type in the text's own ink.
+            expect(`${node.role} ${node.tone}`, `${name}: ${id} "${node.text}"`).toBe(
+              'numeralHeading primary',
+            );
+            continue;
+          }
           expect(ALLOWED_ROLES, `${name}: ${id} "${node.text}"`).toContain(node.role);
         }
         const forbidden = [...block.querySelectorAll('[data-forbidden]')].map((element) =>
@@ -569,8 +579,8 @@ describe('category is a sentence', () => {
       }
       for (const node of drawn) {
         count('category is a sentence');
-        expect(node.role, `${name}: "${node.text}"`).toBe('body');
-        expect(node.tone, `${name}: "${node.text}"`).toBe('primary');
+        expect(node.role, `${name}: "${node.text}"`).toBe('caption');
+        expect(node.tone, `${name}: "${node.text}"`).toBe('secondary');
       }
       expect(new Set(drawn.map((node) => `${node.role} ${node.tone}`)).size, name).toBeLessThan(2);
     },

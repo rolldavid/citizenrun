@@ -1,4 +1,5 @@
 import type { Db, Tx } from '@citizenrun/db';
+import { displayPersonName } from '@citizenrun/shared';
 import type { UserSummary } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { toAvatarMedia, toPersonPhoto } from '../../lib/media.ts';
@@ -76,7 +77,7 @@ export async function loadUserSummaries(
           id: row.id,
           handle: row.handle,
           // A user who owns a person shows the person's name.
-          name: row.personName ?? row.name,
+          name: row.personName === null ? row.name : displayPersonName(row.personName),
           avatar,
           claimedPerson,
           viewer: { following: row.following },

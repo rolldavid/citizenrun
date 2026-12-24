@@ -1,6 +1,7 @@
 import type { Db, Tx } from '@citizenrun/db';
 import { bodyMembers, priorMembershipsOf, recordBodies } from '@citizenrun/db/records';
 import type { BodyMemberRow, PriorMembershipRow, RecordBodyRow } from '@citizenrun/db/records';
+import { displayPersonName } from '@citizenrun/shared';
 import type { PersonRecordCoverage } from '@citizenrun/shared';
 import { bodyStageShown, personCoverage, recordShownForScope } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
@@ -183,7 +184,7 @@ export async function recordSectionsOf(
         id: person.id,
         key: person.source_key,
         slug: person.slug,
-        name: person.name,
+        name: displayPersonName(person.name),
         claimedBy: person.claimed_by,
         toolsState: person.tools_state,
       },

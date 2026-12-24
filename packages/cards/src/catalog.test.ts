@@ -110,13 +110,12 @@ const BUDGETS: readonly BudgetRow[] = [
     budget: 30,
     values: {},
   },
-  // With the office empty: the office is data, and the region cuts it when it is drawn.
-  { keys: ['cards:kicker.runFor'], budget: 30, values: { office: '' } },
   {
     keys: [
       'cards:fact.pay',
       'cards:fact.votesToWin',
       'cards:fact.filing',
+      'cards:fact.filingCloses',
       'cards:fact.nextElection',
     ],
     budget: 17,
@@ -214,6 +213,7 @@ const CAPITAL_LABELS: FaceRow = {
     'cards:fact.daysToFile_one',
     'cards:fact.daysToFile_other',
     'cards:fact.filing',
+    'cards:fact.filingCloses',
     'cards:fact.nextElection',
     'cards:sticker.openSeat',
     'cards:sticker.nobodyRan',
@@ -527,28 +527,5 @@ describe('catalog', () => {
         sentence.replace('offices that ', 'offices near you that '),
       );
     }
-  });
-
-  it('run for budget', () => {
-    const i18n = createI18n();
-    const locales = Object.keys(i18n.store.data);
-    expect(locales).toContain('en');
-    // The typed t accepts catalog keys only; a locale's own t is read by a plain key.
-    const tOf = (locale: string): ((key: string, values: object) => string) =>
-      i18n.getFixedT(locale) as unknown as (key: string, values: object) => string;
-    for (const locale of locales) {
-      const t = tOf(locale);
-      const bare = t('cards:kicker.runFor', { office: '' });
-      expect(bare.trim(), locale).not.toBe('');
-      expect(lengthOf(bare), locale).toBeLessThanOrEqual(30);
-      expect(canDraw(bare.toLocaleUpperCase('en-US'), 'label'), locale).toBe(true);
-      // The office is data: it is set into the label as written, never escaped.
-      expect(t('cards:kicker.runFor', { office: 'Soil & Water' }), locale).toContain(
-        'Soil & Water',
-      );
-    }
-    expect(tOf('en')('cards:kicker.runFor', { office: 'County Treasurer' })).toBe(
-      'Run for County Treasurer',
-    );
   });
 });

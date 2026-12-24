@@ -91,11 +91,11 @@ async function publicPages(request: APIRequestContext, testInfo: TestInfo): Prom
     pages.push({
       name: 'person page',
       path: `/c/${facts.claimedPerson}`,
-      ready: SELECTORS.public.footer,
+      ready: SELECTORS.person.screen,
     });
   }
   pages.push(
-    { name: 'user page', path: `/u/${POSTER}`, ready: SELECTORS.public.footer },
+    { name: 'user page', path: `/u/${POSTER}`, ready: SELECTORS.profile.content },
     {
       name: 'post page',
       path: `/p/${await postOfSeed02(request)}`,

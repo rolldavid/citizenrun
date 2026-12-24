@@ -56,7 +56,7 @@ const PRESSABLE = '[role="button"], [role="link"], a, button';
 const AT_REST = ['', 'scale(1)'];
 const OFFLINE = 'Needs a connection';
 const RULE_LABEL = 'How a vote is placed on this side';
-const BODY_LINE = typography.body.style.lineHeight ?? 0;
+const CAPTION_LINE = typography.caption.style.lineHeight ?? 0;
 
 afterEach(() => {
   vi.useRealTimers();
@@ -94,7 +94,10 @@ function draw(
 
 /** Every element that draws words. */
 function words(root: HTMLElement): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>('[dir="auto"]')];
+  // The space that keeps two boxes' words apart in the page's text draws nothing.
+  return [...root.querySelectorAll<HTMLElement>('[dir="auto"]')].filter(
+    (node) => node.textContent.trim() !== '',
+  );
 }
 
 /** How high a control can be pressed: its drawing and the reach above and below it. */
@@ -137,20 +140,22 @@ describe('FamilyLines', () => {
             name,
           ).toEqual([
             ...(fixture.body === null ? [] : [fixture.body]),
+            ...(fixture.figure === null ? [] : [fixture.figure.text]),
             ...fixture.lines,
             ...(fixture.report === null ? [] : [fixture.report.label]),
           ]);
           if (fixture.body !== null) {
-            const body = screen.getByTestId(`${fixture.testID}-body`);
-            expect(parseFloat(body.style.fontSize), name).toBeCloseTo(13 * scale);
-            expect(body.style.color, name).toBe(written(color[theme].textSecondary));
+            // A body's name leads its counts.
+            const body = screen.getByText(fixture.body);
+            expect(parseFloat(body.style.fontSize), name).toBeCloseTo(14 * scale);
+            expect(body.style.color, name).toBe(written(color[theme].text));
           }
-          // Every sentence in body, in the text color.
-          for (const text of fixture.lines) {
+          // Every sentence in the secondary caption, all alike.
+          for (const text of fixture.underReview ? [] : fixture.lines) {
             const line = screen.getByText(text);
-            expect(parseFloat(line.style.fontSize), name).toBeCloseTo(16 * scale);
-            expect(line.style.fontFamily, name).toBe(typography.body.style.fontFamily);
-            expect(line.style.color, name).toBe(written(color[theme].text));
+            expect(parseFloat(line.style.fontSize), name).toBeCloseTo(13 * scale);
+            expect(line.style.fontFamily, name).toBe(typography.caption.style.fontFamily);
+            expect(line.style.color, name).toBe(written(color[theme].textSecondary));
           }
           // The rule stays closed until its line is pressed.
           expect(screen.queryByTestId(`${fixture.testID}-side-rule-detail`), name).toBeNull();
@@ -272,7 +277,7 @@ describe('FamilyLines', () => {
         // The side line draws one line of text and is pressed past it, up to a target's height.
         const rule = screen.queryByTestId(`${fixture.testID}-side-rule`);
         if (rule !== null) {
-          expect(targetHeight(rule, BODY_LINE), name).toBeGreaterThanOrEqual(size.target);
+          expect(targetHeight(rule, CAPTION_LINE), name).toBeGreaterThanOrEqual(size.target);
         }
         const report = screen.queryByTestId(`${fixture.testID}-report`);
         if (report !== null) {
@@ -317,8 +322,8 @@ describe('FamilyLines', () => {
     expect(
       words(root)
         .map((node) => node.textContent)
-        .slice(0, STATES.oneDirection.lines.length),
-    ).toEqual(STATES.oneDirection.lines);
+        .slice(0, 1 + STATES.oneDirection.lines.length),
+    ).toEqual([STATES.oneDirection.figure.text, ...STATES.oneDirection.lines]);
     expect(
       screen.getByTestId(`${STATES.oneDirection.testID}-side-rule`).getAttribute('aria-disabled'),
     ).not.toBe('true');
@@ -355,6 +360,29 @@ describe('FamilyLines', () => {
       }
       // "Mostly for", "mostly against" and "too few" look alike.
       expect(new Set(styles).size, theme).toBe(1);
+    }
+  });
+
+  it('the counts lead in one ink, whichever way they fall', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const inks = new Set<string>();
+      for (const state of STATE_NAMES) {
+        const fixture = ALL[state];
+        const root = draw(fixture, { theme });
+        const holder = within(root).queryByTestId(`${fixture.testID}-figure`);
+        expect(holder !== null, state).toBe(fixture.figure !== null);
+        if (holder === null || fixture.figure === null) continue;
+        const figure = within(holder).getByText(fixture.figure.text);
+        const track = holder.querySelector<HTMLElement>(
+          '[aria-hidden="true"][style*="height: 4px"]',
+        );
+        const fill = track?.firstElementChild as HTMLElement;
+        expect(track?.style.backgroundColor, state).toBe(written(color[theme].track));
+        expect(parseFloat(fill.style.width), state).toBeCloseTo(fixture.figure.share * 100);
+        inks.add(`${figure.style.cssText} ${fill.style.backgroundColor}`);
+        expect(fill.style.backgroundColor, state).toBe(written(color[theme].text));
+      }
+      expect(inks.size, theme).toBe(1);
     }
   });
 
@@ -402,6 +430,7 @@ describe('FamilyLines', () => {
     draw({ ...fixture, sideRule: { ...fixture.sideRule, index: 9 } });
     expect(screen.queryByTestId(`${fixture.testID}-side-rule`)).toBeNull();
     expect(words(screen.getByTestId(fixture.testID)).map((node) => node.textContent)).toEqual([
+      fixture.figure.text,
       ...fixture.lines,
       fixture.report.label,
     ]);

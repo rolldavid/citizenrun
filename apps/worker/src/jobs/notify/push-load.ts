@@ -1,6 +1,11 @@
 import { targetSchemaFor } from '@citizenrun/db';
 import type { Db, FlagReader } from '@citizenrun/db';
-import { BRAND, SuspendedReasonSchema, usesGenericAlert } from '@citizenrun/shared';
+import {
+  BRAND,
+  displayPersonName,
+  SuspendedReasonSchema,
+  usesGenericAlert,
+} from '@citizenrun/shared';
 import type { Logger, SuspendedReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -307,7 +312,9 @@ async function loadPeople(db: Db, personIds: readonly string[]): Promise<Map<str
     sql`select id, slug, name from people where id = any(${sql.param(personIds)}::uuid[])`,
     'objects',
   );
-  return new Map(rows.map((row) => [row.id, { slug: row.slug, name: row.name }]));
+  return new Map(
+    rows.map((row) => [row.id, { slug: row.slug, name: displayPersonName(row.name) }]),
+  );
 }
 
 /** No active hold and no active withdrawal on the target (L-record-hold). */

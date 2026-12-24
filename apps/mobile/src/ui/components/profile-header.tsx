@@ -1,15 +1,15 @@
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { rule, size, space } from '@/ui/tokens';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useTheme } from '@/ui/theme';
+import { space, textScale } from '@/ui/tokens';
 
 import { Avatar } from './avatar';
-import { Link } from './link';
-import { LinkifiedText } from './linkified-text';
-import { MeasureRuns, wordsOf } from './measure-runs';
-import { PhotoCredit } from './photo-credit';
+import { useLargerText } from './crowded-beside';
+import { ProfileWords } from './profile-words';
 import { StatRow } from './stat-row';
 import type { StatRowProps } from './stat-row';
 import { Text } from './text';
@@ -17,211 +17,212 @@ import { Text } from './text';
 export type ProfileHeaderProps = {
   image: { key: string; url: string } | null;
   name: string | null;
-  /** Null for a person nobody has claimed. */
-  handle: string | null;
-  /** A C-Tag: the current candidacy status. */
+  handle: string;
+  /** A C-Tag beside the name: the owner's own candidacy. */
   tag: ReactElement | null;
-  /** Caption lines under the name: an office and place, "Created from public filings". */
-  lines: readonly string[];
   bio: string | null;
   link: { href: string; domain: string } | null;
-  photoCredit: string | null;
   /** The counts of an account, drawn as C-StatRow; none draws no row. */
   stats: StatRowProps['stats'];
-  /** C-FollowButton, C-Button, C-IconButton, in order. */
-  actions: readonly ReactElement[];
   /**
-   * "You blocked this account.": replaces the lines, the bio, the link, the photo credit, the note
-   * and the counts. The actions stay under it.
+   * The one or two buttons beside the name. On a phone they share a row at full width, so a caller
+   * hands them over with `fullWidth` there.
    */
+  actions: readonly ReactElement[];
+  /** The way to the page's menu, after the buttons and at its own width. */
+  more?: ReactElement | null;
+  /** A further button: after the others, and on a phone in a row of its own under them. */
+  support?: ReactElement | null;
+  /** C-RunningChip: what the account runs for. */
+  chip?: ReactElement | null;
+  /** "You blocked this account.": replaces the counts, the bio, the link, the chip and the note. */
   notice: string | null;
   /** One caption line under the bio, for the owner: "Your new photo is being checked." */
   note?: string | null;
   /** The ids a screen names for its counts that are targets, by stat id (D-522). */
   statPartTestIDs?: Partial<Record<string, string>>;
-  /** The ids a screen names for the tag, a line (by its place) and the link (D-522). */
-  partTestIDs?: { tag?: string; lines?: readonly (string | null)[]; link?: string };
   testID: string;
 };
 
 /** A handle as it is written. */
 const AT = '@';
 
-const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'flex-start', gap: space.x4 };
-// The credit wraps under the photo, at the photo's width, or at its longest word's where that is
-// wider, so a word is never broken (a long word at a large text size).
-const PHOTO_WIDTH = size.avatar.xl;
-const WORDS: ViewStyle = { flex: 1, minWidth: 0, gap: space.x1 };
-const NAME_LINE: ViewStyle = {
+// The header keeps a step more at its sides than the grid under it.
+const WIDE: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'flex-start',
+  paddingTop: space.x2,
+  paddingHorizontal: space.x4,
+  paddingBottom: space.x6,
+};
+const INFO: ViewStyle = { flex: 1, minWidth: 0, alignItems: 'flex-start', gap: space.x3 };
+// A long name takes its lines and the buttons go under it.
+const NAME_ROW: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
   alignItems: 'center',
-  columnGap: space.x2,
+  columnGap: space.x4,
   rowGap: space.x2,
 };
-const NAME: ViewStyle = { flexShrink: 1 };
-// The tag's holder stands where the tag itself would.
-const TAG_PART: ViewStyle = { alignSelf: 'flex-start' };
-// Each action keeps its own height and width: one with a line under it never stretches the others.
-const ACTIONS: ViewStyle = {
+const NAME: ViewStyle = { flexShrink: 1, maxWidth: '100%' };
+const NAME_WITH_HANDLE: ViewStyle = { gap: space.x1, maxWidth: '100%' };
+const WIDE_ACTIONS: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
-  alignItems: 'flex-start',
+  alignItems: 'center',
   gap: space.x2,
-  marginTop: space.x3,
 };
+const PART: ViewStyle = { maxWidth: '100%' };
 
-// The counts stand a little clear of the words above them.
-const STATS: ViewStyle = { marginTop: space.x1 };
+const COMPACT: ViewStyle = { gap: space.x3, paddingTop: space.x2 };
+const PHOTO_ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x4 };
+const BESIDE_PHOTO: ViewStyle = { flex: 1, minWidth: 0 };
+const TAGGED: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: space.x2,
+};
+const BUTTON_ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
+const EQUAL: ViewStyle = { flex: 1, minWidth: 0 };
+// At a large text size two labels do not fit side by side on a phone: each takes the whole row.
+const BUTTON_COLUMN: ViewStyle = { gap: space.x2 };
 
 /**
- * C-ProfileHeader: the top of a person's or an account's page. A round photo or the initials, the
- * name with its tag, the handle, the caption lines, the bio and the link, the counts of an account
- * in one line, then the actions in one wrapping row. What a person wrote in a bio is drawn as it
- * is, with its https links made links; those and the account's own link say on the web that a
- * person wrote them (L-links). A notice stands in for everything under the name but the actions.
- * Every person gets the same header: no issues, no location, no square photo.
+ * C-ProfileHeader: the top of an account's page. The large round photo or the initials, the name
+ * with its buttons on the same line, the handle, the figures, the bio with the link, and what the
+ * account runs for. On a phone the figures stand beside the photo, the words under both, and the
+ * buttons share one row at full width. A notice stands in for everything but who it is and the
+ * buttons. Every account gets the same header: no issues, no location, no square photo.
  */
 export function ProfileHeader({
   image,
   name,
   handle,
   tag,
-  lines,
   bio,
   link,
-  photoCredit,
   stats,
   actions,
+  more = null,
+  support = null,
+  chip = null,
   notice,
   note = null,
   statPartTestIDs,
-  partTestIDs,
   testID,
 }: ProfileHeaderProps): JSX.Element {
+  const theme = useTheme();
+  const layout = useBreakpoint();
+  const compact = layout.breakpoint === 'compact';
+  // A name is cut after two lines at the default size; with larger text it is drawn whole.
+  const nameCut = useLargerText() ? {} : { numberOfLines: 2 };
   const blocked = notice !== null;
-  // A credit belongs to a photo: the initials have none.
-  const credited = photoCredit !== null && image !== null && !blocked;
-  const creditWords = credited ? wordsOf(photoCredit) : [];
-  const [wordWidths, setWordWidths] = useState<Readonly<Partial<Record<string, number>>>>({});
-  // The words are measured once the page has laid the column out.
-  const [laidOut, setLaidOut] = useState(false);
-  const widest = creditWords.reduce((most, word) => Math.max(most, wordWidths[word] ?? 0), 0);
-  // A width is reported in whole points, and a word a fraction wider than its report would leave
-  // its last mark, a comma, on a line of its own: the column keeps a hairline over the widest word.
-  const creditColumn = widest === 0 ? 0 : Math.ceil(widest) + rule.hairline;
-  return (
-    <View testID={testID}>
-      <View style={ROW}>
-        <View
-          style={{ width: Math.max(PHOTO_WIDTH, creditColumn) }}
-          onLayout={() => {
-            setLaidOut(true);
-          }}
-        >
-          {/* The name is printed beside it. */}
-          <Avatar size="xl" image={image} name={name} handle={handle} decorative={true} />
-          {credited ? (
-            <>
-              {laidOut ? (
-                <MeasureRuns
-                  role="meta"
-                  runs={creditWords}
-                  onRun={(index, width) => {
-                    const word = creditWords[index];
-                    if (word === undefined) return;
-                    setWordWidths((known) =>
-                      known[word] === width ? known : { ...known, [word]: width },
-                    );
-                  }}
-                />
-              ) : null}
-              <PhotoCredit text={photoCredit} />
-            </>
-          ) : null}
+  // The name is printed beside it.
+  const photo = (
+    <Avatar size="profile" image={image} name={name} handle={handle} decorative={true} />
+  );
+  const who = (
+    <View style={NAME_WITH_HANDLE}>
+      <View style={TAGGED}>
+        <View style={NAME}>
+          <Text role="heading" heading={1} {...nameCut}>
+            {name ?? handle}
+          </Text>
         </View>
-        <View style={WORDS}>
-          <View style={NAME_LINE}>
+        {tag === null ? null : <View>{tag}</View>}
+      </View>
+      {name === null ? null : (
+        <Text role="meta" tone="secondary">
+          {AT + handle}
+        </Text>
+      )}
+    </View>
+  );
+  const figures =
+    blocked || stats.length === 0 ? null : (
+      <StatRow
+        stats={stats}
+        testID={`${testID}-stats`}
+        {...(statPartTestIDs === undefined ? {} : { partTestIDs: statPartTestIDs })}
+      />
+    );
+  const words = blocked ? (
+    <Text role="body">{notice}</Text>
+  ) : (
+    <ProfileWords bio={bio} link={link} bioTestID={`${testID}-bio`} linkTestID={`${testID}-link`} />
+  );
+  const running = blocked || chip === null ? null : <View style={PART}>{chip}</View>;
+  const told =
+    blocked || note === null ? null : (
+      <Text role="caption" tone="secondary">
+        {note}
+      </Text>
+    );
+
+  if (compact) {
+    const stacked = theme.textScale * layout.fontScale > textScale.maxLargeRoles;
+    return (
+      <View style={COMPACT} testID={testID}>
+        <View style={PHOTO_ROW}>
+          {photo}
+          {/* With no figures the name takes their place, and leaves no gap beside the photo. */}
+          <View style={BESIDE_PHOTO}>{figures ?? who}</View>
+        </View>
+        {figures === null ? null : who}
+        {words}
+        {told}
+        {running}
+        {actions.length === 0 && more === null ? null : (
+          <View style={stacked ? BUTTON_COLUMN : BUTTON_ROW}>
+            {actions.map((action, index) => (
+              <View key={action.key ?? index} style={stacked ? null : EQUAL}>
+                {action}
+              </View>
+            ))}
+            {more}
+          </View>
+        )}
+        {support}
+      </View>
+    );
+  }
+  return (
+    <View
+      style={[WIDE, { gap: layout.breakpoint === 'expanded' ? space.x12 + space.x4 : space.x8 }]}
+      testID={testID}
+    >
+      {photo}
+      <View style={INFO}>
+        <View style={NAME_WITH_HANDLE}>
+          <View style={NAME_ROW}>
             <View style={NAME}>
-              {/* The page's first heading where the app bar shows the handle, not the name. */}
-              <Text role="heading" heading={handle === null ? 2 : 1}>
-                {name ?? handle ?? ''}
+              <Text role="title" heading={1} {...nameCut}>
+                {name ?? handle}
               </Text>
             </View>
-            {/* C-ProfileHeader partTestIDs, D-522 */}
-            {tag === null || partTestIDs?.tag === undefined ? (
-              tag
-            ) : (
-              <View style={TAG_PART} testID={partTestIDs.tag}>
-                {tag}
+            {tag === null ? null : <View>{tag}</View>}
+            {actions.length === 0 && more === null && support === null ? null : (
+              <View style={WIDE_ACTIONS}>
+                {actions.map((action, index) => (
+                  <Fragment key={action.key ?? index}>{action}</Fragment>
+                ))}
+                {support}
+                {more}
               </View>
             )}
           </View>
-          {name === null || handle === null ? null : (
+          {name === null ? null : (
             <Text role="meta" tone="secondary">
               {AT + handle}
             </Text>
           )}
-          {blocked ? (
-            <Text role="body">{notice}</Text>
-          ) : (
-            <>
-              {lines.length === 0 ? null : (
-                <View>
-                  {lines.map((line, index) => {
-                    const lineTestID = partTestIDs?.lines?.[index] ?? null;
-                    return (
-                      <Text
-                        key={line}
-                        role="caption"
-                        tone="secondary"
-                        {...(lineTestID === null ? {} : { testID: lineTestID })}
-                      >
-                        {line}
-                      </Text>
-                    );
-                  })}
-                </View>
-              )}
-              {bio === null ? null : (
-                <LinkifiedText text={bio} role="caption" testID={`${testID}-bio`} />
-              )}
-              {note === null ? null : (
-                <Text role="caption" tone="secondary">
-                  {note}
-                </Text>
-              )}
-              {link === null ? null : (
-                <Link
-                  href={link.href}
-                  external={true}
-                  userContent={true}
-                  label={link.domain}
-                  testID={partTestIDs?.link ?? `${testID}-link`}
-                >
-                  <Text role="caption">{link.domain}</Text>
-                </Link>
-              )}
-              {stats.length === 0 ? null : (
-                <View style={STATS}>
-                  <StatRow
-                    stats={stats}
-                    testID={`${testID}-stats`}
-                    {...(statPartTestIDs === undefined ? {} : { partTestIDs: statPartTestIDs })}
-                  />
-                </View>
-              )}
-            </>
-          )}
         </View>
+        {figures}
+        {words}
+        {told}
+        {running}
       </View>
-      {actions.length === 0 ? null : (
-        <View style={ACTIONS}>
-          {actions.map((action, index) => (
-            <Fragment key={action.key ?? index}>{action}</Fragment>
-          ))}
-        </View>
-      )}
     </View>
   );
 }

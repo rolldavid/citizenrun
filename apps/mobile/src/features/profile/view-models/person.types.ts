@@ -87,6 +87,7 @@ export type PersonReadyData = {
   where:
     { status: 'loading' } | { status: 'ready'; officeTitle: string; map: DistrictMapModel } | null;
 
+  seatPending: boolean; // the current seat's office is on its way: its next election is not known to be unknown
   person: PersonDetail;
   depth: PersonDepth; // personDepthOf(person, the current seat's office): party, seats and facts with their proofs (D-944)
   showParty: boolean; // the current office is partisan and the party is known
@@ -107,6 +108,7 @@ export type PersonReadyData = {
   positions: readonly PositionView[] | null; // "On your issues": starred first; null while the Record section does not show, [] when no issue has a summary
   support: SupportLinks | null; // the campaign's own site, donation and volunteer pages (D-948); null when it publishes none
   posts: Paged<PostCell> | null; // E-PPL-02, the posts that tag the person; null while its first page loads or has failed
+  onRetryPosts: (() => void) | null; // asks for the first page again after it failed; null otherwise
   share: (() => void) | null;
   shareMenu: ShareMenuViewModel; // SCR-c-slug: the share menu (PM-share)
   menu: ItemMenu; // Share; Report when signed in
@@ -121,6 +123,7 @@ export type PersonReadyData = {
 /** The keys the page's social layer fills in, beside the person builder's. */
 export type PersonSocialKey =
   | 'posts'
+  | 'onRetryPosts'
   | 'share'
   | 'shareMenu'
   | 'menu'

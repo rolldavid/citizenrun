@@ -75,6 +75,25 @@ describe('District preview', () => {
       expect(veil?.coordinates.slice(1)).toEqual(border?.coordinates);
     },
   );
+  it.each(['light', 'dark'] as const)(
+    "fills and lines the district in its level's color in %s",
+    (theme) => {
+      const tokens = mapThemeTokens(theme);
+      const layers = buildDistrictMapLayers(tokens, { fill: 'level fill', line: 'level line' });
+      expect(layers.slice(-4).map((layer) => layer.id)).toEqual([
+        'cr-dmap-veil',
+        'cr-dmap-fill',
+        'cr-dmap-casing',
+        'cr-dmap-line',
+      ]);
+      const paint = (id: string): unknown => layers.find((layer) => layer.id === id)?.paint;
+      expect(paint('cr-dmap-fill')).toEqual({
+        'fill-color': 'level fill',
+        'fill-opacity': tokens.dim,
+      });
+      expect(paint('cr-dmap-line')).toEqual({ 'line-color': 'level line', 'line-width': 3 });
+    },
+  );
   it('fits once with no controls, interactions or district tile requests', () => {
     const style = districtMapStyle(FIXTURE_MAP_META);
     if (!style) throw new Error('missing style');

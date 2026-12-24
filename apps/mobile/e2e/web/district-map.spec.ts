@@ -82,7 +82,7 @@ test.describe('District maps', () => {
     const { districtHolder } = seedFacts();
     await page.goto(`/c/${districtHolder.person}`);
     const card = page.getByTestId(person.miniMap);
-    await expect(card).toHaveAccessibleName(/^Map with /);
+    await expect(card).toHaveAccessibleName(/ on the map$/);
     await card.click();
     await selected(page, districtHolder.office);
   });

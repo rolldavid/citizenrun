@@ -8,9 +8,10 @@ import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
 import type { ScreenProps } from '@/ui/components/screen';
-import { Skeleton } from '@/ui/components/skeleton';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
+import { HeaderLoading } from '../components/header-loading';
 import { PostGridLoading } from '../components/post-grid-loading';
 import { errorSentence } from '../components/use-person-t';
 import { useTakeOver } from '../components/use-take-over';
@@ -31,17 +32,7 @@ const AT = '@';
 // What stands under the app bar starts a step below it.
 const TOP: ViewStyle = { paddingTop: space.x4 };
 const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
-// The loading blocks stand where the header's photo and its lines will.
-const LOADING_HEADER: ViewStyle = { flexDirection: 'row', alignItems: 'flex-start', gap: space.x4 };
-const LOADING_LINES: ViewStyle = { flex: 1, minWidth: 0 };
 const LOADING_GRID: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x6 };
-
-/** Out of a screen reader's way: every loading block after the first, which says nothing new. */
-const QUIET = {
-  'aria-hidden': true,
-  accessibilityElementsHidden: true,
-  importantForAccessibility: 'no-hide-descendants',
-} as const;
 
 /** Back from an account's page: where the viewer came from, or Home on a direct load. */
 function leave(): void {
@@ -62,15 +53,12 @@ function StateFrame({ children }: { children: ReactNode }): JSX.Element {
 
 /** The page while it loads: blocks in the shape of the header, then of the first posts. */
 function UserLoading(): JSX.Element {
+  // From medium up the loaded page has no bar, so nothing moves when it arrives.
+  const compact = useBreakpoint().breakpoint === 'compact';
   return (
-    <Screen width="profile" appBar={PLAIN_BAR} testID={USER_TEST_IDS.screen}>
+    <Screen width="profile" appBar={compact ? PLAIN_BAR : null} testID={USER_TEST_IDS.screen}>
       <View style={TOP}>
-        <View style={LOADING_HEADER}>
-          <Skeleton shape="circle" />
-          <View {...QUIET} style={LOADING_LINES}>
-            <Skeleton shape="line" lines={3} />
-          </View>
-        </View>
+        <HeaderLoading avatar="profile" />
       </View>
       <View style={LOADING_GRID}>
         <PostGridLoading quiet={true} testID={USER_TEST_IDS.postGrid} />
