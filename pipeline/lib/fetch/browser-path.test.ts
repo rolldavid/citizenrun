@@ -12,7 +12,13 @@ import type {
 import { createManifestWriter } from './browser-manifest.ts';
 import type { RunManifestWriter } from './browser-manifest.ts';
 import { alabamaPdfHome, openBrowserPath } from './browser-path.ts';
-import type { FileAnswer, PathDriver, PathPage, PathResponse } from './browser-path.ts';
+import type {
+  FileAnswer,
+  PathDriver,
+  PathDriverFactory,
+  PathPage,
+  PathResponse,
+} from './browser-path.ts';
 import { HostRegistrySchema } from './hosts.ts';
 import { readHostModes } from './host-modes.ts';
 import { MS_2027_CALENDAR } from './ms-calendar.ts';
@@ -751,5 +757,93 @@ it('accepts only an unchanged board URL whose rendered main text is visible', as
     if (check.finalUrl !== url)
       expect(answer).toMatchObject({ kind: 'error', reason: 'redirect_refused' });
     else expect(answer.kind).toBe(check.visible === visible ? 'ok' : 'error');
+  }
+});
+
+it('serializes concurrent browser renders across distinct hosts without closing an active page', async () => {
+  const urlA = 'https://alpha.example.test/council';
+  const urlB = 'https://beta.example.test/board-members';
+  let active = 0;
+  let maxActive = 0;
+  let closedPrematurely = false;
+  const driver: PathDriverFactory = () =>
+    Promise.resolve({
+      newPage() {
+        let isClosed = false;
+        let currentUrl = 'about:blank';
+        return Promise.resolve({
+          async goto(url: string) {
+            active += 1;
+            if (active > maxActive) maxActive = active;
+            currentUrl = url;
+            await new Promise((resolve) => setTimeout(resolve, url === urlA ? 25 : 10));
+            if (isClosed) {
+              closedPrematurely = true;
+              throw new Error('page closed while navigating');
+            }
+            return {
+              status: () => 200,
+              url: () => url,
+              body: () => Promise.resolve(Buffer.from(`<main><h1>${url}</h1></main>`)),
+              headersArray: () => Promise.resolve([]),
+            };
+          },
+          async settle() {
+            await new Promise((resolve) => setTimeout(resolve, 10));
+            if (isClosed) closedPrematurely = true;
+          },
+          content() {
+            if (isClosed) {
+              closedPrematurely = true;
+              return Promise.reject(new Error('page closed before content read'));
+            }
+            return Promise.resolve(`<main><h1>Board Members</h1><p>${currentUrl}</p></main>`);
+          },
+          visibleText() {
+            return Promise.resolve(`Board Members ${currentUrl}`);
+          },
+          url: () => currentUrl,
+          navigateForFile: () => Promise.resolve({ kind: 'failed' }),
+          pressForDownload: () => Promise.reject(new Error('unexpected')),
+          fetchInPage: () => Promise.reject(new Error('unexpected')),
+          close() {
+            isClosed = true;
+            active = Math.max(0, active - 1);
+            return Promise.resolve();
+          },
+        });
+      },
+      formSession: () => Promise.reject(new Error('unexpected')),
+      close: () => Promise.resolve(),
+    });
+  const clock = new TestClock('2026-12-01T12:00:00.000Z');
+  const made = await makeFetcher({
+    clock,
+    isCi: false,
+    hostDailyCap: 0,
+    hostRules: { forbiddenHosts: [FORBIDDEN], resultsHosts: [], keyedApis: [] },
+    handler: (_req, url) => robotsAnswer(url),
+  });
+  const { log } = captureLogger();
+  const manifest = createManifestWriter(made.bucket, 'run-concurrent-test');
+  const path = await openBrowserPath(made.fetcher, log, {
+    bucket: made.bucket,
+    manifest,
+    hostCap: 10,
+    runId: 'run-concurrent-test',
+    clock,
+    driver,
+  });
+  try {
+    const [resA, resB] = await Promise.all([
+      path.render({ url: urlA, class: 'crawl' }),
+      path.render({ url: urlB, class: 'crawl', schoolShell: true }),
+    ]);
+    expect(closedPrematurely).toBe(false);
+    expect(maxActive).toBe(1);
+    expect(resA).toMatchObject({ kind: 'ok', finalUrl: urlA });
+    expect(resB).toMatchObject({ kind: 'ok', finalUrl: urlB });
+  } finally {
+    await path.close();
   }
 });

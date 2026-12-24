@@ -323,6 +323,22 @@ export async function openBrowserPath(
   const documented = new Set<string>();
   let current: PathPage | null = null;
   let form: FormBrowserSession | null = null;
+  // Serialize browser operations on the single shared context/page so concurrent host workers
+  // never close each other's active page or collide on route-gate state.
+  let opQueue: Promise<void> = Promise.resolve();
+  const withBrowserLock = async <T>(work: () => Promise<T>): Promise<T> => {
+    const prev = opQueue;
+    let release: () => void = () => undefined;
+    opQueue = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await prev;
+    try {
+      return await work();
+    } finally {
+      release();
+    }
+  };
 
   const takeLoad = (host: string): boolean => {
     const count = loads.get(host) ?? 0;
@@ -541,9 +557,9 @@ export async function openBrowserPath(
     };
   };
 
-  const render = async (req: FetchRequest): Promise<FetchResult> => {
+  const renderInternal = async (req: FetchRequest): Promise<FetchResult> => {
     if (reviewedPdf(req)) {
-      return download(
+      return downloadInternal(
         {
           ...req,
           maxBytes: Math.min(req.maxBytes ?? UNTRUSTED_PAGE_MAX_BYTES, UNTRUSTED_PAGE_MAX_BYTES),
@@ -554,7 +570,7 @@ export async function openBrowserPath(
     if (req.formPdf) {
       if (req.class !== 'adapter' || (req.method ?? 'GET') !== 'GET' || req.body !== undefined)
         throw new FetchRequestError('a form needs an adapter GET');
-      return download(req, null);
+      return downloadInternal(req, null);
     }
     const started = clock.now();
     const url = httpsUrl(req.url);
@@ -731,7 +747,7 @@ export async function openBrowserPath(
     }
   };
 
-  const download = async (
+  const downloadInternal = async (
     req: FetchRequest & {
       readonly control?: string;
       readonly from?: 'navigation' | 'page_request';
@@ -861,15 +877,27 @@ export async function openBrowserPath(
     }
   };
 
+  const render = (req: FetchRequest): Promise<FetchResult> =>
+    withBrowserLock(() => renderInternal(req));
+
+  const download = (
+    req: FetchRequest & {
+      readonly control?: string;
+      readonly from?: 'navigation' | 'page_request';
+    },
+    key: string | null,
+  ): Promise<FetchResult> => withBrowserLock(() => downloadInternal(req, key));
+
   /** The session's form steps, each page load counted against its host's cap and each export recorded. */
   const wrapForm = (session: FormBrowserSession): FormBrowserSession => {
-    const loading = async <T>(pageUrl: string, step: () => Promise<T>): Promise<T> => {
-      if (!takeLoad(hostOf(pageUrl))) {
-        throw new BrowserExportError('disallowed', 'host_cap');
-      }
-      await closeCurrent();
-      return step();
-    };
+    const loading = async <T>(pageUrl: string, step: () => Promise<T>): Promise<T> =>
+      withBrowserLock(async () => {
+        if (!takeLoad(hostOf(pageUrl))) {
+          throw new BrowserExportError('disallowed', 'host_cap');
+        }
+        await closeCurrent();
+        return step();
+      });
     const exported = (pageUrl: string, started: number, result: ExportResult): ExportResult => {
       opts.manifest.add({
         source_id: opts.sourceIdFor?.(pageUrl) ?? null,

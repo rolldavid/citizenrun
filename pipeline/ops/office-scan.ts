@@ -38,7 +38,16 @@ import { calendarClaims, type CalendarClaims } from '../templates/calendar-evide
 import { payClaim, type PayClaim } from '../pay/evidence.ts';
 import { payFeedback } from './collection/pay-feedback.ts';
 import { calendarFeedback } from './collection/calendar-feedback.ts';
-import { bit, fields, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
+import {
+  bit,
+  fields,
+  planKey,
+  PlanSchema,
+  statePlan,
+  summarizeReaderRepairs,
+  summary,
+} from './collection/engine.ts';
+import type { Plan } from './collection/engine.ts';
 import {
   DEFAULT_NATIONAL_DISPATCH_BUDGET,
   allocateDispatchBudget,
@@ -743,6 +752,7 @@ export async function publishPriorities(
   let zeroYieldReceipts = 0;
   const allOutcomes: Outcome[] = [];
   const allDispatches: Dispatch[] = [];
+  const measuredPlans: Plan[] = [];
   const partyRoutes = new Set<string>();
   const untriedUnitsByRoute = new Map<string, number>();
   const gapAcc = createGapDiagnosticsAccumulator();
@@ -812,6 +822,7 @@ export async function publishPriorities(
         }
         const feedback = await statePlan(ctx, code, version, day, offices, proofs);
         await bucket.putJson(planKey(code), feedback.plan, PlanSchema);
+        measuredPlans.push(feedback.plan);
         gapAcc.addParserDiagnostics(code, feedback.localDiagnostics);
         if (code !== 'US') {
           try {
@@ -1105,6 +1116,7 @@ export async function publishPriorities(
   }
   const totalCost =
     Math.round(diagnostics.byMethod.reduce((sum, row) => sum + row.totalCost, 0) * 10_000) / 10_000;
+  const readerRepairs = summarizeReaderRepairs(measuredPlans, 25);
   const engineHealth = {
     version,
     day,
@@ -1115,6 +1127,8 @@ export async function publishPriorities(
     rejectedReceipts,
     zeroYieldReceipts,
     totalCost,
+    reader_repair: readerRepairs.reader_repair,
+    readerRepairs,
     starvedRoutes: starvedByRoute.size,
     dispatchBudget: dispatchMetrics.budget,
     allocatedTotal: dispatchMetrics.allocatedTotal,
@@ -1263,12 +1277,24 @@ export async function publishPriorities(
     '',
     '### Collection decisions',
     '',
-    'Each plan contains up to 2,000 office and field examples. Credits count distinct roster placements and office page or contact observations matched to proof in a full publication over 90 days. Rejections are capacity conflicts. Pending means a matching supported publication is still needed. These are collection signals before loading. The crawl, discovery and local plans can reprioritize eligible work. No requests are added. Owner and search counts request review only.',
+    'Each plan contains up to 2,000 office and field examples. Credits count distinct roster placements and office page or contact observations matched to proof in a full publication over 90 days. Rejections are capacity conflicts. Pending means a matching supported publication is still needed. These are collection signals before loading. The crawl, discovery and local plans can reprioritize eligible work. No requests are added. Owner, reader-repair and search counts request review only.',
     '',
-    '| Scope | Examples | Credits | Rejected | Pending | Regressions | Flat fields for two editions | Access review | Search review |',
-    '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
+    '| Scope | Examples | Credits | Rejected | Pending | Regressions | Flat fields for two editions | Access review | Reader repair | Broken readers | Search review |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|',
     ...reports,
   );
+  if (readerRepairs.reader_repair > 0) {
+    lines.push(
+      '',
+      '#### Broken readers (reader-repair)',
+      '',
+      `Broken directory readers recorded across measured scopes: ${String(readerRepairs.reader_repair)} across ${String(readerRepairs.states)} states (format=${String(readerRepairs.byReason.format)}, not_found=${String(readerRepairs.byReason.not_found)}${readerRepairs.byReason.unknown > 0 ? `, unknown=${String(readerRepairs.byReason.unknown)}` : ''}).`,
+      '',
+      '| State | Directory | Failure reason |',
+      '|---|---|---|',
+      ...readerRepairs.top.map((entry) => `| ${entry.state} | ${entry.source} | ${entry.reason} |`),
+    );
+  }
   lines.push(...resultsLines);
   if (disputes.length)
     lines.push(
