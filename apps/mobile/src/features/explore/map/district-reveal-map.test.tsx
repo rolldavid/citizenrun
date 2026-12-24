@@ -13,7 +13,7 @@ import type { LngLatBounds, MapPadding, MapSurfaceProps } from '@/platform/map';
 import { mapFake } from '@/test/platform/map';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { size, space } from '@/ui/tokens';
+import { size, rule, space } from '@/ui/tokens';
 
 import {
   FIXTURE_REVEAL_CITY,
@@ -460,6 +460,25 @@ describe('DistrictRevealMap', () => {
     const block = screen.getByTestId(`${TEST_ID}-loading`);
     expect(block.style.animationName).toBe('');
     expect(['', '1']).toContain(block.style.opacity);
+  });
+
+  it('the keyboard ring is drawn inside the box, for the keyboard only', () => {
+    draw();
+    ready();
+    const ringId = `${TEST_ID}-focus-ring`;
+    expect(screen.queryByTestId(ringId)).toBeNull();
+    act(() => {
+      mapFake.emitFocus({ focused: true, keyboard: true });
+    });
+    expect(screen.getByTestId(ringId).style.borderTopWidth).toBe(`${String(rule.focus)}px`);
+    act(() => {
+      mapFake.emitFocus({ focused: true, keyboard: false });
+    });
+    expect(screen.queryByTestId(ringId)).toBeNull();
+    act(() => {
+      mapFake.emitFocus({ focused: false, keyboard: false });
+    });
+    expect(screen.queryByTestId(ringId)).toBeNull();
   });
 
   it('attribution', () => {

@@ -29,7 +29,7 @@ import type {
 } from '@/platform/map';
 import { usePulse } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
-import { radius, size } from '@/ui/tokens';
+import { radius, rule, size } from '@/ui/tokens';
 
 import { boundsAtMaxZoom } from './home-bounds';
 import { buildRevealLayers } from './layers';
@@ -108,6 +108,8 @@ export function DistrictRevealMap({
   /** True once a ready surface has been looked at: only that first look jumps. */
   const seenReady = useRef(false);
   const [status, setStatus] = useState<Status>('loading');
+  // MAP-input: the canvas is a Tab stop, so the map says when the keyboard is on it.
+  const [focus, setFocus] = useState({ focused: false, keyboard: false });
   const pulse = usePulse(true);
 
   const data = useMemo<MapFeatureCollection>(
@@ -233,6 +235,7 @@ export function DistrictRevealMap({
             accessibilityLabel={t('explore:map.label')}
             testID={testID}
             handleRef={surface}
+            onFocusChange={setFocus}
             onStatus={onStatus}
           />
         </View>
@@ -257,6 +260,13 @@ export function DistrictRevealMap({
           style={[COVER, { backgroundColor: theme.color.well }, pulse]}
         />
       )}
+      {focus.focused && focus.keyboard ? (
+        <View
+          testID={`${testID}-focus-ring`}
+          pointerEvents="none"
+          style={[COVER, { borderWidth: rule.focus, borderColor: theme.color.focusRing }]}
+        />
+      ) : null}
     </View>
   );
 }
