@@ -83,14 +83,23 @@ async function advance(ms: number): Promise<void> {
 }
 
 function mount(
-  options: { me?: Partial<Me>; presentation?: 'screen' | 'dialog'; onClose?: () => void } = {},
+  options: {
+    me?: Partial<Me>;
+    presentation?: 'screen' | 'dialog';
+    onClose?: () => void;
+    onEnded?: () => void;
+    inFront?: () => boolean;
+  } = {},
 ) {
   writeMeToCache(queryClient.get(), fixtureMe({ ...ESTABLISHED, ...options.me }));
   const presentation = options.presentation ?? 'screen';
   return renderHookWithClient(() =>
-    useCreateViewModel(
-      options.onClose === undefined ? { presentation } : { presentation, onClose: options.onClose },
-    ),
+    useCreateViewModel({
+      presentation,
+      ...(options.onClose === undefined ? {} : { onClose: options.onClose }),
+      ...(options.onEnded === undefined ? {} : { onEnded: options.onEnded }),
+      ...(options.inFront === undefined ? {} : { inFront: options.inFront() }),
+    }),
   );
 }
 
@@ -407,6 +416,64 @@ describe('useCreateViewModel', () => {
     expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
   });
 
+  it('a discard while the slides are made stops the work, and nothing comes back', async () => {
+    let finish: () => void = () => undefined;
+    const prepare = upload.preparePhoto.bind(upload);
+    const spy = vi.spyOn(upload, 'preparePhoto').mockImplementation(async (item, opts) => {
+      await new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      return prepare(item, opts);
+    });
+    const onEnded = vi.fn();
+    const hook = mount({ onEnded });
+    await choose(hook, picked([photo(1)]));
+    act(() => {
+      hook.result.current.onNext();
+    });
+    act(() => {
+      hook.result.current.onBack();
+    });
+    act(() => {
+      hook.result.current.onDiscard();
+    });
+    expect(spy.mock.calls[0]?.[1].signal?.aborted).toBe(true);
+    expect(onEnded).toHaveBeenCalledTimes(1);
+    finish();
+    await advance(0);
+    expect(hook.result.current).toMatchObject({ stage: 'pick', media: [], failure: null });
+    spy.mockRestore();
+  });
+
+  it("the caption of the post being sent is not the next one's draft", async () => {
+    const first = mount();
+    await toDetails(first);
+    act(() => {
+      first.result.current.onCaptionChange('The first');
+    });
+    act(() => {
+      first.result.current.onPost('The first');
+    });
+    first.unmount();
+    expect(storage.get('draft:post')?.text).toBe('The first');
+    expect(mount().result.current.draftCaption).toBe('');
+  });
+
+  it('a screen that comes back to the front with nothing made reads the draft again', async () => {
+    let inFront = true;
+    const hook = mount({ inFront: () => inFront });
+    expect(hook.result.current.draftCaption).toBe('');
+    inFront = false;
+    hook.rerender();
+    // As "Try again" does on a post that could not be processed.
+    storage.set('draft:post', { text: 'The failed one', savedAt: NOW.toISOString() });
+    inFront = true;
+    hook.rerender();
+    expect(hook.result.current.draftCaption).toBe('The failed one');
+    await choose(hook, picked([photo(1)]));
+    expect(hook.result.current.draftCaption).toBe('The failed one');
+  });
+
   it('leaving without posting releases the picks and keeps the draft', async () => {
     storageFake.seed({ 'draft:post': { text: 'A kept caption', savedAt: NOW.toISOString() } });
     const hook = mount();
@@ -521,7 +588,7 @@ describe('useCreateViewModel', () => {
     });
   });
 
-  it('the dialog takes a drop until the details, and in the editor it adds', async () => {
+  it('the dialog hears a drop on every stage, adds it in the editor and lets it go on the details', async () => {
     const screen = mount();
     expect(uploadFake.calls).toEqual([{ op: 'useFileDrop', enabled: false }]);
     screen.unmount();
@@ -543,7 +610,15 @@ describe('useCreateViewModel', () => {
     });
     await advance(0);
     expect(dialog.result.current.stage).toBe('details');
-    expect(ops('useFileDrop').at(-1)).toEqual({ op: 'useFileDrop', enabled: false });
+    // Nobody listening would leave the file to the browser, which opens it in the app's place.
+    expect(ops('useFileDrop').at(-1)).toEqual({ op: 'useFileDrop', enabled: true });
+    const freed = ops('release').length;
+    act(() => {
+      uploadFake.emitDrop(picked([photo(3)]));
+    });
+    expect(ops('release')).toHaveLength(freed + 1);
+    expect(dialog.result.current).toMatchObject({ stage: 'details', failure: null });
+    expect(dialog.result.current.media).toHaveLength(2);
   });
 
   it('paused posting disables choosing', () => {
@@ -699,6 +774,33 @@ describe('the post studio', () => {
     await next(hook);
     expect(hook.result.current).toMatchObject({ stage: 'crop', failure: 'prepare_failed' });
     expect(ops('release')).toHaveLength(1);
+  });
+
+  it('leaving while the slides are made stops the work and frees what was made', async () => {
+    const signals: (AbortSignal | undefined)[] = [];
+    let finish: () => void = () => undefined;
+    const prepare = upload.preparePhoto.bind(upload);
+    const spy = vi.spyOn(upload, 'preparePhoto').mockImplementation(async (item, opts) => {
+      signals.push(opts.signal);
+      const outcome = await prepare(item, opts);
+      await new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      return outcome;
+    });
+    const hook = mount();
+    await choose(hook, picked([photo(1), photo(2), photo(3)]));
+    await next(hook);
+    expect(signals.map((signal) => signal?.aborted)).toEqual([false]);
+    const freed = ops('release').length;
+
+    hook.unmount();
+    expect(signals[0]?.aborted).toBe(true);
+    finish();
+    await advance(0);
+    // The first photo's file is freed, beside the picked ones, and the other two are never begun.
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(ops('release').length).toBe(freed + 2);
   });
 
   it("a new account's slide may not hold a link", async () => {

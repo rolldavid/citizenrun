@@ -9,6 +9,8 @@ import {
   SafeUrlSchema,
 } from '@citizenrun/shared';
 import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
+import { boardSelectionBasis } from '../../crawlers/parsers/bodies/board-size.ts';
+import type { BoardSizeUnitKind } from '../../crawlers/parsers/bodies/board-size.ts';
 import { valueInQuote } from '../../extract/grounding.ts';
 import type { Fact } from '../../lib/facts.ts';
 import { checkPay, checkSeats } from '../../lib/plausibility.ts';
@@ -236,11 +238,66 @@ export function applyCharterOffices(input: CharterOfficesInput): CharterOfficesO
   };
 }
 
-const BODY_PAGE_GRADUATABLE_TYPES: ReadonlySet<string> = new Set([
+const BODY_PAGE_GENERAL_TYPES: ReadonlySet<string> = new Set([
   'city-council',
   'county-commission',
   'township-board',
 ]);
+
+const BODY_PAGE_SCHOOL_TYPES: ReadonlySet<string> = new Set([
+  'school-board',
+  'community-college-board',
+]);
+
+const BODY_PAGE_SPECIAL_DISTRICT_TYPES: ReadonlySet<string> = new Set([
+  'water-district-board',
+  'fire-district-board',
+  'hospital-district-board',
+  'transit-board',
+  'public-power-board',
+  'soil-water-conservation-board',
+  'special-district-other',
+]);
+
+const BODY_PAGE_GRADUATABLE_TYPES: ReadonlySet<string> = new Set([
+  ...BODY_PAGE_GENERAL_TYPES,
+  ...BODY_PAGE_SCHOOL_TYPES,
+  ...BODY_PAGE_SPECIAL_DISTRICT_TYPES,
+]);
+
+function boardKindOf(officeTypeId: string): BoardSizeUnitKind {
+  if (officeTypeId === 'county-commission') return 'county';
+  if (officeTypeId === 'township-board') return 'township';
+  if (BODY_PAGE_SCHOOL_TYPES.has(officeTypeId)) return 'school_district';
+  if (BODY_PAGE_SPECIAL_DISTRICT_TYPES.has(officeTypeId)) return 'special_district';
+  return 'city';
+}
+
+/**
+ * Proves a school board or special-district board is publicly elected before graduating its
+ * placeholder seat count from a body page. Never graduates an appointed board or a board whose
+ * quotes describe appointment.
+ */
+function isProvenElectedBoard(
+  office: BOffice,
+  ref: OfficeRefRow | undefined,
+  facts: readonly Fact[],
+): boolean {
+  if (BODY_PAGE_GENERAL_TYPES.has(office.office_type_id)) return true;
+  const kind = boardKindOf(office.office_type_id);
+  let quoteSaysElected = false;
+  for (const fact of facts) {
+    const quote = fact.evidence.quote;
+    if (quote === null) continue;
+    const basis = boardSelectionBasis(kind, quote);
+    if (basis.appointed.length > 0) return false;
+    if (basis.elected.length > 0) quoteSaysElected = true;
+  }
+  const hasPublicSchedule =
+    ref !== undefined && ref.schedule !== null && !/no_public_election/i.test(ref.schedule);
+  const hasDerivedCycle = ref?.derived_cycle !== null && ref?.derived_cycle !== undefined;
+  return hasPublicSchedule || hasDerivedCycle || quoteSaysElected;
+}
 
 function uniqueVerifiedFact(
   facts: readonly Fact[],
@@ -279,10 +336,11 @@ function uniqueVerifiedFact(
 }
 
 /**
- * Graduates still-`placeholder: true` municipal or county governing-body offices (`city-council`,
- * `county-commission`, `township-board`) whose official body page (from `s09-local` facts) states
- * a single, unambiguous, quote-verified `body_size` (and optional `term_years`). Never overrides a
- * non-placeholder office or guesses on conflicting facts. Pure.
+ * Graduates still-`placeholder: true` governing-body offices (`city-council`, `county-commission`,
+ * `township-board`, `school-board`, and elected special-district boards) whose official body page
+ * (from `s09-local` facts) states a single, unambiguous, quote-verified `body_size` (and optional
+ * `term_years`). School and special-district boards graduate only when proven elected and never
+ * when appointed. Never overrides a non-placeholder office or guesses on conflicting facts. Pure.
  */
 export function applyBodyPagePlaceholders(input: {
   readonly facts: readonly Fact[];
@@ -308,6 +366,7 @@ export function applyBodyPagePlaceholders(input: {
     return { offices: input.offices, officeRefs: input.officeRefs, replaced: 0 };
   }
 
+  const refBySlug = new Map(input.officeRefs.map((ref) => [ref.slug, ref]));
   const updatedBySlug = new Map<string, BOffice>();
   let replaced = 0;
 
@@ -317,6 +376,9 @@ export function applyBodyPagePlaceholders(input: {
     }
     const officeFacts = byOffice.get(office.slug);
     if (officeFacts === undefined) return office;
+    if (!isProvenElectedBoard(office, refBySlug.get(office.slug), officeFacts)) {
+      return office;
+    }
     const size = uniqueVerifiedFact(
       officeFacts,
       'body_size',

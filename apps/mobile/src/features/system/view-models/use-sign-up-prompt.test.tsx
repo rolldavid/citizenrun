@@ -10,7 +10,11 @@ import {
   takePendingAction,
 } from '@/lib/pending-action';
 import type { AccountAction } from '@/lib/pending-action';
-import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import {
+  resetSessionPresence,
+  setSessionCheckFailed,
+  setSessionPresence,
+} from '@/lib/session-state';
 import { chosenSignUpMethod, resetSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
@@ -146,7 +150,7 @@ describe('useSignUpPrompt', () => {
       await waitFor(() => {
         expect(screen.queryByTestId('signup.prompt')).toBeNull();
       });
-      // The modal gives the focus back in an effect that runs after it has left the page.
+      // The dialog gives the focus back in a task of its own, after it has left the page.
       await waitFor(() => {
         expect(document.activeElement).toBe(button);
       });
@@ -277,6 +281,25 @@ describe('useSignUpPrompt', () => {
       expect(pendingActionResult()?.status).toBe('done');
     });
     expect(screen.queryByTestId('signup.prompt')).toBeNull();
+  });
+
+  it('asks as of a visitor when nobody can say who is here, and acts if an account answers', async () => {
+    stub.use([{ method: 'POST', path: `/v1/offices/${ID}/follow`, reply: json(200, {}) }]);
+    press(draw(FOLLOW));
+    act(() => {
+      setSessionCheckFailed(true);
+    });
+    expect(await screen.findByTestId('signup.prompt')).toBeDefined();
+    expect(stub.requests).toEqual([]);
+    act(() => {
+      setSessionPresence('present');
+    });
+    await waitFor(() => {
+      expect(pendingActionResult()).toMatchObject({ action: FOLLOW, status: 'done' });
+    });
+    await waitFor(() => {
+      expect(screen.queryByTestId('signup.prompt')).toBeNull();
+    });
   });
 
   it('opens Create, a comment and nothing of their own account for a person with one', () => {

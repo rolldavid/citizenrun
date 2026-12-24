@@ -51,7 +51,8 @@ const ACCOUNT_ENTRIES: readonly RailEntryId[] = [
   'profile',
 ];
 /** A visitor's: only what works without an account. */
-const VISITOR_ENTRIES: readonly RailEntryId[] = ['explore', 'search', 'method'];
+const VISITOR_ENTRIES: readonly RailEntryId[] = ['explore', 'search'];
+const VISITOR_METHOD_ENTRIES: readonly RailEntryId[] = [...VISITOR_ENTRIES, 'method'];
 const NO_ENTRIES: readonly RailEntryId[] = [];
 
 // Above the content beside it, so a tooltip that is wider than the rail is not drawn under it.
@@ -394,7 +395,9 @@ export function Rail({
     viewer.kind === 'unknown'
       ? NO_ENTRIES
       : viewer.kind === 'visitor'
-        ? VISITOR_ENTRIES
+        ? viewer.onHowWeCount === null
+          ? VISITOR_ENTRIES
+          : VISITOR_METHOD_ENTRIES
         : ACCOUNT_ENTRIES;
   // On a settings page the Settings row is where the person is, not the tab it was opened from.
   const current = viewer.kind === 'account' && viewer.inSettings ? null : active;
@@ -435,7 +438,7 @@ export function Rail({
       return;
     }
     if (item === 'method') {
-      if (viewer.kind === 'visitor') viewer.onHowWeCount();
+      if (viewer.kind === 'visitor') viewer.onHowWeCount?.();
       return;
     }
     // C-AppShell's handler sends the reselect signal, so the rail sends none itself.

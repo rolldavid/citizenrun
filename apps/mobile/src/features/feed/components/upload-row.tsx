@@ -26,6 +26,16 @@ const DISCARD: ViewStyle = { alignSelf: 'flex-start' };
 
 type Upload = NonNullable<PostUploadViewModel>;
 
+/** What is being done to the post on its way. */
+export function uploadSentence(
+  upload: Exclude<Upload, { status: 'failed' }>,
+  t: TFunction,
+): string {
+  return upload.status === 'preparing'
+    ? t('common:device.upload.preparingVideo')
+    : t('post:upload.progress', { current: upload.current, total: upload.total });
+}
+
 /** The post that was not sent: why, a way to send it again where one can succeed, and a way out. */
 function UploadFailed({
   upload,
@@ -82,11 +92,7 @@ export function UploadRow({ upload }: { upload: PostUploadViewModel }): JSX.Elem
     case 'preparing':
       return (
         <View testID={TEST_IDS.row}>
-          <UploadProgress
-            value={upload.fraction}
-            max={1}
-            text={t('common:device.upload.preparingVideo')}
-          />
+          <UploadProgress value={upload.fraction} max={1} text={uploadSentence(upload, t)} />
         </View>
       );
     case 'uploading':
@@ -95,7 +101,7 @@ export function UploadRow({ upload }: { upload: PostUploadViewModel }): JSX.Elem
           <UploadProgress
             value={upload.sentBytes}
             max={upload.totalBytes}
-            text={t('post:upload.progress', { current: upload.current, total: upload.total })}
+            text={uploadSentence(upload, t)}
           />
         </View>
       );

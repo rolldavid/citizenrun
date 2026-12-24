@@ -1,6 +1,10 @@
 import { ActivityIcon } from './activity';
 import { ActivityFilledIcon } from './activity-filled';
+import { AlignCenterIcon } from './align-center';
+import { AlignLeftIcon } from './align-left';
+import { AlignRightIcon } from './align-right';
 import { ArrowIcon } from './arrow';
+import { ArrowLeftIcon } from './arrow-left';
 import { BackIcon } from './back';
 import { BlockIcon } from './block';
 import { BookmarkIcon } from './bookmark';
@@ -10,6 +14,7 @@ import { CameraIcon } from './camera';
 import { CheckIcon } from './check';
 import { ChevronDownIcon } from './chevron-down';
 import { ChevronRightIcon } from './chevron-right';
+import { ChevronUpIcon } from './chevron-up';
 import { ClockIcon } from './clock';
 import { CloseIcon } from './close';
 import { CoinsIcon } from './coins';
@@ -40,6 +45,7 @@ import { MessagesIcon } from './messages';
 import { MessagesFilledIcon } from './messages-filled';
 import { MinusIcon } from './minus';
 import { MoreIcon } from './more';
+import { MoveIcon } from './move';
 import { MuteIcon } from './mute';
 import { NearIcon } from './near';
 import { PeopleIcon } from './people';
@@ -56,13 +62,16 @@ import { SearchIcon } from './search';
 import { SendIcon } from './send';
 import { SettingsIcon } from './settings';
 import { ShareIcon } from './share';
+import { SlidesIcon } from './slides';
 import { SoundIcon } from './sound';
 import { StarIcon } from './star';
 import { StarFilledIcon } from './star-filled';
 import { TagIcon } from './tag';
+import { TextIcon } from './text';
 import { TrashIcon } from './trash';
+import { TurnLeftIcon } from './turn-left';
+import { TurnRightIcon } from './turn-right';
 import { WarningIcon } from './warning';
-import { ChevronUpIcon } from './chevron-up';
 import { SortIcon } from './sort';
 import { LogOutIcon } from './log-out';
 import { MoonIcon } from './moon';
@@ -123,6 +132,16 @@ export const ICONS = {
   tag: TagIcon,
   camera: CameraIcon,
   image: ImageIcon,
+  // The post studio
+  text: TextIcon,
+  move: MoveIcon,
+  alignLeft: AlignLeftIcon,
+  alignCenter: AlignCenterIcon,
+  alignRight: AlignRightIcon,
+  turnLeft: TurnLeftIcon,
+  turnRight: TurnRightIcon,
+  slides: SlidesIcon,
+  arrowLeft: ArrowLeftIcon,
   // Map and places
   map: MapIcon,
   grid: GridIcon,

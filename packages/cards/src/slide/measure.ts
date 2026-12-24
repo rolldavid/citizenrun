@@ -2,7 +2,7 @@ import { SLIDE_FONTS } from '@citizenrun/shared/slide';
 import type { SlideFontId } from '@citizenrun/shared/slide';
 import { CAP_HEIGHT } from '../canvas.ts';
 import type { FaceMetrics } from '../layout-text.ts';
-import { faceAdvances } from '../layout-text.ts';
+import { faceAdvances, faceMetrics } from '../layout-text.ts';
 import slideMetrics from './font-metrics.json' with { type: 'json' };
 
 // The width of a person's words. Unlike a card's text they may hold any character: an emoji, a
@@ -110,4 +110,19 @@ export function measureSlideText(text: string, font: SlideFontId, size: number):
 export function slideCapHeight(font: SlideFontId): number {
   const own = METRICS[SLIDE_FONTS[font].file];
   return own === undefined ? CAP_HEIGHT : own.capHeight / own.unitsPerEm;
+}
+
+/** The height a system gives a line of a face when it is asked for none, in em. */
+export function slideFaceHeight(font: SlideFontId): number {
+  const { ascent, descent, unitsPerEm } = METRICS[SLIDE_FONTS[font].file] ?? faceMetrics('bold');
+  return (ascent - descent) / unitsPerEm;
+}
+
+/**
+ * How far below its place in a text field a line of the drawing stands, in em. A field stands a line
+ * by the face's ascent and descent; the drawing stands its capitals in the middle of the step.
+ */
+export function slideFieldDrop(font: SlideFontId): number {
+  const { ascent, descent, unitsPerEm } = METRICS[SLIDE_FONTS[font].file] ?? faceMetrics('bold');
+  return (slideCapHeight(font) - (ascent + descent) / unitsPerEm) / 2;
 }

@@ -12,7 +12,7 @@ import {
   SourceKeySchema,
 } from '@citizenrun/shared';
 import { z } from 'zod';
-import { StaggerGroupSchema } from '../../templates/schema.ts';
+import { StaggerGroupSchema, TermStartRuleSchema } from '../../templates/schema.ts';
 
 /**
  * The cycle an office is elected on when no rule cites its years (D-923, D-942 O-A, D-1016 A2):
@@ -107,6 +107,8 @@ export const OfficeRefRowSchema = z.strictObject({
   // two forms, `precinct` on a voting district and `county` the stand-in it replaces; absent on
   // every other office. Never a bundle field.
   ramp: z.enum(['precinct', 'county']).optional(),
+  // Cited statutory or constitutional term-start rule; absent or null when not cited.
+  term_start: TermStartRuleSchema.nullable().optional(),
 });
 export type OfficeRefRow = z.infer<typeof OfficeRefRowSchema>;
 

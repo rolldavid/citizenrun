@@ -1583,7 +1583,7 @@ const NO_LIST_FILTERS: OfficeListFilters = {
 };
 
 /** Whether a filter other than the search text narrows the list. */
-function narrows(filters: OfficeListFilters): boolean {
+export function narrows(filters: OfficeListFilters): boolean {
   return (
     filters.issueIds !== null ||
     filters.levels !== null ||
@@ -1598,8 +1598,13 @@ function narrows(filters: OfficeListFilters): boolean {
   );
 }
 
+/** Whether the walk of a sort's index answers every filter of the list. */
+export function onlyIssues(filters: OfficeListFilters): boolean {
+  return filters.q === null && !narrows({ ...filters, issueIds: null });
+}
+
 /** The office's type and jurisdiction, each joined only for a filter that reads it. */
-function filterJoins(filters: OfficeListFilters): SQL {
+export function filterJoins(filters: OfficeListFilters): SQL {
   const type = sql`join office_types t on t.id = o.office_type_id`;
   const jurisdiction = sql`join jurisdictions j on j.id = o.jurisdiction_id`;
   return sql`${filters.levels === null ? sql`` : type}
@@ -1644,13 +1649,33 @@ const LIST_TEXT_HITS = 30_000;
  */
 type TextRead = 'first' | 'matches' | null;
 
-/** The ids of the states' offices that match the typed words, at most LIST_TEXT_HITS of them by the words. */
-function textHits(q: string, states: readonly string[]): SQL {
+/**
+ * The ids of the states' offices that match the typed words, at most `most` of them by the words.
+ * The list's other filters, and `also`, a test of the office `o`, are asked of each office before it
+ * counts, so that the limit never drops one that the list holds.
+ */
+export function textHits(
+  q: string,
+  states: readonly string[],
+  filters: OfficeListFilters,
+  todayPagoPago: string,
+  also: SQL = sql`true`,
+  most: number = LIST_TEXT_HITS,
+): SQL {
+  const tests = sql.join(
+    [
+      ...officeListFilterSql({ ...filters, minImpact: null, q: null }, todayPagoPago, sql`null`),
+      also,
+    ],
+    sql` and `,
+  );
   // index: offices_search, offices_title_near
-  return sql`(select h.id from offices h
-              where h.search @@ websearch_to_tsquery('english', ${q}) and h.retired_at is null
-                and h.state = any(${sql.param(states)}::char(2)[])
-              limit ${LIST_TEXT_HITS})
+  return sql`(select o.id from offices o
+              ${filterJoins(filters)}
+              where o.search @@ websearch_to_tsquery('english', ${q}) and o.retired_at is null
+                and not o.placeholder
+                and o.state = any(${sql.param(states)}::char(2)[]) and ${tests}
+              limit ${most})
              union
              select h.id from offices h where h.title % ${q} and h.retired_at is null`;
 }
@@ -1714,7 +1739,7 @@ function narrowedPageSql(
             ${limit}`;
   const hits =
     text === 'matches' && filters.q !== null
-      ? sql`with hits as materialized (${textHits(filters.q, input.states)}) `
+      ? sql`with hits as materialized (${textHits(filters.q, input.states, filters, todayPagoPago)}) `
       : sql``;
   // index: offices_list, office_issues_list, office_issues_pkey, user_issues_pkey, jurisdictions_pkey
   return sql`${hits}select o.id, o.k, false as p, o.next_filing_deadline::text as "nextFilingDeadline",
@@ -1764,7 +1789,7 @@ function orderedPageSql(input: RankedPageInput, key: SortKey, viewer: OfficeList
 /** The offices of a list's own order that are walked on the sort's index before the whole list is read. */
 const LIST_WALK = 60_000;
 /** The same for a filter that needs the offices' rows, and the most of those rows that are read. */
-const LIST_WALK_BATCH = { offices: 20_000, rows: 2_500 } as const;
+export const LIST_WALK_BATCH = { offices: 20_000, rows: 2_500 } as const;
 
 /**
  * The first `most.rows` listed offices in the order of a score sort, of the filters' issues when they name
@@ -1823,6 +1848,26 @@ function walkSql(
 }
 
 /**
+ * The first offices of a score sort by their stored bound (PB-12), of the filters' issues when they name
+ * any; no other filter is applied. `bound` is 100 × the stored value.
+ */
+export async function walkedOffices(
+  db: Db | Tx,
+  input: Omit<RankedPageInput, 'viewer' | 'limit'> & { sort: OfficeListScoreSort },
+  most: { offices: number; rows: number } = LIST_WALK_BATCH,
+): Promise<{ id: string; bound: number | null }[]> {
+  const key = sortKeyOf(input.sort, input.todayPagoPago, 'ranked', SINGLE_ISSUE);
+  const rows = await db.execute<{ id: string; k: string | null }>(
+    walkSql({ ...input, limit: most.rows }, key, boundExpr(input.sort), most),
+    'objects',
+  );
+  return rows.map((row) => {
+    const k = numberKey(row.k);
+    return { id: row.id, bound: k === null ? null : 100 * k };
+  });
+}
+
+/**
  * The page of a narrowed list by a score sort when its first offices hold a full one, else null. A page
  * that is full here is the page: every office before its last one was tested.
  */
@@ -1839,7 +1884,7 @@ async function walkedPage(
   const bound = boundExpr(sort);
   const columns = sql`false as p, o.next_filing_deadline::text as "nextFilingDeadline", j.timezone,
                       null::int as total`;
-  if (filters.q === null && !narrows({ ...filters, issueIds: null })) {
+  if (onlyIssues(filters)) {
     // index: offices_pkey, jurisdictions_pkey
     const rows = await db.execute<OfficeListDbRow>(
       sql`select x.id, x.k, ${columns}
@@ -1851,10 +1896,7 @@ async function walkedPage(
     );
     return rows.length > limit ? rows : null;
   }
-  const first = await db.execute<{ id: string }>(
-    walkSql(input, key, bound, LIST_WALK_BATCH),
-    'objects',
-  );
+  const first = await walkedOffices(db, { ...input, sort });
   if (first.length <= limit) {
     return null;
   }

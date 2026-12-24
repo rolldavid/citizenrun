@@ -2,6 +2,7 @@
 // deadline notices, roster names and notice candidates built from the findings files of the
 // state's current text units, those the `units` file of `s06-crawl` lists, and the conflicts of its
 // page values with the earlier stages' values. Rebuilt by every collect run.
+import { gunzipSync } from 'node:zlib';
 import { ACT_ON_FIELDS, HOLDER_DETAIL_FIELDS } from '@citizenrun/ai';
 import type { ExtractionField } from '@citizenrun/ai';
 import { looksPersonal, nameKey, parseName } from '@citizenrun/shared';
@@ -17,6 +18,8 @@ import {
 import type { OfficeSeats } from '../extract/conflicts.ts';
 import { readFindings } from '../extract/findings-file.ts';
 import type { Finding, FindingsFile } from '../extract/findings-file.ts';
+import { isQuoteGrounded, textKeys } from '../extract/grounding.ts';
+import type { TextKeys } from '../extract/grounding.ts';
 import {
   cleanHolderName,
   holderDetailColumns,
@@ -41,6 +44,7 @@ import type {
   PageIndexRow,
   UnitRow,
 } from '../extract/stage6-files.ts';
+import { bucketKeys } from '../lib/bucket.ts';
 import { canonicalJson } from '../lib/confidence.ts';
 import type { EvidenceKind } from '../lib/confidence.ts';
 import { FactSchema } from '../lib/facts.ts';
@@ -49,8 +53,17 @@ import { StageOutputMismatchError } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from './shared/stage-io.ts';
 
+export type PreviousExtractOutputs = {
+  readonly facts: readonly Fact[];
+  readonly notices: readonly NoticeRow[];
+  readonly holders: readonly HolderRow[];
+  readonly candidates: readonly CandidateFindingRow[];
+};
+
 export type ExtractInput = {
   readonly state: string;
+  /** Run date (`YYYY-MM-DD`); used to expire holders whose term_end has already passed. */
+  readonly today?: string;
   readonly units: readonly UnitRow[];
   /** By url. */
   readonly pageIndex: ReadonlyMap<string, PageIndexRow>;
@@ -58,10 +71,14 @@ export type ExtractInput = {
   readonly findingsA: ReadonlyMap<string, FindingsFile>;
   /** By unit_sha256. */
   readonly findingsB: ReadonlyMap<string, FindingsFile>;
-  /** By unit_sha256: the local model's files, which stand in for pass B (D-287). */
+  /** By unit_sha256: the local model's files, which stand in for pass B. */
   readonly findingsL: ReadonlyMap<string, LocalFindingsFile>;
   /** By office slug: the seat counts the vacancy rule reads (stages 2 and 4). */
   readonly offices: ReadonlyMap<string, OfficeSeats>;
+  /** Previous extract outputs for this state, used to preserve still-grounded facts on changed pages. */
+  readonly previousOutputs?: PreviousExtractOutputs;
+  /** Stored text by unit_sha256 for waiting text units that may carry forward grounded facts. */
+  readonly unitTexts?: ReadonlyMap<string, string>;
 };
 
 export type ExtractOutputs = {
@@ -288,6 +305,7 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
     readonly row: HolderRow;
     readonly nameKey: string;
     readonly pageKind: UnitRow['page_kind'];
+    readonly carried: boolean;
   }[] = [];
   const candidates: CandidateFindingRow[] = [];
   const extracted = new Set<string>();
@@ -303,12 +321,24 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
     }
   }
 
+  const extractedShas = new Set<string>();
+  const waitingByUrl = new Map<string, { readonly unit: UnitRow; readonly keys: TextKeys }[]>();
+
   for (const [sha, { unit, jurisdictions }] of units) {
     const a = input.findingsA.get(sha);
     if (a === undefined) {
       for (const key of jurisdictions) queued.add(key);
+      if (unit.content === 'text') {
+        const text = input.unitTexts?.get(sha);
+        if (text !== undefined && text !== '') {
+          const list = waitingByUrl.get(unit.url) ?? [];
+          list.push({ unit, keys: textKeys(text) });
+          waitingByUrl.set(unit.url, list);
+        }
+      }
       continue;
     }
+    extractedShas.add(sha);
     for (const key of jurisdictions) extracted.add(key);
     if (a.status !== 'ok') {
       continue;
@@ -421,9 +451,10 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
             rawDetails.seat_label !== undefined || rawDetails.term_end !== undefined
               ? rawDetails
               : holderDetailColumns(details, refId, cleaned);
+          const termCutoff = input.today ?? checkedAt.slice(0, 10);
           if (
             detailCols.term_end !== undefined &&
-            detailCols.term_end < checkedAt.slice(0, detailCols.term_end.length)
+            detailCols.term_end < termCutoff.slice(0, detailCols.term_end.length)
           ) {
             bump(counts, 'holder_term_expired');
             continue;
@@ -447,6 +478,7 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
             },
             nameKey: key,
             pageKind: unit.page_kind,
+            carried: false,
           });
         }
       }
@@ -464,13 +496,131 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
     }
   }
 
+  // When a page changed and its new text units wait in the model queue, carry forward previous
+  // findings for the same URL whose quote still grounds verbatim in the new text, preserving the
+  // original checked_at date without making any model call.
+  if (input.previousOutputs !== undefined && waitingByUrl.size > 0) {
+    const matchUnit = (url: string, quote: string): UnitRow | null => {
+      const entries = waitingByUrl.get(url);
+      if (entries === undefined) return null;
+      for (const entry of entries) {
+        if (isQuoteGrounded(quote, entry.keys)) return entry.unit;
+      }
+      return null;
+    };
+    const emittedFacts = new Set(
+      facts.map((fact) =>
+        JSON.stringify([
+          fact.table,
+          fact.key,
+          fact.field,
+          fact.evidence.source_url,
+          canonicalJson(fact.value),
+        ]),
+      ),
+    );
+    for (const fact of input.previousOutputs.facts) {
+      const url = fact.evidence.source_url;
+      if (url === null || !waitingByUrl.has(url)) continue;
+      if (fact.evidence.kind === 'scanned' || fact.evidence.quote === null) continue;
+      const key = JSON.stringify([
+        fact.table,
+        fact.key,
+        fact.field,
+        url,
+        canonicalJson(fact.value),
+      ]);
+      if (emittedFacts.has(key)) continue;
+      if (matchUnit(url, fact.evidence.quote) !== null) {
+        facts.push(fact);
+        emittedFacts.add(key);
+        bump(counts, 'carried_facts');
+      } else {
+        bump(counts, 'carried_dropped');
+      }
+    }
+    for (const row of input.previousOutputs.notices) {
+      if (!waitingByUrl.has(row.url) || row.evidence_kind === 'scanned') continue;
+      if (extractedShas.has(row.unit_sha256)) continue;
+      const matched = matchUnit(row.url, row.quote);
+      if (matched !== null) {
+        notices.push({ ...row, unit_sha256: matched.unit_sha256 });
+        bump(counts, 'carried_notices');
+      } else {
+        bump(counts, 'carried_dropped');
+      }
+    }
+    for (const row of input.previousOutputs.holders) {
+      if (!waitingByUrl.has(row.url) || row.evidence_kind === 'scanned') continue;
+      if (extractedShas.has(row.unit_sha256)) continue;
+      if (
+        row.term_end !== undefined &&
+        input.today !== undefined &&
+        row.term_end < input.today.slice(0, row.term_end.length)
+      ) {
+        bump(counts, 'carried_term_expired');
+        continue;
+      }
+      const matched = matchUnit(row.url, row.quote);
+      if (matched === null) {
+        bump(counts, 'carried_dropped');
+        continue;
+      }
+      const parsed = parseName(row.name, 'first_last');
+      const key = nameKey(parsed.first, parsed.last);
+      if (key === null) continue;
+      const keepSeat =
+        row.seat_label !== undefined &&
+        row.seat_quote !== undefined &&
+        matchUnit(row.url, row.seat_quote) !== null;
+      const keepTermEnd =
+        row.term_end !== undefined &&
+        row.term_end_quote !== undefined &&
+        matchUnit(row.url, row.term_end_quote) !== null;
+      const carriedRow: HolderRow = {
+        office_key: row.office_key,
+        name: row.name,
+        unit_sha256: matched.unit_sha256,
+        url: row.url,
+        quote: row.quote,
+        evidence_kind: row.evidence_kind,
+        checked_at: row.checked_at,
+        ...(keepSeat ? { seat_label: row.seat_label, seat_quote: row.seat_quote } : {}),
+        ...(keepTermEnd ? { term_end: row.term_end, term_end_quote: row.term_end_quote } : {}),
+      };
+      rawHolders.push({
+        row: carriedRow,
+        nameKey: key,
+        pageKind: matched.page_kind,
+        carried: true,
+      });
+      bump(counts, 'carried_holders');
+    }
+    const emittedCandidates = new Set(
+      candidates.map((row) => JSON.stringify([row.office_slug, row.name, row.page_url])),
+    );
+    for (const row of input.previousOutputs.candidates) {
+      if (!waitingByUrl.has(row.page_url)) continue;
+      const key = JSON.stringify([row.office_slug, row.name, row.page_url]);
+      if (emittedCandidates.has(key)) continue;
+      if (matchUnit(row.page_url, row.quote) !== null) {
+        candidates.push(row);
+        emittedCandidates.add(key);
+        bump(counts, 'carried_candidates');
+      } else {
+        bump(counts, 'carried_dropped');
+      }
+    }
+  }
+
   // Deduplicate cleaned holders by (office_key, nameKey), preferring non-scanned, roster pages
   // and rows carrying seat or term-end details. When an office's roster page(s) fit its seat count
   // and notice pages alone push it over capacity, drop the notice-only extras.
   const pageKindRank = (kind: UnitRow['page_kind']): number =>
     kind === 'roster' ? 3 : kind === 'site' ? 2 : kind === 'notice' ? 1 : 0;
   const holderRank = (item: (typeof rawHolders)[number]): number =>
-    (item.row.evidence_kind === 'scanned' ? 0 : 100) +
+    (item.row.evidence_kind === 'scanned' ? 0 : 1000) +
+    (item.carried ? 0 : 100) +
     pageKindRank(item.pageKind) * 10 +
     (item.row.seat_label !== undefined ? 2 : 0) +
     (item.row.term_end !== undefined ? 1 : 0);
@@ -495,8 +645,29 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
     byOffice.set(item.row.office_key, list);
   }
   const holders: HolderRow[] = [];
-  for (const [officeKey, items] of byOffice) {
+  for (const [officeKey, rawItems] of byOffice) {
     const seats = input.offices.get(officeKey)?.seats ?? null;
+    const rawNonScanned = rawItems.filter((item) => item.row.evidence_kind !== 'scanned');
+    const freshNonScanned = rawNonScanned.filter((item) => !item.carried);
+    let items = rawItems;
+    if (freshNonScanned.length > 0 && rawNonScanned.some((item) => item.carried)) {
+      let newestFreshCheckedAt = freshNonScanned[0]?.row.checked_at ?? '';
+      for (const item of freshNonScanned) {
+        if (item.row.checked_at > newestFreshCheckedAt) {
+          newestFreshCheckedAt = item.row.checked_at;
+        }
+      }
+      const overCapacityWithFresh =
+        seats !== null && rawNonScanned.length > seats && freshNonScanned.length <= seats;
+      items = rawItems.filter((item) => {
+        if (!item.carried || item.row.evidence_kind === 'scanned') return true;
+        if (item.row.checked_at < newestFreshCheckedAt || overCapacityWithFresh) {
+          bump(counts, 'carried_superseded');
+          return false;
+        }
+        return true;
+      });
+    }
     const nonScanned = items.filter((item) => item.row.evidence_kind !== 'scanned');
     const rosterItems = nonScanned.filter((item) => item.pageKind === 'roster');
     const hasNotice = nonScanned.some((item) => item.pageKind === 'notice');
@@ -616,6 +787,67 @@ async function localFindingsOf(
   return files;
 }
 
+/** Reads a state's previous `s06-extract` outputs; missing or unreadable files read as empty. */
+async function previousOutputsOf(ctx: RunContext, state: string): Promise<PreviousExtractOutputs> {
+  const safeLoad = async <T>(
+    name: string,
+    schema: Parameters<typeof loadStageRows<T>>[4],
+  ): Promise<readonly T[]> => {
+    try {
+      return (await loadStageRows(ctx, 's06-extract', state, name, schema)) ?? [];
+    } catch (error) {
+      if (error instanceof StageFileInvalid || error instanceof StageOutputMismatchError) {
+        return [];
+      }
+      throw error;
+    }
+  };
+  return {
+    facts: await safeLoad(S06_EXTRACT_FILES.facts, FactSchema),
+    notices: await safeLoad(S06_EXTRACT_FILES.notices, NoticeRowSchema),
+    holders: await safeLoad(S06_EXTRACT_FILES.holders, HolderRowSchema),
+    candidates: await safeLoad(S06_EXTRACT_FILES.candidates, CandidateFindingRowSchema),
+  };
+}
+
+/** Stored texts of waiting units whose URL appears in `previousOutputs`, by unit hash. */
+async function waitingUnitTextsOf(
+  ctx: RunContext,
+  units: readonly UnitRow[],
+  findingsA: ReadonlyMap<string, FindingsFile>,
+  previousOutputs: PreviousExtractOutputs,
+): Promise<ReadonlyMap<string, string>> {
+  const urls = new Set<string>();
+  for (const fact of previousOutputs.facts) {
+    if (fact.evidence.source_url !== null) urls.add(fact.evidence.source_url);
+  }
+  for (const row of previousOutputs.notices) urls.add(row.url);
+  for (const row of previousOutputs.holders) urls.add(row.url);
+  for (const row of previousOutputs.candidates) urls.add(row.page_url);
+  const hashes = [
+    ...new Set(
+      units
+        .filter(
+          (unit) =>
+            unit.content === 'text' && !findingsA.has(unit.unit_sha256) && urls.has(unit.url),
+        )
+        .map((unit) => unit.unit_sha256),
+    ),
+  ];
+  const texts = new Map<string, string>();
+  for await (const { row: sha, result: bytes } of fileGroups(
+    hashes,
+    (sha) => sha,
+    (sha) => ctx.bucket.getBytes(bucketKeys.textCache(sha)),
+    16,
+  )) {
+    if (bytes !== null) {
+      texts.set(sha, gunzipSync(bytes).toString('utf8'));
+    }
+  }
+  return texts;
+}
+
 /** The stage module; a units file being rewritten fails `units_busy` and keeps the last output. */
 export function makeS06Extract(): StageModule {
   return {
@@ -649,14 +881,26 @@ export function makeS06Extract(): StageModule {
         throw error;
       }
       const officeInputs = await readOfficeInputs(ctx, state);
+      const findingsA = await findingsOf(ctx, units, 'A');
+      const hasWaitingText = units.some(
+        (unit) => unit.content === 'text' && !findingsA.has(unit.unit_sha256),
+      );
+      const previousOutputs = hasWaitingText ? await previousOutputsOf(ctx, state) : undefined;
+      const unitTexts =
+        previousOutputs !== undefined
+          ? await waitingUnitTextsOf(ctx, units, findingsA, previousOutputs)
+          : undefined;
       const built = buildExtractOutputs({
         state,
+        today: ctx.today,
         units,
         pageIndex: await readPageIndex(ctx.bucket, state),
-        findingsA: await findingsOf(ctx, units, 'A'),
+        findingsA,
         findingsB: await findingsOf(ctx, units, 'B'),
         findingsL: await localFindingsOf(ctx, units),
         offices: officeSeats(officeInputs),
+        ...(previousOutputs === undefined ? {} : { previousOutputs }),
+        ...(unitTexts === undefined ? {} : { unitTexts }),
       });
       const conflicts = conflictRows(
         built.facts,

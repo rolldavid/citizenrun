@@ -31,6 +31,12 @@ const digests = new Map([
 export function txCourtPeriod(day: string) {
   return day >= '2026-12-20' && day < '2027-01-01';
 }
+export function txDistrictCourtPeriod(day: string) {
+  return day >= '2026-12-20' && day < '2028-11-07';
+}
+export function txStatutoryCourtPeriod(day: string) {
+  return day >= '2026-12-20' && day < '2028-11-07';
+}
 export type Role = 'County Judge' | 'County Clerk' | 'District Clerk';
 type Page = readonly PdfItem[];
 type RecordLine = { county: string; role: Role; holder: HolderName | null; url: string };

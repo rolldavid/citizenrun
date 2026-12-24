@@ -3,7 +3,7 @@ import { newId } from '@citizenrun/shared';
 import { File, Paths } from 'expo-file-system';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactElement } from 'react';
-import { PixelRatio, StyleSheet, View } from 'react-native';
+import { PixelRatio, Platform, StyleSheet, View } from 'react-native';
 import { Image, Svg } from 'react-native-svg';
 
 import { createCaptureQueue, readCapture } from './capture';
@@ -138,6 +138,7 @@ export const slideImage: SlideImageModule = {
   release: (image: SlideImage) => {
     dropFile(cacheFile(new File(image.uri)));
   },
+  lift: (face, line) => (Platform.OS === 'ios' ? Math.max((face - line) / 2, 0) : 0),
   Host,
 };
 

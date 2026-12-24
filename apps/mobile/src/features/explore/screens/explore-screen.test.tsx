@@ -18,7 +18,7 @@ import { resetRouterMock, routerCalls, setScreenFocused } from '@/test/router-mo
 import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 import type * as ToastModule from '@/ui/components/toast';
 
-import { loadExploreMapParts } from '../components/explore-map-loader';
+import * as mapLoader from '../components/explore-map-loader';
 import { EXPLORE_TEST_IDS } from '../components/explore-test-ids';
 import { resetWideMap } from '../components/wide-map-session';
 import { FIXTURE_EXPLORE_NOW } from '../view-models/__fixtures__/explore-offices';
@@ -338,7 +338,7 @@ beforeAll(async () => {
   // The map sheet is a part of a chunk of its own; the screen draws it once that has loaded.
   await loadGestureParts();
   // So is the map: the pane draws its loading state until the map's code has loaded.
-  await loadExploreMapParts();
+  await mapLoader.loadExploreMapParts();
 });
 
 beforeEach(() => {
@@ -461,9 +461,12 @@ describe('ExploreScreenView', () => {
       expect(nameOf(link)).toBe(
         cell.post.media[0]?.kind === 'video' ? 'Video by Ames Fixture' : 'Photo by Ames Fixture',
       );
-      // Nothing stands over the photo: no word, no count, no badge and no icon.
+      // Nothing stands over a single photo: no word, no count, no badge and no icon. A video has
+      // its one mark.
       expect(link.textContent).toBe('');
-      expect(link.querySelector('svg')).toBeNull();
+      expect(link.querySelectorAll('svg')).toHaveLength(
+        cell.post.media[0]?.kind === 'video' || cell.post.media.length > 1 ? 1 : 0,
+      );
       expect(within(link).queryAllByRole('button')).toHaveLength(0);
     }
     // An author with no name is named by the handle.
@@ -491,7 +494,7 @@ describe('ExploreScreenView', () => {
     }
   });
 
-  it('a video cell shows its poster and no play mark', async () => {
+  it('a video cell shows its poster and one small mark', async () => {
     const vm = fixtures.exploreGrid;
     draw(vm);
     const grid = gridAt(COMPACT[0]);
@@ -508,8 +511,10 @@ describe('ExploreScreenView', () => {
     expect(picture.getAttribute('data-uri')).toBe(media.display.thumb?.url);
     expect(picture.getAttribute('data-uri')).not.toBe(media.display.url);
     expect(link.querySelector('video')).toBeNull();
-    // No play mark and no duration: the cell is its picture alone, hidden from a screen reader.
-    expect(link.querySelector('svg')).toBeNull();
+    // One mark at the corner and no duration; the picture is hidden from a screen reader.
+    const mark = within(grid).getByTestId(`${cellId(video)}-mark`);
+    expect([...link.querySelectorAll('svg')].every((drawn) => mark.contains(drawn))).toBe(true);
+    expect(link.querySelectorAll('svg')).toHaveLength(1);
     expect(link.textContent).toBe('');
     expect(picture.closest('[aria-hidden="true"]')).not.toBeNull();
     expect(nameOf(link)).toBe('Video by Ames Fixture');
@@ -612,6 +617,18 @@ describe('ExploreScreenView', () => {
     expect(screen.getByTestId(EXPLORE_TEST_IDS.mapNotice).textContent).toContain(
       'No connection. The map loads when you are back online.',
     );
+  });
+
+  it('offers to load the map again when its code did not arrive', () => {
+    const retry = vi.fn<() => void>();
+    vi.spyOn(mapLoader, 'useExploreMapLoad').mockReturnValue({ parts: null, failed: true, retry });
+    draw(fixtures.exploreMap);
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.map)).toBeNull();
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.mapNotice).textContent).toContain(
+      "The map didn't load.",
+    );
+    fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.mapRetry));
+    expect(retry).toHaveBeenCalledTimes(1);
   });
 
   it('draws the map from the view-model', () => {
@@ -1101,8 +1118,11 @@ describe('ExploreScreenView', () => {
       expect(within(list).getAllByRole('progressbar').length).toBeGreaterThanOrEqual(3);
       expect(screen.queryByTestId(EXPLORE_TEST_IDS.searchEmpty)).toBeNull();
     }
-    draw(withSearch(fixtures.exploreSearchEmpty, { status: 'error' }));
+    const onRetry = vi.fn<() => void>();
+    draw(withSearch(fixtures.exploreSearchEmpty, { status: 'error', onRetry }));
     expect(screen.getByRole('alert').textContent).toContain(t('errors:internal'));
+    fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.searchRetry));
+    expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
   it('says what to search for where the field has room for the whole sentence', () => {

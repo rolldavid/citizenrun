@@ -1275,6 +1275,20 @@ describe('the settle value', () => {
     expect(renderHook(() => useSettleValue(64)).result.current.value.get()).toBe(64);
   });
 
+  it('a settle asked for as the component goes does not run on after it', () => {
+    vi.useFakeTimers();
+    const { result, unmount } = renderHook(() => useSettleValue(0), { wrapper: under(false) });
+    const { settle, value } = result.current;
+    act(() => {
+      scheduleOnUI(settle, 64, 'snap');
+    });
+    unmount();
+    vi.advanceTimersByTime(ONE_FRAME_MS * 4);
+    const stopped = value.get();
+    vi.advanceTimersByTime(ONE_FRAME_MS * 20);
+    expect(value.get()).toBe(stopped);
+  });
+
   it('settle under reduced motion is immediate', async () => {
     vi.useFakeTimers();
     const onDone = vi.fn();

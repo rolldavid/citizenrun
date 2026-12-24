@@ -28,13 +28,31 @@ describe('the post fixtures', () => {
   it('are the states of the create screen', () => {
     expect(Object.keys(createFixtures).sort()).toEqual(
       [
-        'createPick',
-        'createPickDialog',
-        'createPickDragging',
+        'createStart',
+        'createStartDialog',
+        'createStartDragging',
         'createPicking',
-        'createCropOne',
-        'createCropMany',
-        'createCropPreparing',
+        'createTextNew',
+        'createTextIdle',
+        'createTextSelected',
+        'createTextTyping',
+        'createTextSnapped',
+        'createTurning',
+        'createBin',
+        'createTextPosition',
+        'createTextLong',
+        'createTextEdge',
+        'createTextFull',
+        'createBoxLimit',
+        'createEmptySlideNotice',
+        'createTextRemovedToast',
+        'createPhotoOne',
+        'createPhotoMany',
+        'createStripDragging',
+        'createStripFull',
+        'createPhotoText',
+        'createSquare',
+        'createPreparing',
         'createDetails',
         'createDetailsVideo',
         'createDetailsTags',
@@ -58,8 +76,8 @@ describe('the post fixtures', () => {
   });
 
   it('show the create stages with their media', () => {
-    expect(createFixtures.createCropMany.media).toHaveLength(4);
-    expect(createFixtures.createDetails.media).toHaveLength(3);
+    expect(createFixtures.createDetails.studio.slides.map((slide) => slide.kind)).toContain('text');
+    expect(createFixtures.createStripFull.studio.slides).toHaveLength(10);
     expect(createFixtures.createDetails.draftCaption).toHaveLength(140);
     expect(createFixtures.createDetailsTags.tags).toHaveLength(3);
     expect(createFixtures.createTagLimit.tags).toHaveLength(5);
@@ -79,7 +97,7 @@ describe('the post fixtures', () => {
         label: 'Fixture Candidate Lee',
       },
     ]);
-    expect(createFixtures.createPickDialog).toMatchObject({
+    expect(createFixtures.createStartDialog).toMatchObject({
       presentation: 'dialog',
       capabilities: { drop: true },
     });
@@ -91,7 +109,13 @@ describe('the post fixtures', () => {
     expect(createFixtures.createFailedTooManyPhotos.onAddMore).toBeNull();
     for (const fixture of Object.values(createFixtures)) {
       for (const item of fixture.media) {
-        expect(item.previewUri.startsWith('/dev-fixtures/')).toBe(true);
+        // A slide of words has no file: it is drawn from its design.
+        const drawn = fixture.studio.slides.some(
+          (slide) => slide.id === item.id && slide.kind === 'text',
+        );
+        expect(drawn ? item.previewUri === '' : item.previewUri.startsWith('/dev-fixtures/')).toBe(
+          true,
+        );
       }
     }
   });

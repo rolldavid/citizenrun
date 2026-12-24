@@ -6,6 +6,7 @@ import type * as NativeIndex from './index.native';
 import type * as WebIndex from './index.web';
 import type { CropRect, PickedPhoto, PickedVideo } from './types';
 import { readVideoMetadata } from './web-media';
+import type * as WebPhoto from './web-photo';
 
 type Op = [string, ...unknown[]];
 
@@ -294,24 +295,105 @@ describe('preparePhoto on phones', () => {
   });
 });
 
+/** One canvas of the web: what was drawn on it and how each encode answers. */
+type CanvasStub = {
+  width: number;
+  height: number;
+  getContext: () => unknown;
+  toBlob: (done: (blob: Blob | null) => void, type: string, quality: number) => void;
+  toDataURL: (type: string, quality: number) => string;
+};
+
 describe('preparePhoto on the web', () => {
+  /** How `toBlob` answers: with a picture, with none, never, or only when `late` is called. */
+  let answer: 'picture' | 'none' | 'never' | 'late' = 'picture';
+  let late: () => void = () => undefined;
+  let dataUrl = '';
+  let natural: { width: number; height: number } | null = null;
+  let sizes: number[] = [];
+  let encodes: unknown[][] = [];
+  let drawn: unknown[][] = [];
+  let canvases: CanvasStub[] = [];
+  let made: string[] = [];
+  let handed: Blob[] = [];
   let revoked: string[] = [];
 
+  const JPEG_BYTES = 'fixture jpeg';
+
+  function picture(size: number): Blob {
+    const blob = new Blob([JPEG_BYTES], { type: 'image/jpeg' });
+    Object.defineProperty(blob, 'size', { value: size });
+    return blob;
+  }
+
+  function canvasStub(): CanvasStub {
+    const canvas: CanvasStub = {
+      width: 300,
+      height: 150,
+      getContext: () => ({
+        drawImage: (...args: unknown[]) => {
+          drawn.push([...args.slice(1), canvas.width, canvas.height]);
+        },
+      }),
+      toBlob: (done, type, quality) => {
+        encodes.push(['toBlob', type, quality]);
+        const blob = picture(sizes.shift() ?? 400_000);
+        if (answer === 'picture') done(blob);
+        if (answer === 'none') done(null);
+        if (answer === 'late') {
+          late = () => {
+            done(blob);
+          };
+        }
+      },
+      toDataURL: (type, quality) => {
+        encodes.push(['toDataURL', type, quality]);
+        return dataUrl;
+      },
+    };
+    canvases.push(canvas);
+    return canvas;
+  }
+
+  /** The browser's image element: it loads at `natural`, or fails when that is null. */
+  class ImageStub {
+    onload: () => void = () => undefined;
+    onerror: () => void = () => undefined;
+    naturalWidth = natural?.width ?? 0;
+    naturalHeight = natural?.height ?? 0;
+    set src(_uri: string) {
+      queueMicrotask(() => {
+        if (natural === null) this.onerror();
+        else this.onload();
+      });
+    }
+  }
+
   beforeEach(() => {
-    lab.scheme = 'blob:fixture/';
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((uri: string) =>
-        Promise.resolve(new Response(new Uint8Array(lab.sizeOf.get(uri) ?? 0))),
-      ),
-    );
+    answer = 'picture';
+    dataUrl = `data:image/jpeg;base64,${btoa(JPEG_BYTES)}`;
+    natural = { width: LANDSCAPE.width, height: LANDSCAPE.height };
+    sizes = [];
+    encodes = [];
+    drawn = [];
+    canvases = [];
+    made = [];
+    handed = [];
     revoked = [];
+    vi.stubGlobal('document', { createElement: canvasStub });
+    vi.stubGlobal('Image', ImageStub);
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+      if (blob instanceof Blob) handed.push(blob);
+      made.push(`blob:fixture/${String(made.length + 1)}`);
+      return made[made.length - 1] ?? '';
+    });
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation((uri: string) => {
       revoked.push(uri);
     });
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -321,43 +403,97 @@ describe('preparePhoto on the web', () => {
     return (await vi.importActual<typeof WebIndex>('./index.web')).upload;
   }
 
-  it('the same chain, measured from the blob', async () => {
-    lab.sizes = [9_000_000, 7_000_000];
+  /** Every canvas has given its memory back. */
+  function expectFreed(): void {
+    expect(canvases.map(({ width, height }) => [width, height])).toEqual(
+      canvases.map(() => [0, 0]),
+    );
+  }
+
+  it('cropped and resized in one drawing, encoded as JPEG, measured from the blob', async () => {
+    sizes = [9_000_000, 7_000_000];
     const upload = await webUpload();
     const outcome = await upload.preparePhoto(LANDSCAPE, { crop: CENTRED_SQUARE });
-    expect(lab.ops).toEqual([
-      ['manipulate', LANDSCAPE.previewUri],
-      ['crop', CENTRED_SQUARE],
-      ['resize', { width: 1080 }],
-      ['renderAsync'],
-      ['saveAsync', { format: 'jpeg', compress: 0.85 }],
-      ['saveAsync', { format: 'jpeg', compress: 0.7 }],
+    expect(drawn).toEqual([[250, 0, 1500, 1500, 0, 0, 1080, 1080, 1080, 1080]]);
+    expect(encodes).toEqual([
+      ['toBlob', 'image/jpeg', 0.85],
+      ['toBlob', 'image/jpeg', 0.7],
     ]);
-    expect(revoked).toEqual(['blob:fixture/fixture-out-1.jpg']);
-    expect(outcome).toMatchObject({
+    expect(outcome).toEqual({
       kind: 'ready',
-      file: { size: 7_000_000, previewUri: 'blob:fixture/fixture-out-2.jpg' },
+      file: {
+        kind: 'photo',
+        contentType: 'image/jpeg',
+        size: 7_000_000,
+        width: 1080,
+        height: 1080,
+        durationMs: null,
+        previewUri: 'blob:fixture/1',
+      },
     });
+    expectFreed();
 
     if (outcome.kind === 'ready') {
       upload.release([outcome.file]);
       upload.release([outcome.file]);
     }
-    expect(revoked).toEqual(['blob:fixture/fixture-out-1.jpg', 'blob:fixture/fixture-out-2.jpg']);
+    expect(revoked).toEqual(['blob:fixture/1']);
+  });
+
+  it('whole and never enlarged', async () => {
+    natural = { width: 600, height: 451 };
+    const upload = await webUpload();
+    const outcome = await upload.preparePhoto(LANDSCAPE, { crop: null });
+    expect(drawn).toEqual([[0, 0, 600, 451, 0, 0, 600, 451, 600, 451]]);
+    expect(outcome).toMatchObject({ kind: 'ready', file: { width: 600, height: 451 } });
+  });
+
+  it('a toBlob that is late is answered for by an encode at once, and then ignored', async () => {
+    vi.useFakeTimers();
+    answer = 'late';
+    const upload = await webUpload();
+    const preparing = upload.preparePhoto(LANDSCAPE, { crop: null });
+    await vi.advanceTimersByTimeAsync(399);
+    expect(encodes).toEqual([['toBlob', 'image/jpeg', 0.85]]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(encodes).toEqual([
+      ['toBlob', 'image/jpeg', 0.85],
+      ['toDataURL', 'image/jpeg', 0.85],
+    ]);
+    const outcome = await preparing;
+    expect(outcome).toMatchObject({
+      kind: 'ready',
+      file: { contentType: 'image/jpeg', size: JPEG_BYTES.length, previewUri: 'blob:fixture/1' },
+    });
+    await expect(handed[0]?.text()).resolves.toBe(JPEG_BYTES);
+
+    late();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(made).toEqual(['blob:fixture/1']);
+    expectFreed();
+  });
+
+  it('a toBlob that answers in time leaves no second encode behind', async () => {
+    vi.useFakeTimers();
+    const upload = await webUpload();
+    await upload.preparePhoto(LANDSCAPE, { crop: null });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(encodes).toEqual([['toBlob', 'image/jpeg', 0.85]]);
   });
 
   it('too large on the web', async () => {
-    lab.sizes = [PHOTO_MAX_BYTES + 1, PHOTO_MAX_BYTES + 1];
+    sizes = [PHOTO_MAX_BYTES + 1, PHOTO_MAX_BYTES + 1];
     const upload = await webUpload();
     await expect(upload.preparePhoto(LANDSCAPE, { crop: null })).resolves.toEqual({
       kind: 'rejected',
       reason: 'photo_too_large',
     });
-    expect(revoked).toEqual(['blob:fixture/fixture-out-1.jpg', 'blob:fixture/fixture-out-2.jpg']);
+    expect(made).toEqual([]);
+    expectFreed();
   });
 
   it('cannot decode on the web', async () => {
-    lab.renderFails = true;
+    natural = null;
     const upload = await webUpload();
     await expect(upload.preparePhoto(LANDSCAPE, { crop: null })).resolves.toEqual({
       kind: 'rejected',
@@ -365,31 +501,80 @@ describe('preparePhoto on the web', () => {
     });
   });
 
-  it('releases the rendered image and its context, whatever the outcome', async () => {
+  it('cannot encode on the web, at once or late', async () => {
+    const failed = { kind: 'failed', code: 'upload.encode_failed' };
     const upload = await webUpload();
-    await upload.preparePhoto(LANDSCAPE, { crop: CENTRED_SQUARE });
-    expect(lab.released.sort()).toEqual(['context', 'image']);
+    answer = 'none';
+    await expect(upload.preparePhoto(LANDSCAPE, { crop: null })).resolves.toEqual(failed);
 
-    lab.released = [];
-    lab.sizes = [PHOTO_MAX_BYTES + 1, PHOTO_MAX_BYTES + 1];
-    lab.saves = 0;
-    await upload.preparePhoto(LANDSCAPE, { crop: null });
-    expect(lab.released.sort()).toEqual(['context', 'image']);
-
-    lab.released = [];
-    lab.saveFails = true;
-    await upload.preparePhoto(LANDSCAPE, { crop: null });
-    expect(lab.released.sort()).toEqual(['context', 'image']);
-
-    lab.released = [];
-    lab.renderFails = true;
-    await upload.preparePhoto(LANDSCAPE, { crop: null });
-    expect(lab.released).toEqual(['context']);
+    vi.useFakeTimers();
+    answer = 'never';
+    // What a browser answers for a canvas it cannot encode, and for a type it does not know.
+    for (const empty of ['data:,', `data:image/png;base64,${btoa('png')}`]) {
+      dataUrl = empty;
+      const preparing = upload.preparePhoto(LANDSCAPE, { crop: null });
+      await vi.advanceTimersByTimeAsync(400);
+      await expect(preparing).resolves.toEqual(failed);
+    }
+    expect(made).toEqual([]);
+    expectFreed();
   });
 
-  it('web loads the manipulator on demand', () => {
-    expect(webSource).toContain("import('expo-image-manipulator')");
-    expect(webSource).not.toContain("from 'expo-image-manipulator'");
+  it('cancelled before it starts, while it is decoded and while it is encoded', async () => {
+    vi.useFakeTimers();
+    answer = 'late';
+    const upload = await webUpload();
+    const before = AbortSignal.abort();
+    await expect(upload.preparePhoto(LANDSCAPE, { crop: null, signal: before })).resolves.toEqual({
+      kind: 'cancelled',
+    });
+    expect(canvases).toEqual([]);
+
+    const decoding = new AbortController();
+    const first = upload.preparePhoto(LANDSCAPE, { crop: null, signal: decoding.signal });
+    decoding.abort();
+    await expect(first).resolves.toEqual({ kind: 'cancelled' });
+    expect(encodes).toEqual([]);
+
+    const encoding = new AbortController();
+    const second = upload.preparePhoto(LANDSCAPE, { crop: null, signal: encoding.signal });
+    await vi.advanceTimersByTimeAsync(100);
+    expect(encodes).toHaveLength(1);
+    encoding.abort();
+    await expect(second).resolves.toEqual({ kind: 'cancelled' });
+    late();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(encodes).toHaveLength(1);
+    expect(made).toEqual([]);
+    expectFreed();
+  });
+
+  it('a drawing of the app is encoded once and decoded never', async () => {
+    const upload = await webUpload();
+    const { offerCanvas, withdrawCanvas } = await vi.importActual<typeof WebPhoto>('./web-photo');
+    natural = null; // an image element would fail
+    const slide = canvasStub();
+    slide.width = 1080;
+    slide.height = 1350;
+    const uri = offerCanvas(slide as unknown as HTMLCanvasElement);
+    const item: PickedPhoto = { ...LANDSCAPE, previewUri: uri, width: 1080, height: 1350 };
+    await expect(upload.preparePhoto(item, { crop: null })).resolves.toMatchObject({
+      kind: 'ready',
+      file: { width: 1080, height: 1350 },
+    });
+    expect(encodes).toEqual([['toBlob', 'image/jpeg', 0.85]]);
+    // It stays its owner's until it is withdrawn.
+    expect([slide.width, slide.height]).toEqual([1080, 1350]);
+    withdrawCanvas(uri);
+    withdrawCanvas(uri);
+    expectFreed();
+    await expect(upload.preparePhoto(item, { crop: null })).resolves.toMatchObject({
+      kind: 'rejected',
+    });
+  });
+
+  it('the web needs no image library', () => {
+    expect(webSource).not.toContain('expo-image-manipulator');
   });
 });
 

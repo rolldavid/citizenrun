@@ -60,7 +60,8 @@ function stateText(state: 'processing' | 'held' | 'removed' | 'failed', t: TFunc
 
 /**
  * What stands in a post's 4:5 box. A post that is not live draws its state and none of its media.
- * A video is its poster and its source; anything else is its photos, each named by who posted it.
+ * A video is its poster and its source; anything else is its photos, each named by the
+ * words on it, or by who posted it.
  */
 export function presentPostMedia(post: PostView, t: TFunction): PostMediaLook {
   if (post.status !== 'live') {
@@ -69,7 +70,7 @@ export function presentPostMedia(post: PostView, t: TFunction): PostMediaLook {
   const name = byline(post);
   const first = post.media[0];
   if (first?.kind === 'video') {
-    const { display } = first;
+    const { display, description } = first;
     // The poster, else the small copy of it; a video with neither shows its flat color.
     const picture = display.poster ?? display.thumb;
     return {
@@ -81,19 +82,20 @@ export function presentPostMedia(post: PostView, t: TFunction): PostMediaLook {
       },
       source: { key: display.key, url: display.url },
       durationMs: display.durationMs,
-      alt: t('post:media.videoAlt', { name }),
+      alt: description ?? t('post:media.videoAlt', { name }),
     };
   }
   const alt = t('post:media.alt', { name });
   return {
     kind: 'photos',
-    items: post.media.map(({ display }) => ({
+    items: post.media.map(({ display, description }) => ({
       key: display.key,
       url: display.url,
       width: display.width,
       height: display.height,
       blurhash: display.blurhash,
-      alt,
+      // The words a person put on the slide are what it says.
+      alt: description ?? alt,
     })),
   };
 }
@@ -132,7 +134,7 @@ export function presentPostActions(entry: PostEntry): PostActions | null {
 
 /**
  * C-PostCard's props for a post, in the feed and at the top of its own page. In the feed the
- * caption is cut at three lines and a line under it opens the comments; on the page the whole
+ * caption is cut at two lines and a line under it opens the comments; on the page the whole
  * caption is drawn and the card links nowhere. The first office a post tags is its tagged-office
  * row, and the tags after it are counted beside it.
  */
@@ -164,10 +166,11 @@ export function presentPostCard(
     // A post carries no running entry of its author.
     context: null,
     media: input.media,
+    pages: post.status === 'live' && post.media[0]?.kind !== 'video' ? post.media.length : 1,
     href: inFeed ? entry.href : null,
     actions: actionsOf(entry, place),
     caption: post.caption,
-    ...(inFeed ? { captionLines: 3 } : {}),
+    ...(inFeed ? { captionLines: 2 } : {}),
     taggedOffice:
       office === undefined
         ? null

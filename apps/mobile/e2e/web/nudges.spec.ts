@@ -186,19 +186,18 @@ test.describe('a member who acts', () => {
       await expect(page.getByTestId(feed.item).first()).toBeVisible();
       await expect(page.getByTestId(appbar.close)).toBeVisible();
       await closeAppBar(page);
-      let choose = page.getByTestId(post.fileInput);
+      const choose = page.getByTestId(post.fileInput);
       if (desktop) {
         await expect(nudge(page, 'right_rail')).toBeVisible();
         await page.getByTestId(shell.createOpenDesktop.id('post')).click();
         await expect(page.getByTestId(post.createDialog)).toBeVisible();
-        choose = page.getByTestId(post.dropZone);
       } else {
         await page.getByTestId(shell.createOpenPhone.id('post')).click();
         await expect.poll(() => new URL(page.url()).pathname).toBe('/create');
       }
       const [chooser] = await Promise.all([page.waitForEvent('filechooser'), choose.click()]);
       await chooser.setFiles(PHOTO_FILE);
-      await expect(page.getByTestId(post.cropper)).toBeVisible();
+      await expect(page.getByTestId(post.canvas)).toBeVisible();
       await page.getByTestId(post.cropConfirm).click();
       await page.getByTestId(post.captionField).fill(CAPTION);
 

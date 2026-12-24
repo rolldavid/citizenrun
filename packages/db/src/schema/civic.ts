@@ -358,6 +358,8 @@ export const officeIssues = pgTable(
       foreignColumns: [issues.id],
     }),
     check('office_issues_relevance_check', sql`${table.relevance} between 1 and 3`),
+    // It also holds office_id, so an issue's offices are weighed from this index alone. In
+    // office_issues_list the relevance would draw the read of one office's issues from the primary key.
     index('office_issues_issue').on(table.issueId, table.relevance.desc().nullsFirst()),
     index('office_issues_list').on(table.issueId, table.officeId),
   ],

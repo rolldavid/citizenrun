@@ -356,7 +356,7 @@ import {
 } from '../sources/state-local-rosters/ca-county.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
-import { mtaTargets, mtaSeats, mtaRotation, retainMta } from './local/mi-mta.ts';
+import { MTA_TERM_END, mtaTargets, mtaSeats, mtaRotation, retainMta } from './local/mi-mta.ts';
 import {
   isMta,
   mtaDays,
@@ -2604,6 +2604,7 @@ import {
 } from '../sources/state-local-rosters/in-iaswcd-swcd-websites.ts';
 import {
   FL_FAC_COMMISSIONERS,
+  flFacSeatCurrent,
   readFlFacCommissioners,
 } from '../sources/state-local-rosters/fl-fac-commissioners.ts';
 import {
@@ -4618,7 +4619,9 @@ export function placeDirectoryRows(input: {
     )
       continue;
     const status = input.outcomes?.[row.directory];
-    const carried = status !== undefined && interrupted.has(status);
+    const carried =
+      status !== undefined &&
+      (interrupted.has(status) || (isMta(row.directory) && status === 'format'));
     const original = input.retainedChecks?.[row.directory];
     const attemptedAt = input.attemptedAt?.[row.directory] ?? input.checkedAt;
     const checkedAt = carried ? (row.saved_at ?? original) : attemptedAt;
@@ -4665,10 +4668,11 @@ export function placeDirectoryRows(input: {
               ohioBatch4Source(row.directory) !== undefined ||
               ohioBatch7Source(row.directory) !== undefined ||
               ohioBatch8Source(row.directory) !== undefined)) ||
-          !(
-            Date.parse(input.today) - Date.parse(row.as_of ?? row.read_on) <=
-            ROSTER_REFRESH_DAYS * 86400000
-          ) ||
+          (!(isMta(row.directory) && input.today < MTA_TERM_END) &&
+            !(
+              Date.parse(input.today) - Date.parse(row.read_on) <=
+              ROSTER_REFRESH_DAYS * 86400000
+            )) ||
           (row.term_start !== null &&
             row.term_start > row.read_on.slice(0, row.term_start.length)) ||
           (row.council_term !== undefined && row.council_term.termEnd < input.today)))
@@ -4876,8 +4880,8 @@ export function placeDirectoryRows(input: {
       manual &&
       (unit?.state !== 'MO' ||
         unit.kind !== 'county' ||
-        !inManualPeriod(input.today) ||
-        !inManualPeriod(row.read_on) ||
+        !inManualPeriod(input.today, row.office_title ?? '', row.unit_name) ||
+        !inManualPeriod(row.read_on, row.office_title ?? '', row.unit_name) ||
         row.read_on > input.today ||
         (row.saved_at !== undefined &&
           (row.saved_at.slice(0, 10) !== row.read_on ||
@@ -4885,6 +4889,14 @@ export function placeDirectoryRows(input: {
         !row.source_url.startsWith(MO_MANUAL.url + '#page='))
     ) {
       noteDrop(row, 'manual_out_of_scope');
+      continue;
+    }
+    if (
+      row.directory === FL_FAC_COMMISSIONERS.key &&
+      row.name !== null &&
+      !flFacSeatCurrent(row.unit_name, row.office_title, row.seat, input.today)
+    ) {
+      noteDrop(row, 'directory_out_of_scope');
       continue;
     }
     const tennessee = row.directory === TN_COMPTROLLER.key || row.directory === TN_SHERIFFS.key;
@@ -7415,7 +7427,7 @@ async function runRosters(
             !txCountyPartyConfig(key) &&
             !txPartyBatch3Config(key) &&
             !txBatch4Config(key) &&
-            interrupted.has(read.kind) &&
+            (interrupted.has(read.kind) || (isMta(key) && read.kind === 'format')) &&
             at !== undefined &&
             previous.length > 0;
           if (keep) {

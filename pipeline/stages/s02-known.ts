@@ -55,6 +55,7 @@ import {
   payForRules,
   payInForce,
 } from '../pay/appropriations.ts';
+import { OHIO_LEGISLATURE_STATUTE, ohioLegislatorSalary } from '../pay/ohio-statutory.ts';
 import { PAY_EVIDENCE_FILE, payReceipts, payStamps } from '../pay/evidence.ts';
 import { loadLegislators, parseLegislatorsCsv } from '../sources/congress.ts';
 import type { Legislator } from '../sources/congress.ts';
@@ -332,7 +333,6 @@ function payColumns(
   }
   // A new term needs independent proof. An unpaid chamber also requires an
   // explicit, verified statement: missing salary evidence cannot establish zero.
-  const meta = citedMeta(out, path, pay);
   if (
     (next !== undefined ||
       hasSalarySeries(pay.source_url) ||
@@ -342,11 +342,28 @@ function payColumns(
   ) {
     return { columns: NO_PAY, fieldMeta: {} };
   }
+  let amountCents = pay.amount_cents;
+  let effectivePay = pay;
+  if (pay.source_url === OHIO_LEGISLATURE_STATUTE) {
+    const rate = ohioLegislatorSalary(pay.quote, today, chamber.office_type);
+    if (
+      state !== 'OH' ||
+      pay.kind !== 'salary' ||
+      pay.period !== 'year' ||
+      rate === null ||
+      rate.base2027 !== pay.amount_cents
+    ) {
+      return { columns: NO_PAY, fieldMeta: {} };
+    }
+    amountCents = rate.amount;
+    effectivePay = { ...pay, citation: rate.citation };
+  }
+  const meta = citedMeta(out, path, effectivePay);
   const annual =
     pay.period === 'year'
-      ? pay.amount_cents
+      ? amountCents
       : pay.period === 'month'
-        ? pay.amount_cents * MONTHS_PER_YEAR
+        ? amountCents * MONTHS_PER_YEAR
         : null;
   const fieldMeta: FieldMetaMap = {
     pay_kind: meta,
@@ -359,7 +376,7 @@ function payColumns(
   return {
     columns: {
       pay_kind: pay.kind,
-      pay_amount_cents: pay.amount_cents,
+      pay_amount_cents: amountCents,
       pay_period: pay.period,
       pay_annual_cents: annual,
     },
@@ -1388,6 +1405,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       pay_range: null,
       template_seats: draft.templateSeats,
       population: draft.population,
+      ...(draft.termStart === null ? {} : { term_start: draft.termStart.node.value }),
     } satisfies OfficeRefRow);
     // Without a rules module a congressional office takes its regular generals (step 4a).
     const congressional = federalOfficeOf(ref);

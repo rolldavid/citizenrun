@@ -6,18 +6,19 @@ import type { HostInstance, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { CommentEntry, PostData } from '@/features/post/view-models/post.types';
+import { useScreenFocused } from '@/lib/navigation';
 import { Avatar } from '@/ui/components/avatar';
 import { CommentRow } from '@/ui/components/comment-row';
 import { LazyComposer } from '@/ui/components/lazy-media-input';
-import { Link } from '@/ui/components/link';
 import { ListRow } from '@/ui/components/list-row';
 import { Notice } from '@/ui/components/notice';
 import { OfficeTile } from '@/ui/components/office-tile';
+import { Pressable } from '@/ui/components/pressable';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { rule, space } from '@/ui/tokens';
+import { radius, rule, size, space } from '@/ui/tokens';
 
 import type { MenuAnchor } from './post-menus';
 import { presentComment } from './present-comment';
@@ -120,6 +121,49 @@ export function TagRows({ tags }: { tags: PostData['tags'] }): JSX.Element | nul
   );
 }
 
+const CHIPS: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  columnGap: space.x2,
+  paddingBottom: space.x2,
+};
+const CHIP_ROOM: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const CHIP: ViewStyle = {
+  borderRadius: radius.full,
+  paddingVertical: space.x1,
+  paddingHorizontal: space.x3,
+};
+
+/** The post's tags as small chips, where a pane has no height for a row each: links to their pages. */
+export function TagChips({ tags }: { tags: PostData['tags'] }): JSX.Element | null {
+  const theme = useTheme();
+  if (tags.length === 0) {
+    return null;
+  }
+  return (
+    <View style={CHIPS}>
+      {tags.map(({ tag, href }) => (
+        <Pressable
+          key={`${tag.targetType}:${tag.id}`}
+          role="link"
+          href={href}
+          label={tag.label}
+          radius={radius.full}
+          testID={`post.tag-row-${tag.targetType}`}
+        >
+          <View style={CHIP_ROOM}>
+            <View style={[CHIP, { backgroundColor: theme.color.tintBlue }]}>
+              <Text role="meta" tone="onTintBlue" numberOfLines={1}>
+                {tag.label}
+              </Text>
+            </View>
+          </View>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 /** The heading of the comments with their count, and one line where there are none yet. */
 export function CommentsHeading({ data }: { data: PostData }): JSX.Element {
   const { t, locale } = usePostT();
@@ -146,27 +190,32 @@ export function CommentsHeading({ data }: { data: PostData }): JSX.Element {
   );
 }
 
+// As wide as its words, and so are its press target and its focus ring.
+const ASK: ViewStyle = { alignItems: 'flex-start' };
+
 /**
- * The line that asks a visitor to sign in, where a comment would be written. As a bar it stands at
- * the foot of the screen or of the pane, over a soft rule and clear of the bottom inset. In the
- * list it is the last line under the comments: a public page on the web keeps its one bar for the
- * public footer.
+ * The line that asks a visitor for an account, in place, where a comment would be written. As a bar
+ * it stands at the foot of the screen or of the pane, over a soft rule and clear of the bottom inset.
+ * In the list it is the last line under the comments: a public page on the web keeps its one bar for
+ * the public footer.
  */
 export function SignInLine({
-  href,
+  onPress,
   place,
 }: {
-  href: PostData['composer']['signInHref'];
+  onPress: () => void;
   place: 'bar' | 'list';
 }): JSX.Element {
   const { t } = usePostT();
   const theme = useTheme();
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
+  const words = t('post:comments.signIn');
   return (
     <View
       style={[
         SIGN_IN,
+        ASK,
         // The line keeps the gutter wherever it stands.
         { paddingHorizontal: layout.gutter },
         place === 'bar'
@@ -182,11 +231,33 @@ export function SignInLine({
           : null,
       ]}
     >
-      <Text role="caption" tone="secondary">
-        <Link href={href} testID="post.sign-in">
-          {t('post:comments.signIn')}
-        </Link>
-      </Text>
+      <Pressable
+        role="button"
+        label={words}
+        onPress={onPress}
+        feedback="none"
+        hover="none"
+        radius={radius.none}
+        testID="post.sign-in"
+      >
+        {({ hovered, focused }) => {
+          const thick = hovered || focused;
+          return (
+            <View
+              style={{
+                borderBottomWidth: thick ? rule.underlineHover : rule.underline,
+                borderBottomColor: theme.color.linkText,
+                // The room the thicker underline takes, so nothing moves when it thickens.
+                marginBottom: thick ? 0 : rule.underlineHover - rule.underline,
+              }}
+            >
+              <Text role="caption" tone="secondary">
+                {words}
+              </Text>
+            </View>
+          );
+        }}
+      </Pressable>
     </View>
   );
 }
@@ -196,10 +267,18 @@ export function SignInLine({
  * that sends it and is dropped when the comment is accepted. A refusal is said above the field.
  * Under a removed post the bar says comments are closed, and a visitor is asked to sign in.
  */
-export function PostComposer({ data }: { data: PostData }): JSX.Element {
+export function PostComposer({
+  data,
+  ground = 'page',
+}: {
+  data: PostData;
+  /** What the post stands on. */
+  ground?: 'page' | 'surface';
+}): JSX.Element {
   const { t } = usePostT();
   const layout = useBreakpoint();
   const { composer } = data;
+  const inFront = useScreenFocused();
   const [value, setValue] = useState('');
   // The field is cleared each time a comment is accepted.
   const [sent, setSent] = useState(composer.sentCount);
@@ -211,7 +290,7 @@ export function PostComposer({ data }: { data: PostData }): JSX.Element {
   }
 
   if (composer.mode === 'signedOut') {
-    return <SignInLine href={composer.signInHref} place="bar" />;
+    return <SignInLine onPress={composer.onAskToComment} place="bar" />;
   }
 
   const closed = composer.mode === 'closed';
@@ -246,6 +325,9 @@ export function PostComposer({ data }: { data: PostData }): JSX.Element {
               }
         }
         closedText={closed ? t('post:comments.closed') : null}
+        // A page that still stands under sign-in waits until it is in front.
+        takeFocus={!closed && inFront && composer.focusAsked ? composer.takeFocus : null}
+        ground={ground}
         testID="post.comment"
       />
     </View>

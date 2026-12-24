@@ -45,7 +45,12 @@ export type CardShellProps = {
      */
     | { kind: 'pager'; pager: ReactElement; label: string }
     /** A C-MediaCarousel, a C-VideoPlayer or a C-PostStateBlock. */
-    | { kind: 'media'; media: ReactElement };
+    | {
+        kind: 'media';
+        media: ReactElement;
+        /** Told the page a carousel comes to show. */
+        onPage?: (index: number) => void;
+      };
   /** Where a tap on the box goes. */
   href?: string;
   /**
@@ -107,7 +112,15 @@ function wordsOf(node: ReactNode): string {
 
 const MENU: ViewStyle = { marginLeft: space.x2 };
 const META: ViewStyle = { rowGap: space.x2, paddingBottom: space.cardPadding };
+// Under a picture with no row of actions between them.
+const META_ALONE: ViewStyle = { paddingTop: space.x3 };
 const CARD: ViewStyle = { borderRadius: radius.card };
+// A post's media stands inside the card's edges, with corners of its own.
+const MEDIA: ViewStyle = {
+  aspectRatio: BOX_RATIO,
+  marginHorizontal: space.x2,
+  borderRadius: radius.row,
+};
 // The box's link lies over its canvas, edge to edge.
 const OVER_BOX: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -116,19 +129,29 @@ type MediaBoxProps = {
   href: string | undefined;
   onDoubleTap: (() => void) | undefined;
   onOpen: (() => void) | undefined;
+  onPage: ((index: number) => void) | undefined;
+  /** The card's width: the box stands inside its edges. */
   width: number;
   /** The card's own id: the box's press target is `<testID>-media`. */
   testID: string;
 };
 
 /**
- * The box of a post: its media on the well, untouched, and no press target of its own. The media
+ * The box of a post: its media on the well, inset from the card's edges, untouched, and no press target of its own. The media
  * hold controls, so the one target of the box is the layer each of them draws between its pictures
  * and its controls; the box tells that layer where a press goes and what a double tap does. A
  * double tap stamps the large heart over the media, the only shape that ever crosses a photo
  * (MO-like). The box is not cut to its edges: a carousel's pager buttons stand outside it.
  */
-function MediaBox({ media, href, onDoubleTap, onOpen, width, testID }: MediaBoxProps): JSX.Element {
+function MediaBox({
+  media,
+  href,
+  onDoubleTap,
+  onOpen,
+  onPage,
+  width,
+  testID,
+}: MediaBoxProps): JSX.Element {
   const theme = useTheme();
   // Per-item state in a recycled cell (D-178): another post's box starts with no heart.
   const [heartKey, setHeartKey] = useRecyclingState<number | null>(null, [testID]);
@@ -138,13 +161,15 @@ function MediaBox({ media, href, onDoubleTap, onOpen, width, testID }: MediaBoxP
     onDoubleTap?.();
   };
   return (
-    <View style={{ width, aspectRatio: BOX_RATIO, backgroundColor: theme.color.well }}>
+    <View style={[MEDIA, { width: width - 2 * space.x2, backgroundColor: theme.color.well }]}>
       <MediaBoxContext
         value={{
           href: href ?? null,
           onDoubleTap: onDoubleTap === undefined ? null : handleDouble,
           onOpen: onOpen ?? null,
           testID: `${testID}-media`,
+          corner: radius.row,
+          ...(onPage === undefined ? {} : { onPage }),
         }}
       >
         {media}
@@ -229,6 +254,7 @@ export function CardShell({
           href={href}
           onDoubleTap={onDoubleTap}
           onOpen={onOpen}
+          onPage={box.onPage}
           width={width}
           testID={testID}
         />
@@ -370,7 +396,9 @@ export function CardShell({
       </View>
       {drawnBox()}
       {actions}
-      <View style={[META, { paddingHorizontal: sides }]}>{meta}</View>
+      <View style={[META, actions === null ? META_ALONE : null, { paddingHorizontal: sides }]}>
+        {meta}
+      </View>
     </View>
   );
 }

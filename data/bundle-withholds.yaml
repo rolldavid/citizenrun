@@ -1,0 +1,7 @@
+# Temporary leaf-table file withholds for full bundle publications.
+# Only files listed in WITHHOLDABLE may appear here. Each entry expires
+# automatically after expires_on (UTC calendar date) and should be removed
+# once the underlying source recovery is complete.
+- file: results
+  reason: Hold out results from full bundle manifests until state results lost during the upstream outage are restored.
+  expires_on: '2027-01-07'

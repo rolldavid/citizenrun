@@ -1,22 +1,32 @@
 import { BOfficeholderSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
+import { office } from '../bundle/testing/rows.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
 import { filingsRunContext } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
-import { DerivedFactSchema } from './derive/output.ts';
+import type { TermStartRule } from '../templates/schema.ts';
+import { DerivedFactSchema, ElectRowSchema } from './derive/output.ts';
 import {
   COUNCIL_2,
   COUNCIL_3,
   DEPS,
   DISTRICT_1,
+  HOUSE_1,
   NOW,
+  SHERIFF,
   STATE,
+  fixtureRows,
+  result,
   seedDeriveInputs,
+  writeOutput,
 } from './derive/zz-derive.fixtures.ts';
-import { makeS10Derive } from './s10-derive.ts';
+import { CONGRESS_TERM_START } from './federal.ts';
+import { makeS10Derive, resolveTermStarts } from './s10-derive.ts';
+import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
+import type { OfficeRefRow } from './shared/office-ref.ts';
 
 const module = makeS10Derive(DEPS);
 
@@ -128,5 +138,181 @@ describe('s10-derive', () => {
     expect(facts.filter((fact) => fact.key === key).map((fact) => fact.field)).toEqual([
       'term_limited',
     ]);
+  });
+
+  it('holds 2026 winners in elects until term start using office_refs term_start rules', async () => {
+    const firstMondayJan: TermStartRule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    const makeRef = (slug: string, officeTypeId: string): OfficeRefRow =>
+      OfficeRefRowSchema.parse({
+        slug,
+        identity: `census:990001|${officeTypeId}|tiger:county:99001`,
+        origin: 's04-expand',
+        template_key: officeTypeId,
+        office_type_id: officeTypeId,
+        jurisdiction_key: 'census:990001',
+        jurisdiction_kind: 'county',
+        district_key: 'tiger:county:99001',
+        county_geoid: '99001',
+        party: null,
+        party_selection: null,
+        partisan: true,
+        schedule: 'zz_county_general',
+        track_set: 'zz_partisan',
+        stagger: [],
+        stagger_group: null,
+        seats: 1,
+        body_size: null,
+        term_years: 4,
+        pay_annual_cents: null,
+        pay_range: null,
+        template_seats: null,
+        population: null,
+        term_start: firstMondayJan,
+      });
+
+    const bucket = createMemoryBucket();
+    await seedDeriveInputs(bucket);
+    const base = fixtureRows();
+    await writeOutput(bucket, 's04-expand', {
+      offices: base.offices,
+      elections: base.elections,
+      [OFFICE_REFS_FILE]: [makeRef(DISTRICT_1, 'county-commission'), makeRef(SHERIFF, 'sheriff')],
+    });
+    await writeOutput(bucket, 's07-results', {
+      results: [
+        result(DISTRICT_1, '2022-11-08', {
+          candidates: [{ name: 'Alex Chen', party: null, votes: 1100, winner: true }],
+        }),
+        result(DISTRICT_1, '2026-11-03', {
+          candidates: [{ name: 'Dana Fox', party: null, votes: 1400, winner: true }],
+          checked_at: '2026-12-01T00:00:00.000Z',
+        }),
+        result(SHERIFF, '2026-11-03', {
+          candidates: [{ name: 'Jordan Lee', party: null, votes: 1500, winner: true }],
+          checked_at: '2026-12-01T00:00:00.000Z',
+        }),
+      ],
+    });
+
+    // On 2026-12-24: 2022 winner remains current on DISTRICT_1, both 2026 winners are in elects,
+    // and no conflict is emitted against the outgoing sheriff.
+    const ctxBefore = filingsRunContext({ bucket, now: '2026-12-24T12:00:00.000Z' });
+    expect((await runStage(module, ctxBefore, [STATE], { dryRun: false })).exitCode).toBe(0);
+    expect(
+      (await rows(bucket, 'officeholders', BOfficeholderSchema)).map((row) => row.source_key),
+    ).toEqual([`${DISTRICT_1}|result:${DISTRICT_1}:alex chen|`]);
+    expect(
+      (await rows(bucket, 'elects', ElectRowSchema)).map((row) => [
+        row.office_key,
+        row.name,
+        row.takes_office_on,
+      ]),
+    ).toEqual([
+      [DISTRICT_1, 'Dana Fox', '2027-01-04'],
+      [SHERIFF, 'Jordan Lee', '2027-01-04'],
+    ]);
+    expect(await counts(bucket)).toMatchObject({
+      derived_holders: 1,
+      derived_elected: 2,
+      holder_conflict: 0,
+    });
+
+    // On 2027-01-04: DISTRICT_1 seats Dana Fox, SHERIFF keeps sourced holder and flags conflict.
+    const ctxOnStart = filingsRunContext({ bucket, now: '2027-01-04T12:00:00.000Z' });
+    expect((await runStage(module, ctxOnStart, [STATE], { dryRun: false })).exitCode).toBe(0);
+    expect(
+      (await rows(bucket, 'officeholders', BOfficeholderSchema)).map((row) => row.source_key),
+    ).toEqual([`${DISTRICT_1}|result:${DISTRICT_1}:dana fox|`]);
+    expect(await rows(bucket, 'elects', ElectRowSchema)).toEqual([]);
+    expect(await counts(bucket)).toMatchObject({
+      derived_holders: 1,
+      holder_conflict: 1,
+    });
+  });
+
+  it('resolveTermStarts prefers office_refs, then federal and template fallbacks', () => {
+    const refRule: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const templateRule: TermStartRule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    const chamberRule: TermStartRule = { month: 1, day: 15, nth_weekday: null, year_offset: 1 };
+    const makeRef = (
+      slug: string,
+      templateKey: string | null,
+      officeTypeId: string,
+      termStart?: TermStartRule | null,
+    ): OfficeRefRow =>
+      OfficeRefRowSchema.parse({
+        slug,
+        identity: `census:990001|${officeTypeId}|tiger:county:99001`,
+        origin: 's04-expand',
+        template_key: templateKey,
+        office_type_id: officeTypeId,
+        jurisdiction_key: 'census:990001',
+        jurisdiction_kind: 'county',
+        district_key: 'tiger:county:99001',
+        county_geoid: '99001',
+        party: null,
+        party_selection: null,
+        partisan: true,
+        schedule: null,
+        track_set: null,
+        stagger: [],
+        stagger_group: null,
+        seats: 1,
+        body_size: null,
+        term_years: 4,
+        pay_annual_cents: null,
+        pay_range: null,
+        template_seats: null,
+        population: null,
+        ...(termStart === undefined ? {} : { term_start: termStart }),
+      });
+    const senateSlug = 'zz-state-senate-district-1';
+    const noRuleSlug = 'zz-a-water-board';
+    const cited = (value: TermStartRule) => ({
+      value,
+      source_url: 'https://example.test/zz/statutes',
+      quote: 'Terms begin as cited.',
+      citation: 'ZZ Stat. 1-1',
+    });
+    const resolved = resolveTermStarts(
+      [
+        office(DISTRICT_1, { term_years: 4 }),
+        office(SHERIFF, { office_type_id: 'sheriff', term_years: 4 }),
+        office(HOUSE_1, { office_type_id: 'us-house', term_years: 2 }),
+        office(senateSlug, { office_type_id: 'state-senate', term_years: 4 }),
+        office(noRuleSlug, { office_type_id: 'water-board', term_years: 4 }),
+      ],
+      [
+        makeRef(DISTRICT_1, 'county-commission', 'county-commission', refRule),
+        makeRef(SHERIFF, 'county-sheriff', 'sheriff'),
+        makeRef(noRuleSlug, null, 'water-board'),
+      ],
+      {
+        government_types: [
+          {
+            offices: [{ key: 'county-sheriff', term_start: cited(templateRule) }],
+          },
+        ],
+        statewide: [],
+        special_districts: [],
+        party_committee: { offices: [] },
+        legislature: [{ office_type: 'state-senate', term_start: cited(chamberRule) }],
+      },
+    );
+    expect(resolved.get(DISTRICT_1)).toEqual(refRule);
+    expect(resolved.get(SHERIFF)).toEqual(templateRule);
+    expect(resolved.get(HOUSE_1)).toEqual(CONGRESS_TERM_START.value);
+    expect(resolved.get(senateSlug)).toEqual(chamberRule);
+    expect(resolved.has(noRuleSlug)).toBe(false);
   });
 });

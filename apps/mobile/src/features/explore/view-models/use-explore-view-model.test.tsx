@@ -682,6 +682,61 @@ describe('useExploreViewModel', () => {
     ]);
   });
 
+  it('a search that fails is tried again by itself, and then by the person', async () => {
+    useRoutes({ 'GET /v1/search': apiError(503, 'unavailable') });
+    const hook = await loaded();
+    // The test's client retries nothing; the app's asks again.
+    const { queries } = hook.client.getDefaultOptions();
+    hook.client.setDefaultOptions({ queries: { ...queries, retry: 1, retryDelay: 1000 } });
+    act(() => {
+      dataOf(hook).search.onQueryChange('ward');
+    });
+    await tick(300);
+    await until(() => requests('GET', '/v1/search').length === 1);
+    // One lost request is not yet a failure.
+    expect(dataOf(hook).search.status).toBe('loading');
+    await tick(1000);
+    await until(() => dataOf(hook).search.status === 'error');
+    expect(requests('GET', '/v1/search')).toHaveLength(2);
+
+    useRoutes({ 'GET /v1/search': json(200, searchResult(null)) });
+    act(() => {
+      dataOf(hook).search.onRetry();
+    });
+    await until(() => dataOf(hook).search.status === 'ready');
+    expect(dataOf(hook).search.offices).toHaveLength(1);
+  });
+
+  it('after an empty answer the next question loads, and is not said to have found nothing', async () => {
+    const stubbed = globalThis.fetch;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
+      if (new URL(input).searchParams.get('q') === 'ward') await gate;
+      return stubbed(input, init);
+    });
+    useRoutes({
+      'GET /v1/search': (request) =>
+        json(200, { ...searchResult(null), ...(request.query.q === 'ward' ? {} : { items: [] }) }),
+    });
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).search.onQueryChange('wa');
+    });
+    await until(() => dataOf(hook).search.status === 'ready');
+    expect(dataOf(hook).search.offices).toEqual([]);
+    act(() => {
+      dataOf(hook).search.onQueryChange('ward');
+    });
+    await tick(300);
+    expect(dataOf(hook).search.status).toBe('loading');
+    release();
+    await until(() => dataOf(hook).search.status === 'ready');
+    expect(dataOf(hook).search.offices).toHaveLength(1);
+  });
+
   it('asks for places from three characters after 250 ms', async () => {
     const stubbed = globalThis.fetch;
     let release: () => void = () => undefined;
@@ -1308,7 +1363,7 @@ describe('useExploreViewModel', () => {
         .map(({ query }) => query.limit),
     ).toEqual(['4']);
 
-    // Closing a level keeps its count and hides its rows; a level change keeps the place.
+    // Closing a level keeps its count and hides its rows.
     act(() => {
       dataOf(hook).map.sheet?.byLevel?.groups[1]?.onToggle();
     });
@@ -1317,12 +1372,6 @@ describe('useExploreViewModel', () => {
       count: 2,
       open: false,
     });
-    act(() => {
-      propsOf(hook).onLevelChange('state');
-    });
-    expect(propsOf(hook).level).toBe('state');
-    expect(propsOf(hook).selection).toMatchObject({ districtId: 'd-fixture-county' });
-    expect(dataOf(hook).map.sheet?.byLevel?.groups).toHaveLength(3);
 
     // A row of a group highlights its district on the map.
     act(() => {
@@ -1332,6 +1381,60 @@ describe('useExploreViewModel', () => {
       tileId: TREASURER.district.tileId,
       level: TREASURER.district.level,
     });
+  });
+
+  it('a change of the map level clears the selected place and closes its sheet', async () => {
+    const hook = await withMap();
+    const select = (): void => {
+      act(() => {
+        propsOf(hook).onSelectionChange(COUNTY_SELECTION, 'press');
+      });
+      expect(propsOf(hook).selection).toMatchObject({ districtId: COUNTY_SELECTION.districtId });
+    };
+    select();
+    act(() => {
+      propsOf(hook).onLevelChange('state');
+    });
+    expect(propsOf(hook)).toMatchObject({ level: 'state', selection: null, highlight: null });
+    expect(dataOf(hook).map.sheet).toBeNull();
+
+    // A level chosen among the filters is the map's level too.
+    select();
+    act(() => {
+      dataOf(hook).onApplyFilters({ ...dataOf(hook).filters, level: 'federal' });
+    });
+    expect(propsOf(hook)).toMatchObject({ level: 'federal', selection: null });
+    // The level the map already shows changes nothing there.
+    select();
+    act(() => {
+      dataOf(hook).onApplyFilters({ ...dataOf(hook).filters, level: null });
+    });
+    act(() => {
+      dataOf(hook).onApplyFilters({ ...dataOf(hook).filters, level: 'federal' });
+    });
+    expect(propsOf(hook).selection).toMatchObject({ districtId: COUNTY_SELECTION.districtId });
+  });
+
+  it('a place chosen on the map while searching closes search, so its offices show', async () => {
+    const hook = await withMap();
+    act(() => {
+      dataOf(hook).search.onFocusChange(true);
+      dataOf(hook).search.onQueryChange('ward');
+    });
+    await until(() => dataOf(hook).search.offices.length === 1);
+    act(() => {
+      propsOf(hook).onSelectionChange(COUNTY_SELECTION, 'press');
+    });
+    expect(dataOf(hook).search).toMatchObject({ active: false, status: 'idle' });
+    expect(dataOf(hook).map.sheet).not.toBeNull();
+    // Letting a place go again is no reason to leave a search.
+    act(() => {
+      dataOf(hook).search.onQueryChange('ward');
+    });
+    act(() => {
+      propsOf(hook).onSelectionChange(null, 'clear');
+    });
+    expect(dataOf(hook).search.active).toBe(true);
   });
 
   it("the filters narrow a place's counts and rows", async () => {

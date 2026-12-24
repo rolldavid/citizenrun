@@ -922,7 +922,7 @@ describe('collect', () => {
     expect(idle.states).toEqual([]);
     expect(await settles(bucket)).toHaveLength(1);
   });
-  it('leaves the provider batch recoverable on an unconfirmed state rebuild', async () => {
+  it('checkpoints batch settlement while retaining pending state retries on an unconfirmed state rebuild', async () => {
     const bucket = createMemoryBucket();
     const [entry] = await seed(bucket, [PAGE]);
     if (!entry) throw Error('expected one entry');
@@ -935,14 +935,19 @@ describe('collect', () => {
         rebuildStates: () => Promise.resolve(['KY']),
       }),
     ).rejects.toThrow('Unknown state');
-    expect(await bucket.head(bucketKeys.aiBatchOpen(batchId))).not.toBeNull();
-    expect(await settles(bucket)).toHaveLength(0);
-    expect(
-      (await runCollect(collectCtx(bucket, { runId: 'collect-2' }), collectDeps(ai))).exitCode,
-    ).toBe(0);
+    // Batch was already checkpointed (marker deleted, settled once) and ZZ remains pending for rebuild.
+    expect(await bucket.head(bucketKeys.aiBatchOpen(batchId))).toBeNull();
+    expect(await settles(bucket)).toHaveLength(1);
+    const rebuilt: string[][] = [];
+    const retry = await runCollect(
+      collectCtx(bucket, { runId: 'collect-2' }),
+      collectDeps(ai, rebuilt),
+    );
+    expect(retry.exitCode).toBe(0);
+    expect(rebuilt).toEqual([['ZZ']]);
     expect(await settles(bucket)).toHaveLength(1);
   });
-  it('the month total is the last write', async () => {
+  it('the month total is written after ledger object and marker delete per batch', async () => {
     const inner = createMemoryBucket();
     const [entry] = await seed(inner, [PAGE]);
     if (entry === undefined) throw new Error('one entry');
@@ -954,7 +959,6 @@ describe('collect', () => {
     const ledgerObject = `putJson ${bucketKeys.aiLedgerRun(MONTH, 'collect-1')}`;
     const markerDelete = `delete ${bucketKeys.aiBatchOpen(batchId)}`;
     const total = `putJson ${bucketKeys.aiLedgerTotal(MONTH)}`;
-    expect(writes.at(-1)).toBe(total);
     expect(writes.indexOf(ledgerObject)).toBeGreaterThan(-1);
     expect(writes.indexOf(ledgerObject)).toBeLessThan(writes.indexOf(markerDelete));
     expect(writes.indexOf(markerDelete)).toBeLessThan(writes.indexOf(total));
@@ -962,6 +966,174 @@ describe('collect', () => {
     expect(writes.indexOf(`putBytes ${bucketKeys.aiBatchResults(batchId)}`)).toBeLessThan(
       writes.indexOf(`putJson ${bucketKeys.findings(entry.text_sha256, 'A')}`),
     );
+  });
+
+  it('checkpoints each ended batch independently and stops cleanly on time budget without deadlocking', async () => {
+    const bucket = createMemoryBucket();
+    const [e1, e2] = await seed(bucket, [
+      `${PAY_QUOTE}\nFixture city one.`,
+      `${PAY_QUOTE}\nFixture city two.`,
+    ]);
+    if (e1 === undefined || e2 === undefined) throw new Error('two entries');
+    const ai = fakeAi();
+    const batch1 = await submit(bucket, ai, [[e1, { kind: 'findings', findings: [PAY] }]], {
+      runId: 'submit-1',
+    });
+    const batch2 = await submit(
+      bucket,
+      ai,
+      [
+        [
+          { ...e2, state: 'YY' },
+          { kind: 'findings', findings: [PAY] },
+        ],
+      ],
+      { runId: 'submit-2' },
+    );
+    ai.endAllBatches();
+
+    let nowMs = 1_000_000;
+    const innerBucket = bucket;
+    const clockBucket: DataBucket = new Proxy(innerBucket, {
+      get(target, prop, receiver) {
+        if (prop === 'delete') {
+          return (keys: readonly string[]) => {
+            if (keys.includes(bucketKeys.aiBatchOpen(batch1))) {
+              // Cross the 1-minute budget immediately after batch 1 checkpoints.
+              nowMs += 90_000;
+            }
+            return target.delete(keys);
+          };
+        }
+        return Reflect.get(target, prop, receiver) as unknown;
+      },
+    });
+    const rebuiltFirst: string[][] = [];
+    const first = await runCollect(collectCtx(clockBucket, { runId: 'collect-1' }), {
+      ...collectDeps(ai, rebuiltFirst),
+      budgetMinutes: 1,
+      clock: () => nowMs,
+    });
+    expect(first).toMatchObject({
+      ended: 1,
+      open: 1,
+      items: 1,
+      stopped: 'time_budget',
+      exitCode: 0,
+    });
+    // Batch 1 is closed and settled; batch 2 remains open; rebuild was deferred for next run.
+    expect(await listOpenMarkers(bucket)).toEqual([batch2]);
+    expect((await readFindings(bucket, e1.text_sha256, 'A'))?.status).toBe('ok');
+    expect(await readFindings(bucket, e2.text_sha256, 'A')).toBeNull();
+    expect(await settles(bucket)).toHaveLength(1);
+    expect(rebuiltFirst).toEqual([]);
+
+    // Next hourly run collects batch 2, settles only batch 2, and rebuilds both YY and ZZ.
+    const rebuiltSecond: string[][] = [];
+    const second = await runCollect(
+      collectCtx(bucket, { runId: 'collect-2' }),
+      collectDeps(ai, rebuiltSecond),
+    );
+    expect(second).toMatchObject({
+      ended: 1,
+      open: 0,
+      items: 1,
+      stopped: null,
+      exitCode: 0,
+    });
+    expect(await listOpenMarkers(bucket)).toEqual([]);
+    expect((await readFindings(bucket, e2.text_sha256, 'A'))?.status).toBe('ok');
+    expect(await settles(bucket)).toHaveLength(2);
+    expect(rebuiltSecond).toEqual([['YY', 'ZZ']]);
+  });
+
+  it('collects distinct page items in bounded parallel while keeping deterministic settlement order', async () => {
+    const bucket = createMemoryBucket();
+    const entries = await seed(bucket, [
+      `${PAY_QUOTE}\nFixture page one.`,
+      `${PAY_QUOTE}\nFixture page two.`,
+      `${PAY_QUOTE}\nFixture page three.`,
+      `${PAY_QUOTE}\nFixture page four.`,
+    ]);
+    const ai = fakeAi();
+    await submit(
+      bucket,
+      ai,
+      entries.map((entry) => [entry, { kind: 'findings', findings: [PAY] }] as const),
+    );
+    ai.endAllBatches();
+
+    let inFlight = 0;
+    let peakInFlight = 0;
+    const delayedBucket: DataBucket = new Proxy(bucket, {
+      get(target, prop, receiver) {
+        if (prop === 'getBytes') {
+          return async (key: string) => {
+            if (key.startsWith('cache/text/')) {
+              inFlight += 1;
+              peakInFlight = Math.max(peakInFlight, inFlight);
+              await new Promise((resolve) => setTimeout(resolve, 15));
+              try {
+                return await target.getBytes(key);
+              } finally {
+                inFlight -= 1;
+              }
+            }
+            return target.getBytes(key);
+          };
+        }
+        return Reflect.get(target, prop, receiver) as unknown;
+      },
+    });
+    const report = await runCollect(collectCtx(delayedBucket), {
+      ...collectDeps(ai),
+      pageConcurrency: 4,
+    });
+    expect(report).toMatchObject({ ended: 1, items: 4, exitCode: 0 });
+    expect(peakInFlight).toBeGreaterThan(1);
+    expect(peakInFlight).toBeLessThanOrEqual(4);
+    expect(await settles(bucket)).toHaveLength(4);
+  });
+
+  it('retries invalid and truncated findings up to the attempt cap and then stops', async () => {
+    const bucket = createMemoryBucket();
+    const [entry] = await seed(bucket, [PAGE]);
+    if (entry === undefined) throw new Error('one entry');
+    const ai = fakeAi();
+
+    // Attempt 1: schema error writes status 'invalid' with attempt 1.
+    await submit(bucket, ai, [[entry, { kind: 'schema_error' }]], { runId: 'submit-1' });
+    ai.endAllBatches();
+    await runCollect(collectCtx(bucket, { runId: 'collect-1' }), collectDeps(ai));
+    expect(await readFindings(bucket, entry.text_sha256, 'A')).toMatchObject({
+      status: 'invalid',
+      attempt: 1,
+    });
+
+    // Next incoming merge re-queues the entry because attempt 1 < cap (2).
+    await writeIncoming(bucket, 'ZZ', 'crawl-2', [entry]);
+    const mergedFirst = await runSubmit(fixtureContext(bucket, { runId: 'submit-2' }), {
+      ai,
+      budgetUsd: 42,
+      purpose: 'extract',
+    });
+    expect(mergedFirst.reserved).toBe(1);
+    ai.endAllBatches();
+    await runCollect(collectCtx(bucket, { runId: 'collect-2' }), collectDeps(ai));
+    expect(await readFindings(bucket, entry.text_sha256, 'A')).toMatchObject({
+      status: 'invalid',
+      attempt: 2,
+    });
+
+    // Once attempt reaches 2, incoming merge treats it as done and does not loop forever.
+    await writeIncoming(bucket, 'ZZ', 'crawl-3', [entry]);
+    const mergedSecond = await runSubmit(fixtureContext(bucket, { runId: 'submit-3' }), {
+      ai,
+      budgetUsd: 42,
+      purpose: 'extract',
+    });
+    expect(mergedSecond.reserved).toBe(0);
+    expect(await readQueue(bucket)).toEqual([]);
   });
 });
 

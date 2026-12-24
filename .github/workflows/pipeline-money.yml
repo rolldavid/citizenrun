@@ -29,6 +29,7 @@ on:
             money-state,
             money-lobbying,
             money-categories --bulk,
+            money-categories --build,
           ]
         default: money-conduits
       environment:
@@ -599,6 +600,7 @@ jobs:
                 pnpm run pipeline money-state --state "$STATE" 2>&1 | tee -a "$out" ;;
               'money-lobbying') p money-lobbying --state "$states" ;;
               'money-categories --bulk') p money-categories --bulk ;;
+              'money-categories --build') p money-categories --build ;;
               *) echo "unknown command"; exit 2 ;;
             esac
             exit 0

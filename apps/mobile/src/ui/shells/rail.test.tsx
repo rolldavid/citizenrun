@@ -800,6 +800,13 @@ describe('Rail', () => {
     expect(item('explore').getAttribute('aria-current')).toBeNull();
   });
 
+  it('has no row for a page that is not open', () => {
+    drawRail({ ...STATES.labeledVisitor, viewer: { ...VISITOR, onHowWeCount: null } });
+    expect(screen.queryByTestId('shell.rail-method')).toBeNull();
+    expect(item('explore')).toBeDefined();
+    expect(item('search')).toBeDefined();
+  });
+
   it('names every row from the catalogs the app starts with', () => {
     const i18n = createI18n();
     for (const namespace of RECORD_NAMESPACES) i18n.removeResourceBundle('en', namespace);

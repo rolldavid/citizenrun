@@ -31,6 +31,7 @@ export function pageOfAction(action: AccountAction): Href {
       return `/c/${action.slug}`;
     case 'follow_user':
     case 'message':
+    case 'help':
       return `/u/${action.handle}`;
     case 'like_post':
     case 'comment':
@@ -165,9 +166,26 @@ export function usePendingActionResult(): PendingActionResult | null {
 
 // The post whose composer takes the focus once, after a visitor's press on Comment. Memory only.
 let commentFocusPostId: string | null = null;
+const commentFocusListeners = new Set<() => void>();
 
 export function requestCommentFocus(postId: string): void {
   commentFocusPostId = postId;
+  for (const listener of [...commentFocusListeners]) {
+    listener();
+  }
+}
+
+function subscribeCommentFocus(listener: () => void): () => void {
+  commentFocusListeners.add(listener);
+  return () => {
+    commentFocusListeners.delete(listener);
+  };
+}
+
+/** Whether this post's composer is asked to take the focus: the page may stand open before it is. */
+export function useCommentFocusAsked(postId: string): boolean {
+  const asked = (): boolean => commentFocusPostId === postId;
+  return useSyncExternalStore(subscribeCommentFocus, asked, asked);
 }
 
 /** True once when the kept request names this post, which clears it; false otherwise. */

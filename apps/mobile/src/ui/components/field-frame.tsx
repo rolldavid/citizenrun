@@ -26,6 +26,8 @@ export type FieldFrameProps = {
   trailing?: ReactNode;
   /** A press on the frame's own room, round what it holds: a field hands its input the focus. */
   onPress?: () => void;
+  /** Takes the height its place has to spare. */
+  grow?: boolean;
   children: ReactNode;
 };
 
@@ -37,6 +39,7 @@ const ROW: ViewStyle = {
   borderRadius: radius.control,
 };
 // The frame is no button: it only hands a press on to its input.
+const GROW: ViewStyle = { flex: 1, minHeight: 0 };
 const PLAIN_CURSOR: ViewStyle = { cursor: 'auto' };
 
 /** Scales one measure of a type role; a role without it has none to scale. */
@@ -83,6 +86,7 @@ export function FieldFrame({
   leading,
   trailing,
   onPress,
+  grow = false,
   children,
 }: FieldFrameProps): JSX.Element {
   const theme = useTheme();
@@ -111,6 +115,7 @@ export function FieldFrame({
     ...(squareBottom
       ? { borderBottomLeftRadius: radius.none, borderBottomRightRadius: radius.none }
       : {}),
+    ...(grow ? GROW : {}),
   };
   const content = (
     <>

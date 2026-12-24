@@ -31817,8 +31817,8 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IN
-  hosts: [aimindiana.org]
-  notes: 'Two transient reads of the directory and its published table at https://aimindiana.org/wp-content/uploads/e3_aim_helper/directory.json. Only public mayor, clerk and clerk-treasurer names with municipal role and jurisdiction evidence. No contacts or membership records retained. Active municipal membership and a recent export are required. Neither establishes service dates. Supplemental only. Recheck before January 2027.'
+  hosts: [aimindiana.org, inltaptraining.azurewebsites.net]
+  notes: 'Transient reads of the AIM municipal directory table at https://aimindiana.org/wp-content/uploads/e3_aim_helper/directory.json and Purdue Indiana LTAP public local agency directory at https://inltaptraining.azurewebsites.net/data/Directory/Search for council cross-checking. Only public mayor, clerk, clerk-treasurer, and cross-checked councilmember names with municipal role and jurisdiction evidence. No contacts or membership records retained. Active municipal membership and a recent export are required. Holds 2026-voting municipalities until confirmed. Supplemental only. Valid through December 2027.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -36767,6 +36767,40 @@
   ci_status: unknown
   state: TX
   notes: 'The current register https://card.txcourts.gov/ajrdata.aspx and the April 2026 by-county directory must agree on full name, county and court label for every seat. Read only the regular and civil County Courts at Law and Probate Courts. Stream in memory and discard contact columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-oca-justices-of-the-peace
+  kind: crawl_host
+  name: 'Texas justices of the peace'
+  publisher: 'Texas Office of Court Administration'
+  url: https://card.txcourts.gov/ajrdata.aspx
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-24
+  basis: 'Published judicial directory. Site policies reviewed for public office facts only. No automated collection restriction found.'
+  licence_spdx: null
+  attribution: 'Texas Judicial Branch'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: TX
+  notes: 'Read only rows with Court Type Justice of the Peace and Title Judge from the weekly OCA judicial directory; skip municipal judges and discard all contact columns in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-tcole-constables
+  kind: crawl_host
+  name: 'Texas county constables (TCOLE racial profiling reports)'
+  publisher: 'Texas Commission on Law Enforcement'
+  url: https://www.tcole.texas.gov/content/racial-profiling-reports
+  terms_url: https://www.tcole.texas.gov/
+  terms_read_on: 2026-12-24
+  basis: 'Published state agency public-records workbook listing chief administrators of Texas law enforcement agencies under Tex. Code Crim. Proc. art. 2B.0055.'
+  licence_spdx: null
+  attribution: 'Texas Commission on Law Enforcement'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: TX
+  notes: 'Read only county constable agency names and chief administrator names from the newest annual racial profiling XLSX; skip abolished counties and discard all contact columns in memory.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

@@ -202,6 +202,34 @@ describe('handleError', () => {
     }
   });
 
+  it.each(['57014', '08006', '53300', '57P01'])(
+    'a database that could not answer (%s) is 503 unavailable, and is logged as an error',
+    async (state) => {
+      const text = marker();
+      const cause = Object.assign(new Error(text), { code: state });
+      const { app, deps } = buildApp(failWith(new Error(text, { cause })));
+      const response = await app.request('/v1/fail');
+      expect(response.status).toBe(503);
+      const body = await bodyText(response);
+      expect(ErrorEnvelopeSchema.parse(JSON.parse(body)).error.code).toBe('unavailable');
+      expect(body).not.toContain(text);
+      const errorLines = deps.logs.filter((line) => line.parsed['event'] === 'request.error');
+      expect(errorLines).toHaveLength(1);
+      expect(errorLines[0]?.parsed).toMatchObject({ level: 'error' });
+      for (const line of deps.logs) {
+        expect(line.raw).not.toContain(text);
+      }
+    },
+  );
+
+  it('any other database error stays 500 internal', async () => {
+    const cause = new FixtureDatabaseError(marker(), marker());
+    const { app } = buildApp(failWith(new Error(marker(), { cause })));
+    const response = await app.request('/v1/fail');
+    expect(response.status).toBe(500);
+    expect(ErrorEnvelopeSchema.parse(await response.json()).error.code).toBe('internal');
+  });
+
   it('a missing queue answers 503 unavailable and logs queue.missing with the queue name', async () => {
     const { app, deps } = buildApp(failWith(new QueueMissingError('ops.heartbeat')));
     const response = await app.request('/v1/fail');

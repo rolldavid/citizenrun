@@ -259,9 +259,15 @@ export async function loadMoneyBundle(
   const pendingFilings = await skipPendingRows(db, bundleId, persons.pending);
   const references = await checkReferences(db, bundleId, persons);
   if (references.total > 0) {
-    return reject([failed('references', failureDetail(references.total, references.failures))], {
-      pending_filings: pendingFilings,
-    });
+    return reject(
+      [
+        failed(
+          'references',
+          failureDetail(references.total, references.failures, references.summary),
+        ),
+      ],
+      { pending_filings: pendingFilings },
+    );
   }
   gates.push(passed('references'));
 

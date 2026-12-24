@@ -57,6 +57,7 @@ import { normaliseParty } from './party.ts';
 import { dataDir } from './paths.ts';
 import { PIPELINE_STATES } from './states.ts';
 import { waveJurisdictions } from './waves.ts';
+import { WITHHOLDABLE } from '../bundle/load-status.ts';
 import { fragmentFileName } from '../templates/fragments.ts';
 import { isTemplateFolder, listTemplateFiles } from '../templates/load.ts';
 import { DataFileError, parseYamlWith, readYamlFile } from './yaml.ts';
@@ -2048,6 +2049,56 @@ export async function checkStateDonorCategories(dir: string = dataDir()): Promis
   }
 }
 
+// --- data/bundle-withholds.yaml ---
+
+export const BUNDLE_WITHHOLDS_FILE = 'bundle-withholds.yaml';
+
+/** One temporary leaf-table file withhold with an automatic UTC expiry date. */
+export const BundleWithholdSchema = z.strictObject({
+  file: z.enum(WITHHOLDABLE),
+  reason: text(500),
+  expires_on: CalendarDateSchema,
+});
+export type BundleWithhold = z.infer<typeof BundleWithholdSchema>;
+
+export const BundleWithholdsFileSchema = z
+  .array(BundleWithholdSchema)
+  .max(WITHHOLDABLE.length)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.file)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'file'],
+          message: 'duplicate withheld file',
+        });
+      }
+      seen.add(row.file);
+    });
+  });
+export type BundleWithholdsFile = z.infer<typeof BundleWithholdsFileSchema>;
+
+/** Loads `<dir>/bundle-withholds.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadBundleWithholds(
+  dir: string = dataDir(),
+): Promise<readonly BundleWithhold[]> {
+  const path = join(dir, BUNDLE_WITHHOLDS_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, BundleWithholdsFileSchema);
+  return deepFreeze(rows);
+}
+
+/** Returns only entries whose `expires_on` is on or after `todayUtc` (`YYYY-MM-DD`). */
+export function activeBundleWithholds(
+  entries: readonly BundleWithhold[],
+  todayUtc: string,
+): readonly BundleWithhold[] {
+  return entries.filter((entry) => entry.expires_on >= todayUtc);
+}
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -2088,6 +2139,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     records: validateRecordsDir,
     // DATA-records-executive-action-issues: the rules that tie a kind of executive act to an issue.
     executiveActionIssues: loadExecutiveActionIssues,
+    bundleWithholds: loadBundleWithholds,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

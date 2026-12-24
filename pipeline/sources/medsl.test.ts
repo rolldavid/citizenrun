@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { text } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { bucketKeys } from '../lib/bucket.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { UnmappedRowSchema } from '../stages/s07-results.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
@@ -1307,5 +1308,51 @@ describe('Dataverse catalog bucket cache and outage fallback', () => {
       expect(recovered.edition).toBe(initial.edition);
       expect(recovered.datasetId).toBe('medsl-precinct-2022');
     }
+  });
+
+  it('discovers an unlisted stored file in the bucket when passing MEDSL header checks', async () => {
+    const body = await savedText('medsl-2022-ut-local-excerpt.csv');
+    const blocked = scriptedRun(() => ({ kind: 'disallowed', reason: 'blocked_host' }));
+    const edition = '2026-09-18';
+    const fileKey = bucketKeys.dataset(
+      'medsl-precinct-2022',
+      edition,
+      '2022-ut-precinct-general.csv',
+    );
+    // Write only the raw file directly into the bucket without listing it in _edition.json or _files/.
+    await blocked.bucket.putBytes(fileKey, Buffer.from(body, 'utf8'), 'text/csv');
+
+    const recovered = await loadMedslYear(blocked.ctx, 2022, 'UT');
+    expect(recovered.status).toBe('ok');
+    if (recovered.status !== 'ok')
+      throw new Error('expected unlisted stored file to be discovered');
+    expect(recovered.edition).toBe(edition);
+    expect(recovered.datasetId).toBe('medsl-precinct-2022');
+    expect(await linesFrom(recovered)).toHaveLength(43);
+    // The fallback also populates run provenance so datasetEntry works cleanly.
+    expect(datasetEntry(blocked.ctx, 'medsl-precinct-2022', edition)).toMatchObject({
+      edition,
+    });
+  });
+
+  it('rejects an unlisted stored file that fails MEDSL header checks', async () => {
+    const blocked = scriptedRun(() => ({ kind: 'disallowed', reason: 'blocked_host' }));
+    const fileKey = bucketKeys.dataset(
+      'medsl-precinct-2022',
+      '2026-09-18',
+      '2022-nc-precinct-general.csv',
+    );
+    await blocked.bucket.putBytes(
+      fileKey,
+      Buffer.from('<html><body>504 Gateway Timeout</body></html>', 'utf8'),
+      'text/html',
+    );
+
+    const result = await loadMedslYear(blocked.ctx, 2022, 'NC');
+    expect(result).toEqual({
+      status: 'failed',
+      datasetId: 'medsl-precinct-2022',
+      detail: 'blocked_host',
+    });
   });
 });

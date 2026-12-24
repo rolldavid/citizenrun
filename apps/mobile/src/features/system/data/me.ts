@@ -1,3 +1,4 @@
+import { ApiError } from '@citizenrun/shared';
 import type { ConsentState, Me } from '@citizenrun/shared';
 import { getGetMeQueryKey, useGetMe } from '@citizenrun/shared/api';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
@@ -14,15 +15,41 @@ export function meQueryKey(): QueryKey {
   return getGetMeQueryKey();
 }
 
+/** The waits between two rounds of asking for a Me that has not come; the last one repeats. */
+const ASK_AGAIN_MS = [5_000, 10_000, 20_000, 40_000, 60_000] as const;
+
+/** How long until Me is asked for again: only while no answer has come, and not of a blocked version. */
+function askAgainIn(state: {
+  data: unknown;
+  error: unknown;
+  errorUpdateCount: number;
+}): number | false {
+  const { data, error, errorUpdateCount: rounds } = state;
+  if (data !== undefined || rounds === 0) return false;
+  if (error instanceof ApiError && error.code === 'upgrade_required') return false;
+  return ASK_AGAIN_MS[Math.min(rounds, ASK_AGAIN_MS.length) - 1] ?? false;
+}
+
 /**
  * The one Me query. It asks once the platform has started and while a session may exist; the client is
- * the platform module's, so the root view-model may call it outside the query provider.
+ * the platform module's, so the root view-model may call it outside the query provider. A failed answer
+ * is asked for again until one comes, because on the web it alone says who is here.
  */
-export function useMe(): { me: Me | null; source: QuerySource } {
+export function useMe(): {
+  me: Me | null;
+  source: QuerySource;
+  /** The server was asked who is here and could not say. */
+  checkFailed: boolean;
+} {
   const boot = useBoot();
   const presence = useSessionPresence();
   const query = useGetMe(
-    { query: { enabled: boot === 'ready' && presence !== 'absent' } },
+    {
+      query: {
+        enabled: boot === 'ready' && presence !== 'absent',
+        refetchInterval: ({ state }) => askAgainIn(state),
+      },
+    },
     queryClient.get(),
   );
   return {
@@ -30,6 +57,7 @@ export function useMe(): { me: Me | null; source: QuerySource } {
     // last Me is never read once the session is gone.
     me: presence === 'absent' ? null : (query.data ?? null),
     source: querySource(query),
+    checkFailed: presence === 'unknown' && query.data === undefined && query.errorUpdateCount > 0,
   };
 }
 

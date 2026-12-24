@@ -3,7 +3,8 @@
 // written on any stop.
 import { loadFormsLibrary } from '../stages/s12-forms.ts';
 import { distributableForms } from '../forms/publication.ts';
-import { adviseOnShrink, currentLoads } from './load-status.ts';
+import { adviseOnShrink, currentLoads, isWithholdable } from './load-status.ts';
+import type { WithholdableFile } from './load-status.ts';
 import { spawn } from 'node:child_process';
 import {
   BDistrictFallbackSchema,
@@ -50,7 +51,13 @@ import { rulesFor as registeredRules } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
-import { loadPrecinctRollout, loadSources } from '../lib/data-files.ts';
+import {
+  activeBundleWithholds,
+  loadBundleWithholds,
+  loadPrecinctRollout,
+  loadSources,
+} from '../lib/data-files.ts';
+import type { BundleWithhold } from '../lib/data-files.ts';
 import { FILING_ADAPTERS } from '../filings/adapters/index.ts';
 import { readPublished, writePublished } from '../filings/state-files.ts';
 import type { PublishedFile } from '../filings/state-files.ts';
@@ -151,6 +158,10 @@ export type BundleDeps = {
   readonly writerRevision: number;
   /** The registered filing adapters, for the coverage's `filing_adapter`; default FILING_ADAPTERS. */
   readonly filingAdapters?: readonly { readonly id: string; readonly state: string }[];
+  /** Committed bundle file withholds; default reads `data/bundle-withholds.yaml`. */
+  readonly withholds?: () => Promise<readonly BundleWithhold[]>;
+  /** Wall clock for validating worker load status freshness; default `() => new Date()`. */
+  readonly clock?: () => Date;
 };
 
 export type BundleRunResult =
@@ -377,6 +388,7 @@ export function defaultBundleDeps(): BundleDeps {
       (await listTemplateFiles(defaultTemplatesDir())).map((file) => file.state),
     rulesFor: registeredRules,
     writerRevision: BUNDLE_SCHEMA_REVISION,
+    withholds: () => loadBundleWithholds(),
   };
 }
 
@@ -527,6 +539,8 @@ export async function runBundle(
     readonly artifactDir?: string | null;
     /** The complete artifact in place of the incremental one; default false. */
     readonly artifactAll?: boolean;
+    /** Explicit leaf files to withhold from the full manifest in addition to active committed config. */
+    readonly withhold?: readonly WithholdableFile[];
   },
   deps: BundleDeps,
 ): Promise<BundleRunResult> {
@@ -549,6 +563,27 @@ export async function runBundle(
   };
   const checks: ManifestCheck[] = [];
 
+  // Validate any explicit --withhold list strictly against WITHHOLDABLE before doing work.
+  const cliWithhold: WithholdableFile[] = [];
+  for (const name of opts.withhold ?? []) {
+    if (!isWithholdable(name)) {
+      throw new Error(`Cannot withhold bundle file: ${String(name)}`);
+    }
+    cliWithhold.push(name);
+  }
+  const activeWithholds = new Map<WithholdableFile, string | null>();
+  if (opts.kind === 'full') {
+    const committed = await (deps.withholds ?? loadBundleWithholds)();
+    for (const entry of activeBundleWithholds(committed, ctx.today)) {
+      activeWithholds.set(entry.file, entry.expires_on);
+    }
+    for (const name of cliWithhold) {
+      if (!activeWithholds.has(name)) {
+        activeWithholds.set(name, null);
+      }
+    }
+  }
+
   // 1. Rules fixtures.
   if (opts.kind === 'full') {
     const rules = await deps.runRulesFixtures(root);
@@ -562,8 +597,6 @@ export async function runBundle(
 
   // 2. The deployed loader's revision.
   const loader = await readLoader(ctx, deps.writerRevision);
-  const accepted =
-    opts.kind === 'full' && !opts.dryRun ? await currentLoads(ctx.bucket, ctx.now) : null;
   if (loader.kind === 'missing') return stop('loader_missing', []);
   if (loader.kind === 'too_old') return stop('loader_too_old', []);
 
@@ -900,6 +933,16 @@ export async function runBundle(
       );
       const path = `${name}.ndjson.gz`;
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      if (isWithholdable(name) && activeWithholds.has(name)) {
+        const expires = activeWithholds.get(name) ?? 'none';
+        checks.push({
+          name: `withheld:${name}`,
+          passed: true,
+          detail: `rows=${String(encoded.rows)},expires=${expires}`,
+        });
+        ctx.log.warn('bundle.file_withheld', { name, rows: encoded.rows, expires });
+        continue;
+      }
       files.push({
         name,
         state: null,
@@ -1187,7 +1230,10 @@ export async function runBundle(
       attribution_path: ATTRIBUTION_FILE,
     });
     fullManifest = manifest;
-    if (!opts.dryRun) adviseOnShrink(ctx, accepted, manifest.files);
+    if (!opts.dryRun) {
+      const accepted = await currentLoads(ctx.bucket, deps.clock);
+      adviseOnShrink(ctx, accepted, manifest.files);
+    }
     await write(
       bucketKeys.bundleFile(fullVersion, ATTRIBUTION_FILE),
       text(renderBundleAttribution(manifest, sources, hosts, usedRegisterDatasets(rows, sources))),

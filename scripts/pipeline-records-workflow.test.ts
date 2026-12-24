@@ -357,6 +357,7 @@ describe('pipeline-records workflow', () => {
       'money-state',
       'money-lobbying',
       'money-categories --bulk',
+      'money-categories --build',
     ]);
     expect(Object.keys(dispatchInputs(MONEY))).toEqual([
       'command',
@@ -384,6 +385,7 @@ describe('pipeline-records workflow', () => {
       'money-state',
       'money-lobbying',
       'money-categories --bulk',
+      'money-categories --build',
     ]);
     expect(script).not.toContain('money-notice-list');
   });
@@ -1183,7 +1185,7 @@ describe('pipeline-records workflow', () => {
       .map(runOf)
       .filter((run) => run !== '');
     expect(runs).toEqual([
-      'pnpm run pipeline ai-submit',
+      'pnpm run pipeline ai-submit --budget-minutes 75',
       'pnpm run pipeline ai-submit --kind label',
       'pnpm run pipeline ai-submit --kind minutes',
       'pnpm run pipeline ai-submit --kind donor',
@@ -1196,6 +1198,7 @@ describe('pipeline-records workflow', () => {
     expect(asMap(submit.concurrency, 'concurrency')).toEqual({
       group: 'pipeline-ai',
       'cancel-in-progress': false,
+      queue: 'max',
     });
     // Only the daily job sends them.
     for (const id of Object.keys(jobs(AI_SUBMIT))) {

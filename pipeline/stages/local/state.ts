@@ -198,6 +198,7 @@ export const ROSTER_SOURCES = [
 export type RosterSource = (typeof ROSTER_SOURCES)[number];
 
 const StateKeySchema = z.string().regex(/^[A-Z]{2}$/);
+const SNAPSHOT_PERIOD_PATTERN = /^\d{4}-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?$/;
 
 /** A state code that is not two capital letters; refused before any bucket key is made. */
 export class RosterStateError extends Error {
@@ -208,12 +209,42 @@ export class RosterStateError extends Error {
   }
 }
 
+/** A snapshot period that is neither YYYY-MM nor YYYY-MM-DD; refused before any bucket key is made. */
+export class RosterSnapshotPeriodError extends Error {
+  override readonly name = 'RosterSnapshotPeriodError';
+
+  constructor() {
+    super('a roster snapshot period is YYYY-MM or YYYY-MM-DD');
+  }
+}
+
+function assertSnapshotPeriod(period: string): void {
+  if (!SNAPSHOT_PERIOD_PATTERN.test(period)) {
+    throw new RosterSnapshotPeriodError();
+  }
+  if (period.length === 10) {
+    const parsed = new Date(`${period}T00:00:00.000Z`);
+    if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== period) {
+      throw new RosterSnapshotPeriodError();
+    }
+  }
+}
+
 /** `pipeline-state/local-rosters/<ST>/<source>.json`. */
 export function rosterStateKey(state: string, source: RosterSource): string {
   if (!StateKeySchema.safeParse(state).success) {
     throw new RosterStateError();
   }
   return `pipeline-state/local-rosters/${state}/${source}.json`;
+}
+
+/** `pipeline-state/local-rosters-snapshots/<period>/<ST>/<source>.json`. */
+export function rosterSnapshotKey(period: string, state: string, source: RosterSource): string {
+  assertSnapshotPeriod(period);
+  if (!StateKeySchema.safeParse(state).success) {
+    throw new RosterStateError();
+  }
+  return `pipeline-state/local-rosters-snapshots/${period}/${state}/${source}.json`;
 }
 
 /** A roster source's stored read of one state. */
@@ -237,6 +268,81 @@ function rosterReadSchema<T>(payload: z.ZodType<T>): z.ZodType<RosterRead<T>> {
   });
 }
 
+const AnyRosterReadSchema = rosterReadSchema(z.unknown());
+
+/**
+ * Ensures an immutable dated snapshot exists for `read` under
+ * `pipeline-state/local-rosters-snapshots/<period>/<ST>/<source>.json`.
+ * Defaults `period` to the `YYYY-MM` of `read.read_on` so prior-month reads are preserved even if
+ * first read after a month boundary. Returns true when a new snapshot was written, false when one
+ * already existed.
+ */
+export async function ensureRosterSnapshot<T>(
+  ctx: Pick<RunContext, 'bucket'> & Partial<Pick<RunContext, 'log'>> & { readonly today?: string },
+  read: RosterRead<T>,
+  period?: string,
+): Promise<boolean> {
+  const targetPeriod = period ?? read.read_on.slice(0, 7);
+  const key = rosterSnapshotKey(targetPeriod, read.state, read.source);
+  if ((await ctx.bucket.head(key)) !== null) {
+    return false;
+  }
+  await ctx.bucket.putJson(key, read, AnyRosterReadSchema);
+  ctx.log?.info('local.roster_snapshot_saved', {
+    state: read.state,
+    source: read.source,
+    period: targetPeriod,
+    read_on: read.read_on,
+  });
+  return true;
+}
+
+export type RosterSnapshotCounts = {
+  readonly copied: number;
+  readonly skipped: number;
+  readonly missing: number;
+};
+
+/**
+ * Copies every existing stored roster read for `states` across all `ROSTER_SOURCES` to
+ * `pipeline-state/local-rosters-snapshots/<period>/<ST>/<source>.json`, skipping keys that already
+ * have a snapshot for that period.
+ */
+export async function snapshotAllRosterStates(
+  ctx: Pick<RunContext, 'bucket'> & Partial<Pick<RunContext, 'log'>>,
+  states: readonly string[],
+  period: string,
+): Promise<RosterSnapshotCounts> {
+  assertSnapshotPeriod(period);
+  const uniqueStates = [...new Set(states)];
+  for (const state of uniqueStates) {
+    if (!StateKeySchema.safeParse(state).success) {
+      throw new RosterStateError();
+    }
+  }
+  let copied = 0;
+  let skipped = 0;
+  let missing = 0;
+  for (const state of uniqueStates) {
+    for (const source of ROSTER_SOURCES) {
+      const dstKey = rosterSnapshotKey(period, state, source);
+      if ((await ctx.bucket.head(dstKey)) !== null) {
+        skipped += 1;
+        continue;
+      }
+      const bytes = await ctx.bucket.getBytes(rosterStateKey(state, source));
+      if (bytes === null) {
+        missing += 1;
+        continue;
+      }
+      await ctx.bucket.putBytes(dstKey, bytes, 'application/json');
+      copied += 1;
+    }
+  }
+  ctx.log?.info('local.roster_snapshots_copied', { period, copied, skipped, missing });
+  return { copied, skipped, missing };
+}
+
 /** The stored read of `source` for `state`; null when there is none or it does not parse. */
 export async function readRosterState<T>(
   ctx: Pick<RunContext, 'bucket' | 'log'>,
@@ -245,7 +351,15 @@ export async function readRosterState<T>(
   payload: z.ZodType<T>,
 ): Promise<RosterRead<T> | null> {
   try {
-    return await ctx.bucket.getJson(rosterStateKey(state, source), rosterReadSchema(payload));
+    const read = await ctx.bucket.getJson(rosterStateKey(state, source), rosterReadSchema(payload));
+    if (read !== null) {
+      try {
+        await ensureRosterSnapshot(ctx, read);
+      } catch {
+        ctx.log.warn('local.roster_snapshot_failed', { state, source, read_on: read.read_on });
+      }
+    }
+    return read;
   } catch (error) {
     if (error instanceof BucketJsonError) {
       ctx.log.warn('local.roster_state_unreadable', { state, source });
@@ -256,7 +370,7 @@ export async function readRosterState<T>(
 }
 
 export async function writeRosterState<T>(
-  ctx: Pick<RunContext, 'bucket'>,
+  ctx: Pick<RunContext, 'bucket'> & Partial<Pick<RunContext, 'log'>>,
   read: RosterRead<T>,
   payload: z.ZodType<T>,
 ): Promise<void> {
@@ -265,6 +379,15 @@ export async function writeRosterState<T>(
     read,
     rosterReadSchema(payload),
   );
+  try {
+    await ensureRosterSnapshot(ctx, read);
+  } catch {
+    ctx.log?.warn('local.roster_snapshot_failed', {
+      state: read.state,
+      source: read.source,
+      read_on: read.read_on,
+    });
+  }
 }
 
 /** True when a source last read on `readOn` is due again on `today` (`days` or more later), or was never read. */

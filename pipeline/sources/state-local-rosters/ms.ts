@@ -39,10 +39,14 @@ export const MS_DIRECTORY: DirectorySource = {
 };
 const edition = '6d166af1ae953fd87da0df82b6c0a266469400b7281b26ad991bac3d9e83b73f';
 export const MS_AS_OF = '2026-04-29';
-// The directory's p.128 calendar puts county turnover after 2026. Stop at
-// the edition boundary anyway. Do not infer term dates from its calendar.
+// County officers serve four-year terms next elected in November 2027, starting
+// the first Monday of January 2028 (2028-01-03; Miss. Code Ann. § 23-15-193(1),
+// Miss. Const. art. 5, §§ 135, 136). Election commissioners are staggered across
+// the 2023/2027 (Districts 2 and 4) and 2024/2028 (Districts 1, 3 and 5) cycles
+// (Miss. Code Ann. § 23-15-213(1)–(2)), so no office in this directory turns
+// over before January 3, 2028.
 export function msCurrent(day: string) {
-  return day >= MS_AS_OF && day <= '2026-12-31';
+  return day >= MS_AS_OF && day <= '2028-01-02';
 }
 const roles = new Map([
   ['Chancery Clerk', 'county-row-other'],

@@ -37,10 +37,33 @@ export const SHRINK_ALL_ROWS = [
 export const BUNDLE_LOAD_STATUS_KEY = 'bundles/index/load-status.json';
 export const SHRINK_TABLES = [...SHRINK_RETIRING, ...SHRINK_ALL_ROWS] as const;
 export const LOAD_KINDS = ['full', 'filings', 'records', 'money'] as const;
+export const MONEY_GATES = [
+  'money_gate_01',
+  'money_gate_02',
+  'money_gate_03',
+  'money_gate_04',
+  'money_gate_05',
+  'money_gate_06',
+  'money_gate_07',
+  'money_gate_08',
+  'money_gate_09',
+  'money_gate_10',
+  'money_gate_11',
+  'money_gate_12',
+  'money_gate_13',
+  'money_gate_14',
+  'money_gate_15',
+  'money_gate_16',
+  'money_gate_17',
+  'money_gate_18',
+] as const;
 const Edition = z.string().regex(/^\d{8}T\d{6}Z-(full|filings|records|money)$/);
 const failedNames = new Set<string>([
   ...GATE_ORDER,
+  ...MONEY_GATES,
   'load_failed',
+  'load_error',
+  'superseded',
   ...SHRINK_TABLES.map((t) => 'shrink:' + t),
 ]);
 export const FailedGateSchema = z.string().refine((name) => failedNames.has(name));

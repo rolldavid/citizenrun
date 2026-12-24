@@ -58,11 +58,11 @@ export function PostOverPage({ vm, heroKey, parts, onLeave }: PostOverPageProps)
   // The box is where it will stay only once the dialog has stopped growing.
   const cameIn = useCameIn();
   return (
-    <Dialog open={true} size="lg" title={t('post:title')} onClose={onClose} testID="post.dialog">
+    <Dialog open={true} size="media" title={t('post:title')} onClose={onClose} testID="post.dialog">
       {vm.status === 'ready' && parts !== null ? (
         <parts.PostDialogPanes vm={vm} heroKey={heroKey} settled={cameIn} />
       ) : (
-        <PostPanesLoading heroKey={heroKey} settled={cameIn} />
+        <PostPanesLoading form="dialog" heroKey={heroKey} settled={cameIn} />
       )}
     </Dialog>
   );

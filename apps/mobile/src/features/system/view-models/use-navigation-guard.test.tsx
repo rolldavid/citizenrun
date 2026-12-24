@@ -13,6 +13,7 @@ import { resetRouterMock, routerCalls, setNavigatorReady, setRoute } from '@/tes
 import { resetSystemState, setBoot, setMinorEnded } from '../data/system-state';
 
 import { isCreateDialogOpen, resetCreateDialog } from './create-dialog-store';
+import { useGuardState } from './guard-state';
 import { useNavigationGuard } from './use-navigation-guard';
 
 // The window size jsdom starts with, restored after each test.
@@ -219,6 +220,37 @@ describe('useNavigationGuard', () => {
     await settle();
     expect(routerCalls).toEqual([]);
     expect(isCreateDialogOpen()).toBe(false);
+  });
+
+  it('turning a phone on its side keeps the create screen, and the next visit opens the dialog', async () => {
+    setViewport(400, 800);
+    setBoot('ready');
+    signedIn();
+    setRoute('/create');
+    const { result } = renderHookWithClient(() => {
+      useNavigationGuard();
+      return useGuardState();
+    });
+    await waitFor(() => {
+      expect(result.current.input.session.kind).toBe('ready');
+    });
+    act(() => {
+      setViewport(800, 400);
+    });
+    await waitFor(() => {
+      expect(result.current.input.breakpoint).toBe('medium');
+    });
+    expect(routerCalls).toEqual([]);
+    expect(isCreateDialogOpen()).toBe(false);
+
+    act(() => {
+      setRoute('/explore');
+    });
+    act(() => {
+      setRoute('/create');
+    });
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+    expect(isCreateDialogOpen()).toBe(true);
   });
 
   it('opens no dialog for a redirect to / from another path', async () => {

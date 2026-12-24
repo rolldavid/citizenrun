@@ -123,6 +123,7 @@ import * as notificationRowFixtures from '@/ui/components/notification-row.fixtu
 import * as officeCardFixtures from '@/ui/components/office-card.fixtures';
 import * as officeRowFixtures from '@/ui/components/office-row.fixtures';
 import * as officeTileFixtures from '@/ui/components/office-tile.fixtures';
+import * as pageDotsFixtures from '@/ui/components/page-dots.fixtures';
 import * as pendingActionRowFixtures from '@/ui/components/pending-action-row.fixtures';
 import * as personRowFixtures from '@/ui/components/person-row.fixtures';
 import * as petitionTrackerFixtures from '@/ui/components/petition-tracker.fixtures';
@@ -157,6 +158,7 @@ import * as sharedItemCardFixtures from '@/ui/components/shared-item-card.fixtur
 import * as sheetFixtures from '@/ui/components/sheet.fixtures';
 import * as signUpPromptFixtures from '@/ui/components/sign-up-prompt.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
+import * as sliderFixtures from '@/ui/components/slider.fixtures';
 import * as sourceLinkFixtures from '@/ui/components/source-link.fixtures';
 import * as spotlightCarouselFixtures from '@/ui/components/spotlight-carousel.fixtures';
 import * as sourcesSheetFixtures from '@/ui/components/sources-sheet.fixtures';
@@ -460,6 +462,8 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-Cropper', slug: 'cropper', states: Object.keys(cropperFixtures.STATES) },
   { id: 'C-DropZone', slug: 'drop-zone', states: Object.keys(dropZoneFixtures.STATES) },
   { id: 'C-MediaStrip', slug: 'media-strip', states: Object.keys(mediaStripFixtures.STATES) },
+  { id: 'C-Slider', slug: 'slider', states: Object.keys(sliderFixtures.STATES) },
+  { id: 'C-PageDots', slug: 'page-dots', states: Object.keys(pageDotsFixtures.STATES) },
   {
     id: 'C-AttachmentPreview',
     slug: 'attachment-preview',
@@ -916,6 +920,8 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-Cropper',
       'C-DropZone',
       'C-MediaStrip',
+      'C-Slider',
+      'C-PageDots',
       'C-AttachmentPreview',
       'C-Composer',
       'C-CommentRow',
@@ -1320,7 +1326,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
     }
     // In the whole gallery it comes right after the strip of chosen photos.
     const ids = COMPONENTS.map((component) => component.id);
-    expect(ids[ids.indexOf('C-MediaStrip') + 1]).toBe('C-AttachmentPreview');
+    expect(ids[ids.indexOf('C-PageDots') + 1]).toBe('C-AttachmentPreview');
   });
 
   it('keeps its heading clear of the status bar', () => {

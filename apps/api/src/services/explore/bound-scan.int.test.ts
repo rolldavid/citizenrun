@@ -184,6 +184,88 @@ describe(`boundScanPage (seed ${String(RANKED_SEED)})`, () => {
     }
   });
 
+  it('an issue the viewer does not follow equals brute force, whatever is scored first', async () => {
+    const mine = new Set(fixture.viewerIssues.map((row) => row.issueId));
+    const other = fixture.issueIds.find((id) => !mine.has(id)) ?? '';
+    // Half the offices of the issue hold none of the viewer's, so their Impact is 0 and ids decide.
+    await db.execute(sql`delete from office_issues
+                         where issue_id = any(${sql.param([...mine])}::text[])
+                           and hashtext(office_id::text) % 2 = 0`);
+    const states = await statesOf('nation');
+    for (const sort of ['opportunity', 'overall', 'impact'] as const) {
+      for (const filters of [{ issueIds: [other] }, { issueIds: [other], minImpact: 0 }]) {
+        const expected = await brute(sort, states, filters);
+        expect(expected.filter((row) => row.key === 0).length).toBeGreaterThan(14);
+        for (const firstBatch of [20, 40, 1_000]) {
+          const label = `${sort} ${JSON.stringify(filters)} ${String(firstBatch)}`;
+          const seen: ScanRow[] = [];
+          let cursor: { k: number | null; id: string } | null = null;
+          for (;;) {
+            const rows = await page(sort, 'nation', states, {
+              filters: { ...NO_FILTERS, ...filters },
+              cursor,
+              limit: 14,
+              opts: { firstBatch },
+            });
+            seen.push(...rows.slice(0, 14));
+            const last = rows[13];
+            if (rows.length <= 14 || last === undefined) {
+              break;
+            }
+            cursor = { k: last.key, id: last.id };
+          }
+          expect(seen, label).toEqual(expected);
+        }
+      }
+    }
+  });
+
+  it('typed words equal brute force, whatever is scored first', async () => {
+    const issue = fixture.viewerIssues[1]?.issueId ?? '';
+    // Every third office holds the word, and one in seven has a title near it.
+    const matched = new Set(
+      (
+        await db.execute<{ id: string }>(
+          sql`with n as (select id, row_number() over (order by id) as n from offices)
+              update offices o
+              set title = case when n.n % 3 = 0 then 'Harbor Master' else 'Harbr Mastr' end,
+                  search = to_tsvector('english', case when n.n % 3 = 0 then 'Harbor Master' else '' end)
+              from n where n.id = o.id and (n.n % 3 = 0 or n.n % 7 = 0)
+              returning o.id`,
+          'objects',
+        )
+      ).map((row) => row.id),
+    );
+    const states = await statesOf('nation');
+    for (const sort of ['opportunity', 'overall', 'impact'] as const) {
+      for (const filters of [{}, { issueIds: [issue] }, { minImpact: 20 }]) {
+        const expected = (await brute(sort, states, filters)).filter((row) => matched.has(row.id));
+        expect(expected.length).toBeGreaterThan(29);
+        for (const firstBatch of [40, 2_500]) {
+          const seen: ScanRow[] = [];
+          let cursor: { k: number | null; id: string } | null = null;
+          for (;;) {
+            const rows = await page(sort, 'nation', states, {
+              filters: { ...NO_FILTERS, ...filters, q: 'harbor master' },
+              cursor,
+              limit: 29,
+              opts: { firstBatch },
+            });
+            seen.push(...rows.slice(0, 29));
+            const last = rows[28];
+            if (rows.length <= 29 || last === undefined) {
+              break;
+            }
+            cursor = { k: last.key, id: last.id };
+          }
+          expect(seen, `${sort} ${JSON.stringify(filters)} ${String(firstBatch)}`).toEqual(
+            expected,
+          );
+        }
+      }
+    }
+  });
+
   it('the overall fixture holds paid, unpaid, up-to, unknown and quoted offices', () => {
     const shown = fixture.offices.filter((office) => !office.hidden);
     expect(shown.some((o) => o.paySortBasis === 'annual' && (o.paySortCents ?? 0) > 0)).toBe(true);

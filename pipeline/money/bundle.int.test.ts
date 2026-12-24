@@ -1516,4 +1516,21 @@ describe('the winners benchmark', () => {
     expect(outcome.result.checks.some((check) => check.name === 'money_gate_17')).toBe(false);
     expect(await keysOf(bucket, `bundles/${VERSION}/money_win_benchmarks`)).toEqual([]);
   });
+
+  it('skips categoryChecks when an earlier cheap gate fails', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket, {
+      files: {
+        money_receipts: buildFiles({ nn: '01', file: 'money_receipts' })['money_receipts'] ?? [],
+      },
+    });
+    await writeCategoryInputs(bucket);
+    const { outcome, events } = await runWithLog(bucket);
+    expect(outcome.published).toBeNull();
+    expect(failedNames(outcome)).toContain('money_gate_01');
+    const checkNames = outcome.result.checks.map((check) => check.name);
+    expect(checkNames).not.toContain('money_gate_16');
+    expect(checkNames).not.toContain('category_five_rule');
+    expect(events().some((line) => line['event'] === 'categories.federal_cells')).toBe(false);
+  });
 });

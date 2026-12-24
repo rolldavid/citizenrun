@@ -76,6 +76,10 @@ import {
   FinanceCalendarsFileSchema,
   financeCalendarProblems,
   loadFinanceCalendars,
+  BUNDLE_WITHHOLDS_FILE,
+  BundleWithholdsFileSchema,
+  activeBundleWithholds,
+  loadBundleWithholds,
 } from './data-files.ts';
 import type {
   DataFileFinding,
@@ -1516,6 +1520,7 @@ const DATA_FILE_LOADERS_FILES: Readonly<Record<string, true>> = Object.fromEntri
     'search-synonyms.yaml',
     'medsl-office-map.yaml',
     'office-types.yaml',
+    'bundle-withholds.yaml',
   ].map((file) => [file, true]),
 );
 
@@ -3312,5 +3317,67 @@ describe('crawl_host adapter primary URL uniqueness', () => {
   it('committed data/sources.yaml has no unallowlisted duplicate crawl_host adapter primary URLs', async () => {
     const sources = await loadSources();
     expect(findDuplicateAdapterUrls(sources)).toEqual([]);
+  });
+});
+
+describe('data/bundle-withholds.yaml', () => {
+  it('validates the committed bundle withholds file and keeps results active through 2027-01-07', async () => {
+    const entries = await loadBundleWithholds();
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({
+      file: 'results',
+      expires_on: '2027-01-07',
+    });
+    expect(activeBundleWithholds(entries, '2027-01-07')).toEqual(entries);
+    expect(activeBundleWithholds(entries, '2027-01-08')).toEqual([]);
+  });
+
+  it('rejects non-withholdable files, invalid calendar dates, extra fields and duplicate entries', () => {
+    const valid = [
+      '- file: results',
+      '  reason: Hold out results until upstream state recovery finishes.',
+      "  expires_on: '2027-01-07'",
+    ].join('\n');
+    expect(problemsOf(valid, BundleWithholdsFileSchema)).toEqual([]);
+    expect(problemsOf('[]\n', BundleWithholdsFileSchema)).toEqual([]);
+
+    for (const disallowed of ['people', 'forms', 'offices', 'jurisdictions', 'elections']) {
+      const yaml = [
+        `- file: ${disallowed}`,
+        '  reason: Should be refused.',
+        "  expires_on: '2027-01-07'",
+      ].join('\n');
+      expect(problemsOf(yaml, BundleWithholdsFileSchema), disallowed).not.toEqual([]);
+    }
+
+    // Invalid calendar date and unexpected field are refused.
+    expect(
+      problemsOf(
+        "- file: results\n  reason: Bad date.\n  expires_on: '2027-02-30'\n",
+        BundleWithholdsFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(problemsOf(`${valid}\n  extra: nope\n`, BundleWithholdsFileSchema)).not.toEqual([]);
+
+    // Duplicate file entries are refused.
+    expect(problemsOf(`${valid}\n${valid}\n`, BundleWithholdsFileSchema)).not.toEqual([]);
+  });
+
+  it('returns an empty list when bundle-withholds.yaml is absent and loads custom files', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-withholds-'));
+    try {
+      await expect(loadBundleWithholds(dir)).resolves.toEqual([]);
+      await writeFile(
+        join(dir, BUNDLE_WITHHOLDS_FILE),
+        "- file: results\n  reason: Temporary hold.\n  expires_on: '2027-01-07'\n",
+      );
+      const loaded = await loadBundleWithholds(dir);
+      expect(loaded).toEqual([
+        { file: 'results', reason: 'Temporary hold.', expires_on: '2027-01-07' },
+      ]);
+      expect(Object.isFrozen(loaded)).toBe(true);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

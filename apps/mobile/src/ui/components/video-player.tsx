@@ -1,5 +1,5 @@
 import { useRecyclingState } from '@shopify/flash-list';
-import { Suspense } from 'react';
+import { Suspense, useContext } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -13,7 +13,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
 import { Icon } from './icon';
-import { MediaImage, MediaTapLayer } from './media-tap-layer';
+import { MediaBoxContext, MediaImage, MediaTapLayer } from './media-tap-layer';
 import { Pressable } from './pressable';
 import { Text } from './text';
 
@@ -161,8 +161,12 @@ export function VideoPlayer({
 
   const ground = averageColor(poster.blurhash) ?? theme.color.well;
 
+  const { corner = radius.none } = useContext(MediaBoxContext);
   return (
-    <View style={[ROOT, { backgroundColor: ground }]} testID={testID}>
+    <View
+      style={[ROOT, { backgroundColor: ground }, corner > 0 ? { borderRadius: corner } : null]}
+      testID={testID}
+    >
       <MediaTapLayer
         label={alt}
         onSingle={togglePlay}
@@ -220,7 +224,7 @@ export function VideoPlayer({
       {layerFocused ? (
         // Over the video and under its controls; it takes no press and no screen reader meets it.
         <View
-          style={[FILL, focusRingStyle(theme, radius.none), { outlineOffset: RING_INSET }]}
+          style={[FILL, focusRingStyle(theme, corner), { outlineOffset: RING_INSET }]}
           pointerEvents="none"
           aria-hidden={true}
           accessibilityElementsHidden={true}

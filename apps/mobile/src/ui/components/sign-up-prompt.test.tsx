@@ -69,8 +69,9 @@ describe('SignUpPrompt', () => {
     expect(draw(STATES.like).textContent.startsWith('Create an account to like')).toBe(true);
   });
 
-  it('names the person a message goes to', () => {
+  it('names the person a message or an offer of help goes to', () => {
     expect(draw(STATES.message).textContent).toContain('Create an account to message Dana Okafor');
+    expect(draw(STATES.help).textContent).toContain('Create an account to help Dana Okafor');
   });
 
   it('calls back with the way that was chosen', () => {

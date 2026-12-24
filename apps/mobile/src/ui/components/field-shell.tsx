@@ -29,6 +29,8 @@ export type FieldShellProps = {
   trailingLine?: ReactNode;
   /** The helper is on the loading pulse: the field is waiting for an answer. */
   pulse?: boolean;
+  /** Takes the height its place has to spare, which goes to the control. */
+  grow?: boolean;
   children: ReactNode;
 };
 
@@ -55,6 +57,7 @@ const FieldContext = createContext<FieldA11y | null>(null);
 /** A line with nothing to say still takes its height. */
 const NO_BREAK_SPACE = '\u00A0';
 
+const GROW: ViewStyle = { flex: 1, minHeight: 0 };
 const LABEL: ViewStyle = { marginBottom: space.x2 };
 const LINE: ViewStyle = { flexDirection: 'row', alignItems: 'flex-start', marginTop: space.x2 };
 // The icon and the sentence start together, so the icon sits on the first line.
@@ -96,6 +99,7 @@ export function FieldShell({
   reserveLine = false,
   trailingLine,
   pulse = false,
+  grow = false,
   children,
 }: FieldShellProps): JSX.Element {
   const theme = useTheme();
@@ -154,7 +158,7 @@ export function FieldShell({
 
   return (
     <FieldContext.Provider value={a11y}>
-      <View>
+      <View style={grow ? GROW : null}>
         {labelHidden ? null : (
           <View nativeID={labelId} style={LABEL}>
             <Text role="label">{label}</Text>

@@ -644,4 +644,43 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
     const on = rowsOf((await readFundingOutput(bucket)).text, 'money_scopes');
     expect(BMoneyScopeSchema.parse(on[0]).topic_lines_live).toBe(true);
   });
+
+  it('on 2027-01-02 builds cleanly as an empty 2028 current cycle when no 2028 FEC files exist yet', async () => {
+    const { bucket } = await getTestBucket('data');
+    const { ctx } = buildContext(bucket, '2027-01-02T12:00:00.000Z');
+    await writeBuildInputs(ctx);
+    const result = await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
+    expect(moneyBuildExitCode(result)).toBe(0);
+    expect(result.checks).toContainEqual({
+      name: 'current_cycle_loaded',
+      passed: true,
+      detail: 'cycle 2028',
+    });
+    expect(result.checks).toContainEqual(
+      expect.objectContaining({ name: 'own_spending:2028', passed: true }),
+    );
+    const out = await readFundingOutput(bucket);
+    const scope = BMoneyScopeSchema.parse(rowsOf(out.text, 'money_scopes')[0]);
+    expect(scope.current_cycle).toBe(2028);
+    expect(scope.cycles).toEqual([2024, 2026, 2028]);
+    expect(scope.periods).toEqual([
+      { cycle: 2024, summary_through: '2024-12-31', spending_through: '2025-01-14' },
+      { cycle: 2026, summary_through: '2026-09-30', spending_through: '2026-11-30' },
+      { cycle: 2028, summary_through: null, spending_through: null },
+    ]);
+
+    // A partially populated early 2028 cycle (before 2028 has any prior populated output)
+    // is treated as empty so a single early FEC file does not block the build.
+    const { ctx: partialCtx } = buildContext(bucket, '2027-01-02T13:00:00.000Z', testRunId());
+    await writeBulk(partialCtx, (bulk) => {
+      bulk['fec_cm_2028'] = [];
+    });
+    const partial = await runMoneyBuild(partialCtx, { spendingOnly: false }, TOPICS);
+    expect(moneyBuildExitCode(partial)).toBe(0);
+    expect(partial.checks).toContainEqual({
+      name: 'current_cycle_loaded',
+      passed: true,
+      detail: 'cycle 2028',
+    });
+  });
 });

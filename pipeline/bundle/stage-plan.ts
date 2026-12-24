@@ -124,6 +124,28 @@ type CalendarStages = {
   deadlines: StageMeta | null;
 };
 
+export type ResultsStages = {
+  expand: StageMeta | null;
+  results: StageMeta | null;
+};
+
+export const RESULTS_OFFICES_INPUT_CHECK = 'expand_offices_input';
+
+/** Hash of the expanded offices files stage 7 matches against (`office_refs` and `offices`). */
+export function resultsOfficesInput(expand: StageMeta | null): {
+  name: string;
+  passed: boolean;
+  detail: string;
+} {
+  return {
+    name: RESULTS_OFFICES_INPUT_CHECK,
+    passed: true,
+    detail: ['office_refs', 'offices']
+      .map((name) => expand?.files.find((f) => f.name === name)?.sha256 ?? 'absent')
+      .join(':'),
+  };
+}
+
 function overlaps(source: StageMeta | null, consumer: StageMeta | null): boolean {
   return (
     source !== null &&
@@ -154,19 +176,49 @@ export function staleCalendar({ known, templates, expand, deadlines }: CalendarS
   return stale;
 }
 
+/**
+ * Results must be re-matched when a state's expanded offices output is newer than its results
+ * output (or when the recorded office file hashes differ).
+ */
+export function staleResults({ expand, results }: ResultsStages): string[] {
+  if (expand === null || results === null) return [];
+  const expected = resultsOfficesInput(expand);
+  const recorded = results.checks.find((c) => c.name === expected.name);
+  if (recorded === undefined ? overlaps(expand, results) : recorded.detail !== expected.detail) {
+    return ['s04-expand/s07-results'];
+  }
+  return [];
+}
+
+/** States whose `s07-results` output is stale relative to their `s04-expand` offices output. */
+export async function staleResultsStates(
+  bucket: DataBucket,
+  states: readonly string[],
+): Promise<string[]> {
+  const found = await readInBatches([...states].sort(byteOrder), async (state) => {
+    const [expand, results] = await Promise.all([
+      readStageMeta(bucket, 's04-expand', state),
+      readStageMeta(bucket, 's07-results', state),
+    ]);
+    return staleResults({ expand, results }).length > 0 ? state : null;
+  });
+  return found.filter((state): state is string => state !== null);
+}
+
 /** Read the same prerequisites before planning and again before expensive bundle input reads.
  * A concurrent change can still occur, so the writer also checks its pinned manifests. */
 export async function calendarSnapshots(bucket: DataBucket, states: readonly string[]) {
   return (
     await readInBatches(states, async (state) => {
       if ((await readStageMeta(bucket, 's01-base', state)) === null) return null;
-      const [known, templates, expand, deadlines] = await Promise.all([
+      const [known, templates, expand, deadlines, results] = await Promise.all([
         readStageMeta(bucket, 's02-known', state),
         readStageMeta(bucket, 's03-templates', state),
         readStageMeta(bucket, 's04-expand', state),
         readStageMeta(bucket, 's05-deadlines', state),
+        readStageMeta(bucket, 's07-results', state),
       ]);
-      return { state, known, templates, expand, deadlines };
+      return { state, known, templates, expand, deadlines, results };
     })
   ).filter((snapshot) => snapshot !== null);
 }
@@ -180,7 +232,8 @@ export async function calendarPlan(
   const selected = new Set(wanted === 'all' ? files.map((f) => f.state) : wanted);
   const coverage = { base: 0, known: 0, expanded: 0, deadlines: 0 };
   const stale: string[] = [];
-  for (const { state, known, templates, expand, deadlines } of await calendarSnapshots(
+  const staleResultsList: string[] = [];
+  for (const { state, known, templates, expand, deadlines, results } of await calendarSnapshots(
     bucket,
     files.map((f) => f.state),
   )) {
@@ -188,11 +241,20 @@ export async function calendarPlan(
     if (known !== null) coverage.known++;
     if (expand !== null) coverage.expanded++;
     if (deadlines !== null) coverage.deadlines++;
+    if (staleResults({ expand, results }).length > 0) {
+      staleResultsList.push(state);
+    }
     const reasons = staleCalendar({ known, templates, expand, deadlines });
     if (reasons.length === 0) continue;
     stale.push(`${state} (${reasons.join(', ')})`);
     selected.add(state);
   }
+  staleResultsList.sort(byteOrder);
   const groups = groupByHost(await templateHosts(files.filter((f) => selected.has(f.state))));
-  return { groups: groups.map((g) => g.join(',')), coverage, stale };
+  return {
+    groups: groups.map((g) => g.join(',')),
+    coverage,
+    stale,
+    staleResults: staleResultsList,
+  };
 }

@@ -1,5 +1,5 @@
 import { parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
-import { Linking, Platform } from 'react-native';
+import { BackHandler, Linking, Platform } from 'react-native';
 import { z } from 'zod';
 
 import { getAppEnv } from '@/lib/env';
@@ -63,6 +63,7 @@ export const links: Links = {
     return (await openUrl(url)) === 'opened';
   },
   reloadOnce: () => false,
+  loadAgain: () => false,
   subscribeKeyDown: () => () => undefined,
   fontsReady: () => Promise.resolve(true), // the faces are in the binary
   // The phone apps hand nothing over: the visitor is already in the app.
@@ -82,6 +83,15 @@ export const links: Links = {
     return 'unsupported';
   },
   subscribeHistoryStep: () => () => undefined,
+  holdBack: (onBack) => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      onBack();
+      return true;
+    });
+    return () => {
+      subscription.remove();
+    };
+  },
 };
 
 export type * from './types';

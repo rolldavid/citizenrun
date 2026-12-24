@@ -1507,6 +1507,20 @@ describe('ActionRow', () => {
     expect(block?.style.height).toBe(`${String(size.repostBlock)}px`);
   });
 
+  it('the end of the row holds the dots of a carousel, and the row keeps its height', () => {
+    const post = STATES.postIdle;
+    draw({ ...post, page: { count: 1, index: 0 } });
+    expect(screen.queryByTestId(`${post.testID}-dots`)).toBeNull();
+    draw({ ...post, page: { count: 10, index: 9 } });
+    // A phone has room for five: the last five, with the one in view among them.
+    const dots = screen.getByTestId(`${post.testID}-dots`);
+    expect(dots.getAttribute('aria-hidden')).toBe('true');
+    expect([...dots.children].map((dot) => (dot as HTMLElement).style.width)).toEqual([
+      ...Array.from({ length: 4 }, () => `${String(size.pageDot.rest)}px`),
+      `${String(size.pageDot.current)}px`,
+    ]);
+  });
+
   it('no bookmark on posts', () => {
     for (const state of EVERY_POST_STATE) {
       const root = draw(POSTS[state]);

@@ -858,6 +858,11 @@ government_types:
           quote: 'In each county, a clerk of the circuit court, sheriff, superintendent of schools, property appraiser, and tax collector shall be chosen by the qualified electors at the general election in each year the number of which is a multiple of 4.'
           citation: 's. 100.041(1), F.S.'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
+          citation: 's. 100.041(4), F.S.'
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -937,6 +942,11 @@ government_types:
           quote: 'In each county, a clerk of the circuit court, sheriff, superintendent of schools, property appraiser, and tax collector shall be chosen by the qualified electors at the general election in each year the number of which is a multiple of 4.'
           citation: 's. 100.041(1), F.S.'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
+          citation: 's. 100.041(4), F.S.'
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -1008,6 +1018,11 @@ government_types:
           quote: 'In each county, a clerk of the circuit court, sheriff, superintendent of schools, property appraiser, and tax collector shall be chosen by the qualified electors at the general election in each year the number of which is a multiple of 4.'
           citation: 's. 100.041(1), F.S.'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
+          citation: 's. 100.041(4), F.S.'
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -1079,6 +1094,11 @@ government_types:
           quote: 'A supervisor of elections shall be elected in each county at the general election in each year the number of which is a multiple of four for a 4-year term commencing on the first Tuesday after the first Monday in January succeeding his or her election.'
           citation: 's. 98.015(1), F.S.'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
+          citation: 's. 100.041(4), F.S.'
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -1155,6 +1175,11 @@ government_types:
           quote: 'In each county, a clerk of the circuit court, sheriff, superintendent of schools, property appraiser, and tax collector shall be chosen by the qualified electors at the general election in each year the number of which is a multiple of 4.'
           citation: 's. 100.041(1), F.S.'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
+          citation: 's. 100.041(4), F.S.'
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -2844,6 +2869,11 @@ government_types:
           quote: 'There shall be elected by the electors of each county, for terms of four years, a sheriff, a tax collector, a property appraiser, a supervisor of elections, and a clerk of the circuit court.'
           citation: 'Art. VIII, s. 1(d), Fla. Const.'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
+          citation: 's. 100.041(4), F.S.'
         schedule: 'fl_county_miami_dade'
         track_set: 'fl_county_miami_dade'
         partisan:

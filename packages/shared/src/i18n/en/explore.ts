@@ -106,7 +106,7 @@ export const explore = {
   map: {
     label: 'Map of districts and offices',
     keyboardHint:
-      'Arrow keys move the map. Plus and minus zoom. Enter opens what is at the centre. The list shows the same offices.',
+      'Arrow keys move the map. Plus and minus zoom. Enter opens what is at the center. The list shows the same offices.',
     touchHint: 'The list shows the same offices.',
     districtMapAlt: 'Map with {{place}} highlighted',
     selectionCleared: 'Showing the whole map.',

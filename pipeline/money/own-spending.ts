@@ -808,6 +808,8 @@ export type OwnSpendingRunOptions = {
   readonly links: readonly BFinanceFilerLink[];
   readonly cycles: readonly number[];
   readonly mode: 'full' | 'own_spending_only';
+  /** Brand-new current cycles whose FEC bulk files are not published yet. */
+  readonly emptyCycles?: ReadonlySet<number>;
 };
 
 /**
@@ -875,6 +877,15 @@ export async function runOwnSpending(
     }
     const done = built as CycleBuild | null;
     if (done === null) {
+      if (opts.emptyCycles?.has(cycle) === true) {
+        report.cycles[String(cycle)] = { status: 'no_input', lines: 0, filers: 0 };
+        checks.push({
+          name: `own_spending:${String(cycle)}`,
+          passed: true,
+          detail: `no fec-oppexp parse for ${String(cycle)} yet`,
+        });
+        continue;
+      }
       previous ??= await previousOwn(ctx);
       // Only the lines of the cycle's current P and A committees are carried: a line whose link
       // has gone would fail money_gate_18 and hold back the whole bundle.

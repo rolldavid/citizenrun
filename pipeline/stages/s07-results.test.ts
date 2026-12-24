@@ -2,21 +2,38 @@
 // not counted. The excerpts are real rows of the New Jersey 2022 and 2024 and Mississippi 2022
 // files; the ZZ rows are hand-written.
 import { join } from 'node:path';
+import { BElectorContestSchema, BResultSchema } from '@citizenrun/shared';
+import type { BElectorContest, BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { bucketKeys } from '../lib/bucket.ts';
+import { PIPELINE_STATES } from '../lib/states.ts';
+import { readStageMeta, runStage } from '../lib/runner.ts';
+import type { StageId, StageModule, StageResult } from '../lib/runner.ts';
+import { EDITION_RECORD_FILE, EditionRecordSchema, readEditionRecord } from '../sources/dataset.ts';
+import { scriptedRun } from '../sources/dataset.fixtures.ts';
 import { readMedslLocalRows } from '../sources/medsl-local.ts';
 import { readMedslRows } from '../sources/medsl.ts';
+import type { MedslYearSource } from '../sources/medsl.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import type { StateRules } from '@citizenrun/rules';
-import { officeRef } from '../bundle/testing/rows.ts';
+import { district, office, officeRef } from '../bundle/testing/rows.ts';
 import {
+  CoverageRowSchema,
+  RESULTS_SHRINK_CHECK,
   adultsByOffice,
   archivedCertificationOf,
+  checkResultsShrink,
+  electorPopularShrinkCheck,
   makeS07Results,
   overAdults,
+  resultsShrinkCheck,
   scanPrecincts,
 } from './s07-results.ts';
+import { ELECTOR_RESULTS_FILE, PRESIDENT_SLUG } from './s07-results-president.ts';
 import type { PrecinctVerdict } from './s07-results.ts';
 import { hasHistoryMode } from './s03-contests.ts';
+import { OFFICE_REFS_FILE } from './shared/office-ref.ts';
+import { loadStageRows } from './shared/stage-io.ts';
 
 const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's07');
 
@@ -313,5 +330,445 @@ describe('archivedCertificationOf (amendment A1)', () => {
     const stage = makeS07Results({ withScratchDb: () => Promise.reject(new Error('unused')) });
     expect(hasHistoryMode(stage)).toBe(true);
     expect(stage.withFrom(2018).id).toBe('s07-results');
+  });
+});
+
+describe('results shrink guard and failed-year retention', () => {
+  it('blocks states whose results drop by more than 5% and more than 25 rows', () => {
+    const shrunkStates = [
+      ['NC', 8_000, 4_630],
+      ['GA', 1_515, 763],
+      ['VA', 934, 329],
+      ['SC', 1_102, 854],
+      ['IN', 889, 699],
+      ['NY', 668, 539],
+      ['WA', 365, 257],
+      ['SD', 215, 172],
+    ] as const;
+    for (const [state, previous, current] of shrunkStates) {
+      const checked = checkResultsShrink(state, current, previous);
+      expect(checked.passed).toBe(false);
+      expect(checked.drop).toBe(previous - current);
+      const check = resultsShrinkCheck(state, current, previous);
+      expect(check.name).toBe(RESULTS_SHRINK_CHECK);
+      expect(check.passed).toBe(false);
+    }
+  });
+
+  it('passes minor fluctuations (<=25 rows or <=5%), growing states, and first runs', () => {
+    const minorOrGrowing = [
+      ['AZ', 323, 304],
+      ['UT', 100, 90],
+      ['IA', 200, 195],
+      ['OR', 181, 176],
+      ['IL', 300, 297],
+      ['MA', 400, 397],
+      ['CA', 1_000, 950],
+      ['TX', 2_000, 1_900],
+      ['NC', 4_630, 8_000],
+      ['OR', 181, 427],
+      ['KY', 258, 693],
+    ] as const;
+    for (const [state, previous, current] of minorOrGrowing) {
+      expect(checkResultsShrink(state, current, previous).passed).toBe(true);
+    }
+    expect(checkResultsShrink('ZZ', 0, null).passed).toBe(true);
+    expect(resultsShrinkCheck('ZZ', 10, null).detail).toBe('rows=10 previous=none');
+    // Boundary: 26 rows and >5% fails; 25 rows even when >5% passes; 5.0% exact passes.
+    expect(checkResultsShrink('ZZ', 74, 100).passed).toBe(false);
+    expect(checkResultsShrink('ZZ', 75, 100).passed).toBe(true);
+    expect(checkResultsShrink('ZZ', 949, 1_000).passed).toBe(false);
+    expect(checkResultsShrink('ZZ', 950, 1_000).passed).toBe(true);
+  });
+
+  function stageWriter(
+    id: StageId,
+    files: Readonly<Record<string, readonly Readonly<Record<string, unknown>>[]>>,
+    datasets: StageResult['datasets'] = {},
+  ): StageModule {
+    return {
+      id,
+      milestone: 2,
+      blockingChecks: [],
+      states: () => Promise.resolve(['ZZ']),
+      async run(_ctx, _state, opts) {
+        const written: StageResult['files'][number][] = [];
+        for (const [name, rows] of Object.entries(files)) {
+          written.push(await opts.out.writeRows(name, rows));
+        }
+        return { files: written, checks: [], datasets };
+      },
+    };
+  }
+
+  async function seedBaseState(run: ReturnType<typeof scriptedRun>): Promise<void> {
+    const stateDistrict = district('tiger:state:99', {
+      name: 'Fixture State',
+      level: 'state',
+      population: 1_000_000,
+      population_18: 800_000,
+    });
+    const senateClass1Ref = officeRef('zz-us-senator-class-1', {
+      office_type_id: 'us-senate',
+      jurisdiction_key: 'state:ZZ',
+      district_key: 'tiger:state:99',
+    });
+    const senateClass3Ref = officeRef('zz-us-senator-class-3', {
+      office_type_id: 'us-senate',
+      jurisdiction_key: 'state:ZZ',
+      district_key: 'tiger:state:99',
+    });
+    const senateClass1Office = office(senateClass1Ref.slug, {
+      office_type_id: 'us-senate',
+      title: 'U.S. Senator (Class 1)',
+      term_years: 6,
+      partisan: true,
+    });
+    const senateClass3Office = office(senateClass3Ref.slug, {
+      office_type_id: 'us-senate',
+      title: 'U.S. Senator (Class 3)',
+      term_years: 6,
+      partisan: true,
+    });
+    await runStage(
+      stageWriter('s01-base', { districts: [stateDistrict], geometry: [] }),
+      run.ctx,
+      ['ZZ'],
+      { dryRun: false },
+    );
+    await runStage(
+      stageWriter('s02-known', {
+        [OFFICE_REFS_FILE]: [senateClass1Ref, senateClass3Ref],
+        offices: [senateClass1Office, senateClass3Office],
+      }),
+      run.ctx,
+      ['ZZ'],
+      { dryRun: false },
+    );
+  }
+
+  it('retains prior rows of a MEDSL year that fails on a later run', async () => {
+    const run = scriptedRun(() => ({ kind: 'error', status: 404, reason: 'http_status' }));
+    await seedBaseState(run);
+
+    const url2022 = 'https://doi.org/10.7910/DVN/FIX22';
+    const url2024 = 'https://doi.org/10.7910/DVN/FIX24';
+    for (const [year, url] of [
+      [2022, url2022],
+      [2024, url2024],
+    ] as const) {
+      await run.bucket.putJson(
+        bucketKeys.dataset(
+          `medsl-precinct-${String(year)}`,
+          `${String(year)}-05-01`,
+          EDITION_RECORD_FILE,
+        ),
+        {
+          dataset: `medsl-precinct-${String(year)}`,
+          edition: `${String(year)}-05-01`,
+          downloaded_on: '2026-11-01',
+          source_url: url,
+          seeded: false,
+          files: [],
+        },
+        EditionRecordSchema,
+      );
+    }
+
+    const csv2022 = [
+      ZZ_HEADER,
+      '2022,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Alpha,DEMOCRAT,FALSE,600,1,2022-11-08,SENATE,TOTAL,99001,99001,P1',
+      '2022,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Beta,REPUBLICAN,FALSE,400,1,2022-11-08,SENATE,TOTAL,99001,99001,P1',
+    ].join('\n');
+    const csv2024 = [
+      `${ZZ_HEADER},party_detailed`,
+      '2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Gamma,DEMOCRAT,FALSE,700,1,2024-11-05,SENATE,TOTAL,99001,99001,P1,DEMOCRAT',
+      '2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Delta,REPUBLICAN,FALSE,500,1,2024-11-05,SENATE,TOTAL,99001,99001,P1,REPUBLICAN',
+    ].join('\n');
+
+    const okSource = async (
+      ctx: Parameters<NonNullable<Parameters<typeof makeS07Results>[0]['loadMedslYear']>>[0],
+      year: 2022 | 2024,
+      url: string,
+      body: string,
+    ): Promise<MedslYearSource> => {
+      const datasetId = `medsl-precinct-${String(year)}`;
+      const edition = `${String(year)}-05-01`;
+      await readEditionRecord(ctx, datasetId, edition);
+      return {
+        status: 'ok',
+        datasetId,
+        edition,
+        sourceUrl: url,
+        lines: async function* () {
+          await Promise.resolve();
+          yield* body.split('\n');
+        },
+      };
+    };
+
+    const bothYears = makeS07Results({
+      withScratchDb: () => Promise.reject(new Error('unused')),
+      resultsHosts: () => Promise.resolve(new Set()),
+      loadUnits: () => Promise.resolve([]),
+      loadMedslYear: (ctx, year) => {
+        if (year === 2022) return okSource(ctx, 2022, url2022, csv2022);
+        if (year === 2024) return okSource(ctx, 2024, url2024, csv2024);
+        return Promise.resolve({
+          status: 'not_found',
+          datasetId: `medsl-precinct-${String(year)}`,
+          detail: 'no_dataset',
+        });
+      },
+    });
+    expect((await runStage(bothYears, run.ctx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    const initialRows =
+      (await loadStageRows(run.ctx, 's07-results', 'ZZ', 'results', BResultSchema)) ?? [];
+    expect(initialRows.map((r) => r.source_key)).toEqual([
+      'zz-us-senator-class-1|2024-11-05|general|',
+      'zz-us-senator-class-3|2022-11-08|general|',
+    ]);
+
+    // Now 2022 fails while 2024 stays readable: 2022's previous row and dataset entry are kept.
+    const outage2022 = makeS07Results({
+      withScratchDb: () => Promise.reject(new Error('unused')),
+      resultsHosts: () => Promise.resolve(new Set()),
+      loadUnits: () => Promise.resolve([]),
+      loadMedslYear: (ctx, year) => {
+        if (year === 2022) {
+          return Promise.resolve({
+            status: 'failed',
+            datasetId: 'medsl-precinct-2022',
+            detail: 'blocked_host',
+          });
+        }
+        if (year === 2024) return okSource(ctx, 2024, url2024, csv2024);
+        return Promise.resolve({
+          status: 'not_found',
+          datasetId: `medsl-precinct-${String(year)}`,
+          detail: 'no_dataset',
+        });
+      },
+    });
+    const after = await runStage(outage2022, run.ctx, ['ZZ'], { dryRun: false });
+    expect(after.exitCode).toBe(0);
+    const keptRows =
+      (await loadStageRows(run.ctx, 's07-results', 'ZZ', 'results', BResultSchema)) ?? [];
+    expect(keptRows.map((r) => r.source_key)).toEqual([
+      'zz-us-senator-class-1|2024-11-05|general|',
+      'zz-us-senator-class-3|2022-11-08|general|',
+    ]);
+    const meta = await readStageMeta(run.bucket, 's07-results', 'ZZ');
+    expect(meta?.datasets['medsl-precinct-2022']?.source_url).toBe(url2022);
+    const coverage =
+      (await loadStageRows(run.ctx, 's07-results', 'ZZ', 'coverage', CoverageRowSchema)) ?? [];
+    expect(coverage).toContainEqual({ name: 'retained:medsl-precinct-2022', value: 1 });
+  });
+
+  it('blocks the stage and preserves previous output when results drop past the shrink threshold', async () => {
+    const run = scriptedRun(() => ({ kind: 'error', status: 404, reason: 'http_status' }));
+    await seedBaseState(run);
+    const url2024 = 'https://doi.org/10.7910/DVN/FIX24';
+    await run.bucket.putJson(
+      bucketKeys.dataset('medsl-precinct-2024', '2024-05-01', EDITION_RECORD_FILE),
+      {
+        dataset: 'medsl-precinct-2024',
+        edition: '2024-05-01',
+        downloaded_on: '2026-11-01',
+        source_url: url2024,
+        seeded: false,
+        files: [],
+      },
+      EditionRecordSchema,
+    );
+
+    // Seed a previous output with 100 results rows.
+    const priorResults: BResult[] = Array.from({ length: 100 }, (_, i) => {
+      const day = String((i % 28) + 1).padStart(2, '0');
+      const month = String(Math.floor(i / 28) + 1).padStart(2, '0');
+      const date = `2024-${month}-${day}`;
+      return BResultSchema.parse({
+        source_key: `zz-office-${String(i)}|${date}|general|`,
+        office_key: `zz-office-${String(i)}`,
+        election_key: null,
+        election_date: date,
+        kind: 'general',
+        party: null,
+        total_votes: 100,
+        winner_votes: 100,
+        margin_votes: 100,
+        contested: false,
+        candidates: [{ name: 'Fixture Candidate', party: null, votes: 100, winner: true }],
+        certified: true,
+        turnout_class: 'presidential_general',
+        source_url: url2024,
+        checked_at: '2026-11-01T12:00:00.000Z',
+      });
+    });
+    await runStage(
+      stageWriter('s07-results', { results: priorResults, unmapped: [], coverage: [] }),
+      run.ctx,
+      ['ZZ'],
+      { dryRun: false },
+    );
+    const beforeMeta = await readStageMeta(run.bucket, 's07-results', 'ZZ');
+    expect(beforeMeta?.files.find((f) => f.name === 'results')?.rows).toBe(100);
+
+    // Run stage producing only 1 row (drop of 99 rows, 99% -> blocked by results_shrink).
+    const csv2024 = [
+      `${ZZ_HEADER},party_detailed`,
+      '2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Gamma,DEMOCRAT,FALSE,700,1,2024-11-05,SENATE,TOTAL,99001,99001,P1,DEMOCRAT',
+    ].join('\n');
+    const stage = makeS07Results({
+      withScratchDb: () => Promise.reject(new Error('unused')),
+      resultsHosts: () => Promise.resolve(new Set()),
+      loadUnits: () => Promise.resolve([]),
+      loadMedslYear: async (ctx, year) => {
+        if (year !== 2024) {
+          return {
+            status: 'not_found',
+            datasetId: `medsl-precinct-${String(year)}`,
+            detail: 'no_dataset',
+          };
+        }
+        await readEditionRecord(ctx, 'medsl-precinct-2024', '2024-05-01');
+        return {
+          status: 'ok',
+          datasetId: 'medsl-precinct-2024',
+          edition: '2024-05-01',
+          sourceUrl: url2024,
+          lines: async function* () {
+            await Promise.resolve();
+            yield* csv2024.split('\n');
+          },
+        };
+      },
+    });
+    const failed = await runStage(stage, run.ctx, ['ZZ'], { dryRun: false });
+    expect(failed.exitCode).toBe(1);
+    expect(failed.summaries[0]?.failedChecks).toEqual([RESULTS_SHRINK_CHECK]);
+    expect(await readStageMeta(run.bucket, 's07-results', 'ZZ')).toEqual(beforeMeta);
+  });
+
+  it('blocks the national US president run when >5% or >=3 states lose popular vote counts even if row count stays constant', async () => {
+    const electorRow = (
+      state: string,
+      year: number,
+      totalVotes: number | null,
+    ): BElectorContest => {
+      const date = year === 2024 ? '2024-11-05' : '2020-11-03';
+      return BElectorContestSchema.parse({
+        source_key: `${PRESIDENT_SLUG}|${date}|${state}`,
+        office_key: PRESIDENT_SLUG,
+        election_key: null,
+        election_date: date,
+        state,
+        unit: 'state',
+        allocation: 'statewide',
+        electoral_votes: 3,
+        total_votes: totalVotes,
+        winner_votes: totalVotes,
+        margin_votes: totalVotes,
+        certified: true,
+        ballot_tracks: [],
+        source_url: 'https://medsl.example.test/president.csv',
+        checked_at: '2026-12-20T12:00:00.000Z',
+        candidates:
+          totalVotes === null
+            ? null
+            : [
+                {
+                  name: 'Fixture Nominee',
+                  party: 'democratic',
+                  votes: totalVotes,
+                  electoral_votes: 3,
+                  winner: true,
+                },
+              ],
+        field_meta: {},
+      });
+    };
+
+    const states50 = PIPELINE_STATES.slice(0, 50).map((s) => s.code);
+    const prev50 = states50.map((st) => electorRow(st, 2024, 1000));
+    // All 50 state rows stay present, but 2 lose popular votes (4% < 5% and 2 < 3 -> passes).
+    const drop2 = states50.map((st, i) => electorRow(st, 2024, i < 2 ? null : 1000));
+    expect(electorPopularShrinkCheck(drop2, prev50)).toMatchObject({
+      name: RESULTS_SHRINK_CHECK,
+      passed: true,
+    });
+    // All 50 state rows stay present, but 3 lose popular votes (6% > 5% and >=3 -> blocked).
+    const drop3 = states50.map((st, i) => electorRow(st, 2024, i < 3 ? null : 1000));
+    expect(electorPopularShrinkCheck(drop3, prev50)).toMatchObject({
+      name: RESULTS_SHRINK_CHECK,
+      passed: false,
+    });
+    // Per-year drop: 2020 drops from 36 -> 34 (5.56% > 5%) even while 2024 stays at 50 -> blocked.
+    const prevMulti = [...prev50, ...states50.slice(0, 36).map((st) => electorRow(st, 2020, 1000))];
+    const drop2020 = [
+      ...prev50,
+      ...states50.slice(0, 36).map((st, i) => electorRow(st, 2020, i < 2 ? null : 1000)),
+    ];
+    expect(electorPopularShrinkCheck(drop2020, prevMulti)).toMatchObject({
+      name: RESULTS_SHRINK_CHECK,
+      passed: false,
+    });
+
+    // End-to-end US run preserves previous output when popular vote states drop >= 3.
+    const url2024 = 'https://medsl.example.test/2024.csv';
+    const run = scriptedRun(() => undefined, new Date('2026-12-24T12:00:00.000Z'));
+    await run.bucket.putJson(
+      bucketKeys.dataset('medsl-precinct-2024', '2024-05-01', EDITION_RECORD_FILE),
+      {
+        dataset: 'medsl-precinct-2024',
+        edition: '2024-05-01',
+        downloaded_on: '2026-11-01',
+        source_url: url2024,
+        seeded: false,
+        files: [],
+      },
+      EditionRecordSchema,
+    );
+    await runStage(
+      stageWriter('s07-results', { [ELECTOR_RESULTS_FILE]: prev50, coverage: [] }),
+      run.ctx,
+      ['US'],
+      { dryRun: false },
+    );
+    const beforeMeta = await readStageMeta(run.bucket, 's07-results', 'US');
+
+    const presidentCsv = [
+      `${ZZ_HEADER},party_detailed`,
+      '2024,GEN,FALSE,DE,US PRESIDENT,STATEWIDE,Fixture Nominee,DEMOCRAT,FALSE,900,1,2024-11-05,PRESIDENT,TOTAL,10001,10001,P1,DEMOCRAT',
+    ].join('\n');
+    const stage = makeS07Results({
+      withScratchDb: () => Promise.reject(new Error('unused')),
+      resultsHosts: () => Promise.resolve(new Set()),
+      loadUnits: () => Promise.resolve([]),
+      loadMedslYear: async (ctx, year, state) => {
+        if (year !== 2024 || state !== 'DE') {
+          return {
+            status: 'not_found',
+            datasetId: `medsl-precinct-${String(year)}`,
+            detail: 'no_dataset',
+          };
+        }
+        await readEditionRecord(ctx, 'medsl-precinct-2024', '2024-05-01');
+        return {
+          status: 'ok',
+          datasetId: 'medsl-precinct-2024',
+          edition: '2024-05-01',
+          sourceUrl: url2024,
+          lines: async function* () {
+            await Promise.resolve();
+            yield* presidentCsv.split('\n');
+          },
+        };
+      },
+    });
+    const blocked = await runStage(stage, run.ctx, ['US'], { dryRun: false });
+    expect(blocked.exitCode).toBe(1);
+    expect(blocked.summaries[0]?.failedChecks).toEqual([RESULTS_SHRINK_CHECK]);
+    expect(await readStageMeta(run.bucket, 's07-results', 'US')).toEqual(beforeMeta);
   });
 });

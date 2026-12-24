@@ -173,7 +173,13 @@ export function parseOhStarkOfficialsPdf(
       const isTownshipTrustee = /^Township\s+Trustee$/iu.test(officeText);
       const isTownshipFiscal = /^Township\s+Fiscal\s+Officer$/iu.test(officeText);
       const isSchoolBoard = /^Member\s+of\s+Board\s+of\s+Education$/iu.test(officeText);
-      if (!isTownshipTrustee && !isTownshipFiscal && !isSchoolBoard) continue;
+      const placeMatch = /^(City|Village)\s+of\s+(.+)$/iu.exec(currentSubdivision);
+      const isPlaceOffice =
+        placeMatch !== null &&
+        /^(?:Mayor|President of Council|Member of Council|Auditor|Director of Law|Treasurer|Clerk-Treasurer|Member of Board of Trustees of Public Affairs)/iu.test(
+          officeText,
+        );
+      if (!isTownshipTrustee && !isTownshipFiscal && !isSchoolBoard && !isPlaceOffice) continue;
 
       if (/^VACANT$/iu.test(lastText)) {
         unread.push(`${currentSubdivision} | ${officeText} | VACANT`);
@@ -190,7 +196,35 @@ export function parseOhStarkOfficialsPdf(
       const { termStart, termEnd } = parseStarkTerm(termText);
       if (termEnd !== null && termEnd < source.readOn) continue;
 
-      if (isTownshipTrustee || isTownshipFiscal) {
+      if (isPlaceOffice) {
+        const ward = /\b(\d+)(?:st|nd|rd|th)\s+Ward$/iu.exec(officeText);
+        const key = `mun|${currentSubdivision.toLowerCase()}|${officeText}|${holder.full.toLowerCase()}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        rows.push(
+          directoryRow({
+            directory,
+            unit: {
+              state: 'OH',
+              name: words(placeMatch[2] ?? ''),
+              kind: /^city/iu.test(placeMatch[1] ?? '') ? 'city' : 'village',
+              county: 'Stark',
+            },
+            officeTitle: /^Member of Council/iu.test(officeText) ? 'Member of Council' : officeText,
+            seat: ward === null ? null : `Ward ${ward[1] ?? ''}`,
+            holder,
+            party: normalizeStarkParty(partyText),
+            termStart,
+            termEnd,
+            selection: 'elected',
+            sourceUrl: source.sourceUrl,
+            quote: words(
+              `${currentSubdivision} | ${officeText} | ${holder.full}${termEnd ? ` | ${termEnd}` : ''}`,
+            ),
+            readOn: source.readOn,
+          }),
+        );
+      } else if (isTownshipTrustee || isTownshipFiscal) {
         const twpMatch = /^Township\s+of\s+(.+)$/iu.exec(currentSubdivision);
         if (twpMatch === null) continue;
         const twpName = words(twpMatch[1] ?? '');
@@ -427,6 +461,85 @@ export function parseOhTrumbullTownshipsPdf(
           }),
         );
       }
+    }
+  }
+
+  // Second pass: the office label may sit one line above or below the name it belongs to.
+  const OFFICES: readonly (readonly [RegExp, string, string])[] = [
+    [/^Mayor$/iu, 'Mayor', 'cv'],
+    [/^Auditor$/iu, 'Auditor', 'c'],
+    [/^Treasurer$/iu, 'Treasurer', 'c'],
+    [/^Law Director$/iu, 'Law Director', 'c'],
+    [/^(?:Council President|President of Council)$/iu, 'Council President', 'cv'],
+    [/^Council(?: ?Members?\b|$)|^At Large$|^\d ?(?:Ward)?$/iu, 'Council Member', 'cv'],
+    [/^Municipal Judge$/iu, 'Municipal Judge', 'c'],
+    [/^Trustees?$/iu, 'Trustee', 't'],
+    [/^Fiscal Officer$/iu, 'Fiscal Officer', 't'],
+  ];
+  const known = new Set(
+    rows.map((r) => `${r.unit.kind ?? ''}|${r.unit.name}|${r.holder?.full ?? ''}`.toLowerCase()),
+  );
+  let place: { kind: 'city' | 'village' | 'township'; name: string } | null = null;
+  for (const page of pages) {
+    const lines = groupPdfLines(page, 2);
+    const texts = lines.map((l) => lineSlice(l, 0, 600));
+    const at = texts.findIndex((t) =>
+      /^(?:CITY OF [A-Z ]+|VILLAGE OF [A-Z ]+|[A-Z ]+ TOWNSHIP)$/u.test(t),
+    );
+    const cont = /\(Cont\.\)/iu.test(texts.join(' '));
+    if (at >= 0) {
+      const t = texts[at] ?? '';
+      const m = /^(CITY|VILLAGE) OF (.+)$/u.exec(t);
+      place = m
+        ? { kind: m[1] === 'CITY' ? 'city' : 'village', name: titleCasePlace(m[2] ?? '') }
+        : { kind: 'township', name: titleCasePlace(t.replace(/ TOWNSHIP$/u, '')) };
+    } else if (!cont) place = null;
+    if (place === null) continue;
+    const y = (i: number) => lines[i]?.[0]?.y ?? 0;
+    const labels = lines
+      .map((l, i) => ({ y: y(i), text: lineSlice(l, 30, 139) }))
+      .filter((l) => /^(?:[A-Z][a-z]|\d ?(?:Ward)?$)/u.test(l.text));
+    for (const [i, line] of lines.entries()) {
+      if (i <= at) continue;
+      const raw = lineSlice(line, 140, 332);
+      if (raw === '' || /[\d@:]|Ohio|Council|Hall|Building|Vacant/iu.test(raw)) continue;
+      const near = labels
+        .filter((l) => Math.abs(l.y - y(i)) <= 9)
+        .sort((a, b) => Math.abs(a.y - y(i)) - Math.abs(b.y - y(i)))[0];
+      const label = (near ?? labels.filter((l) => l.y > y(i)).at(-1))?.text ?? '';
+      const office = OFFICES.find(
+        ([re, , k]) => re.test(label) && k.includes(place?.kind[0] ?? ''),
+      );
+      if (office === undefined) continue;
+      if (near === undefined && !/Council Member|Trustee/u.test(office[1])) continue;
+      const holder = parseRosterPerson(
+        words(
+          raw
+            .replace(/^Ward\s+/u, '')
+            .replace(/[”“"]\S*?[”“"]/gu, ' ')
+            .replace(
+              /^(?:Honorable|Hon\.|Atty\.)\s+|,\s*(?:Vice[- ]*)?(?:Chair\w*|President)$/giu,
+              '',
+            ),
+        ),
+      );
+      if (holder === null) continue;
+      const key = `${place.kind}|${place.name}|${holder.full}`.toLowerCase();
+      if (known.has(key)) continue;
+      known.add(key);
+      rows.push(
+        directoryRow({
+          directory,
+          unit: { state: 'OH', name: place.name, kind: place.kind, county: 'Trumbull' },
+          officeTitle: office[1],
+          bodyName: office[1] === 'Trustee' ? 'Board of Trustees' : null,
+          holder,
+          selection: 'elected',
+          sourceUrl: source.sourceUrl,
+          quote: words(`${place.name} | ${office[1]} | ${holder.full}`),
+          readOn: source.readOn,
+        }),
+      );
     }
   }
 

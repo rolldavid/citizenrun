@@ -155,6 +155,20 @@ export function bulkFileName(dataset: string, cycle: number | null): string {
   return `${dataset.replaceAll('-', '_')}${cycle === null ? '' : `_${String(cycle)}`}`;
 }
 
+const BULK_CYCLE_FILE = /_(\d{4})$/;
+
+/** Cycles that have at least one parsed bulk file in the `s07-money-bulk` output metadata. */
+export function bulkMetaCycles(meta: StageMeta): Set<number> {
+  const out = new Set<number>();
+  for (const file of meta.files) {
+    const match = BULK_CYCLE_FILE.exec(file.name);
+    if (match?.[1] !== undefined) {
+      out.add(Number(match[1]));
+    }
+  }
+  return out;
+}
+
 /** The status cache's and the manifest's key of a parse: `<dataset id>@<cycle>`, or the id alone. */
 export function datasetKey(dataset: string, cycle: number | null): string {
   return cycle === null ? dataset : `${dataset}@${String(cycle)}`;

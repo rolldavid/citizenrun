@@ -19,6 +19,7 @@ import {
   pageTitle,
   registrableDomain,
 } from '../crawlers/discover.ts';
+import { routeContentPages } from '../crawlers/parsers/bodies/page-router.ts';
 import { decodeHtml } from '../crawlers/text-decode.ts';
 import { websiteRequestUrl } from '../crawlers/website-validate.ts';
 import { BucketKeyError } from '../lib/bucket.ts';
@@ -998,6 +999,7 @@ type FoundPage = {
   readonly anchor: string;
   readonly title: string | null;
   readonly headings?: readonly string[];
+  readonly html?: string;
   readonly depth: number;
 };
 
@@ -1134,6 +1136,7 @@ async function walkSite(
       anchor: link.anchor,
       title: pageTitle(answer.html),
       headings: pageHeadings(answer.html),
+      html: answer.html,
       depth: link.depth,
     });
     return { url: finalUrl, html: answer.html };
@@ -1192,6 +1195,7 @@ async function walkSite(
           title,
           anchor: header,
           headings: pageHeadings(found.html),
+          html: found.html,
           depth: 2,
         };
         if (classifyPage(page)?.role === visible.role) pages.push(page);
@@ -1212,6 +1216,10 @@ async function walkSite(
 export function selectBodyPages(
   found: readonly FoundPage[],
   named: readonly CandidatePage[],
+  contentRouting?: {
+    readonly home: { readonly url: string; readonly html: string };
+    readonly unit: { readonly name: string; readonly kind: BodyUnitKind; readonly state: string };
+  },
 ): readonly GoverningBodyPage[] {
   const ranked: Ranked[] = [];
   for (const page of found) {
@@ -1236,6 +1244,34 @@ export function selectBodyPages(
       if (!GoverningBodyPageSchema.safeParse(row).success) continue;
       out.push(row);
       taken += 1;
+    }
+  }
+  if (contentRouting !== undefined) {
+    let membersCount = out.filter((p) => p.role === 'members').length;
+    if (membersCount < BODY_ROLE_CAPS.members) {
+      const downloaded: { readonly url: string; readonly html: string }[] = [contentRouting.home];
+      const seenDownloaded = new Set<string>([contentRouting.home.url]);
+      for (const page of found) {
+        if (page.html === undefined || seenDownloaded.has(page.url)) continue;
+        seenDownloaded.add(page.url);
+        downloaded.push({ url: page.url, html: page.html });
+      }
+      const routed = routeContentPages(downloaded, contentRouting.unit, { cap: 2 });
+      const selectedUrls = new Set(out.map((p) => p.url));
+      for (const idx of routed.selectedIndices) {
+        if (membersCount >= BODY_ROLE_CAPS.members || out.length >= REGISTRY_PAGES_MAX) break;
+        const picked = downloaded[idx];
+        if (picked === undefined || selectedUrls.has(picked.url)) continue;
+        const row = {
+          url: picked.url,
+          page_kind: BODY_ROLE_PAGE_KIND.members,
+          role: 'members' as const,
+        };
+        if (!GoverningBodyPageSchema.safeParse(row).success) continue;
+        out.push(row);
+        selectedUrls.add(picked.url);
+        membersCount += 1;
+      }
     }
   }
   return out;
@@ -1450,7 +1486,11 @@ export async function discoverUnit(
           );
         });
     const found = [...walked.pages, ...walked.platformLinks];
-    const pages = selectBodyPages(found, named);
+    const pages = selectBodyPages(
+      found,
+      named,
+      directoryOnly ? undefined : { home, unit: { name: unit.name, kind: unit.kind, state } },
+    );
     const linkHosts = new Set(walked.linkHosts);
     for (const page of named) linkHosts.add(hostOf(page.url));
     const platform = choosePlatform({ linkHosts, homeHtml: answer.html });

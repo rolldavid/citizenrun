@@ -373,7 +373,7 @@ describe('the command line', () => {
     }
     expect(help).toContain('templates --check');
     expect(help).toContain(
-      'bundle [--kind full|geometry] [--state <ST,ST|all>] [--plan-out <path> | --stages-ran <run id>] [--artifact-dir <dir> [--artifact-all]] [--dry-run]',
+      'bundle [--kind full|geometry] [--state <ST,ST|all>] [--plan-out <path> | --stages-ran <run id>] [--withhold <file,file>] [--artifact-dir <dir> [--artifact-all]] [--dry-run]',
     );
     expect(help).toContain('--plan-out <path>');
   });
@@ -1049,6 +1049,27 @@ describe('bundle', () => {
     const run = bundleDeps({ status: 'unchanged' });
     expect(await main(['bundle', '--kind', 'filings'], run.deps)).toBe(2);
     expect(run.calls).toEqual([]);
+  });
+
+  it('passes valid --withhold files and refuses disallowed files or non-full modes', async () => {
+    const run = bundleDeps({ status: 'unchanged' });
+    expect(await main(['bundle', '--withhold', 'results'], run.deps)).toBe(0);
+    expect(run.calls).toEqual([
+      { kind: 'full', dryRun: false, states: 'all', withhold: ['results'] },
+    ]);
+
+    const rejected = bundleDeps({ status: 'unchanged' });
+    for (const args of [
+      ['bundle', '--withhold', 'people'],
+      ['bundle', '--withhold', 'forms'],
+      ['bundle', '--withhold', 'results,forms'],
+      ['bundle', '--withhold', 'results,results'],
+      ['bundle', '--kind', 'geometry', '--withhold', 'results'],
+      ['bundle', '--plan-out', '/tmp/plan.json', '--withhold', 'results'],
+    ]) {
+      expect(await main(args, rejected.deps), args.join(' ')).toBe(2);
+    }
+    expect(rejected.calls).toEqual([]);
   });
 
   it('the bundle command runs derive after deadlines', async () => {

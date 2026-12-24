@@ -34,6 +34,7 @@ import {
   writeStageRows,
 } from './inputs.ts';
 import type { FederalFiling } from './inputs.ts';
+import { bulkMetaCycles } from './bulk.ts';
 import { cycleOfDate } from './period.ts';
 import { continueCampaigns } from './window-links.ts';
 import { loadPublishedPeopleKeys } from '../records/inputs.ts';
@@ -1304,23 +1305,43 @@ function failed(name: string, detail: string): StageResult {
  */
 export async function runMoneyLinks(ctx: RunContext, opts: StageOptions): Promise<StageResult> {
   const files = loadFundingFiles(repoRoot());
-  const loadedCycles = federalCycles(files);
-  if (loadedCycles.length === 0) {
+  const configuredCycles = federalCycles(files).sort((a, b) => a - b);
+  if (configuredCycles.length === 0) {
     return failed('input:scopes', 'no federal cycles are loaded');
   }
   const legislators = await loadLegislators(ctx);
   if (legislators.length === 0) {
     return failed('input:congress-legislators', 'no complete edition');
   }
+  const currentCycle = cycleOfDate(ctx.today);
+  const bulkMeta = await readStageMeta(ctx.bucket, BULK_STAGE, SCOPE);
+  const publishedCycles = bulkMeta === null ? new Set<number>() : bulkMetaCycles(bulkMeta);
+  const previous =
+    (await completeStageRows(ctx, MONEY_LINKS_STAGE, 'links', BFinanceFilerLinkSchema)) ?? [];
+  const previousCycles = new Set(previous.map((row) => row.cycle));
+
+  const loadedCycles: number[] = [];
   const cn: CnRow[] = [];
   const ccl: CclRow[] = [];
   const cm: CmRow[] = [];
-  for (const cycle of loadedCycles) {
+  for (const cycle of configuredCycles) {
+    if (cycle > currentCycle && !publishedCycles.has(cycle)) {
+      continue;
+    }
     const read = {
       cn: await readBulkRows(ctx, 'fec-cn', cycle, CnRowSchema),
       ccl: await readBulkRows(ctx, 'fec-ccl', cycle, CclRowSchema),
       cm: await readBulkRows(ctx, 'fec-cm', cycle, CmRowSchema),
     };
+    const anyMissing = read.cn === null || read.ccl === null || read.cm === null;
+    if (anyMissing && cycle > currentCycle) {
+      continue;
+    }
+    if (anyMissing && cycle === currentCycle && !previousCycles.has(cycle)) {
+      ctx.log.info('money.cycle_bulk_unpublished', { cycle });
+      loadedCycles.push(cycle);
+      continue;
+    }
     for (const [dataset, rows] of Object.entries(read)) {
       if (rows === null) {
         return failed(
@@ -1329,6 +1350,7 @@ export async function runMoneyLinks(ctx: RunContext, opts: StageOptions): Promis
         );
       }
     }
+    loadedCycles.push(cycle);
     appendAll(cn, read.cn ?? []);
     appendAll(ccl, read.ccl ?? []);
     appendAll(cm, read.cm ?? []);
@@ -1336,8 +1358,6 @@ export async function runMoneyLinks(ctx: RunContext, opts: StageOptions): Promis
   const offices = await loadFederalOffices(ctx);
   const elections = await loadFederalElections(ctx, offices);
   const filedCandidates = filedCandidatesOf(await loadFederalFilings(ctx, offices), elections);
-  const previous =
-    (await completeStageRows(ctx, MONEY_LINKS_STAGE, 'links', BFinanceFilerLinkSchema)) ?? [];
 
   const inputs = {
     legislators,

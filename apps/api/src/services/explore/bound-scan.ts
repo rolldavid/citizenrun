@@ -1,4 +1,4 @@
-import { rankedNullRows, rankedScanRound } from '@citizenrun/db';
+import { narrows, rankedNarrowedPage, rankedNullRows, rankedScanRound } from '@citizenrun/db';
 import type { Db, OfficeListFilters, RankedSort, RankedStateCursor } from '@citizenrun/db';
 import type { Logger } from '@citizenrun/shared';
 
@@ -105,6 +105,14 @@ export async function boundScanPage(
   opts: { firstBatch?: number; cap?: number } = {},
 ): Promise<ScanRow[]> {
   const { sort, scope, viewerId, filters, cursor, limit, todayPagoPago } = args;
+  if (narrows(filters) || filters.q !== null) {
+    // A filter or a typed word can leave only offices far down every state's order, or none.
+    return rankedNarrowedPage(
+      db,
+      { sort, viewerId, states: args.states, filters, cursor, take: limit + 1, todayPagoPago },
+      opts.firstBatch,
+    );
+  }
   const cap = opts.cap ?? (scope === 'state' ? BOUND_SCAN_CAP_STATE : BOUND_SCAN_CAP_NATION);
   let batch =
     opts.firstBatch ??

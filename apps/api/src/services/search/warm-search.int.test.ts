@@ -1,12 +1,11 @@
-import type { Db } from '@citizenrun/db';
 import { getTestDb } from '@citizenrun/db/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { startSearchWarmUp } from './warm-search.ts';
+import { startSearchWarmUp, WARM_SEARCHES, WARM_UP_APPLICATION } from './warm-search.ts';
 
-// D-1102: the search each API process runs once after its start.
+// D-1102: the searches each API process runs once after its start.
 
 let app: TestApp;
 
@@ -18,81 +17,110 @@ async function readyStatus(): Promise<number> {
   return (await app.request.get('/readyz', { client: null })).status;
 }
 
-/** The fields the read logged, without those every line has. */
+/** The lines the read logged, without the fields every line has. */
 function logged(): unknown[] {
   return app.logs
     .filter((line) => line.parsed['event'] === 'search.warm_up')
     .map((line) => ({
       outcome: line.parsed['outcome'],
       timed: typeof line.parsed['durationMs'] === 'number',
+      searches: line.parsed['searches'],
     }));
 }
 
-/** Runs `during` while no other connection can read offices. */
-async function withOfficesLocked(during: () => Promise<void>): Promise<void> {
+/** The read's connections to this test's database; `waiting` counts those held up by a lock alone. */
+async function connections(waiting = false): Promise<number> {
+  const rows = await getTestDb().execute<{ n: number }>(
+    sql`select count(*)::int as n from pg_stat_activity
+        where datname = current_database() and application_name = ${WARM_UP_APPLICATION}
+          and (not ${waiting}::boolean or wait_event_type = 'Lock')`,
+    'objects',
+  );
+  return rows[0]?.n ?? 0;
+}
+
+/** Runs `during` while no other connection can read the table. */
+async function withLocked(table: 'offices' | 'people', during: () => Promise<void>): Promise<void> {
   await getTestDb().transaction(async (tx) => {
-    await tx.execute(sql`lock table offices in access exclusive mode`);
+    await tx.execute(sql`lock table ${sql.identifier(table)} in access exclusive mode`);
     await during();
   });
 }
 
 describe('startSearchWarmUp', () => {
-  it('reads once and logs its duration and outcome alone', async () => {
+  it('runs each search once and logs one line, with no word in it', async () => {
     const before = app.logs.length;
-    await startSearchWarmUp({ db: app.deps.db, log: app.deps.logger }).done;
-    expect(logged()).toEqual([{ outcome: 'done', timed: true }]);
+    await startSearchWarmUp(app.deps).done;
+    expect(logged()).toEqual([{ outcome: 'done', timed: true, searches: 8 }]);
     expect(app.logs).toHaveLength(before + 1);
-    // Neither the word nor a hit is in the line.
-    expect(app.logs.at(-1)?.raw).not.toContain('county');
-    // The limit was the read's own.
-    const [row] = await app.deps.db.execute<{ limit: string }>(
-      sql`select current_setting('statement_timeout') as limit`,
-      'objects',
-    );
-    expect(row?.limit).not.toBe('30s');
+    for (const word of WARM_SEARCHES) {
+      expect(app.logs.at(-1)?.raw).not.toContain(word);
+    }
+    // Its connection is closed.
+    await expect.poll(() => connections()).toBe(0);
   });
 
-  it('a read that passes its limit fails alone: the API is ready before, during and after', async () => {
-    expect(await readyStatus()).toBe(200);
-    await withOfficesLocked(async () => {
-      const warmUp = startSearchWarmUp({ db: app.deps.db, log: app.deps.logger }, 1_500);
+  it.each(['offices', 'people'] as const)(
+    'reads %s, as a visitor’s search does; past its limit it fails alone and the API stays ready',
+    async (table) => {
       expect(await readyStatus()).toBe(200);
+      await withLocked(table, async () => {
+        const warmUp = startSearchWarmUp(app.deps, { eachMs: 1_500, allMs: 60_000 });
+        await expect.poll(() => connections(true)).toBe(1);
+        // One connection, whatever the branches of a search.
+        expect(await connections()).toBe(1);
+        expect(await readyStatus()).toBe(200);
+        await warmUp.done;
+      });
+      expect(logged()).toEqual([{ outcome: 'failed', timed: true, searches: 0 }]);
+      expect(await readyStatus()).toBe(200);
+      await expect.poll(() => connections()).toBe(0);
+    },
+  );
+
+  it('all searches together have a limit too', async () => {
+    await withLocked('offices', async () => {
+      const from = performance.now();
+      await startSearchWarmUp(app.deps, { eachMs: 60_000, allMs: 1_000 }).done;
+      expect(performance.now() - from).toBeLessThan(20_000);
+      // What ran when the limit passed is cancelled, not left behind.
+      await expect.poll(() => connections()).toBe(0);
+    });
+    expect(logged()).toEqual([{ outcome: 'failed', timed: true, searches: 0 }]);
+  });
+
+  it('a database that cannot be reached does not reach the caller', async () => {
+    const url = new URL(app.deps.env.DATABASE_URL);
+    url.port = '1';
+    const env = { ...app.deps.env, DATABASE_URL: url.href };
+    await expect(startSearchWarmUp({ ...app.deps, env }).done).resolves.toBeUndefined();
+    expect(logged()).toEqual([{ outcome: 'failed', timed: true, searches: 0 }]);
+    expect(await readyStatus()).toBe(200);
+  });
+
+  it('a connection lost during a search is a failure and nothing more', async () => {
+    await withLocked('offices', async () => {
+      const warmUp = startSearchWarmUp(app.deps);
+      await expect.poll(() => connections(true)).toBe(1);
+      await getTestDb().execute(
+        sql`select pg_terminate_backend(pid) from pg_stat_activity
+            where datname = current_database() and application_name = ${WARM_UP_APPLICATION}`,
+      );
       await warmUp.done;
     });
-    expect(logged()).toEqual([{ outcome: 'failed', timed: true }]);
-    expect(await readyStatus()).toBe(200);
-  });
-
-  it('a database that refuses the read does not reach the caller', async () => {
-    const refusing = {
-      transaction: () => Promise.reject(new Error('refused')),
-    } as unknown as Db;
-    await expect(
-      startSearchWarmUp({ db: refusing, log: app.deps.logger }).done,
-    ).resolves.toBeUndefined();
-    expect(logged()).toEqual([{ outcome: 'failed', timed: true }]);
-    expect(app.logs.at(-1)?.raw).not.toContain('refused');
+    expect(logged()).toEqual([{ outcome: 'failed', timed: true, searches: 0 }]);
     expect(await readyStatus()).toBe(200);
   });
 
   it('a stop ends a read that still runs', async () => {
-    await withOfficesLocked(async () => {
-      const warmUp = startSearchWarmUp({ db: app.deps.db, log: app.deps.logger });
-      await expect
-        .poll(async () => {
-          const rows = await getTestDb().execute<{ n: number }>(
-            sql`select count(*)::int as n from pg_locks
-                where not granted and relation = 'offices'::regclass
-                  and database = (select oid from pg_database where datname = current_database())`,
-            'objects',
-          );
-          return rows[0]?.n;
-        })
-        .toBe(1);
+    await withLocked('offices', async () => {
+      const warmUp = startSearchWarmUp(app.deps);
+      await expect.poll(() => connections(true)).toBe(1);
       const from = performance.now();
       await warmUp.stop();
       expect(performance.now() - from).toBeLessThan(10_000);
+      await expect.poll(() => connections()).toBe(0);
     });
-    expect(logged()).toEqual([{ outcome: 'stopped', timed: true }]);
+    expect(logged()).toEqual([{ outcome: 'stopped', timed: true, searches: 0 }]);
   });
 });

@@ -27,6 +27,13 @@ import { KS_BRIEF, KS_JUDICIARY } from './kansas-salary.ts';
 import { MS_JUDICIAL, mississippiSalary } from './mississippi-salary.ts';
 import { NE_COURTS, nebraskaSalary } from './nebraska-salary.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
+import {
+  OHIO_EXECUTIVE_STATUTE,
+  OHIO_LEGISLATURE_STATUTE,
+  OHIO_LSC_GUIDEBOOK,
+  ohioExecutiveCachedInForce,
+  ohioLegislatorSalary,
+} from './ohio-statutory.ts';
 
 export const HI_SALARY_REPORT =
   'https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf';
@@ -133,20 +140,18 @@ const SCHEDULES = new Map<string, PayPeriod>([
     { from: '2026-07-01', through: '2027-06-30' },
   ],
   // IL P.A. 104-464 Art. 29 §§ 25 and 35 cover a fiscal year. Ohio LSC's
-  // member column is calendar 2026 and R.C. 101.27(B)(2)(h) changes it in 2027.
-  // R.C. 141.011(A) also steps Ohio statewide executive salaries each calendar year through 2028.
+  // member column is calendar 2026; R.C. 101.27(B)(2)(h)-(i) set 2027 and 2028.
+  // R.C. 141.011(A) steps Ohio statewide executive salaries each calendar year through 2028.
   [
     'https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm',
     { from: '2026-07-01', through: '2027-06-30' },
   ],
+  [OHIO_LSC_GUIDEBOOK, { from: '2026-01-01', through: '2026-12-31', series: 'oh-legislature' }],
   [
-    'https://lsc.ohio.gov/assets/organizations/legislative-service-commission/files/a-guidebook-for-ohio-legislators-2025.pdf',
-    { from: '2026-01-01', through: '2026-12-31' },
+    OHIO_LEGISLATURE_STATUTE,
+    { from: '2027-01-01', through: '2028-12-31', series: 'oh-legislature' },
   ],
-  [
-    'https://codes.ohio.gov/ohio-revised-code/section-141.011',
-    { from: '2026-01-01', through: '2026-12-31' },
-  ],
+  [OHIO_EXECUTIVE_STATUTE, { from: '2026-01-01', through: '2028-12-31' }],
   // The term changes for Maryland's executives and legislators happen a week apart.
   // Item 1A(4) of the 2022 Assembly resolution covers the days before the 2027 term.
   [
@@ -551,6 +556,14 @@ export function cachedPayInForce(
   }
   if (meta?.source_url === OHIO_JUDICIAL_CHART) {
     return annual !== null && annual === ohioJudicialSalary(meta.quote, today);
+  }
+  if (meta?.source_url === OHIO_LEGISLATURE_STATUTE) {
+    return (
+      annual !== null && annual === ohioLegislatorSalary(meta.quote, today, officeType)?.amount
+    );
+  }
+  if (meta?.source_url === OHIO_EXECUTIVE_STATUTE) {
+    return ohioExecutiveCachedInForce(meta, today, annual, officeType);
   }
   return payInForce(meta?.source_url, today, officeType);
 }

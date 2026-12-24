@@ -11,8 +11,8 @@ import { loadInboxReady } from '@/features/messages/components/inbox-ready-loade
 import { loadThreadReady } from '@/features/messages/components/thread-ready-loader';
 import { loadMethodPage } from '@/features/method/components/method-page-loader';
 import { loadOfficePage } from '@/features/office/components/office-page-loader';
-import { loadCreateLater } from '@/features/post/components/create-later-loader';
 import { loadPostReady } from '@/features/post/components/post-ready-loader';
+import { loadStudio } from '@/features/post/components/studio-loader';
 import { loadOwnProfileReady } from '@/features/profile/components/own-profile-ready-loader';
 import { loadPersonPage } from '@/features/profile/components/person-page-loader';
 import { loadUserPage } from '@/features/profile/components/user-page-loader';
@@ -94,8 +94,8 @@ export async function loadOnDemandPages(): Promise<void> {
     loadThreadReady(),
     loadMethodPage(),
     loadOfficePage(),
-    loadCreateLater(),
     loadPostReady(),
+    loadStudio(),
     loadOwnProfileReady(),
     loadPersonPage(),
     loadUserPage(),

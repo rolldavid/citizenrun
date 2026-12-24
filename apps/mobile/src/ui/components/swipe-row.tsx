@@ -14,6 +14,7 @@ import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import { useSwipeReveal } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
+import { useTouchAction } from '@/ui/touch-action';
 
 import { ListRow } from './list-row';
 import type { ListRowProps } from './list-row';
@@ -38,6 +39,7 @@ export type SwipeRowProps = {
 const MAX_ACTIONS = 2;
 /** How far the finger travels sideways before the row follows it, and up or down before it gives up. */
 const SLOP = space.x2;
+const EITHER_WAY: [number, number] = [-SLOP, SLOP];
 
 // The root of the gesture is as high as the row, not the screen.
 const ROOT: ViewStyle = { alignSelf: 'stretch' };
@@ -196,33 +198,35 @@ export function SwipeRow({ row, actions, partTestIDs, testID }: SwipeRowProps): 
     scheduleOnUI(settle, false);
   }, [settle]);
 
-  const pan = usePanGesture({
-    // Sideways only: a drag up or down fails here and scrolls the list.
-    activeOffsetX: [-SLOP, SLOP],
-    failOffsetY: [-SLOP, SLOP],
-    enabled: actions.length > 0,
-    onBegin: () => {
-      'worklet';
-      scheduleOnRN(fingerDown);
-    },
-    onActivate: (event) => {
-      'worklet';
-      // The row starts from where it stands, with no jump over the slop the finger has crossed.
-      start.set(offset.get() - event.translationX);
-      scheduleOnRN(dragStarted);
-    },
-    onUpdate: (event) => {
-      'worklet';
-      // It stops at the blocks: a longer swipe uncovers nothing more and runs nothing.
-      offset.set(Math.min(Math.max(start.get() + event.translationX, -openWidth), 0));
-    },
-    onDeactivate: () => {
-      'worklet';
-      const opens = offset.get() < -openWidth / 2;
-      settle(opens);
-      scheduleOnRN(dragEnded, opens);
-    },
-  });
+  const pan = usePanGesture(
+    useTouchAction('pan-y', {
+      // Sideways only: a drag up or down fails here and scrolls the list.
+      activeOffsetX: EITHER_WAY,
+      failOffsetY: EITHER_WAY,
+      enabled: actions.length > 0,
+      onBegin: () => {
+        'worklet';
+        scheduleOnRN(fingerDown);
+      },
+      onActivate: (event) => {
+        'worklet';
+        // The row starts from where it stands, with no jump over the slop the finger has crossed.
+        start.set(offset.get() - event.translationX);
+        scheduleOnRN(dragStarted);
+      },
+      onUpdate: (event) => {
+        'worklet';
+        // It stops at the blocks: a longer swipe uncovers nothing more and runs nothing.
+        offset.set(Math.min(Math.max(start.get() + event.translationX, -openWidth), 0));
+      },
+      onDeactivate: () => {
+        'worklet';
+        const opens = offset.get() < -openWidth / 2;
+        settle(opens);
+        scheduleOnRN(dragEnded, opens);
+      },
+    }),
+  );
 
   const floating = row.form === 'floating';
   return (

@@ -16,6 +16,9 @@ import { officerReference } from '../../sources/state-local-rosters/officer-site
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
+// Michigan township boards elected in November 2024 serve through 2028-11-19 (MCL 168.362).
+export const MTA_TERM_END = '2028-11-20';
+
 export function mtaRotation(
   today: string,
   outcomes: Readonly<Record<string, string>> = {},
@@ -26,11 +29,11 @@ export function mtaRotation(
 }
 export function retainMta(today: string, row: Pick<DirectoryHolder, 'read_on' | 'directory'>) {
   return (
-    mtaDay(today) !== undefined &&
+    today >= '2026-12-20' &&
+    today < MTA_TERM_END &&
     mtaDay(row.read_on) !== undefined &&
     isMta(row.directory) &&
-    row.read_on <= today &&
-    Date.parse(today) - Date.parse(row.read_on) <= 7 * 86400000
+    row.read_on <= today
   );
 }
 type Office = Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key'>>;

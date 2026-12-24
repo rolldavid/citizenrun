@@ -1113,6 +1113,18 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-slider',
+    path: '/dev/gallery?only=slider',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-page-dots',
+    path: '/dev/gallery?only=page-dots',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-attachment-preview',
     path: '/dev/gallery?only=attachment-preview',
     auth: 'none',
@@ -2167,6 +2179,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-media-strip-x130',
     path: '/dev/gallery?only=media-strip&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-slider-x130',
+    path: '/dev/gallery?only=slider&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-page-dots-x130',
+    path: '/dev/gallery?only=page-dots&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -6935,22 +6959,56 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   // The social screens.
-  // SCR-create: the pick, crop and details stages, the dialog form and every refusal before upload.
-  { id: 'create-create-pick', path: '/dev/screens/create/createPick', auth: 'none' },
-  { id: 'create-create-pick-dialog', path: '/dev/screens/create/createPickDialog', auth: 'none' },
+  // SCR-create: how a post begins, its slides, the details, and every refusal before upload.
+  { id: 'create-create-start', path: '/dev/screens/create/createStart', auth: 'none' },
+  { id: 'create-create-start-dialog', path: '/dev/screens/create/createStartDialog', auth: 'none' },
   {
-    id: 'create-create-pick-dragging',
-    path: '/dev/screens/create/createPickDragging',
+    id: 'create-create-start-dragging',
+    path: '/dev/screens/create/createStartDragging',
     auth: 'none',
   },
   { id: 'create-create-picking', path: '/dev/screens/create/createPicking', auth: 'none' },
-  { id: 'create-create-crop-one', path: '/dev/screens/create/createCropOne', auth: 'none' },
-  { id: 'create-create-crop-many', path: '/dev/screens/create/createCropMany', auth: 'none' },
+  { id: 'create-create-text-new', path: '/dev/screens/create/createTextNew', auth: 'none' },
+  { id: 'create-create-text-idle', path: '/dev/screens/create/createTextIdle', auth: 'none' },
   {
-    id: 'create-create-crop-preparing',
-    path: '/dev/screens/create/createCropPreparing',
+    id: 'create-create-text-selected',
+    path: '/dev/screens/create/createTextSelected',
     auth: 'none',
   },
+  { id: 'create-create-text-typing', path: '/dev/screens/create/createTextTyping', auth: 'none' },
+  { id: 'create-create-text-snapped', path: '/dev/screens/create/createTextSnapped', auth: 'none' },
+  { id: 'create-create-turning', path: '/dev/screens/create/createTurning', auth: 'none' },
+  { id: 'create-create-bin', path: '/dev/screens/create/createBin', auth: 'none' },
+  {
+    id: 'create-create-text-position',
+    path: '/dev/screens/create/createTextPosition',
+    auth: 'none',
+  },
+  { id: 'create-create-text-long', path: '/dev/screens/create/createTextLong', auth: 'none' },
+  { id: 'create-create-text-edge', path: '/dev/screens/create/createTextEdge', auth: 'none' },
+  { id: 'create-create-text-full', path: '/dev/screens/create/createTextFull', auth: 'none' },
+  { id: 'create-create-box-limit', path: '/dev/screens/create/createBoxLimit', auth: 'none' },
+  {
+    id: 'create-create-empty-slide-notice',
+    path: '/dev/screens/create/createEmptySlideNotice',
+    auth: 'none',
+  },
+  {
+    id: 'create-create-text-removed-toast',
+    path: '/dev/screens/create/createTextRemovedToast',
+    auth: 'none',
+  },
+  { id: 'create-create-photo-one', path: '/dev/screens/create/createPhotoOne', auth: 'none' },
+  { id: 'create-create-photo-many', path: '/dev/screens/create/createPhotoMany', auth: 'none' },
+  {
+    id: 'create-create-strip-dragging',
+    path: '/dev/screens/create/createStripDragging',
+    auth: 'none',
+  },
+  { id: 'create-create-strip-full', path: '/dev/screens/create/createStripFull', auth: 'none' },
+  { id: 'create-create-photo-text', path: '/dev/screens/create/createPhotoText', auth: 'none' },
+  { id: 'create-create-square', path: '/dev/screens/create/createSquare', auth: 'none' },
+  { id: 'create-create-preparing', path: '/dev/screens/create/createPreparing', auth: 'none' },
   { id: 'create-create-details', path: '/dev/screens/create/createDetails', auth: 'none' },
   {
     id: 'create-create-details-video',
@@ -6960,16 +7018,6 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'create-create-details-tags', path: '/dev/screens/create/createDetailsTags', auth: 'none' },
   { id: 'create-create-tag-picker', path: '/dev/screens/create/createTagPicker', auth: 'none' },
   {
-    id: 'create-create-tag-picker-loading',
-    path: '/dev/screens/create/createTagPickerLoading',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-tag-picker-empty',
-    path: '/dev/screens/create/createTagPickerEmpty',
-    auth: 'none',
-  },
-  {
     id: 'create-create-tag-picker-people',
     path: '/dev/screens/create/createTagPickerPeople',
     auth: 'none',
@@ -6977,6 +7025,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'create-create-tag-picker-person-chosen',
     path: '/dev/screens/create/createTagPickerPersonChosen',
+    auth: 'none',
+  },
+  {
+    id: 'create-create-tag-picker-loading',
+    path: '/dev/screens/create/createTagPickerLoading',
+    auth: 'none',
+  },
+  {
+    id: 'create-create-tag-picker-empty',
+    path: '/dev/screens/create/createTagPickerEmpty',
     auth: 'none',
   },
   { id: 'create-create-tag-limit', path: '/dev/screens/create/createTagLimit', auth: 'none' },

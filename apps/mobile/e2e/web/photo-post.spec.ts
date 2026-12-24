@@ -141,22 +141,20 @@ test('a photo post goes live and shows on the profile', async ({
     // first mounted after the post would read it again, and the worker may have made it live.
     await page.goto('/');
     await expect(page.getByTestId(feed.home)).toBeVisible();
-    let choose = page.getByTestId(post.fileInput);
+    const choose = page.getByTestId(post.fileInput);
     if (desktop) {
       await page.getByTestId(shell.createOpenDesktop.id('post')).click();
       await expect(page.getByTestId(post.createDialog)).toBeVisible();
-      choose = page.getByTestId(post.dropZone);
     } else {
       await page.getByTestId(shell.createOpenPhone.id('post')).click();
       await expect.poll(() => new URL(page.url()).pathname, { message: 'Create' }).toBe('/create');
     }
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), choose.click()]);
     await chooser.setFiles(PHOTO_FILE);
-    await expect(page.getByTestId(post.cropper)).toBeVisible();
-    await expect(page.getByTestId(post.cropperRatio.id('portrait'))).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
+    await expect(page.getByTestId(post.canvas)).toBeVisible();
+    await expect(
+      page.getByRole('radio', { name: t('common:ui.crop.portrait'), exact: true }),
+    ).toHaveAttribute('aria-checked', 'true');
     await expectNoA11yViolations(page);
     await shot(page, 'post-create');
   });

@@ -53,6 +53,8 @@ export type TextFieldProps = {
   onKeyPress?: (key: string) => void;
   /** The leading icon shows a wait: the loading pulse (MO-loading). */
   leadingIconBusy?: boolean;
+  /** A multiline field that takes the height its place has to spare, in place of the height of its text. */
+  grow?: boolean;
   testID: string;
 };
 
@@ -72,6 +74,7 @@ type InputProps = Pick<
   | 'onFocusChange'
   | 'onKeyPress'
   | 'leadingIconBusy'
+  | 'grow'
   | 'testID'
 > & {
   kind: Kind;
@@ -96,8 +99,11 @@ const KIND_PROPS = {
   multiline: { multiline: true, autoCapitalize: 'sentences', textAlignVertical: 'top' },
 } as const;
 
-/** The fewest and the most lines a multiline field shows before its text scrolls inside it. */
-const LINES = { fewest: 3, most: 8 } as const;
+/**
+ * The fewest and the most lines a multiline field shows before its text scrolls inside it, and the
+ * fewest of one that grows, whose place says how tall it is.
+ */
+const LINES = { fewest: 3, most: 8, growing: 2 } as const;
 
 /** Ends the copy of the text, so a last line that is still empty has its height. */
 const ZERO_WIDTH_SPACE = '\u200B';
@@ -112,6 +118,7 @@ const LINES_ROW: ViewStyle = {
   overflow: 'hidden',
   marginVertical: space.x2,
 };
+const LINES_GROW: ViewStyle = { alignSelf: 'stretch' };
 // The copy is as wide as the row and takes none of its width, so the input lies over it.
 const COPY: TextStyle = { width: '100%', marginRight: '-100%', flexShrink: 0, opacity: 0 };
 // Clear of the frame's edge by the room the icon keeps inside its own target.
@@ -160,6 +167,7 @@ function Input({
   onFocusChange,
   onKeyPress,
   leadingIconBusy,
+  grow = false,
   testID,
 }: InputProps): JSX.Element {
   const theme = useTheme();
@@ -201,7 +209,7 @@ function Input({
       // While its leading icon waits for an answer the field is busy; it still takes what is
       // typed (D-971).
       aria-busy={leadingIconBusy === true ? true : undefined}
-      style={[text, multiline ? { maxHeight: LINES.most * line } : ONE_LINE]}
+      style={[text, multiline ? (grow ? null : { maxHeight: LINES.most * line }) : ONE_LINE]}
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}
@@ -238,6 +246,7 @@ function Input({
       focused={focused}
       disabled={disabled}
       onPress={focus}
+      grow={grow}
       {...(leadingIcon === undefined
         ? {}
         : {
@@ -271,7 +280,14 @@ function Input({
         // The field is as tall as its text, between the fewest and the most lines: the row takes
         // the taller of the input and an unseen copy of the text laid out in the same style, and
         // the input fills the row and scrolls what the row cannot hold.
-        <View style={[LINES_ROW, { minHeight: LINES.fewest * line, maxHeight: LINES.most * line }]}>
+        <View
+          style={[
+            LINES_ROW,
+            grow
+              ? [LINES_GROW, { minHeight: LINES.growing * line }]
+              : { minHeight: LINES.fewest * line, maxHeight: LINES.most * line },
+          ]}
+        >
           <NativeText
             style={[text, COPY]}
             selectable={false}
@@ -320,6 +336,7 @@ export function TextField({
   onFocusChange,
   onKeyPress,
   leadingIconBusy,
+  grow,
   testID,
 }: TextFieldProps): JSX.Element {
   const { t } = useTranslation('common');
@@ -332,6 +349,7 @@ export function TextField({
       labelHidden={labelHidden}
       status={status}
       announce="alert"
+      {...(grow === undefined ? {} : { grow })}
       {...(helper === undefined ? {} : { helper })}
       {...(statusText === undefined ? {} : { statusText })}
       {...(counts
@@ -370,6 +388,7 @@ export function TextField({
         {...(onFocusChange === undefined ? {} : { onFocusChange })}
         {...(onKeyPress === undefined ? {} : { onKeyPress })}
         {...(leadingIconBusy === undefined ? {} : { leadingIconBusy })}
+        {...(grow === undefined ? {} : { grow })}
       />
     </FieldShell>
   );
