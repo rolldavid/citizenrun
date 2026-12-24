@@ -31,7 +31,7 @@ import { playHaptic } from '@/ui/haptic';
 import { motion, useReducedMotion, useSettleValue } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
-import { useTouchAction } from '@/ui/touch-action';
+import { useHeldTouch, useTouchAction } from '@/ui/touch-action';
 
 import { outlineOf } from './choices';
 import { SlidePicture } from './slide-picture';
@@ -269,6 +269,7 @@ export function SlideStrip({
     scheduleOnRN(carry, finger.get(), 0);
   }, false);
 
+  const [stripView, hold] = useHeldTouch();
   const lift = (x: number, y: number): void => {
     const place = placeNear({ x, y }, total, perRow, cell);
     const slide = slides[place];
@@ -276,11 +277,13 @@ export function SlideStrip({
     const start = cellAt(place, perRow, cell);
     carriedX.set(start.x);
     carriedY.set(start.y);
+    hold(true);
     setCarried({ id: slide.id, to: place });
     onSelect(slide.id);
     if (!wide) edge.setActive(true);
   };
   const drop = (): void => {
+    hold(false);
     edge.setActive(false);
     setCarried(null);
     if (carried === null || from < 0 || carried.to === from) return;
@@ -344,6 +347,7 @@ export function SlideStrip({
     <GestureHandlerRootView style={box}>
       <GestureDetector gesture={gesture} touchAction={wide ? 'none' : 'pan-x'}>
         <View
+          ref={stripView}
           collapsable={false}
           style={[box, NO_SELECTION]}
           role="list"
