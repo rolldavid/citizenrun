@@ -541,9 +541,9 @@ export type PositionsBind = {
  * The "On your issues" group: one summary for each of the viewer's issues that has one, or the one
  * sentence that says there is nothing to summarize.
  */
-export type PersonPositions =
-  | { kind: 'none'; text: string }
-  | { kind: 'summaries'; summaries: readonly PositionSummaryProps[] };
+export type PersonPositions = { heading: string } & (
+  { kind: 'none'; text: string } | { kind: 'summaries'; summaries: readonly PositionSummaryProps[] }
+);
 
 /**
  * Where the person stands on the viewer's issues (D-943, D-948): C-PositionSummary's props for each
@@ -561,11 +561,16 @@ export function presentPersonPositions(
   if (positions === null || person.retiredAt !== null) {
     return null;
   }
+  // A visitor with no session has saved no issues, so nothing here is called theirs.
+  const visitor = data.publicPage !== null;
+  const heading = visitor ? t('profile:section.positionsVisitor') : t('profile:section.positions');
   if (positions.length === 0) {
-    return { kind: 'none', text: t('profile:positions.none') };
+    const text = visitor ? t('profile:positions.noneVisitor') : t('profile:positions.none');
+    return { heading, kind: 'none', text };
   }
   const context = { ...ctx, personName: person.name };
   return {
+    heading,
     kind: 'summaries',
     summaries: positions.map((view) =>
       // The page keeps no names of its own for the issues: the neutral name the API sends stands.

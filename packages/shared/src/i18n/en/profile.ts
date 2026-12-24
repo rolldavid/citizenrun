@@ -103,9 +103,11 @@ export const profile = {
   section: {
     facts: 'Facts',
     positions: 'On your issues',
+    positionsVisitor: 'On the issues',
   },
   positions: {
     none: 'No summary yet: there are no votes, bills or statements on your issues to summarize.',
+    noneVisitor: 'No summary yet: there are no votes, bills or statements to summarize.',
   },
   support: {
     site: 'Campaign site',

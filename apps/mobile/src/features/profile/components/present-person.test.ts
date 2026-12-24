@@ -844,8 +844,22 @@ describe('presentPersonPositions', () => {
     const none = dataOf(fixtures.personPositionsNone);
     expect(none.positions).toEqual([]);
     expect(presentPersonPositions(none, t, CTX, CLOSED)).toEqual({
+      heading: 'On your issues',
       kind: 'none',
       text: 'No summary yet: there are no votes, bills or statements on your issues to summarize.',
+    });
+  });
+
+  it("calls no issue a visitor's own", () => {
+    const visitor: PersonReadyData = {
+      ...POSITIONS,
+      publicPage: dataOf(fixtures.personLoggedOut).publicPage,
+    };
+    expect(presentPersonPositions(visitor, t, CTX, CLOSED)?.heading).toBe('On the issues');
+    expect(presentPersonPositions({ ...visitor, positions: [] }, t, CTX, CLOSED)).toEqual({
+      heading: 'On the issues',
+      kind: 'none',
+      text: 'No summary yet: there are no votes, bills or statements to summarize.',
     });
   });
 
