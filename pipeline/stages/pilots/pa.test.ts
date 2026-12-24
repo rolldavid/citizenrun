@@ -34,6 +34,7 @@ type Family = keyof typeof FOLDERS;
 const STATE = 'state:PA';
 const STATE_DISTRICT = 'tiger:state:42';
 const BERKS_COUNTY = 'census:173716';
+const SEWICKLEY_HEIGHTS = 'census:111885';
 const KILBUCK_TOWNSHIP = 'census:112092';
 const PITTSBURGH_CITY = 'census:133470';
 const QUAKER_VALLEY = 'census:112740';
@@ -303,13 +304,30 @@ describe('the merged Pennsylvania template', () => {
       '2027-05-18 primary republican',
       '2027-11-02 general',
     ]);
-    // Supervisors, one seat at each municipal election; school directors, four or five.
+    // Supervisors, one seat at each municipal election; borough councils, elected in part at each
+    // municipal election (8 Pa.C.S. § 811); school directors, four or five.
     const supervisors = officeByTitle(
       family('municipal'),
       KILBUCK_TOWNSHIP,
       'Kilbuck township Board of Supervisors',
     );
     expect(dates(family('municipal'), supervisors.slug)).toEqual(MUNICIPAL_YEARS);
+    const boroughCouncil = officeByTitle(
+      family('municipal'),
+      SEWICKLEY_HEIGHTS,
+      'Sewickley Heights borough Council',
+    );
+    expect(dates(family('municipal'), boroughCouncil.slug)).toEqual(MUNICIPAL_YEARS);
+    const councilPrimary = electionsOf(family('municipal'), boroughCouncil.slug).find(
+      (e) => e.election_date === '2027-05-18' && e.party === 'democratic',
+    );
+    expect(
+      tracksOf(family('municipal'), councilPrimary?.source_key ?? '').map((t) => [
+        t.track,
+        t.petition_opens,
+        t.closes_on,
+      ]),
+    ).toEqual([['party_primary', '2027-02-16', '2027-03-09']]);
     const [directors] = officesOf(family('schools'), QUAKER_VALLEY);
     expect(dates(family('schools'), directors?.slug ?? '')).toEqual(MUNICIPAL_YEARS);
     // The State committee: the 2026 general primary of its party only.
@@ -432,6 +450,31 @@ describe('Pennsylvania statute pass, merged', () => {
     expect(supervisors.term_start && termStartDate(supervisors.term_start.value, 2025)).toBe(
       '2026-01-05',
     );
+    // Borough and township offices carry grounded eligibility rules, bars, and 8 Pa.C.S. § 811 council dates.
+    expect(entry('municipal', 'borough-council').elected_in_part?.citation).toBe('8 Pa.C.S. § 811');
+    expect(
+      officeByTitle(family('municipal'), SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Council')
+        .eligibility?.map((e) => e.kind),
+    ).toEqual([
+      'residency',
+      'registered_voter',
+      'outside_employment_ban',
+      'outside_employment_ban',
+      'outside_employment_ban',
+    ]);
+    expect(
+      officeByTitle(family('municipal'), KILBUCK_TOWNSHIP, 'Kilbuck township Tax Collector')
+        .eligibility?.map((e) => e.kind),
+    ).toEqual([
+      'residency',
+      'residency',
+      'registered_voter',
+      'registered_voter',
+      'outside_employment_ban',
+      'outside_employment_ban',
+      'other',
+      'other',
+    ]);
   });
 
   it("schools: Quaker Valley's directors adopt the budget, serve unpaid and start in December", () => {
