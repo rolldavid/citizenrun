@@ -181,13 +181,14 @@ function TabCell({ tab, selected, focusable, target, testID, onPress }: TabCellP
             {tab.label}
           </Text>
           {count === null ? null : (
-            <>
-              {/* The word and its count are two parts of the tab's text, as its name says them. */}
+            // The word and its count are two parts of the tab's text, as its name says them. The
+            // space stands with the count, so a row scrolled part-way shows both or neither.
+            <View>
               <WordSpace />
               <Text role="meta" tone={tone} tabular={true}>
                 {count}
               </Text>
-            </>
+            </View>
           )}
         </View>
       )}

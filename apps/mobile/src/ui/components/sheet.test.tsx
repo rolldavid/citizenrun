@@ -9,7 +9,7 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
 import { useShortcut } from '@/ui/shortcuts';
 import type { KeyEventLike } from '@/ui/shortcuts';
-import { color, gutter, radius, size, space } from '@/ui/tokens';
+import { color, gutter, radius, rule, size, space } from '@/ui/tokens';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
 import type { InteractionPreviewState } from './pressable';
@@ -420,6 +420,30 @@ describe('Sheet', () => {
     expect(frame.style.opacity).toBe('0');
     expect(frame.style.transform).toBe('');
     vi.useRealTimers();
+  });
+
+  it('a phone sheet with no control to reach holds the focus itself and shows the ring inside its edge', async () => {
+    setViewport(...COMPACT);
+    for (const theme of ['light', 'dark'] as const) {
+      const frame = draw(
+        { ...STATES.openNoTitle, title: 'Saving', dismissible: false, children: null },
+        { theme },
+      );
+      expect(frame.querySelector('a[href], button, input, [tabindex]'), theme).toBeNull();
+      // The modal keeps the focus of a window with no control on its own box, and hands it on.
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(document.activeElement, theme).toBe(frame);
+      expect(frame.style.outlineStyle, theme).toBe('solid');
+      expect(frame.style.outlineColor, theme).toBe(written(color[theme].focusRing));
+      expect(Number.parseFloat(frame.style.outlineOffset), theme).toBeLessThanOrEqual(-rule.focus);
+      expect(frame.style.borderTopLeftRadius, theme).toBe(`${String(radius.card)}px`);
+      act(() => {
+        frame.blur();
+      });
+      expect(frame.style.outlineStyle, theme).toBe('');
+    }
   });
 
   it('Escape closes it when dismissible', () => {

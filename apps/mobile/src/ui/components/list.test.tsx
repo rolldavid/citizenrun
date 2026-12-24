@@ -1932,8 +1932,8 @@ function Cells({
 }): JSX.Element {
   return (
     <ListKeyboardScope active={active}>
-      {keys.map((key) => (
-        <ListCell key={key} itemKey={key} testID="feed.list-cell">
+      {keys.map((key, index) => (
+        <ListCell key={key} itemKey={key} position={index + 1} testID="feed.list-cell">
           <FocusProbe id={key} {...(key === 'b' && onMount !== undefined ? { onMount } : {})} />
           {createElement('button', { type: 'button', 'data-testid': `probe.inner-${key}` })}
         </ListCell>
@@ -1967,6 +1967,15 @@ function pressKey(key: string): void {
 }
 
 describe('C-List keyboard items', () => {
+  it('names each cell by its place in the list', () => {
+    renderWithProviders(<Cells />);
+    expect(cellsOf().map((each) => each.getAttribute('aria-label'))).toEqual([
+      'Item 1',
+      'Item 2',
+      'Item 3',
+    ]);
+  });
+
   it('nextFocusIndex', () => {
     const table: readonly [number | null, 1 | -1, number, number | null, number | null][] = [
       [null, 1, 10, 3, 3],

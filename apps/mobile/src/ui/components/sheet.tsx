@@ -9,11 +9,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
+import { focusRingStyle } from '@/ui/focus';
 import { motion, useFade, useSheetRise } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
-import { radius, size, space, z } from '@/ui/tokens';
+import { radius, rule, size, space, z } from '@/ui/tokens';
 
 import { DialogFrame, usePresence } from './dialog';
 import { useDialogFocus } from './dialog-focus';
@@ -72,6 +73,8 @@ const TITLE: ViewStyle = { marginBottom: space.x2 };
 const CONTENT_FILLS: ViewStyle = { flex: 1 };
 const FOOTER: ViewStyle = { marginTop: space.x4 };
 const DIALOG_FOOTER: ViewStyle = { marginTop: space.x6 };
+// The frame fills the window's width and foot, so its focus ring is drawn inside its edge.
+const RING_INSET = -(rule.focus + rule.focusGap);
 /** The clear height over a sheet in which a toast stands above it, not on it. */
 const TOAST_ROOM = size.listRowMin * 3;
 
@@ -136,6 +139,8 @@ function CompactSheet({
   const fade = useFade(shown);
   const layer = useShortcutLayer(open);
   const [holdWindow, onScrimFocus] = useDialogFocus();
+  // A frame that holds no control holds the focus itself, and shows it as any stop does (DS-focus).
+  const [holdsFocus, setHoldsFocus] = useState(false);
 
   const detent = restOf(detents);
   const fills = detent !== 'content';
@@ -165,10 +170,19 @@ function CompactSheet({
             aria-labelledby={title === undefined ? undefined : titleId}
             accessibilityViewIsModal={true}
             testID={testID}
+            onFocus={(event) => {
+              if (event.target === event.currentTarget) setHoldsFocus(true);
+            }}
+            onBlur={(event) => {
+              if (event.target === event.currentTarget) setHoldsFocus(false);
+            }}
             onLayout={(event: LayoutChangeEvent) => {
               setFrameHeight(event.nativeEvent.layout.height);
             }}
             style={[
+              holdsFocus
+                ? { ...focusRingStyle(theme, radius.none), outlineOffset: RING_INSET }
+                : null,
               FRAME,
               heightOf(detent),
               elevationStyle(theme.name, 'overlay'),

@@ -612,12 +612,35 @@ const BURST_CORNERS: readonly ViewStyle[] = [
 ];
 const BURST_SHAPE: ViewStyle = { position: 'absolute', pointerEvents: 'none' };
 
+/** A count as the row draws it, or null where it draws none: compact from ten thousand. */
+function drawnCount(count: number, locale: string, t: TFunction): string | null {
+  if (count <= 0) {
+    return null;
+  }
+  return count >= COMPACT_COUNT_FROM
+    ? formatCompact(count, locale, t)
+    : formatNumber(count, locale);
+}
+
+/**
+ * The name of a control with a count. A compact count is not in the sentence that says the whole
+ * one, so the name starts with it as drawn (D-874).
+ */
+function useCountName(count: number, name: string): string {
+  const { t, i18n } = useTranslation('common');
+  // The typed t accepts catalog keys only; the formatter passes each key as a plain string.
+  const drawn = drawnCount(count, i18n.language, t as unknown as TFunction);
+  return drawn === null || name.includes(drawn) ? name : namedWith(drawn, name);
+}
+
 type PostCountProps = { count: number; tone: 'primary' | 'disabled'; testID?: string };
 
 /** A count beside its icon: tabular, compact from ten thousand, and not drawn at 0. */
 function PostCount({ count, tone, testID }: PostCountProps): JSX.Element | null {
   const { t, i18n } = useTranslation('common');
-  if (count <= 0) {
+  // The typed t accepts catalog keys only; the formatter passes each key as a plain string.
+  const drawn = drawnCount(count, i18n.language, t as unknown as TFunction);
+  if (drawn === null) {
     return null;
   }
   return (
@@ -628,10 +651,7 @@ function PostCount({ count, tone, testID }: PostCountProps): JSX.Element | null 
       numberOfLines={1}
       {...(testID === undefined ? {} : { testID })}
     >
-      {count >= COMPACT_COUNT_FROM
-        ? // The typed t accepts catalog keys only; the formatter passes each key as a plain string.
-          formatCompact(count, i18n.language, t as unknown as TFunction)
-        : formatNumber(count, i18n.language)}
+      {drawn}
     </Text>
   );
 }
@@ -646,8 +666,9 @@ type PostControlProps = {
 
 /** Comment and share: an icon, its count where it has one, and the press scale alone. */
 function PostControl({ icon, count, label, onPress, testID }: PostControlProps): JSX.Element {
+  const name = useCountName(count, label);
   return (
-    <Pressable role="button" label={label} drawn={POST_DRAWN} onPress={onPress} testID={testID}>
+    <Pressable role="button" label={name} drawn={POST_DRAWN} onPress={onPress} testID={testID}>
       <View style={POST_CONTROL}>
         <Icon name={icon} tone="primary" />
         <PostCount count={count} tone="primary" />
@@ -672,6 +693,7 @@ type LikeControlProps = {
 function LikeControl({ liked, count, onToggle, testID }: LikeControlProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
+  const name = useCountName(count, t('ui.actions.like', { count }));
   // The presses that liked. The row keys this control by its item, as it keys an office's row, so
   // another post in a recycled cell starts with none (D-178).
   const [likes, setLikes] = useState(0);
@@ -679,7 +701,7 @@ function LikeControl({ liked, count, onToggle, testID }: LikeControlProps): JSX.
   return (
     <Pressable
       role="button"
-      label={t('ui.actions.like', { count })}
+      label={name}
       state={{ selected: liked }}
       drawn={POST_DRAWN}
       testID={testID}
@@ -749,6 +771,7 @@ function RepostControl({
 }: RepostControlProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
+  const name = useCountName(count, t('ui.actions.repost', { count }));
   // What this post's control has seen: whether a press asked to repost it, the state it was last
   // drawn in, and the reposts that followed such a press. In a recycled cell another post starts
   // with none (D-178). None of it changes what a list lays out.
@@ -779,7 +802,7 @@ function RepostControl({
   return (
     <Pressable
       role="button"
-      label={t('ui.actions.repost', { count })}
+      label={name}
       disabled={!canRepost}
       drawn={POST_DRAWN}
       testID={testID}

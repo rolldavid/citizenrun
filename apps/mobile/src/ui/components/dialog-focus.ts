@@ -166,6 +166,36 @@ function keepTabInWindow(host: HTMLElement): () => void {
 }
 
 /**
+ * Takes the focus the modal keeps on its own box round the window, which it does when nothing in the
+ * window can hold one: that box has no name and shows no ring, so the frame has the focus instead.
+ * Gives back what stops listening.
+ */
+function takeFocusFromModal(host: HTMLElement): () => void {
+  const page = host.ownerDocument;
+  const pass = (): void => {
+    const active = page.activeElement;
+    const frame = frameIn(host);
+    if (
+      frame !== null &&
+      isElement(active) &&
+      active !== page.body &&
+      active !== host &&
+      active.contains(host)
+    ) {
+      passFocusIntoFrame(frame);
+    }
+  };
+  // After the modal has finished placing the focus: it reads where the focus is as it goes.
+  const onFocus = (): void => {
+    queueMicrotask(pass);
+  };
+  page.addEventListener('focusin', onFocus);
+  return () => {
+    page.removeEventListener('focusin', onFocus);
+  };
+}
+
+/**
  * What keeps the focus of one dialog: the ref of the view that fills the modal's window, whose
  * first view is the frame, and what the scrim does with a focus, which it never keeps.
  */
@@ -186,8 +216,10 @@ export function useDialogFocus(): DialogFocus {
         }
         held = host;
         const release = keepTabInWindow(host);
+        const leave = takeFocusFromModal(host);
         return () => {
           release();
+          leave();
           held = null;
         };
       },

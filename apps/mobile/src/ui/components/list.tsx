@@ -270,13 +270,17 @@ export function useListKeyboardScope(): {
  */
 export function ListCell({
   itemKey,
+  position,
   testID,
   children,
 }: {
   itemKey: string;
+  /** Its place in the list, from 1: what names the group (WCAG 4.1.2). */
+  position: number;
   testID: string;
   children: ReactNode;
 }): JSX.Element {
+  const { t } = useTranslation('common');
   const api = useContext(ScopeApiContext);
   const { focused, active } = useContext(ScopeStateContext);
   const theme = useTheme();
@@ -300,6 +304,7 @@ export function ListCell({
       ref={ref}
       focusable={true}
       role="group"
+      aria-label={t('ui.list.item', { position })}
       testID={testID}
       // The ring is the cell's own focus, whether or not the list answers its keys (DS-focus).
       style={focused?.key === itemKey && focused.self ? focusRingStyle(theme, radius.none) : null}
@@ -908,7 +913,7 @@ export function List<T>({
       data={items}
       renderItem={({ item, index }) =>
         keyboardItems ? (
-          <ListCell itemKey={keyOf(item)} testID={`${testID}-cell`}>
+          <ListCell itemKey={keyOf(item)} position={index + 1} testID={`${testID}-cell`}>
             {renderItem(item, index)}
           </ListCell>
         ) : (

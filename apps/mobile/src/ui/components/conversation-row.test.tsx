@@ -359,10 +359,10 @@ describe('ConversationRow', () => {
       expect(line.whiteSpace, words).toBe('nowrap');
       expect(line.textOverflow, words).toBe('ellipsis');
     }
-    // The handle gives way before the name does.
+    // The handle gives way before the name does, and keeps room for its start: the name says it.
     const handle = within(row).getByText(`@${fixture.person.handle}`).parentElement;
     const person = within(row).getByText(fixture.person.name).parentElement;
-    expect(handle?.style.minWidth).toBe('0px');
+    expect(handle?.style.minWidth).toBe(`${String(size.target)}px`);
     expect(handle?.style.flexGrow).toBe('1');
     expect(person?.style.flexGrow).not.toBe('1');
     // Nothing holds the words to a height: the row grows with the text size.
