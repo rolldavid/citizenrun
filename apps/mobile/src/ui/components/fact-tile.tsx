@@ -61,6 +61,8 @@ export type FactTileProps = {
 /** The padding of a tile: between two steps of the space scale. */
 const TILE_PADDING = space.x3 + space.pip;
 
+// Two tiles of a row are as tall as the taller of them.
+const STRETCH: ViewStyle = { flexGrow: 1 };
 const TILE: ViewStyle = { borderRadius: radius.row, padding: TILE_PADDING, minWidth: 0 };
 // Half a row less the room between: two stand side by side and a third starts the next row.
 const HALF: ViewStyle = { flexGrow: 1, flexShrink: 1, flexBasis: '40%' };
@@ -255,6 +257,7 @@ export function FactTile({
         {...(proof === null ? {} : { hint: t('proof.hint') })}
         feedback="move"
         hover="none"
+        stretch={true}
         radius={radius.row}
         testID={testID ?? ''}
         onPress={open}
@@ -270,6 +273,7 @@ export function FactTile({
                     : theme.color.surface,
               ),
               TARGET,
+              STRETCH,
             ]}
           >
             {wash && !hovered && !pressed ? paint : null}

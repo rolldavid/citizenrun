@@ -348,6 +348,18 @@ describe('FactTile', () => {
     );
   });
 
+  it('a pressable tile fills its place, as tall as its neighbour', () => {
+    draw({ ...STATES.plain, onPress: () => undefined, testID: 'probe.tall' });
+    const target = screen.getByTestId('probe.tall');
+    let box: HTMLElement | null = target;
+    // From the target down to the tile's own ground, every box grows with its place.
+    while (box !== null && box.style.padding === '') {
+      expect(box.style.flexGrow).toBe('1');
+      box = box.firstElementChild as HTMLElement | null;
+    }
+    expect(box?.style.flexGrow).toBe('1');
+  });
+
   it('a lead tile keeps half a row at large text, where its value steps down a size', () => {
     for (const scale of [1, 1.3]) {
       const { slot, box } = draw(STATES.lead, { textScale: scale });
