@@ -1,11 +1,12 @@
 import { SLIDE_FONTS } from '@citizenrun/shared/slide';
 import type { SlideDesign, SlideFontId } from '@citizenrun/shared/slide';
 
+import { offerCanvas, withdrawCanvas } from '../upload/web-photo';
 import { cssFont, paintSlide } from './paint';
 import type { SlideImage, SlideImageModule, SlideImageOutcome } from './types';
 
-// PM-slide-image on the web: the slide is painted on a canvas and handed on as a PNG blob URL, which
-// upload.preparePhoto encodes like any photo. The layout, its width tables and the faces load on
+// PM-slide-image on the web: the slide is painted on a canvas and handed on as it is to
+// upload.preparePhoto, which encodes it like any photo, once. The layout, its width tables and the faces load on
 // demand, so no page that only reads posts loads them.
 
 const FAILED: SlideImageOutcome = { kind: 'failed' };
@@ -43,12 +44,6 @@ async function loadFonts(fonts: readonly SlideFontId[]): Promise<void> {
   await Promise.all([...new Set(fonts)].map(loadFace));
 }
 
-function toBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
-  return new Promise((resolve) => {
-    canvas.toBlob(resolve, 'image/png');
-  });
-}
-
 async function photoOf(uri: string): Promise<ImageBitmap> {
   return createImageBitmap(await (await fetch(uri)).blob());
 }
@@ -67,12 +62,7 @@ async function draw(design: SlideDesign, photoUri: string | null): Promise<Slide
     const photo = source === null ? null : { source, width: source.width, height: source.height };
     paintSlide(ctx, design, photo, kit);
     source?.close();
-    const blob = await toBlob(canvas);
-    // Frees the canvas's memory at once: Safari keeps few of this size.
-    canvas.width = 0;
-    canvas.height = 0;
-    if (blob === null) return FAILED;
-    return { kind: 'ready', image: { uri: URL.createObjectURL(blob), width, height } };
+    return { kind: 'ready', image: { uri: offerCanvas(canvas), width, height } };
   } catch {
     return FAILED;
   }
@@ -88,7 +78,7 @@ export const slideImage: SlideImageModule = {
     return next;
   },
   release: (image: SlideImage) => {
-    URL.revokeObjectURL(image.uri);
+    withdrawCanvas(image.uri);
   },
   Host: () => null,
 };

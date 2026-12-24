@@ -1,7 +1,8 @@
 import type { SlideDesign, SlideFontId } from '@citizenrun/shared/slide';
 import type { ComponentType } from 'react';
 
-/** A drawn slide: an image file, a file:// URI on phones and a blob: URL on the web. */
+/** A drawn slide: a file:// URI of an image on phones; on the web a name of the drawing itself, which
+ *  `upload.preparePhoto` reads and nothing else does. */
 export type SlideImage = { uri: string; width: number; height: number };
 
 export type SlideImageOutcome = { kind: 'ready'; image: SlideImage } | { kind: 'failed' };

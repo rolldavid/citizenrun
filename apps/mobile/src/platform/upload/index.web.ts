@@ -23,14 +23,15 @@ import type {
 } from './types';
 import { useWindowFileDrop } from './use-file-drop';
 import { readVideoMetadata } from './web-media';
+import { drawPhoto, encodeJpeg, freeCanvas } from './web-photo';
 
 // PM-upload and PM-upload-post-media on the web. The picker opens the browser's file input, which
-// needs the user's gesture: nothing is awaited before it. The image manipulator is loaded on demand,
-// so it is never in a route's first chunk (D-182). The picker never crops (D-569): the caller passes
-// the crop. A video is sent as it is: the web has no camera and no compressor.
+// needs the user's gesture: nothing is awaited before it. The picker never crops (D-569): the caller
+// passes the crop. A video is sent as it is: the web has no camera and no compressor.
 
 const PICKER_FAILED: PickOutcome = { kind: 'failed', code: 'upload.picker_failed' };
 const ENCODE_FAILED: PrepareOutcome = { kind: 'failed', code: 'upload.encode_failed' };
+const CANCELLED: PrepareOutcome = { kind: 'cancelled' };
 
 /** The picked `File` and the prepared `Blob` of each URI this module handed out, until release. */
 const files = new Map<string, Blob>();
@@ -155,96 +156,46 @@ async function pickPostMedia(): Promise<PickOutcome> {
   }
 }
 
-function loadManipulator() {
-  return import('expo-image-manipulator');
-}
-
-type Manipulator = Awaited<ReturnType<typeof loadManipulator>>;
-type Rendered = Awaited<
-  ReturnType<ReturnType<Manipulator['ImageManipulator']['manipulate']>['renderAsync']>
->;
-type Saved = { uri: string; width: number; height: number; blob: Blob };
-/** A resize by width alone: the library keeps the aspect ratio. */
-type WidthResize = { resize(size: { width: number }): unknown };
-
 /**
- * Crops (when given) and resizes, never enlarging; null when the browser cannot decode the source.
- * The context's canvases are released once it has rendered: the rendered image is a copy.
+ * Draws the photo once and encodes it as JPEG, once more at the lower quality when it is too large.
+ * The drawing keeps none of the source's EXIF metadata, its location included.
  */
-async function render(
-  lib: Manipulator,
-  item: PickedPhoto,
-  crop: CropRect | null,
-): Promise<Rendered | null> {
-  let context: ReturnType<Manipulator['ImageManipulator']['manipulate']> | null = null;
-  try {
-    context = lib.ImageManipulator.manipulate(item.previewUri);
-    if (crop) {
-      context.crop(crop);
-    }
-    const width = Math.min(PHOTO_MAX_WIDTH, crop ? crop.width : item.width);
-    (context as WidthResize).resize({ width }); // the library's web typing requires a height, but its web resize derives a missing one from the aspect ratio
-    return await context.renderAsync();
-  } catch {
-    return null;
-  } finally {
-    context?.release();
-  }
-}
-
-/** Encodes once as JPEG and reads the output's blob; an output that cannot be read is revoked and throws. */
-async function saveMeasured(lib: Manipulator, image: Rendered, compress: number): Promise<Saved> {
-  const result = await image.saveAsync({ format: lib.SaveFormat.JPEG, compress });
-  try {
-    const blob = await (await fetch(result.uri)).blob();
-    return { uri: result.uri, width: result.width, height: result.height, blob };
-  } catch (error: unknown) {
-    URL.revokeObjectURL(result.uri);
-    throw error;
-  }
-}
-
 async function preparePhoto(
   item: PickedPhoto,
-  opts: { crop: CropRect | null },
+  { crop, signal }: { crop: CropRect | null; signal?: AbortSignal },
 ): Promise<PrepareOutcome> {
-  const lib = await loadManipulator().catch(() => null);
-  if (lib === null) {
-    return ENCODE_FAILED;
-  }
-  const image = await render(lib, item, opts.crop);
-  if (image === null) {
-    return { kind: 'rejected', reason: 'unsupported_format' };
-  }
-  // The re-encode drops the source's EXIF metadata, location included. The rendered image (a full
-  // PNG blob URL and a canvas) is released whatever the outcome.
+  const stopped = (): boolean => signal?.aborted === true;
+  if (stopped()) return CANCELLED;
+  let canvas: HTMLCanvasElement | null = null;
   try {
-    let saved = await saveMeasured(lib, image, PHOTO_JPEG_QUALITY);
-    if (saved.blob.size > PHOTO_MAX_BYTES) {
-      URL.revokeObjectURL(saved.uri);
-      saved = await saveMeasured(lib, image, PHOTO_JPEG_QUALITY_RETRY);
-      if (saved.blob.size > PHOTO_MAX_BYTES) {
-        URL.revokeObjectURL(saved.uri);
-        return { kind: 'rejected', reason: 'photo_too_large' };
-      }
+    canvas = await drawPhoto(item.previewUri, crop, PHOTO_MAX_WIDTH);
+    if (stopped()) return CANCELLED;
+    if (canvas === null) return { kind: 'rejected', reason: 'unsupported_format' };
+    let blob = await encodeJpeg(canvas, PHOTO_JPEG_QUALITY, signal);
+    if (blob !== null && blob.size > PHOTO_MAX_BYTES) {
+      blob = await encodeJpeg(canvas, PHOTO_JPEG_QUALITY_RETRY, signal);
     }
-    files.set(saved.uri, saved.blob);
+    if (stopped()) return CANCELLED;
+    if (blob === null) return ENCODE_FAILED;
+    if (blob.size > PHOTO_MAX_BYTES) return { kind: 'rejected', reason: 'photo_too_large' };
+    const previewUri = URL.createObjectURL(blob);
+    files.set(previewUri, blob);
     return {
       kind: 'ready',
       file: {
         kind: 'photo',
         contentType: 'image/jpeg',
-        size: saved.blob.size,
-        width: saved.width,
-        height: saved.height,
+        size: blob.size,
+        width: canvas.width,
+        height: canvas.height,
         durationMs: null,
-        previewUri: saved.uri,
+        previewUri,
       },
     };
   } catch {
     return ENCODE_FAILED;
   } finally {
-    image.release();
+    if (canvas !== null) freeCanvas(canvas);
   }
 }
 

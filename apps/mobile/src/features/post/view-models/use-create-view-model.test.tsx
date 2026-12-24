@@ -701,6 +701,33 @@ describe('the post studio', () => {
     expect(ops('release')).toHaveLength(1);
   });
 
+  it('leaving while the slides are made stops the work and frees what was made', async () => {
+    const signals: (AbortSignal | undefined)[] = [];
+    let finish: () => void = () => undefined;
+    const prepare = upload.preparePhoto.bind(upload);
+    const spy = vi.spyOn(upload, 'preparePhoto').mockImplementation(async (item, opts) => {
+      signals.push(opts.signal);
+      const outcome = await prepare(item, opts);
+      await new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      return outcome;
+    });
+    const hook = mount();
+    await choose(hook, picked([photo(1), photo(2), photo(3)]));
+    await next(hook);
+    expect(signals.map((signal) => signal?.aborted)).toEqual([false]);
+    const freed = ops('release').length;
+
+    hook.unmount();
+    expect(signals[0]?.aborted).toBe(true);
+    finish();
+    await advance(0);
+    // The first photo's file is freed, beside the picked ones, and the other two are never begun.
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(ops('release').length).toBe(freed + 2);
+  });
+
   it("a new account's slide may not hold a link", async () => {
     const hook = mount({ me: { newAccountUntil: '2027-03-08T12:00:00.000Z' } });
     writeSlide(hook, 'Read https://example.test/plan');
