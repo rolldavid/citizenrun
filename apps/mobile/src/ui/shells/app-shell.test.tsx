@@ -687,7 +687,7 @@ describe('AppShell', () => {
       'Messages, 3 unread',
       'Profile',
       'Settings',
-      'Carol Wynn, account menu',
+      'Carol Wynn @carol_wynn, account menu',
     ]);
     for (const element of focusables()) {
       expect(['link', 'button'], element.getAttribute('aria-label') ?? '').toContain(
