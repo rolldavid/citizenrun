@@ -315,6 +315,7 @@ describe('preparePhoto on the web', () => {
   let drawn: unknown[][] = [];
   let canvases: CanvasStub[] = [];
   let made: string[] = [];
+  let handed: Blob[] = [];
   let revoked: string[] = [];
 
   const JPEG_BYTES = 'fixture jpeg';
@@ -361,7 +362,10 @@ describe('preparePhoto on the web', () => {
     naturalWidth = natural?.width ?? 0;
     naturalHeight = natural?.height ?? 0;
     set src(_uri: string) {
-      queueMicrotask(natural === null ? () => this.onerror() : () => this.onload());
+      queueMicrotask(() => {
+        if (natural === null) this.onerror();
+        else this.onload();
+      });
     }
   }
 
@@ -374,10 +378,12 @@ describe('preparePhoto on the web', () => {
     drawn = [];
     canvases = [];
     made = [];
+    handed = [];
     revoked = [];
     vi.stubGlobal('document', { createElement: canvasStub });
     vi.stubGlobal('Image', ImageStub);
-    vi.spyOn(URL, 'createObjectURL').mockImplementation(() => {
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+      if (blob instanceof Blob) handed.push(blob);
       made.push(`blob:fixture/${String(made.length + 1)}`);
       return made[made.length - 1] ?? '';
     });
@@ -459,8 +465,7 @@ describe('preparePhoto on the web', () => {
       kind: 'ready',
       file: { contentType: 'image/jpeg', size: JPEG_BYTES.length, previewUri: 'blob:fixture/1' },
     });
-    const blob = vi.mocked(URL.createObjectURL).mock.calls[0]?.[0];
-    await expect((blob as Blob).text()).resolves.toBe(JPEG_BYTES);
+    await expect(handed[0]?.text()).resolves.toBe(JPEG_BYTES);
 
     late();
     await vi.advanceTimersByTimeAsync(1000);
@@ -570,6 +575,144 @@ describe('preparePhoto on the web', () => {
 
   it('the web needs no image library', () => {
     expect(webSource).not.toContain('expo-image-manipulator');
+  });
+});
+
+describe('prepareVideo on phones', () => {
+  it('a long clip is refused before compression', async () => {
+    const upload = await nativeUpload();
+    await expect(
+      upload.prepareVideo({ ...CLIP, durationMs: 60_001 }, videoOptions()),
+    ).resolves.toEqual({ kind: 'rejected', reason: 'video_too_long' });
+    expect(comp.compressCalls).toEqual([]);
+  });
+
+  it('sixty seconds is allowed', async () => {
+    compressedAs(19_000_000);
+    const upload = await nativeUpload();
+    await upload.prepareVideo({ ...CLIP, durationMs: 60_000 }, videoOptions());
+    expect(comp.compressCalls).toHaveLength(1);
+  });
+
+  it("compressor settings are D-176's", async () => {
+    compressedAs(19_000_000);
+    const upload = await nativeUpload();
+    await upload.prepareVideo(CLIP, videoOptions());
+    const [uri, options] = comp.compressCalls[0] ?? ['', {}];
+    expect(uri).toBe(CLIP.previewUri);
+    const { getCancellationId, ...settings } = options;
+    expect(settings).toStrictEqual({
+      compressionMethod: 'manual',
+      maxSize: 1280,
+      bitrate: 2500000,
+      preserveMetadata: false,
+    });
+    expect(typeof getCancellationId).toBe('function');
+  });
+
+  it('duration read when the picker gave none', async () => {
+    comp.metaOf.set(CLIP.previewUri, { width: 1920, height: 1080, duration: 61 });
+    const upload = await nativeUpload();
+    await expect(
+      upload.prepareVideo({ ...CLIP, durationMs: null }, videoOptions()),
+    ).resolves.toEqual({ kind: 'rejected', reason: 'video_too_long' });
+    expect(comp.compressCalls).toEqual([]);
+
+    // A length that cannot be read fails before any work.
+    comp.metaFails = true;
+    await expect(
+      upload.prepareVideo({ ...CLIP, durationMs: null }, videoOptions()),
+    ).resolves.toEqual({ kind: 'failed', code: 'upload.decode_failed' });
+    expect(comp.compressCalls).toEqual([]);
+  });
+
+  it('progress is forwarded', async () => {
+    compressedAs(19_000_000);
+    comp.progress = [0.25, 1];
+    const upload = await nativeUpload();
+    const options = videoOptions();
+    await upload.prepareVideo(CLIP, options);
+    expect(options.progress).toEqual([0.25, 1]);
+  });
+
+  it('output too large', async () => {
+    compressedAs(62_914_561);
+    const upload = await nativeUpload();
+    await expect(upload.prepareVideo(CLIP, videoOptions())).resolves.toEqual({
+      kind: 'rejected',
+      reason: 'video_too_large',
+    });
+    expect(lab.deleted).toEqual([COMPRESSED]);
+  });
+
+  it('ready video', async () => {
+    compressedAs(19_000_000);
+    const upload = await nativeUpload();
+    await expect(upload.prepareVideo(CLIP, videoOptions())).resolves.toEqual({
+      kind: 'ready',
+      file: {
+        kind: 'video',
+        contentType: 'video/mp4',
+        size: 19_000_000,
+        width: 1280,
+        height: 720,
+        durationMs: 59400,
+        previewUri: COMPRESSED,
+      },
+    });
+    expect(lab.deleted).toEqual([]);
+  });
+
+  it('abort cancels', async () => {
+    compressedAs(19_000_000);
+    const controller = new AbortController();
+    let finish: (uri: string) => void = () => undefined;
+    comp.answer = () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      });
+    const upload = await nativeUpload();
+    const pending = upload.prepareVideo(CLIP, videoOptions(controller.signal));
+    await vi.waitFor(() => {
+      expect(comp.compressCalls).toHaveLength(1);
+    });
+    controller.abort();
+    expect(comp.cancelled).toEqual(['fixture-cancellation']);
+    // The compressor hands back what it wrote before it stopped.
+    finish(COMPRESSED);
+    await expect(pending).resolves.toEqual({ kind: 'cancelled' });
+    expect(lab.deleted).toEqual([COMPRESSED]);
+
+    // A signal aborted before the call does no work.
+    comp.compressCalls = [];
+    await expect(upload.prepareVideo(CLIP, videoOptions(controller.signal))).resolves.toEqual({
+      kind: 'cancelled',
+    });
+    expect(comp.compressCalls).toEqual([]);
+  });
+
+  it('compressor failure', async () => {
+    comp.answer = () => Promise.reject(new Error('fixture compressor failure'));
+    const upload = await nativeUpload();
+    await expect(upload.prepareVideo(CLIP, videoOptions())).resolves.toEqual({
+      kind: 'failed',
+      code: 'upload.compress_failed',
+    });
+  });
+
+  it('release deletes what the module wrote', async () => {
+    compressedAs(19_000_000);
+    const upload = await nativeUpload();
+    const outcome = await upload.prepareVideo(CLIP, videoOptions());
+    if (outcome.kind !== 'ready') {
+      throw new Error('the fixture video was not prepared');
+    }
+    upload.release([CLIP, outcome.file]);
+    expect(lab.deleted).toEqual([COMPRESSED]);
+    expect(() => {
+      upload.release([CLIP, outcome.file]);
+    }).not.toThrow();
+    expect(lab.deleted).toEqual([COMPRESSED]);
   });
 });
 
