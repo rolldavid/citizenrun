@@ -1,4 +1,4 @@
-// Co-op and pension board elections (R-037, D-1016): the annual meeting and director or trustee
+// Co-op and pension board elections (D-1016): the annual meeting and director or trustee
 // election calendars of the electric co-ops EIA-861 lists, and of the public pension
 // systems whose member-elected trustees the state templates hold, read from each organisation's own
 // site; and each pension system's member counts from its annual report, which become the
