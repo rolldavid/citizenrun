@@ -712,9 +712,11 @@ export function parseLivingstonYearbook(
     else sawDem = true;
 
     // The columns move with the edition: the address is the first cell that opens with a house number.
-    const three = rows.slice(1).filter((r) => r.length >= 3 && /^\d+ /u.test(words(r[2]?.str ?? '')));
-    const addressFrom = Math.min(...three.map((r) => r[2]!.x), 999) - 1;
-    const nameFrom = Math.min(...three.map((r) => r[1]!.x), 170) - 1;
+    const three = rows
+      .slice(1)
+      .filter((r) => r.length >= 3 && /^\d+ /u.test(words(r[2]?.str ?? '')));
+    const addressFrom = Math.min(...three.map((r) => r[2]?.x ?? 999), 999) - 1;
+    const nameFrom = Math.min(...three.map((r) => r[1]?.x ?? 170), 170) - 1;
     for (const row of rows.slice(1)) {
       if (row.length === 1 && /^\d{1,3}$/u.test(words(row[0]?.str ?? ''))) continue;
       // Columns: Precinct (x < 170), Name (170 <= x < 270), Address (dropped), Status (x >= 450).
@@ -744,7 +746,9 @@ export function parseLivingstonYearbook(
       ).replace(/\s+/gu, '');
       if (!nameRaw || nameRaw === '—') continue;
 
-      const hasStatus = rows.some((r) => r.some((i) => i.x >= 450 && /^(?:Elected|Appointed)$/u.test(words(i.str))));
+      const hasStatus = rows.some((r) =>
+        r.some((i) => i.x >= 450 && /^(?:Elected|Appointed)$/u.test(words(i.str))),
+      );
       const selection =
         statusRaw === 'Elected' ? 'elected' : statusRaw === 'Appointed' ? 'appointed' : null;
       if (!selection && hasStatus) continue;

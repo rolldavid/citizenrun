@@ -36770,6 +36770,40 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: tx-oca-justices-of-the-peace
+  kind: crawl_host
+  name: 'Texas justices of the peace'
+  publisher: 'Texas Office of Court Administration'
+  url: https://card.txcourts.gov/ajrdata.aspx
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-24
+  basis: 'Published judicial directory. Site policies reviewed for public office facts only. No automated collection restriction found.'
+  licence_spdx: null
+  attribution: 'Texas Judicial Branch'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: TX
+  notes: 'Read only rows with Court Type Justice of the Peace and Title Judge from the weekly OCA judicial directory; skip municipal judges and discard all contact columns in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-tcole-constables
+  kind: crawl_host
+  name: 'Texas county constables (TCOLE racial profiling reports)'
+  publisher: 'Texas Commission on Law Enforcement'
+  url: https://www.tcole.texas.gov/content/racial-profiling-reports
+  terms_url: https://www.tcole.texas.gov/
+  terms_read_on: 2026-12-24
+  basis: 'Published state agency public-records workbook listing chief administrators of Texas law enforcement agencies under Tex. Code Crim. Proc. art. 2B.0055.'
+  licence_spdx: null
+  attribution: 'Texas Commission on Law Enforcement'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: TX
+  notes: 'Read only county constable agency names and chief administrator names from the newest annual racial profiling XLSX; skip abolished counties and discard all contact columns in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: tx-oca-district-index
   kind: crawl_host
   name: 'Texas judges by judicial district'

@@ -218,9 +218,20 @@ describe('Kansas township registers', () => {
     expect(
       placeDirectoryRows({ ...f, rows: mapped.map((r) => ({ ...r, as_of: today })) }).holdings,
     ).toEqual([]);
+    // Within 7 days of read_on, a failed fetch retains the prior rows with original checked_at;
+    // past 7 days from read_on, retained rows expire.
     expect(
       placeDirectoryRows({
         ...f,
+        outcomes: { [miami.key]: 'fetch_error' },
+        retainedChecks: { [miami.key]: checkedAt },
+      }).holdings,
+    ).toHaveLength(3);
+    expect(
+      placeDirectoryRows({
+        ...f,
+        today: '2026-12-28',
+        checkedAt: '2026-12-28T03:00:00.000Z',
         outcomes: { [miami.key]: 'fetch_error' },
         retainedChecks: { [miami.key]: checkedAt },
       }).holdings,

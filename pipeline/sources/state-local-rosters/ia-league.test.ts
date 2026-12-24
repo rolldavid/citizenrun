@@ -315,7 +315,8 @@ it('keeps Council Member rows from Iowa League profiles and places them on city 
   expect(JSON.stringify(parsed)).not.toMatch(/@|Staff Person|Vacant/);
 
   const f = model();
-  const city = f.units.find((u) => u.kind === 'city')!;
+  const city = f.units.find((u) => u.kind === 'city');
+  if (city === undefined) throw new Error('Expected city unit in fixture');
   const councilOffice = office('ia-example-council', {
     title: city.name + ' Council',
     jurisdiction_key: city.source_key,
@@ -352,9 +353,13 @@ it('keeps Council Member rows from Iowa League profiles and places them on city 
   // Over-capacity council (6 members against a 5-seat template) holds council rows while keeping Mayor.
   const sixMembers = Array.from(
     { length: 6 },
-    (_, i) => `<tr><td>Council Member</td><td>Member${String.fromCharCode(65 + i)} Sample</td></tr>`,
+    (_, i) =>
+      `<tr><td>Council Member</td><td>Member${String.fromCharCode(65 + i)} Sample</td></tr>`,
   ).join('');
-  const overHtml = html.replace('<tr><td>Council Member</td><td>Charlie Example</td></tr>', sixMembers);
+  const overHtml = html.replace(
+    '<tr><td>Council Member</td><td>Charlie Example</td></tr>',
+    sixMembers,
+  );
   const overRows = leagueOfficials(overHtml, target, url, today)
     .map(directoryHolderOf)
     .filter((r) => r !== null);

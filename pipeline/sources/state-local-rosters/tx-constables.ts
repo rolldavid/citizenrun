@@ -105,7 +105,7 @@ function titleCaseCounty(raw: string): string {
   return lower
     .split(' ')
     .filter(Boolean)
-    .map((part) => part[0]!.toUpperCase() + part.slice(1))
+    .map((part) => (part[0] ?? '').toUpperCase() + part.slice(1))
     .join(' ');
 }
 
@@ -133,7 +133,9 @@ export function findNewestTcoleXlsxUrl(html: string, pageUrl: string): string | 
 
     const text = words($(el).text());
     const combined = `${text} ${resolved.pathname}`;
-    const years = [...combined.matchAll(/\b(20\d{2})\b/g)].map((m) => Number.parseInt(m[1]!, 10));
+    const years = [...combined.matchAll(/\b(20\d{2})\b/g)].map((m) =>
+      Number.parseInt(m[1] ?? '0', 10),
+    );
     const year = years.length > 0 ? Math.max(...years) : 0;
     candidates.push({ url: resolved.href, year, order });
     order += 1;
@@ -180,8 +182,8 @@ export function parseTxConstableAgency(
     if (nums.length >= 2) {
       seat =
         nums.length === 2
-          ? `Precincts ${nums[0]} & ${nums[1]}`
-          : `Precincts ${nums.slice(0, -1).join(', ')} & ${nums[nums.length - 1]}`;
+          ? `Precincts ${nums[0]} & ${nums[1] ?? ''}`
+          : `Precincts ${nums.slice(0, -1).join(', ')} & ${nums[nums.length - 1] ?? ''}`;
     }
   } else {
     const singleMatch =
@@ -204,8 +206,10 @@ function cellToString(value: ExcelJS.CellValue): string {
     if ('richText' in value && Array.isArray(value.richText)) {
       return words(value.richText.map((part) => part.text).join(''));
     }
-    if ('result' in value && value.result !== undefined && value.result !== null) {
-      return words(String(value.result));
+    if ('result' in value) {
+      const res = value.result;
+      if (typeof res === 'string') return words(res);
+      if (typeof res === 'number' || typeof res === 'boolean') return String(res);
     }
   }
   return '';
@@ -217,10 +221,7 @@ function parseConstableHolder(raw: string) {
   cleaned = words(cleaned.replace(HONORIFIC_PREFIX, ''));
   if (cleaned === '' || BLOCKED_NAME.test(cleaned)) return null;
   // Handle "Last, First" order if present without a generational suffix comma.
-  if (
-    cleaned.includes(',') &&
-    !/^[^,]+,\s*(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(cleaned)
-  ) {
+  if (cleaned.includes(',') && !/^[^,]+,\s*(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(cleaned)) {
     const parts = cleaned.split(',');
     if (parts.length === 2 && parts[0]?.trim() && parts[1]?.trim()) {
       cleaned = words(`${parts[1]} ${parts[0]}`);

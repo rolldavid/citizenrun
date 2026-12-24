@@ -303,7 +303,8 @@ it('keeps Councilmember rows from MASC profiles for odd-year schedules and place
   expect(evenParsed[0]).toMatchObject({ officeTitle: null, holder: null });
 
   const f = model();
-  const city = f.units.find((u) => u.kind === 'city')!;
+  const city = f.units.find((u) => u.kind === 'city');
+  if (city === undefined) throw new Error('Expected city unit in fixture');
   const councilOffice = office('sc-fixture-town-council', {
     office_type_id: 'city-council',
     title: city.name + ' Municipal Council',

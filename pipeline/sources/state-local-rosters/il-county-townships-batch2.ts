@@ -129,7 +129,10 @@ export function parseIlDeKalbTownshipsPdf(
         continue;
       }
       if (/ Township$/u.test(full)) city = null;
-      const seat = /^(?:(\d{1,2})\s+Ward\s+)?(Mayor|President|Clerk|Trustee|Alder(?:man|woman|person))\s+(.+?)\s+\d{1,2}\/\d{1,2}\/(20\d\d)$/u.exec(full);
+      const seat =
+        /^(?:(\d{1,2})\s+Ward\s+)?(Mayor|President|Clerk|Trustee|Alder(?:man|woman|person))\s+(.+?)\s+\d{1,2}\/\d{1,2}\/(20\d\d)$/u.exec(
+          full,
+        );
       if (city !== null && seat !== null) {
         const who = parseRosterPerson(seat[3] ?? '');
         if (who === null) unread.push(`${city.name} | ${full}`);
@@ -144,7 +147,7 @@ export function parseIlDeKalbTownshipsPdf(
               termEnd: seat[4] ?? null,
               selection: 'elected',
               sourceUrl: source.sourceUrl,
-              quote: words(`${city.name} | ${seat[2]} | ${who.full} | ${seat[4]}`),
+              quote: words(`${city.name} | ${seat[2] ?? ''} | ${who.full} | ${seat[4] ?? ''}`),
               readOn: source.readOn,
             }),
           );

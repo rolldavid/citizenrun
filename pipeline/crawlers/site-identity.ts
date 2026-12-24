@@ -7,11 +7,7 @@ import { load } from 'cheerio';
 import { isSuspiciousPage } from './domain-guard.ts';
 
 export type SiteIdentityUnitKind =
-  | 'county'
-  | 'city'
-  | 'township'
-  | 'special_district'
-  | 'school_district';
+  'county' | 'city' | 'township' | 'special_district' | 'school_district';
 
 export type SiteIdentityUnit = {
   readonly id?: string;
@@ -30,13 +26,7 @@ export type SiteIdentityUnit = {
 export type SiteProofKind = 'address' | 'name and ZIP' | 'engine name and place';
 
 export type SiteRefusalReason =
-  | 'guide'
-  | 'otherkind'
-  | 'othercounty'
-  | 'otherstate_title'
-  | 'dept'
-  | 'civ_in_special'
-  | 'parked';
+  'guide' | 'otherkind' | 'othercounty' | 'otherstate_title' | 'dept' | 'civ_in_special' | 'parked';
 
 export type SiteIdentityVerdict = {
   readonly accept: boolean;
@@ -98,16 +88,7 @@ const STREET_SPELLING: Readonly<Record<string, string>> = Object.freeze({
   state: 'state',
 });
 
-const DIRECTION_TOKENS: ReadonlySet<string> = new Set([
-  'n',
-  's',
-  'e',
-  'w',
-  'ne',
-  'nw',
-  'se',
-  'sw',
-]);
+const DIRECTION_TOKENS: ReadonlySet<string> = new Set(['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']);
 
 const NUMBERED_ROAD_PREFIXES: ReadonlySet<string> = new Set([
   'hwy',
@@ -202,11 +183,12 @@ function escapeRegExp(value: string): string {
 }
 
 function normalizeHost(rawUrl: string): string {
-  const cleaned = rawUrl
-    .trim()
-    .toLowerCase()
-    .replace(/^\w+:\/\//, '')
-    .split(/[/?#:\s]/)[0] ?? '';
+  const cleaned =
+    rawUrl
+      .trim()
+      .toLowerCase()
+      .replace(/^\w+:\/\//, '')
+      .split(/[/?#:\s]/)[0] ?? '';
   return cleaned.replace(/^www\d?\./, '');
 }
 
@@ -216,12 +198,18 @@ function normalizeZip(raw: string | null | undefined): string {
   return digits.padStart(5, '0').slice(0, 5);
 }
 
+function stripNonAscii(text: string): string {
+  let out = '';
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    if (code <= 0x7f) out += text[i] ?? '';
+  }
+  return out;
+}
+
 /** Normalizes text for in-memory postal address matching. */
 export function normalizeAddressText(value: string | null | undefined): string {
-  const ascii = (value ?? '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/gu, '')
-    .replace(/[^\x00-\x7f]/g, '')
+  const ascii = stripNonAscii((value ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/gu, ''))
     .toLowerCase()
     .replace(/['’]/g, '')
     .replace(/(?<=\b[a-z])\.(?=[a-z]\b)/g, '')
@@ -239,10 +227,7 @@ export function normalizeAddressText(value: string | null | undefined): string {
 }
 
 function normalizeName(value: string): string {
-  return value
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/gu, '')
-    .replace(/[^\x00-\x7f]/g, '')
+  return stripNonAscii(value.normalize('NFKD').replace(/[\u0300-\u036f]/gu, ''))
     .toLowerCase()
     .replace(/&/g, ' and ')
     .replace(/[.'’]/g, '')
@@ -308,10 +293,7 @@ function stripHtmlToPlainText(html: string): string {
   const withoutNoise = html
     .replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ');
-  return load(`<div>${withoutNoise}</div>`)('div')
-    .text()
-    .replace(/\s+/g, ' ')
-    .trim();
+  return load(`<div>${withoutNoise}</div>`)('div').text().replace(/\s+/g, ' ').trim();
 }
 
 function extractTitleAndH1(html: string): { readonly title: string; readonly h1: string } {
@@ -462,9 +444,7 @@ export function confirmSiteIdentity(input: ConfirmSiteIdentityInput): SiteIdenti
       (w) => new RegExp(`\\b${escapeRegExp(w)}\\b`).test(titleAndH1Norm) || hostCompact.includes(w),
     );
 
-  const govMatches = new Set(
-    (homePlain.match(GOVERNANCE_WORDS) ?? []).map((w) => w.toLowerCase()),
-  );
+  const govMatches = new Set((homePlain.match(GOVERNANCE_WORDS) ?? []).map((w) => w.toLowerCase()));
   const gov = govMatches.size >= 2;
   const guide = GUIDE_PATTERN.test(`${title} ${h1}`);
 
@@ -477,11 +457,7 @@ export function confirmSiteIdentity(input: ConfirmSiteIdentityInput): SiteIdenti
   );
   const otherCounty = countyMentions.some((mention) =>
     [...normalizedCounties].some(
-      (c) =>
-        c !== '' &&
-        c !== ownCountyNorm &&
-        !unitNameNorm.includes(c) &&
-        mention.endsWith(c),
+      (c) => c !== '' && c !== ownCountyNorm && !unitNameNorm.includes(c) && mention.endsWith(c),
     ),
   );
   const ownCountyOnPage =
@@ -526,7 +502,11 @@ export function confirmSiteIdentity(input: ConfirmSiteIdentityInput): SiteIdenti
       (kindWord === 'town' || kindWord === 'city') &&
       (mentionedKinds.has('town') || mentionedKinds.has('city'))
     ) &&
-    !(unit.kind === 'township' && mentionedKinds.has('county') && titleAndH1Norm.includes('township'));
+    !(
+      unit.kind === 'township' &&
+      mentionedKinds.has('county') &&
+      titleAndH1Norm.includes('township')
+    );
 
   const civInSpecial =
     unit.kind === 'special_district' &&
