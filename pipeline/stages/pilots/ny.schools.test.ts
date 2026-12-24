@@ -190,7 +190,7 @@ describe('NY school and education boards', () => {
     // (PIPE-expand step 2), so the three patterns must not overlap.
     const patterns = Object.fromEntries(
       ownEntries()
-        .filter((entry) => entry.placeholder === true)
+        .filter((entry) => entry.seat_count_known === false)
         .map((entry) => [entry.key, new RegExp(entry.applies_to?.name_pattern ?? '', 'i')]),
     );
     const names: Record<string, string> = {
@@ -230,7 +230,7 @@ describe('NY school and education boards', () => {
         'school-board',
         1,
         'tiger:unsd:3631830',
-        true,
+        false,
         null,
       ],
     ]);
@@ -240,7 +240,7 @@ describe('NY school and education boards', () => {
         'school-board',
         1,
         'tiger:unsd:3604710',
-        true,
+        false,
         null,
       ],
     ]);
@@ -250,7 +250,7 @@ describe('NY school and education boards', () => {
         'school-board',
         1,
         'tiger:unsd:3631410',
-        true,
+        false,
         null,
       ],
     ]);
@@ -260,7 +260,7 @@ describe('NY school and education boards', () => {
         'school-board',
         1,
         'tiger:unsd:3607980',
-        true,
+        false,
         null,
       ],
     ]);
@@ -474,10 +474,10 @@ describe('New York statute pass, school', () => {
     for (const unit of [WYNANTSKILL, BETHLEHEM, NORTH_GREENBUSH, COHOES]) {
       const offices = officesOf(merged, unit);
       expect(
-        offices.map((o) => o.placeholder),
+        offices.map((o) => [o.placeholder, o.seat_count_known]),
         unit,
-      ).toEqual([true]);
-      expect(powersOf(offices[0]?.slug ?? ''), unit).toEqual([]);
+      ).toEqual([[false, false]]);
+      expect(powersOf(offices[0]?.slug ?? '').length, unit).toBeGreaterThan(0);
     }
     // Article 52's districts are neither levy nor abatement bodies.
     expect(powersOf(buffalo[0]?.slug ?? '').map((p) => p[0])).toEqual([

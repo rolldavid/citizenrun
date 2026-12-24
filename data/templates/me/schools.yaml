@@ -70,7 +70,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: 'rsu-board-of-directors'
         office_type: 'school-board'
         applies_to:
@@ -115,7 +115,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: 'csd-school-committee'
         office_type: 'school-board'
         applies_to:

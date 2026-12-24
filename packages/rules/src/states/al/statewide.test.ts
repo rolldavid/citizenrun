@@ -192,11 +192,12 @@ describe('AL statewide part', () => {
       // Friday, January 23, 2026.
       expect([
         only?.track,
-        only?.opensOn,
+        only?.opensOn?.value ?? null,
         only?.closesOn.value,
         only?.closesTime?.value,
         only?.whereToFile?.value,
       ]).toEqual(['party_primary', null, '2026-01-23', '17:00', 'The party’s state chair']);
+      expect(only?.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
       expect(only?.whereToFile?.citation.quote).toContain('state party chairman');
       expect(only?.closesOn.citation.citation).toBe('Ala. Code § 17-13-5(a)');
     });

@@ -14,6 +14,7 @@
 // or its compensation commission sets the officers' pay (MCL 46.415, 45.471), so the template's
 // `county_pay` is local and this part gives no `countyPay` (D-317).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -298,12 +299,13 @@ function nominatingPetition(
     value: { kind: 'fixed', cents: FEE_CENTS },
     citation: commissioner ? COMMISSIONER_FILING : OFFICER_FEE,
   };
+  const deadline = commissioner ? COMMISSIONER_DEADLINE : OFFICER_PETITION;
   return {
     track: 'party_primary',
-    opensOn: null,
+    opensOn: openingNotSet(deadline, '2026-12-24', [deadline.citation]),
     closesOn: {
       value: closesOn,
-      citation: commissioner ? COMMISSIONER_DEADLINE : OFFICER_PETITION,
+      citation: deadline,
     },
     closesTime: { value: FOUR_PM, citation: commissioner ? REPRESENTATIVE_HOUR : OFFICER_PETITION },
     petitionOpens: null,
@@ -342,7 +344,7 @@ function qualifyingPetition(
   const closesOn = moved(daysBefore(general, QUALIFYING_DAYS_BEFORE), holidays);
   return {
     track: 'independent',
-    opensOn: null,
+    opensOn: openingNotSet(QUALIFYING_DEADLINE, '2026-12-24', [QUALIFYING_DEADLINE.citation]),
     closesOn: { value: closesOn, citation: QUALIFYING_DEADLINE },
     closesTime: { value: FOUR_PM, citation: QUALIFYING_DEADLINE },
     petitionOpens: null,
@@ -362,7 +364,7 @@ function qualifyingPetition(
 function writeIn(election: IsoDate, holidays: StateHolidays): TrackOut {
   return {
     track: 'write_in',
-    opensOn: null,
+    opensOn: openingNotSet(WRITE_IN, '2026-12-24', [WRITE_IN.citation]),
     closesOn: {
       value: moved(daysBefore(election, SECOND_FRIDAY_BEFORE), holidays),
       citation: WRITE_IN,

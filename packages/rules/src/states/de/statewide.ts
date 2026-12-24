@@ -9,6 +9,7 @@
 // A minor party nominates at its convention and files a certificate of nomination (15 Del. C.
 // § 3301(e)); the candidate files no paper for that nomination, and no track kind is that route.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   FRIDAY,
   MONDAY,
@@ -271,7 +272,7 @@ function track(
 ): TrackOut {
   return {
     track: kind,
-    opensOn: null,
+    opensOn: openingNotSet(closesOn.citation, '2026-12-24', [closesOn.citation.citation]),
     closesOn,
     closesTime: null,
     petitionOpens: null,

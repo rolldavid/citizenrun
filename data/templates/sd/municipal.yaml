@@ -471,7 +471,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
   - key: township
     kind: township
     unit_type_codes:
@@ -555,6 +555,10 @@ government_types:
             citation: SDCL 8-3-21
         pay:
           local: true
+          set_by: voters
+          source_url: 'https://sdlegislature.gov/api/Statutes/8-4-8.html'
+          quote: 'The voters of each township shall establish the annual salary and the hourly or daily rate of compensation at the annual township meeting'
+          citation: 'SDCL § 8-4-8'
         pay_range: null
         benefits: null
         eligibility:
@@ -623,6 +627,10 @@ government_types:
             citation: SDCL 8-3-17
         pay:
           local: true
+          set_by: voters
+          source_url: 'https://sdlegislature.gov/api/Statutes/8-4-8.html'
+          quote: 'The voters of each township shall establish the annual salary and the hourly or daily rate of compensation at the annual township meeting'
+          citation: 'SDCL § 8-4-8'
         pay_range: null
         benefits: null
         eligibility:
@@ -686,6 +694,10 @@ government_types:
             citation: SDCL 8-7-2
         pay:
           local: true
+          set_by: voters
+          source_url: 'https://sdlegislature.gov/api/Statutes/8-4-8.html'
+          quote: 'The voters of each township shall establish the annual salary and the hourly or daily rate of compensation at the annual township meeting'
+          citation: 'SDCL § 8-4-8'
         pay_range: null
         benefits: null
         eligibility:

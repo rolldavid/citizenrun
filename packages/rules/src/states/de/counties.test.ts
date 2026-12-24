@@ -223,11 +223,12 @@ describe('Delaware counties family rules', () => {
     // July 17.
     const notice = trackOf(NCC_SHERIFF, PRIMARY_2026, 'party_primary');
     expect([
-      notice.opensOn,
+      notice.opensOn?.value ?? null,
       notice.closesOn.value,
       notice.closesTime?.value,
       notice.withdrawalDeadline?.value,
     ]).toEqual([null, '2026-07-14', '12:00', '2026-07-17']);
+    expect(notice.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
     expect(notice.closesOn.citation.citation).toBe('15 Del. C. § 3101(1)');
     expect(notice.fee).toBeNull();
     expect(notice.signatures?.value).toEqual({ kind: 'none' });

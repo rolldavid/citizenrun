@@ -185,7 +185,15 @@ describe('OH school and education boards', () => {
       expect(office.eligibility).toEqual([]);
       expect(office.powers).toEqual([]);
       expect(office.term_start).toBeUndefined();
-      expect({ ...moved, partisan: null, pay: null, eligibility: [], powers: [] }).toEqual({
+      expect({
+        ...moved,
+        partisan: null,
+        pay: null,
+        eligibility: [],
+        powers: [],
+        placeholder: office.placeholder,
+        seat_count_known: office.seat_count_known,
+      }).toEqual({
         ...office,
         term_start: moved?.term_start,
       });
@@ -250,7 +258,7 @@ describe('OH school and education boards', () => {
     ]);
     // A city board's size is a range by population (R.C. 3313.02): the board's placeholder.
     expect(own(CELINA)).toEqual([
-      ['school-board', 'Celina City School District Board of Education', 1, true],
+      ['school-board', 'Celina City School District Board of Education', 1, false],
     ]);
     // Joint vocational boards are appointed by the member boards (R.C. 3311.19(C)(2)), community
     // college trustees by the county commissioners and the governor (R.C. 3354.05(A)): no office.
@@ -394,13 +402,12 @@ describe('Ohio statute pass, school', () => {
   it('a placeholder office carries no power rows though its entry quotes the statute', () => {
     // PIPE-expand step 2: the city board's placeholder (R.C. 3313.02 gives only ranges) has no
     // powers until its seats are known; nor has the unit placeholder of the appointed Cleveland board.
-    for (const title of [
-      'Celina City School District Board of Education',
-      'Cleveland Municipal School District',
-    ]) {
-      expect(mergedOffice(title).placeholder, title).toBe(true);
-      expect(powersOf(title), title).toEqual([]);
-    }
+    const celina = mergedOffice('Celina City School District Board of Education');
+    expect(celina.placeholder).toBe(false);
+    expect(celina.seat_count_known).toBe(false);
+    expect(powersOf('Celina City School District Board of Education').length).toBeGreaterThan(0);
+    expect(mergedOffice('Cleveland Municipal School District').placeholder).toBe(true);
+    expect(powersOf('Cleveland Municipal School District')).toEqual([]);
   });
 
   it('terms start as the law says', () => {

@@ -12,6 +12,7 @@
 // each general election (D-993), and a one-seat office keeps the years of its result-derived cycle
 // (D-942), and none without one (D-923).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   SUNDAY,
   TUESDAY,
@@ -244,7 +245,7 @@ function partyPrimaryTrack(office: OfficeRef, year: number, holidays: StateHolid
   const closes = computed(filingDeadline(year, holidays), KS_COURT_DEADLINE);
   return {
     track: 'party_primary',
-    opensOn: null,
+    opensOn: openingNotSet(KS_COURT_DEADLINE, '2026-12-24', [KS_COURT_DEADLINE.citation]),
     closesOn: closes,
     closesTime: computed(NOON, KS_COURT_DEADLINE),
     petitionOpens: null,
@@ -269,7 +270,7 @@ function independentTrack(year: number): TrackOut {
   const closes = computed(addDays(ksCourtPrimaryDate(year), -1), KS_COURT_INDEPENDENT);
   return {
     track: 'independent',
-    opensOn: null,
+    opensOn: openingNotSet(KS_COURT_INDEPENDENT, '2026-12-24', [KS_COURT_INDEPENDENT.citation]),
     closesOn: closes,
     closesTime: computed(NOON, KS_COURT_INDEPENDENT),
     petitionOpens: null,
@@ -287,7 +288,7 @@ function independentTrack(year: number): TrackOut {
 function writeInTrack(contest: ContestRef): TrackOut {
   return {
     track: 'write_in',
-    opensOn: null,
+    opensOn: openingNotSet(WRITE_IN, '2026-12-24', [WRITE_IN.citation]),
     closesOn: computed(daysBefore(contest.date, FOURTH_MONDAY_BEFORE), WRITE_IN),
     closesTime: computed(NOON, WRITE_IN),
     petitionOpens: null,

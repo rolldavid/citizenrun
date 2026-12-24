@@ -120,21 +120,21 @@ describe('Nebraska municipal family', () => {
     // A city of the first class (12,290 in the listing; 16-101): its mayor (32-534), and its
     // council, whose wards the city sets (32-534(1)), as the body's placeholder.
     expect(rows(BEATRICE)).toEqual([
-      ['Beatrice city City Council', 'city-council', 1, true],
+      ['Beatrice city City Council', 'city-council', 1, false],
       ['Beatrice city Mayor', 'mayor', 1, false],
     ]);
     // Cities of the second class (17-101), one of them below 800 in the listing.
     expect(rows(WYMORE)).toEqual([
-      ['Wymore city City Council', 'city-council', 1, true],
+      ['Wymore city City Council', 'city-council', 1, false],
       ['Wymore city Mayor', 'mayor', 1, false],
     ]);
     expect(rows(BLUE_SPRINGS)).toEqual([
-      ['Blue Springs city City Council', 'city-council', 1, true],
+      ['Blue Springs city City Council', 'city-council', 1, false],
       ['Blue Springs city Mayor', 'mayor', 1, false],
     ]);
-    // A village: a board of three or five trustees (17-202), the board's placeholder.
+    // A village: a board of three or five trustees (17-202), unsized statutory board.
     expect(rows(CORTLAND)).toEqual([
-      ['Cortland village Board of Trustees', 'city-council', 1, true],
+      ['Cortland village Board of Trustees', 'city-council', 1, false],
     ]);
     // A township: the three officers of the township board (32-530).
     expect(rows(ADAMS_TOWNSHIP)).toEqual([
@@ -142,7 +142,7 @@ describe('Nebraska municipal family', () => {
     ]);
     // Lincoln: the mayor (15-310) and the council its charter sizes (32-537(1)).
     expect(rows(LINCOLN)).toEqual([
-      ['Lincoln city City Council', 'city-council', 1, true],
+      ['Lincoln city City Council', 'city-council', 1, false],
       ['Lincoln city Mayor', 'mayor', 1, false],
     ]);
   });
@@ -366,7 +366,9 @@ describe('Nebraska statute pass, municipal', () => {
       [LINCOLN, 'Lincoln city City Council', 'lincoln-city-council'],
     ] as const) {
       expect(entry(entryKey).powers.length, entryKey).toBeGreaterThan(0);
-      expect(powersOf(mergedOffice(key, title).slug), title).toEqual([]);
+      expect(powersOf(mergedOffice(key, title).slug).length, title).toBe(
+        entry(entryKey).powers.length,
+      );
     }
     expect(
       entry('village-board-of-trustees').powers.map((p) => [p.power, p.relevance, p.citation]),

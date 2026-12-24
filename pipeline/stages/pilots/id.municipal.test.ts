@@ -189,7 +189,7 @@ describe('Idaho municipal family', () => {
     // council-manager plan. No count is fixed: the placeholder entry of 08 section 5.6 rule 2.
     expect([
       council?.applies_to,
-      council?.placeholder,
+      council?.seat_count_known,
       council?.seats,
       council?.body_size,
       council?.stagger,
@@ -198,7 +198,7 @@ describe('Idaho municipal family', () => {
       council?.pay,
     ]).toEqual([
       null,
-      true,
+      false,
       { arrangement: 'at_large', count: null, district_count: null, label_pattern: null },
       null,
       [],
@@ -216,14 +216,14 @@ describe('Idaho municipal family', () => {
 
   it('each saved unit expands to its offices', () => {
     const cityOffices = (name: string, district: string) => [
-      [`${name} Council`, 'city-council', 1, true, district],
+      [`${name} Council`, 'city-council', 1, false, district],
       [`${name} Mayor`, 'mayor', 1, false, district],
     ];
     expect(unitOffices(EAGLE)).toEqual(cityOffices('Eagle city', 'tiger:place:1623410'));
     expect(unitOffices(WARM_RIVER)).toEqual(cityOffices('Warm River city', 'tiger:place:1685420'));
-    // Twin Falls's council elects the mayor (50-809): only the council placeholder.
+    // Twin Falls's council elects the mayor (50-809): only the unsized statutory council.
     expect(unitOffices(TWIN_FALLS)).toEqual([
-      ['Twin Falls city Council', 'city-council', 1, true, 'tiger:place:1682810'],
+      ['Twin Falls city Council', 'city-council', 1, false, 'tiger:place:1682810'],
     ]);
     // Boise City: its mayor and one office per council district, on districts drawn from the city
     // (no council-district layer), and no council placeholder beside them.
@@ -435,8 +435,26 @@ describe('Idaho statute pass, municipal', () => {
     expect(
       entry('city-council').powers.map((p): PowerRow => [p.power, p.relevance, p.source_url]),
     ).toEqual(COUNCIL_POWERS);
-    expect(powersOf(mergedOffice(EAGLE, 'Eagle city Council').slug)).toEqual([]);
-    expect(powersOf(mergedOffice(WARM_RIVER, 'Warm River city Council').slug)).toEqual([]);
+    const sorted = (rows: readonly (readonly [string, number, string | null])[]) =>
+      [...rows].sort((a, b) => a[0].localeCompare(b[0]));
+    expect(
+      sorted(
+        powersOf(mergedOffice(EAGLE, 'Eagle city Council').slug).map((p) => [
+          p.power_id,
+          p.relevance,
+          p.source_url,
+        ]),
+      ),
+    ).toEqual(sorted(COUNCIL_POWERS));
+    expect(
+      sorted(
+        powersOf(mergedOffice(WARM_RIVER, 'Warm River city Council').slug).map((p) => [
+          p.power_id,
+          p.relevance,
+          p.source_url,
+        ]),
+      ),
+    ).toEqual(sorted(COUNCIL_POWERS));
   });
 
   it('terms start as the law says: at the first council meeting in January', () => {

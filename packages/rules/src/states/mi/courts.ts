@@ -15,6 +15,7 @@
 // 168.409f, 168.417, 168.467g) by the twentieth day after (MCL 168.842(1)); the board of county
 // canvassers the probate elections (MCL 168.437) by the fourteenth day (MCL 168.822(1)).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -380,7 +381,7 @@ function track(
 ): TrackOut {
   return {
     track: kind,
-    opensOn: null,
+    opensOn: openingNotSet(closesOn.citation, '2026-12-24', [closesOn.citation.citation]),
     closesOn,
     closesTime: null,
     petitionOpens: null,

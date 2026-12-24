@@ -261,7 +261,7 @@ describe('New Jersey party part', () => {
     });
     expect(rest).toEqual([]);
     expect(track?.track).toBe('party_primary');
-    expect(track?.opensOn).toBeNull();
+    expect(track?.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
     expect(track?.petitionOpens).toBeNull();
     expect(track?.closesOn).toEqual({ value: '2030-03-25', citation: FILING_DEADLINE });
     expect(track?.petitionDue).toEqual({ value: '2030-03-25', citation: FILING_DEADLINE });
