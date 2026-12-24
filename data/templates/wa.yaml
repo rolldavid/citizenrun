@@ -5711,6 +5711,34 @@ special_districts:
         - 96 - FIRE PROTECTION AND WATER SUPPLY
       name_patterns:
         - \bfire protection district\b
+      extra_unit_keys:
+      - census:114722
+      - census:114723
+      - census:114775
+      - census:136222
+      - census:136273
+      - census:140727
+      - census:158802
+      - census:158830
+      - census:158837
+      - census:158953
+      - census:158997
+      - census:159000
+      - census:159091
+      - census:159166
+      - census:159213
+      - census:159283
+      - census:159318
+      - census:159349
+      - census:191780
+      - census:205608
+      - census:207341
+      - census:207352
+      - census:212350
+      - census:223930
+      - census:237143
+      - census:240179
+      - census:241342
     offices:
       - key: fire-commissioner
         office_type: fire-district-board
@@ -5881,7 +5909,47 @@ special_districts:
         - 40 - HOSPITALS
       name_patterns:
         - \bhospital district\b
-    offices: []
+    offices:
+      - key: public-hospital-district-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=70.44&full=true
+          quote: three, five, or seven commissioners shall be elected from either three, five, or seven commissioner districts,
+            or at large positions, or both
+          citation: RCW 70.44.040
+        term_limit_terms: null
+        schedule: wa_local_odd_year
+        track_set: wa_filing_week
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+          - 3
+          - 5
+          - 7
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=70.44&full=true
+          quote: three, five, or seven commissioners shall be elected from either three, five, or seven commissioner districts,
+            or at large positions, or both
+          citation: RCW 70.44.040
   - key: conservation-district
     enabling_statute:
       value: Chapter 89.08 RCW
@@ -5973,6 +6041,15 @@ special_districts:
         - 01 - AIR TRANSPORTATION
       name_patterns:
         - ^port of\b
+      extra_unit_keys:
+      - census:114703
+      - census:136184
+      - census:136185
+      - census:158889
+      - census:158890
+      - census:158891
+      - census:159121
+      - census:192995
     offices:
       - key: port-commissioner
         office_type: special-district-other
@@ -6052,6 +6129,31 @@ special_districts:
         - 61 - PARKS AND RECREATION
       name_patterns:
         - \bpark and recreation district\b
+      extra_unit_keys:
+      - census:114712
+      - census:136170
+      - census:136350
+      - census:158817
+      - census:158904
+      - census:159156
+      - census:159357
+      - census:159358
+      - census:191801
+      - census:217228
+      - census:217262
+      - census:217268
+      - census:237146
+      - census:237177
+      - census:237574
+      - census:240199
+      - census:245470
+      - census:245471
+      - census:245486
+      - census:245625
+      - census:250027
+      - census:250028
+      - census:251242
+      - census:251243
     offices:
       - key: park-commissioner
         office_type: special-district-other
@@ -6240,6 +6342,363 @@ special_districts:
         - 50 - HOUSING AND COMMUNITY DEVELOPMENT
       name_patterns:
         - \bhousing authority\b
+    offices: []
+  - key: irrigation-and-reclamation-district
+    enabling_statute:
+      value: chapter named in the state register (see the units file) (irrigation and reclamation district)
+      source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=87.03&full=true
+      quote: who holds title or evidence of title to land in the district or proposed district that is assessed or is assessable
+        by the district pursuant to federal and state law, shall be entitled to vote therein
+      citation: chapter named in the state register (see the units file)
+    elected:
+      value: false
+      source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=87.03&full=true
+      quote: who holds title or evidence of title to land in the district or proposed district that is assessed or is assessable
+        by the district pursuant to federal and state law, shall be entitled to vote therein
+      citation: chapter named in the state register (see the units file)
+    classifier:
+      function_names:
+      - 64 - IRRIGATION
+      - 86 - RECLAMATION
+      - 91 - WATER SUPPLY UTILITY
+      - 97 - NATURAL RESOURCES AND WATER SUPPLY
+      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+      - census:114669
+      - census:114675
+      - census:114677
+      - census:114690
+      - census:114700
+      - census:114761
+      - census:114763
+      - census:114821
+      - census:114836
+      - census:136145
+      - census:136150
+      - census:136151
+      - census:136153
+      - census:136158
+      - census:136159
+      - census:136167
+      - census:136168
+      - census:136175
+      - census:136176
+      - census:136233
+      - census:136255
+      - census:136257
+      - census:136314
+      - census:136317
+      - census:136327
+      - census:136329
+      - census:136353
+      - census:158760
+      - census:158778
+      - census:158786
+      - census:158789
+      - census:158795
+      - census:158796
+      - census:158797
+      - census:158798
+      - census:158799
+      - census:158800
+      - census:158801
+      - census:158803
+      - census:158877
+      - census:158893
+      - census:159034
+      - census:159037
+      - census:159088
+      - census:159093
+      - census:159094
+      - census:159095
+      - census:159238
+      - census:159242
+      - census:159243
+      - census:159244
+      - census:159247
+      - census:159256
+      - census:159297
+      - census:159301
+      - census:159369
+      - census:159370
+      - census:159371
+      - census:159378
+      - census:187904
+      - census:193005
+      - census:193011
+      - census:193013
+      - census:193016
+      - census:195968
+      - census:195997
+      - census:196800
+      - census:202766
+      - census:202792
+      - census:205605
+      - census:205618
+      - census:205625
+      - census:207319
+      - census:207372
+      - census:207377
+      - census:207378
+      - census:211893
+      - census:217210
+      - census:217211
+      - census:237575
+      - census:245469
+      - census:245477
+      - census:253069
+    offices: []
+  - key: diking-drainage-district
+    enabling_statute:
+      value: chapter named in the state register (see the units file) (diking/drainage district)
+      source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=85.38&full=true
+      quote: The owner of land located in a special district who is a qualified voter of the special district shall receive
+        two votes at any election
+      citation: chapter named in the state register (see the units file)
+    elected:
+      value: false
+      source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=85.38&full=true
+      quote: The owner of land located in a special district who is a qualified voter of the special district shall receive
+        two votes at any election
+      citation: chapter named in the state register (see the units file)
+    classifier:
+      function_names:
+      - 51 - DRAINAGE
+      - 59 - OTHER NATURAL RESOURCES
+      - 63 - FLOOD CONTROL
+      - 64 - IRRIGATION
+      - 97 - NATURAL RESOURCES AND WATER SUPPLY
+      name_patterns: []
+      unit_keys:
+      - census:114727
+      - census:114783
+      - census:114785
+      - census:114816
+      - census:114828
+      - census:136162
+      - census:136195
+      - census:136238
+      - census:136284
+      - census:136289
+      - census:136290
+      - census:136325
+      - census:136340
+      - census:140705
+      - census:140736
+      - census:158900
+      - census:158910
+      - census:158917
+      - census:158918
+      - census:158923
+      - census:158949
+      - census:158950
+      - census:158951
+      - census:159128
+      - census:159130
+      - census:159131
+      - census:159150
+      - census:159151
+      - census:159172
+      - census:159173
+      - census:159176
+      - census:159193
+      - census:159207
+      - census:159235
+      - census:159346
+      - census:187901
+      - census:187918
+      - census:193007
+      - census:202771
+      - census:202780
+      - census:207360
+      - census:207363
+      - census:212315
+      - census:217239
+      - census:217241
+      - census:217244
+      - census:217256
+      - census:217287
+      - census:217297
+      - census:217298
+      - census:217299
+      - census:217301
+      - census:237145
+      - census:237175
+      - census:240188
+    offices: []
+  - key: irrigation-diking-or-drainage-district
+    enabling_statute:
+      value: RCW 85.38.105; 87.03 (irrigation, diking or drainage district)
+      source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=85.38&full=true
+      quote: The owner of land located in a special district who is a qualified voter of the special district shall receive
+        two votes at any election
+      citation: RCW 85.38.105; 87.03
+    elected:
+      value: false
+      source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=85.38&full=true
+      quote: The owner of land located in a special district who is a qualified voter of the special district shall receive
+        two votes at any election
+      citation: RCW 85.38.105; 87.03
+    classifier:
+      function_names:
+      - 51 - DRAINAGE
+      - 63 - FLOOD CONTROL
+      - 64 - IRRIGATION
+      - 86 - RECLAMATION
+      - 91 - WATER SUPPLY UTILITY
+      name_patterns: []
+      unit_keys:
+      - census:114683
+      - census:114745
+      - census:114820
+      - census:114839
+      - census:136286
+      - census:136303
+      - census:136306
+      - census:140733
+      - census:158785
+      - census:158849
+      - census:158852
+      - census:159087
+      - census:159114
+      - census:159168
+      - census:159169
+      - census:159171
+      - census:159175
+      - census:159182
+      - census:159271
+      - census:159298
+      - census:159300
+      - census:159302
+      - census:159307
+      - census:192991
+      - census:195970
+      - census:196008
+      - census:202765
+      - census:207355
+      - census:207371
+      - census:207375
+      - census:211891
+      - census:212318
+      - census:217220
+      - census:217224
+      - census:217225
+      - census:217238
+      - census:217257
+    offices: []
+  - key: mosquito-control-district
+    enabling_statute:
+      value: RCW 17.28.110 (mosquito control district)
+      source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=17.28&full=true
+      quote: a governing board of trustees for the district shall be appointed
+      citation: RCW 17.28.110
+    elected:
+      value: false
+      source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=17.28&full=true
+      quote: a governing board of trustees for the district shall be appointed
+      citation: RCW 17.28.110
+    classifier:
+      function_names:
+      - 32 - HEALTH
+      name_patterns: []
+      unit_keys:
+      - census:187898
+      - census:205602
+      - census:217270
+      - census:217278
+      - census:217281
+      - census:252585
+    offices: []
+  - key: water-sewer-or-utility-district
+    enabling_statute:
+      value: RCW 57.12 (water, sewer or utility district)
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=57.12&full=true
+      quote: Three initial district commissioners shall be elected at the same election at which the proposition is submitted
+        to the voters as to whether such district shall be formed.
+      citation: RCW 57.12
+    elected:
+      value: true
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=57.12&full=true
+      quote: Three initial district commissioners shall be elected at the same election at which the proposition is submitted
+        to the voters as to whether such district shall be formed.
+      citation: RCW 57.12
+    classifier:
+      function_names:
+      - 64 - IRRIGATION
+      - 89 - OTHER SINGLE FUNCTION DISTRICTS
+      - 91 - WATER SUPPLY UTILITY
+      - 98 - SEWERAGE AND WATER SUPPLY
+      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+      - census:136225
+      - census:140712
+      - census:217209
+      - census:217294
+      - census:237561
+      - census:240181
+    offices:
+    - key: water-sewer-or-utility-district-board
+      office_type: water-district-board
+      applies_to: null
+      title: '{jurisdiction} Board'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 6
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=57.12&full=true
+        quote: Three initial district commissioners shall be elected at the same election at which the proposition is submitted
+          to the voters as to whether such district shall be formed.
+        citation: RCW 57.12
+      term_limit_terms: null
+      schedule: wa_local_odd_year
+      track_set: wa_filing_week
+      partisan: null
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      seat_count_known: false
+      legal_sizes:
+        value:
+        - 3
+        - 5
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=57.12&full=true
+        quote: Three initial district commissioners shall be elected at the same election at which the proposition is submitted
+          to the voters as to whether such district shall be formed.
+        citation: RCW 57.12
+  - key: irrigation-and-reclamation-district-appointed
+    enabling_statute:
+      value: chapter named in the state register (see the units file) (irrigation and reclamation district)
+      source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=87.03&full=true
+      quote: who holds title or evidence of title to land in the district or proposed district that is assessed or is assessable
+        by the district pursuant to federal and state law, shall be entitled to vote therein
+      citation: chapter named in the state register (see the units file)
+    elected:
+      value: false
+      source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=87.03&full=true
+      quote: who holds title or evidence of title to land in the district or proposed district that is assessed or is assessable
+        by the district pursuant to federal and state law, shall be entitled to vote therein
+      citation: chapter named in the state register (see the units file)
+    classifier:
+      function_names:
+      - 64 - IRRIGATION
+      - 91 - WATER SUPPLY UTILITY
+      name_patterns: []
+      unit_keys:
+      - census:217312
+      - census:237579
     offices: []
 party_committee:
   selection:

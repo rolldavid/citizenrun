@@ -204,12 +204,18 @@ describe('Arkansas special districts', () => {
     ]);
   });
 
-  it('an elected regional water distribution district gets a placeholder', () => {
-    // The block is elected and has no office entry (no source on a government host states the
-    // board's size), so PIPE-expand step 3 gives the unit its placeholder.
-    expect(offices(CONWAY_REGIONAL_WATER)).toEqual(
-      placeholder(CONWAY_REGIONAL_WATER, 'Conway County Regional Water Distribution District'),
-    );
+  it('an elected regional water distribution district gets a board with unknown seat count', () => {
+    // The block is elected with `seat_count_known: false`, so expansion writes a non-placeholder
+    // water-district-board office of one seat.
+    expect(offices(CONWAY_REGIONAL_WATER)).toEqual([
+      [
+        'Conway County Regional Water Distribution District Board',
+        'water-district-board',
+        1,
+        false,
+        `county_approx:${CONWAY_REGIONAL_WATER}`,
+      ],
+    ]);
   });
 
   it('an appointed district gets no office', () => {
@@ -304,12 +310,15 @@ describe('Arkansas statute pass, special-district', () => {
     expect(powerRows(CARROLL_CONSERVATION)).toEqual([['soil-water-conservation', 3, null, null]]);
   });
 
-  it('a district board with no quoted power takes no power rows', () => {
+  it('a district board with no quoted power keeps its type default or none on a placeholder', () => {
+    // A regional water distribution district carries an empty powers list on a
+    // `water-district-board` office, so it keeps that type's unquoted national default.
+    expect(onlyOffice(CONWAY_REGIONAL_WATER).placeholder).toBe(false);
+    expect(onlyOffice(CONWAY_REGIONAL_WATER).office_type_id).toBe('water-district-board');
+    expect(powerRows(CONWAY_REGIONAL_WATER)).toEqual([['water-supply-rates', 3, null, null]]);
     // A placeholder is a `special-district-other` office, a type with no national default.
-    for (const key of [CONWAY_REGIONAL_WATER, CONWAY_LEVEE]) {
-      expect(onlyOffice(key).placeholder, key).toBe(true);
-      expect(powerRows(key), key).toEqual([]);
-    }
+    expect(onlyOffice(CONWAY_LEVEE).placeholder).toBe(true);
+    expect(powerRows(CONWAY_LEVEE)).toEqual([]);
   });
 
   it('terms start as the law says', () => {

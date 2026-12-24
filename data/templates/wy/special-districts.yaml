@@ -24,7 +24,44 @@ special_districts:
     classifier:
       function_names: ['24 - LOCAL FIRE PROTECTION']
       name_patterns: ['^(?!.*\bjoint powers\b).*\bfire\b.*\bdist(rict)?\b']
-    offices: []
+    offices:
+      - key: fire-protection-district-board
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://wyoleg.gov/statutes/compress/title35.pdf
+          quote: There shall be elected a board of directors consisting of either three (3) or five (5) members
+          citation: W.S. 35-9-202
+        term_limit_terms: null
+        schedule: wy_district_director
+        track_set: wy_district_director
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+          - 3
+          - 5
+          source_url: https://wyoleg.gov/statutes/compress/title35.pdf
+          quote: There shall be elected a board of directors consisting of either three (3) or five (5) members
+          citation: W.S. 35-9-202
   - key: 'water-sewer-district'
     enabling_statute:
       value: 'W.S. 41-10-101 et seq. (water and sewer district law)'
@@ -127,6 +164,9 @@ special_districts:
     classifier:
       function_names: ['40 - HOSPITALS', '32 - HEALTH']
       name_patterns: ['^(?!.*\bjoint powers\b).*\bhospital\b.*\bdist(rict)?\b']
+      extra_unit_keys:
+      - census:141041
+      - census:160020
     offices:
       - key: 'hospital-district-trustees'
         office_type: 'hospital-district-board'
@@ -213,6 +253,10 @@ special_districts:
         - '64 - IRRIGATION'
         - '59 - OTHER NATURAL RESOURCES'
       name_patterns: ['^(?!.*\bwater (conservancy|conservation)\b).*\bconservation dist(rict)?\b']
+      extra_unit_keys:
+      - census:115524
+      - census:115561
+      - census:202890
     offices:
       - key: 'conservation-district-supervisors'
         office_type: 'soil-water-conservation-board'
@@ -313,7 +357,46 @@ special_districts:
         - '\bservices? and improvement\b'
         - '\bI\s*&\s*S\b'
         - '^(?!.*\b(watershed|sanitary|joint powers|water users)\b).*\bimprove?ment dist(rict)?\b'
-    offices: []
+    offices:
+      - key: improvement-service-district-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://wyoleg.gov/statutes/compress/title18.pdf
+          quote: an improvement and service district shall be managed and controlled by a board of directors consisting of three
+            (3) or five (5) members ... Thereafter, members shall be elected for terms of four (4) years
+          citation: W.S. 18-12-113
+        term_limit_terms: null
+        schedule: wy_district_director
+        track_set: wy_district_director
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+          - 3
+          - 5
+          source_url: https://wyoleg.gov/statutes/compress/title18.pdf
+          quote: an improvement and service district shall be managed and controlled by a board of directors consisting of three
+            (3) or five (5) members ... Thereafter, members shall be elected for terms of four (4) years
+          citation: W.S. 18-12-113
   - key: 'joint-powers-board'
     enabling_statute:
       value: 'W.S. 16-1-101 et seq. (Wyoming Joint Powers Act)'
@@ -857,3 +940,67 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+  - key: recreation-district
+    enabling_statute:
+      value: W.S. 18-9-201, 18-9-202 (recreation district)
+      source_url: https://wyoleg.gov/statutes/compress/title18.pdf
+      quote: shall appoint a board of trustees to control, maintain and supervise the properties
+      citation: W.S. 18-9-201, 18-9-202
+    elected:
+      value: false
+      source_url: https://wyoleg.gov/statutes/compress/title18.pdf
+      quote: shall appoint a board of trustees to control, maintain and supervise the properties
+      citation: W.S. 18-9-201, 18-9-202
+    classifier:
+      function_names:
+      - 61 - PARKS AND RECREATION
+      name_patterns: []
+      unit_keys:
+      - census:215100
+      - census:223981
+      - census:225483
+    offices: []
+  - key: joint-powers-or-tourism-board
+    enabling_statute:
+      value: W.S. 16-1-106; 39-15-211 (joint powers or tourism board)
+      source_url: https://wyoleg.gov/statutes/compress/title16.pdf
+      quote: Members of a joint powers board shall be appointed by the governing bodies of the participating agencies in any
+        proportion or number the bodies feel would adequately reflect their interest.
+      citation: W.S. 16-1-106; 39-15-211
+    elected:
+      value: false
+      source_url: https://wyoleg.gov/statutes/compress/title16.pdf
+      quote: Members of a joint powers board shall be appointed by the governing bodies of the participating agencies in any
+        proportion or number the bodies feel would adequately reflect their interest.
+      citation: W.S. 16-1-106; 39-15-211
+    classifier:
+      function_names:
+      - 24 - LOCAL FIRE PROTECTION
+      - 89 - OTHER SINGLE FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+      - census:160102
+      - census:252982
+    offices: []
+  - key: other-body
+    enabling_statute:
+      value: W.S. 16-1-106 (other body)
+      source_url: https://wyoleg.gov/statutes/compress/title16.pdf
+      quote: Members of a joint powers board shall be appointed by the governing bodies of the participating agencies in any
+        proportion or number the bodies feel would adequately reflect their interest.
+      citation: W.S. 16-1-106
+    elected:
+      value: false
+      source_url: https://wyoleg.gov/statutes/compress/title16.pdf
+      quote: Members of a joint powers board shall be appointed by the governing bodies of the participating agencies in any
+        proportion or number the bodies feel would adequately reflect their interest.
+      citation: W.S. 16-1-106
+    classifier:
+      function_names:
+      - 03 - MISCELLANEOUS COMMERCIAL ACTIVITIES
+      - 92 - ELECTRIC POWER UTILITY
+      name_patterns: []
+      unit_keys:
+      - census:137034
+      - census:160099
+    offices: []

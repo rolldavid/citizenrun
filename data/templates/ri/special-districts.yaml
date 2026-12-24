@@ -146,3 +146,26 @@ special_districts:
       function_names: ['89 - OTHER SINGLE FUNCTION DISTRICTS']
       name_patterns: ['^east providence waterfront special dev\. dist\. comm\.$']
     offices: []
+  - key: water-or-other-authority
+    enabling_statute:
+      value: each act (water or other authority)
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE39/39-16/39-16-4.htm
+      quote: The board shall consist of seven (7) members, one member to be appointed by the town council of East Greenwich
+        and two (2) members by the city council of the city of Warwick, and two (2) members each appointed by the town councils
+        of the towns of Coventry and West Warwick.
+      citation: each act
+    elected:
+      value: false
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE39/39-16/39-16-4.htm
+      quote: The board shall consist of seven (7) members, one member to be appointed by the town council of East Greenwich
+        and two (2) members by the city council of the city of Warwick, and two (2) members each appointed by the town councils
+        of the towns of Coventry and West Warwick.
+      citation: each act
+    classifier:
+      function_names:
+      - 89 - OTHER SINGLE FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+      - census:218010
+      - census:218011
+    offices: []

@@ -218,7 +218,44 @@ special_districts:
         - '91 - WATER SUPPLY UTILITY'
       name_patterns:
         - '\bsanita(ry|tion) (sewer )?district\b'
-    offices: []
+    offices:
+      - key: sanitary-district-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors450.html
+          quote: shall be exercised by a board of three or five members, according to the number set forth in the petition for formation
+          citation: ORS 450.045, 450.055
+        term_limit_terms: null
+        schedule: or_district_may_odd
+        track_set: or_district_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+          - 3
+          - 5
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors450.html
+          quote: shall be exercised by a board of three or five members, according to the number set forth in the petition for formation
+          citation: ORS 450.045, 450.055
   - key: 'water-control-district'
     enabling_statute:
       value: 'ORS chapter 553 (water control districts)'
@@ -241,7 +278,49 @@ special_districts:
         - '91 - WATER SUPPLY UTILITY'
       name_patterns:
         - '\bwater control\b'
-    offices: []
+    offices:
+      - key: water-control-district-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors553.html
+          quote: The electors of a district shall elect a board of directors whose number shall be fixed at five, seven or nine
+            by the county court ... A person may vote in a district election only if the person is an elector registered in the
+            district
+          citation: ORS 553.210; 552.208
+        term_limit_terms: null
+        schedule: or_district_may_odd
+        track_set: or_district_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+          - 5
+          - 7
+          - 9
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors553.html
+          quote: The electors of a district shall elect a board of directors whose number shall be fixed at five, seven or nine
+            by the county court ... A person may vote in a district election only if the person is an elector registered in the
+            district
+          citation: ORS 553.210; 552.208
   - key: 'water-improvement-district'
     enabling_statute:
       value: 'ORS chapter 552 (water improvement districts)'
@@ -375,7 +454,44 @@ special_districts:
         - '91 - WATER SUPPLY UTILITY'
       name_patterns:
         - '^(?!.*\bsanitary\b).*\bwater authority\b'
-    offices: []
+    offices:
+      - key: water-authority-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors450.html
+          quote: The governing body of a water authority shall be a board of directors of five or seven members
+          citation: ORS 450.650, 450.655, 450.790
+        term_limit_terms: null
+        schedule: or_district_may_odd
+        track_set: or_district_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+          - 5
+          - 7
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors450.html
+          quote: The governing body of a water authority shall be a board of directors of five or seven members
+          citation: ORS 450.650, 450.655, 450.790
   - key: 'health-district'
     enabling_statute:
       value: 'ORS 440.305 to 440.410 (health districts)'
@@ -460,7 +576,44 @@ special_districts:
       function_names:
         - '88 - SOIL AND WATER CONSERVATION'
       name_patterns: []
-    offices: []
+    offices:
+      - key: soil-and-water-conservation-district-board
+        office_type: soil-water-conservation-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors568.html
+          quote: consist of a board of either five or seven directors elected or appointed as provided by law
+          citation: ORS 568.560
+        term_limit_terms: null
+        schedule: or_district_may_odd
+        track_set: or_district_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+          - 5
+          - 7
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors568.html
+          quote: consist of a board of either five or seven directors elected or appointed as provided by law
+          citation: ORS 568.560
   - key: 'special-road-district'
     enabling_statute:
       value: 'ORS 371.305 to 371.360 (special road districts)'
@@ -494,7 +647,44 @@ special_districts:
         - '02 - CEMETERIES'
       name_patterns:
         - '\bcemetery\b'
-    offices: []
+    offices:
+      - key: cemetery-maintenance-district-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors265.html
+          quote: The electors of a district may elect a board of three directors or five directors
+          citation: ORS 265.050
+        term_limit_terms: null
+        schedule: or_district_may_odd
+        track_set: or_district_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+          - 3
+          - 5
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors265.html
+          quote: The electors of a district may elect a board of three directors or five directors
+          citation: ORS 265.050
   - key: 'park-and-recreation-district'
     enabling_statute:
       value: 'ORS chapter 266 (park and recreation districts)'
@@ -512,7 +702,44 @@ special_districts:
         - '99 - OTHER MULTI-FUNCTION DISTRICTS'
       name_patterns:
         - '\b(parks?|recreation|aquatic|pool)\b.*\bdistrict\b'
-    offices: []
+    offices:
+      - key: park-and-recreation-district-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors266.html
+          quote: The officers of the district shall be a board of three or five members, to be elected by the electors of the district
+          citation: ORS 266.310
+        term_limit_terms: null
+        schedule: or_district_may_odd
+        track_set: or_district_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+          - 3
+          - 5
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors266.html
+          quote: The officers of the district shall be a board of three or five members, to be elected by the electors of the district
+          citation: ORS 266.310
   - key: 'library-district'
     enabling_statute:
       value: 'ORS 357.216 to 357.286 (library districts)'
@@ -925,7 +1152,44 @@ special_districts:
         - '89 - OTHER SINGLE FUNCTION DISTRICTS'
       name_patterns:
         - '\b(9-?1-?1|emergency communications|communications) district\b'
-    offices: []
+    offices:
+      - key: 9-1-1-communications-district-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors403.html
+          quote: The officers of the district shall be a board of five or seven members elected by the electors of the district
+          citation: ORS 403.310
+        term_limit_terms: null
+        schedule: or_district_may_odd
+        track_set: or_district_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+          - 5
+          - 7
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors403.html
+          quote: The officers of the district shall be a board of five or seven members elected by the electors of the district
+          citation: ORS 403.310
   - key: 'port-of-portland'
     enabling_statute:
       value: 'ORS chapter 778 (the Port of Portland)'
@@ -942,4 +1206,158 @@ special_districts:
         - '99 - OTHER MULTI-FUNCTION DISTRICTS'
       name_patterns:
         - '\bport of portland\b'
+    offices: []
+  - key: intergovernmental-body
+    enabling_statute:
+      value: ORS 190.010(5) (intergovernmental body)
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors190.html
+      quote: By an intergovernmental entity created by the agreement and governed by a board or commission appointed by, responsible
+        to and acting on behalf of the units of local government that are parties to the agreement
+      citation: ORS 190.010(5)
+    elected:
+      value: false
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors190.html
+      quote: By an intergovernmental entity created by the agreement and governed by a board or commission appointed by, responsible
+        to and acting on behalf of the units of local government that are parties to the agreement
+      citation: ORS 190.010(5)
+    classifier:
+      function_names:
+      - 01 - AIR TRANSPORTATION
+      - 03 - MISCELLANEOUS COMMERCIAL ACTIVITIES
+      - 05 - OTHER CORRECTIONS
+      - 24 - LOCAL FIRE PROTECTION
+      - 32 - HEALTH
+      - 44 - HIGHWAYS
+      - 45 - TOLL HIGHWAYS
+      - 51 - DRAINAGE
+      - 59 - OTHER NATURAL RESOURCES
+      - 61 - PARKS AND RECREATION
+      - 64 - IRRIGATION
+      - 80 - SEWERAGE
+      - 89 - OTHER SINGLE FUNCTION DISTRICTS
+      - 91 - WATER SUPPLY UTILITY
+      - 92 - ELECTRIC POWER UTILITY
+      - 97 - NATURAL RESOURCES AND WATER SUPPLY
+      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+      - census:111648
+      - census:111727
+      - census:133285
+      - census:133323
+      - census:133375
+      - census:139699
+      - census:154746
+      - census:154806
+      - census:154807
+      - census:155003
+      - census:155039
+      - census:187160
+      - census:191294
+      - census:195966
+      - census:205241
+      - census:207115
+      - census:213847
+      - census:214821
+      - census:214907
+      - census:214909
+      - census:214910
+      - census:214911
+      - census:214912
+      - census:214918
+      - census:217758
+      - census:218158
+      - census:218189
+      - census:218190
+      - census:218191
+      - census:218198
+      - census:219999
+      - census:220005
+      - census:225409
+      - census:239790
+      - census:239794
+      - census:239798
+      - census:239803
+      - census:239805
+      - census:239806
+      - census:239809
+      - census:239816
+      - census:239817
+      - census:239818
+      - census:239819
+      - census:239822
+      - census:239824
+      - census:239825
+      - census:239826
+      - census:239827
+      - census:249084
+      - census:249704
+      - census:249966
+      - census:249967
+      - census:249977
+      - census:251667
+    offices: []
+  - key: district-improvement-company
+    enabling_statute:
+      value: ORS 554.070 to 554.090 (district improvement company)
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors554.html
+      quote: each member shall be entitled to vote the amount of acreage of the land owned by the member on the basis of one
+        vote for each acre of land
+      citation: ORS 554.070 to 554.090
+    elected:
+      value: false
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors554.html
+      quote: each member shall be entitled to vote the amount of acreage of the land owned by the member on the basis of one
+        vote for each acre of land
+      citation: ORS 554.070 to 554.090
+    classifier:
+      function_names:
+      - 51 - DRAINAGE
+      - 63 - FLOOD CONTROL
+      - 64 - IRRIGATION
+      - 91 - WATER SUPPLY UTILITY
+      name_patterns: []
+      unit_keys:
+      - census:111772
+      - census:133239
+      - census:133324
+      - census:139670
+      - census:139684
+      - census:154598
+      - census:187159
+      - census:191310
+      - census:191325
+      - census:198790
+      - census:218173
+      - census:218175
+      - census:218182
+      - census:218196
+      - census:218199
+      - census:218208
+      - census:218209
+      - census:239796
+      - census:249975
+    offices: []
+  - key: joint-dispatch-agency
+    enabling_statute:
+      value: ORS 190.010(5) (joint dispatch agency)
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors190.html
+      quote: By an intergovernmental entity created by the agreement and governed by a board or commission appointed by, responsible
+        to and acting on behalf of the units of local government that are parties to the agreement
+      citation: ORS 190.010(5)
+    elected:
+      value: false
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors190.html
+      quote: By an intergovernmental entity created by the agreement and governed by a board or commission appointed by, responsible
+        to and acting on behalf of the units of local government that are parties to the agreement
+      citation: ORS 190.010(5)
+    classifier:
+      function_names:
+      - 89 - OTHER SINGLE FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+      - census:202456
+      - census:205250
+      - census:214804
+      - census:214908
     offices: []

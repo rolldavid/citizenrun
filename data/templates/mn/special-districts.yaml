@@ -509,6 +509,15 @@ special_districts:
     classifier:
       function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
       name_patterns: ['housing (and |& )?r?edev']
+      extra_unit_keys:
+      - census:129153
+      - census:149859
+      - census:149916
+      - census:149932
+      - census:150017
+      - census:202037
+      - census:206691
+      - census:206695
     offices: []
   - key: 'family-services-collaborative'
     enabling_statute:
@@ -615,3 +624,249 @@ special_districts:
       function_names: ['32 - HEALTH']
       name_patterns: ['^metropolitan mosquito control district$']
     offices: []
+  - key: joint-powers-body
+    enabling_statute:
+      value: Minn. Stat. 471.59; 462.388; 360.042; 134.20 (joint powers body)
+      source_url: https://www.revisor.mn.gov/statutes/cite/471.59
+      quote: When the agreement provides for use of a joint board, the board shall be representative of the parties to the agreement.
+      citation: Minn. Stat. 471.59; 462.388; 360.042; 134.20
+    elected:
+      value: false
+      source_url: https://www.revisor.mn.gov/statutes/cite/471.59
+      quote: When the agreement provides for use of a joint board, the board shall be representative of the parties to the agreement.
+      citation: Minn. Stat. 471.59; 462.388; 360.042; 134.20
+    classifier:
+      function_names:
+      - 01 - AIR TRANSPORTATION
+      - 04 - CORRECTIONAL INSTITUTIONS
+      - 05 - OTHER CORRECTIONS
+      - 24 - LOCAL FIRE PROTECTION
+      - 32 - HEALTH
+      - 42 - MORTGAGE CREDIT
+      - 50 - HOUSING AND COMMUNITY DEVELOPMENT
+      - 52 - LIBRARIES
+      - 59 - OTHER NATURAL RESOURCES
+      - 61 - PARKS AND RECREATION
+      - 62 - POLICE PROTECTION
+      - 63 - FLOOD CONTROL
+      - 80 - SEWERAGE
+      - 81 - SOLID WASTE MANAGEMENT
+      - 88 - SOIL AND WATER CONSERVATION
+      - 89 - OTHER SINGLE FUNCTION DISTRICTS
+      - 91 - WATER SUPPLY UTILITY
+      - 93 - GAS SUPPLY UTILITY
+      - 94 - PUBLIC MASS TRANSIT UTILITY
+      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+      - census:107225
+      - census:107227
+      - census:107239
+      - census:107264
+      - census:107269
+      - census:129145
+      - census:129157
+      - census:129177
+      - census:129192
+      - census:138696
+      - census:138700
+      - census:149833
+      - census:149900
+      - census:149905
+      - census:149910
+      - census:149937
+      - census:149953
+      - census:149972
+      - census:149980
+      - census:149989
+      - census:149998
+      - census:186140
+      - census:195082
+      - census:202035
+      - census:202036
+      - census:206681
+      - census:206693
+      - census:206700
+      - census:206707
+      - census:206719
+      - census:216168
+      - census:216198
+      - census:216469
+      - census:218783
+      - census:218786
+      - census:218788
+      - census:218800
+      - census:218807
+      - census:218808
+      - census:218809
+      - census:218811
+      - census:218814
+      - census:218815
+      - census:218818
+      - census:218831
+      - census:218835
+      - census:220869
+      - census:220881
+      - census:220882
+      - census:220883
+      - census:220884
+      - census:220885
+      - census:220886
+      - census:220887
+      - census:220888
+      - census:220889
+      - census:220890
+      - census:220891
+      - census:220894
+      - census:220895
+      - census:220896
+      - census:220897
+      - census:220898
+      - census:220902
+      - census:220908
+      - census:220929
+      - census:220977
+      - census:224879
+      - census:228299
+      - census:228300
+      - census:228301
+      - census:228302
+      - census:239863
+      - census:239865
+      - census:239868
+      - census:239872
+      - census:239873
+      - census:239875
+      - census:239876
+      - census:239877
+      - census:239878
+      - census:239885
+      - census:239890
+      - census:239894
+      - census:239895
+      - census:239898
+      - census:239900
+      - census:239902
+      - census:239904
+      - census:247004
+      - census:251412
+      - census:251598
+    offices: []
+  - key: sanitary-district
+    enabling_statute:
+      value: Minn. Stat. 442A.14 (sanitary district)
+      source_url: https://www.revisor.mn.gov/statutes/cite/442A.14
+      quote: The governing body of each district shall be a board of managers of five members
+      citation: Minn. Stat. 442A.14
+    elected:
+      value: false
+      source_url: https://www.revisor.mn.gov/statutes/cite/442A.14
+      quote: The governing body of each district shall be a board of managers of five members
+      citation: Minn. Stat. 442A.14
+    classifier:
+      function_names:
+      - 80 - SEWERAGE
+      - 81 - SOLID WASTE MANAGEMENT
+      - 98 - SEWERAGE AND WATER SUPPLY
+      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+      - census:107273
+      - census:149844
+      - census:149872
+      - census:192671
+      - census:192673
+      - census:195078
+      - census:195081
+      - census:195083
+      - census:195086
+      - census:195940
+      - census:201102
+      - census:204796
+      - census:206710
+      - census:211938
+      - census:217658
+      - census:218784
+      - census:218787
+      - census:218790
+      - census:218796
+      - census:218798
+      - census:218805
+      - census:218810
+      - census:218813
+      - census:218817
+      - census:218823
+      - census:218830
+      - census:218832
+      - census:218836
+      - census:218843
+      - census:218844
+      - census:219498
+      - census:220861
+      - census:220862
+      - census:220866
+      - census:239864
+      - census:239883
+      - census:239899
+    offices: []
+  - key: hospital-district
+    enabling_statute:
+      value: Minn. Stat. 447.32 (hospital district)
+      source_url: https://www.revisor.mn.gov/statutes/cite/447.32
+      quote: Each hospital district shall be governed by a hospital board composed of one member elected from each city and
+        town in the district and one member elected at large
+      citation: Minn. Stat. 447.32
+    elected:
+      value: true
+      source_url: https://www.revisor.mn.gov/statutes/cite/447.32
+      quote: Each hospital district shall be governed by a hospital board composed of one member elected from each city and
+        town in the district and one member elected at large
+      citation: Minn. Stat. 447.32
+    classifier:
+      function_names:
+      - 40 - HOSPITALS
+      name_patterns: []
+      unit_keys:
+      - census:107236
+      - census:129180
+      - census:129183
+      - census:149860
+      - census:149866
+      - census:149942
+      - census:149956
+      - census:150018
+      - census:186137
+      - census:204797
+      - census:204802
+    offices:
+    - key: hospital-district-board
+      office_type: hospital-district-board
+      applies_to: null
+      title: '{jurisdiction} Board'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 4
+        source_url: https://www.revisor.mn.gov/statutes/cite/447.32
+        quote: Each hospital district shall be governed by a hospital board composed of one member elected from each city and
+          town in the district and one member elected at large
+        citation: Minn. Stat. 447.32
+      term_limit_terms: null
+      schedule: mn_district_swcd
+      track_set: mn_district_county_filing
+      partisan: null
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      seat_count_known: false

@@ -165,13 +165,18 @@ describe('Illinois special districts', () => {
       parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'il.yaml'),
     );
     const { template } = await fragmentTemplateForTest(FRAGMENT);
-    // The statute pass (D-942) fills only the moved offices' empty `powers`, `pay` and `term_start`;
-    // every other value stays as the single file wrote it.
+    // The statute pass fills only the moved offices' empty `powers`, `pay` and `term_start`, and
+    // verified unit keys may be added to `classifier.extra_unit_keys`; every other value stays as
+    // the single file wrote it.
     const withoutPass = (block: (typeof single.special_districts)[number] | undefined) =>
       block === undefined
         ? undefined
         : {
             ...block,
+            classifier: {
+              ...block.classifier,
+              extra_unit_keys: undefined,
+            },
             offices: block.offices.map((o) => ({
               ...o,
               powers: [],

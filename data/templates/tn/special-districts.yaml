@@ -70,3 +70,253 @@ special_districts:
       name_patterns:
         - 'rail(road| service)? authority$'
     offices: []
+  - key: utility-district
+    enabling_statute:
+      value: 'T.C.A. 7-82-307 (some districts let customers vote: open owner question) (utility district)'
+      source_url: https://www.ctas.tennessee.edu
+      quote: The most common method of appointment after the initial appointment of utility district commissioners is by a procedure
+        wherein the utility district board of commissioners submits a list of three people to the county mayor as nominees
+      citation: 'T.C.A. 7-82-307 (some districts let customers vote: open owner question)'
+    elected:
+      value: false
+      source_url: https://www.ctas.tennessee.edu
+      quote: The most common method of appointment after the initial appointment of utility district commissioners is by a procedure
+        wherein the utility district board of commissioners submits a list of three people to the county mayor as nominees
+      citation: 'T.C.A. 7-82-307 (some districts let customers vote: open owner question)'
+    classifier:
+      function_names:
+      - 80 - SEWERAGE
+      - 91 - WATER SUPPLY UTILITY
+      - 93 - GAS SUPPLY UTILITY
+      - 98 - SEWERAGE AND WATER SUPPLY
+      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+      - census:113387
+      - census:113388
+      - census:113390
+      - census:113391
+      - census:113394
+      - census:113399
+      - census:113401
+      - census:113404
+      - census:113407
+      - census:113408
+      - census:113409
+      - census:113411
+      - census:113422
+      - census:113424
+      - census:113426
+      - census:113432
+      - census:113436
+      - census:113439
+      - census:113442
+      - census:113449
+      - census:113451
+      - census:113452
+      - census:113454
+      - census:113460
+      - census:134933
+      - census:134936
+      - census:134938
+      - census:134939
+      - census:134940
+      - census:134942
+      - census:134943
+      - census:134950
+      - census:134956
+      - census:134958
+      - census:134959
+      - census:134963
+      - census:134964
+      - census:134965
+      - census:134966
+      - census:134967
+      - census:134971
+      - census:134972
+      - census:134975
+      - census:134987
+      - census:134988
+      - census:134992
+      - census:134996
+      - census:134997
+      - census:134999
+      - census:135001
+      - census:135005
+      - census:135016
+      - census:135024
+      - census:135025
+      - census:135028
+      - census:140271
+      - census:140288
+      - census:156835
+      - census:156838
+      - census:156840
+      - census:156842
+      - census:156845
+      - census:156851
+      - census:156852
+      - census:156853
+      - census:156858
+      - census:156860
+      - census:156867
+      - census:156870
+      - census:156872
+      - census:156873
+      - census:156875
+      - census:156876
+      - census:156879
+      - census:156884
+      - census:156887
+      - census:156893
+      - census:156894
+      - census:156897
+      - census:156905
+      - census:156906
+      - census:156909
+      - census:156912
+      - census:156917
+      - census:156919
+      - census:156920
+      - census:156922
+      - census:156923
+      - census:156924
+      - census:156926
+      - census:156928
+      - census:156936
+      - census:156938
+      - census:156940
+      - census:156942
+      - census:156949
+      - census:156951
+      - census:156952
+      - census:156955
+      - census:156958
+      - census:156962
+      - census:156964
+      - census:156965
+      - census:156967
+      - census:156969
+      - census:156970
+      - census:156973
+      - census:156978
+      - census:156979
+      - census:156982
+      - census:156995
+      - census:157009
+      - census:157020
+      - census:157023
+      - census:157033
+      - census:157034
+      - census:157040
+      - census:157043
+      - census:157045
+      - census:157055
+      - census:157056
+      - census:157059
+      - census:157061
+      - census:157062
+      - census:157066
+      - census:157069
+      - census:157074
+      - census:157078
+      - census:157081
+      - census:157084
+      - census:157091
+      - census:157092
+      - census:157098
+      - census:157100
+      - census:157101
+      - census:157103
+      - census:187603
+      - census:191571
+      - census:191572
+      - census:191579
+      - census:191582
+      - census:191583
+      - census:192266
+      - census:192936
+      - census:192937
+      - census:196316
+      - census:196318
+      - census:196387
+      - census:196388
+      - census:198799
+      - census:202597
+      - census:202598
+      - census:202600
+      - census:202601
+      - census:202602
+      - census:202604
+      - census:202605
+      - census:205417
+      - census:205422
+      - census:205423
+      - census:205425
+      - census:205428
+      - census:205429
+      - census:207189
+      - census:207195
+      - census:207196
+      - census:207200
+      - census:207202
+      - census:207205
+      - census:207215
+      - census:207218
+      - census:207219
+      - census:211451
+      - census:211452
+      - census:211953
+      - census:213588
+      - census:214933
+      - census:214936
+      - census:214937
+      - census:214939
+      - census:214940
+      - census:214942
+      - census:236756
+      - census:250387
+    offices: []
+  - key: airport-authority
+    enabling_statute:
+      value: T.C.A. 42-3-103 as described by the state county service (airport authority)
+      source_url: https://www.ctas.tennessee.edu
+      quote: the county legislative body appoints at least five and no more than 11 commissioners to manage the affairs of the
+        airport authority
+      citation: T.C.A. 42-3-103 as described by the state county service
+    elected:
+      value: false
+      source_url: https://www.ctas.tennessee.edu
+      quote: the county legislative body appoints at least five and no more than 11 commissioners to manage the affairs of the
+        airport authority
+      citation: T.C.A. 42-3-103 as described by the state county service
+    classifier:
+      function_names:
+      - 01 - AIR TRANSPORTATION
+      name_patterns: []
+      unit_keys:
+      - census:113418
+      - census:113423
+      - census:113428
+      - census:113434
+      - census:113435
+      - census:113446
+      - census:113447
+      - census:135011
+      - census:140265
+      - census:156913
+      - census:157041
+      - census:157052
+      - census:157064
+      - census:157075
+      - census:157077
+      - census:157096
+      - census:187601
+      - census:205424
+      - census:207198
+      - census:207214
+      - census:216454
+      - census:236760
+      - census:239788
+      - census:248501
+    offices: []

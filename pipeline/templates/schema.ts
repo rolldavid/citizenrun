@@ -305,6 +305,8 @@ export const SpecialDistrictBlockSchema = z.strictObject({
   classifier: z.strictObject({
     function_names: z.array(text(120)).min(1), // listing FUNCTION_NAME values, e.g. '92 - Electric power utility'
     name_patterns: z.array(z.string().max(200)), // case-insensitive regular expressions; empty: function name alone
+    unit_keys: z.array(z.string().min(1).max(60)).min(1).max(2000).optional(), // exact unit keys; when set, only these units match
+    extra_unit_keys: z.array(z.string().min(1).max(60)).min(1).max(2000).optional(), // additional verified unit keys matched alongside function_names/name_patterns
   }),
   offices: z.array(OfficeEntrySchema).max(20), // D-962
   // D-993 item 4: the board's seats are the template's own `statewide` entries with these keys

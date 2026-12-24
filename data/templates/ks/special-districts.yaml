@@ -260,7 +260,37 @@ special_districts:
         - '51 - DRAINAGE'
       name_patterns:
         - '\bwatershed\b'
-    offices: []
+    offices:
+      - key: watershed-district-board
+        office_type: soil-water-conservation-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://ksrevisor.gov/statutes/chapters/ch24/024_012_0011.html
+          quote: Qualified voters in attendance shall be entitled to vote at any such meeting
+          citation: K.S.A. 24-1210, 24-1211 (elected at the annual meeting)
+        term_limit_terms: null
+        schedule: ks_district_conservation_meeting
+        track_set: ks_district_meeting
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
   # D-321: hospital districts next. No block: a hospital district's board is elected at the annual
   # meeting, appointed by the political subdivisions, or elected at a November election, as each
   # district chooses (K.S.A. 80-2508), so its units fall to the placeholder office (PIPE-expand).
@@ -553,4 +583,311 @@ special_districts:
         - '61 - PARKS AND RECREATION'
       name_patterns:
         - '\bhorsethief reservoir\b'
+    offices: []
+  - key: drainage-district
+    enabling_statute:
+      value: K.S.A. 24-409, 24-506 (drainage district)
+      source_url: https://ksrevisor.gov/statutes/chapters/ch24/024_005_0006.html
+      quote: Elections to choose directors, except the first, shall be held on the Tuesday following the first Monday in November
+        of the next odd-numbered year and every four years thereafter
+      citation: K.S.A. 24-409, 24-506
+    elected:
+      value: true
+      source_url: https://ksrevisor.gov/statutes/chapters/ch24/024_005_0006.html
+      quote: Elections to choose directors, except the first, shall be held on the Tuesday following the first Monday in November
+        of the next odd-numbered year and every four years thereafter
+      citation: K.S.A. 24-409, 24-506
+    classifier:
+      function_names:
+      - 51 - DRAINAGE
+      - 63 - FLOOD CONTROL
+      - 88 - SOIL AND WATER CONSERVATION
+      name_patterns: []
+      unit_keys:
+      - census:105066
+      - census:105115
+      - census:105136
+      - census:105149
+      - census:105169
+      - census:105198
+      - census:105203
+      - census:105216
+      - census:105233
+      - census:105234
+      - census:105263
+      - census:127263
+      - census:127283
+      - census:127309
+      - census:127320
+      - census:127347
+      - census:127376
+      - census:127392
+      - census:127453
+      - census:127478
+      - census:127489
+      - census:127532
+      - census:148029
+      - census:148120
+      - census:148137
+      - census:148203
+      - census:148207
+      - census:148216
+      - census:148217
+      - census:148220
+      - census:148259
+      - census:148301
+      - census:148322
+      - census:148325
+      - census:148327
+      - census:148332
+      - census:148362
+      - census:148386
+      - census:148420
+      - census:148428
+      - census:148497
+      - census:148613
+      - census:148623
+      - census:148643
+      - census:148650
+      - census:148694
+      - census:148708
+      - census:148720
+      - census:148728
+      - census:148730
+      - census:148731
+      - census:148765
+      - census:148772
+      - census:148840
+      - census:190313
+      - census:190322
+      - census:190330
+      - census:192619
+      - census:201813
+      - census:204538
+      - census:204541
+      - census:206527
+      - census:223827
+      - census:239950
+      - census:239956
+      - census:239963
+      - census:239965
+    offices:
+    - key: drainage-district-board
+      office_type: soil-water-conservation-board
+      applies_to: null
+      title: '{jurisdiction} Board'
+      seats:
+        arrangement: at_large
+        count:
+          value: 3
+          source_url: https://ksrevisor.gov/statutes/chapters/ch24/024_005_0006.html
+          quote: Elections to choose directors, except the first, shall be held on the Tuesday following the first Monday in
+            November of the next odd-numbered year and every four years thereafter
+          citation: K.S.A. 24-409, 24-506
+        district_count: null
+        label_pattern: null
+      body_size:
+        value: 3
+        source_url: https://ksrevisor.gov/statutes/chapters/ch24/024_005_0006.html
+        quote: Elections to choose directors, except the first, shall be held on the Tuesday following the first Monday in November
+          of the next odd-numbered year and every four years thereafter
+        citation: K.S.A. 24-409, 24-506
+      stagger: []
+      term_years:
+        value: 4
+        source_url: https://ksrevisor.gov/statutes/chapters/ch24/024_005_0006.html
+        quote: Elections to choose directors, except the first, shall be held on the Tuesday following the first Monday in November
+          of the next odd-numbered year and every four years thereafter
+        citation: K.S.A. 24-409, 24-506
+      term_limit_terms: null
+      schedule: ks_district_conservation_meeting
+      track_set: ks_district_meeting
+      partisan: null
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+  - key: improvement-district
+    enabling_statute:
+      value: K.S.A. 19-2760 (improvement district)
+      source_url: https://ksrevisor.gov/statutes/chapters/ch19/019_027_0060.html
+      quote: An election shall be held in each improvement district on the Tuesday following the first Monday in November and
+        of each odd-numbered year thereafter for the purpose of electing three directors of such district
+      citation: K.S.A. 19-2760
+    elected:
+      value: true
+      source_url: https://ksrevisor.gov/statutes/chapters/ch19/019_027_0060.html
+      quote: An election shall be held in each improvement district on the Tuesday following the first Monday in November and
+        of each odd-numbered year thereafter for the purpose of electing three directors of such district
+      citation: K.S.A. 19-2760
+    classifier:
+      function_names:
+      - 44 - HIGHWAYS
+      - 61 - PARKS AND RECREATION
+      - 80 - SEWERAGE
+      - 91 - WATER SUPPLY UTILITY
+      - 98 - SEWERAGE AND WATER SUPPLY
+      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+      - census:105094
+      - census:105124
+      - census:105181
+      - census:127324
+      - census:127354
+      - census:127464
+      - census:127486
+      - census:127515
+      - census:148240
+      - census:148384
+      - census:148438
+      - census:148439
+      - census:148473
+      - census:148667
+      - census:148712
+      - census:148715
+      - census:148716
+      - census:148721
+      - census:148722
+      - census:148790
+      - census:185557
+      - census:190337
+      - census:192602
+      - census:192623
+      - census:201822
+      - census:219526
+    offices:
+    - key: improvement-district-board
+      office_type: special-district-other
+      applies_to: null
+      title: '{jurisdiction} Board'
+      seats:
+        arrangement: at_large
+        count:
+          value: 3
+          source_url: https://ksrevisor.gov/statutes/chapters/ch19/019_027_0060.html
+          quote: An election shall be held in each improvement district on the Tuesday following the first Monday in November
+            and of each odd-numbered year thereafter for the purpose of electing three directors of such district
+          citation: K.S.A. 19-2760
+        district_count: null
+        label_pattern: null
+      body_size:
+        value: 3
+        source_url: https://ksrevisor.gov/statutes/chapters/ch19/019_027_0060.html
+        quote: An election shall be held in each improvement district on the Tuesday following the first Monday in November
+          and of each odd-numbered year thereafter for the purpose of electing three directors of such district
+        citation: K.S.A. 19-2760
+      stagger: []
+      term_years:
+        value: 2
+        source_url: https://ksrevisor.gov/statutes/chapters/ch19/019_027_0060.html
+        quote: An election shall be held in each improvement district on the Tuesday following the first Monday in November
+          and of each odd-numbered year thereafter for the purpose of electing three directors of such district
+        citation: K.S.A. 19-2760
+      term_limit_terms: null
+      schedule: ks_district_conservation_meeting
+      track_set: ks_district_meeting
+      partisan: null
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+  - key: library-district
+    enabling_statute:
+      value: K.S.A. 12-1236 to 12-1241 (library district)
+      source_url: https://ksrevisor.gov/statutes/chapters/ch12/012_012_0039.html
+      quote: An annual meeting of the qualified voters of such library district shall be held on the first Tuesday in March
+        of each year
+      citation: K.S.A. 12-1236 to 12-1241
+    elected:
+      value: true
+      source_url: https://ksrevisor.gov/statutes/chapters/ch12/012_012_0039.html
+      quote: An annual meeting of the qualified voters of such library district shall be held on the first Tuesday in March
+        of each year
+      citation: K.S.A. 12-1236 to 12-1241
+    classifier:
+      function_names:
+      - 52 - LIBRARIES
+      name_patterns: []
+      unit_keys:
+      - census:105146
+      - census:127394
+      - census:148212
+      - census:148387
+      - census:148403
+      - census:148405
+      - census:148406
+      - census:148475
+      - census:185555
+      - census:206538
+      - census:219527
+      - census:220090
+      - census:251553
+    offices:
+    - key: library-district-board
+      office_type: special-district-other
+      applies_to: null
+      title: '{jurisdiction} Board'
+      seats:
+        arrangement: at_large
+        count:
+          value: 7
+          source_url: https://ksrevisor.gov/statutes/chapters/ch12/012_012_0039.html
+          quote: An annual meeting of the qualified voters of such library district shall be held on the first Tuesday in March
+            of each year
+          citation: K.S.A. 12-1236 to 12-1241
+        district_count: null
+        label_pattern: null
+      body_size:
+        value: 7
+        source_url: https://ksrevisor.gov/statutes/chapters/ch12/012_012_0039.html
+        quote: An annual meeting of the qualified voters of such library district shall be held on the first Tuesday in March
+          of each year
+        citation: K.S.A. 12-1236 to 12-1241
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: ks_district_conservation_meeting
+      track_set: ks_district_meeting
+      partisan: null
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+  - key: county-city-or-township-library
+    enabling_statute:
+      value: K.S.A. 12-1222 (county, city or township library)
+      source_url: https://ksrevisor.gov/statutes/chapters/ch12/012_012_0022.html
+      quote: the official head of a municipality shall appoint, with the approval of the governing body, a library board for
+        such library
+      citation: K.S.A. 12-1222
+    elected:
+      value: false
+      source_url: https://ksrevisor.gov/statutes/chapters/ch12/012_012_0022.html
+      quote: the official head of a municipality shall appoint, with the approval of the governing body, a library board for
+        such library
+      citation: K.S.A. 12-1222
+    classifier:
+      function_names:
+      - 52 - LIBRARIES
+      name_patterns: []
+      unit_keys:
+      - census:148624
+      - census:148697
+      - census:239962
     offices: []

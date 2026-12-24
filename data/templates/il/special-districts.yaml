@@ -132,6 +132,10 @@ special_districts:
     - 61 - PARKS AND RECREATION
     name_patterns:
     - park district
+    extra_unit_keys:
+    - census:145632
+    - census:196206
+    - census:201673
   offices:
   - key: park-commissioners
     office_type: special-district-other
@@ -203,6 +207,21 @@ special_districts:
     - 52 - LIBRARIES
     name_patterns:
     - library district
+    extra_unit_keys:
+    - census:103067
+    - census:103321
+    - census:103531
+    - census:103538
+    - census:125828
+    - census:125864
+    - census:145954
+    - census:146323
+    - census:146771
+    - census:190018
+    - census:195460
+    - census:206475
+    - census:212285
+    - census:243094
   offices:
   - key: library-trustees
     office_type: special-district-other
@@ -418,6 +437,12 @@ special_districts:
     - 02 - CEMETERIES
     name_patterns:
     - cemetery district
+    extra_unit_keys:
+    - census:146280
+    - census:146493
+    - census:146511
+    - census:146820
+    - census:204381
   offices: []
 - key: airport-authority
   enabling_statute:
@@ -490,6 +515,10 @@ special_districts:
     - 92 - ELECTRIC POWER UTILITY
     name_patterns:
     - street lighting district
+    extra_unit_keys:
+    - census:195563
+    - census:195564
+    - census:212287
   offices: []
 - key: mass-transit-district
   enabling_statute:
@@ -542,3 +571,59 @@ special_districts:
     name_patterns:
     - tuberculosis sanitarium district
   offices: []
+- key: north-shore-and-fox-metro-water-reclamation-districts
+  enabling_statute:
+    value: 70 ILCS 2305/3; 70 ILCS 2405/3 (North Shore and Fox Metro water reclamation districts)
+    source_url: https://www.elections.il.gov/
+    quote: FOX METRO WATER RECLAMATION DISTRICT-Trustees
+    citation: 70 ILCS 2305/3; 70 ILCS 2405/3
+  elected:
+    value: true
+    source_url: https://www.elections.il.gov/
+    quote: FOX METRO WATER RECLAMATION DISTRICT-Trustees
+    citation: 70 ILCS 2305/3; 70 ILCS 2405/3
+  classifier:
+    function_names:
+    - 80 - SEWERAGE
+    name_patterns: []
+    unit_keys:
+    - census:125640
+    - census:146205
+  offices:
+  - key: north-shore-and-fox-metro-water-reclamation-districts-board
+    office_type: water-district-board
+    applies_to: null
+    title: '{jurisdiction} Board'
+    seats:
+      arrangement: at_large
+      count:
+        value: 5
+        source_url: https://www.elections.il.gov/
+        quote: FOX METRO WATER RECLAMATION DISTRICT-Trustees
+        citation: 70 ILCS 2305/3; 70 ILCS 2405/3
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: https://www.elections.il.gov/
+      quote: FOX METRO WATER RECLAMATION DISTRICT-Trustees
+      citation: 70 ILCS 2305/3; 70 ILCS 2405/3
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.elections.il.gov/
+      quote: FOX METRO WATER RECLAMATION DISTRICT-Trustees
+      citation: 70 ILCS 2305/3; 70 ILCS 2405/3
+    term_limit_terms: null
+    schedule: il_consolidated
+    track_set: il_consolidated_nonpartisan
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null

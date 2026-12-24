@@ -50,7 +50,7 @@ const CEMETERY = 'census:101562'; // Pioneer Cemetery District, 02 - CEMETERIES
 const LIBRARY = 'census:196159'; // Kiowa County Public Library District, 52 - LIBRARIES
 const AMBULANCE = 'census:218017'; // Northern Saguache County Ambulance District, 32 - HEALTH
 const RTD = 'census:143592'; // Regional Transportation District, 94
-const HOUSING = 'census:123914'; // Eads Housing Authority, 50: no block
+const HOUSING = 'census:123914'; // Eads Housing Authority, 50: housing-authority (appointed)
 
 /**
  * The family's part on the statewide family's holidays, with the ids of the stubbed sections (the
@@ -187,6 +187,12 @@ describe('Colorado special districts', () => {
       ['ambulance-district', true],
       ['power-authority', false],
       ['regional-transportation-district', true],
+      ['authority-created-by-contract-between-governments', false],
+      ['housing-authority', false],
+      ['drainage-district', false],
+      ['irrigation-district', false],
+      ['groundwater-management-district', false],
+      ['conservancy-district-flood', false],
     ]);
   });
 
@@ -353,11 +359,10 @@ describe('Colorado special districts', () => {
     expect(dates(RTD)).toEqual(LETTERS.map(() => []));
   });
 
-  it('an unclassified special district gets a placeholder', () => {
-    expect(offices(HOUSING)).toEqual([
-      ['Eads Housing Authority', 'special-district-other', 1, true, `county_approx:${HOUSING}`],
-    ]);
-    expect(dates(HOUSING)).toEqual([[]]);
+  it('a housing authority is appointed and gets no office', () => {
+    // C.R.S. 29-4-205: commissioners are appointed by the municipal governing body.
+    expect(offices(HOUSING)).toEqual([]);
+    expect(dates(HOUSING)).toEqual([]);
   });
 
   it('a board elected in parts is elected at each regular election, seats up unknown (D-993)', () => {
@@ -374,9 +379,9 @@ describe('Colorado special districts', () => {
         key,
       ).toEqual([null]);
     }
-    // The fifteen transit directors and the placeholder, which has no schedule, have none.
+    // The fifteen transit directors have no election (and the housing authority has no office).
     const slugs = new Set([RTD, HOUSING].flatMap((key) => officesOf(run, key).map((o) => o.slug)));
-    expect(slugs.size).toBe(16);
+    expect(slugs.size).toBe(15);
     expect(run.expand.elections.filter((e) => slugs.has(e.office_key))).toEqual([]);
   });
 });
@@ -512,12 +517,9 @@ describe('Colorado statute pass, special-district', () => {
     ).toEqual([]);
   });
 
-  it('defaults are replaced only where the statute speaks', () => {
-    // The unclassified district's placeholder board has no template powers, and its type
-    // (special-district-other) has no national default: no power row at all.
-    const placeholder = onlyOffice(HOUSING);
-    expect(placeholder.placeholder).toBe(true);
-    expect(powersOf(placeholder.slug)).toEqual([]);
+  it('an appointed housing authority gets no office or power rows', () => {
+    // C.R.S. 29-4-205: Eads Housing Authority is classified as an appointed housing authority.
+    expect(officesOf(merged, HOUSING)).toEqual([]);
   });
 
   it('terms start as the law says', () => {
