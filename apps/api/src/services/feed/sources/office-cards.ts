@@ -18,8 +18,8 @@ import type { ViewerContext } from './viewer-context.ts';
 // L-office-list over offices_state_rank. Nothing here is logged but feed.scan_cap, with its scope.
 
 export const FEED_RANKED_SCAN = {
-  stateBatch: 2000,
-  nationBatchPerState: 200,
+  stateBatch: 500,
+  nationBatchPerState: 50,
   stateCap: 64_000,
   nationCapPerState: 12_800,
 } as const; // L-office-list (PB-11)
@@ -118,10 +118,13 @@ export async function topOfficesByOpportunity(
     if (active.length === 0) {
       break;
     }
-    const takes = active.map((scan) => Math.min(batch, input.capPerState - scan.read));
     // Once `limit` rows are known, a row whose bound is below the last of them cannot be among the
-    // best, so it is not read; a state that then reads fewer rows than it takes has none left.
+    // best, so it is not read; a state that then reads fewer rows than it takes has none left. With
+    // that floor a round reads every row that can still count, up to the cap, and is the last one.
     const kth = [...found].sort(compareRanked)[input.limit - 1]?.key ?? null;
+    const takes = active.map((scan) =>
+      Math.min(kth === null ? batch : input.capPerState, input.capPerState - scan.read),
+    );
     const floor =
       kth === null
         ? sql``
