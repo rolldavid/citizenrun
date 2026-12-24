@@ -24,6 +24,12 @@ vi.mock('expo-router/_ctx', () => ({
 vi.mock('@/features/messages/screens/messages-layout', () => ({
   MessagesLayout: ({ children }: { children: ReactNode }): ReactNode => children,
 }));
+vi.mock('@/features/messages/components/thread-ready-loader', () => ({
+  loadThreadReady: (): Promise<void> => {
+    asked.push('thread-ready');
+    return Promise.reject(new Error('the code did not come'));
+  },
+}));
 vi.mock('@/features/run/screens/run-plan-screen', () => ({ RunPlanScreen: (): null => null }));
 
 afterEach(() => {
@@ -34,10 +40,10 @@ afterEach(() => {
 });
 
 describe('the messages layout', () => {
-  it('asks for the code of the thread as the inbox opens', async () => {
+  it('asks for all of the code of the thread as the inbox opens', async () => {
     render(<MessagesRouteLayout />);
     await vi.waitFor(() => {
-      expect(asked).toEqual(['./messages/[id].tsx']);
+      expect([...asked].sort()).toEqual(['./messages/[id].tsx', 'thread-ready']);
     });
   });
 });
