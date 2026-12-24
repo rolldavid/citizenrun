@@ -929,8 +929,9 @@ async function pnpmSteps(ctx: JobContext, commands: readonly (readonly string[])
 }
 
 /**
- * The jobs of ci.yml that have no local form: the plan, the unit and integration shards and
- * unsplit runs, which `unit` and `integration` run here in one piece, and the verdict (D-1038).
+ * The jobs of ci.yml that have no local form: the plan, the unit, integration and e2e shards and
+ * the unsplit runs, which `unit`, `integration` and `e2e` run here in one piece, and the verdict
+ * (D-1038).
  */
 export const CI_ONLY_JOBS: readonly string[] = [
   'plan',
@@ -938,6 +939,7 @@ export const CI_ONLY_JOBS: readonly string[] = [
   'unit-full',
   'integration-shard',
   'integration-full',
+  'e2e-shard',
   'verdict',
 ];
 

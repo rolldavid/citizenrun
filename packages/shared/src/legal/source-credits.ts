@@ -141,6 +141,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Lane County GIS, election precincts (provided as is, official county publications take precedence)', url: 'https://lcgispubags.lanecountyor.gov/' },
   { name: 'Multnomah County Elections', url: 'https://services5.arcgis.com/' },
   { name: 'U.S. Fire Administration, National Fire Department Registry', url: 'https://apps.usfa.fema.gov/' },
+  { name: 'New York State Board of Elections', url: 'https://publicreporting.elections.ny.gov/' },
   { name: 'Minnesota Campaign Finance and Public Disclosure Board', url: 'https://cfb.mn.gov/' },
   { name: 'Pennsylvania Department of State', url: 'https://www.pa.gov/' },
   { name: 'Iowa Ethics and Campaign Disclosure Board', url: 'https://data.iowa.gov/' },

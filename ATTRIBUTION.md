@@ -147,6 +147,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Lane County GIS, election precincts (provided as is, official county publications take precedence): https://lcgispubags.lanecountyor.gov/
 - Multnomah County Elections: https://services5.arcgis.com/
 - U.S. Fire Administration, National Fire Department Registry: https://apps.usfa.fema.gov/
+- New York State Board of Elections: https://publicreporting.elections.ny.gov/
 - Minnesota Campaign Finance and Public Disclosure Board: https://cfb.mn.gov/
 - Pennsylvania Department of State: https://www.pa.gov/
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/

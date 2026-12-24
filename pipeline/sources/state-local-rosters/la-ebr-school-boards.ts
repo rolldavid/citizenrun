@@ -55,7 +55,7 @@ const DISTRICT_NUM_RE = /(\d+)$/u;
 const SYSTEM_NAMES: Readonly<Record<string, string>> = Object.freeze({
   'EAST BATON ROUGE PARISH': 'East Baton Rouge Parish School System',
   BAKER: 'City of Baker School System',
-  CENTRAL: 'Central Community School System',
+  CENTRAL: 'Central Community School District',
   ZACHARY: 'Zachary Community School District',
 });
 

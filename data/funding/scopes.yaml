@@ -183,6 +183,14 @@
   totals_as_filed: false
   state_site_url: https://www.njelecefilesearch.com/SearchContributionToEntity
   statewide: true
+- scope: NY
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [publicreporting.elections.ny.gov]
+  totals_as_filed: false
+  state_site_url: https://publicreporting.elections.ny.gov/CandidateCommitteeDisclosure/CandidateCommitteeDisclosure
+  statewide: true
 - scope: PA
   topic_lines_live: false
   window_rule: two_year_dated
