@@ -211,23 +211,161 @@ export function contestRow(
 /** A North Carolina contest of a runoff: `... RUNOFF` or `SECOND PRIMARY`. */
 const NC_RUNOFF = /\b(?:runoff|second primary)\b/iu;
 
-/** The kind of an election the source names (`Primary Election`, `General`, `Special Election`, `Runoff`); null for none. */
+/** A contest title that marks a special election even on a regular ballot date. */
+const SPECIAL_CONTEST_TITLE = /\b(?:unexpired|partial\s+term|special\s+election\s+for)\b/iu;
+
+/** Runoff phrasing including hyphenated and spaced forms (`Runoff`, `Run-Off`, `Run Off`, `Second Primary`). */
+const RUNOFF_LABEL = /\b(?:run[\s-]?off|second\s+primary)\b/iu;
+
+/** Primary or party marker on a runoff label (`Primary Run-Off`, `Republican Runoff Election`). */
+const PRIMARY_RUNOFF_MARKER = /\b(?:primary|democratic|republican|libertarian|green)\b/iu;
+
+/** Regular non-primary general election phrasing used by state and local results archives. */
+const GENERAL_LABEL =
+  /\b(?:general|local\s+election|uniform(?:\s+election)?|consolidated|town\s+meeting|(?:school(?:\s+board|\s+district)?|annual|regular|district|city|town|borough|village)\s+election)\b/iu;
+
+/**
+ * The kind of an election the source names when the label identifies a single clear kind
+ * (`Primary Election`, `General`, `Special Election`, `Municipal`, `Run-Off`); null when empty,
+ * mixed (`General & Special Election`, `General & Primary`), or silent on kind.
+ */
 export function kindFromLabel(label: string | null): ElectionKind | null {
   if (label === null) {
     return null;
   }
   const text = label.toLowerCase();
-  if (text.includes('runoff')) {
-    return text.includes('primary') ? 'primary_runoff' : 'general_runoff';
+  if (RUNOFF_LABEL.test(text)) {
+    return PRIMARY_RUNOFF_MARKER.test(text) ? 'primary_runoff' : 'general_runoff';
   }
-  if (text.includes('special')) return 'special';
-  if (text.includes('primary')) return 'primary';
-  // Virginia's database names its May town and city elections `Local Election`: generals of those offices.
-  if (text.includes('general') || text.includes('local election')) return 'general';
-  // An archive's regular election of local offices on its own date: a `Municipal Election`, Texas's
-  // `Uniform Election` (its uniform election dates) and Illinois's `Consolidated Election`, which a
-  // county site may name `2023 Consolidated` alone.
-  if (/\b(?:(?:municipal|uniform) election|consolidated)\b/u.test(text)) return 'general';
+  const hasSpecial = /\b(?:special|recall)\b/u.test(text);
+  const hasPrimary = /\bprimary\b/u.test(text);
+  const hasGeneral =
+    GENERAL_LABEL.test(text) || (/\bmunicipal\b/u.test(text) && !/\bspecial\s+municipal\b/u.test(text));
+  if (hasGeneral && hasSpecial) {
+    return /\bspecial\s+general\b/u.test(text) ? 'special' : null;
+  }
+  if (hasPrimary && hasSpecial) {
+    return /\bspecial\s+primary\b/u.test(text) ? 'special' : null;
+  }
+  if (hasGeneral && hasPrimary) {
+    return null;
+  }
+  if (hasSpecial) return 'special';
+  if (hasPrimary) return 'primary';
+  if (hasGeneral) return 'general';
+  return null;
+}
+
+function formatUtcIso(date: Date): string {
+  const year = String(date.getUTCFullYear()).padStart(4, '0');
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/** ISO date of the `n`-th occurrence (1-based) of `weekday` (0=Sun..6=Sat) in `month` (1..12). */
+function nthWeekdayOfMonth(year: number, month: number, weekday: number, n: number): string {
+  const firstDow = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const offset = (weekday - firstDow + 7) % 7;
+  const day = 1 + offset + (n - 1) * 7;
+  return formatUtcIso(new Date(Date.UTC(year, month - 1, day)));
+}
+
+/** ISO date of the last occurrence of `weekday` (0=Sun..6=Sat) in `month` (1..12). */
+function lastWeekdayOfMonth(year: number, month: number, weekday: number): string {
+  const last = new Date(Date.UTC(year, month, 0));
+  const back = (last.getUTCDay() - weekday + 7) % 7;
+  return formatUtcIso(new Date(Date.UTC(year, month - 1, last.getUTCDate() - back)));
+}
+
+/** ISO date of the first Tuesday after the first Monday in `month` (1..12). */
+function firstTuesdayAfterFirstMonday(year: number, month: number): string {
+  const firstDow = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const firstMonday = 1 + ((1 - firstDow + 7) % 7);
+  return formatUtcIso(new Date(Date.UTC(year, month - 1, firstMonday + 1)));
+}
+
+function addDaysIso(iso: string, days: number): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  return formatUtcIso(new Date(Date.UTC(y ?? 0, (m ?? 1) - 1, (d ?? 1) + days)));
+}
+
+function daysBetweenIso(earlier: string, later: string): number {
+  const [y1, m1, d1] = earlier.split('-').map(Number);
+  const [y2, m2, d2] = later.split('-').map(Number);
+  const ms = Date.UTC(y2 ?? 0, (m2 ?? 1) - 1, d2 ?? 1) - Date.UTC(y1 ?? 0, (m1 ?? 1) - 1, d1 ?? 1);
+  return Math.round(ms / 86_400_000);
+}
+
+/**
+ * Statutory election kind inferred from a state's election calendar when neither the contest title,
+ * source id, nor a single-kind election label settles it. Never applied to Louisiana (whose
+ * November election is an open primary for many offices).
+ */
+export function kindFromDate(state: ResultsState, electionDate: string): ElectionKind | null {
+  if (state === 'LA' || !/^\d{4}-\d{2}-\d{2}$/u.test(electionDate)) return null;
+  const year = Number(electionDate.slice(0, 4));
+  const month = Number(electionDate.slice(5, 7));
+  const day = Number(electionDate.slice(8, 10));
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return null;
+  const even = year % 2 === 0;
+  const novDay = novemberElectionDay(year);
+  // 2 U.S.C. § 7: first Tuesday after the first Monday in November of every even-numbered year.
+  if (even && electionDate === novDay) return 'general';
+  if (state === 'TX') {
+    // Tex. Elec. Code § 41.001(a): uniform general dates (first Saturday in May; Nov general day).
+    const mayUniform = nthWeekdayOfMonth(year, 5, 6, 1);
+    if (electionDate === mayUniform || electionDate === novDay) return 'general';
+    // Tex. Elec. Code § 41.007(a): general primary on the first Tuesday in March of even years.
+    if (even && electionDate === nthWeekdayOfMonth(year, 3, 2, 1)) return 'primary';
+    // Tex. Elec. Code § 41.007(b): primary runoff on the fourth Tuesday in May of even years.
+    if (even && electionDate === nthWeekdayOfMonth(year, 5, 2, 4)) return 'primary_runoff';
+    // Tex. Elec. Code § 2.025: general runoff on a Saturday 30 to 45 days after a uniform date.
+    const dow = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+    if (dow === 6) {
+      const afterMay = daysBetweenIso(mayUniform, electionDate);
+      const afterNov = daysBetweenIso(novDay, electionDate);
+      if ((afterMay >= 30 && afterMay <= 45) || (afterNov >= 30 && afterNov <= 45)) {
+        return 'general_runoff';
+      }
+    }
+    return null;
+  }
+  if (state === 'MI') {
+    // MCL 168.641: regular dates in May (special), August (primary), November (general), and
+    // fourth Tuesday in February of presidential years (presidential primary).
+    if (electionDate === firstTuesdayAfterFirstMonday(year, 8)) return 'primary';
+    if (electionDate === firstTuesdayAfterFirstMonday(year, 5)) return 'special';
+    if (electionDate === novDay) return 'general';
+    if (year % 4 === 0 && electionDate === nthWeekdayOfMonth(year, 2, 2, 4)) return 'primary';
+    return null;
+  }
+  if (state === 'CO') {
+    // C.R.S. § 1-4-101 (even-year primary, last Tuesday in June), § 1-1-104(6.5) (coordinated
+    // November election in any year), and presidential primary (first Tuesday in March).
+    if (even && electionDate === lastWeekdayOfMonth(year, 6, 2)) return 'primary';
+    if (electionDate === novDay) return 'general';
+    if (year % 4 === 0 && electionDate === nthWeekdayOfMonth(year, 3, 2, 1)) return 'primary';
+    return null;
+  }
+  if (state === 'CT') {
+    // C.G.S. § 9-164: odd-year municipal elections in November and on the first Monday of May.
+    if (!even && (electionDate === novDay || electionDate === nthWeekdayOfMonth(year, 5, 1, 1))) {
+      return 'general';
+    }
+    return null;
+  }
+  if (state === 'MD') {
+    // Md. Election Law § 8-201: fourth Tuesday in June (gubernatorial) or April (presidential).
+    if (year % 4 === 2 && electionDate === nthWeekdayOfMonth(year, 6, 2, 4)) return 'primary';
+    if (year % 4 === 0 && electionDate === nthWeekdayOfMonth(year, 4, 2, 4)) return 'primary';
+    return null;
+  }
+  if (state === 'FL') {
+    // Fla. Stat. § 100.061: primary held 11 weeks (77 days) before the even-year general election.
+    if (even && electionDate === addDaysIso(novDay, -77)) return 'primary';
+    return null;
+  }
   return null;
 }
 
@@ -267,18 +405,24 @@ function laStatutoryKind(electionDate: string, hasParty: boolean): ElectionKind 
 
 /**
  * The kind the source gives a contest whose date has no election in the stage outputs; null when it
- * gives none. Louisiana's workbook names no election type, so a Louisiana contest without a label
- * takes the Louisiana adapter's own date rule first, then Louisiana's statutory calendar.
+ * gives none. Resolved in order: contest title (unexpired/partial term/special), source id
+ * (Maryland per-ballot exports), a clear single-kind election label, then the state's statutory
+ * date calendar (never applied to Louisiana, which keeps its own open-primary rules).
  */
 export function kindFromSource(
   state: ResultsState,
   tally: ContestTally,
   electionDate: string,
   parse: ParseContext,
+  sourceId?: StateResultsSource['id'],
 ): ElectionKind | null {
   if (state === 'NC') {
     if (NC_RUNOFF.test(tally.contestName)) return 'primary_runoff';
     return tally.partyText === null ? 'general' : 'primary';
+  }
+  // 1. Contest title: an unexpired/partial term or explicit special election title beats the ballot date.
+  if (SPECIAL_CONTEST_TITLE.test(tally.contestName)) {
+    return 'special';
   }
   // Washington's and Alaska's exports name no election: the August date is the state's top-two or
   // top-four primary, the November date its general, and any other date a special election.
@@ -305,8 +449,21 @@ export function kindFromSource(
     if (labelled !== null || tally.electionLabel !== null) return labelled;
     return hiElectionOf(electionDate);
   }
-  // Virginia and every other source name the election, or the kind is not known.
-  return kindFromLabel(tally.electionLabel);
+  // Connecticut's 2023-02-28 event holds special state House elections labeled `General` in the archive.
+  if (state === 'CT' && electionDate === '2023-02-28') {
+    return 'special';
+  }
+  // 2. Source id: Maryland publishes general and party primary ballots as separate exports, and
+  // legislature-moved primary dates (such as 2024-05-14) make the source id authoritative over date.
+  if (sourceId !== undefined) {
+    const ballot = MARYLAND_BALLOTS.get(sourceId);
+    if (ballot !== undefined) return ballot.kind;
+  }
+  // 3. Single clear election label (`Special Election` stays special regardless of date).
+  const labelled = kindFromLabel(tally.electionLabel);
+  if (labelled !== null) return labelled;
+  // 4. Statutory date calendar when the label is empty, mixed, or states no kind.
+  return kindFromDate(state, electionDate);
 }
 
 /**
@@ -573,7 +730,7 @@ export function resolveResultContest(
     return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
   }
   // A date outside the expand window, or a special election: the source says what it was.
-  const kind = kindFromSource(state, tally, electionDate, parse);
+  const kind = kindFromSource(state, tally, electionDate, parse, source?.id);
   if (kind === null) {
     return null;
   }

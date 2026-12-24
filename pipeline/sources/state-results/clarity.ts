@@ -541,6 +541,37 @@ export function clarityExportState(url: string): StateCode | null {
 }
 
 /**
+ * Extracts an election label from a county results page URL slug when `kind` is absent in the YAML
+ * (for example `.../june-13--2026--joint-run-off-election-results.html`); returns null for generic
+ * index pages.
+ */
+export function clarityLabelFromFoundOn(foundOn: string): string | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(foundOn);
+  } catch {
+    return null;
+  }
+  const segments = parsed.pathname.split('/').filter((segment) => segment !== '');
+  const tail = segments[segments.length - 1];
+  if (tail === undefined) return null;
+  const cleaned = decodeURIComponent(tail)
+    .replace(/\.(?:html?|aspx?|php|pdf)$/iu, '')
+    .replace(/[-_]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (
+    cleaned === '' ||
+    !/\b(?:special|recall|primary|run[\s-]?off|general|municipal|uniform|consolidated)\b/iu.test(
+      cleaned,
+    )
+  ) {
+    return null;
+  }
+  return cleaned;
+}
+
+/**
  * A Clarity results source: Colorado's statewide sites (`co-sos-results`) or the county sites of
  * one state (`clarity-enr`), each listed in data/clarity-elections.yaml. Contests reach offices
  * through the contest inventory. A county source downloads every listed county site of a date,
@@ -631,11 +662,20 @@ export function claritySource(
       });
     },
 
-    parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
+    async parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
       const trimmed = decodeText(raw).trimStart();
       if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
         const county = scope === 'county' ? clarityCountyFromUrl(stored.url) : null;
-        return Promise.resolve().then(() => parseClaritySummaryJson(raw, id, null, county));
+        let label: string | null = null;
+        try {
+          const entry = (await listed()).find((item) => stored.url.startsWith(item.site_url));
+          if (entry !== undefined) {
+            label = entry.kind ?? clarityLabelFromFoundOn(entry.found_on);
+          }
+        } catch {
+          label = null;
+        }
+        return parseClaritySummaryJson(raw, id, label, county);
       }
       return withZip(id, raw, async (zip) => {
         if (!zip.names.includes(DETAIL_XML)) {

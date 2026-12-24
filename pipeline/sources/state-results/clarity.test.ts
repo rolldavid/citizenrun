@@ -16,6 +16,7 @@ import {
   carriesCertifiedLabel,
   clarityCountyFromUrl,
   clarityExportState,
+  clarityLabelFromFoundOn,
   claritySource,
   currentVersionUrl,
   detailXmlUrl,
@@ -1139,6 +1140,52 @@ describe('a results source that serves several states', () => {
     );
     expect(coRead.read[0]?.tallies[0]?.jurisdictionText).toBe('Arapahoe');
     expect(njRead.read[0]?.tallies[0]?.jurisdictionText).toBe('Monmouth');
+  });
+
+  it('passes YAML kind and found_on election slug into summary.json tallies', async () => {
+    expect(
+      clarityLabelFromFoundOn(
+        'https://www.tarrantcountytx.gov/en/elections/june-13--2026--joint-run-off-election-results.html',
+      ),
+    ).toBe('june 13 2026 joint run off election results');
+    expect(
+      clarityLabelFromFoundOn(
+        'https://www.alleghenycounty.us/Government/Elections/Election-Results',
+      ),
+    ).toBeNull();
+
+    const tarrantSite = 'https://results.enr.clarityelections.com/TX/Tarrant/127500/';
+    const tarrantEntry: ClarityElection = {
+      state: 'TX',
+      county_fips: '48439',
+      election_date: '2026-06-13',
+      kind: null,
+      site_url: tarrantSite,
+      found_on:
+        'https://www.tarrantcountytx.gov/en/elections/june-13--2026--joint-run-off-election-results.html',
+      found_on_read: '2026-12-24',
+    };
+    const payload = Buffer.from(
+      JSON.stringify([{ C: 'Mayor', VF: '1', CH: ['Jane Candidate'], V: [100] }]),
+    );
+    const source = claritySource('TX', 'county', () => Promise.resolve([tarrantEntry]));
+    const tallies = await source.parseStored!(
+      {
+        dataset: 'clarity-enr-tx-2026-06-13',
+        date: '2026-06-13',
+        url: summaryJsonUrl(tarrantSite, '1'),
+        fileName: '48439-127500-summary.json',
+        key: 'cache/raw/tx-summary.json',
+        sha256: '0'.repeat(64),
+        bytes: payload.length,
+        fetchedAt: '2026-12-24T00:00:00.000Z',
+        etag: null,
+        lastModified: null,
+      },
+      new Uint8Array(payload),
+    );
+    expect(tallies[0]?.electionLabel).toBe('june 13 2026 joint run off election results');
+    expect(tallies[0]?.jurisdictionText).toBe('Tarrant');
   });
 
   it("a stored export's URL names its state", () => {
