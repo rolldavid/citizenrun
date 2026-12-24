@@ -19,6 +19,7 @@ export type LinksFakeCall =
   | { op: 'openAppSettings' }
   | { op: 'openStoreListing' }
   | { op: 'reloadOnce'; reason: ReloadReason }
+  | { op: 'loadAgain'; path: string }
   | { op: 'subscribeKeyDown' }
   | { op: 'fontsReady'; faces: readonly PageFontFace[] }
   | { op: 'followAppTarget'; href: string }
@@ -94,6 +95,11 @@ export const links: Links = {
       reloaded.add(reason);
     }
     return answer;
+  },
+  // As the phones answer; a test of the website mocks it.
+  loadAgain: (path) => {
+    calls.push({ op: 'loadAgain', path });
+    return false;
   },
   subscribeKeyDown: (listener) => {
     calls.push({ op: 'subscribeKeyDown' });

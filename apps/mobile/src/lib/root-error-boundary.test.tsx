@@ -1,16 +1,19 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { links } from '@/platform/links';
 import { linksFake } from '@/test/platform/links';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import { reportClientError } from './client-errors';
 import type * as ClientErrors from './client-errors';
+import { markNavigationReady, resetNavigationState, trackCurrentPath } from './navigation';
 import { RootErrorBoundary } from './root-error-boundary';
 import type { RootErrorFallbackProps } from './root-error-boundary';
 
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('./client-errors', async (importOriginal) => {
   const actual = await importOriginal<typeof ClientErrors>();
   return { ...actual, reportClientError: vi.fn() };
@@ -54,6 +57,8 @@ function reloadCalls(): unknown[] {
 beforeEach(() => {
   fixture.toThrow = null;
   fixture.retry = null;
+  resetRouterMock();
+  resetNavigationState();
   vi.mocked(reportClientError).mockReset();
   // React reports every caught render error on the console; the assertions below are on what rendered.
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -132,5 +137,45 @@ describe('RootErrorBoundary', () => {
     });
     expect(screen.getByTestId('fixture.child')).toBeTruthy();
     expect(screen.queryByTestId('fixture.fallback')).toBeNull();
+    expect(routerCalls).toEqual([]);
+  });
+
+  it('retry returns to the page that failed, which the new navigator does not open on', () => {
+    markNavigationReady();
+    trackCurrentPath('/office/wren-county-clerk');
+    fixture.toThrow = new TypeError('x is undefined');
+    renderBoundary();
+    trackCurrentPath('/sign-in');
+    fixture.toThrow = null;
+    act(() => {
+      fixture.retry?.();
+    });
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/office/wren-county-clerk' }]);
+  });
+
+  it('retry loads the page again from the server where its code did not come', () => {
+    const loadAgain = vi.spyOn(links, 'loadAgain').mockReturnValue(true);
+    linksFake.scriptReloadOnce('chunk_error', [false]);
+    trackCurrentPath('/office/wren-county-clerk');
+    fixture.toThrow = new ChunkLoadError('Loading chunk 3 failed.');
+    renderBoundary();
+    trackCurrentPath('/sign-in');
+    act(() => {
+      fixture.retry?.();
+    });
+    expect(loadAgain.mock.calls).toEqual([['/office/wren-county-clerk']]);
+    expect(screen.getByTestId('fixture.fallback')).toBeTruthy();
+    loadAgain.mockRestore();
+  });
+
+  it('takes the page the server drew off the fallback, and leaves it through a reload', () => {
+    const removals = () => linksFake.calls.filter((call) => call.op === 'removePublicHero');
+    linksFake.scriptReloadOnce('chunk_error', [true, false]);
+    fixture.toThrow = new ChunkLoadError('Loading chunk 3 failed.');
+    renderBoundary();
+    expect(removals()).toEqual([]);
+    cleanup();
+    renderBoundary();
+    expect(removals()).toHaveLength(1);
   });
 });

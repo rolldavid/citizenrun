@@ -63,6 +63,7 @@ export const links: Links = {
     return (await openUrl(url)) === 'opened';
   },
   reloadOnce: () => false,
+  loadAgain: () => false,
   subscribeKeyDown: () => () => undefined,
   fontsReady: () => Promise.resolve(true), // the faces are in the binary
   // The phone apps hand nothing over: the visitor is already in the app.

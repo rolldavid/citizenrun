@@ -87,7 +87,12 @@ const { links: web } = await vi.importActual<typeof WebIndex>('./index.web');
 
 const page = {
   open: vi.fn((_url: string, _target: string, _features: string): null => null),
-  location: { reload: vi.fn(), assign: vi.fn((_url: string) => undefined), href: '' },
+  location: {
+    reload: vi.fn(),
+    assign: vi.fn((_url: string) => undefined),
+    replace: vi.fn((_url: string) => undefined),
+    href: '',
+  },
 };
 
 function httpsUrl(length: number): string {
@@ -322,6 +327,13 @@ describe('links', () => {
 
     expect(web.storeListingSupported).toBe(false);
     expect(await web.openStoreListing()).toBe(false);
+  });
+
+  it('load a page again', () => {
+    expect(web.loadAgain('/office/wren-county-clerk')).toBe(true);
+    expect(page.location.replace.mock.calls).toEqual([['/office/wren-county-clerk']]);
+    expect(phone.loadAgain('/office/wren-county-clerk')).toBe(false);
+    expect(page.location.replace).toHaveBeenCalledTimes(1);
   });
 
   it('reload once', () => {

@@ -80,6 +80,10 @@ export interface Links {
   /** Web: reloads the page once per visit for this reason (D-163) and returns true; returns false when
    *  this visit already reloaded for it. Phones: returns false and does nothing. */
   reloadOnce(reason: ReloadReason): boolean;
+  /** Web: loads a page of the site again from the server, in place of the one that is open, and returns
+   *  true; for a press of the person's own, since nothing limits it. `path` is one safeInternalPath
+   *  answered. Phones: returns false and does nothing. */
+  loadAgain(path: string): boolean;
   /** Web: adds one `keydown` listener on `document`; the returned function removes it. Phones: never calls the
    *  listener and returns a function that does nothing. */
   subscribeKeyDown(listener: (event: PageKeyEvent) => void): Unsubscribe;

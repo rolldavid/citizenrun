@@ -346,6 +346,10 @@ export const links: Links = {
     window.location.reload();
     return true;
   },
+  loadAgain: (path) => {
+    window.location.replace(path);
+    return true;
+  },
   subscribeKeyDown: (listener) => {
     const handler = (event: KeyboardEvent): void => {
       if (event.isComposing) {
