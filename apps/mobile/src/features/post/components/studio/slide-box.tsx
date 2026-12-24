@@ -13,6 +13,7 @@ import { size } from '@/ui/tokens';
 
 import type { BoxPlace } from './box-geometry';
 import type { LiveBox } from './live-box';
+import { TRUE_WIDTHS } from './slide-picture';
 import { useDrawn } from './use-drawn';
 
 const PLACED: ViewStyle = { position: 'absolute', left: 0, top: 0 };
@@ -79,7 +80,7 @@ export function SlideBoxView({
     };
   }, []);
   return (
-    <Animated.View style={[PLACED, { width, height }, at]} pointerEvents="none">
+    <Animated.View style={[PLACED, TRUE_WIDTHS, { width, height }, at]} pointerEvents="none">
       <Animated.View style={fade}>
         <SlideBoxDrawing box={box} unit={points} />
       </Animated.View>

@@ -16,6 +16,10 @@ type PhotoSlide = Extract<StudioSlide, { kind: 'photo' }>;
 
 const FRAME: ViewStyle = { overflow: 'hidden' };
 const FILL: ViewStyle = { position: 'absolute', top: 0, left: 0 };
+// A browser may round the width of each letter to its pixels, and the words then run past the plate
+// that was measured for them. This draws them at their own widths. React Native's types leave the
+// property out; a phone does not read it.
+export const TRUE_WIDTHS = { textRendering: 'geometricPrecision' } as ViewStyle;
 
 /** The design of a slide as it stands, with the boxes that have words and no others. */
 export function designOf(slide: StudioSlide, ratio: SlideRatio): SlideDesign {
@@ -92,7 +96,7 @@ export function SlidePicture({
     >
       {slide.kind === 'photo' ? <CroppedPhoto slide={slide} width={width} height={height} /> : null}
       {drawn.background === null && drawn.boxes.length === 0 ? null : (
-        <View style={FILL}>
+        <View style={[FILL, TRUE_WIDTHS]}>
           <SlideDrawing design={drawn} photoHref={null} width={width} />
         </View>
       )}
