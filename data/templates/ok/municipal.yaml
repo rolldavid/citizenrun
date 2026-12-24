@@ -571,6 +571,11 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [3, 5]
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: either three (3) or five (5) trustees
+          citation: 11 O.S. § 12-102
         stagger: []
         term_years:
           value: 4
@@ -751,6 +756,11 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [3, 5]
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: either three (3) or five (5) trustees
+          citation: 11 O.S. § 12-102
         stagger: []
         term_years:
           value: 4

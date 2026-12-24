@@ -22,6 +22,11 @@ government_types:
       district_count: null
       label_pattern: null
     body_size: null
+    legal_sizes:
+      value: [3, 5, 7]
+      source_url: https://iga.in.gov/ic/2026/2026-Indiana-Code-html.zip
+      quote: '(A) three (3); (B) five (5); or (C) seven (7)'
+      citation: Ind. Code § 20-23-4-27
     stagger: []
     term_years: null
     term_limit_terms: null

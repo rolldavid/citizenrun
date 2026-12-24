@@ -168,6 +168,11 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [5, 6, 7]
+          source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+          quote: 'five, six, or seven school directors shall be elected'
+          citation: 'C.R.S. 22-31-105(1)(a)'
         stagger: []
         term_years:
           value: 4

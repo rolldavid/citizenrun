@@ -33,6 +33,11 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [3, 5]
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: 'The board shall consist of three members unless the membership is increased to five'
+          citation: 'Iowa Code § 331.201(1)'
         stagger: []
         term_years: null
         term_limit_terms: null

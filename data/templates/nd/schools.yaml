@@ -621,6 +621,11 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [5, 7, 9]
+          source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+          quote: 'must be composed of five, seven, or nine members'
+          citation: 'N.D.C.C. § 15.1-09-01'
         stagger: []
         term_years:
           value: 3

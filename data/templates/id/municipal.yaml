@@ -200,6 +200,11 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [4, 6]
+          source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH7/SECT50-701/
+          quote: a council consisting of either four (4) or six (6) members
+          citation: Idaho Code § 50-701
         stagger: []
         term_years: null
         term_limit_terms: null

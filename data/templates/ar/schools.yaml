@@ -26,6 +26,11 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [5, 7]
+          source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+          quote: 'A school district shall have a board of directors with five (5) members or seven (7) members'
+          citation: 'Ark. Code § 6-13-608'
         stagger: []
         term_years: null
         term_limit_terms: null
