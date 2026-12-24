@@ -1,3 +1,4 @@
+import { LEGAL_VERSIONS } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
   CAMERA,
@@ -179,6 +180,10 @@ type FakeOptions = {
   styleErrors?: string;
   mapSize?: { width: number; height: number };
   me?: string;
+  /** The agreements the account is asked again; the notice covers the map until none is left. */
+  consentsNeeded?: string[];
+  /** Something else lies over the map's controls. */
+  covered?: boolean;
   countOf?: (state: string, zoom: number) => number;
 };
 
@@ -196,6 +201,7 @@ function fakeBrowser(options: FakeOptions = {}) {
     headers: Record<string, string>;
     data?: string;
   }[] = [];
+  const needed = new Set(options.consentsNeeded ?? []);
   let clockMs = 0;
   let closed = false;
   let writes = 0;
@@ -219,6 +225,9 @@ function fakeBrowser(options: FakeOptions = {}) {
     },
     waitForSelector: () => Promise.resolve(null),
     click: (selector) => {
+      if (needed.size > 0 || options.covered === true) {
+        return Promise.reject(new Error('page.click: Timeout 30000ms exceeded.'));
+      }
       presses.push(selector);
       if (selector.includes('near-me')) {
         documentFix ??= geolocations.at(-1) ?? null;
@@ -265,12 +274,19 @@ function fakeBrowser(options: FakeOptions = {}) {
           ...(init.data === undefined ? {} : { data: init.data }),
         });
         const path = new URL(url).pathname;
+        if (path === '/v1/me/consents') {
+          needed.delete((JSON.parse(init.data ?? '{}') as { kind: string }).kind);
+        }
         const body =
           path === '/v1/auth/email/start'
             ? { pendingToken: 'p'.repeat(43) }
             : path === '/v1/auth/email/verify'
               ? { token: null, created: false }
-              : { email: 'perf_01@example.test', onboardingStep: options.me ?? 'done' };
+              : {
+                  email: 'perf_01@example.test',
+                  onboardingStep: options.me ?? 'done',
+                  consents: { needed: [...needed] },
+                };
         return Promise.resolve({
           status: () => 200,
           text: () => Promise.resolve(JSON.stringify(body)),
@@ -395,6 +411,7 @@ describe('main', () => {
       'POST /v1/auth/email/start',
       'POST /v1/auth/email/verify',
       'GET /v1/me',
+      'GET /v1/me',
     ]);
     for (const request of fake.requests) {
       expect(request.headers['X-OS-Client']).toBe('web');
@@ -429,6 +446,30 @@ describe('main', () => {
       expect(at11?.features).toBe(countFor(point.state, 11));
     }
     expect(h.printed[1]?.split(' ').slice(1)).not.toEqual(h.printed[0]?.split(' ').slice(1));
+  });
+
+  it('agrees to documents asked again before it opens the map', async () => {
+    const fake = fakeBrowser({ consentsNeeded: ['terms', 'privacy_policy'] });
+    const h = harness(fake);
+    expect(await main(ARGS, h.deps)).toBe(0);
+    const sent = fake.requests
+      .filter((r) => new URL(r.url).pathname === '/v1/me/consents')
+      .map((r): unknown => JSON.parse(r.data ?? '{}'));
+    expect(sent).toEqual([
+      { kind: 'terms', version: LEGAL_VERSIONS.terms, granted: true },
+      { kind: 'privacy_policy', version: LEGAL_VERSIONS.privacy_policy, granted: true },
+    ]);
+  });
+
+  it('a covered control fails the view and is no figure over the limit', async () => {
+    const fake = fakeBrowser({ covered: true });
+    const h = harness(fake);
+    expect(await main(ARGS, h.deps)).toBe(4);
+    expect(h.printed.at(-1)).toBe(
+      'map-features: the control for NC zoom 11 could not be pressed within 30 s',
+    );
+    expect(h.written.size).toBe(0);
+    expect(fake.closed()).toBe(true);
   });
 
   it('a view that never settles fails', async () => {
