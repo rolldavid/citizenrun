@@ -10,6 +10,8 @@ export * from './text/index.ts';
 export * from './web/index.ts';
 export { encodeQr } from './web/qr.ts';
 // Server only: the preview and share images; off the app entry (D-974).
+export { isProfileOnlyLicense, shareAlikeLicense } from './web/photo-licenses.ts';
+export type { PhotoLicense } from './web/photo-licenses.ts';
 export { isPreviewSafeLicense, PREVIEW_SAFE_LICENSES } from './web/preview-licenses.ts';
 export { isProfileOnlyLicense } from './web/profile-licenses.ts';
 export type * from './email/types.ts';
