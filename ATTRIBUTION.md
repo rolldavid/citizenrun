@@ -185,4 +185,3 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - West Virginia State Tax Division: https://tax.wv.gov/
 - City of Bloomington: https://data.bloomington.in.gov/
 - City of Baton Rouge and Parish of East Baton Rouge: https://data.brla.gov/
-- State of Michigan DTMB Center for Shared Solutions: https://gisagocss.state.mi.us/

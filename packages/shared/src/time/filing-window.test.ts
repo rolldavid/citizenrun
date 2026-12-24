@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { eachZone } from '../testing/zones.ts';
+import { filingWindowState } from './filing-window.ts';
 import {
   NOT_SET_POLLING_LOOKBACK_DAYS,
   effectiveOpeningDate,
-  filingWindowState,
   openingKnown,
-} from './filing-window.ts';
+} from './opening-schedule.ts';
 import type { FilingWindowInput, FilingWindowState } from './filing-window.ts';
 
 const NEW_YORK_TRACK: FilingWindowInput = {

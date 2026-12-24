@@ -179,5 +179,4 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'West Virginia State Tax Division', url: 'https://tax.wv.gov/' },
   { name: 'City of Bloomington', url: 'https://data.bloomington.in.gov/' },
   { name: 'City of Baton Rouge and Parish of East Baton Rouge', url: 'https://data.brla.gov/' },
-  { name: 'State of Michigan DTMB Center for Shared Solutions', url: 'https://gisagocss.state.mi.us/' },
 ] as const;

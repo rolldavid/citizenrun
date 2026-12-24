@@ -80,12 +80,7 @@ export { SOURCE_CREDITS } from './legal/source-credits.ts';
 export * from './num/index.ts';
 export { FALLBACK_TIME_ZONE, daysUntil, localDateTimeIn } from './time/days-until.ts';
 export type { LocalDateTime } from './time/days-until.ts';
-export {
-  NOT_SET_POLLING_LOOKBACK_DAYS,
-  effectiveOpeningDate,
-  filingWindowState,
-  openingKnown,
-} from './time/filing-window.ts';
+export { filingWindowState } from './time/filing-window.ts';
 export type { FilingWindowInput, FilingWindowState, OpeningBasis } from './time/filing-window.ts';
 export { impactLevel } from './scoring/impact-level.ts';
 export type { ImpactLevel } from './scoring/impact-level.ts';
