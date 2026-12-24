@@ -1,0 +1,144 @@
+import { describe, expect, it } from 'vitest';
+import { rulesFor } from '../index.ts';
+import type { OfficeRef } from '../types.ts';
+
+function baseOffice(overrides: Partial<OfficeRef>): OfficeRef {
+  return {
+    state: 'IN',
+    templateKey: 'town-clerk-treasurer',
+    officeTypeId: 'city-officer',
+    jurisdictionKind: 'city',
+    jurisdictionKey: null,
+    countyGeoid: null,
+    partisan: true,
+    schedule: 'in_muni_town',
+    trackSet: 'in_muni_town_partisan',
+    staggerGroup: null,
+    termYears: 4,
+    payAnnualCents: null,
+    population: 2000,
+    derivedCycle: null,
+    ...overrides,
+  };
+}
+
+describe('verified local election-year schedules', () => {
+  it('moves proven Minnesota November towns off March and uses the November filing window', () => {
+    const mn = rulesFor('MN');
+    expect(mn).not.toBeNull();
+    const novTown = baseOffice({
+      state: 'MN',
+      templateKey: 'town-supervisors',
+      officeTypeId: 'township-board',
+      jurisdictionKind: 'township',
+      jurisdictionKey: 'census:128974',
+      partisan: false,
+      schedule: 'mn_muni_town_march',
+      trackSet: 'mn_muni_town',
+      termYears: 4,
+    });
+    expect(mn?.contests({ office: novTown, year: 2027 })).toEqual([]);
+    const contests2028 = mn?.contests({ office: novTown, year: 2028 }) ?? [];
+    expect(contests2028.map((c) => c.date)).toEqual(['2028-11-07']);
+    const tracks = mn?.filingTracks({
+      office: novTown,
+      contest: { date: '2028-11-07', kind: 'general', party: null },
+    });
+    // 112 to 98 days before 2028-11-07 -> July/August window, not January.
+    expect(tracks?.[0]?.closesOn.value.slice(0, 7)).toBe('2028-08');
+  });
+
+  it('fixes Indiana town clerk-treasurer even-year general cycles and dates prosecutors and county officers', () => {
+    const indiana = rulesFor('IN');
+    expect(indiana).not.toBeNull();
+    // Zanesville town votes for clerk-treasurer on the 2026/2030 cycle, not 2027.
+    const zanesville = baseOffice({
+      state: 'IN',
+      templateKey: 'town-clerk-treasurer',
+      jurisdictionKey: 'census:125993',
+      schedule: 'in_muni_town',
+      trackSet: 'in_muni_town_partisan',
+    });
+    expect(indiana?.contests({ office: zanesville, year: 2027 })).toEqual([]);
+    expect(indiana?.contests({ office: zanesville, year: 2030 }).map((c) => c.date)).toEqual([
+      '2030-11-05',
+    ]);
+
+    const prosecutor = baseOffice({
+      state: 'IN',
+      templateKey: 'prosecuting-attorney',
+      officeTypeId: 'district-attorney',
+      jurisdictionKind: 'county',
+      schedule: 'in_county_cycle',
+      trackSet: 'in_county_partisan',
+    });
+    expect(indiana?.contests({ office: prosecutor, year: 2028 })).toEqual([]);
+    expect(indiana?.contests({ office: prosecutor, year: 2030 }).map((c) => c.date)).toContain(
+      '2030-11-05',
+    );
+  });
+
+  it('dates Illinois ward alderpersons and verified municipal executive cycles', () => {
+    const il = rulesFor('IL');
+    expect(il).not.toBeNull();
+    const alderpersonEntry = 'city-alderpersons-to-3000-a';
+    const aldA = baseOffice({
+      state: 'IL',
+      templateKey: alderpersonEntry,
+      officeTypeId: 'city-council',
+      schedule: 'il_consolidated',
+      trackSet: 'il_nonpartisan',
+    });
+    expect(il?.contests({ office: aldA, year: 2027 })).toEqual([]);
+    expect(il?.contests({ office: aldA, year: 2029 }).map((c) => c.date)).toEqual(['2029-04-03']);
+
+    const cairoMayor = baseOffice({
+      state: 'IL',
+      templateKey: 'mayor',
+      officeTypeId: 'mayor',
+      jurisdictionKey: 'census:162175',
+      schedule: 'il_consolidated',
+      trackSet: 'il_nonpartisan',
+    });
+    expect(il?.contests({ office: cairoMayor, year: 2027 }).map((c) => c.date)).toEqual([
+      '2027-04-06',
+    ]);
+    expect(il?.contests({ office: cairoMayor, year: 2029 })).toEqual([]);
+  });
+
+  it('dates Pennsylvania county row offices and borough mayors with exceptions together', () => {
+    const pa = rulesFor('PA');
+    expect(pa).not.toBeNull();
+    const adamsSheriff = baseOffice({
+      state: 'PA',
+      templateKey: 'sheriff',
+      officeTypeId: 'sheriff',
+      jurisdictionKind: 'county',
+      jurisdictionKey: 'census:173713',
+      schedule: 'pa_county_municipal',
+      trackSet: 'pa_county_partisan',
+    });
+    expect(pa?.contests({ office: adamsSheriff, year: 2027 })).toEqual([]);
+    expect(pa?.contests({ office: adamsSheriff, year: 2029 }).map((c) => c.date)).toContain(
+      '2029-11-06',
+    );
+  });
+
+  it('dates Ohio village mayors on 2027 outside Cuyahoga while honoring 2025/2029 exceptions', () => {
+    const oh = rulesFor('OH');
+    expect(oh).not.toBeNull();
+    const defaultVillage = baseOffice({
+      state: 'OH',
+      templateKey: 'village-mayor',
+      officeTypeId: 'mayor',
+      jurisdictionKey: 'census:999999',
+      countyGeoid: '39001',
+      schedule: 'oh_municipal_general',
+      trackSet: 'oh_nonpartisan',
+    });
+    expect(oh?.contests({ office: defaultVillage, year: 2027 }).map((c) => c.date)).toEqual([
+      '2027-11-02',
+    ]);
+    expect(oh?.contests({ office: defaultVillage, year: 2029 })).toEqual([]);
+  });
+});

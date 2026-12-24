@@ -9,6 +9,7 @@
 // exception (D-330): the state default is given.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { PA_MUNI_FIRST_YEAR } from './cycle-data.ts';
 import { paCountyCertification } from '../statutory-certification.ts';
 import {
   TUESDAY,
@@ -109,9 +110,18 @@ function contests(input: {
   if (input.office.schedule !== PA_MUNI_REGULAR) {
     throw new RangeError(`pa municipal: unknown schedule ${input.office.schedule}`);
   }
-  const { year } = input;
+  const { office, year } = input;
   if (!isMunicipalYear(year)) {
     return [];
+  }
+  if (office.templateKey === 'philadelphia-council-district' && (year - 1991) % 4 !== 0) {
+    return [];
+  }
+  if (office.jurisdictionKey != null) {
+    const first = PA_MUNI_FIRST_YEAR.get(`${office.jurisdictionKey}|${office.templateKey}`);
+    if (first !== undefined && (year - first) % 4 !== 0) {
+      return [];
+    }
   }
   const primary = municipalPrimaryDate(year);
   return [

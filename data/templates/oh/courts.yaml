@@ -6870,7 +6870,11 @@ government_types:
       source_url: https://codes.ohio.gov/ohio-revised-code/section-2101.02
       quote: Every six years, in each county having a separate judge of the probate division of the court of common pleas, one probate judge shall be elected who is qualified as required by section 2301.01 of the Revised Code.
       citation: R.C. 2101.02
-    stagger: []
+    stagger:
+    - group: A
+      seats: 1
+      every: 6
+      first: 2026
     term_years:
       value: 6
       source_url: https://codes.ohio.gov/ohio-revised-code/section-2101.02

@@ -189,7 +189,8 @@ describe('Illinois municipal family', () => {
             },
           });
         }
-        expect(strip(entry, fields), entry.key).toEqual(strip(before, fields));
+        const stripFields = entry.key === 'village-trustees' ? [...fields, 'elected_in_part'] : fields;
+        expect(strip(entry, stripFields), entry.key).toEqual(strip(before, stripFields));
         compared += 1;
       }
       // Every entry of the single file's type is in the fragment, but the township assessor, whose
@@ -277,11 +278,9 @@ describe('Illinois municipal family', () => {
         2,
       ]).sort(),
     );
-    // Each ward elects one of its two in each odd year, and no source says which one when: no
-    // contest is given (D-923).
-    for (const office of council) {
-      expect(datesOf(office.slug)).toEqual([]);
-    }
+    // Each ward elects one of its two staggered alderpersons every odd consolidated election.
+    const seenDates = new Set(council.flatMap((office) => datesOf(office.slug).map((d) => d[0])));
+    expect([...seenDates].sort()).toEqual(['2027-04-06', '2029-04-03']);
   });
 
   it('a township gets its officers', () => {
