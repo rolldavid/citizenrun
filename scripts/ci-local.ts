@@ -1832,6 +1832,20 @@ async function gitHead(root: string, env: Env): Promise<string> {
   }
 }
 
+/**
+ * Starts the compose stack with `up`, a second time when the first fails: two runs starting together
+ * can remove each other's one-shot init container, and the second start finds the stack settled.
+ */
+export async function startCompose(up: () => Promise<{ code: number }>): Promise<boolean> {
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const result = await up().catch(() => ({ code: 1 }));
+    if (result.code === 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
 async function main(argv: readonly string[]): Promise<number> {
   let args: CiLocalArgs;
   let jobs: CiJob[];
@@ -1856,12 +1870,10 @@ async function main(argv: readonly string[]): Promise<number> {
 
   const ctx: JobContext = { root, base: args.base, updateSnapshots: args.updateSnapshots, env };
   const records: JobRecord[] = [];
-  const compose = await run('docker', ['compose', 'up', '-d', '--wait'], {
-    cwd: root,
-    env,
-    inherit: true,
-  }).catch(() => ({ code: 1 }));
-  if (compose.code !== 0) {
+  const stackUp = await startCompose(() =>
+    run('docker', ['compose', 'up', '-d', '--wait'], { cwd: root, env, inherit: true }),
+  );
+  if (!stackUp) {
     process.stderr.write('ci-local: docker compose up -d --wait failed\n');
     return 1;
   }
