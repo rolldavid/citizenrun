@@ -36,6 +36,7 @@ type HistoryStepListener = (step: HistoryStep) => boolean;
 const calls: LinksFakeCall[] = [];
 const keyListeners = new Set<KeyListener>();
 const historyStepListeners = new Set<HistoryStepListener>();
+const backHolds: (() => void)[] = [];
 const reloaded = new Set<ReloadReason>();
 const scriptedReloads = new Map<ReloadReason, boolean[]>();
 const state: {
@@ -141,6 +142,13 @@ export const links: Links = {
       historyStepListeners.delete(listener);
     };
   },
+  holdBack: (onBack) => {
+    backHolds.push(onBack);
+    return () => {
+      const at = backHolds.indexOf(onBack);
+      if (at !== -1) backHolds.splice(at, 1);
+    };
+  },
 };
 
 export const linksFake = {
@@ -160,6 +168,12 @@ export const linksFake = {
       if (listener(step)) return true;
     }
     return false;
+  },
+  /** The system's Back: runs the newest hold and answers whether one took it. */
+  pressBack: (): boolean => {
+    const onBack = backHolds.at(-1);
+    onBack?.();
+    return onBack !== undefined;
   },
   setAppSettingsSupported: (value: boolean): void => {
     state.appSettingsSupported = value;
@@ -211,6 +225,7 @@ export const linksFake = {
     calls.length = 0;
     keyListeners.clear();
     historyStepListeners.clear();
+    backHolds.length = 0;
     reloaded.clear();
     scriptedReloads.clear();
     state.appSettingsSupported = true;
