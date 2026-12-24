@@ -86,7 +86,11 @@ import {
 import { combineEntries, logUnionMismatches, queueKey, readQueue, writeQueue } from './queue.ts';
 import type { QueueEntry, QueueRef, QueueUnionMismatchSample } from './queue.ts';
 import { mergeIncoming } from './queue.ts';
+import { retryableFindingsStale } from './unit-versions.ts';
 import { appendAll } from '../lib/arrays.ts';
+
+/** Bounded parallel processing of page items in one batch. */
+export const PAGE_COLLECT_CONCURRENCY = 16;
 
 export type CollectDeps = {
   readonly ai: AiClient;
@@ -100,6 +104,12 @@ export type CollectDeps = {
   readonly categoryFiles?: () => Promise<CategoryFiles>;
   /** SUMMARY_BANNED_TERMS for a position summary batch; built from data/parties.yaml when absent. */
   readonly summaryBannedTerms?: () => Promise<readonly string[]>;
+  /** Maximum concurrent page item collections; defaults to PAGE_COLLECT_CONCURRENCY (16). */
+  readonly pageConcurrency?: number;
+  /** Wall-clock budget in minutes; stops starting new batches and defers rebuilds once exceeded. */
+  readonly budgetMinutes?: number | null;
+  /** Clock in milliseconds for budget checks; defaults to Date.now. */
+  readonly clock?: () => number;
 };
 
 export type CollectReport = {
@@ -111,6 +121,7 @@ export type CollectReport = {
   readonly passB: number;
   readonly adopted: number;
   readonly states: readonly string[];
+  readonly stopped: 'time_budget' | null;
   readonly exitCode: 0 | 1;
 };
 
@@ -324,7 +335,7 @@ async function passBWanted(
   findings: readonly Finding[],
 ): Promise<boolean> {
   const b = await readFindings(bucket, textSha256, 'B');
-  if (b === null) {
+  if (b === null || retryableFindingsStale(b)) {
     return true;
   }
   const keyOf = new Map(refs.map((ref) => [ref.ref, ref.key]));
@@ -394,12 +405,35 @@ type FoundReservation = {
   readonly settled: boolean;
 };
 
+/** Unique append-only ledger object run id for the Nth flush of a month in one run. */
+function ledgerRunId(runId: string, seq: number): string {
+  if (seq === 1) {
+    return runId;
+  }
+  const suffix = `-b${String(seq)}`;
+  return `${runId.slice(0, 60 - suffix.length)}${suffix}`;
+}
+
+/** Next attempt number for a retryable (`truncated` or `invalid`) findings file. */
+async function nextRetryAttempt(
+  bucket: DataBucket,
+  textSha256: string,
+  pass: 'A' | 'B',
+): Promise<number> {
+  const previous = await readFindings(bucket, textSha256, pass);
+  if (previous === null) {
+    return 1;
+  }
+  return Math.min(10, (previous.attempt ?? 1) + 1);
+}
+
 /** The ledger of the months collect reads and writes: objects, reservations and sessions. */
 class CollectLedger {
   readonly #ctx: RunContext;
   readonly #cap: number;
   readonly #objects = new Map<string, readonly LedgerObject[]>();
   readonly #sessions = new Map<string, LedgerSession>();
+  readonly #flushSeq = new Map<string, number>();
   readonly #settledNow = new Set<string>();
   readonly #reservations = new Map<string, FoundReservation>();
   settledMicroUsd = 0;
@@ -441,14 +475,16 @@ class CollectLedger {
   async session(month: string): Promise<LedgerSession> {
     let session = this.#sessions.get(month);
     if (session === undefined) {
+      const seq = (this.#flushSeq.get(month) ?? 0) + 1;
+      const objects = await this.load(month);
       session = new LedgerSession({
-        runId: this.#ctx.runId,
+        runId: ledgerRunId(this.#ctx.runId, seq),
         workflow: 'ai-collect',
         now: this.#ctx.now,
         capMicroUsd: this.#cap,
-        state: monthState(await this.load(month)),
+        state: monthState(objects),
         labelsCapMicroUsd: null,
-        labelsState: monthState(await this.load(month), 'labels'),
+        labelsState: monthState(objects, 'labels'),
         newId,
       });
       this.#sessions.set(month, session);
@@ -499,15 +535,34 @@ class CollectLedger {
     this.settledMicroUsd += microUsd;
   }
 
-  /** Each month's object, then the month totals last (PIPE-ai-ledger). */
-  async writeObjects(): Promise<readonly string[]> {
+  /** Writes pending ledger objects for the current batch and resets sessions for the next batch. */
+  async flushBatch(): Promise<readonly string[]> {
     const written: string[] = [];
     for (const [month, session] of [...this.#sessions].sort((a, b) => byString(a[0], b[0]))) {
       const object = session.toObject();
       if (object !== null) {
         await writeLedgerObject(this.#ctx.bucket, month, object);
+        this.#flushSeq.set(month, (this.#flushSeq.get(month) ?? 0) + 1);
+        const existing = this.#objects.get(month) ?? [];
+        this.#objects.set(month, [...existing, object]);
+        const settledIds = new Set<string>();
+        for (const entry of object.entries) {
+          if (entry.kind === 'settle') settledIds.add(entry.reservation_id);
+          if (entry.kind === 'reserve') {
+            const key = JSON.stringify([entry.batch_id, entry.custom_id]);
+            if (!this.#reservations.has(key)) {
+              this.#reservations.set(key, { month, entry, settled: false });
+            }
+          }
+        }
+        for (const [key, res] of this.#reservations) {
+          if (settledIds.has(res.entry.reservation_id)) {
+            this.#reservations.set(key, { ...res, settled: true });
+          }
+        }
         written.push(month);
       }
+      this.#sessions.delete(month);
     }
     return written;
   }
@@ -642,10 +697,229 @@ async function recheckedStates(ctx: RunContext): Promise<string[]> {
   return states;
 }
 
-/** PIPE-ai-runner "Collect", steps 1 to 5, in order. */
+/** Merges newly re-queued and pass B entries into the page queue. */
+async function flushPageQueue(
+  bucket: DataBucket,
+  log: Logger,
+  toQueue: readonly QueueEntry[],
+): Promise<void> {
+  if (toQueue.length === 0) return;
+  const queue = new Map((await readQueue(bucket)).map((entry) => [queueKey(entry), entry]));
+  const mismatches: QueueUnionMismatchSample[] = [];
+  for (const entry of toQueue) {
+    const key = queueKey(entry);
+    const existing = queue.get(key);
+    if (existing === undefined) {
+      queue.set(key, entry);
+      continue;
+    }
+    const combined = combineEntries(existing, entry);
+    if (combined.kind === 'union') {
+      queue.set(key, combined.entry);
+    } else if (combined.kind === 'mismatch') {
+      mismatches.push(combined.sample);
+    }
+  }
+  logUnionMismatches(log, 'collect', mismatches);
+  await writeQueue(bucket, [...queue.values()]);
+}
+
+type CollectedPageItem = {
+  readonly usage: AiUsage;
+  readonly microUsd: number;
+  readonly missingResult: boolean;
+  readonly textMissing: boolean;
+  readonly requeue: readonly QueueEntry[];
+  readonly passB: QueueEntry | null;
+};
+
+/** Collects one page extraction item (writing findings and preparing queue/settlement data). */
+async function collectPageItem(
+  ctx: RunContext,
+  manifest: Extract<CollectManifest, { readonly purpose: 'extract' | 'calibration' }>,
+  batchId: string,
+  item: Extract<CollectManifest, { readonly purpose: 'extract' | 'calibration' }>['items'][number],
+  result: BatchResultLine | undefined,
+  nextMonth: string,
+  officeRefsFor: (state: string) => Promise<ReadonlyMap<string, OfficeRefRow>>,
+): Promise<CollectedPageItem> {
+  const { bucket } = ctx;
+  const entry = item.entry;
+  const base = {
+    text_sha256: item.text_sha256,
+    pass: item.pass,
+    url: entry.url,
+    state: entry.state,
+    jurisdiction_keys: entry.jurisdiction_keys,
+    refs: item.refs,
+    fields: item.fields,
+    content: entry.content,
+    batch_id: batchId,
+    custom_id: item.custom_id,
+    model: AI_MODEL,
+    prompt_version: item.prompt_version ?? manifest.prompt_versions[item.pass],
+    collected_at: ctx.now.toISOString(),
+  };
+  if (result === undefined || result.type !== 'succeeded') {
+    return {
+      usage: ZERO_USAGE,
+      microUsd: 0,
+      missingResult: result === undefined,
+      textMissing: false,
+      requeue: [result?.type === 'expired' ? { ...entry, resubmit: true } : entry],
+      passB: null,
+    };
+  }
+  const outcome = result.outcome;
+  const cost = costMicroUsd(AI_MODEL, 'batch', outcome.usage);
+  if (outcome.kind === 'refusal') {
+    await writeFindings(bucket, { ...base, status: 'no_value', findings: [], dropped: {} });
+    return {
+      usage: outcome.usage,
+      microUsd: cost,
+      missingResult: false,
+      textMissing: false,
+      requeue: [],
+      passB: null,
+    };
+  }
+  if (outcome.kind === 'other_stop') {
+    const attempt = await nextRetryAttempt(bucket, item.text_sha256, item.pass);
+    await writeFindings(bucket, { ...base, status: 'invalid', findings: [], dropped: {}, attempt });
+    return {
+      usage: outcome.usage,
+      microUsd: cost,
+      missingResult: false,
+      textMissing: false,
+      requeue: [],
+      passB: null,
+    };
+  }
+  if (outcome.kind === 'max_tokens') {
+    const attempt = await nextRetryAttempt(bucket, item.text_sha256, item.pass);
+    await writeFindings(bucket, {
+      ...base,
+      status: 'truncated',
+      findings: [],
+      dropped: {},
+      attempt,
+    });
+    const requeue: QueueEntry[] = [];
+    let textMissing = false;
+    if (item.pass === 'A' && entry.content === 'text') {
+      const text = await readStoredText(ctx, item.text_sha256);
+      if (text === null) {
+        textMissing = true;
+      } else {
+        for (const half of splitAtMiddle(text)) {
+          if (half === '') continue;
+          const sha = await storeText(bucket, half);
+          requeue.push({
+            text_sha256: sha,
+            pass: 'A',
+            url: entry.url,
+            state: entry.state,
+            jurisdiction_keys: [...entry.jurisdiction_keys],
+            refs: [...item.refs],
+            fields: [...item.fields],
+            urgency_days: entry.urgency_days,
+            population: entry.population,
+            est_input_tokens: estimateExtractionTokens(
+              textPage(entry, item.refs, item.fields, half, ctx.today),
+            ),
+            enqueued_at: ctx.now.toISOString(),
+            content: 'text',
+            not_before: nextMonth,
+          });
+        }
+      }
+    }
+    return {
+      usage: outcome.usage,
+      microUsd: cost,
+      missingResult: false,
+      textMissing,
+      requeue,
+      passB: null,
+    };
+  }
+  let text: string | null = null;
+  let textMissing = false;
+  if (entry.content === 'text') {
+    text = await readStoredText(ctx, item.text_sha256);
+    if (text === null) {
+      // Grounding reads only the text that was sent; without it nothing grounds.
+      textMissing = true;
+      text = '';
+    }
+  }
+  const refs = extractionRefs(item.refs);
+  const parsed =
+    item.pass === 'A'
+      ? parseExtraction(outcome, allowedFieldKeys(refs, item.fields))
+      : parseSecondPass(
+          outcome,
+          secondPassKeys(entry, await readFindings(bucket, item.text_sha256, 'A')),
+        );
+  const kept =
+    parsed.kind === 'invalid'
+      ? { findings: [], dropped: {} }
+      : keptFindings(parsed, item.pass, text, {
+          today: ctx.today,
+          refsByRef: new Map(item.refs.map((ref) => [ref.ref, ref])),
+          officeRefs: await officeRefsFor(entry.state),
+        });
+  const status = parsed.kind === 'invalid' ? 'invalid' : 'ok';
+  if (status === 'invalid') {
+    const attempt = await nextRetryAttempt(bucket, item.text_sha256, item.pass);
+    await writeFindings(bucket, {
+      ...base,
+      status,
+      findings: kept.findings,
+      dropped: kept.dropped,
+      attempt,
+    });
+  } else {
+    await writeFindings(bucket, {
+      ...base,
+      status,
+      findings: kept.findings,
+      dropped: kept.dropped,
+    });
+  }
+  let passB: QueueEntry | null = null;
+  if (
+    status === 'ok' &&
+    item.pass === 'A' &&
+    entry.content === 'text' &&
+    text !== null &&
+    (await passBWanted(bucket, item.text_sha256, item.refs, kept.findings))
+  ) {
+    // Native PDFs get no pass B: scanned documents are not citable.
+    passB = passBEntry(entry, kept.findings, text, ctx.now);
+  }
+  return {
+    usage: outcome.usage,
+    microUsd: cost,
+    missingResult: false,
+    textMissing,
+    requeue: [],
+    passB,
+  };
+}
+
+/** Collects ended batches in bounded parallel, checkpointing after each batch with a time budget. */
 export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<CollectReport> {
   const { bucket, log } = ctx;
   const { ai } = deps;
+  const clock = deps.clock ?? Date.now;
+  const startedAtMs = clock();
+  const deadline =
+    deps.budgetMinutes === undefined || deps.budgetMinutes === null
+      ? null
+      : startedAtMs + deps.budgetMinutes * 60_000;
+  const pageConcurrency = Math.max(1, deps.pageConcurrency ?? PAGE_COLLECT_CONCURRENCY);
+
   await mergeIncoming(bucket, log);
   const orphans = await adoptOrphans(ctx, ai);
 
@@ -657,26 +931,29 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
   await ledger.load(thisMonth);
   await ledger.load(lastMonth);
 
-  const officeRefs = new Map<string, ReadonlyMap<string, OfficeRefRow>>();
-  const officeRefsFor = async (state: string) => {
+  const officeRefs = new Map<string, Promise<ReadonlyMap<string, OfficeRefRow>>>();
+  const officeRefsFor = (state: string) => {
     let refs = officeRefs.get(state);
     if (refs === undefined) {
-      refs = await officeRefsOf(ctx, state);
+      refs = officeRefsOf(ctx, state);
       officeRefs.set(state, refs);
     }
     return refs;
   };
 
-  const toQueue: QueueEntry[] = [];
-  const toLabelQueue: LabelQueueEntry[] = [];
+  const retryKey = 'pipeline-state/ai/extract-retries.json';
+  const retrySchema = z.array(StateCodeSchema);
+  const existingRetries = await bucket.getJson(retryKey, retrySchema);
+  const pendingRetries = new Set<string>(existingRetries ?? []);
+  let retriesWritten = existingRetries !== null && existingRetries.length > 0;
+
   let labelItems = 0;
+  let labelsQueuedAdded = 0;
   let minutesItems = 0;
   let donorItems = 0;
   let summaryItems = 0;
   let summariesWritten = 0;
   let bannedTerms: readonly string[] | null = null;
-  let donors: DonorCollector | null = null;
-  const processed: string[] = [];
   const touched = new Set<string>();
   let ended = 0;
   let open = 0;
@@ -685,10 +962,65 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
   let passB = 0;
   let missingResults = 0;
   let textMissing = 0;
+  let stopped: 'time_budget' | null = null;
   let exitCode: 0 | 1 = 0;
   const nextMonth = firstOfNextMonth(ctx.now);
 
-  for (const batchId of await listOpenMarkers(bucket)) {
+  const checkpointBatch = async (
+    batchId: string,
+    opts: {
+      readonly pageQueue?: readonly QueueEntry[];
+      readonly labelQueue?: readonly LabelQueueEntry[];
+      readonly touchedStates?: ReadonlySet<string>;
+      readonly donors?: DonorCollector | null;
+    } = {},
+  ) => {
+    if (opts.pageQueue !== undefined && opts.pageQueue.length > 0) {
+      await flushPageQueue(bucket, log, opts.pageQueue);
+    }
+    if (opts.labelQueue !== undefined && opts.labelQueue.length > 0) {
+      const added = await enqueueLabels(bucket, opts.labelQueue);
+      labelsQueuedAdded += added.added;
+    }
+    if (opts.donors !== undefined && opts.donors !== null) {
+      await opts.donors.finish();
+    }
+    if (opts.touchedStates !== undefined && opts.touchedStates.size > 0) {
+      let addedState = false;
+      for (const state of opts.touchedStates) {
+        if (!pendingRetries.has(state)) {
+          pendingRetries.add(state);
+          addedState = true;
+        }
+      }
+      if (addedState || !retriesWritten) {
+        await bucket.putJson(retryKey, [...pendingRetries].sort(byString), retrySchema);
+        retriesWritten = true;
+      }
+    }
+    const months = await ledger.flushBatch();
+    await bucket.delete([bucketKeys.aiBatchOpen(batchId)]);
+    for (const month of months) {
+      await writeMonthTotal(
+        bucket,
+        month,
+        ctx.now,
+        labelsCapOf(ctx.env),
+        log,
+        donorsCapOf(ctx.env),
+        minutesCapOf(ctx.env),
+        summariesCapOf(ctx.env),
+      );
+    }
+  };
+
+  const openMarkers = await listOpenMarkers(bucket);
+  for (const [index, batchId] of openMarkers.entries()) {
+    if (deadline !== null && clock() >= deadline) {
+      stopped = 'time_budget';
+      open += openMarkers.length - index;
+      break;
+    }
     const info = await ai.retrieveBatch(batchId);
     if (info.status !== 'ended') {
       open += 1;
@@ -702,8 +1034,6 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
     }
     const raw = orphans.results.get(batchId) ?? (await rawBatchResults(ai, batchId));
     if (manifest.purpose === 'summaries') {
-      // PIPE-ai-summary: the results stored as received, then each answer verified into its
-      // findings file and settled on the `summaries` line.
       const summaryLines = summaryResultLines(log, raw);
       await writeSummaryResults(bucket, batchId, summaryLines);
       ended += 1;
@@ -727,19 +1057,17 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
           'summaries',
         );
       }
-      processed.push(batchId);
+      await checkpointBatch(batchId);
       continue;
     }
-    // Collect step 2: the results are stored as received before any findings file is written. A
-    // donor batch's answers quote private texts (12b invariant 6), so they are not stored.
+    // Store results before writing findings; donor batches skip raw storage because answers quote private texts.
     const lines = batchResultLines(log, batchId, raw);
     if (manifest.purpose !== 'donors') await writeBatchResults(bucket, batchId, lines);
     const byCustomId = new Map(lines.map((line) => [line.customId, line]));
     ended += 1;
 
     if (manifest.purpose === 'donors') {
-      // PIPE-money-categories: grounded into the cache, settled on the `donors` line.
-      donors ??= await DonorCollector.open(
+      const donors = await DonorCollector.open(
         ctx,
         await (deps.categoryFiles ?? (() => loadCategoryFiles()))(),
       );
@@ -751,14 +1079,12 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
         const settle = donors.item(manifest, item, result);
         await ledger.settle(manifest, batchId, item, settle.usage, settle.microUsd, 'donors');
       }
-      processed.push(batchId);
+      await checkpointBatch(batchId, { donors });
       continue;
     }
 
     if (manifest.purpose === 'labels') {
-      // PIPE-ai-label: every label kind is collected here, settled on the `labels` line.
-      // Different texts have disjoint findings. Keep passes on the same
-      // text serial, and preserve submission order for the queue and ledger.
+      const batchLabelQueue: LabelQueueEntry[] = [];
       const groups = fileGroups(
         manifest.items,
         (item) => item.text_sha256,
@@ -779,7 +1105,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
         items += 1;
         labelItems += 1;
         if (!byCustomId.has(item.custom_id)) missingResults += 1;
-        appendAll(toLabelQueue, collected.requeue);
+        appendAll(batchLabelQueue, collected.requeue);
         await ledger.settle(
           manifest,
           batchId,
@@ -789,12 +1115,12 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
           'labels',
         );
       }
-      processed.push(batchId);
+      await checkpointBatch(batchId, { labelQueue: batchLabelQueue });
       continue;
     }
 
     if (manifest.purpose === 'minutes') {
-      // The two minutes passes: findings MA and MB, settled on the `minutes` line.
+      const batchLabelQueue: LabelQueueEntry[] = [];
       for (const item of manifest.items) {
         items += 1;
         minutesItems += 1;
@@ -806,7 +1132,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
           item,
           result ?? { customId: item.custom_id, type: 'errored', errorType: 'missing' },
         );
-        appendAll(toLabelQueue, collected.requeue);
+        appendAll(batchLabelQueue, collected.requeue);
         await ledger.settle(
           manifest,
           batchId,
@@ -816,208 +1142,78 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
           'minutes',
         );
       }
-      processed.push(batchId);
+      await checkpointBatch(batchId, { labelQueue: batchLabelQueue });
       continue;
     }
 
-    for (const item of manifest.items) {
-      items += 1;
-      const entry = item.entry;
-      touched.add(entry.state);
-      const result = byCustomId.get(item.custom_id);
-      const base = {
-        text_sha256: item.text_sha256,
-        pass: item.pass,
-        url: entry.url,
-        state: entry.state,
-        jurisdiction_keys: entry.jurisdiction_keys,
-        refs: item.refs,
-        fields: item.fields,
-        content: entry.content,
-        batch_id: batchId,
-        custom_id: item.custom_id,
-        model: AI_MODEL,
-        prompt_version: item.prompt_version ?? manifest.prompt_versions[item.pass],
-        collected_at: ctx.now.toISOString(),
-      };
-      if (result === undefined || result.type !== 'succeeded') {
-        // errored, canceled or expired (or absent): settled at 0 and put back in the queue.
-        if (result === undefined) missingResults += 1;
-        await ledger.settle(manifest, batchId, item, ZERO_USAGE, 0);
-        toQueue.push(result?.type === 'expired' ? { ...entry, resubmit: true } : entry);
-        requeued += 1;
-        continue;
-      }
-      const outcome = result.outcome;
-      const cost = costMicroUsd(AI_MODEL, 'batch', outcome.usage);
-      if (outcome.kind === 'refusal') {
-        // D-284: a refusal is recorded as "no value".
-        await writeFindings(bucket, { ...base, status: 'no_value', findings: [], dropped: {} });
-      } else if (outcome.kind === 'other_stop') {
-        await writeFindings(bucket, { ...base, status: 'invalid', findings: [], dropped: {} });
-      } else if (outcome.kind === 'max_tokens') {
-        await writeFindings(bucket, { ...base, status: 'truncated', findings: [], dropped: {} });
-        if (item.pass === 'A' && entry.content === 'text') {
-          const text = await readStoredText(ctx, item.text_sha256);
-          if (text === null) {
-            textMissing += 1;
-          } else {
-            // P8-42: two halves, each its own text unit, waiting for the next month.
-            for (const half of splitAtMiddle(text)) {
-              if (half === '') continue;
-              const sha = await storeText(bucket, half);
-              toQueue.push({
-                text_sha256: sha,
-                pass: 'A',
-                url: entry.url,
-                state: entry.state,
-                jurisdiction_keys: [...entry.jurisdiction_keys],
-                refs: [...item.refs],
-                fields: [...item.fields],
-                urgency_days: entry.urgency_days,
-                population: entry.population,
-                est_input_tokens: estimateExtractionTokens(
-                  textPage(entry, item.refs, item.fields, half, ctx.today),
-                ),
-                enqueued_at: ctx.now.toISOString(),
-                content: 'text',
-                not_before: nextMonth,
-              });
-              requeued += 1;
-            }
-          }
-        }
-      } else {
-        let text: string | null = null;
-        if (entry.content === 'text') {
-          text = await readStoredText(ctx, item.text_sha256);
-          if (text === null) {
-            // Grounding reads only the text that was sent; without it nothing grounds.
-            textMissing += 1;
-            text = '';
-          }
-        }
-        const refs = extractionRefs(item.refs);
-        const parsed =
-          item.pass === 'A'
-            ? parseExtraction(outcome, allowedFieldKeys(refs, item.fields))
-            : parseSecondPass(
-                outcome,
-                secondPassKeys(entry, await readFindings(bucket, item.text_sha256, 'A')),
-              );
-        const kept =
-          parsed.kind === 'invalid'
-            ? { findings: [], dropped: {} }
-            : keptFindings(parsed, item.pass, text, {
-                today: ctx.today,
-                refsByRef: new Map(item.refs.map((ref) => [ref.ref, ref])),
-                officeRefs: await officeRefsFor(entry.state),
-              });
-        const status = parsed.kind === 'invalid' ? 'invalid' : 'ok';
-        await writeFindings(bucket, {
-          ...base,
-          status,
-          findings: kept.findings,
-          dropped: kept.dropped,
-        });
-        if (
-          status === 'ok' &&
-          item.pass === 'A' &&
-          entry.content === 'text' &&
-          text !== null &&
-          (await passBWanted(bucket, item.text_sha256, item.refs, kept.findings))
-        ) {
-          // Native PDFs get no pass B: scanned documents are not citable (PIPE-second-pass).
-          const second = passBEntry(entry, kept.findings, text, ctx.now);
-          if (second !== null) {
-            toQueue.push(second);
-            passB += 1;
-          }
-        }
-      }
-      await ledger.settle(manifest, batchId, item, outcome.usage, cost);
-    }
-    processed.push(batchId);
-  }
-
-  // Collect step 6: the queue is written once with every re-queued and pass B entry.
-  if (toQueue.length > 0) {
-    const queue = new Map((await readQueue(bucket)).map((entry) => [queueKey(entry), entry]));
-    const mismatches: QueueUnionMismatchSample[] = [];
-    for (const entry of toQueue) {
-      const key = queueKey(entry);
-      const existing = queue.get(key);
-      if (existing === undefined) {
-        queue.set(key, entry);
-        continue;
-      }
-      const combined = combineEntries(existing, entry);
-      if (combined.kind === 'union') {
-        queue.set(key, combined.entry);
-      } else if (combined.kind === 'mismatch') {
-        mismatches.push(combined.sample);
-      }
-    }
-    logUnionMismatches(log, 'collect', mismatches);
-    await writeQueue(bucket, [...queue.values()]);
-  }
-
-  // Re-queued and pass B label entries, added once per run.
-  const labelQueued =
-    toLabelQueue.length > 0
-      ? await enqueueLabels(bucket, toLabelQueue)
-      : { added: 0, skippedDone: 0 };
-
-  // The donor categories' cache and queue, each written once.
-  if (donors !== null) await donors.finish();
-
-  // Collect step 5: facts rebuilt from all findings of the touched and re-checked states.
-  // A concurrent crawl can keep one state's prior output. Retain just its
-  // retry, even when the page index itself has not changed. A failed retry
-  // write leaves batch markers intact. No provider resubmission is needed.
-  const retryKey = 'pipeline-state/ai/extract-retries.json';
-  const retrySchema = z.array(StateCodeSchema);
-  const retries = await bucket.getJson(retryKey, retrySchema);
-  const states = [
-    ...new Set([...touched, ...(retries ?? []), ...(await recheckedStates(ctx))]),
-  ].sort(byString);
-  log.info('ai_collect.rebuild_start', {
-    states: states.length,
-    ended,
-    items,
-    retries: retries?.length ?? 0,
-  });
-  if (states.length > 0) {
-    const failed = await deps.rebuildStates(ctx, states);
-    if (failed?.length) {
-      const next = [...new Set(failed)].sort(byString);
-      if (next.some((state) => !states.includes(state)))
-        throw Error('Unknown state in extraction retry');
-      await bucket.putJson(retryKey, next, retrySchema);
-      log.warn('ai_collect.rebuild_deferred', { states: next.length });
-      exitCode = 1;
-    } else if (retries?.length) {
-      await bucket.delete([retryKey]);
-    }
-  }
-
-  // Collect step 4: the ledger objects, then the markers, then each month's total last.
-  const months = await ledger.writeObjects();
-  const markers = processed.map((id) => bucketKeys.aiBatchOpen(id));
-  if (markers.length > 0) {
-    await bucket.delete(markers);
-  }
-  for (const month of months) {
-    await writeMonthTotal(
-      bucket,
-      month,
-      ctx.now,
-      labelsCapOf(ctx.env),
-      log,
-      donorsCapOf(ctx.env),
-      minutesCapOf(ctx.env),
-      summariesCapOf(ctx.env),
+    const batchPageQueue: QueueEntry[] = [];
+    const batchTouched = new Set<string>();
+    const pageGroups = fileGroups(
+      manifest.items,
+      (item) => item.text_sha256,
+      (item) =>
+        collectPageItem(
+          ctx,
+          manifest,
+          batchId,
+          item,
+          byCustomId.get(item.custom_id),
+          nextMonth,
+          officeRefsFor,
+        ),
+      pageConcurrency,
     );
+    for await (const { row: item, result: collected } of pageGroups) {
+      items += 1;
+      touched.add(item.entry.state);
+      batchTouched.add(item.entry.state);
+      if (collected.missingResult) missingResults += 1;
+      if (collected.textMissing) textMissing += 1;
+      if (collected.requeue.length > 0) {
+        appendAll(batchPageQueue, collected.requeue);
+        requeued += collected.requeue.length;
+      }
+      if (collected.passB !== null) {
+        batchPageQueue.push(collected.passB);
+        passB += 1;
+      }
+      await ledger.settle(manifest, batchId, item, collected.usage, collected.microUsd);
+    }
+    await checkpointBatch(batchId, { pageQueue: batchPageQueue, touchedStates: batchTouched });
+  }
+
+  let states: string[] = [];
+  if (stopped === 'time_budget' || (deadline !== null && clock() >= deadline)) {
+    stopped = 'time_budget';
+    if (pendingRetries.size > 0) {
+      log.warn('ai_collect.rebuild_deferred', {
+        states: pendingRetries.size,
+        reason: 'time_budget',
+      });
+    }
+  } else {
+    states = [...new Set([...touched, ...pendingRetries, ...(await recheckedStates(ctx))])].sort(
+      byString,
+    );
+    log.info('ai_collect.rebuild_start', {
+      states: states.length,
+      ended,
+      items,
+      retries: pendingRetries.size,
+    });
+    if (states.length > 0) {
+      const failed = await deps.rebuildStates(ctx, states);
+      if (failed?.length) {
+        const next = [...new Set(failed)].sort(byString);
+        if (next.some((state) => !states.includes(state)))
+          throw Error('Unknown state in extraction retry');
+        await bucket.putJson(retryKey, next, retrySchema);
+        log.warn('ai_collect.rebuild_deferred', { states: next.length });
+        exitCode = 1;
+      } else if (retriesWritten) {
+        await bucket.delete([retryKey]);
+      }
+    }
   }
 
   const report: CollectReport = {
@@ -1029,6 +1225,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
     passB,
     adopted: orphans.adopted,
     states,
+    stopped,
     exitCode,
   };
   log.info('ai_collect.done', {
@@ -1047,7 +1244,8 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
     donorItems,
     summaryItems,
     summariesWritten,
-    labelsQueued: labelQueued.added,
+    labelsQueued: labelsQueuedAdded,
+    stopped,
     exitCode,
   });
   return report;

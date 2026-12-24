@@ -38,7 +38,7 @@ jobs:
     if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '47 13 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'ai-submit'))
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 60
+    timeout-minutes: 120
     concurrency:
       group: pipeline-ai
       cancel-in-progress: false
@@ -61,19 +61,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm run pipeline ai-submit
-      # The labels queue after the pages, on its own ledger line (PIPE-ai-label).
-      - run: pnpm run pipeline ai-submit --kind label
-      # The minutes passes after the labels, on the minutes ledger line (D-942 O-Q).
-      - run: pnpm run pipeline ai-submit --kind minutes
-      # The donor category queue after the labels, on the `donors` line (D-946). It skips with
-      # no_key or donor_ai_off and leaves the queue waiting.
-      - run: pnpm run pipeline ai-submit --kind donor
-      # The position summaries after the labels (PIPE-ai-summary): the due check queues the pairs
-      # whose inputs changed, top tier first; the submit reserves on the `summaries` line. Without
-      # the key or the sub-cap the submit logs ai.skipped and the job passes.
-      - run: pnpm run pipeline summaries-due
-      - run: pnpm run pipeline ai-submit --kind summary
+      - run: pnpm run pipeline ai-submit --budget-minutes 75
+      # Subsequent queues run even if page submit fails, leaving ample margin inside the 120-minute limit.
+      - if: ${{ !cancelled() }}
+        run: pnpm run pipeline ai-submit --kind label
+      - if: ${{ !cancelled() }}
+        run: pnpm run pipeline ai-submit --kind minutes
+      - if: ${{ !cancelled() }}
+        run: pnpm run pipeline ai-submit --kind donor
+      - if: ${{ !cancelled() }}
+        run: pnpm run pipeline summaries-due
+      - if: ${{ !cancelled() }}
+        run: pnpm run pipeline ai-submit --kind summary
 
   # Every other hour of the day: only the queue's notice and calendar entries of an open filing
   # window, under the same ledger and group as the daily run (PIPE-extract-on-change).
@@ -99,7 +98,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm run pipeline ai-submit --urgent
+      - run: pnpm run pipeline ai-submit --urgent --budget-minutes 20
 
   # The calibration batch, by dispatch only (D-100).
   ai-calibrate:

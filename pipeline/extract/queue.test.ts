@@ -211,6 +211,36 @@ describe('merge', () => {
     expect(await readQueue(bucket)).toEqual([]);
   });
 
+  it('truncated and invalid findings are retried up to the attempt cap and then treated as done', async () => {
+    const bucket = createMemoryBucket();
+    const cases: readonly (readonly [string, 'truncated' | 'invalid'])[] = [
+      [HASH_A, 'truncated'],
+      [HASH_B, 'invalid'],
+    ];
+    for (const [sha, status] of cases) {
+      const entry = fixtureEntry({ text_sha256: sha });
+      // Legacy file without attempt (treated as attempt 1) is retryable.
+      await writeFindings(bucket, { ...fixtureFindingsFile(entry, []), status });
+      expect(await findingsExist(bucket, sha, 'A')).toBe(false);
+      // Explicit attempt 1 is retryable.
+      await writeFindings(bucket, { ...fixtureFindingsFile(entry, []), status, attempt: 1 });
+      expect(await findingsExist(bucket, sha, 'A')).toBe(false);
+      // Attempt 2 hits the cap and is no longer retried.
+      await writeFindings(bucket, { ...fixtureFindingsFile(entry, []), status, attempt: 2 });
+      expect(await findingsExist(bucket, sha, 'A')).toBe(true);
+    }
+    // Pass B respects the same retryable status cap.
+    const passBEntry = fixtureEntry({ text_sha256: HASH_C, pass: 'B' });
+    await writeFindings(bucket, { ...fixtureFindingsFile(passBEntry, []), status: 'invalid' });
+    expect(await findingsExist(bucket, HASH_C, 'B')).toBe(false);
+    await writeFindings(bucket, {
+      ...fixtureFindingsFile(passBEntry, []),
+      status: 'invalid',
+      attempt: 2,
+    });
+    expect(await findingsExist(bucket, HASH_C, 'B')).toBe(true);
+  });
+
   it("merge deletes the incoming files it merged and writeIncoming removes the state's older files", async () => {
     const bucket = createMemoryBucket();
     const zz1 = fixtureEntry({ text_sha256: HASH_A });
