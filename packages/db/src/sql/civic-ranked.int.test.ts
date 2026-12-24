@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Db, Tx } from '../client.ts';
 import { CONFIDENCE_FACTOR, overallBase, payFactor, paySort } from '@citizenrun/shared';
 import type { RelevanceBasis } from '@citizenrun/shared';
@@ -235,21 +235,19 @@ describe('rankedScanRound', () => {
     // reading the rows too, and any index of the table would do.
     await db.execute(sql`insert into office_issues (office_id, issue_id, relevance)
                          select o.id, i.id, 2 from offices o cross join issues i on conflict do nothing`);
-    // A snapshot open elsewhere, autovacuum's own among them, leaves the pages unmarked: vacuum until all are.
-    await expect
-      .poll(
-        async () => {
-          await db.execute(sql`vacuum analyze office_issues`);
-          const [table] = await db.execute<{ marked: boolean }>(
-            sql`select relpages > 0 and relallvisible = relpages as marked
-                from pg_class where oid = 'office_issues'::regclass`,
-            'objects',
-          );
-          return table?.marked;
-        },
-        { timeout: 20_000, interval: 100 },
-      )
-      .toBe(true);
+    // A vacuum marks no page while another session, such as autovacuum, still holds an older snapshot.
+    await vi.waitFor(
+      async () => {
+        await db.execute(sql`vacuum analyze office_issues`);
+        const [table] = await db.execute<{ marked: boolean }>(
+          sql`select relpages > 0 and relallvisible >= relpages as marked
+              from pg_class where oid = 'office_issues'::regclass`,
+          'objects',
+        );
+        expect(table?.marked).toBe(true);
+      },
+      { timeout: 10_000, interval: 200 },
+    );
     const plans = await db.transaction(async (tx) => {
       await tx.execute(sql`set local enable_seqscan = off`);
       await tx.execute(sql`set local enable_bitmapscan = off`);
