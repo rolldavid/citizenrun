@@ -658,7 +658,7 @@ government_types:
         office_type: 'city-council'
         applies_to:
           name_pattern: '^(?!(Cordova|Craig|Dillingham|Fairbanks|Galena|Homer|Hoonah|Hydaburg|Kake|Kenai|Ketchikan|King Cove|Klawock|Kodiak) city$)[A-K].* city$'
-          population_min: null
+          population_min: 1001
           population_max: null
         title: '{jurisdiction} City Council'
         seats:
@@ -741,11 +741,92 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Second class cities: every other city; its mayor is elected by and from the council (AS 29.20.230(b)). Split by initial so each pattern stays short.
+      - key: 'second-class-city-council-small-a-k'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^(?!(Cordova|Craig|Dillingham|Fairbanks|Galena|Homer|Hoonah|Hydaburg|Kake|Kenai|Ketchikan|King Cove|Klawock|Kodiak) city$)[A-K].* city$'
+          population_min: null
+          population_max: 1000
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'A member of the governing body is elected for a three-year term and until a successor qualifies, unless a different term not exceeding four years is prescribed by home rule charter or ordinance.'
+          citation: 'AS 29.20.150(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_muni_regular'
+        track_set: 'ak_muni_local'
+        partisan: null
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.40.010&secEnd=29.40.200'
+            quote: 'If a city in a borough consents by ordinance, the assembly may by ordinance delegate any of its powers and duties under this chapter to the city.'
+            citation: 'AS 29.40.010(b)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.010&secEnd=29.45.710'
+            quote: 'A second class city may by referendum levy property taxes as provided for first class cities.'
+            citation: 'AS 29.45.590'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.010&secEnd=29.45.710'
+            quote: 'A municipality may by ordinance partially or totally exempt all or some types of economic development property from taxation for a designated period.'
+            citation: 'AS 29.45.050(m)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A municipality may, by ordinance, require a sprinkler fire protection system to be included in the construction of all new single-family residential buildings, in the construction of all new residential buildings with not more than two dwelling units, or in both types of buildings.'
+            citation: 'AS 29.35.144(b)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'After a public hearing, the governing body may approve the budget with or without amendments, and shall appropriate the money required for the approved budget.'
+            citation: 'AS 29.35.100(a)'
+          - power: 'utility-rates'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'The assembly acting for the area outside all cities in the borough and the council acting for the area in a city may regulate, fix, establish, and change the rates and charges imposed for a utility service provided to the municipality or its inhabitants by a utility that is not subject to regulation under AS 42.05'
+            citation: 'AS 29.35.070(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=23.40.070&secEnd=23.40.260'
+            quote: 'AS 23.40.070 — 23.40.260 is applicable to organized boroughs and political subdivisions of the state, home rule or otherwise, unless the legislative body of the political subdivision, by ordinance or resolution, rejects having the provisions of AS 23.40.070 — 23.40.260 apply.'
+            citation: 'AS 23.40.255(a)'
+          - power: 'local-campaign-finance'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.13.010&secEnd=15.13.012'
+            quote: 'This chapter does not prohibit a municipality from regulating by ordinance election campaign contributions and expenditures in municipal elections, or from regulating those campaign contributions and expenditures more strictly than provided in this chapter.'
+            citation: 'AS 15.13.010(c)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'voter of the city'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A borough voter is eligible to be a member of the assembly and a city voter is eligible to be a member of the council.'
+            citation: 'AS 29.20.140(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
       - key: 'second-class-city-council-l-z'
         office_type: 'city-council'
         applies_to:
           name_pattern: '^(?!(Nenana|Nome|North Pole|Palmer|Pelican|St\. Mary''s|Sand Point|Seldovia|Seward|Soldotna|Unalaska|Utqia.{1,2}vik|Valdez|Wasilla) city$)[L-Z].* city$'
-          population_min: null
+          population_min: 1001
           population_max: null
         title: '{jurisdiction} City Council'
         seats:
@@ -828,6 +909,86 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'second-class-city-council-small-l-z'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^(?!(Nenana|Nome|North Pole|Palmer|Pelican|St\. Mary''s|Sand Point|Seldovia|Seward|Soldotna|Unalaska|Utqia.{1,2}vik|Valdez|Wasilla) city$)[L-Z].* city$'
+          population_min: null
+          population_max: 1000
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'A member of the governing body is elected for a three-year term and until a successor qualifies, unless a different term not exceeding four years is prescribed by home rule charter or ordinance.'
+          citation: 'AS 29.20.150(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_muni_regular'
+        track_set: 'ak_muni_local'
+        partisan: null
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.40.010&secEnd=29.40.200'
+            quote: 'If a city in a borough consents by ordinance, the assembly may by ordinance delegate any of its powers and duties under this chapter to the city.'
+            citation: 'AS 29.40.010(b)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.010&secEnd=29.45.710'
+            quote: 'A second class city may by referendum levy property taxes as provided for first class cities.'
+            citation: 'AS 29.45.590'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.010&secEnd=29.45.710'
+            quote: 'A municipality may by ordinance partially or totally exempt all or some types of economic development property from taxation for a designated period.'
+            citation: 'AS 29.45.050(m)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A municipality may, by ordinance, require a sprinkler fire protection system to be included in the construction of all new single-family residential buildings, in the construction of all new residential buildings with not more than two dwelling units, or in both types of buildings.'
+            citation: 'AS 29.35.144(b)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'After a public hearing, the governing body may approve the budget with or without amendments, and shall appropriate the money required for the approved budget.'
+            citation: 'AS 29.35.100(a)'
+          - power: 'utility-rates'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'The assembly acting for the area outside all cities in the borough and the council acting for the area in a city may regulate, fix, establish, and change the rates and charges imposed for a utility service provided to the municipality or its inhabitants by a utility that is not subject to regulation under AS 42.05'
+            citation: 'AS 29.35.070(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=23.40.070&secEnd=23.40.260'
+            quote: 'AS 23.40.070 — 23.40.260 is applicable to organized boroughs and political subdivisions of the state, home rule or otherwise, unless the legislative body of the political subdivision, by ordinance or resolution, rejects having the provisions of AS 23.40.070 — 23.40.260 apply.'
+            citation: 'AS 23.40.255(a)'
+          - power: 'local-campaign-finance'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.13.010&secEnd=15.13.012'
+            quote: 'This chapter does not prohibit a municipality from regulating by ordinance election campaign contributions and expenditures in municipal elections, or from regulating those campaign contributions and expenditures more strictly than provided in this chapter.'
+            citation: 'AS 15.13.010(c)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'voter of the city'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A borough voter is eligible to be a member of the assembly and a city voter is eligible to be a member of the council.'
+            citation: 'AS 29.20.140(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
       # Each home rule charter sets its governing body; narrowed as home-rule-mayor is (P5 item 13 (d2)).
       - key: 'city-governing-body'
         office_type: 'city-council'

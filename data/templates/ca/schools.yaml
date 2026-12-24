@@ -1,4 +1,3 @@
-# California: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ca/).
 schema_version: 1
 state: CA
 government_types:
@@ -50,24 +49,34 @@ government_types:
           - power: school-governance
             relevance: 3
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=35160
-            quote: 'the governing board of any school district may initiate and carry on any program, activity, or may otherwise act in any manner which is not in conflict with or inconsistent with, or preempted by, any law and which is not in conflict with the purposes for which school districts are established.'
+            quote: the governing board of any school district may initiate and carry on any program, activity, or may otherwise act in any manner which is not in conflict with or inconsistent with, or preempted by, any law and which is not in conflict with the purposes for which school districts are established.
             citation: Cal. Education Code § 35160
           - power: property-tax-levy
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=50079
-            quote: '(a)Subject to Section 4 of Article XIII A of the California Constitution, any school district may impose qualified special taxes within the district pursuant to the procedures established in Article 3.5 (commencing with Section 50075) and any other applicable procedures provided by law.'
+            quote: (a)Subject to Section 4 of Article XIII A of the California Constitution, any school district may impose qualified special taxes within the district pursuant to the procedures established in Article 3.5 (commencing with Section 50075) and any other applicable procedures provided by law.
             citation: Cal. Government Code § 50079(a)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=3543.3
-            quote: 'A public school employer or such representatives as it may designate who may, but need not be, subject to either certification requirements or requirements for classified employees set forth in the Education Code, shall meet and negotiate with and only with representatives of employee organizations selected as exclusive representatives of appropriate units upon request with regard to matters within the scope of representation.'
+            quote: A public school employer or such representatives as it may designate who may, but need not be, subject to either certification requirements or requirements for classified employees set forth in the Education Code, shall meet and negotiate with and only with representatives of employee organizations selected as exclusive representatives of appropriate units upon request with regard to matters within the scope of representation.
             citation: Cal. Government Code § 3543.3
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'Resident of the school district. Trustee-area seats: resident of the area (EDC 5030).'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=35107
+            quote: Any person, regardless of sex, who is 18 years of age or older, a citizen of the state, a resident of the school district, a registered voter, and who is not disqualified by the Constitution or laws of the state from holding a civil office, is eligible to be elected or appointed a member of a governing board of a school district without further qualifications.
+            citation: Cal. Educ. Code § 35107(a)
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: A district employee must resign before being sworn in.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=35107
+            quote: An employee of a school district may not be sworn into office as an elected or appointed member of that school district's governing board unless and until he or she resigns as an employee.
+            citation: Cal. Educ. Code § 35107(b)(1)
         district: null
         wikidata_position: null
         roster_url: null
@@ -121,24 +130,34 @@ government_types:
           - power: school-governance
             relevance: 3
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=70902
-            quote: 'The governing board of each community college district shall establish, maintain, operate, and govern one or more community colleges in accordance with law.'
+            quote: The governing board of each community college district shall establish, maintain, operate, and govern one or more community colleges in accordance with law.
             citation: Cal. Education Code § 70902(a)(1)
           - power: property-tax-levy
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=70902
-            quote: 'The district governing board shall determine the need for elections for override tax levies and bond measures and request that those elections be called.'
+            quote: The district governing board shall determine the need for elections for override tax levies and bond measures and request that those elections be called.
             citation: Cal. Education Code § 70902(b)(5)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=70902
-            quote: 'Employ and assign all personnel not inconsistent with the minimum standards adopted by the board of governors and establish employment practices, salaries, and benefits for all employees not inconsistent with the laws of this state.'
+            quote: Employ and assign all personnel not inconsistent with the minimum standards adopted by the board of governors and establish employment practices, salaries, and benefits for all employees not inconsistent with the laws of this state.
             citation: Cal. Education Code § 70902(b)(4)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: Resident of the community college district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=72103
+            quote: Any person, regardless of sex, who is 18 years of age or older, a citizen of the state, a resident of the community college district, a registered voter
+            citation: Cal. Educ. Code § 72103(a)
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: A district employee must resign before being sworn in.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=72103
+            quote: An employee of a community college district may not be sworn into office as an elected or appointed member of that community college district's governing board unless and until he or she resigns as an employee.
+            citation: Cal. Educ. Code § 72103(b)(1)
         district: null
         wikidata_position: null
         roster_url: null
@@ -169,7 +188,7 @@ government_types:
           - power: school-governance
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=1040
-            quote: 'Approve the annual budget of the county superintendent of schools before its submission to the county board of supervisors.'
+            quote: Approve the annual budget of the county superintendent of schools before its submission to the county board of supervisors.
             citation: Cal. Education Code § 1040(c)
         pay:
           local: true
@@ -196,17 +215,10 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
-      # Elected in 53 of the 58 counties; appointed in Los Angeles, Sacramento, San Diego, Santa Clara
-      # and San Francisco (a city unit with no county unit), which this entry does not apply to.
-      # Humboldt County Office of Education, https://hcoe.org/superintendent/ (read 2026-12-04):
-      # "Today, county superintendents in 53 of the state’s 58 counties are elected." "In four
-      # counties, however, the county superintendent is appointed by the county board of education
-      # (San Diego, San Francisco, Sacramento, and Santa Clara)." "In Los Angeles, the county
-      # superintendent of schools is appointed by the county board of supervisors."
       - key: county-superintendent-of-schools
         office_type: school-superintendent
         applies_to:
-          name_pattern: '^(?!(Los Angeles|Sacramento|San Diego|Santa Clara) County$)'
+          name_pattern: ^(?!(Los Angeles|Sacramento|San Diego|Santa Clara) County$)
           population_min: null
           population_max: null
         title: '{jurisdiction} Superintendent of Schools'
@@ -230,7 +242,7 @@ government_types:
           - power: school-governance
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=1240
-            quote: 'Maintain responsibility for the fiscal oversight of each school district in that county pursuant to the authority granted by this code.'
+            quote: Maintain responsibility for the fiscal oversight of each school district in that county pursuant to the authority granted by this code.
             citation: Cal. Education Code § 1240(b)
         pay:
           local: true
@@ -292,7 +304,7 @@ statewide:
       - power: state-education-policy
         relevance: 2
         source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=33112
-        quote: 'Superintend the schools of this state.'
+        quote: Superintend the schools of this state.
         citation: Cal. Education Code § 33112(a)
     pay:
       kind: salary

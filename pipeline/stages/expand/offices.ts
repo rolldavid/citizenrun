@@ -832,8 +832,12 @@ export function unitOffices(
   for (const { entry, path } of applying) {
     if (entry.placeholder === true) {
       // Given only when no other entry of the type for the same body applies to the unit.
+      // A targeted placeholder (with applies_to) wins over a catch-all placeholder (applies_to: null).
       const served = applying.some(
-        (other) => other.entry !== entry && other.entry.office_type === entry.office_type,
+        (other) =>
+          other.entry !== entry &&
+          other.entry.office_type === entry.office_type &&
+          (entry.applies_to === null || other.entry.placeholder !== true),
       );
       if (!served) {
         drafts.push(placeholderEntryOffice(unit, entry, path, ctx));

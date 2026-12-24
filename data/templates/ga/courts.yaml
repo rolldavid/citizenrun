@@ -9202,8 +9202,16 @@ government_types:
             citation: 'Judicial Council of Georgia, Your Guide to the Georgia Courts (2025), Probate Court'
           district_count: null
           label_pattern: null
-        body_size: null
-        stagger: []
+        body_size:
+          value: 1
+          source_url: 'https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf'
+          quote: 'Original jurisdiction in the probate of wills and administration of decedents’ estates is designated to the probate court of each county.'
+          citation: 'Judicial Council of Georgia, Your Guide to the Georgia Courts (2025), Probate Court'
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
         term_years:
           value: 4
           source_url: 'https://research.georgiacourts.gov/wp-content/uploads/2025/11/Statistical-Guide_November-2025.pdf'
@@ -9212,9 +9220,13 @@ government_types:
         term_limit_terms: null
         term_start: null
         retention: null
-        schedule: 'ga_court_unscheduled'
-        track_set: 'ga_court_unscheduled'
-        partisan: null
+        schedule: 'ga_court_probate_nonpartisan'
+        track_set: 'ga_court_nonpartisan'
+        partisan:
+          value: false
+          source_url: https://gov.georgia.gov/document/2026-signed-legislation/hr-251/download
+          quote: All probate judges shall be elected on a nonpartisan basis for terms as provided for in Article IX, Section I, Paragraph III.
+          citation: Ga. Const. Art. VI, Sec. VII, Para. I(a) (2026 HR 251)
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -9562,8 +9574,16 @@ government_types:
             citation: 'Judicial Council of Georgia, Your Guide to the Georgia Courts (2025), Probate Court'
           district_count: null
           label_pattern: null
-        body_size: null
-        stagger: []
+        body_size:
+          value: 1
+          source_url: 'https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf'
+          quote: 'Original jurisdiction in the probate of wills and administration of decedents’ estates is designated to the probate court of each county.'
+          citation: 'Judicial Council of Georgia, Your Guide to the Georgia Courts (2025), Probate Court'
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
         term_years:
           value: 4
           source_url: 'https://research.georgiacourts.gov/wp-content/uploads/2025/11/Statistical-Guide_November-2025.pdf'
@@ -9572,9 +9592,13 @@ government_types:
         term_limit_terms: null
         term_start: null
         retention: null
-        schedule: 'ga_court_unscheduled'
-        track_set: 'ga_court_unscheduled'
-        partisan: null
+        schedule: 'ga_court_probate_nonpartisan'
+        track_set: 'ga_court_nonpartisan'
+        partisan:
+          value: false
+          source_url: https://gov.georgia.gov/document/2026-signed-legislation/hr-251/download
+          quote: All probate judges shall be elected on a nonpartisan basis for terms as provided for in Article IX, Section I, Paragraph III.
+          citation: Ga. Const. Art. VI, Sec. VII, Para. I(a) (2026 HR 251)
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -9616,8 +9640,16 @@ government_types:
             citation: 'Judicial Council of Georgia, Your Guide to the Georgia Courts (2025), Probate Court'
           district_count: null
           label_pattern: null
-        body_size: null
-        stagger: []
+        body_size:
+          value: 1
+          source_url: 'https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf'
+          quote: 'Original jurisdiction in the probate of wills and administration of decedents’ estates is designated to the probate court of each county.'
+          citation: 'Judicial Council of Georgia, Your Guide to the Georgia Courts (2025), Probate Court'
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
         term_years:
           value: 4
           source_url: 'https://research.georgiacourts.gov/wp-content/uploads/2025/11/Statistical-Guide_November-2025.pdf'
@@ -9626,9 +9658,13 @@ government_types:
         term_limit_terms: null
         term_start: null
         retention: null
-        schedule: 'ga_court_unscheduled'
-        track_set: 'ga_court_unscheduled'
-        partisan: null
+        schedule: 'ga_court_probate_nonpartisan'
+        track_set: 'ga_court_nonpartisan'
+        partisan:
+          value: false
+          source_url: https://gov.georgia.gov/document/2026-signed-legislation/hr-251/download
+          quote: All probate judges shall be elected on a nonpartisan basis for terms as provided for in Article IX, Section I, Paragraph III.
+          citation: Ga. Const. Art. VI, Sec. VII, Para. I(a) (2026 HR 251)
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -9670,8 +9706,16 @@ government_types:
             citation: 'Judicial Council of Georgia, Your Guide to the Georgia Courts (2025), Probate Court'
           district_count: null
           label_pattern: null
-        body_size: null
-        stagger: []
+        body_size:
+          value: 1
+          source_url: 'https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf'
+          quote: 'Original jurisdiction in the probate of wills and administration of decedents’ estates is designated to the probate court of each county.'
+          citation: 'Judicial Council of Georgia, Your Guide to the Georgia Courts (2025), Probate Court'
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
         term_years:
           value: 4
           source_url: 'https://research.georgiacourts.gov/wp-content/uploads/2025/11/Statistical-Guide_November-2025.pdf'
@@ -9680,9 +9724,13 @@ government_types:
         term_limit_terms: null
         term_start: null
         retention: null
-        schedule: 'ga_court_unscheduled'
-        track_set: 'ga_court_unscheduled'
-        partisan: null
+        schedule: 'ga_court_probate_nonpartisan'
+        track_set: 'ga_court_nonpartisan'
+        partisan:
+          value: false
+          source_url: https://gov.georgia.gov/document/2026-signed-legislation/hr-251/download
+          quote: All probate judges shall be elected on a nonpartisan basis for terms as provided for in Article IX, Section I, Paragraph III.
+          citation: Ga. Const. Art. VI, Sec. VII, Para. I(a) (2026 HR 251)
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -9724,8 +9772,16 @@ government_types:
             citation: 'Judicial Council of Georgia, Your Guide to the Georgia Courts (2025), Probate Court'
           district_count: null
           label_pattern: null
-        body_size: null
-        stagger: []
+        body_size:
+          value: 1
+          source_url: 'https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf'
+          quote: 'Original jurisdiction in the probate of wills and administration of decedents’ estates is designated to the probate court of each county.'
+          citation: 'Judicial Council of Georgia, Your Guide to the Georgia Courts (2025), Probate Court'
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
         term_years:
           value: 4
           source_url: 'https://research.georgiacourts.gov/wp-content/uploads/2025/11/Statistical-Guide_November-2025.pdf'
@@ -9734,9 +9790,13 @@ government_types:
         term_limit_terms: null
         term_start: null
         retention: null
-        schedule: 'ga_court_unscheduled'
-        track_set: 'ga_court_unscheduled'
-        partisan: null
+        schedule: 'ga_court_probate_nonpartisan'
+        track_set: 'ga_court_nonpartisan'
+        partisan:
+          value: false
+          source_url: https://gov.georgia.gov/document/2026-signed-legislation/hr-251/download
+          quote: All probate judges shall be elected on a nonpartisan basis for terms as provided for in Article IX, Section I, Paragraph III.
+          citation: Ga. Const. Art. VI, Sec. VII, Para. I(a) (2026 HR 251)
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -9778,8 +9838,16 @@ government_types:
             citation: 'Judicial Council of Georgia, Your Guide to the Georgia Courts (2025), Probate Court'
           district_count: null
           label_pattern: null
-        body_size: null
-        stagger: []
+        body_size:
+          value: 1
+          source_url: 'https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf'
+          quote: 'Original jurisdiction in the probate of wills and administration of decedents’ estates is designated to the probate court of each county.'
+          citation: 'Judicial Council of Georgia, Your Guide to the Georgia Courts (2025), Probate Court'
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
         term_years:
           value: 4
           source_url: 'https://research.georgiacourts.gov/wp-content/uploads/2025/11/Statistical-Guide_November-2025.pdf'
@@ -9788,9 +9856,13 @@ government_types:
         term_limit_terms: null
         term_start: null
         retention: null
-        schedule: 'ga_court_unscheduled'
-        track_set: 'ga_court_unscheduled'
-        partisan: null
+        schedule: 'ga_court_probate_nonpartisan'
+        track_set: 'ga_court_nonpartisan'
+        partisan:
+          value: false
+          source_url: https://gov.georgia.gov/document/2026-signed-legislation/hr-251/download
+          quote: All probate judges shall be elected on a nonpartisan basis for terms as provided for in Article IX, Section I, Paragraph III.
+          citation: Ga. Const. Art. VI, Sec. VII, Para. I(a) (2026 HR 251)
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -9832,8 +9904,16 @@ government_types:
             citation: 'Judicial Council of Georgia, Your Guide to the Georgia Courts (2025), Probate Court'
           district_count: null
           label_pattern: null
-        body_size: null
-        stagger: []
+        body_size:
+          value: 1
+          source_url: 'https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf'
+          quote: 'Original jurisdiction in the probate of wills and administration of decedents’ estates is designated to the probate court of each county.'
+          citation: 'Judicial Council of Georgia, Your Guide to the Georgia Courts (2025), Probate Court'
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
         term_years:
           value: 4
           source_url: 'https://research.georgiacourts.gov/wp-content/uploads/2025/11/Statistical-Guide_November-2025.pdf'
@@ -9842,9 +9922,13 @@ government_types:
         term_limit_terms: null
         term_start: null
         retention: null
-        schedule: 'ga_court_unscheduled'
-        track_set: 'ga_court_unscheduled'
-        partisan: null
+        schedule: 'ga_court_probate_nonpartisan'
+        track_set: 'ga_court_nonpartisan'
+        partisan:
+          value: false
+          source_url: https://gov.georgia.gov/document/2026-signed-legislation/hr-251/download
+          quote: All probate judges shall be elected on a nonpartisan basis for terms as provided for in Article IX, Section I, Paragraph III.
+          citation: Ga. Const. Art. VI, Sec. VII, Para. I(a) (2026 HR 251)
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2
@@ -9886,8 +9970,16 @@ government_types:
             citation: 'Judicial Council of Georgia, Your Guide to the Georgia Courts (2025), Probate Court'
           district_count: null
           label_pattern: null
-        body_size: null
-        stagger: []
+        body_size:
+          value: 1
+          source_url: 'https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf'
+          quote: 'Original jurisdiction in the probate of wills and administration of decedents’ estates is designated to the probate court of each county.'
+          citation: 'Judicial Council of Georgia, Your Guide to the Georgia Courts (2025), Probate Court'
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
         term_years:
           value: 4
           source_url: 'https://research.georgiacourts.gov/wp-content/uploads/2025/11/Statistical-Guide_November-2025.pdf'
@@ -9896,9 +9988,13 @@ government_types:
         term_limit_terms: null
         term_start: null
         retention: null
-        schedule: 'ga_court_unscheduled'
-        track_set: 'ga_court_unscheduled'
-        partisan: null
+        schedule: 'ga_court_probate_nonpartisan'
+        track_set: 'ga_court_nonpartisan'
+        partisan:
+          value: false
+          source_url: https://gov.georgia.gov/document/2026-signed-legislation/hr-251/download
+          quote: All probate judges shall be elected on a nonpartisan basis for terms as provided for in Article IX, Section I, Paragraph III.
+          citation: Ga. Const. Art. VI, Sec. VII, Para. I(a) (2026 HR 251)
         powers:
           - power: 'bail-and-sentencing'
             relevance: 2

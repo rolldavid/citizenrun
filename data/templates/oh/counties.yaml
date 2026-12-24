@@ -1522,6 +1522,11 @@ government_types:
             source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
             quote: 'Any candidate for election as County Executive shall be an elector of the County at the time filing of the declaration of candidacy'
             citation: 'Summit County Charter sec. 2.01'
+          - kind: residency
+            value: resident of the county
+            source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf
+            quote: Resident of the political subdivision
+            citation: Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'no other employment or public office unless the County Council authorizes it'
@@ -1773,6 +1778,11 @@ government_types:
             source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
             quote: 'Any candidate for election as County Fiscal Officer shall be an elector of the County at the time of the declaration of candidacy'
             citation: 'Summit County Charter sec. 4.01(2)(c)'
+          - kind: residency
+            value: resident of the county
+            source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf
+            quote: Resident of the political subdivision
+            citation: Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'no other employment or public office unless the County Council authorizes it'

@@ -154,6 +154,11 @@ government_types:
             source_url: https://law.lis.virginia.gov/constitution/article2/section5/
             quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
             citation: 'Va. Const. art. II, § 5'
+          - kind: other
+            value: member of the Virginia State Bar
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter16/section15.2-1600/
+            quote: To qualify to be elected or hold office, an attorney for the Commonwealth shall be a member of the bar of this Commonwealth.
+            citation: Va. Code § 15.2-1600
         job_restrictions:
           - kind: outside_employment_ban
             value: 'may not at the same time hold another office named in Article VII of the Constitution (county and city officers and governing bodies), unless units share the office'
@@ -954,6 +959,11 @@ government_types:
             source_url: https://law.lis.virginia.gov/constitution/article2/section5/
             quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
             citation: 'Va. Const. art. II, § 5'
+          - kind: other
+            value: member of the Virginia State Bar
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter16/section15.2-1600/
+            quote: To qualify to be elected or hold office, an attorney for the Commonwealth shall be a member of the bar of this Commonwealth.
+            citation: Va. Code § 15.2-1600
         job_restrictions:
           - kind: outside_employment_ban
             value: 'may not at the same time hold another office named in Article VII of the Constitution (county and city officers and governing bodies), unless units share the office'

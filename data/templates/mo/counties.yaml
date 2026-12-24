@@ -524,7 +524,7 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility: [ { kind: min_age, value: "21", source_url: https://revisor.mo.gov/main/OneSection.aspx?section=54.040, quote: A candidate for county treasurer shall be at least twenty-one years of age and a resident of the state of Missouri and the county in which he or she is a candidate for at least one year prior to the date of the general election for such office., citation: RSMo 54.040.1 }, { kind: residency, value: resident of the county for at least one year, source_url: https://revisor.mo.gov/main/OneSection.aspx?section=54.040, quote: A candidate for county treasurer shall be at least twenty-one years of age and a resident of the state of Missouri and the county in which he or she is a candidate for at least one year prior to the date of the general election for such office., citation: RSMo 54.040.1 } ]
         job_restrictions: []
         district: null
         wikidata_position: null

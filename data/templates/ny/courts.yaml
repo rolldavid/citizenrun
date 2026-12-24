@@ -1071,105 +1071,91 @@ statewide:
 county_sets:
   - id: 'court-jd-1'
     name: 'First Judicial District'
-    counties: ['36061']
+    counties: [ '36061' ]
     source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
     quote: 'The first judicial district shall consist of the county of New York;'
     citation: 'N.Y. Judiciary Law § 140'
   - id: 'court-jd-2'
     name: 'Second Judicial District'
-    counties: ['36047']
+    counties: [ '36047' ]
     source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
     quote: 'The second judicial district shall consist of the county of Kings;'
     citation: 'N.Y. Judiciary Law § 140'
   - id: 'court-jd-3'
     name: 'Third Judicial District'
-    counties: ['36021', '36105', '36111', '36039', '36001', '36095', '36083']
+    counties: [ '36021', '36105', '36111', '36039', '36001', '36095', '36083' ]
     source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
     quote: 'The third judicial district shall consist of the counties of Columbia, Sullivan, Ulster, Greene, Albany, Schoharie and Rensselaer;'
     citation: 'N.Y. Judiciary Law § 140'
   - id: 'court-jd-4'
     name: 'Fourth Judicial District'
-    counties:
-      [
-        '36113',
-        '36091',
-        '36115',
-        '36031',
-        '36033',
-        '36089',
-        '36019',
-        '36057',
-        '36041',
-        '36035',
-        '36093',
-      ]
+    counties: [ '36113', '36091', '36115', '36031', '36033', '36089', '36019', '36057', '36041', '36035', '36093' ]
     source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
     quote: 'The fourth judicial district shall consist of the counties of Warren, Saratoga, Washington, Essex, Franklin, Saint Lawrence, Clinton, Montgomery, Hamilton, Fulton and Schenectady;'
     citation: 'N.Y. Judiciary Law § 140'
   - id: 'court-jd-5'
     name: 'Fifth Judicial District'
-    counties: ['36067', '36065', '36075', '36043', '36045', '36049']
+    counties: [ '36067', '36065', '36075', '36043', '36045', '36049' ]
     source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
     quote: 'The fifth judicial district shall consist of the counties of Onondaga, Oneida, Oswego, Herkimer, Jefferson and Lewis;'
     citation: 'N.Y. Judiciary Law § 140'
   - id: 'court-jd-6'
     name: 'Sixth Judicial District'
-    counties:
-      ['36077', '36025', '36053', '36017', '36007', '36107', '36015', '36109', '36023', '36097']
+    counties: [ '36077', '36025', '36053', '36017', '36007', '36107', '36015', '36109', '36023', '36097' ]
     source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
     quote: 'The sixth judicial district shall consist of the counties of Otsego, Delaware, Madison, Chenango, Broome, Tioga, Chemung, Tompkins, Cortland and Schuyler;'
     citation: 'N.Y. Judiciary Law § 140'
   - id: 'court-jd-7'
     name: 'Seventh Judicial District'
-    counties: ['36051', '36117', '36099', '36123', '36069', '36101', '36055', '36011']
+    counties: [ '36051', '36117', '36099', '36123', '36069', '36101', '36055', '36011' ]
     source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
     quote: 'The seventh judicial district shall consist of the counties of Livingston, Wayne, Seneca, Yates, Ontario, Steuben, Monroe and Cayuga;'
     citation: 'N.Y. Judiciary Law § 140'
   - id: 'court-jd-8'
     name: 'Eighth Judicial District'
-    counties: ['36029', '36013', '36009', '36073', '36063', '36037', '36003', '36121']
+    counties: [ '36029', '36013', '36009', '36073', '36063', '36037', '36003', '36121' ]
     source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
     quote: 'The eighth judicial district shall consist of the counties of Erie, Chautauqua, Cattaraugus, Orleans, Niagara, Genesee, Allegany and Wyoming;'
     citation: 'N.Y. Judiciary Law § 140'
   - id: 'court-jd-9'
     name: 'Ninth Judicial District'
-    counties: ['36119', '36079', '36027', '36071', '36087']
+    counties: [ '36119', '36079', '36027', '36071', '36087' ]
     source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
     quote: 'The ninth judicial district shall consist of the counties of Westchester, Putnam, Dutchess, Orange and Rockland;'
     citation: 'N.Y. Judiciary Law § 140'
   - id: 'court-jd-10'
     name: 'Tenth Judicial District'
-    counties: ['36059', '36103']
+    counties: [ '36059', '36103' ]
     source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
     quote: 'The tenth judicial district shall consist of the counties of Nassau and Suffolk.'
     citation: 'N.Y. Judiciary Law § 140'
   - id: 'court-jd-11'
     name: 'Eleventh Judicial District'
-    counties: ['36081']
+    counties: [ '36081' ]
     source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
     quote: 'The eleventh judicial district shall consist of the county of Queens.'
     citation: 'N.Y. Judiciary Law § 140'
   - id: 'court-jd-12'
     name: 'Twelfth Judicial District'
-    counties: ['36005']
+    counties: [ '36005' ]
     source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
     quote: 'The twelfth judicial district shall consist of the county of Bronx.'
     citation: 'N.Y. Judiciary Law § 140'
   - id: 'court-jd-13'
     name: 'Thirteenth Judicial District'
-    counties: ['36085']
+    counties: [ '36085' ]
     source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
     quote: 'The thirteenth judicial district shall consist of the county of Richmond.'
     citation: 'N.Y. Judiciary Law § 140'
   - id: 'court-new-york-county'
     name: 'New York County'
-    counties: ['36061']
+    counties: [ '36061' ]
     source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S12'
     quote: "b. The judges of the surrogate's court shall be residents of the county and shall be chosen by the electors of the county."
     citation: 'N.Y. Const. art. VI, § 12(b)'
   - id: 'court-kings-county'
     name: 'Kings County'
-    counties: ['36047']
+    counties: [ '36047' ]
     source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S12'
     quote: "b. The judges of the surrogate's court shall be residents of the county and shall be chosen by the electors of the county."
     citation: 'N.Y. Const. art. VI, § 12(b)'
@@ -5856,6 +5842,11 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/UJC105'
             quote: 'No town or village justice selected for a term of office commencing on or after September first, nineteen hundred sixty-seven, except one who has been admitted to practice law in this state, shall assume the functions of his office unless he has filed with the clerk of his municipality a certificate of completion of a course of education and training prescribed by the administrative board.'
             citation: 'N.Y. Uniform Justice Court Act § 105(a)'
+          - kind: residency
+            value: resident of the town
+            source_url: https://legislation.nysenate.gov/pdf/laws/PBO3/
+            quote: a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen
+            citation: N.Y. Public Officers Law § 3(1)
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'no employment as a peace officer or police officer'
