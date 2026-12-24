@@ -201,6 +201,12 @@ describe('coverageStats', () => {
       benefits_known: 0,
       full_time_known: 0,
       pay_high: 0,
+      party_known: 0,
+      party_nonpartisan_office: 0,
+      party_unknown: 0,
+      party_two_sources: 0,
+      party_conflict: 0,
+      partisan_law_missing: 2,
     });
     expect(zzStats?.by_office_type['school-board']?.offices).toBe(1);
     expect(stats).toMatchObject({
@@ -246,6 +252,65 @@ describe('coverageStats', () => {
       benefits_known: 2,
       full_time_known: 2,
       pay_high: 1,
+    });
+  });
+
+  it('counts party coverage per office type and tracks missing partisan law answers', () => {
+    const state = zz();
+    const offices = [
+      office('zz-sheriff', { office_type_id: 'sheriff', partisan: true }),
+      office('zz-mayor', { office_type_id: 'mayor', partisan: false }),
+      office('zz-clerk', { office_type_id: 'county-clerk', partisan: null }),
+    ];
+    const people = [
+      person('p1', {
+        party: 'republican',
+        field_meta: {
+          party: proof({
+            second_source_url: 'https://example.test/second',
+            conflict: [{ value: 'democratic', source_url: 'https://example.test/other', quote: 'D', checked_at: NOW.toISOString() }],
+          }),
+        },
+      }),
+      person('p2', { party: 'democratic' }),
+      person('p3', { party: null }),
+    ];
+    const officeholders = [
+      holder('zz-sheriff', 'p1'),
+      holder('zz-mayor', 'p2'),
+      holder('zz-clerk', 'p3'),
+    ];
+    const stats = coverageStats(
+      input(
+        bundleInputs([
+          {
+            ...state,
+            expand: { ...state.expand, offices },
+            people: { ...state.people, people, officeholders },
+          },
+        ]),
+      ),
+    );
+    expect(CoverageStatsSchema.parse(stats)).toEqual(stats);
+    expect(stats.states['ZZ']?.by_office_type['sheriff']).toMatchObject({
+      party_known: 1,
+      party_nonpartisan_office: 0,
+      party_unknown: 0,
+      party_two_sources: 1,
+      party_conflict: 1,
+      partisan_law_missing: 0,
+    });
+    expect(stats.states['ZZ']?.by_office_type['mayor']).toMatchObject({
+      party_known: 0,
+      party_nonpartisan_office: 1,
+      party_unknown: 0,
+      partisan_law_missing: 0,
+    });
+    expect(stats.states['ZZ']?.by_office_type['county-clerk']).toMatchObject({
+      party_known: 0,
+      party_nonpartisan_office: 0,
+      party_unknown: 1,
+      partisan_law_missing: 1,
     });
   });
 

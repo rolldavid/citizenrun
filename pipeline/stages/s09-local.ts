@@ -5077,7 +5077,7 @@ export function placeDirectoryRows(input: {
 
     if (row.name === null) continue;
     bump('holders');
-    telemetry.noteHolder(row.directory);
+    telemetry.noteHolder(row.directory, row.roster_party !== undefined);
     const fallbackTitleFor =
       !exact && role === null ? fallbackExactTitles.get(row.directory) : undefined;
     const fallbackExactTarget =
@@ -5521,6 +5521,7 @@ export function placeDirectoryRows(input: {
         }
       }
     }
+    if (rosterParty) telemetry.notePartyKept(row.directory);
     placedOffices.add(placement.slug);
     holdings.push({
       kind: 'directory',
@@ -7734,8 +7735,12 @@ async function runRosters(
           counts['nyc_council_terms'] = terms?.size ?? 0;
         }
         const start = rows.length;
+        let readerPartyPrinted = 0;
+        let readerPartyKept = 0;
         for (const row of read.rows) {
+          if (row.party !== null && row.party.trim() !== '') readerPartyPrinted += 1;
           const kept = directoryHolderOf(row);
+          if (kept !== null && kept.roster_party !== undefined) readerPartyKept += 1;
           const term = row.seat ? terms?.get(row.seat) : undefined;
           if (kept === null) dropped += 1;
           else if (term)
@@ -7744,6 +7749,21 @@ async function runRosters(
               council_term: { termEnd: term.termEnd, sourceUrl: term.sourceUrl, quote: term.quote },
             });
           else rows.push(kept);
+        }
+        if (readerPartyPrinted > 0) {
+          counts['directory_party_printed'] =
+            (counts['directory_party_printed'] ?? 0) + readerPartyPrinted;
+          counts['directory_party_kept'] =
+            (counts['directory_party_kept'] ?? 0) + readerPartyKept;
+          if (readerPartyKept < readerPartyPrinted) {
+            ctx.log.info('local.directory_party_telemetry', {
+              state,
+              directory: key,
+              printed: readerPartyPrinted,
+              kept: readerPartyKept,
+              dropped: readerPartyPrinted - readerPartyKept,
+            });
+          }
         }
         const accepted = rows.length - start;
         if (accepted < previous.length)
