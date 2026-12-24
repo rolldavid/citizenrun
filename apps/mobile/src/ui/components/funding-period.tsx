@@ -13,7 +13,6 @@ import { FactTiles } from './fact-tiles';
 import { WordSpace } from './fact-row';
 import { GradientFill } from './gradient-fill';
 import { GroupCard } from './group-card';
-import { WordSpace } from './fact-row';
 import { Link } from './link';
 import { MoneyGroupHeading } from './money-group-heading';
 import { MoneyRow } from './money-row';
