@@ -16,53 +16,61 @@ export type OnDemand<P> = {
   useParts: (wanted?: boolean) => PartsLoad<P>;
 };
 
+/** What one on-demand module has loaded so far, and how to ask for it. */
+type Source<P> = { loaded: P | null; load: () => Promise<P> };
+
+/**
+ * The hook behind every `useParts`. It takes its source as an argument and is declared here, not
+ * inside `onDemand`: the React compiler moves a small function of a hook to the top of the module,
+ * where a variable of the function around the hook does not exist.
+ */
+function usePartsOf<P>(source: Source<P>, wanted: boolean): PartsLoad<P> {
+  // The parts are held in state, not read from the source on each render: what this returns is
+  // built again only when a state it is made of changes.
+  const [parts, setParts] = useState(() => source.loaded);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!wanted || parts !== null) return undefined;
+    let live = true;
+    void source.load().then(
+      (arrived) => {
+        if (live) setParts(() => arrived);
+      },
+      () => {
+        if (live) setFailed(true);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [attempt, parts, source, wanted]);
+  const retry = useCallback(() => {
+    setFailed(false);
+    setAttempt((count) => count + 1);
+  }, []);
+  return { parts, failed: parts === null && failed, retry };
+}
+
 /** One on-demand module: `fetchParts` is its `import()`, which the build makes a chunk of its own. */
 export function onDemand<P>(fetchParts: () => Promise<P>): OnDemand<P> {
-  let loaded: P | null = null;
   let loading: Promise<P> | null = null;
-
-  const load = (): Promise<P> => {
-    loading ??= fetchParts()
-      .then((parts) => {
-        loaded = parts;
-        return parts;
-      })
-      .catch((error: unknown) => {
-        loading = null;
-        throw error;
-      });
-    return loading;
+  const source: Source<P> = {
+    loaded: null,
+    load: () => {
+      loading ??= fetchParts()
+        .then((parts) => {
+          source.loaded = parts;
+          return parts;
+        })
+        .catch((error: unknown) => {
+          loading = null;
+          throw error;
+        });
+      return loading;
+    },
   };
-
-  const useParts = (wanted = true): PartsLoad<P> => {
-    // The parts are held in state, not read from the module on each render: what this returns is
-    // built again only when a state it is made of changes.
-    const [parts, setParts] = useState(() => loaded);
-    const [failed, setFailed] = useState(false);
-    const [attempt, setAttempt] = useState(0);
-    useEffect(() => {
-      if (!wanted || parts !== null) return undefined;
-      let live = true;
-      void load().then(
-        (arrived) => {
-          if (live) setParts(() => arrived);
-        },
-        () => {
-          if (live) setFailed(true);
-        },
-      );
-      return () => {
-        live = false;
-      };
-    }, [attempt, parts, wanted]);
-    const retry = useCallback(() => {
-      setFailed(false);
-      setAttempt((count) => count + 1);
-    }, []);
-    return { parts, failed: parts === null && failed, retry };
-  };
-
-  return { load, useParts };
+  return { load: source.load, useParts: (wanted = true) => usePartsOf(source, wanted) };
 }
 
 type ReadyOf<VM> = Extract<VM, { status: 'ready' }>;

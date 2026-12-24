@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -7,11 +8,14 @@ import { repoRoot } from './lib/repo-root.ts';
 // entry, from the shared package's or the card package's, or from a feature's index, as a request of
 // its own, which metro.config.cjs resolves to the file that defines it.
 
+type ProgramPath = { scope: { crawl: () => void; globals: Record<string, unknown> } };
 type Babel = {
   transformSync: (
     code: string,
     options: Record<string, unknown>,
   ) => { code?: string | null } | null;
+  parseSync: (code: string, options: Record<string, unknown>) => unknown;
+  traverse: (ast: unknown, visitor: { Program: (path: ProgramPath) => void }) => void;
 };
 
 const APP = join(repoRoot(), 'apps/mobile');
@@ -155,5 +159,38 @@ describe('babel.config.cjs', () => {
       '@citizenrun/cards/slide',
       '@/platform/session',
     ]);
+  });
+});
+
+/** A module of the app as the web build compiles it, with the React compiler. */
+function compiled(file: string): string {
+  const result = babel.transformSync(readFileSync(join(APP, file), 'utf8'), {
+    filename: join(APP, file),
+    cwd: APP,
+    root: APP,
+    configFile: join(APP, 'babel.config.cjs'),
+    caller: { name: 'metro', bundler: 'metro', platform: 'web', supportsReactCompiler: true },
+  });
+  return result?.code ?? '';
+}
+
+/** The names a script reads and declares nowhere. */
+function unbound(code: string): string[] {
+  const names: string[] = [];
+  babel.traverse(babel.parseSync(code, { configFile: false, babelrc: false }), {
+    Program: (path) => {
+      path.scope.crawl();
+      names.push(...Object.keys(path.scope.globals));
+    },
+  });
+  return names.sort();
+}
+
+describe('the React compiler', () => {
+  it('leaves no name of the on-demand hook without its declaration', () => {
+    const code = compiled('src/lib/on-demand.ts');
+    // The compiler ran: without it this module would hold what its source says.
+    expect(requests(code)).toContain('react/compiler-runtime');
+    expect(unbound(code)).toEqual(['Object', 'Symbol', 'exports', 'require']);
   });
 });
