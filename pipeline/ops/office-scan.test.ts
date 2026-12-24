@@ -825,6 +825,55 @@ describe('scheduled office evidence', () => {
     const savedOrder = await bucket.getJson(ORDER_KEY, OrderSchema);
     if (savedOrder) expect(OrderSchema.safeParse(savedOrder).success).toBe(true);
   });
+
+  it('runs cleanly when results is omitted from the manifest while still requiring core files', async () => {
+    const bucket = createMemoryBucket();
+    const rows = editionRows('before');
+    await writeBundle(bucket, {
+      version,
+      createdAt: BEFORE_AS_OF,
+      rows: { ...rows, office_powers: [] },
+    });
+
+    const scan = await scanOffices(bucket, version, day);
+    expect(scan.resultsMeasured).toBe(false);
+    expect(scan.states.get('KY')?.offices).toBeGreaterThan(0);
+    expect(scan.states.get('KY')?.holders).toBe(2);
+    expect(scan.states.get('KY')?.margin).toBe(0);
+
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version,
+        manifest: 'bundles/' + version + '/manifest.json',
+        published_at: BEFORE_AS_OF,
+      },
+      BundlePointerSchema,
+    );
+    const { log, lines } = captureLogger();
+    const published = await publishPriorities(fixtureContext(bucket, { log }), version, day);
+    expect(published.markdown).toContain(
+      'Results file was omitted from this publication; certified-outcome and margin signals were not measured.',
+    );
+    expect(published.markdown).toContain('| KY |');
+    expect(lines.some((line) => line.parsed.event === 'office_scan.results_not_measured')).toBe(
+      true,
+    );
+
+    // Core files such as offices and officeholders remain strictly required.
+    const missingCore = createMemoryBucket();
+    const withoutOffices = { ...rows };
+    delete withoutOffices.offices;
+    await writeBundle(missingCore, {
+      version,
+      createdAt: BEFORE_AS_OF,
+      rows: { ...withoutOffices, office_powers: [] },
+    });
+    await expect(scanOffices(missingCore, version, day)).rejects.toThrow(
+      'Missing office scan input',
+    );
+  });
 });
 
 it('rounds each 95% workload up and keeps a missing denominator distinct from success', () => {

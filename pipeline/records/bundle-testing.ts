@@ -206,16 +206,19 @@ export function runBundle(
   bucket: DataBucket,
   opts: {
     now?: string;
+    clock?: () => Date;
     inputs?: RecordsBundleInputs;
     artifactDir?: string | null;
     exportsDir?: string | null;
     log?: Logger;
   } = {},
 ): Promise<RecordsBundleOutcome> {
-  return runRecordsBundle(bundleContext(bucket, opts.now ?? NOW, opts.log), {
+  const now = opts.now ?? NOW;
+  return runRecordsBundle(bundleContext(bucket, now, opts.log), {
     exportsDir: opts.exportsDir ?? null,
     artifactDir: opts.artifactDir ?? null,
     inputs: opts.inputs ?? fixtureInputs(),
+    clock: opts.clock ?? (() => new Date(now)),
   });
 }
 

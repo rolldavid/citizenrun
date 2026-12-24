@@ -34,6 +34,7 @@ import { bodiesDiscoverStage } from './crawl/bodies-discover.ts';
 import { CRAWL_CATEGORIES, loadCrawlRegistries } from './crawl/registry-schema.ts';
 import type { CrawlCategory } from './crawl/registry-schema.ts';
 import { SHARD_BUDGET_MINUTES, gatherSizingInput, sizeCrawl } from './crawl/sizing.ts';
+import { WITHHOLDABLE, parseWithholdFlag } from './bundle/load-status.ts';
 import { calendarPlan, stagesNotRun } from './bundle/stage-plan.ts';
 import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleDeps, BundleRunResult } from './bundle/writer.ts';
@@ -1220,8 +1221,9 @@ function deriveCommand(module: StageModule): Command {
 }
 
 const BUNDLE_USAGE =
-  'bundle [--kind full|geometry] [--state <ST,ST|all>] [--plan-out <path> | --stages-ran <run id>] [--artifact-dir <dir> [--artifact-all]] [--dry-run]';
+  'bundle [--kind full|geometry] [--state <ST,ST|all>] [--plan-out <path> | --stages-ran <run id>] [--withhold <file,file>] [--artifact-dir <dir> [--artifact-all]] [--dry-run]';
 const STAGES_RAN = 'stages-ran';
+const WITHHOLD = 'withhold';
 /** The folder a published bundle's promotion artifact is written to (PIPE-promote). */
 const ARTIFACT_DIR = 'artifact-dir';
 /** `bundle --artifact-all`: the complete artifact in place of the incremental one. */
@@ -1243,21 +1245,41 @@ function bundleCommand(deps: CliDeps): Command {
         console.error(`usage: pnpm run pipeline ${BUNDLE_USAGE}`);
         return Promise.resolve(2);
       }
+      const withholdFlag = args.flags.get(WITHHOLD);
+      if (withholdFlag !== undefined) {
+        const kind = args.flags.get('kind') ?? 'full';
+        if (
+          kind !== 'full' ||
+          args.flags.has(PLAN_OUT) ||
+          parseWithholdFlag(withholdFlag) === null
+        ) {
+          console.error(
+            `--withhold is only valid for full bundles and accepts only: ${WITHHOLDABLE.join(', ')}`,
+          );
+          console.error(`usage: pnpm run pipeline ${BUNDLE_USAGE}`);
+          return Promise.resolve(2);
+        }
+      }
       return Promise.resolve(null);
     },
     async run(ctx, args) {
       const kind = args.flags.get('kind') ?? 'full';
       const planOut = args.flags.get(PLAN_OUT);
       const stagesRan = args.flags.get(STAGES_RAN);
+      const withholdFlag = args.flags.get(WITHHOLD);
+      const withhold = withholdFlag === undefined ? null : parseWithholdFlag(withholdFlag);
       if (
         [...args.flags.keys()].some(
-          (flag) => !['kind', PLAN_OUT, STAGES_RAN, ARTIFACT_DIR, ARTIFACT_ALL].includes(flag),
+          (flag) =>
+            !['kind', PLAN_OUT, STAGES_RAN, WITHHOLD, ARTIFACT_DIR, ARTIFACT_ALL].includes(flag),
         ) ||
         (kind !== 'full' && kind !== 'geometry') ||
         (planOut !== undefined && stagesRan !== undefined) ||
         ((planOut !== undefined || stagesRan !== undefined) && kind !== 'full') ||
         planOut === '' ||
-        (stagesRan !== undefined && !/^\d{1,20}$/.test(stagesRan))
+        (stagesRan !== undefined && !/^\d{1,20}$/.test(stagesRan)) ||
+        (withholdFlag !== undefined &&
+          (withhold === null || kind !== 'full' || planOut !== undefined))
       ) {
         console.error(`usage: pnpm run pipeline ${BUNDLE_USAGE}`);
         return 2;
@@ -1294,6 +1316,7 @@ function bundleCommand(deps: CliDeps): Command {
           kind,
           dryRun: args.dryRun,
           states: stagesRan === undefined ? wanted : [],
+          ...(withhold === null ? {} : { withhold }),
           ...(artifactDir === null
             ? {}
             : { artifactDir, artifactAll: args.flags.has(ARTIFACT_ALL) }),

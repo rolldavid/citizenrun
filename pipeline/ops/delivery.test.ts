@@ -1,17 +1,22 @@
 import type { BundleLoadStatus } from '@citizenrun/shared';
 import {
   BUNDLE_LOAD_STATUS_KEY,
+  BUNDLE_SCHEMA_REVISION,
+  BUNDLE_SCHEMA_VERSION,
   BundleLoadStatusSchema,
+  BundleManifestSchema,
   FilingMatchReceiptSchema,
   filingMatchReceiptKey,
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { FIXTURE_VERSION } from '../bundle/__fixtures__/coverage-report/zz-stats.fixtures.ts';
+import { bucketKeys } from '../lib/bucket.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { writeCoverageAndSaves } from './__fixtures__/zz-home.ts';
 import { deliverySummary } from './delivery.ts';
 
 const now = '2026-12-10T09:30:00.000Z';
+const defaultOpts = { clock: () => new Date(now), withholds: [] as const };
 const snapshot = {
   generated_at: now,
   coverage: { version: FIXTURE_VERSION, generated_at: now, states: [] },
@@ -51,19 +56,24 @@ describe('daily data delivery', () => {
     };
     const loads = { checked_at: now, loads: [attempt] };
     await bucket.putJson<BundleLoadStatus>(BUNDLE_LOAD_STATUS_KEY, loads, BundleLoadStatusSchema);
-    const report = await deliverySummary(bucket, snapshot);
+    const report = await deliverySummary(bucket, snapshot, defaultOpts);
     expect(report.warnings).toContain(
       'full publication ' +
         FIXTURE_VERSION +
         ' · rejected · shrink:office_powers · active 20261101T000000Z-full',
     );
     expect(report.markdown).toContain('Active in app · 20261101T000000Z-full');
-    const stale = await deliverySummary(bucket, {
-      ...snapshot,
-      generated_at: '2026-12-10T10:30:01.000Z',
-    });
+    const stale = await deliverySummary(
+      bucket,
+      {
+        ...snapshot,
+        generated_at: '2026-12-10T10:30:01.000Z',
+      },
+      { clock: () => new Date('2026-12-10T10:30:01.000Z'), withholds: [] },
+    );
     expect(stale.markdown).toContain('Database acceptance unconfirmed');
     expect(stale.markdown).not.toContain('Active in app');
+    expect(stale.warnings).toContain('Database load report stale. App editions are unconfirmed.');
     const accepted = {
       ...attempt,
       status: 'loaded' as const,
@@ -75,16 +85,93 @@ describe('daily data delivery', () => {
       { checked_at: now, loads: [accepted] },
       BundleLoadStatusSchema,
     );
-    const live = await deliverySummary(bucket, snapshot);
+    const live = await deliverySummary(bucket, snapshot, defaultOpts);
     expect(live.markdown).toContain('Active in app · ' + FIXTURE_VERSION);
     expect(live.warnings.some((w) => w.includes(FIXTURE_VERSION))).toBe(false);
     expect(live.warnings).toContain('full bundle lacks a matching worker receipt');
   });
 
+  it('accepts a worker load report written after snapshot start using the current wall clock', async () => {
+    const bucket = createMemoryBucket();
+    await writeCoverageAndSaves(bucket);
+    await bucket.putJson<BundleLoadStatus>(
+      BUNDLE_LOAD_STATUS_KEY,
+      {
+        checked_at: '2026-12-21T18:45:10.000Z',
+        loads: [
+          {
+            kind: 'full',
+            latest: FIXTURE_VERSION,
+            status: 'loaded',
+            failed_gate: null,
+            active: {
+              version: FIXTURE_VERSION,
+              loaded_at: '2026-12-21T18:00:00.000Z',
+              rows: { offices: 100 },
+            },
+          },
+        ],
+      },
+      BundleLoadStatusSchema,
+    );
+    const report = await deliverySummary(
+      bucket,
+      { ...snapshot, generated_at: '2026-12-21T18:44:02.000Z' },
+      { clock: () => new Date('2026-12-21T18:48:00.000Z'), withholds: [] },
+    );
+    expect(report.markdown).toContain('Database checked · 2026-12-21T18:45:10.000Z');
+    expect(report.markdown).toContain('Active in app · ' + FIXTURE_VERSION);
+    expect(report.warnings.some((w) => w.startsWith('Database load report'))).toBe(false);
+  });
+
+  it('surfaces active bundle file withholds and their expiry in ops output', async () => {
+    const bucket = createMemoryBucket();
+    await writeCoverageAndSaves(bucket);
+    await bucket.putJson(
+      bucketKeys.bundleFile(FIXTURE_VERSION, 'manifest.json'),
+      {
+        format: 'citizenrun-bundle',
+        kind: 'full',
+        version: FIXTURE_VERSION,
+        schema_version: BUNDLE_SCHEMA_VERSION,
+        schema_revision: BUNDLE_SCHEMA_REVISION,
+        created_at: now,
+        git_sha: '0'.repeat(40),
+        geometry_version: '20261207T093000Z-geometry',
+        tiger_vintage: null,
+        states: ['TN'],
+        files: [],
+        assets: [],
+        datasets: {},
+        checks: [
+          { name: 'withheld:results', passed: true, detail: 'rows=46469,expires=2027-01-07' },
+        ],
+        filing_sources: [],
+        two_source_fields: 0,
+        coverage_path: `../../${bucketKeys.coverage(FIXTURE_VERSION)}`,
+        attribution_path: 'ATTRIBUTION.md',
+      },
+      BundleManifestSchema,
+    );
+    const report = await deliverySummary(bucket, snapshot, {
+      clock: () => new Date(now),
+      withholds: [
+        {
+          file: 'results',
+          reason: 'Hold out results until state recovery finishes.',
+          expires_on: '2027-01-07',
+        },
+      ],
+    });
+    expect(report.warnings).toContain('Bundle file results withheld until 2027-01-07');
+    expect(report.markdown).toContain('Withheld bundle file · results · expires 2027-01-07');
+    expect(report.markdown).toContain('Withheld file · results · rows=46469,expires=2027-01-07');
+  });
+
   it('separates unknown publications and missing worker evidence from measured zeros', async () => {
     const bucket = createMemoryBucket();
     await writeCoverageAndSaves(bucket);
-    const report = await deliverySummary(bucket, snapshot);
+    const report = await deliverySummary(bucket, snapshot, defaultOpts);
     expect(report.warnings).toContain('full bundle lacks a matching worker receipt');
     expect(report.warnings).toContain('money publication missing or invalid');
     expect(report.warnings).toContain('Full publication is over 48 hours old');
@@ -104,7 +191,7 @@ describe('daily data delivery', () => {
       { ...receipt, status: 'held' },
       FilingMatchReceiptSchema,
     );
-    const report = await deliverySummary(bucket, snapshot);
+    const report = await deliverySummary(bucket, snapshot, defaultOpts);
     expect(report.warnings).toContain('full filing match was held');
     expect(report.warnings).toContain('full queued filings without a new match or creation');
     expect(report.markdown).toContain('queued 8');
@@ -121,7 +208,7 @@ describe('daily data delivery', () => {
       { ...receipt, recheck: [counts, { ...counts, state: 'ZY', contests: 3 }] },
       FilingMatchReceiptSchema,
     );
-    const report = await deliverySummary(bucket, snapshot);
+    const report = await deliverySummary(bucket, snapshot, defaultOpts);
     expect(report.markdown).toContain(
       'open placement failures 14 · live office hints 8 · compatible contests 5 · review only',
     );
@@ -145,7 +232,11 @@ describe('daily data delivery', () => {
       { ...receipt, version: '20261103T030000Z-full' },
       FilingMatchReceiptSchema,
     );
-    const report = await deliverySummary(bucket, { ...snapshot, sources: null, coverage: null });
+    const report = await deliverySummary(
+      bucket,
+      { ...snapshot, sources: null, coverage: null },
+      defaultOpts,
+    );
     expect(report.warnings).toContain('full bundle lacks a matching worker receipt');
     expect(report.warnings).toContain('Source freshness is unmeasured');
     expect(report.markdown).not.toContain('active filings 110');

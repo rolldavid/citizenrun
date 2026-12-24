@@ -955,10 +955,12 @@ describe('pipeline-bundle.yml', () => {
         STAGES_RAN:
           "${{ (inputs.kind || 'full') == 'full' && format('--stages-ran {0}', github.run_id) || '' }}",
         PROMOTE_ALL: '${{ inputs.promote_all }}',
+        WITHHOLD: '${{ inputs.withhold }}',
       },
       run: [
         'args=(--kind "$KIND" --state "$STATES" --artifact-dir "$RUNNER_TEMP/bundle-artifact")',
         'if [ "$PROMOTE_ALL" = \'true\' ]; then args+=(--artifact-all); fi',
+        'if [ -n "${WITHHOLD:-}" ]; then args+=(--withhold "$WITHHOLD"); fi',
         'pnpm run pipeline bundle "${args[@]}" $STAGES_RAN',
         '',
       ].join('\n'),
@@ -991,7 +993,7 @@ function runArtifactStep(script: string, folder: string, promoteJson: string | n
 }
 
 /** The bundle job's write step with `pnpm` replaced by a stub that records its arguments. */
-function runBundleStep(promoteAll: string): string[] {
+function runBundleStep(promoteAll: string, withhold = ''): string[] {
   const dir = mkdtempSync(join(tmpdir(), 'bundle-step-'));
   const calls = join(dir, 'calls.txt');
   try {
@@ -1006,6 +1008,7 @@ function runBundleStep(promoteAll: string): string[] {
         STATES: 'all',
         STAGES_RAN: '--stages-ran 42',
         PROMOTE_ALL: promoteAll,
+        WITHHOLD: withhold,
         STUB_CALLS: calls,
       },
     });
@@ -1129,6 +1132,26 @@ describe('the promotion of a published bundle (PIPE-promote)', () => {
       expect(runBundleStep(off)).toEqual([...base, '--stages-ran', '42']);
     }
     expect(runBundleStep('true')).toEqual([...base, '--artifact-all', '--stages-ran', '42']);
+  });
+
+  it('the withhold input defaults to empty and forwards --withhold only when set', () => {
+    expect(bundle.on.workflow_dispatch.inputs.withhold).toMatchObject({
+      type: 'string',
+      required: false,
+      default: '',
+    });
+    const base = [
+      ...['run', 'pipeline', 'bundle', '--kind', 'full', '--state', 'all'],
+      ...['--artifact-dir', '/fixture/bundle-artifact'],
+    ];
+    expect(runBundleStep('false', '')).toEqual([...base, '--stages-ran', '42']);
+    expect(runBundleStep('false', 'results')).toEqual([
+      ...base,
+      '--withhold',
+      'results',
+      '--stages-ran',
+      '42',
+    ]);
   });
 
   it('the filings publication alone writes the artifact', () => {

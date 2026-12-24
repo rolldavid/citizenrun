@@ -19,6 +19,11 @@ on:
         type: boolean
         required: false
         default: false
+      withhold:
+        description: Optional comma list of withholdable leaf files to omit from the full manifest (leave empty to use data/bundle-withholds.yaml)
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -239,9 +244,11 @@ jobs:
           STATES: ${{ needs.plan.outputs.states || inputs.states || 'all' }}
           STAGES_RAN: ${{ (inputs.kind || 'full') == 'full' && format('--stages-ran {0}', github.run_id) || '' }}
           PROMOTE_ALL: ${{ inputs.promote_all }}
+          WITHHOLD: ${{ inputs.withhold }}
         run: |
           args=(--kind "$KIND" --state "$STATES" --artifact-dir "$RUNNER_TEMP/bundle-artifact")
           if [ "$PROMOTE_ALL" = 'true' ]; then args+=(--artifact-all); fi
+          if [ -n "${WITHHOLD:-}" ]; then args+=(--withhold "$WITHHOLD"); fi
           pnpm run pipeline bundle "${args[@]}" $STAGES_RAN
       # Empty when the run published no full bundle: nothing is then uploaded or promoted.
       - id: artifact
