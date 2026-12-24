@@ -682,7 +682,7 @@ const EXPECTED_OBJECTS = {
     'district_display_band2',
     'district_display_band3',
     'offices_search',
-    'offices_title_trgm',
+    'offices_title_near',
     'offices_district',
     'offices_jurisdiction',
     'offices_office_type',

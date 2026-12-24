@@ -327,6 +327,8 @@ describe('Louisiana pilot expansion', () => {
       'supreme-court': 7,
       'district-court-18': 1,
       'district-court-19-division-b': 1,
+      'district-attorney-18': 1,
+      'district-attorney-19': 1,
     };
     const byKey: Record<string, number> = {};
     for (const ref of run.expand.officeRefs) {
@@ -339,7 +341,7 @@ describe('Louisiana pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(42);
+    expect(run.expand.counts['election_years_unknown']).toBe(44);
     // The four-year parish and statewide offices of the gubernatorial cycle keep 2027 only.
     for (const office of officesOf(run, 'state:LA').filter(
       (o) => o.office_type_id === 'governor' || o.office_type_id === 'state-education-board',
@@ -484,7 +486,9 @@ describe('Louisiana pilot expansion', () => {
         judicialPayAct,
       ],
     };
-    const offices = officesOf(run, 'state:LA');
+    const offices = officesOf(run, 'state:LA').filter(
+      (office) => office.office_type_id !== 'district-attorney',
+    );
     for (const title of Object.keys(statewide)) {
       expect(offices.map((office) => office.title)).toContain(title);
     }
@@ -702,8 +706,13 @@ describe('Louisiana statute powers, eligibility and trial courts', () => {
     expect([districts.length, courts.length]).toEqual([31, 33]);
     const sets = new Map(template.county_sets.map((set) => [set.id, set]));
     expect(template.county_sets.filter((set) => set.id.startsWith('district-court-'))).toHaveLength(
-      33,
+      41,
     );
+    const prosecutors = template.statewide.filter((e) => e.office_type === 'district-attorney');
+    expect(prosecutors).toHaveLength(42);
+    for (const entry of prosecutors) {
+      expect(sets.has(entry.district?.county_union ?? ''), entry.key).toBe(true);
+    }
     for (const entry of courts) {
       const union = entry.district?.county_union ?? '';
       const set = sets.get(union);

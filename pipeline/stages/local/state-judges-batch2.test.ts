@@ -1,6 +1,7 @@
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { AZ_MARICOPA_JUDGES } from '../../sources/state-local-rosters/az-maricopa-judges.ts';
+import { MD_MSA_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/md-msa-circuit-judges.ts';
 import { NE_JUDICIAL_JUDGES } from '../../sources/state-local-rosters/ne-judicial-judges.ts';
 import { OR_JUDGES, OR_JUDGES_PAGE_URL } from '../../sources/state-local-rosters/or-judges.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -393,5 +394,67 @@ describe('state-judges-batch2 placer', () => {
       ['ne/county-court-4', 'Riley County'],
       ['ne/juvenile-douglas', 'Taylor Juvenile'],
     ]);
+  });
+
+  it('places independent-city judicial rows such as Baltimore City circuit judges', () => {
+    const baltOffice = makeOffice({
+      slug: 'md/baltimore-city/circuit-court-judge',
+      source_key: 'md/baltimore-city/circuit-court-judge',
+      jurisdiction_key: 'census:240001',
+      office_type_id: 'trial-judge',
+      title: 'Judge of the Circuit Court for Baltimore City',
+      seats: 35,
+      body_size: 35,
+    });
+    const baltRef = makeRef({
+      slug: baltOffice.slug,
+      jurisdiction_key: 'census:240001',
+      jurisdiction_kind: 'city',
+      office_type_id: 'trial-judge',
+      seats: 35,
+      body_size: 35,
+      template_seats: 35,
+    });
+    const units: BJurisdiction[] = [
+      {
+        source_key: 'census:240001',
+        state: 'MD',
+        kind: 'city',
+        name: 'Baltimore city',
+        census_active: true,
+      } as BJurisdiction,
+    ];
+    const read: RosterRead<StoredDirectories> = {
+      state: 'MD',
+      source: 'directories',
+      read_on: '2026-12-23',
+      read_at: '2026-12-23T12:00:00.000Z',
+      payload: {
+        outcomes: { [MD_MSA_CIRCUIT_JUDGES.key]: 'ok' },
+        rows: [
+          makeRow({
+            directory: MD_MSA_CIRCUIT_JUDGES.key,
+            unit_name: 'Baltimore city',
+            unit_kind: 'city',
+            office_title: 'Judge of the Circuit Court for Baltimore City',
+            name: 'Morgan Avery',
+            first: 'Morgan',
+            middle: null,
+            last: 'Avery',
+          }),
+        ],
+      },
+    };
+    const placed = stateJudgeSeatsBatch2({
+      read,
+      now: new Date('2026-12-23T18:00:00.000Z'),
+      refs: [baltRef],
+      records: new Map([[baltOffice.slug, baltOffice]]),
+      units,
+      blocked: new Set(),
+    });
+    expect(placed).toHaveLength(1);
+    expect(placed[0]?.officeKey).toBe('md/baltimore-city/circuit-court-judge');
+    expect(placed[0]?.name).toBe('Morgan Avery');
   });
 });

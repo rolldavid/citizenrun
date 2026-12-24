@@ -37,6 +37,7 @@ import {
   nyBoeEntry,
   nyBoeProfile,
   nyClassOf,
+  nyReportId,
   parseContributionPage,
   parseExpenditurePage,
   parseFilerRows,
@@ -582,6 +583,117 @@ describe('the ny-boe parsers', () => {
     ]);
     expect(adapter.report().categoryCents).toEqual({ rule: 60_000, model: 0, none: 10_000 });
   });
+
+  it('distinct reports sharing filer_id, election_year and filing_abbrev across report_type or election_type do not collide or supersede each other', () => {
+    const base = fixtureRows('contributions-org.json')[0];
+    if (base === undefined) throw new Error('empty fixture');
+    const junePrimary = {
+      ...base,
+      election_year: '2022',
+      election_type: 'State/Local',
+      report_type: 'Primary',
+      filing_abbrev: 'B',
+      r_amend: 'Y',
+      org_amt: '500',
+    };
+    const augustPrimary = {
+      ...base,
+      election_year: '2022',
+      election_type: 'State/Local',
+      report_type: 'August Primary',
+      filing_abbrev: 'B',
+      r_amend: 'N',
+      org_amt: '750',
+    };
+    const countyPrimary = {
+      ...base,
+      election_year: '2022',
+      election_type: 'County',
+      report_type: 'Primary',
+      filing_abbrev: 'B',
+      r_amend: 'N',
+      org_amt: '250',
+    };
+    const ids = [junePrimary, augustPrimary, countyPrimary].map((r) =>
+      nyReportId(
+        str(r, 'filer_id'),
+        str(r, 'election_year'),
+        str(r, 'filing_abbrev'),
+        str(r, 'election_type'),
+        str(r, 'report_type'),
+      ),
+    );
+    expect(new Set(ids).size).toBe(3);
+
+    const facts = parseReportCounts([
+      { ...junePrimary, row_count: '2' },
+      { ...augustPrimary, row_count: '3' },
+      { ...countyPrimary, row_count: '1' },
+    ]);
+    expect(facts.superseded.size).toBe(0);
+    expect(facts.supersededRows).toBe(0);
+
+    const parsed = parseContributionPage([junePrimary, augustPrimary, countyPrimary], {
+      classifier: unclassifiedStateClassifier(),
+      text: NO_TEXT,
+      superseded: facts.superseded,
+    });
+    expect(parsed.named.map((r) => r.amountCents)).toEqual([50_000, 75_000, 25_000]);
+    expect(parsed.dropped).toEqual({});
+
+    const spendBase = fixtureRows('expenditures.json').find(
+      (row) => opt(row, 'r_itemized') === 'Y' && str(row, 'filing_sched_abbrev') === 'F',
+    );
+    if (spendBase === undefined) throw new Error('no itemised schedule F row');
+    const spendJune = {
+      ...spendBase,
+      election_year: '2022',
+      election_type: 'State/Local',
+      report_type: 'Primary',
+      filing_abbrev: 'B',
+      r_amend: 'Y',
+    };
+    const spendAugust = {
+      ...spendBase,
+      election_year: '2022',
+      election_type: 'State/Local',
+      report_type: 'August Primary',
+      filing_abbrev: 'B',
+      r_amend: 'N',
+    };
+    const spendSuperseded = parseSpendingReportCounts([
+      { ...spendJune, row_count: '1' },
+      { ...spendAugust, row_count: '1' },
+    ]);
+    expect(spendSuperseded.size).toBe(0);
+    const spendParsed = parseExpenditurePage([spendJune, spendAugust], spendSuperseded);
+    expect(spendParsed.rows).toHaveLength(2);
+    expect(new Set(spendParsed.rows.map((r) => r.reportId)).size).toBe(2);
+  });
+
+  it("an organisation row whose filed name reads as a person's name or personal data is withheld and never classified", () => {
+    const template = fixtureRows('contributions-org.json')[0];
+    if (template === undefined) throw new Error('empty fixture');
+    const classifier = recordingClassifier();
+    const parsed = parseContributionPage(
+      [
+        { ...template, flng_ent_name: '123 Fixture St' },
+        { ...template, flng_ent_name: 'Smith, Jane' },
+        { ...template, flng_ent_name: "O'Neil, John A." },
+        { ...template, flng_ent_name: 'Smith Consulting, LLC' },
+      ],
+      { classifier, text: NO_TEXT, superseded: new Set() },
+    );
+    expect(parsed.named.map((r) => r.organisationName)).toEqual([
+      null,
+      null,
+      null,
+      'Smith Consulting, LLC',
+    ]);
+    expect(classifier.texts).toEqual([
+      { kind: 'organisation', name: 'Smith Consulting, LLC', connectedOrg: null },
+    ]);
+  });
 });
 
 describe('the ny-boe filers and queries', () => {
@@ -651,7 +763,7 @@ describe('the ny-boe filers and queries', () => {
     );
     const sums = data.find((url) => select(url) === SELECT_SUMS);
     expect(sums?.searchParams.get('$group')).toBe(
-      'filer_id,election_year,filing_abbrev,r_amend,filing_sched_abbrev,cntrbr_type_desc,flng_ent_first_name,flng_ent_last_name,flng_ent_name,flng_ent_zip,employer,emp_occupation',
+      'filer_id,election_year,election_type,report_type,filing_abbrev,r_amend,filing_sched_abbrev,cntrbr_type_desc,flng_ent_first_name,flng_ent_last_name,flng_ent_name,flng_ent_zip,employer,emp_occupation',
     );
     expect(sums?.searchParams.get('$where')).toContain('cntrbr_type_desc not in(');
   });

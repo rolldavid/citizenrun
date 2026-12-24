@@ -2408,6 +2408,7 @@ describe('the state, local and lobbying reference files', () => {
     expect(funding.ldaRegistrants).toEqual([]);
     expect(funding.form3lThresholds.length).toBeGreaterThan(0);
     expect([...funding.stateDonors.keys()].sort()).toEqual([
+      'AR',
       'AZ',
       'CA',
       'CA-LAC',
@@ -2426,6 +2427,7 @@ describe('the state, local and lobbying reference files', () => {
       'MN',
       'ND',
       'NJ',
+      'NY',
       'PA',
       'TX',
       'TX-AUS',
@@ -2433,6 +2435,7 @@ describe('the state, local and lobbying reference files', () => {
       'WA',
       'WI',
       'WV',
+      'WY',
     ]);
     for (const donors of funding.stateDonors.values()) {
       expect(donors.reviewed_on).not.toBeNull();
@@ -2441,7 +2444,7 @@ describe('the state, local and lobbying reference files', () => {
     expect(records.priorOffice).toEqual([]);
     expect(records.localSalience?.length).toBe(4);
     expect([...records.aliases.keys()].sort()).toEqual(
-      'AZ CA CO CT DE FL GA HI ID IL KS KY MA MD ME MI MN MS ND NH NJ NM NV NY OH OK OR PA RI SC SD TN UT VT WV WY'.split(
+      'AZ CA CO CT DE FL GA HI ID IL IN KS KY MA MD ME MI MN MS ND NH NJ NM NV NY OH OK OR PA RI SC SD TN UT VT WV WY'.split(
         ' ',
       ),
     );
@@ -2476,6 +2479,7 @@ describe('the state, local and lobbying reference files', () => {
       'MN',
       'ND',
       'NJ',
+      'NY',
       'PA',
       'UT',
       'VT',

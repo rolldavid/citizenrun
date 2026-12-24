@@ -192,7 +192,10 @@ export const offices = pgTable(
       sql`${table.relevanceBasis} in ('quoted', 'record_activity', 'default')`,
     ),
     index('offices_search').using('gin', table.search),
-    index('offices_title_trgm').using('gin', table.title.op('gin_trgm_ops')),
+    // Trigrams, title and id in one index, so the titles near a typed word are ranked without the table.
+    index('offices_title_near')
+      .using('gist', table.title.op('gist_trgm_ops'))
+      .where(sql`${table.retiredAt} is null`),
     index('offices_district').on(table.districtId),
     index('offices_jurisdiction').on(table.jurisdictionId),
     index('offices_office_type').on(table.officeTypeId),
