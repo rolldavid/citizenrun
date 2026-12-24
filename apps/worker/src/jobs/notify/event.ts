@@ -81,6 +81,11 @@ type DropReason =
 
 type Counts = { recipients: number; inserted: number };
 
+/** Seconds until a notice whose bundle is still loading is looked at again. */
+const LOADING_RETRY_SECONDS = 900; // D-1115
+/** A bundle still loading this long after its row was made drops its notices. */
+const LOADING_LIMIT_MS = 24 * 60 * 60 * 1000; // D-1115
+
 // The keyset start: no user id sorts before it.
 const FIRST_USER_ID = '00000000-0000-0000-0000-000000000000';
 
@@ -274,7 +279,34 @@ type ChangedSubject = {
   notification_settings: unknown;
   next_election_id: string | null;
   bundle_status: string | null;
+  /** The bundle row's `created_at` in epoch milliseconds. */
+  bundle_created_ms: number | null;
 };
+
+// A notice whose bundle is still loading: the same event is sent again to start later, so a slow
+// load loses no notice. The throttle makes a retried job send it once: its key is the notice's own
+// dedupe identity, and the next look falls in a later window. Past the limit it is dropped.
+async function waitForLoad(
+  payload: DeadlineChangedEvent,
+  ctx: JobContext,
+  now: Date,
+  createdMs: number,
+): Promise<void> {
+  const { event, declarationId, bundleId } = payload;
+  if (now.getTime() - createdMs >= LOADING_LIMIT_MS) {
+    ctx.log.warn('notify.event.dropped', { notifyEvent: event, reason: 'bundle_still_loading' });
+    return;
+  }
+  // A throttled send returns null: the notice is queued already.
+  await ctx.enqueue('notify.event', payload, {
+    startAfter: LOADING_RETRY_SECONDS,
+    throttle: {
+      seconds: LOADING_RETRY_SECONDS,
+      key: `deadline_changed:${declarationId}:${bundleId ?? ''}`,
+    },
+  });
+  ctx.log.info('notify.event.waiting', { notifyEvent: event });
+}
 
 async function deadlineChanged(
   payload: DeadlineChangedEvent,
@@ -285,10 +317,12 @@ async function deadlineChanged(
   const [subject] = await ctx.db.execute<ChangedSubject>(
     sql`select d.id, d.user_id, d.office_id, d.election_id, d.ended_at,
                u.status, u.notification_settings, o.next_election_id,
-               (select b.status from data_bundles b where b.id = ${payload.bundleId}::uuid) as bundle_status
+               b.status as bundle_status,
+               (extract(epoch from b.created_at) * 1000)::float8 as bundle_created_ms
         from declarations d
         join users u on u.id = d.user_id
         join offices o on o.id = d.office_id
+        left join data_bundles b on b.id = ${payload.bundleId}::uuid
         where d.id = ${payload.declarationId}::uuid`,
     'objects',
   );
@@ -304,7 +338,11 @@ async function deadlineChanged(
     drop(ctx, event, 'ended');
     return;
   }
-  // A reverted bundle cancels its notices.
+  if (subject.bundle_status === 'loading' && subject.bundle_created_ms !== null) {
+    await waitForLoad(payload, ctx, now, subject.bundle_created_ms);
+    return;
+  }
+  // A reverted or rejected bundle cancels its notices.
   if (payload.bundleId !== null && subject.bundle_status !== 'loaded') {
     drop(ctx, event, 'bundle_not_loaded');
     return;
