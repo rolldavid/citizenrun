@@ -123,7 +123,14 @@ export type MoneyStateDeps = {
    * default when present in `repoRoot`.
    */
   readonly purposeMap?: () => PurposeMapLookup;
+  /** When true, fail the run if more than 5% of reviewed state links go unused. */
+  readonly failOnUnusedLinks?: boolean;
 };
+
+/** Maximum share (percent) of reviewed state links allowed to go unused before flagging. */
+export const UNUSED_REVIEWED_LINKS_MAX_PERCENT = 5;
+/** Check name emitted when reviewed state links are audited for unused entries. */
+export const REVIEWED_LINKS_UNUSED_CHECK = 'reviewed_links_unused';
 
 export type MoneyStateResult = {
   readonly outcome: 'written' | 'refused' | 'failed';
@@ -182,6 +189,7 @@ function resolveDeps(deps: Partial<MoneyStateDeps> | undefined): MoneyStateDeps 
     categoryFiles: deps?.categoryFiles ?? (() => loadCategoryFiles()),
     topicFiles: deps?.topicFiles ?? loadStateTopicFiles,
     purposeMap: deps?.purposeMap ?? (() => loadStatePurposeMap(repoRoot)),
+    ...(deps?.failOnUnusedLinks === undefined ? {} : { failOnUnusedLinks: deps.failOnUnusedLinks }),
   };
 }
 
@@ -491,6 +499,11 @@ function addCents(a: CategoryCents, b: CategoryCents, sign = 1): CategoryCents {
 
 const NO_CENTS: CategoryCents = { rule: 0, model: 0, none: 0 };
 
+function personNamespaceOf(personKey: string): string {
+  const colon = personKey.indexOf(':');
+  return colon > 0 ? personKey.slice(0, colon) : 'other';
+}
+
 /** Builds and writes one state's scope; a failed blocking check writes nothing. */
 async function buildState(
   ctx: RunContext,
@@ -499,6 +512,7 @@ async function buildState(
   ready: Ready,
   categoryFiles: () => Promise<CategoryFiles>,
   purposeMap: PurposeMapLookup,
+  failOnUnusedLinks = false,
 ): Promise<StageResult> {
   const { entry, scopeEntry, table } = ready;
   const { profile } = entry;
@@ -510,12 +524,15 @@ async function buildState(
 
   // Step 2: inputs, from the outputs of the scope's state.
   const statewide = scopeEntry.statewide === true;
+  const linkedPersonKeys = new Set(
+    ready.links.filter((link) => link.decision === 'link').map((link) => link.person),
+  );
   const {
     persons,
     missing,
     localMissing = [],
     jurisdictions = [],
-  } = await loadScopePersons(ctx, state, scopeEntry, ready.repoRoot);
+  } = await loadScopePersons(ctx, state, scopeEntry, ready.repoRoot, { linkedPersonKeys });
   if (missing.includes('s02-known')) {
     return stopped([...checks, failed('input:s02-known', 'no complete output')]);
   }
@@ -592,18 +609,106 @@ async function buildState(
       ambiguousFilers: ambiguousJurisdictionFilers({ filers, profile, jurisdictions }),
     });
   }
+  const filerById = new Map(filers.map((filer) => [filer.filerId, filer]));
   const used = usedLinks({
     state,
     rule,
     proposals,
     noFiler,
     entries: ready.links,
-    filers: new Map(filers.map((filer) => [filer.filerId, filer])),
+    filers: filerById,
   });
   const personByKey = new Map<string, StatePerson>(persons.map((p) => [p.personKey, p]));
   // A reviewed link names a person key; one that is not a covered person has no office or role.
   const links: UsedLink[] = used.links.filter((link) => personByKey.has(link.personKey));
   const linkPersonAbsent = used.links.length - links.length;
+
+  // Audit every reviewed link entry for this scope: log each unused link and check the 5% ratio.
+  const reviewedEntries = ready.links.filter(
+    (link) => link.decision === 'link' && link.state_filer_id !== null,
+  );
+  const noLinkTriples = new Set(
+    ready.links
+      .filter((link) => link.decision === 'no_link' && link.state_filer_id !== null)
+      .map((link) => JSON.stringify([link.person, link.state_filer_id, link.cycle])),
+  );
+  const usedStateRuleTriples = new Set(
+    links
+      .filter((link) => link.method === 'state_rule')
+      .map((link) => JSON.stringify([link.personKey, link.filerId, link.cycle])),
+  );
+  const unusedByReason = {
+    filerAbsent: 0,
+    noLinkRemoved: 0,
+    cycleInvalid: 0,
+    personAbsent: 0,
+  };
+  for (const reviewed of reviewedEntries) {
+    const filerId = reviewed.state_filer_id ?? '';
+    const triple = JSON.stringify([reviewed.person, filerId, reviewed.cycle]);
+    if (usedStateRuleTriples.has(triple)) {
+      continue;
+    }
+    let reason: 'filer_absent' | 'no_link_removed' | 'cycle_invalid' | 'person_absent';
+    if (!filerById.has(filerId)) {
+      reason = 'filer_absent';
+      unusedByReason.filerAbsent += 1;
+    } else if (noLinkTriples.has(triple)) {
+      reason = 'no_link_removed';
+      unusedByReason.noLinkRemoved += 1;
+    } else if (rule === 'two_year_dated' && reviewed.cycle % 2 !== 0) {
+      reason = 'cycle_invalid';
+      unusedByReason.cycleInvalid += 1;
+    } else {
+      reason = 'person_absent';
+      unusedByReason.personAbsent += 1;
+    }
+    ctx.log.warn('money_state.reviewed_link_unused', {
+      state,
+      filerId,
+      cycle: reviewed.cycle,
+      reason,
+      personNamespace: personNamespaceOf(reviewed.person),
+    });
+  }
+  const reviewedTotal = reviewedEntries.length;
+  const unusedTotal =
+    unusedByReason.filerAbsent +
+    unusedByReason.noLinkRemoved +
+    unusedByReason.cycleInvalid +
+    unusedByReason.personAbsent;
+  const usedReviewed = reviewedTotal - unusedTotal;
+  const unusedRatio = reviewedTotal === 0 ? 0 : unusedTotal / reviewedTotal;
+  const summaryPayload = {
+    state,
+    reviewed: reviewedTotal,
+    used: usedReviewed,
+    unused: unusedTotal,
+    unusedRatio: Number(unusedRatio.toFixed(4)),
+    ...unusedByReason,
+  };
+  if (unusedTotal > 0) {
+    ctx.log.warn('money_state.reviewed_links', summaryPayload);
+  } else {
+    ctx.log.info('money_state.reviewed_links', summaryPayload);
+  }
+  const unusedWithinLimit =
+    reviewedTotal === 0 || unusedTotal * 100 <= reviewedTotal * UNUSED_REVIEWED_LINKS_MAX_PERCENT;
+  const unusedDetail =
+    `unused=${String(unusedTotal)}/${String(reviewedTotal)} ` +
+    `(${(unusedRatio * 100).toFixed(1)}%); ` +
+    `filer_absent=${String(unusedByReason.filerAbsent)} ` +
+    `person_absent=${String(unusedByReason.personAbsent)} ` +
+    `cycle_invalid=${String(unusedByReason.cycleInvalid)} ` +
+    `no_link_removed=${String(unusedByReason.noLinkRemoved)}`;
+  checks.push(
+    unusedWithinLimit
+      ? passed(REVIEWED_LINKS_UNUSED_CHECK, unusedDetail)
+      : failed(REVIEWED_LINKS_UNUSED_CHECK, unusedDetail),
+  );
+  if (failOnUnusedLinks && !unusedWithinLimit) {
+    return stopped(checks);
+  }
   let windows: StateWindow[];
   try {
     assertStatewideProfile(rule, profile, filers);
@@ -992,9 +1097,11 @@ async function buildState(
       ? failed('state_scope_empty', 'no person cycle')
       : passed('state_scope_empty'),
   );
-  if (
-    checks.some((check) => !check.passed && BLOCKING_CHECKS.some((name) => name === check.name))
-  ) {
+  const blocking: readonly string[] = [
+    ...BLOCKING_CHECKS,
+    ...(failOnUnusedLinks ? [REVIEWED_LINKS_UNUSED_CHECK] : []),
+  ];
+  if (checks.some((check) => !check.passed && blocking.some((name) => name === check.name))) {
     return stopped(checks);
   }
 
@@ -1128,10 +1235,13 @@ function makeStage(
   depsOf: () => MoneyStateDeps,
   onResult: (result: StageResult) => void = () => undefined,
 ): StageModule {
+  const initial = depsOf();
   return {
     id: STAGE_ID,
     milestone: 16,
-    blockingChecks: BLOCKING_CHECKS,
+    blockingChecks: initial.failOnUnusedLinks
+      ? [...BLOCKING_CHECKS, REVIEWED_LINKS_UNUSED_CHECK]
+      : BLOCKING_CHECKS,
     states: () => Promise.resolve(reviewedStates(depsOf())),
     async run(ctx, state, opts) {
       const ready = precondition(state, depsOf());
@@ -1146,6 +1256,7 @@ function makeStage(
         ready,
         deps.categoryFiles ?? (() => loadCategoryFiles()),
         (deps.purposeMap ?? (() => loadStatePurposeMap(deps.repoRoot)))(),
+        deps.failOnUnusedLinks === true,
       );
       onResult(result);
       return result;
