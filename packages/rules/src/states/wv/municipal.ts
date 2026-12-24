@@ -1,15 +1,25 @@
-// West Virginia's municipal family part (D-950): the cities, towns and villages. A municipality's
+// West Virginia's municipal family part: the cities, towns and villages. A municipality's
 // regular election is held on the day its own agreement with the county commission sets, concurrent
 // with a statewide primary or general election (W. Va. Code 8-5-5(a), 3-1-31(a)), and a charter
 // that sets another day has until 1 July 2032 to conform (8-5-5(b)); which of those elections, and
 // whether every two or every four years (8-5-9), each municipality decides. No general statute fixes
-// the day, so the family's schedule gives no contest and its track set no track (D-330;
-// PIPE-rules-fixtures rule 7). The run plans quote the general sections a municipality follows
-// unless its charter provides otherwise.
+// the day, so the family's schedule gives no contest. Under W. Va. Code § 8-5-6, unless a charter
+// provides otherwise, general-law filing deadlines apply: for spring and June municipal elections
+// (including June 1 and June 8 towns), certificates of announcement run from the second Monday to
+// the last Saturday in January (W. Va. Code § 3-5-7(c)).
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateRulesPart } from '../../compose.ts';
+import { MONDAY, SATURDAY, nthWeekdayOfMonth } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
-import type { ContestOut, IsoDate, TrackKind, TrackOut } from '../../types.ts';
+import type {
+  Citation,
+  Computed,
+  ContestOut,
+  ContestRef,
+  IsoDate,
+  TrackKind,
+  TrackOut,
+} from '../../types.ts';
 
 const CODE = 'https://code.wvlegislature.gov/';
 
@@ -38,13 +48,80 @@ function contests(input: {
   }
 }
 
-/** With no contest there is no track: the deadlines count from a locally set election day. */
+/** 2024 amendments to § 3-5-7 apply from January 1, 2025 (§ 3-5-7(j)). */
+const FILING_IN_FORCE: IsoDate = '2025-01-01';
+
+function cite(
+  citation: string,
+  section: string,
+  quote: string,
+  validFrom: IsoDate = FILING_IN_FORCE,
+): Citation {
+  return { citation, sourceUrl: sectionUrl(section), quote, validFrom, validTo: null };
+}
+
+function computed<T>(value: T, citation: Citation): Computed<T> {
+  return { value, citation };
+}
+
+const GENERAL_LAW_FILING_PERIOD = cite(
+  'W. Va. Code § 3-5-7(c)',
+  '3-5-7',
+  'The certificate of announcement shall be filed with the proper officer not earlier than the second Monday in January before the primary election day and not later than the last Saturday in January before the primary election day and must be received before midnight, eastern standard time, of that day or, if mailed, shall be postmarked by the United States Postal Service before that hour.',
+);
+
+const MUNICIPAL_GENERAL_LAW = cite(
+  'W. Va. Code § 8-5-6',
+  '8-5-6',
+  'Except as otherwise provided in the charter of any municipality, the provisions of general law with respect to the method and time for the filing of certificates of candidacy, nominating candidates, conducting primary and regular municipal elections, and determining and certifying the results of such elections, so far as applicable, shall apply to municipal elections',
+  '2014-06-06',
+);
+
+/** General-law municipal filing period (W. Va. Code § 3-5-7(c), § 8-5-6): second Monday to last Saturday in January. */
+export function wvMunicipalFilingPeriod(year: number): { opens: IsoDate; closes: IsoDate } {
+  return {
+    opens: nthWeekdayOfMonth(year, 1, MONDAY, 2),
+    closes: nthWeekdayOfMonth(year, 1, SATURDAY, -1),
+  };
+}
+
+/**
+ * For spring and June municipal elections (such as May primary-concurrent or June 1 / June 8 towns),
+ * general law sets candidate filing from the second Monday to the last Saturday in January
+ * (W. Va. Code § 3-5-7(c), applied via § 8-5-6 unless a charter or ordinance provides otherwise).
+ */
 function filingTracks(input: {
   readonly office: { readonly trackSet: string };
+  readonly contest: ContestRef;
 }): readonly TrackOut[] {
   switch (input.office.trackSet) {
-    case WV_MUNI_LOCAL_FILING:
-      return [];
+    case WV_MUNI_LOCAL_FILING: {
+      const { date, kind } = input.contest;
+      const month = date.slice(5, 7);
+      if ((kind !== 'general' && kind !== 'primary') || (month !== '05' && month !== '06')) {
+        return [];
+      }
+      const year = Number(date.slice(0, 4));
+      const { opens, closes } = wvMunicipalFilingPeriod(year);
+      return [
+        {
+          track: 'nonpartisan',
+          opensOn: computed(opens, GENERAL_LAW_FILING_PERIOD),
+          closesOn: computed(closes, GENERAL_LAW_FILING_PERIOD),
+          closesTime: computed('23:59', GENERAL_LAW_FILING_PERIOD),
+          petitionOpens: null,
+          petitionDue: null,
+          fee: null,
+          signatures: null,
+          alternatives: [],
+          whereToFile: computed(
+            'check with your town recorder (municipal clerk or recorder; charter or ordinance may set different dates)',
+            MUNICIPAL_GENERAL_LAW,
+          ),
+          withdrawalDeadline: null,
+        },
+      ];
+    }
     default:
       throw new RangeError(`wv municipal: unknown track set ${input.office.trackSet}`);
   }
@@ -72,11 +149,18 @@ const FILING: Note = {
   ruleCitation: 'W. Va. Code § 8-5-6',
 };
 
+const DECLARATION_WINDOW: Note = {
+  quote: GENERAL_LAW_FILING_PERIOD.quote,
+  sourceUrl: GENERAL_LAW_FILING_PERIOD.sourceUrl,
+  ruleCitation: GENERAL_LAW_FILING_PERIOD.citation,
+};
+
 /** The office types whose run plan this part answers. */
 export const WV_MUNI_RUN_PLAN_TYPES = ['mayor', 'city-council', 'city-officer'] as const;
 
 const NOTES: Readonly<Partial<Record<RunPlanTemplateStep['id'], Note>>> = {
   check_eligibility: ELIGIBILITY,
+  prepare_declaration: DECLARATION_WINDOW,
   file_paperwork: FILING,
 };
 

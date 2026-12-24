@@ -19,6 +19,12 @@ import { learner } from './learning.ts';
 import { playbook } from './playbook.ts';
 import { capacityRoute, pendingCapacity } from './roster-capacity.ts';
 import type { CapacityCheck } from './roster-capacity.ts';
+import { synthesizeSelfImprovement } from './self-improve.ts';
+import type {
+  MethodPriorityOverrides,
+  SelfImproveInput,
+  SelfImproveReport,
+} from './self-improve.ts';
 
 export const fields = [
   'nonPlaceholder',
@@ -116,6 +122,7 @@ type Input = {
   pending: number;
   capacity?: readonly CapacityCheck[];
   access: Plan['access'];
+  methodOverrides?: MethodPriorityOverrides;
 };
 type Cohort = {
   field: Field;
@@ -279,11 +286,18 @@ export function prepare(input: Input) {
     const priority = capacityRoute(scope, conflicts.get(slug));
     const spec = priority ?? playbook(scope);
     const hasHistory = spec.methods.some((m) => byType.has(type + '|' + field + '|' + m));
-    const methods = priority
+    const baseMethods = priority
       ? spec.methods
       : hasHistory
         ? rank(scope, spec.methods)
         : rotateMethods(spec.methods, flatByKey.get(cohortId(type, field)) ?? 0);
+    const override = !priority ? input.methodOverrides?.get(cohortId(type, field)) : undefined;
+    const methods = override
+      ? [
+          ...override.filter((m) => baseMethods.includes(m)),
+          ...baseMethods.filter((m) => !override.includes(m)),
+        ]
+      : baseMethods;
     const local = hasHistory
       ? (byScope.get(scopeKey) ?? []).filter(
           (t) =>
@@ -448,4 +462,11 @@ export function summary(plan: Plan) {
     plan.access.filter((a) => a.kind === 'owner-review').length,
     plan.actions.filter((a) => a.review === 'search-review').length,
   ];
+}
+
+export function selfImproveFromPlan(
+  plan: Plan,
+  extras: Omit<SelfImproveInput, 'day' | 'plans'> = {},
+): SelfImproveReport {
+  return synthesizeSelfImprovement({ ...extras, day: plan.day, plans: [plan] });
 }

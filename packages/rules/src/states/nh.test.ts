@@ -260,10 +260,18 @@ describe('New Hampshire composed rules', () => {
       expect(
         dates(nhRules.filingTracks({ office: salem, contest: general('2027-03-09') })),
       ).toEqual([['nonpartisan', '2027-01-20', '2027-01-29', '17:00', null]]);
-      // A town on the unofficial ballot nominates from the floor (RSA 669:54): nothing is filed.
-      const floor = office(MUNICIPAL.floorSelectmen, 'floor selectmen');
-      expect(contestRows(floor, 2027)).toEqual(['2027-03-09 general']);
-      expect(nhRules.filingTracks({ office: floor, contest: general('2027-03-09') })).toEqual([]);
+      // Unverified towns show the RSA 669:19 filing dates with ask-the-town-clerk guidance so
+      // official-ballot towns are not falsely marked as floor-nomination-only.
+      const defaultTown = office(MUNICIPAL.floorSelectmen, 'default town selectmen');
+      expect(contestRows(defaultTown, 2027)).toEqual(['2027-03-09 general']);
+      const defaultTracks = nhRules.filingTracks({
+        office: defaultTown,
+        contest: general('2027-03-09'),
+      });
+      expect(dates(defaultTracks)).toEqual([
+        ['nonpartisan', '2027-01-20', '2027-01-29', '17:00', null],
+      ]);
+      expect(defaultTracks[0]?.whereToFile?.value).toContain('ask the town clerk');
       // RSA 671:19 and 40:13, VII: a school board on the same day, in the same period.
       const board = office(SCHOOL_BOARD, 'school board');
       expect(contestRows(board, 2027)).toEqual(['2027-03-09 general']);

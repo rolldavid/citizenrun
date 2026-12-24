@@ -448,10 +448,11 @@ describe('New Hampshire, the merged template', () => {
         'general',
       ),
     ).toEqual([['nonpartisan', '2027-01-20', null, '2027-01-29', '17:00']]);
-    // A town on the unofficial ballot nominates from the floor (RSA 669:54): nothing is filed.
+    // Towns whose ballot vs. floor status is unverified show the RSA 669:19 dates with
+    // ask-the-town-clerk guidance (RSA 669:11, 669:19, 669:54).
     expect(
       tracksOn(family('municipal'), BOW, 'Selectman, Bow town', '2027-03-09', 'general'),
-    ).toEqual([]);
+    ).toEqual([['nonpartisan', '2027-01-20', null, '2027-01-29', '17:00']]);
   });
 
   it('every capture passes the expansion checks', () => {

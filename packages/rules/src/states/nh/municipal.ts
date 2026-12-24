@@ -43,6 +43,7 @@ const RSA_669_22 = `${RSA}/LXIII/669/669-22.htm`;
 const RSA_669_54 = `${RSA}/LXIII/669/669-54.htm`;
 const RSA_669_60 = `${RSA}/LXIII/669/669-60.htm`;
 const RSA_652_20 = `${RSA}/LXIII/652/652-20.htm`;
+const RSA_40_14 = `${RSA}/III/40/40-14.htm`;
 const RSA_44_11 = `${RSA}/III/44/44-11.htm`;
 const MANCHESTER_WHO =
   'https://www.manchesternh.gov/Government/Mayor-and-Aldermen/Aldermen/Who-is-my-Alderman';
@@ -64,9 +65,14 @@ export const NH_MUNI_CONCORD = 'nh_muni_concord';
 /** Concord's Mayor: the municipal election and its run-off (charter §§ 3, 13). */
 export const NH_MUNI_CONCORD_MAYOR = 'nh_muni_concord_mayor';
 
-/** A town on the unofficial ballot: nominations from the floor (RSA 669:11, 669:54). */
+/** A town confirmed on the unofficial ballot: nominations from the floor (RSA 669:11, 669:54). */
 export const NH_MUNI_UNOFFICIAL = 'nh_muni_unofficial';
-/** A town on the non-partisan official ballot: declarations of candidacy (RSA 669:19). */
+/**
+ * A town whose official-ballot vs. floor-nomination status has not yet been confirmed: shows the
+ * statutory RSA 669:19 filing period with instructions to confirm with the town clerk.
+ */
+export const NH_MUNI_TOWN_CLERK_CHECK = 'nh_muni_town_clerk_check';
+/** A town on the non-partisan official ballot: declarations of candidacy (RSA 669:19, 40:14, II). */
 export const NH_MUNI_TOWN_BALLOT = 'nh_muni_town_ballot';
 /** Concord: filing with the City Clerk by the fiftieth day before the election (charter § 6). */
 export const NH_MUNI_CONCORD_FILING = 'nh_muni_concord_filing';
@@ -200,6 +206,11 @@ function contests(input: {
 // ---------------------------------------------------------------------------------------------
 // Filing tracks.
 
+const BALLOT_OR_FLOOR = cite(
+  'RSA 669:11',
+  RSA_669_11,
+  'If a town has not voted at a previous town meeting to adopt an official ballot system as provided in RSA 669:12 or 669:13, such town shall elect its officers by means of the unofficial ballot system as provided in RSA 669:54-669:60.',
+);
 const DECLARATION = cite(
   'RSA 669:19',
   RSA_669_19,
@@ -272,6 +283,26 @@ function townBallotTrack(election: IsoDate): TrackOut {
   };
 }
 
+function townClerkCheckTrack(election: IsoDate): TrackOut {
+  const { opens, closes } = townFilingPeriod(election);
+  return {
+    track: 'nonpartisan',
+    opensOn: computed(opens, FILING_PERIOD),
+    closesOn: computed(closes, FILING_PERIOD),
+    closesTime: computed(FIVE_PM, END_OF_DAY),
+    petitionOpens: null,
+    petitionDue: null,
+    fee: computed({ kind: 'none' }, DECLARATION),
+    signatures: computed({ kind: 'none' }, DECLARATION),
+    alternatives: [],
+    whereToFile: computed(
+      'ask the town clerk (official-ballot towns file under RSA 669:19; unofficial-ballot towns nominate from the floor under RSA 669:54)',
+      BALLOT_OR_FLOOR,
+    ),
+    withdrawalDeadline: computed(closes, NO_WITHDRAWAL),
+  };
+}
+
 function concordTrack(election: IsoDate): TrackOut {
   const closes = fiftiethDayBefore(election);
   return {
@@ -303,6 +334,8 @@ function filingTracks(input: {
     case NH_MUNI_UNOFFICIAL:
       // Nominations by motion at the town meeting: nothing is filed (RSA 669:54).
       return [];
+    case NH_MUNI_TOWN_CLERK_CHECK:
+      return contest.kind === 'general' ? [townClerkCheckTrack(contest.date)] : [];
     case NH_MUNI_MANCHESTER_FILING:
       // The charter's filing period is not read (the codification's host refused), so no track.
       return [];
@@ -400,6 +433,7 @@ export const NH_MUNI_SOURCES = {
   RSA_669_54,
   RSA_669_60,
   RSA_652_20,
+  RSA_40_14,
   RSA_44_11,
   MANCHESTER_WHO,
   CONCORD_CHARTER,
@@ -410,7 +444,7 @@ export const nhMunicipalPart: StateRulesPart = {
   family: 'municipal',
   schedules: [NH_MUNI_TOWN, NH_MUNI_MANCHESTER, NH_MUNI_CONCORD, NH_MUNI_CONCORD_MAYOR],
   trackSets: [
-    NH_MUNI_UNOFFICIAL,
+    NH_MUNI_TOWN_CLERK_CHECK,
     NH_MUNI_TOWN_BALLOT,
     NH_MUNI_CONCORD_FILING,
     NH_MUNI_MANCHESTER_FILING,
