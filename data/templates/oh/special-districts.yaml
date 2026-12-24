@@ -94,7 +94,16 @@ special_districts:
           citation: 'R.C. 940.05(B)'
         pay_range: null
         benefits: null
-        eligibility: [ { kind: residency, value: resident of the district, source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf, quote: Resident of the political subdivision, citation: "Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide" } ]
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: resident of the district,
+              source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf,
+              quote: Resident of the political subdivision,
+              citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide',
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -251,7 +260,16 @@ special_districts:
           citation: 'R.C. 940.05(B)'
         pay_range: null
         benefits: null
-        eligibility: [ { kind: residency, value: resident of the district, source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf, quote: Resident of the political subdivision, citation: "Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide" } ]
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: resident of the district,
+              source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf,
+              quote: Resident of the political subdivision,
+              citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide',
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null

@@ -888,8 +888,7 @@ async function addBoundarySources(path: string, entries: readonly BoundarySource
     );
     const added = entries.filter(
       (entry) =>
-        !keys.has(entry.key) &&
-        (entry.place_geoid === undefined || !places.has(entry.place_geoid)),
+        !keys.has(entry.key) && (entry.place_geoid === undefined || !places.has(entry.place_geoid)),
     );
     if (added.length > 0) writeFileSync(path, renderBoundarySources([...current, ...added]));
   } finally {

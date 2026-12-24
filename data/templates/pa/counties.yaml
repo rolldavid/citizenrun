@@ -1970,7 +1970,16 @@ government_types:
         pay_range: null
         benefits: null
         eligibility: []
-        job_restrictions: [ { kind: resign_to_run, value: "A city officer or employee must resign before running, unless seeking re-election.", source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582, quote: "No officer or employee of the City, except elected officers running for re-election, shall be a candidate for nomination or election to any public office unless the officer or employee shall have first resigned from the officer's or employee's then office or employment.", citation: Philadelphia Home Rule Charter § 10-107(5) } ]
+        job_restrictions:
+          [
+            {
+              kind: resign_to_run,
+              value: 'A city officer or employee must resign before running, unless seeking re-election.',
+              source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582,
+              quote: "No officer or employee of the City, except elected officers running for re-election, shall be a candidate for nomination or election to any public office unless the officer or employee shall have first resigned from the officer's or employee's then office or employment.",
+              citation: Philadelphia Home Rule Charter § 10-107(5),
+            },
+          ]
         district: null
         wikidata_position: null
         roster_url: null
@@ -2036,7 +2045,16 @@ government_types:
         pay_range: null
         benefits: null
         eligibility: []
-        job_restrictions: [ { kind: resign_to_run, value: "A city officer or employee must resign before running, unless seeking re-election.", source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582, quote: "No officer or employee of the City, except elected officers running for re-election, shall be a candidate for nomination or election to any public office unless the officer or employee shall have first resigned from the officer's or employee's then office or employment.", citation: Philadelphia Home Rule Charter § 10-107(5) } ]
+        job_restrictions:
+          [
+            {
+              kind: resign_to_run,
+              value: 'A city officer or employee must resign before running, unless seeking re-election.',
+              source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582,
+              quote: "No officer or employee of the City, except elected officers running for re-election, shall be a candidate for nomination or election to any public office unless the officer or employee shall have first resigned from the officer's or employee's then office or employment.",
+              citation: Philadelphia Home Rule Charter § 10-107(5),
+            },
+          ]
         district: null
         wikidata_position: null
         roster_url: null
@@ -2107,7 +2125,16 @@ government_types:
         pay_range: null
         benefits: null
         eligibility: []
-        job_restrictions: [ { kind: resign_to_run, value: "A city officer or employee must resign before running, unless seeking re-election.", source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582, quote: "No officer or employee of the City, except elected officers running for re-election, shall be a candidate for nomination or election to any public office unless the officer or employee shall have first resigned from the officer's or employee's then office or employment.", citation: Philadelphia Home Rule Charter § 10-107(5) } ]
+        job_restrictions:
+          [
+            {
+              kind: resign_to_run,
+              value: 'A city officer or employee must resign before running, unless seeking re-election.',
+              source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582,
+              quote: "No officer or employee of the City, except elected officers running for re-election, shall be a candidate for nomination or election to any public office unless the officer or employee shall have first resigned from the officer's or employee's then office or employment.",
+              citation: Philadelphia Home Rule Charter § 10-107(5),
+            },
+          ]
         district: null
         wikidata_position: null
         roster_url: null

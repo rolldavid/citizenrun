@@ -78,7 +78,16 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: registered_voter, value: Voter of the district., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=30500, quote: "each of whom, whether elected or appointed, shall be a voter of the district", citation: Cal. Water Code § 30500 } ]
+        eligibility:
+          [
+            {
+              kind: registered_voter,
+              value: Voter of the district.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=30500,
+              quote: 'each of whom, whether elected or appointed, shall be a voter of the district',
+              citation: Cal. Water Code § 30500,
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -161,7 +170,16 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: residency, value: Resident of the division that elects the seat., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=71250, quote: Each director shall be a resident of the division from which he is elected., citation: Cal. Water Code § 71250 } ]
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: Resident of the division that elects the seat.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=71250,
+              quote: Each director shall be a resident of the division from which he is elected.,
+              citation: Cal. Water Code § 71250,
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -243,7 +261,30 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: residency, value: Resident of the division the seat represents., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21100, quote: shall be a voter and a landowner in the district and a resident of the division that he or she represents at the time of his or her nomination or appointment and through his or her entire term, citation: Cal. Water Code § 21100(a) }, { kind: registered_voter, value: Voter in the district., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21100, quote: shall be a voter and a landowner in the district and a resident of the division that he or she represents at the time of his or her nomination or appointment and through his or her entire term, citation: Cal. Water Code § 21100(a) }, { kind: other, value: Owns land in the district., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21100, quote: shall be a voter and a landowner in the district and a resident of the division that he or she represents at the time of his or her nomination or appointment and through his or her entire term, citation: Cal. Water Code § 21100(a) } ]
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: Resident of the division the seat represents.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21100,
+              quote: shall be a voter and a landowner in the district and a resident of the division that he or she represents at the time of his or her nomination or appointment and through his or her entire term,
+              citation: Cal. Water Code § 21100(a),
+            },
+            {
+              kind: registered_voter,
+              value: Voter in the district.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21100,
+              quote: shall be a voter and a landowner in the district and a resident of the division that he or she represents at the time of his or her nomination or appointment and through his or her entire term,
+              citation: Cal. Water Code § 21100(a),
+            },
+            {
+              kind: other,
+              value: Owns land in the district.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21100,
+              quote: shall be a voter and a landowner in the district and a resident of the division that he or she represents at the time of his or her nomination or appointment and through his or her entire term,
+              citation: Cal. Water Code § 21100(a),
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -351,7 +392,16 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: residency, value: Registered voter living in the district., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=32100, quote: each of whom shall be a registered voter residing in the district, citation: Cal. Health & Safety Code § 32100 } ]
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: Registered voter living in the district.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=32100,
+              quote: each of whom shall be a registered voter residing in the district,
+              citation: Cal. Health & Safety Code § 32100,
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -443,7 +493,16 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: registered_voter, value: "Voter of the district (or of the division, for a division seat).", source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61040, quote: No person shall be a candidate for the board of directors unless he or she is a voter of the district or the proposed district., citation: Cal. Gov. Code § 61040(b) } ]
+        eligibility:
+          [
+            {
+              kind: registered_voter,
+              value: 'Voter of the district (or of the division, for a division seat).',
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61040,
+              quote: No person shall be a candidate for the board of directors unless he or she is a voter of the district or the proposed district.,
+              citation: Cal. Gov. Code § 61040(b),
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -583,7 +642,16 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: registered_voter, value: Registered voter of the district when nomination papers are issued., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001, quote: "a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person", citation: Cal. Gov. Code § 24001 } ]
+        eligibility:
+          [
+            {
+              kind: registered_voter,
+              value: Registered voter of the district when nomination papers are issued.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001,
+              quote: 'a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person',
+              citation: Cal. Gov. Code § 24001,
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -686,7 +754,16 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: residency, value: Resident and voter of the ward., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11801, quote: The directors shall be residents and voters of the respective wards from which they are nominated., citation: Cal. Pub. Util. Code § 11801 } ]
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: Resident and voter of the ward.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11801,
+              quote: The directors shall be residents and voters of the respective wards from which they are nominated.,
+              citation: Cal. Pub. Util. Code § 11801,
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -750,7 +827,16 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: registered_voter, value: Registered voter of the district when nomination papers are issued., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001, quote: "a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person", citation: Cal. Gov. Code § 24001 } ]
+        eligibility:
+          [
+            {
+              kind: registered_voter,
+              value: Registered voter of the district when nomination papers are issued.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001,
+              quote: 'a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person',
+              citation: Cal. Gov. Code § 24001,
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -832,7 +918,16 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: residency, value: Resident and voter of the ward., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11801, quote: The directors shall be residents and voters of the respective wards from which they are nominated., citation: Cal. Pub. Util. Code § 11801 } ]
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: Resident and voter of the ward.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11801,
+              quote: The directors shall be residents and voters of the respective wards from which they are nominated.,
+              citation: Cal. Pub. Util. Code § 11801,
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -930,7 +1025,16 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: residency, value: Resident and voter of the district., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=15952, quote: A director at large shall be a resident and qualified elector of the district., citation: Cal. Pub. Util. Code § 15952 } ]
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: Resident and voter of the district.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=15952,
+              quote: A director at large shall be a resident and qualified elector of the district.,
+              citation: Cal. Pub. Util. Code § 15952,
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1012,7 +1116,23 @@ special_districts:
           citation: Cal. Military and Veterans Code § 1197
         pay_range: null
         benefits: null
-        eligibility: [ { kind: residency, value: Registered voter living in the district at the election., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1197, quote: five members who shall be registered electors residing within the district or proposed district at the time of their election, citation: Cal. Mil. & Vet. Code § 1197 }, { kind: other, value: Most seats are kept for veterans., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1197, quote: "A majority of the seats on the board shall be designated for veterans, as defined in Section 940.", citation: Cal. Mil. & Vet. Code § 1197 } ]
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: Registered voter living in the district at the election.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1197,
+              quote: five members who shall be registered electors residing within the district or proposed district at the time of their election,
+              citation: Cal. Mil. & Vet. Code § 1197,
+            },
+            {
+              kind: other,
+              value: Most seats are kept for veterans.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1197,
+              quote: 'A majority of the seats on the board shall be designated for veterans, as defined in Section 940.',
+              citation: Cal. Mil. & Vet. Code § 1197,
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1097,7 +1217,16 @@ special_districts:
           citation: Cal. Health and Safety Code § 20069
         pay_range: null
         benefits: null
-        eligibility: [ { kind: residency, value: Resident of the district., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=20060, quote: each of whom shall be a resident of the district, citation: Cal. Health & Safety Code § 20060 } ]
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: Resident of the district.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=20060,
+              quote: each of whom shall be a resident of the district,
+              citation: Cal. Health & Safety Code § 20060,
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1173,7 +1302,16 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: registered_voter, value: Registered voter of the district when nomination papers are issued., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001, quote: "a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person", citation: Cal. Gov. Code § 24001 } ]
+        eligibility:
+          [
+            {
+              kind: registered_voter,
+              value: Registered voter of the district when nomination papers are issued.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001,
+              quote: 'a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person',
+              citation: Cal. Gov. Code § 24001,
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1248,7 +1386,16 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: residency, value: Resident of the district., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=22401, quote: Each director shall be a resident of the district., citation: Cal. Pub. Util. Code § 22401 } ]
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: Resident of the district.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=22401,
+              quote: Each director shall be a resident of the district.,
+              citation: Cal. Pub. Util. Code § 22401,
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1328,7 +1475,16 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: residency, value: Resident and voter of the election district., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=28747.6, quote: Members of the board shall be residents and voters of the district and of the geographical area making up the election district from which they are elected., citation: Cal. Pub. Util. Code § 28747.6 } ]
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: Resident and voter of the election district.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=28747.6,
+              quote: Members of the board shall be residents and voters of the district and of the geographical area making up the election district from which they are elected.,
+              citation: Cal. Pub. Util. Code § 28747.6,
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1392,7 +1548,16 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: residency, value: Resident and voter of the ward., source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=24801, quote: The directors shall be residents and voters of the respective wards from which they are nominated., citation: Cal. Pub. Util. Code § 24801 } ]
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: Resident and voter of the ward.,
+              source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=24801,
+              quote: The directors shall be residents and voters of the respective wards from which they are nominated.,
+              citation: Cal. Pub. Util. Code § 24801,
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null

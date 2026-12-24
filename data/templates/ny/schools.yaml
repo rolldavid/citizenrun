@@ -269,7 +269,16 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: residency, value: resident of the school district, source_url: https://legislation.nysenate.gov/pdf/laws/PBO3/, quote: a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen, citation: N.Y. Public Officers Law § 3(1) } ]
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: resident of the school district,
+              source_url: https://legislation.nysenate.gov/pdf/laws/PBO3/,
+              quote: a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen,
+              citation: N.Y. Public Officers Law § 3(1),
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -325,7 +334,16 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: residency, value: resident of the school district, source_url: https://legislation.nysenate.gov/pdf/laws/PBO3/, quote: a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen, citation: N.Y. Public Officers Law § 3(1) } ]
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: resident of the school district,
+              source_url: https://legislation.nysenate.gov/pdf/laws/PBO3/,
+              quote: a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen,
+              citation: N.Y. Public Officers Law § 3(1),
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -380,7 +398,16 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: [ { kind: residency, value: resident of the school district, source_url: https://legislation.nysenate.gov/pdf/laws/PBO3/, quote: a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen, citation: N.Y. Public Officers Law § 3(1) } ]
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: resident of the school district,
+              source_url: https://legislation.nysenate.gov/pdf/laws/PBO3/,
+              quote: a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen,
+              citation: N.Y. Public Officers Law § 3(1),
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null

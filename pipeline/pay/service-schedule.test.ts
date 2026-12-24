@@ -222,14 +222,16 @@ describe('conditional service rates', () => {
     const { loadStatutePayFile } = await import('./data-files.ts');
     const paFile = await loadStatutePayFile('PA');
     const paEntry = paFile?.entries.find((e) => e.key === 'pa-second-class-township-auditors');
-    expect(paEntry?.service_schedule?.base.amount_cents).toBe(1000);
-    expect(paEntry?.service_schedule?.base.period).toBe('hour');
+    expect(paEntry).toBeDefined();
+    if (!paEntry) return;
+    expect(paEntry.service_schedule?.base.amount_cents).toBe(1000);
+    expect(paEntry.service_schedule?.base.period).toBe('hour');
     const paAt = new Date('2027-01-15T12:00:00Z');
     const paGrounded: StatutePayRow = StatutePayRowSchema.parse({
       ...paEntry,
       state: 'PA',
       grounded: Object.fromEntries(
-        citedParts(paEntry!).map(([part]) => [
+        citedParts(paEntry).map(([part]) => [
           part,
           { grounded: true, reason: 'grounded', checked_at: paAt.toISOString() },
         ]),
@@ -256,11 +258,14 @@ describe('conditional service rates', () => {
     const ohFile = await loadStatutePayFile('OH');
     const ohFiscal = ohFile?.entries.find((e) => e.key === 'oh-township-fiscal-officer');
     const ohTrustees = ohFile?.entries.find((e) => e.key === 'oh-township-trustees');
-    expect(ohFiscal?.service_schedule?.base.amount_cents).toBe(1_276_300);
-    expect(ohTrustees?.service_schedule?.base.amount_cents).toBe(4_724);
+    expect(ohFiscal).toBeDefined();
+    expect(ohTrustees).toBeDefined();
+    if (!ohFiscal || !ohTrustees) return;
+    expect(ohFiscal.service_schedule?.base.amount_cents).toBe(1_276_300);
+    expect(ohTrustees.service_schedule?.base.amount_cents).toBe(4_724);
     for (const [e, tpl, type] of [
-      [ohFiscal!, 'township-fiscal-officer', 'township-officer'],
-      [ohTrustees!, 'township-trustee', 'township-board'],
+      [ohFiscal, 'township-fiscal-officer', 'township-officer'],
+      [ohTrustees, 'township-trustee', 'township-board'],
     ] as const) {
       const row = StatutePayRowSchema.parse({
         ...e,

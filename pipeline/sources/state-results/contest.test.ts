@@ -345,12 +345,12 @@ describe('kindFromDate and kindFromSource precedence', () => {
     ).toBe('special');
 
     // 2. Maryland source id beats date (even on legislature-moved 2024-05-14 primary)
-    expect(
-      kindFromSource('MD', makeTally(), '2024-05-14', emptyParse, 'md-sbe-results-dem'),
-    ).toBe('primary');
-    expect(
-      kindFromSource('MD', makeTally(), '2024-11-05', emptyParse, 'md-sbe-results'),
-    ).toBe('general');
+    expect(kindFromSource('MD', makeTally(), '2024-05-14', emptyParse, 'md-sbe-results-dem')).toBe(
+      'primary',
+    );
+    expect(kindFromSource('MD', makeTally(), '2024-11-05', emptyParse, 'md-sbe-results')).toBe(
+      'general',
+    );
 
     // 3. Clear single-kind label beats date (TX special election on Nov or Dec 9 stays special)
     expect(

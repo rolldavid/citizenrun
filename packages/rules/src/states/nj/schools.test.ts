@@ -99,13 +99,16 @@ describe('NJ school and education rules', () => {
     expect(novemberSchoolElection(2027)).toBe('2027-11-02');
     expect(novemberSchoolPetitionDue(2027)).toBe('2027-07-26');
     const novOffice = {
-      ...fixtureOffice('NJ', BOARD_OF_EDUCATION),
+      ...fixtureOffice('NJ', BOARD_OF_EDUCATION, 'nj-nov-school-2027'),
       schedule: NJ_SCHOOL_NOVEMBER,
       trackSet: NJ_SCHOOL_NOVEMBER_PETITION,
     };
     const contests = rules.contests({ office: novOffice, year: 2027 });
     expect(contests.map((c) => [c.date, c.kind])).toEqual([['2027-11-02', 'general']]);
-    const [track] = rules.filingTracks({ office: novOffice, contest: contests[0]! });
+    const contest = contests[0];
+    expect(contest).toBeDefined();
+    if (!contest) return;
+    const [track] = rules.filingTracks({ office: novOffice, contest });
     expect(track?.closesOn.value).toBe('2027-07-26');
     expect(track?.closesTime?.value).toBe('16:00');
     expect(track?.whereToFile?.value).toBe('the county clerk');

@@ -862,7 +862,9 @@ export function nextWardJournal(
   const done = new Set(searched);
   const accepted = [...(previous?.accepted ?? [])];
   const places = new Set(
-    accepted.map((entry) => entry.place_geoid).filter((geoid): geoid is string => geoid !== undefined),
+    accepted
+      .map((entry) => entry.place_geoid)
+      .filter((geoid): geoid is string => geoid !== undefined),
   );
   for (const entry of run.accepted) {
     if (entry.place_geoid !== undefined) {

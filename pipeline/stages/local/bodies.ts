@@ -1076,10 +1076,9 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         (MAYOR_AND_BODY.test(body.name) || MAYOR_AND_BODY.test(matchedPage.proof.quote))
       ) {
         const seen = new Set(baseOffices.map((o) => o.slug));
-        targetOffices = [
-          ...baseOffices,
-          ...mayorOffices.filter((o) => !seen.has(o.slug)),
-        ].sort((a, b) => byString(a.slug, b.slug));
+        targetOffices = [...baseOffices, ...mayorOffices.filter((o) => !seen.has(o.slug))].sort(
+          (a, b) => byString(a.slug, b.slug),
+        );
       }
       for (const office of targetOffices) {
         sink.add(office.slug, column, matchedPage.url, {

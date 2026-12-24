@@ -669,10 +669,22 @@ export type StatewideWikidataFile = z.infer<typeof StatewideWikidataFileSchema>;
 export const BoundarySourceSchema = z
   .strictObject({
     key: RegisterIdSchema,
-    place_geoid: z.string().regex(/^\d{7}$/, 'not a seven-digit place GEOID').optional(),
-    county_geoid: z.string().regex(/^\d{5}$/, 'not a five-digit county GEOID').optional(),
-    school_geoid: z.string().regex(/^\d{7}$/, 'not a seven-digit school district GEOID').optional(),
-    state_fips: z.string().regex(/^\d{2}$/, 'not a two-digit state FIPS code').optional(),
+    place_geoid: z
+      .string()
+      .regex(/^\d{7}$/, 'not a seven-digit place GEOID')
+      .optional(),
+    county_geoid: z
+      .string()
+      .regex(/^\d{5}$/, 'not a five-digit county GEOID')
+      .optional(),
+    school_geoid: z
+      .string()
+      .regex(/^\d{7}$/, 'not a seven-digit school district GEOID')
+      .optional(),
+    state_fips: z
+      .string()
+      .regex(/^\d{2}$/, 'not a two-digit state FIPS code')
+      .optional(),
     /** Property carrying each feature's unit GEOID in a multi-unit state file. */
     unit_field: text(100).optional(),
     /** Property to dissolve split polygon parts by before deduplicating labels. */
@@ -1400,11 +1412,7 @@ export function loadPhotoTerms(dir: string = dataDir()): Promise<readonly PhotoT
 }
 
 export function loadStatewideWikidata(dir: string = dataDir()): Promise<StatewideWikidataFile> {
-  return load(
-    dir,
-    REGISTER_FILES.statewideWikidata.file,
-    REGISTER_FILES.statewideWikidata.schema,
-  );
+  return load(dir, REGISTER_FILES.statewideWikidata.file, REGISTER_FILES.statewideWikidata.schema);
 }
 
 export function loadBoundarySources(dir: string = dataDir()): Promise<readonly BoundarySource[]> {

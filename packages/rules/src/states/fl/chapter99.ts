@@ -103,11 +103,18 @@ export function with2026Oaths(
       if (s.note === null) {
         return { ...s, note: citizenship };
       }
+      const combinedCitation = [
+        s.note.ruleCitation,
+        citizenship.ruleCitation,
+        QUALIFICATIONS_OATH.ruleCitation,
+      ]
+        .filter((part): part is string => part !== null)
+        .join('; ');
       return {
         ...s,
         note: {
           ...s.note,
-          ruleCitation: `${s.note.ruleCitation}; ${citizenship.ruleCitation}; ${QUALIFICATIONS_OATH.ruleCitation}`,
+          ruleCitation: combinedCitation,
         },
       };
     }

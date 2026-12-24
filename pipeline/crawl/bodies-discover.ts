@@ -1234,7 +1234,10 @@ async function walkSite(
       if (seen.has(link.url)) continue;
       seen.add(link.url);
       if (forbiddenPlatformOf(host) !== null) continue;
-      const classified = classifyPage({ anchor: link.anchor, title: null, url: link.url }, unitKind);
+      const classified = classifyPage(
+        { anchor: link.anchor, title: null, url: link.url },
+        unitKind,
+      );
       if (!inBounds(link.url, bounds)) {
         if (meetingPlatformOf(host) !== null && classified !== null) {
           platformLinks.push({ url: link.url, anchor: link.anchor, title: null, depth });
@@ -1409,10 +1412,7 @@ export function selectBodyPages(
         membersCount += 1;
       }
     }
-    if (
-      !out.some((p) => p.role === 'contact') &&
-      out.length < REGISTRY_PAGES_MAX
-    ) {
+    if (!out.some((p) => p.role === 'contact') && out.length < REGISTRY_PAGES_MAX) {
       const siteContact = findSiteContactPage(contentRouting.home);
       if (siteContact !== null && !out.some((p) => p.url === siteContact.url)) {
         out.push(siteContact);
@@ -1645,7 +1645,8 @@ export async function discoverUnit(
     // A confirmed site with only a contact page still gets a row using the unit kind's board label.
     const foundName = review?.previousName ?? findBodyName(nameTexts(found, pages, answer.html));
     const name =
-      foundName ?? (pages.some((p) => p.role === 'contact') ? DEFAULT_UNIT_BODY_NAME[unit.kind] : null);
+      foundName ??
+      (pages.some((p) => p.role === 'contact') ? DEFAULT_UNIT_BODY_NAME[unit.kind] : null);
     const site = candidate.found_via === 'unit_website' ? candidate.url : finalUrl;
     const row =
       name === null || pages.length === 0
@@ -2211,15 +2212,6 @@ export async function stateListing(
   } catch (error) {
     if (error instanceof DatasetFileMissingError) return new Map();
     throw error;
-    if (
-      !out.some((p) => p.role === 'contact') &&
-      out.length < REGISTRY_PAGES_MAX
-    ) {
-      const siteContact = findSiteContactPage(contentRouting.home);
-      if (siteContact !== null && !out.some((p) => p.url === siteContact.url)) {
-        out.push(siteContact);
-      }
-    }
   }
   return out;
 }

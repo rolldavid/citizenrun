@@ -766,8 +766,7 @@ describe('expandState', () => {
     expect(
       out.offices
         .filter(
-          (o) =>
-            o.office_type_id === 'county-commission' && o.jurisdiction_key === 'census:990001',
+          (o) => o.office_type_id === 'county-commission' && o.jurisdiction_key === 'census:990001',
         )
         .map((o) => o.district_key)
         .sort(),

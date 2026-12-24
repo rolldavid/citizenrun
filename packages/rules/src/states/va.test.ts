@@ -936,8 +936,14 @@ describe('VA regular filings from 2027', () => {
         partisan: false,
       });
       const list = vaRules.contests({ office: target, year: 2028 });
-      expect(list.map((c) => c.kind), templateKey).toEqual(['general']);
-      const tracks = vaRules.filingTracks({ office: target, contest: list[0]! });
+      expect(
+        list.map((c) => c.kind),
+        templateKey,
+      ).toEqual(['general']);
+      const contest = list[0];
+      expect(contest).toBeDefined();
+      if (!contest) continue;
+      const tracks = vaRules.filingTracks({ office: target, contest });
       expect(
         tracks.map((t) => [t.track, t.closesOn.value, t.closesTime?.value]),
         templateKey,

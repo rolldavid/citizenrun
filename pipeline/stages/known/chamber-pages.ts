@@ -54,11 +54,7 @@ export function chamberPageKey(state: string, officeType: string): string {
 
 /** Loads and validates `data/chamber-pages.yaml`, indexed by `<state|US>|<office_type>`. */
 export async function loadChamberPages(dir: string = dataDir()): Promise<ChamberPageIndex> {
-  const entries = await readYamlFile(
-    join(dir, CHAMBER_PAGES_FILE),
-    ChamberPagesFileSchema,
-    `data/${CHAMBER_PAGES_FILE}`,
-  );
+  const entries = await readYamlFile(join(dir, CHAMBER_PAGES_FILE), ChamberPagesFileSchema);
   return new Map(entries.map((entry) => [chamberPageKey(entry.state, entry.office_type), entry]));
 }
 
@@ -81,24 +77,18 @@ export function chamberPageFields(
   const fieldMeta: Record<string, FieldMetaRow> = {};
   if (entry.body_page_url !== null) {
     fieldMeta['body_page_url'] = {
-      confidence: 'verified',
+      confidence: 'high',
       source_url: entry.body_page_url,
       quote: `${entry.name} official chamber page`,
-      rule_citation: null,
       checked_at: checkedAt,
-      stale: false,
-      conflict: null,
     };
   }
   if (entry.contact_url !== null) {
     fieldMeta['contact_url'] = {
-      confidence: 'verified',
+      confidence: 'high',
       source_url: entry.body_page_url ?? entry.contact_url,
       quote: `${entry.name} official contact page`,
-      rule_citation: null,
       checked_at: checkedAt,
-      stale: false,
-      conflict: null,
     };
   }
   return {

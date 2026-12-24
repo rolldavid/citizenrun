@@ -26,7 +26,7 @@ describe('data/chamber-pages.yaml', () => {
     const senate = chamberPageFields('WA', 'us-senate', pages);
     expect(senate.body_page_url).toBe('https://www.senate.gov/');
     expect(senate.contact_url).toBe('https://www.senate.gov/general/contacting.htm');
-    expect(senate.fieldMeta['body_page_url']?.confidence).toBe('verified');
+    expect(senate.fieldMeta['body_page_url']?.confidence).toBe('high');
     expect(senate.fieldMeta['contact_url']?.quote).toContain('US Senate');
 
     const waHouse = chamberPageFields('WA', 'state-house', pages);

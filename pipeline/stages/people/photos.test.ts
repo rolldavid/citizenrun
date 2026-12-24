@@ -366,8 +366,8 @@ describe('resolvePhotos', () => {
     const [outcome] = await resolvePhotos(ctx, [candidate], new Map(), null);
     expect(outcome?.step).toBe('step3');
     expect(outcome?.photo?.source_url).toBe(COMMONS_PAGE);
-    expect(
-      fetcher.requests.some((r) => new URL(r.req.url).hostname === 'en.wikipedia.org'),
-    ).toBe(false);
+    expect(fetcher.requests.some((r) => new URL(r.req.url).hostname === 'en.wikipedia.org')).toBe(
+      false,
+    );
   });
 });

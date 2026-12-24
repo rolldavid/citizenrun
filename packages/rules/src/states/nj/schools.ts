@@ -119,7 +119,6 @@ const CLOSING_HOUR = '16:00';
 const SIGNATURES_BEFORE_2025 = 10;
 const SIGNATURES_FROM_2025 = 25;
 const APRIL = 4;
-const JULY = 7;
 const THIRD = 3;
 
 /** The annual school election of `year`: the third Tuesday in April (N.J.S.A. 19:60-1(a)). */

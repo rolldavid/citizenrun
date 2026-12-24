@@ -372,7 +372,10 @@ function assertServed(year: number): void {
  */
 const PETITION_ONLY_KEYS: ReadonlySet<string> = new Set([
   'virginia-beach-mayor',
-  ...prefixed('virginia-beach-city-council-district', [...VIRGINIA_BEACH_ODD, ...VIRGINIA_BEACH_EVEN]),
+  ...prefixed('virginia-beach-city-council-district', [
+    ...VIRGINIA_BEACH_ODD,
+    ...VIRGINIA_BEACH_EVEN,
+  ]),
   'norfolk-mayor',
   'norfolk-city-council-ward',
   'norfolk-city-council-superward-6',

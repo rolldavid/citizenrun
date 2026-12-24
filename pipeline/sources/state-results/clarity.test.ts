@@ -1169,15 +1169,13 @@ describe('a results source that serves several states', () => {
       JSON.stringify([{ C: 'Mayor', VF: '1', CH: ['Jane Candidate'], V: [100] }]),
     );
     const source = claritySource('TX', 'county', () => Promise.resolve([tarrantEntry]));
-    const tallies = await source.parseStored!(
+    if (!source.parseStored) throw new Error('claritySource must expose parseStored');
+    const tallies = await source.parseStored(
       {
-        dataset: 'clarity-enr-tx-2026-06-13',
         date: '2026-06-13',
+        objectKey: 'cache/raw/48439-127500-summary.json',
         url: summaryJsonUrl(tarrantSite, '1'),
-        fileName: '48439-127500-summary.json',
-        key: 'cache/raw/tx-summary.json',
         sha256: '0'.repeat(64),
-        bytes: payload.length,
         fetchedAt: '2026-12-24T00:00:00.000Z',
         etag: null,
         lastModified: null,

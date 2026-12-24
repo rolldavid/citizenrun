@@ -240,7 +240,8 @@ export function kindFromLabel(label: string | null): ElectionKind | null {
   const hasSpecial = /\b(?:special|recall)\b/u.test(text);
   const hasPrimary = /\bprimary\b/u.test(text);
   const hasGeneral =
-    GENERAL_LABEL.test(text) || (/\bmunicipal\b/u.test(text) && !/\bspecial\s+municipal\b/u.test(text));
+    GENERAL_LABEL.test(text) ||
+    (/\bmunicipal\b/u.test(text) && !/\bspecial\s+municipal\b/u.test(text));
   if (hasGeneral && hasSpecial) {
     return /\bspecial\s+general\b/u.test(text) ? 'special' : null;
   }

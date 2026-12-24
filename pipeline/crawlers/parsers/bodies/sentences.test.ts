@@ -962,16 +962,13 @@ describe('sentences', () => {
   it('refuses percentage-of-salary sentences such as 1% of salary ($90)', () => {
     expect(
       only(
-        page('Council members pay 1% of salary ($90) per year.', { compensationPage: true })
-          .findings,
+        page('Council members pay 1% of salary ($90) per year.', 'compensation').findings,
         'pay_amount',
       ),
     ).toEqual([]);
     expect(
       only(
-        page('Mayor receives 2 percent of annual salary ($150) per year.', {
-          compensationPage: true,
-        }).findings,
+        page('Mayor receives 2 percent of annual salary ($150) per year.', 'compensation').findings,
         'pay_amount',
       ),
     ).toEqual([]);
