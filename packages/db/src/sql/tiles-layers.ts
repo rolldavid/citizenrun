@@ -83,10 +83,13 @@ export function districtBandForZoom(z: number, level?: DistrictLevel): 0 | 1 | 2
   return z <= 10 ? 2 : 3;
 }
 
-/** The mask's band of zoom z: 1 for 3-7, 2 for 8-10, else null (L-tile-mask). */
-export function maskBandForZoom(z: number): 1 | 2 | null {
+/** The mask's band of zoom z: 0 for 3-4, 1 for 5-7, 2 for 8-10, else null (L-tile-mask). */
+export function maskBandForZoom(z: number): 0 | 1 | 2 | null {
   if (!Number.isInteger(z) || z < 3 || z > 10) {
     return null;
+  }
+  if (z <= 4) {
+    return 0;
   }
   return z <= 7 ? 1 : 2;
 }

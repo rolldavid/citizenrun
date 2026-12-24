@@ -231,6 +231,11 @@ describe('rankedScanRound', () => {
     const db = getTestDb();
     await stateOffices(db, 'ZZ', [0.9, 0.5, 0.3]);
     const viewerId = await viewer(db);
+    // With no issue row, or on pages no vacuum has marked, reading an index alone costs as much as
+    // reading the rows too, and any index of the table would do.
+    await db.execute(sql`insert into office_issues (office_id, issue_id, relevance)
+                         select o.id, i.id, 2 from offices o cross join issues i on conflict do nothing`);
+    await db.execute(sql`vacuum analyze office_issues`);
     const plans = await db.transaction(async (tx) => {
       await tx.execute(sql`set local enable_seqscan = off`);
       await tx.execute(sql`set local enable_bitmapscan = off`);

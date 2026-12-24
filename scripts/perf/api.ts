@@ -1,7 +1,10 @@
 // The API budgets' measuring tool (TEST-perf-api):
-//   tsx scripts/perf/api.ts --base-url <url> --out <file> [--address] [--budgets <ids>] [--note <text>]
-//     [--email <address>]
-//   tsx scripts/perf/api.ts --base-url <url> --out-dir <dir> [--prefix <text>] [--address]
+//   tsx scripts/perf/api.ts --base-url <url> --out-dir <dir> [--prefix <text>] [--budgets <ids>]
+//     [--email <address>] [--note <text>]
+//   tsx scripts/perf/api.ts --base-url <url> --visitor --out-dir <dir> [--prefix <text>]
+//     [--budgets <ids>] [--note <text>]
+//   tsx scripts/perf/api.ts --base-url <url> --address (--out <file> | --out-dir <dir> [--prefix <text>])
+//     [--email <address>] [--note <text>]
 //   tsx scripts/perf/api.ts --base-url <url> --funding --people-file <file> --out <file> [--note <text>]
 //   tsx scripts/perf/api.ts --base-url <url> --records --people-file <file> --out <file> [--note <text>]
 //   tsx scripts/perf/api.ts --base-url <url> --feed-arm rules|model [--models-version <v>]
@@ -23,7 +26,9 @@
 // Its output lines are `perf.<event>` with key=value fields.
 // It signs in an allow-listed measurement account through the review sign-in with PERF_REVIEW_CODE
 // from the environment (TC-32), through the shared helper of perf-account.ts, takes each sample
-// from the Server-Timing header (TC-31) and writes one record per budget. A record holds
+// from the Server-Timing header (TC-31) and writes one record per budget. On the local stand-in each
+// account sends its own client address (D-708). A visitor run measures the office page and Explore
+// with no account (D-1088), into records named <budget>-visitor.json. A record holds
 // durations, counts, labels and notes only; it names no account. Importing this file runs nothing.
 import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
@@ -72,18 +77,25 @@ const FUNDING_PASSES = 2;
 
 /** The budgets of a coordinate run, in the order a run measures them. */
 export const COORDINATE_BUDGETS: readonly ApiBudgetId[] = [
+  'BUD-api-feed',
   'BUD-api-lookup',
   'BUD-api-office',
   'BUD-api-explore',
 ];
-const DIRECTORY_BUDGETS: readonly ApiBudgetId[] = ['BUD-api-feed', ...COORDINATE_BUDGETS];
+/** The budgets a visitor with no account can meet (D-1088). */
+export const VISITOR_BUDGETS: readonly ApiBudgetId[] = ['BUD-api-office', 'BUD-api-explore'];
 
 export type PerfApiArgs = {
   baseUrl: string;
+  /** `--out <file>`: a run of one budget only, so never a coordinate run. */
   out: string | null;
+  /** `--out-dir <dir>`: one file per budget measured, named by recordPathFor. */
   outDir: string | null;
   prefix: string;
+  /** `--address`: measure BUD-api-address-lookup only. */
   address: boolean;
+  /** `--visitor`: measure VISITOR_BUDGETS with no sign-in. */
+  visitor: boolean;
   budgets: readonly ApiBudgetId[];
   notes: readonly string[];
   /** The allow-listed account the run signs in as; never printed or written into a record. */
@@ -130,7 +142,6 @@ const LOCAL_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1']);
 /** A bad argument; its message names the flag and never repeats a value. */
 export class PerfArgsError extends Error {}
 
-const BUDGET_TOKEN = '{budget}';
 const NOTE_MAX = 200;
 const VALUE_FLAGS: ReadonlySet<string> = new Set([
   '--base-url',
@@ -159,6 +170,7 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
   let outDir: string | undefined;
   let prefix: string | undefined;
   let address = false;
+  let visitor = false;
   let budgetList: string | undefined;
   let email: string | undefined;
   let funding = false;
@@ -188,6 +200,13 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
         throw new PerfArgsError('--address is given twice');
       }
       address = true;
+      continue;
+    }
+    if (arg === '--visitor') {
+      if (visitor) {
+        throw new PerfArgsError('--visitor is given twice');
+      }
+      visitor = true;
       continue;
     }
     if (arg === '--funding') {
@@ -285,6 +304,19 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
     }
   }
 
+  if (visitor) {
+    const refused: ReadonlyArray<readonly [string, boolean]> = [
+      ['--email', email !== undefined],
+      ['--address', address],
+      ['--funding', funding],
+      ['--records', records],
+      ['--feed-arm', feedArmText !== undefined],
+      ['--search-model', searchModelText !== undefined],
+    ];
+    for (const [flag, given] of refused) {
+      if (given) throw new PerfArgsError(`--visitor is not allowed with ${flag}`);
+    }
+  }
   if (listDataModels) {
     if (argv.length !== 1) {
       throw new PerfArgsError('--list-data-models takes no other option');
@@ -295,6 +327,7 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
       outDir: null,
       prefix: '',
       address: false,
+      visitor: false,
       budgets: [],
       notes: [],
       email: PERF_EMAIL,
@@ -398,7 +431,10 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
   if (address && budgetList !== undefined) {
     throw new PerfArgsError('--budgets is not allowed with --address');
   }
-  const available = outDir === undefined ? COORDINATE_BUDGETS : DIRECTORY_BUDGETS;
+  const oneBudget = address || funding || records || feedArm !== null || searchModel !== null;
+  if (out !== undefined && !oneBudget) {
+    throw new PerfArgsError('--out is allowed only with --address; give --out-dir instead');
+  }
   let budgets: readonly ApiBudgetId[];
   if (funding || records) {
     budgets = ['PC12C-39'];
@@ -408,13 +444,12 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
     budgets = ['BUD-api-feed'];
   } else if (searchModel !== null) {
     budgets = ['BUD-api-explore'];
-  } else if (budgetList === undefined) {
-    budgets = available;
   } else {
-    const ids = budgetList.split(',');
-    budgets = available.filter((id) => ids.includes(id));
+    const all = visitor ? VISITOR_BUDGETS : COORDINATE_BUDGETS;
+    const ids = budgetList?.split(',') ?? all;
+    budgets = all.filter((id) => ids.includes(id));
     if (budgets.length !== ids.length) {
-      throw new PerfArgsError(`--budgets takes distinct ids of ${available.join(', ')}`);
+      throw new PerfArgsError(`--budgets takes distinct ids of ${all.join(', ')}`);
     }
   }
 
@@ -424,9 +459,6 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
   if (out !== undefined && !out.endsWith('.json')) {
     throw new PerfArgsError('--out must end in .json');
   }
-  if (out !== undefined && budgets.length > 1 && !out.includes(BUDGET_TOKEN)) {
-    throw new PerfArgsError(`--out must hold ${BUDGET_TOKEN} when a run measures several budgets`);
-  }
 
   return {
     baseUrl: baseUrl.replace(/\/+$/, ''),
@@ -434,6 +466,7 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
     outDir: outDir ?? null,
     prefix: prefix ?? '',
     address,
+    visitor,
     budgets,
     notes,
     email: email ?? PERF_EMAIL,
@@ -575,13 +608,37 @@ export function recordsSchedule(ids: readonly string[]): PerfRequest[] {
   }));
 }
 
-/** A prefixed file in the output directory, or the supplied path with its budget token resolved. */
+/** A prefixed file in the output directory, or the supplied path of a one-budget run. */
 export function recordPathFor(args: PerfApiArgs, budget: ApiBudgetId): string {
   if (args.outDir !== null) {
-    return join(args.outDir, `${args.prefix}${budget}.json`);
+    return join(args.outDir, `${args.prefix}${budget}${args.visitor ? '-visitor' : ''}.json`);
   }
   if (args.out === null) throw new PerfArgsError('one of --out and --out-dir is required');
-  return args.out.replace(BUDGET_TOKEN, budget);
+  return args.out;
+}
+
+/**
+ * The account's own client address on the local stand-in (D-708): 192.0.2.101 for perf_01 and
+ * 192.0.2.NN for load_NN, of the documentation range of RFC 5737, so no two accounts share the
+ * sign-up and code-send limits of an address.
+ */
+export function clientAddressFor(email: string): string {
+  if (!PERF_ACCOUNT_PATTERN.test(email)) {
+    throw new PerfArgsError('--email is not a measurement account');
+  }
+  const load = /^load_([0-9]{2})@/.exec(email)?.[1];
+  return `192.0.2.${String(load === undefined ? 101 : Number(load))}`;
+}
+
+/** A visitor run's client address on the local stand-in, no account's. */
+const VISITOR_CLIENT_ADDRESS = '192.0.2.201';
+
+/** The address a run's requests name: the account's own or the visitor's locally, none on a deployed host. */
+function clientAddressOf(args: PerfApiArgs): string | null {
+  if (environmentOf(args.baseUrl) !== 'local') {
+    return null;
+  }
+  return args.visitor ? VISITOR_CLIENT_ADDRESS : clientAddressFor(args.email);
 }
 
 /** The `app` entry of a Server-Timing header, in milliseconds; throws when absent. */
@@ -653,6 +710,8 @@ export type RunMeta = {
   notes: readonly string[];
   /** The route a PC12C-39 run measured, when it is E-REC-01 (the records run). */
   route?: 'E-REC-01';
+  /** Set when the run signed in no account (D-1088). */
+  viewer?: 'visitor';
 };
 
 export type PartStat = { sampleSize: number; samples: number[]; p95Ms: number };
@@ -665,6 +724,7 @@ export type PerfRecord = {
   device: DeviceInfo;
   method: string;
   route?: 'E-REC-01';
+  viewer?: 'visitor';
   sampleSize: number;
   samples: number[];
   statistic: { kind: 'nearest-rank p95'; valueMs: number };
@@ -701,6 +761,14 @@ const METHOD: Readonly<Record<ApiBudgetId, string>> = {
 const RECORDS_METHOD =
   'E-REC-01: GET /v1/people/:id/record with no cookie and X-OS-Client: web for up to 100 people of the people file, each requested twice in two passes, 400 ms apart; server time from Server-Timing';
 
+/** The method of a visitor's record: the account's own requests, with no account. */
+function visitorMethod(budget: ApiBudgetId): string {
+  return METHOD[budget]
+    .replace('the first two pages of', 'the first pages of')
+    .replace(', with the account holding five issues, two starred', ', with no account')
+    .replace(', each requested twice;', ', each requested twice with no account;');
+}
+
 /** A budget's record; the explore record's value is the larger of its search and list p95. */
 export function buildRecord(
   budget: ApiBudgetId,
@@ -726,8 +794,14 @@ export function buildRecord(
     gitSha: meta.gitSha,
     environment: meta.environment,
     device: meta.device,
-    method: meta.route === 'E-REC-01' ? RECORDS_METHOD : METHOD[budget],
+    method:
+      meta.route === 'E-REC-01'
+        ? RECORDS_METHOD
+        : meta.viewer === 'visitor'
+          ? visitorMethod(budget)
+          : METHOD[budget],
     ...(meta.route === undefined ? {} : { route: meta.route }),
+    ...(meta.viewer === undefined ? {} : { viewer: meta.viewer }),
     sampleSize: samplesMs.length,
     samples: [...samplesMs],
     statistic: { kind: 'nearest-rank p95', valueMs },
@@ -808,7 +882,14 @@ export const LIST_SCOPES = ['state', 'nation'] as const;
  * The pause from the start of one request of a kind to the start of the next, inside each policy
  * per UTC minute: me.location 10, search 60, explore_list 120 and civic_read 600.
  */
-export const SPACING_MS = { location: 6_500, search: 1_050, list: 550, office: 110 } as const;
+export const SPACING_MS = {
+  location: 6_500,
+  search: 1_050,
+  list: 550,
+  office: 110,
+  // One replica allows an address with no account 120 a minute, half of civic_read's limit.
+  visitorOffice: 520,
+} as const;
 
 type PaceKind = keyof typeof SPACING_MS;
 
@@ -823,6 +904,8 @@ export type PerfDeps = {
   env: Readonly<Record<string, string | undefined>>;
   writeFile: (path: string, text: string) => Promise<void>;
   print: (line: string) => void;
+  /** Prints an argument error on standard error; `print` when absent. */
+  printError?: (line: string) => void;
   gitSha: () => string;
   device: (environment: 'local' | 'staging') => DeviceInfo;
   /** The database, store and queue of a feed-arm or search-model run or of --list-data-models. */
@@ -920,10 +1003,13 @@ class Client {
 
   private readonly baseUrl: string;
   private readonly deps: PerfDeps;
+  private readonly clientAddress: string | null;
 
-  constructor(baseUrl: string, deps: PerfDeps) {
+  /** `clientAddress` is sent as x-real-ip on every request; null sends none. */
+  constructor(baseUrl: string, deps: PerfDeps, clientAddress: string | null) {
     this.baseUrl = baseUrl;
     this.deps = deps;
+    this.clientAddress = clientAddress;
   }
 
   signedIn(token: string): void {
@@ -953,6 +1039,9 @@ class Client {
       await this.pace(options.pace);
     }
     const headers: Record<string, string> = { 'X-OS-Client': PERF_CLIENT, ...options.headers };
+    if (this.clientAddress !== null) {
+      headers['x-real-ip'] = this.clientAddress;
+    }
     if (this.token !== null) {
       headers.Authorization = `Bearer ${this.token}`;
     }
@@ -1127,10 +1216,11 @@ async function measureAddress(client: Client): Promise<{ samples: number[] }> {
   return { samples };
 }
 
-async function measureOffice(client: Client): Promise<{ samples: number[] }> {
+async function measureOffice(client: Client, pace: PaceKind): Promise<{ samples: number[] }> {
   const slugs: string[] = [];
   let cursor: string | null = null;
-  for (let page = 0; page < OFFICE_SLUGS / OFFICE_PAGE; page += 1) {
+  // A visitor's pages are shorter than the limit asked for.
+  while (slugs.length < OFFICE_SLUGS) {
     const query: string =
       `scope=nation&sort=opportunity&limit=${String(OFFICE_PAGE)}` +
       (cursor === null ? '' : `&cursor=${encodeURIComponent(cursor)}`);
@@ -1146,7 +1236,7 @@ async function measureOffice(client: Client): Promise<{ samples: number[] }> {
   }
   if (slugs.length < OFFICE_SLUGS) {
     throw new MeasureError(
-      `the first two pages of GET /v1/offices held ${String(slugs.length)} offices, fewer than ${String(OFFICE_SLUGS)}`,
+      `the first pages of GET /v1/offices held ${String(slugs.length)} offices, fewer than ${String(OFFICE_SLUGS)}`,
     );
   }
   const chosen = slugs.slice(0, OFFICE_SLUGS);
@@ -1158,7 +1248,7 @@ async function measureOffice(client: Client): Promise<{ samples: number[] }> {
         'GET',
         '/v1/offices/:idOrSlug',
         `/v1/offices/${encodeURIComponent(slug)}`,
-        { pace: 'office' },
+        { pace },
       );
       samples.push(sampleOf(answer, 'GET', '/v1/offices/:idOrSlug'));
     }
@@ -1324,7 +1414,7 @@ async function runPeople(args: PerfApiArgs, deps: PerfDeps, run: PeopleRun): Pro
     notes: args.notes,
     ...run.meta,
   };
-  const client = new Client(args.baseUrl, deps);
+  const client = new Client(args.baseUrl, deps, null);
   const budget: ApiBudgetId = 'PC12C-39';
   deps.print(`perf:api: measuring ${budget} over ${String(personIds.length)} people`);
   let samples: number[];
@@ -2057,7 +2147,7 @@ async function runFeedArm(args: PerfApiArgs, arm: FeedArm, deps: PerfDeps): Prom
     device: deps.device(environment),
     notes: args.notes,
   };
-  const client = new Client(args.baseUrl, deps);
+  const client = new Client(args.baseUrl, deps, clientAddressOf(args));
   if (!(await signInForRun(client, args.email, code, deps))) return EXIT_SIGN_IN;
 
   let me: { id: string; personalize: boolean };
@@ -2390,7 +2480,7 @@ async function runSearchModel(
     return EXIT_FAILED;
   };
 
-  const client = new Client(args.baseUrl, deps);
+  const client = new Client(args.baseUrl, deps, clientAddressOf(args));
   if (!(await signInForRun(client, args.email, code, deps))) return EXIT_SIGN_IN;
   let meId: string;
   try {
@@ -2620,7 +2710,7 @@ export async function main(argv: readonly string[], deps: PerfDeps): Promise<num
     args = parsePerfApiArgs(argv);
   } catch (error) {
     if (error instanceof PerfArgsError) {
-      deps.print(`perf:api: ${error.message}`);
+      (deps.printError ?? deps.print)(`perf:api: ${error.message}`);
       return EXIT_ARGS;
     }
     throw error;
@@ -2641,7 +2731,7 @@ export async function main(argv: readonly string[], deps: PerfDeps): Promise<num
     return runPeople(args, deps, RECORDS_RUN);
   }
   const code = deps.env.PERF_REVIEW_CODE;
-  if (code === undefined || !/^[0-9]{6}$/.test(code)) {
+  if (!args.visitor && (code === undefined || !/^[0-9]{6}$/.test(code))) {
     deps.print('perf:api: PERF_REVIEW_CODE is not set');
     return EXIT_SIGN_IN;
   }
@@ -2653,23 +2743,26 @@ export async function main(argv: readonly string[], deps: PerfDeps): Promise<num
     environment,
     device: deps.device(environment),
     notes: args.notes,
+    ...(args.visitor ? { viewer: 'visitor' as const } : {}),
   };
-  const client = new Client(args.baseUrl, deps);
+  const client = new Client(args.baseUrl, deps, clientAddressOf(args));
 
-  try {
-    const token = await signIn(apiCallOf(client), args.email, code, 'ios');
-    if (token === null) {
-      throw new PerfAccountError('sign-in failed: 200 no_token');
+  if (!args.visitor) {
+    try {
+      const token = await signIn(apiCallOf(client), args.email, code ?? '', 'ios');
+      if (token === null) {
+        throw new PerfAccountError('sign-in failed: 200 no_token');
+      }
+      client.signedIn(token);
+    } catch (error) {
+      if (error instanceof PerfAccountError || error instanceof MeasureError) {
+        deps.print(`perf:api: ${error.message}`);
+        return EXIT_SIGN_IN;
+      }
+      throw error;
     }
-    client.signedIn(token);
-  } catch (error) {
-    if (error instanceof PerfAccountError || error instanceof MeasureError) {
-      deps.print(`perf:api: ${error.message}`);
-      return EXIT_SIGN_IN;
-    }
-    throw error;
+    deps.print('perf:api: signed in');
   }
-  deps.print('perf:api: signed in');
 
   const misses: ApiBudgetId[] = [];
   async function save(
@@ -2685,12 +2778,12 @@ export async function main(argv: readonly string[], deps: PerfDeps): Promise<num
     if (!record.pass) misses.push(budget);
   }
   try {
-    // Feed reads require completed onboarding. Skipping location here saves all 20 updates.
-    const onboarding = args.budgets.includes('BUD-api-feed')
-      ? await ensureOnboarded(apiCallOf(client), { point: null })
-      : null;
-    if (!args.address && !onboarding?.stepsTaken.includes('set-issues')) {
-      await setIssues(client);
+    if (!args.visitor) {
+      // Feed reads require completed onboarding. Skipping location here saves all 20 updates.
+      const onboarding = await ensureOnboarded(apiCallOf(client), { point: null });
+      if (!args.address && !onboarding.stepsTaken.includes('set-issues')) {
+        await setIssues(client);
+      }
     }
     if (args.budgets.includes('BUD-api-feed') || args.budgets.includes('BUD-api-lookup')) {
       await measureCoordinates(client, deps, args.budgets, save);
@@ -2703,7 +2796,9 @@ export async function main(argv: readonly string[], deps: PerfDeps): Promise<num
         await save(budget, samples, parts);
       } else {
         const { samples } =
-          budget === 'BUD-api-office' ? await measureOffice(client) : await measureAddress(client);
+          budget === 'BUD-api-office'
+            ? await measureOffice(client, args.visitor ? 'visitorOffice' : 'office')
+            : await measureAddress(client);
         await save(budget, samples);
       }
     }
@@ -2757,6 +2852,9 @@ if (entry !== undefined && realpathSync(entry) === fileURLToPath(import.meta.url
     writeFile: writeRecordFile,
     print: (line) => {
       console.log(line);
+    },
+    printError: (line) => {
+      console.error(line);
     },
     gitSha: () => execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
     device: deviceFor,

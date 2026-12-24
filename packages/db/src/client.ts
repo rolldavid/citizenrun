@@ -18,14 +18,18 @@ export class DatabaseUnavailableError extends Error {
 
 const DEFAULT_POOL_MAX = 10;
 const DEFAULT_APPLICATION_NAME = 'os';
+// The driver's own 10 seconds makes a quiet service open a new connection, and plan its queries
+// again, for almost every request.
+const IDLE_TIMEOUT_MS = 300_000;
 const DEFAULT_WAIT_TIMEOUT_MS = 30_000;
 const DEFAULT_WAIT_INTERVAL_MS = 1_000;
 
 /**
  * A `pg` pool on `databaseUrl`: at most `max` clients (default 10), `application_name` (default
  * `os`), a `statement_timeout` when `statementTimeoutMs` is given, no just-in-time compilation when
- * `jit` is false. An idle client's error goes to
- * `onError` (default: ignored), so it never crashes the process. Opens no connection itself.
+ * `jit` is false. An idle client stays open for five minutes, so a process that is done must end
+ * its pool. An idle client's error goes to `onError` (default: ignored), so it never crashes the
+ * process. Opens no connection itself.
  */
 export function createPool(
   databaseUrl: string,
@@ -41,6 +45,7 @@ export function createPool(
     connectionString: databaseUrl,
     max: options.max ?? DEFAULT_POOL_MAX,
     application_name: options.applicationName ?? DEFAULT_APPLICATION_NAME,
+    idleTimeoutMillis: IDLE_TIMEOUT_MS,
   };
   const settings: string[] = [];
   if (options.statementTimeoutMs !== undefined) {

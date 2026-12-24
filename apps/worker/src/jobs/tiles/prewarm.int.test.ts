@@ -324,6 +324,7 @@ describe('J-tiles.prewarm', () => {
     );
     // The stored mask unions go with the prefix (D-929).
     expect(await unionBands()).toEqual([
+      { version: second.version, band: 0, covered: true },
       { version: second.version, band: 1, covered: true },
       { version: second.version, band: 2, covered: true },
     ]);
@@ -380,7 +381,7 @@ describe('J-tiles.prewarm', () => {
         throw new Error('No covered mask tile.');
       }
       const object = await readObject(key(version, 'mask', tile));
-      expect(new TextDecoder().decode(gunzipSync(object.bytes))).toBe('2');
+      expect(new TextDecoder().decode(gunzipSync(object.bytes))).toBe('3');
     },
   );
 

@@ -25,7 +25,9 @@ ARG EXPO_PUBLIC_APP_STORE_URL
 ENV EXPO_PUBLIC_APP_STORE_URL=$EXPO_PUBLIC_APP_STORE_URL
 ARG EXPO_PUBLIC_PLAY_STORE_URL
 ENV EXPO_PUBLIC_PLAY_STORE_URL=$EXPO_PUBLIC_PLAY_STORE_URL
-RUN pnpm build:web
+# The app's variant is the service's environment, so a hosted web app is never the development one.
+ARG APP_ENV=production
+RUN APP_VARIANT="$APP_ENV" pnpm build:web
 RUN pnpm build:api
 
 # Production dependencies of the API only (the native externals resolve from here).
