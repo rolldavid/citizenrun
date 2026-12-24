@@ -109,7 +109,7 @@ async function finish(
 
 /** At most this many people of one scope are written to stats.new_money_people (D-948). */
 const NEW_MONEY_PEOPLE_MAX = 2000;
-/** Load-triggered notices wait 30 minutes, so a revert can cancel them (R-058). */
+/** Load-triggered notices wait 30 minutes, so a revert can cancel them. */
 const NOTICE_DELAY_SECONDS = 1800;
 
 /**

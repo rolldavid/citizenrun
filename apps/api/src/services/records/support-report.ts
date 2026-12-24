@@ -196,9 +196,9 @@ export async function createSupportItemRequest(
   return { ok: true, number: Number(request.number) };
 }
 
-/** Milestone 14's money-kind input, kept for its callers. */
+/** The money-kind input under its first name, kept for its callers. */
 export type SupportMoneyInput = Omit<SupportItemInput, 'kind'>;
-/** Milestone 14's name of the result, kept for its callers. */
+/** The result under its first name, kept for its callers. */
 export type SupportMoneyResult = SupportItemResult;
 
 /** The money kind of `createSupportItemRequest`, kept for its money-only callers. */

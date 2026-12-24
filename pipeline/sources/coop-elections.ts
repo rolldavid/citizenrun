@@ -1148,7 +1148,7 @@ export type ElectorateResult =
     };
 
 /**
- * A pension trustee office's `electorate` (R-037): the system's count of the group of members its
+ * A pension trustee office's `electorate`: the system's count of the group of members its
  * title says elect it, from the system's annual report. Nothing when the title names a narrower
  * group (one division, one plan) or the report states no exact count of that group.
  */

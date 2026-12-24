@@ -129,7 +129,7 @@ async function finish(
 const NEW_ROLL_CALL_DAYS = 2;
 /** At most this many new roll calls of one body are written to stats.new_roll_calls. */
 const NEW_ROLL_CALLS_MAX = 500;
-/** Load-triggered notices wait 30 minutes, so a revert can cancel them (R-058). */
+/** Load-triggered notices wait 30 minutes, so a revert can cancel them. */
 const NOTICE_DELAY_SECONDS = 1800;
 
 /**

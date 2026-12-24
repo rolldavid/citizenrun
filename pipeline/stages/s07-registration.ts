@@ -3,7 +3,7 @@
 // published statistics; where the two count one district within 7 days of each other and differ by
 // more than 2%, both rows are kept and the disagreement is a conflict row (D-944). Where a state's
 // file gives registration by party for a county, the county party committee offices take that
-// party's count as their `electorate` (R-037), as facts. Counts only: no voter file is ever read
+// party's count as their `electorate`, as facts. Counts only: no voter file is ever read
 // (D-084).
 import { BDistrictRegistrationSchema } from '@citizenrun/shared';
 import type { BDistrictRegistration } from '@citizenrun/shared';
@@ -52,7 +52,7 @@ const STATE_DISTRICT = 'tiger:state:';
 const PLACE_DISTRICT = 'tiger:place:';
 const COUSUB_DISTRICT = 'tiger:cousub:';
 const COUNTY_DISTRICT = 'tiger:county:';
-/** The office types whose electorate a county's registration by party gives (R-037). */
+/** The office types whose electorate a county's registration by party gives. */
 const PARTY_COMMITTEE_TYPE = 'party-committee';
 
 const CoverageRowSchema = z.strictObject({
@@ -468,7 +468,7 @@ export function makeS07Registration(deps: S07RegistrationDeps): StageModule {
         appendAll(rows, stateRegistrations(read.rows, counts));
       }
 
-      // Party committee offices' electorate from the registration by party (R-037).
+      // Party committee offices' electorate from the registration by party.
       const party = stateRows.some((row) => row.parties !== undefined)
         ? partyElectorateFacts({
             rows: stateRows,
