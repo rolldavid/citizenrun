@@ -195,7 +195,49 @@ describe('windowsFromTracks', () => {
     ]);
   });
 
-  it('gives no window for a track with an unknown date or an unlisted office', () => {
+  it('falls back to closesOn minus 90 days when opensOn is null and closesOn is set', () => {
+    const windows = windowsFromTracks(
+      'ZZ',
+      [
+        {
+          officeSlug: 'zz-governor',
+          electionDate: '2027-04-06',
+          opensOn: null,
+          closesOn: '2027-01-05',
+        },
+        {
+          officeSlug: 'zz-county-clerk',
+          electionDate: '2027-05-04',
+          opensOn: null,
+          closesOn: '2027-02-03',
+        },
+      ],
+      offices,
+    );
+    expect(windows).toEqual([
+      {
+        state: 'ZZ',
+        jurisdictionKey: null,
+        opensOn: '2026-10-07',
+        closesOn: '2027-01-05',
+        electionDate: '2027-04-06',
+      },
+      {
+        state: 'ZZ',
+        jurisdictionKey: 'census:999001',
+        opensOn: '2026-11-05',
+        closesOn: '2027-02-03',
+        electionDate: '2027-05-04',
+      },
+    ]);
+    expect(isOpen(windows[0]!, '2026-10-06')).toBe(true);
+    expect(isOpen(windows[0]!, '2026-10-05')).toBe(false);
+    expect(isOpen(windows[0]!, '2027-01-05')).toBe(true);
+    expect(isOpen(windows[0]!, '2027-01-12')).toBe(true);
+    expect(isOpen(windows[0]!, '2027-01-13')).toBe(false);
+  });
+
+  it('gives no window for a track with a null closing date or an unlisted office', () => {
     expect(
       windowsFromTracks(
         'ZZ',
@@ -203,13 +245,13 @@ describe('windowsFromTracks', () => {
           {
             officeSlug: 'zz-governor',
             electionDate: '2027-11-02',
-            opensOn: null,
-            closesOn: '2027-06-15',
+            opensOn: '2027-06-01',
+            closesOn: null,
           },
           {
             officeSlug: 'zz-governor',
             electionDate: '2027-11-02',
-            opensOn: '2027-06-01',
+            opensOn: null,
             closesOn: null,
           },
           {
@@ -236,6 +278,13 @@ describe('stateWindows', () => {
         opensOn: '2027-01-13',
         closesOn: '2027-02-12',
         electionDate: '2027-08-03',
+      },
+      {
+        state: 'WA',
+        jurisdictionKey: null,
+        opensOn: '2027-07-17',
+        closesOn: '2027-10-15',
+        electionDate: '2027-11-02',
       },
     ]);
     expect(await stateWindows(ctx, 'NC')).toEqual([
