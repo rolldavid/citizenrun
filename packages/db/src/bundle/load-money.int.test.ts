@@ -28,6 +28,7 @@ import {
   FIXTURE_MONEY_CREATED_AT,
   FIXTURE_STATE_CYCLE,
   baseMoneyRows,
+  buildMoneyFixture,
   campaignLink,
   directReceipt,
   earmarkedReceipt,
@@ -36,10 +37,12 @@ import {
   stateOptions,
   topicBundle,
   withChange,
+  writeMoneyFixture,
 } from './__fixtures__/money/build.ts';
 import type { MoneyFixtureOptions, MoneyFixtureRows } from './__fixtures__/money/build.ts';
 import {
   FIXTURE_ELECTION_DATE,
+  MONEY_LOAD_NOW,
   firstFailedGate,
   insertMoneyWorld,
   loadMoneyFixture,
@@ -47,7 +50,9 @@ import {
   stagedCount,
 } from './__fixtures__/money/world.ts';
 import type { InsertedMoneyWorld } from './__fixtures__/money/world.ts';
+import { loadMoneyBundle } from './load-money.ts';
 import type { MoneyLoadResult } from './load-money.ts';
+import { diskReader } from './reader.ts';
 
 // PIPE-money-loader: loadMoneyBundle on fixture bundles from disk.
 
@@ -1055,6 +1060,40 @@ describe('new money', () => {
     expect(firstFailedGate(notCovered.result)).toBeNull();
     expect(await newMoneyPeopleOf(notCovered.bundleId)).toEqual({ federal: [] });
     expect(await noticeJobs()).toEqual([]);
+  });
+
+  /** Loads the same bundle again under its own row, as an admin's reload does. */
+  async function reload(rows: MoneyFixtureRows, version: string, bundleId: string, now: Date) {
+    await db.execute(sql`update data_bundles set status = 'loading' where id = ${bundleId}::uuid`);
+    const path = await writeMoneyFixture(buildMoneyFixture(rows, { version }), dir);
+    const result = await loadMoneyBundle(db, diskReader(path), path, {
+      bundleId,
+      approved: false,
+      now,
+      enqueue,
+    });
+    expect(result.status).toBe('loaded');
+  }
+
+  it('a bundle loaded again within the day keeps its people for the notice still waiting', async () => {
+    await loaded(baseMoneyRows(world));
+    const version = '20260601T113000Z-money';
+    const { bundleId } = await load(withTotal(2026, 2_500_000), { fixture: { version } });
+    const later = new Date(MONEY_LOAD_NOW.getTime() + 24 * 60 * 60 * 1000);
+    await reload(withTotal(2026, 2_500_000), version, bundleId, later);
+    expect(await newMoneyPeopleOf(bundleId)).toEqual({ federal: [world.personAId] });
+    // The notice of the first load is the only one.
+    expect(await noticeJobs()).toHaveLength(1);
+  });
+
+  it('a bundle loaded again days later starts with no people', async () => {
+    await loaded(baseMoneyRows(world));
+    const version = '20260601T113000Z-money';
+    const { bundleId } = await load(withTotal(2026, 2_500_000), { fixture: { version } });
+    const later = new Date(MONEY_LOAD_NOW.getTime() + 25 * 60 * 60 * 1000);
+    await reload(withTotal(2026, 2_500_000), version, bundleId, later);
+    expect(Object.values((await newMoneyPeopleOf(bundleId)) ?? {}).flat()).toEqual([]);
+    expect(await noticeJobs()).toHaveLength(1);
   });
 
   it('a rejected load enqueues nothing', async () => {

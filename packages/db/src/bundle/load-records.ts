@@ -5,6 +5,7 @@ import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
 import { BundleManifestTooLargeError } from './errors.ts';
+import { withKeptNotices } from './kept-notices.ts';
 import type { LoadOptions } from './load.ts';
 import { resolvePersonKeys } from './load-money-resolve.ts';
 import { applyRecordResolutions, countOrphanedRecordHolds } from './load-records-after.ts';
@@ -396,7 +397,11 @@ export async function loadRecordsBundle(
         overrides_retired: resolutions.overridesRetired,
         report_resolutions: resolutions.reportResolutions,
         holds_orphaned: orphaned,
-        new_roll_calls: fresh,
+        new_roll_calls: await withKeptNotices(
+          tx,
+          { bundleId, now: opts.now, field: 'new_roll_calls', max: NEW_ROLL_CALLS_MAX },
+          fresh,
+        ),
       } satisfies KindBundleStats);
       await enqueueNewVotes(tx, opts.enqueue, bundleId, fresh);
       await tx.execute(

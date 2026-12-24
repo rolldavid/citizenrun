@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
 import { BundleManifestTooLargeError } from './errors.ts';
+import { withKeptNotices } from './kept-notices.ts';
 import type { LoadOptions } from './load.ts';
 import {
   MoneyAssertionError,
@@ -324,7 +325,11 @@ export async function loadMoneyBundle(
         overrides_retired: resolutions.overridesRetired,
         report_resolutions: resolutions.reportResolutions,
         holds_orphaned: orphaned,
-        new_money_people: fresh,
+        new_money_people: await withKeptNotices(
+          tx,
+          { bundleId, now: opts.now, field: 'new_money_people', max: NEW_MONEY_PEOPLE_MAX },
+          fresh,
+        ),
       } satisfies KindBundleStats);
       await enqueueNewMoney(tx, opts.enqueue, bundleId, fresh);
       await tx.execute(
