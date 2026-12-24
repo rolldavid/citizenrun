@@ -71,10 +71,12 @@ function headOf(data: ExploreReadyData, place: string | null = null): string {
 
 describe('presentResultsHead', () => {
   it('says where the offices are, and how many when that was counted', () => {
-    expect(headOf(FILTERED)).toBe('Offices in your districts · 38');
-    expect(headOf({ ...FILTERED, total: 1 })).toBe('Offices in your districts · 1');
-    expect(headOf({ ...FILTERED, total: 0 })).toBe('Offices in your districts · 0');
-    expect(headOf({ ...FILTERED, total: 91234 })).toBe('Offices in your districts · 91,234');
+    expect(headOf(FILTERED)).toBe('Offices in your districts\u00a0·\u00a038');
+    expect(headOf({ ...FILTERED, total: 1 })).toBe('Offices in your districts\u00a0·\u00a01');
+    expect(headOf({ ...FILTERED, total: 0 })).toBe('Offices in your districts\u00a0·\u00a00');
+    expect(headOf({ ...FILTERED, total: 91234 })).toBe(
+      'Offices in your districts\u00a0·\u00a091,234',
+    );
     // A count nobody made is left out, never guessed.
     expect(presentResultsHead({ ...FILTERED, total: null }, t, 'en')).toEqual({
       title: 'Offices in your districts',
@@ -91,7 +93,7 @@ describe('presentResultsHead', () => {
     };
     expect(headOf(nation)).toBe('Offices across the country that touch Rent');
     expect(headOf({ ...nation, filters: { ...nation.filters, scope: 'mine' }, total: 4 })).toBe(
-      'Offices in your districts that touch Rent · 4',
+      'Offices in your districts that touch Rent\u00a0·\u00a04',
     );
   });
 
@@ -100,7 +102,7 @@ describe('presentResultsHead', () => {
   });
 
   it('a visitor reads their ZIP code, or the country without one', () => {
-    expect(headOf(exploreVisitorZip.data)).toBe('Offices near 00000 · 38');
+    expect(headOf(exploreVisitorZip.data)).toBe('Offices near 00000\u00a0·\u00a038');
     expect(headOf(exploreVisitor.data)).toBe('Offices across the country');
   });
 
@@ -132,7 +134,7 @@ describe('presentResultsHead', () => {
       filters: { ...FILTERED.filters, scope: 'state' },
       grid: { ...FILTERED.grid, items: [inOhio] },
     };
-    expect(headOf(state)).toBe('Offices in Ohio · 38');
+    expect(headOf(state)).toBe('Offices in Ohio\u00a0·\u00a038');
     expect(headOf({ ...state, selectedIssueId: 'climate', total: null })).toBe(
       'Offices in Ohio that touch Climate',
     );

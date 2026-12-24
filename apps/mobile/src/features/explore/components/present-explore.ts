@@ -73,6 +73,8 @@ function scopeOf(data: ExploreReadyData): ExploreScope {
 
 /** What stands between a heading and its count. */
 const BETWEEN = ' · ';
+/** Before a count, which stays on the line of the word it counts. */
+const BEFORE_COUNT = '\u00a0·\u00a0';
 
 /** A kind of tile as the filters and the heading name it. */
 export function presentKind(kind: ExploreKind, t: TFunction): string {
@@ -139,7 +141,7 @@ export function presentResultsHead(
   }
   return {
     title: scopeWords(data, t),
-    count: data.total === null ? null : `${BETWEEN}${formatNumber(data.total, locale)}`,
+    count: data.total === null ? null : `${BEFORE_COUNT}${formatNumber(data.total, locale)}`,
   };
 }
 

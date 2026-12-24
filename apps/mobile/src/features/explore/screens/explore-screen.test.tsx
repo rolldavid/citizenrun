@@ -536,7 +536,7 @@ describe('ExploreScreenView', () => {
     // The badge shows the count the name carries.
     expect(button.textContent).toBe('1');
     expect(screen.getByTestId(EXPLORE_TEST_IDS.resultsSentence).textContent).toBe(
-      'Offices in your districts · 38',
+      'Offices in your districts\u00a0·\u00a038',
     );
 
     draw(fixtures.exploreGridFiltered, EXPANDED);
@@ -544,7 +544,7 @@ describe('ExploreScreenView', () => {
     // The order is no filter: its own button names it.
     expect(nameOf(screen.getByTestId(EXPLORE_TEST_IDS.sortOpen))).toBe('Sort: Easiest to win');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-      'Offices in your districts · 38',
+      'Offices in your districts\u00a0·\u00a038',
     );
     // A desktop shows the grid and the map side by side, with no switch between them.
     expect(screen.queryByTestId(EXPLORE_TEST_IDS.mode)).toBeNull();
