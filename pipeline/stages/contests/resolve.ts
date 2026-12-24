@@ -378,15 +378,22 @@ function findUnit(
       return findCountyPrefixedSpecialDistrict(name, group.countyFips, rule, units);
     }
     // New England towns are classified as `township` in Census while some rules target `city` (and vice versa).
+    // Never cross-match when the extracted unit text explicitly names the opposite municipal class.
     if (
       NEW_ENGLAND_STATES.has(rule.state) &&
       (rule.unit_kind === 'city' || rule.unit_kind === 'township')
     ) {
       const altKind: InventoryUnitKind = rule.unit_kind === 'city' ? 'township' : 'city';
-      const altStrip = [...new Set([...rule.strip_words, 'city', 'town', 'township'])];
-      const altFolded = foldUnitName(name, altStrip);
-      if (altFolded !== '') {
-        return findUnitByKind(units, altKind, altStrip, altFolded, group.countyFips);
+      const rawText = `${group.officeText} ${name}`;
+      const explicitConflict =
+        (altKind === 'township' && /\bcity\b/iu.test(rawText)) ||
+        (altKind === 'city' && /\btown(?:ship)?\b/iu.test(rawText));
+      if (!explicitConflict) {
+        const altStrip = [...new Set([...rule.strip_words, 'city', 'town', 'township'])];
+        const altFolded = foldUnitName(name, altStrip);
+        if (altFolded !== '') {
+          return findUnitByKind(units, altKind, altStrip, altFolded, group.countyFips);
+        }
       }
     }
     return 'unit_not_found';

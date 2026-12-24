@@ -119,7 +119,11 @@ export function extractHtmlText(html: string): string {
   }
   $(REMOVED).remove();
   $('header')
-    .filter((_, element) => $(element).closest('article').length === 0)
+    .filter((_, element) => {
+      const el = $(element);
+      if (el.is('[hidden]') || el.closest('[hidden]').length > 0) return true;
+      return el.closest('article[class]').length === 0;
+    })
     .remove();
   const main = $('main').first().get(0);
   if (main !== undefined) {

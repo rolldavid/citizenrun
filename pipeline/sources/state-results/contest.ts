@@ -423,6 +423,8 @@ function officeOf(
             ? found.officeSlug
             : null;
         }
+      } else if (state !== 'NC' && state !== 'WA' && state !== 'LA' && state !== 'VA') {
+        return null;
       }
       // A contest the inventory does not place (or when no inventory context is passed for a
       // statewide source) goes to the state's results contest map, when the state has one. A county

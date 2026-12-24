@@ -3321,15 +3321,10 @@ describe('crawl_host adapter primary URL uniqueness', () => {
 });
 
 describe('data/bundle-withholds.yaml', () => {
-  it('validates the committed bundle withholds file and keeps results active through 2027-01-07', async () => {
+  it('validates the committed bundle withholds file with no active withholds', async () => {
     const entries = await loadBundleWithholds();
-    expect(entries).toHaveLength(1);
-    expect(entries[0]).toMatchObject({
-      file: 'results',
-      expires_on: '2027-01-07',
-    });
-    expect(activeBundleWithholds(entries, '2027-01-07')).toEqual(entries);
-    expect(activeBundleWithholds(entries, '2027-01-08')).toEqual([]);
+    expect(entries).toEqual([]);
+    expect(activeBundleWithholds(entries, '2027-01-07')).toEqual([]);
   });
 
   it('rejects non-withholdable files, invalid calendar dates, extra fields and duplicate entries', () => {
