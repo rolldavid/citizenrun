@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DonorCategoryKindSchema } from '../bundle/money-schemas.ts';
+import { DonorCategoryKindSchema } from '../bundle/donor-category-kind.ts';
 import { ISSUE_IDS } from '../design/issues.ts';
 import { SPENDING_BASES, SPENDING_PURPOSES } from '../funding/vocab.ts';
 import { InstantSchema, pageSchema } from './common.ts';
