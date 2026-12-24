@@ -356,7 +356,7 @@ export const officeIssues = pgTable(
     }),
     check('office_issues_relevance_check', sql`${table.relevance} between 1 and 3`),
     index('office_issues_issue').on(table.issueId, table.relevance.desc().nullsFirst()),
-    index('office_issues_list').on(table.issueId, table.officeId, table.relevance),
+    index('office_issues_list').on(table.issueId, table.officeId),
   ],
 );
 
