@@ -1502,10 +1502,12 @@ export function assertStandInDatabase(url: string): void {
   } catch {
     throw new PerfArgsError('--database-url is not a URL');
   }
+  // The driver lets a query name another host, so an address with one is refused.
   if (
     (parsed.protocol !== 'postgresql:' && parsed.protocol !== 'postgres:') ||
     !LOCAL_HOSTS.has(parsed.hostname) ||
-    parsed.pathname !== `/${STANDIN_DATABASE}`
+    parsed.pathname !== `/${STANDIN_DATABASE}` ||
+    parsed.search !== ''
   ) {
     throw new PerfArgsError(
       `--database-url must be the ${STANDIN_DATABASE} database on localhost or 127.0.0.1`,
