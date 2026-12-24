@@ -424,7 +424,13 @@ describe('readFeedPage', () => {
       /** An office of the story's type in `state` whose next election is on `date`. */
       async function storyOffice(
         state: string,
-        columns: { seats: number; seatsUpNext?: number; placeholder?: boolean; retired?: boolean },
+        columns: {
+          seats: number;
+          seatsKnown?: boolean;
+          seatsUpNext?: number;
+          placeholder?: boolean;
+          retired?: boolean;
+        },
         date: string = electionDate,
       ): Promise<{ officeId: string; electionId: string }> {
         const place = places.get(state);
@@ -436,6 +442,7 @@ describe('readFeedPage', () => {
           state,
           officeTypeId,
           seats: columns.seats,
+          seatsKnown: columns.seatsKnown ?? true,
           seatsUpNext: columns.seatsUpNext ?? null,
           placeholder: columns.placeholder ?? false,
           retiredAt: columns.retired === true ? new Date() : null,
@@ -452,7 +459,8 @@ describe('readFeedPage', () => {
       const a = await storyOffice('ZZ', { seats: 1 });
       const b = await storyOffice('ZX', { seats: 5, seatsUpNext: 3 });
       const c = await storyOffice('ZY', { seats: 2 });
-      // Not counted: retired, placeholder, next election in another year.
+      // Not counted: a number of seats not known, retired, placeholder, next election in another year.
+      await storyOffice('ZZ', { seats: 1, seatsKnown: false });
       await storyOffice('ZY', { seats: 4, retired: true });
       await storyOffice('ZZ', { seats: 3, placeholder: true });
       await storyOffice('ZX', { seats: 7 }, `${String(year + 2)}-11-03`);

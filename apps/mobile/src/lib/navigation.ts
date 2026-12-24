@@ -312,6 +312,35 @@ export function dismissTo(path: string): void {
   request('dismissTo', path);
 }
 
+// SCR-office-slug-run: the office path under the plan while the plan is a sheet. Memory only.
+let sheetOver: string | null = null;
+
+/** Says that the plan of the office at `officePath` stands as a sheet; the answer takes it back. */
+export function holdRunPlanSheet(officePath: string): () => void {
+  sheetOver = officePath;
+  return () => {
+    if (sheetOver === officePath) {
+      sheetOver = null;
+    }
+  };
+}
+
+/**
+ * Closes the plan's sheet before a link or a push opens `target`. iOS keeps a sheet above every page
+ * opened after it, so the page would wait unseen under the plan. A target that is the open plan
+ * itself keeps it.
+ */
+export function closeRunPlanSheet(target: string): void {
+  if (sheetOver === null || !navigationReady || trackedPath !== `${sheetOver}/run`) {
+    return;
+  }
+  const end = target.search(/[?#]/);
+  // A link has its scheme and host before the path, a push the path alone.
+  if (!(end === -1 ? target : target.slice(0, end)).endsWith(trackedPath)) {
+    perform('dismissTo', sheetOver);
+  }
+}
+
 /** Whether the current route was pushed from another screen of the app: false on a direct load. */
 export function canGoBack(): boolean {
   return navigationReady && router.canGoBack();
@@ -564,9 +593,11 @@ export function useFeedOriginReporter(path: string): {
 
 /**
  * Restores every module default: the remembered next and tab, the tracked path, readiness, the held
- * navigation, the reveal flag, the search-focus request and the remembered feed origin.
+ * navigation, the open sheet, the reveal flag, the search-focus request and the remembered feed
+ * origin.
  */
 export function resetNavigationState(): void {
+  sheetOver = null;
   pendingOrigin = null;
   revealShowing = false;
   searchFocusRequested = false;

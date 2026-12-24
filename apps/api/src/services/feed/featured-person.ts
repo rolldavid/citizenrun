@@ -8,7 +8,8 @@ const fp = alias(people, 'p');
 /**
  * D-485: the officeholder a run-against card features, or null; one statement for the whole set.
  *
- * For a single-seat office, the current officeholder. For a multi-seat body, the current
+ * For a single-seat office, the current officeholder. For a multi-seat body, and an office whose
+ * number of seats is not known (D-1111), the current
  * officeholder whose seat is up next, the earliest start date when several; ties after that go to
  * the smaller person id. "Current" means the holding has no end date on both branches: a holder
  * who has left never stands for the seat. Only people who are not retired, not merged and not
@@ -33,7 +34,7 @@ export async function featuredPersonIds(
         where oh.office_id = any(${sql.param(ids)}::uuid[])
           and ${activePeople(fp)}
           and oh.until is null
-          and (o.seats = 1 or oh.seat_up_next is true)
+          and ((o.seats_known and o.seats = 1) or oh.seat_up_next is true)
         order by oh.office_id, oh.since asc nulls last, oh.person_id`,
     'objects',
   );

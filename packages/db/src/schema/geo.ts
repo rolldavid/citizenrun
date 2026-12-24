@@ -48,6 +48,8 @@ export const jurisdictions = pgTable(
     governmentEmployeesFte: integer('government_employees_fte'), // Census ASPEP
     governmentEmployeesYear: integer('government_employees_year'),
     censusActive: boolean('census_active'),
+    endedOn: date('ended_on', { mode: 'string' }), // D-1111: the government's last day
+    successorId: uuid('successor_id'), // D-1111: the government that took its place
     labelPoint: point4326('label_point'),
     fieldMeta: jsonb('field_meta').$type<Record<string, unknown>>().notNull().default({}),
     retiredAt: timestamp('retired_at', { withTimezone: true, mode: 'date' }),
@@ -57,6 +59,11 @@ export const jurisdictions = pgTable(
     foreignKey({
       name: 'jurisdictions_parent_id_fkey',
       columns: [table.parentId],
+      foreignColumns: [table.id],
+    }),
+    foreignKey({
+      name: 'jurisdictions_successor_id_fkey',
+      columns: [table.successorId],
       foreignColumns: [table.id],
     }),
     unique('jurisdictions_source_key_key').on(table.sourceKey),

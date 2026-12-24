@@ -287,12 +287,22 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     upstream: ['districts.geom_hash'],
     missing: 'null_not_known',
   }),
-  entry('office.seats', 'collected', onOffice('seats', 'bodySize', 'seatsUpNext'), {
-    ...OFFICES,
-    upstream: ['offices.seats', 'offices.body_size', 'offices.seats_up_next'],
-    dimensions: ['discovery', 'holder'],
-    note: 'Seat capacity; indistinguishable at-large seats are a pool, never numbered positions.',
-  }),
+  entry(
+    'office.seats',
+    'collected',
+    [...onOffice('seats', 'bodySize', 'seatsUpNext'), 'OfficeDetail#seatsKnown'],
+    {
+      ...OFFICES,
+      upstream: [
+        'offices.seats',
+        'offices.seats_known',
+        'offices.body_size',
+        'offices.seats_up_next',
+      ],
+      dimensions: ['discovery', 'holder'],
+      note: 'Seat capacity; indistinguishable at-large seats are a pool, never numbered positions.',
+    },
+  ),
   entry('office.terms', 'collected', ['OfficeDetail#termYears', 'OfficeDetail#termLimitTerms'], {
     ...OFFICES,
     upstream: ['offices.term_years', 'offices.term_limit_terms'],
@@ -1173,6 +1183,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'PersonDetail#photoLicense',
       'PersonDetail#photoSourceUrl',
       'PersonDetail#photoSource',
+      'ProfilePhoto#**',
     ],
     {
       ...PERSON,

@@ -498,6 +498,7 @@ export const office = {
       board: 'The holder is one of {{size}} members.',
       boardOne: 'One person holds this office.',
       boardUnknown: 'Size of the board',
+      seatsUnknown: 'Number of seats',
       term_one: 'A term lasts {{count}} year.',
       term_other: 'A term lasts {{count}} years.',
       termUnknown: 'Term length',

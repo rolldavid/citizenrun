@@ -8,11 +8,14 @@ import {
 import type { S3Client } from '@aws-sdk/client-s3';
 import {
   captureLogs,
+  captureStatements,
   getTestBucket,
   getTestDb,
   getTestObject,
   insertCandidacy,
+  insertDataBundle,
   insertElection,
+  insertMoneySurfaceFixture,
   insertOffice,
   insertOfficeholder,
   insertPerson,
@@ -21,8 +24,10 @@ import {
   listTestKeys,
   putTestObject,
   resetStorage,
+  statementsNamingFeatureTables,
 } from '@citizenrun/db/testing';
 import { FakeClock } from '@citizenrun/shared/testing';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Bucket } from '../../lib/storage.ts';
 import { runJob } from '../../testing/job.ts';
@@ -196,8 +201,13 @@ describe('J-sitemap.build', () => {
     ]);
     const built = captureLogs().lines.filter((line) => line.parsed.event === 'sitemap.built');
     expect(
-      built.map((line) => [line.parsed.offices, line.parsed.people, line.parsed.parts]),
-    ).toEqual([[2, 2, 2]]);
+      built.map((line) => [
+        line.parsed.offices,
+        line.parsed.people,
+        line.parsed.records,
+        line.parsed.parts,
+      ]),
+    ).toEqual([[2, 2, 0, 2]]);
   });
 
   it("a person's lastmod is the newest candidacy", async () => {
@@ -224,6 +234,63 @@ describe('J-sitemap.build', () => {
       [`${PUBLIC_URL}/c/${holder.slug}`, '2026-04-07'],
     ]);
     expect(new Map(people.map((entry) => [entry.loc, entry.lastmod]))).toEqual(expected);
+  });
+
+  it('the record pages that show have a part of their own, dated by their load', async () => {
+    const db = getTestDb();
+    const fixture = await insertMoneySurfaceFixture(db);
+    await db.execute(sql`delete from data_bundles where kind in ('money', 'records')`);
+    const load = (
+      kind: 'money' | 'records',
+      loadedAt: string,
+      status: 'loaded' | 'rejected' = 'loaded',
+    ): Promise<unknown> =>
+      insertDataBundle(db, {
+        kind,
+        status,
+        version: `${loadedAt.replace(/[-:]/g, '').slice(0, 15)}Z-${kind}`,
+        loadedAt: new Date(loadedAt),
+      });
+    await load('money', '2027-01-02T05:00:00.000Z');
+    await load('money', '2027-02-14T23:59:00.000Z');
+    await load('money', '2027-02-20T05:00:00.000Z', 'rejected');
+    await load('records', '2027-02-16T05:00:00.000Z');
+
+    const { result, statements } = await captureStatements(() => run());
+    expect(result.outcome).toBe('completed');
+    const listed = urls(await partText('records-0001.xml.gz'));
+    expect(listed).toEqual([
+      ...fixture.personSlugs.map((slug) => ({
+        loc: `${PUBLIC_URL}/c/${slug}/funding`,
+        lastmod: '2027-02-14',
+      })),
+      { loc: `${PUBLIC_URL}/committees/${fixture.fecId}`, lastmod: '2027-02-14' },
+      // The two method pages say how both kinds are counted.
+      { loc: `${PUBLIC_URL}/how-we-count`, lastmod: '2027-02-16' },
+      { loc: `${PUBLIC_URL}/corrections`, lastmod: '2027-02-16' },
+    ]);
+    expect(locs(await indexText()).at(-1)).toBe(`${PUBLIC_URL}/sitemaps/records-0001.xml.gz`);
+    const built = captureLogs().lines.filter((line) => line.parsed.event === 'sitemap.built');
+    expect(built.map((line) => line.parsed.records)).toEqual([listed.length]);
+
+    // CTL-109: the job names a money or record table in its one marked read of paths only.
+    const feature = statementsNamingFeatureTables(statements);
+    expect(feature).toHaveLength(1);
+    expect(feature[0]).toMatch(/^\/\* sitemap-record-paths \*\//);
+  });
+
+  it('the record part goes when its pages stop showing', async () => {
+    const db = getTestDb();
+    await insertMoneySurfaceFixture(db);
+    expect((await run()).outcome).toBe('completed');
+    expect(await listTestKeys('media', 'sitemaps/')).toContain('sitemaps/records-0001.xml.gz');
+
+    await db.execute(
+      sql`update app_flags set enabled = false where key in ('funding_on', 'records_on')`,
+    );
+    expect((await run()).outcome).toBe('completed');
+    expect(await listTestKeys('media', 'sitemaps/')).not.toContain('sitemaps/records-0001.xml.gz');
+    expect(await indexText()).not.toContain('records-');
   });
 
   it('the index is written after every part', async () => {

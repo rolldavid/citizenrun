@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "afa75eba-d2b1-4344-99b6-fd16961d45cf",
+  "prevIds": [
+    "07714e14-bb9f-408b-9de6-fab3cb56406d"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "seats_known"
+      ],
+      "writes": [
+        "s|col|public.offices.seats_known",
+        "n|col|public.offices.seats_known",
+        "e|col|public.offices.seats_known"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "seats_known",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

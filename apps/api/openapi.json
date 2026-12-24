@@ -10770,6 +10770,9 @@
               "null"
             ]
           },
+          "seatsKnown": {
+            "type": "boolean"
+          },
           "benefits": {
             "type": [
               "array",
@@ -11678,6 +11681,7 @@
           "termYears",
           "termLimitTerms",
           "electorateCount",
+          "seatsKnown",
           "benefits",
           "meetingTimes",
           "payChangeNote",
@@ -13284,6 +13288,9 @@
               "null"
             ]
           },
+          "profilePhoto": {
+            "$ref": "#/components/schemas/ProfilePhoto"
+          },
           "photoSource": {
             "type": [
               "string",
@@ -13560,6 +13567,7 @@
           "nameAsFiled",
           "photoLicense",
           "photoSourceUrl",
+          "profilePhoto",
           "photoSource",
           "origin",
           "website",
@@ -14842,6 +14850,40 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "ProfilePhoto": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "media": {
+            "$ref": "#/components/schemas/Media"
+          },
+          "credit": {
+            "type": "string"
+          },
+          "licenseId": {
+            "type": "string"
+          },
+          "licenseName": {
+            "type": "string"
+          },
+          "licenseUrl": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "media",
+          "credit",
+          "licenseId",
+          "licenseName",
+          "licenseUrl",
+          "sourceUrl"
         ]
       },
       "ProfileRunningEntry": {

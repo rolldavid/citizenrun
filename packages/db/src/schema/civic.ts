@@ -45,6 +45,7 @@ export const offices = pgTable(
     title: text('title').notNull(),
     placeholder: boolean('placeholder').notNull().default(false),
     seats: integer('seats').notNull().default(1),
+    seatsKnown: boolean('seats_known').notNull().default(true), // D-1111: false: `seats` states nothing
     bodySize: integer('body_size'),
     seatsUpNext: integer('seats_up_next'),
     vacantSeatsUpNext: integer('vacant_seats_up_next'),
@@ -61,6 +62,9 @@ export const offices = pgTable(
     payMaxCents: bigint('pay_max_cents', { mode: 'number' }), // D-942 O-C
     payMaxPeriod: text('pay_max_period'), // D-942 O-C
     payMaxAnnualCents: bigint('pay_max_annual_cents', { mode: 'number' }), // D-942 O-C
+    payMinCents: bigint('pay_min_cents', { mode: 'number' }), // D-1111: shown only, never pay
+    payMinPeriod: text('pay_min_period'), // D-1111
+    payMinAnnualCents: bigint('pay_min_annual_cents', { mode: 'number' }), // D-1111
     benefits: text('benefits').array(),
     hoursPerWeek: numeric('hours_per_week'),
     fullTime: boolean('full_time'),
@@ -164,6 +168,14 @@ export const offices = pgTable(
     check(
       'offices_pay_max_cents_check',
       sql`${table.payMaxCents} >= 0 and ${table.payMaxAnnualCents} >= 0`,
+    ),
+    check(
+      'offices_pay_min_period_check',
+      sql`${table.payMinPeriod} in ('meeting', 'day', 'month', 'year')`,
+    ),
+    check(
+      'offices_pay_min_cents_check',
+      sql`${table.payMinCents} >= 0 and ${table.payMinAnnualCents} >= 0`,
     ),
     check(
       'offices_benefits_check',

@@ -155,6 +155,7 @@ export const officeholders = pgTable(
     since: date('since', { mode: 'string' }),
     until: date('until', { mode: 'string' }),
     termEnd: date('term_end', { mode: 'string' }),
+    termEndedOn: date('term_ended_on', { mode: 'string' }), // D-1111: ended by law, no successor on file
     fieldMeta: jsonb('field_meta').$type<Record<string, unknown>>().notNull().default({}),
     seatUpNext: boolean('seat_up_next'),
     termLimited: boolean('term_limited'),

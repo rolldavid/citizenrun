@@ -49,6 +49,7 @@ const OfficeRowSchema = z.strictObject({
   partisan: z.boolean().nullable(),
   placeholder: z.boolean(),
   seats: Count,
+  seats_known: z.boolean(),
   body_size: Count.nullable(),
   seats_up_next: Count.nullable(),
   vacant_seats_up_next: Count.nullable(),
@@ -418,7 +419,7 @@ export function primaryElectsNext(
 async function readOffices(tx: Tx, afterId: string | null, limit: number): Promise<OfficeRow[]> {
   // index: offices_pkey; district_registrations_district
   const rows = await tx.execute(
-    sql`select o.id, o.office_type_id, o.partisan, o.placeholder, o.seats, o.body_size,
+    sql`select o.id, o.office_type_id, o.partisan, o.placeholder, o.seats, o.seats_known, o.body_size,
                o.seats_up_next, o.vacant_seats_up_next, o.term_years::float8 as term_years,
                o.electorate, o.signatures_required, o.filing_fee_cents::float8 as filing_fee_cents,
                o.next_election_id,
@@ -631,6 +632,7 @@ export async function loadScoringBatch(
       partisan: office.partisan,
       placeholder: office.placeholder,
       seats: office.seats,
+      seatsKnown: office.seats_known,
       bodySize: office.body_size,
       seatsUpNext: office.seats_up_next,
       termYears: office.term_years,
