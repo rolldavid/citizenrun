@@ -94,7 +94,8 @@ export function ksSeats(input: {
       row.meeting_schedule !== null ||
       row.unit_site !== null ||
       row.body_page !== null ||
-      !ksPeriod(row.read_on) ||
+      !ksPeriod(row.read_on, row.office_title) ||
+      !ksPeriod(input.today, row.office_title) ||
       row.read_on > input.today ||
       !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
     )

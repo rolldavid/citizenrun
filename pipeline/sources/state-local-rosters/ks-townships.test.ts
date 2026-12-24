@@ -137,7 +137,13 @@ describe('Kansas township registers', () => {
     expect(change('Taylor Sample', 'Vacant Seat')).toHaveLength(2);
     expect(change('Taylor Sample', 'Acting Officer')).toHaveLength(2);
     expect(change('Taylor Sample', 'omit@example.org')).toHaveLength(2);
-    expect(parseKsTownships(butler, [pdf()], '2027-01-01').kind).toBe('format');
+    // On 2027-01-01, only township Clerks stop; Trustees and Treasurers (2025-2029) remain live.
+    const jan2027 = parseKsTownships(butler, [pdf()], '2027-01-01');
+    expect(jan2027.kind).toBe('ok');
+    if (jan2027.kind === 'ok') {
+      expect(jan2027.rows.map((r) => r.officeTitle)).toEqual(['Trustee', 'Treasurer']);
+    }
+    expect(parseKsTownships(butler, [pdf()], '2029-01-01').kind).toBe('format');
     const suffixed = change('Taylor Sample', 'Taylor Sample, Jr.');
     expect(suffixed).toHaveLength(3);
     expect(suffixed[0]).toMatchObject({ name: 'Taylor Sample, Jr.', suffix: 'jr' });
@@ -324,10 +330,36 @@ describe('Kansas township registers', () => {
     expect((await readKsTownships(ctx, douglas)).kind).toBe('ok');
     redirect = true;
     expect((await readKsTownships(ctx, douglas)).kind).toBe('fetch_error');
+    redirect = false;
     expect((await readKsTownships(ctx, { ...douglas })).kind).toBe('not_found');
-    expect((await readKsTownships({ ...ctx, today: '2027-01-01' }, douglas)).kind).toBe(
+    expect((await readKsTownships({ ...ctx, today: '2027-01-01' }, douglas)).kind).toBe('ok');
+    expect((await readKsTownships({ ...ctx, today: '2029-01-01' }, douglas)).kind).toBe(
       'not_found',
     );
-    expect(calls).toEqual([douglas.url, douglas.url]);
+    expect(calls).toEqual([douglas.url, douglas.url, douglas.url]);
+  });
+
+  it('keeps trustees and treasurers live on 2027-01-01 while expiring clerks', () => {
+    for (const [data, source] of [
+      [pdf(), butler],
+      [html(), douglas],
+    ] as const) {
+      const parsed = parseKsTownships(
+        source,
+        typeof data === 'string' ? data : [data],
+        '2027-01-01',
+      );
+      expect(parsed.kind).toBe('ok');
+      if (parsed.kind !== 'ok') throw Error('Expected ok');
+      const stored = parsed.rows.map(directoryHolderOf).filter((r) => r !== null);
+      const base = fixture(data, source);
+      const placed = placeDirectoryRows({
+        ...base,
+        today: '2027-01-01',
+        checkedAt: '2027-01-01T03:00:00.000Z',
+        rows: stored,
+      });
+      expect(placed.holdings.map((h) => h.officeKey)).toEqual(['ks-sample-0', 'ks-sample-2']);
+    }
   });
 });
