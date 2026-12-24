@@ -223,8 +223,8 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     pageErrors.push(error.message);
   });
   await freezeClock(page);
-  /** The rows of the selected district's sheet and that district's id, kept from step 5. */
-  let sheetRows: OfficeSummary[] = [];
+  /** The rows read for the selected place's sheet, every level's, and that place's id. */
+  const sheetRows: OfficeSummary[] = [];
   let selectedDistrict: string | null = null;
 
   await test.step('opens the grid of offices', async () => {
@@ -451,19 +451,40 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
   await test.step('selecting a district opens its offices', async () => {
     await afterMapIdle(page, () => page.getByTestId(explore.level.id('county')).click());
     await waitForMapReady(page);
-    const offices = page.waitForResponse(
-      answersGet(operationPath('listOffices'), { district: null }),
-    );
+    // The sheet reads a page of the place's offices for each level that has any.
+    const pages: Promise<void>[] = [];
+    const isPage = answersGet(operationPath('listOffices'), { place: null });
+    page.on('response', (response) => {
+      if (isPage(response) && response.ok()) {
+        pages.push(
+          response.json().then((body: unknown) => {
+            sheetRows.push(...OfficeListPageSchema.parse(body).items);
+          }),
+        );
+      }
+    });
+    const offices = page.waitForResponse(isPage);
     const centre = await mapCentre(page);
     await page.mouse.click(centre.x, centre.y);
     const answer = await offices;
-    expect(answer.ok(), 'GET /v1/offices of the district answers').toBe(true);
-    sheetRows = OfficeListPageSchema.parse(await answer.json()).items;
-    selectedDistrict = new URL(answer.url()).searchParams.get('district');
-    expect(sheetRows.length).toBeGreaterThan(0);
+    expect(answer.ok(), 'GET /v1/offices of the place answers').toBe(true);
+    selectedDistrict = new URL(answer.url()).searchParams.get('place');
     const sheet = page.getByTestId(explore.mapSheet);
     await expect(sheet).toBeVisible();
     await expect(sheet.locator('a[href^="/office/"]').first()).toBeVisible();
+    await expect
+      .poll(
+        async () => {
+          await Promise.all(pages);
+          const read = new Set(sheetRows.map((row) => `/office/${row.slug}`));
+          const shown = (await hrefsIn(page, explore.mapSheet)).filter((href) =>
+            href.startsWith('/office/'),
+          );
+          return shown.length > 0 && shown.every((href) => read.has(href));
+        },
+        { message: 'every office of the sheet came from the place reads' },
+      )
+      .toBe(true);
     if (!desktop) {
       await mapSheetAtRest(page);
     }
@@ -480,12 +501,15 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
       // row of a special district the selection's list holds through its fallback (a special
       // district has no outline to highlight). Either may come first, so the row is found by its
       // district, never taken as the first.
-      const other = sheetRows.find(
+      // Each level shows its first rows alone, so only the rows on the screen are looked at.
+      const shown = await hrefsIn(page, explore.mapSheet);
+      const drawn = sheetRows.filter((row) => shown.includes(`/office/${row.slug}`));
+      const other = drawn.find(
         (row) => row.district.level === 'county' && row.district.id !== selectedDistrict,
       );
       const before = await mapPixels(page);
       if (other === undefined) {
-        const own = sheetRows.find(
+        const own = drawn.find(
           (row) => row.district.id === selectedDistrict || row.district.level === 'special',
         );
         expect(own, 'a row is of the selected district or a special district').toBeDefined();
