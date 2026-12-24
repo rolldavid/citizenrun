@@ -1,0 +1,1 @@
+ALTER TABLE "tile_mask_unions" DROP CONSTRAINT "tile_mask_unions_band_check", ADD CONSTRAINT "tile_mask_unions_band_check" CHECK ("band" in (0, 1, 2));

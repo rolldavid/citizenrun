@@ -14,6 +14,7 @@ import type { LegendThresholds, MapLegend, TileMetricKey } from '@citizenrun/sha
 import type { Db, Tx } from '../client.ts';
 import { districtKindSql } from './map-derived.ts';
 import {
+  districtLayer,
   STATE_CHAMBERS_MIN_ZOOM,
   TILE_LAYER_ZOOMS,
   TILE_PLACE_MIN_ZOOM,
@@ -40,11 +41,16 @@ export type SpecialTileParams = TileParamsBase & { precinct: boolean; issues: re
 export type StateOutlineTileParams = TileParamsBase & { issues: readonly string[] };
 /** `version` is the tile version whose stored union is read; `states` serve a version that has none. */
 export type MaskTileParams = TileParamsBase & {
-  band: 1 | 2;
+  band: 0 | 1 | 2;
   version: string;
   states: readonly string[];
 };
 export type MaskUnionParams = { version: string; states: readonly string[] };
+
+/** The ground length of one of a tile's 4096 units at zoom z. */
+function tileUnitMetres(z: number): number {
+  return WEB_MERCATOR_WORLD_M / 2 ** z / 4096;
+}
 
 // The issue-id form of the issues reference rows.
 const ISSUE_ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -206,17 +212,26 @@ export function districtTileFeatures(p: DistrictTileParams): SQL {
     ...p.issues.map((issue) => sql`ai.${alias(countKey(issue))}`),
     sql`mk.match`,
   ];
+  // A band serves several zooms, so below its last one it holds more vertices than a tile can show:
+  // thinned to one unit of the tile, which is where st_asmvtgeom rounds to. Both the area and the
+  // cut read the thinned shape. The layer's last zoom is drawn at every closer zoom as well, and
+  // keeps every vertex.
+  const displayGeom =
+    z < TILE_LAYER_ZOOMS[districtLayer(p.level)].maxzoom
+      ? sql`st_simplify(dd.geom, ${tileUnitMetres(z)}::float8, true)`
+      : sql`dd.geom`;
   return sql`with b as (
   select st_tileenvelope(${z}::int, ${x}::int, ${y}::int) as env,
          st_tileenvelope(${z}::int, ${x}::int, ${y}::int, margin => 64.0 / 4096) as env_m
 ), g as (
   -- index: district_display_band<n> (the partial GiST index of the band) for the && on dd.geom
   select d.id, d.tile_id, d.name, j.state::text as st, ${districtKindSql(sql`d`)} as kind,
-         st_area(dd.geom) as area, st_asmvtgeom(dd.geom, b.env, 4096, 64, true) as geom
+         st_area(shown.geom) as area, st_asmvtgeom(shown.geom, b.env, 4096, 64, true) as geom
   from b
   join district_display dd on dd.zoom_band = ${p.band}::smallint and dd.level = ${p.level}::text and dd.geom && b.env_m
   join districts d on d.id = dd.district_id and d.retired_at is null and ${drawnDistrict(sql`d`)}
   join jurisdictions j on j.id = d.jurisdiction_id
+  cross join lateral (select ${displayGeom} as geom offset 0) shown
 ), o as (
   -- index: offices_district
   select o.id, o.district_id, o.placeholder, o.ease, o.next_filing_deadline,
@@ -599,7 +614,7 @@ export function maskTileFeatures(p: MaskTileParams): SQL {
   -- index: district_display_band1 / district_display_band2 for the && on dd.geom
   select st_union(dd.geom) as g
   from b
-  join district_display dd on dd.zoom_band = ${p.band}::smallint and dd.level = 'state' and dd.geom && b.env_m
+  join district_display dd on dd.zoom_band = ${Math.max(1, p.band)}::smallint and dd.level = 'state' and dd.geom && b.env_m
   join districts d on d.id = dd.district_id and d.source_key like 'tiger:state:%'
   join jurisdictions j on j.id = d.jurisdiction_id and j.state = any(${sql.param(p.states)}::text[])
   where not exists (select 1 from stored)
@@ -612,21 +627,29 @@ from b, land`;
 
 /**
  * Stores, for one tile version, the union of the covered states' display geometry at each mask
- * band (D-929): null at a band with no covered state. Run again for the same version, it replaces
- * the rows.
+ * band (D-929): null at a band with no covered state. Band 0 is band 1's union thinned to one unit
+ * of a zoom 4 tile, made valid again for the subtraction. Run again for the same version, it
+ * replaces the rows.
  */
 export function maskUnionFillSql(p: MaskUnionParams): SQL {
   return sql`insert into tile_mask_unions (version, band, geom)
-select ${p.version}::text, mb.band,
-       (
-         -- index: none: every state row of the band is read once per version
-         select st_multi(st_collectionextract(st_union(dd.geom), 3))
-         from district_display dd
-         join districts d on d.id = dd.district_id and d.source_key like 'tiger:state:%'
-         join jurisdictions j on j.id = d.jurisdiction_id and j.state = any(${sql.param(p.states)}::text[])
-         where dd.zoom_band = mb.band and dd.level = 'state'
-       )
-from unnest(array[1, 2]::smallint[]) as mb(band)
+with u as materialized (
+  select mb.band,
+         (
+           -- index: none: every state row of the band is read once per version
+           select st_multi(st_collectionextract(st_union(dd.geom), 3))
+           from district_display dd
+           join districts d on d.id = dd.district_id and d.source_key like 'tiger:state:%'
+           join jurisdictions j on j.id = d.jurisdiction_id and j.state = any(${sql.param(p.states)}::text[])
+           where dd.zoom_band = mb.band and dd.level = 'state'
+         ) as geom
+  from unnest(array[1, 2]::smallint[]) as mb(band)
+)
+select ${p.version}::text, u.band, u.geom from u
+union all
+select ${p.version}::text, 0::smallint,
+       st_multi(st_collectionextract(st_makevalid(st_simplify(u.geom, ${tileUnitMetres(4)}::float8)), 3))
+from u where u.band = 1
 on conflict (version, band) do update set geom = excluded.geom`;
 }
 

@@ -75,7 +75,7 @@ describe('the tile layer table', () => {
     expect(districtBandForZoom(2)).toBeNull();
     // The states have no band 0; their outline at zooms 3 and 4 is made from band 1.
     expect([3, 4, 7, 8].map((z) => districtBandForZoom(z, 'state'))).toEqual([1, 1, 1, 2]);
-    expect([3, 7, 8, 10, 11].map(maskBandForZoom)).toEqual([1, 1, 2, 2, null]);
+    expect([3, 4, 5, 7, 8, 10, 11].map(maskBandForZoom)).toEqual([0, 0, 1, 1, 2, 2, null]);
     expect(maskBandForZoom(2)).toBeNull();
   });
 
