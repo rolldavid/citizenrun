@@ -295,6 +295,7 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['since', 'date'],
     ['until', 'date'],
     ['term_end', 'date'],
+    ['term_ended_on', 'date'],
     ['field_meta', 'jsonb'],
     ['seat_up_next', 'bool'],
     ['term_limited', 'bool'],

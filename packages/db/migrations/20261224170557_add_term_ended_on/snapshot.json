@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "87d4cba9-0930-42b9-ae0e-b8af315a1372",
+  "prevIds": [
+    "2339b5b1-c94e-4bb7-8ed7-097173af7515"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "officeholders",
+        "term_ended_on"
+      ],
+      "writes": [
+        "s|col|public.officeholders.term_ended_on",
+        "n|col|public.officeholders.term_ended_on",
+        "e|col|public.officeholders.term_ended_on"
+      ],
+      "reads": [
+        "n|tbl|public.officeholders",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "officeholders",
+        "name": "term_ended_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

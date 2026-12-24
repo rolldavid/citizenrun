@@ -221,6 +221,7 @@ describe('the loader columns', () => {
     expect(holder).toEqual(
       expect.arrayContaining([
         ['term_end', 'date'],
+        ['term_ended_on', 'date'],
         ['field_meta', 'jsonb'],
       ]),
     );

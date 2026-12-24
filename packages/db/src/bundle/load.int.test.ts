@@ -1734,6 +1734,90 @@ describe('loadBundle with term ends and retention', () => {
   });
 });
 
+// The day a term ended by law (D-1111): fixture rows only; the page and its text are made up.
+const TERM_ENDED_PROOF = {
+  source_url: 'https://example.test/fixture-charter',
+  quote: 'Fixture terms end on the first Monday of January.',
+  confidence: 'medium',
+  checked_at: '2027-01-15T00:00:00.000Z',
+  rule_citation: 'Fixture Charter sec. 1',
+};
+
+/** The holder row of office `index` of `files`. */
+function holderRow(files: FixtureRows, index: number): Record<string, unknown> {
+  return only(rowsOf(files, 'officeholders').filter((row) => row.office_key === officeSlug(index)));
+}
+
+/** The ZZ bundle whose first holder's term ended on `day`. */
+function termEndedBundle(day: string): FixtureRows {
+  const files = zzBundle({ today: TODAY });
+  const holder = holderRow(files, 1);
+  holder.term_ended_on = day;
+  holder.field_meta = { term_ended_on: TERM_ENDED_PROOF };
+  return files;
+}
+
+describe('loadBundle with ended terms', () => {
+  async function endedTerms(): Promise<{ slug: string; day: string; until: string | null }[]> {
+    return query(
+      sql`select o.slug, h.term_ended_on::text as day, h.until::text as until
+          from officeholders h join offices o on o.id = h.office_id
+          where h.term_ended_on is not null order by o.slug`,
+    );
+  }
+
+  it('the day loads with its proof on that holder alone, and the same rows again write nothing', async () => {
+    const db = getTestDb();
+    const { result } = await loadFixture(db, input(0, termEndedBundle('2027-01-04')), {
+      now: NOW,
+    });
+    expect(result.status).toBe('loaded');
+    // The holder is still the current one: until stays null.
+    expect(await endedTerms()).toEqual([{ slug: officeSlug(1), day: '2027-01-04', until: null }]);
+    const [proof] = await query<{ field_meta: unknown }>(
+      sql`select field_meta from officeholders where term_ended_on is not null`,
+    );
+    expect(proof?.field_meta).toEqual({ term_ended_on: TERM_ENDED_PROOF });
+    const again = await loadFixture(db, input(1, termEndedBundle('2027-01-04')), { now: LATER });
+    expect(again.result.status).toBe('loaded');
+    expect(await changesOf(again.bundleId)).toEqual([]);
+  });
+
+  it('an edition without the day clears it, and a revert puts it back', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, termEndedBundle('2027-01-04')), { now: NOW });
+    const { bundleId, result } = await loadFixture(db, input(1), { now: LATER });
+    expect(result.status).toBe('loaded');
+    expect(await endedTerms()).toEqual([]);
+    const change = only(await changesOf(bundleId));
+    expect(change).toMatchObject({ table_name: 'officeholders', op: 'update' });
+    expect(change.before).toMatchObject({ term_ended_on: '2027-01-04' });
+    await revertBundle(db, bundleId, THIRD);
+    expect(await endedTerms()).toEqual([{ slug: officeSlug(1), day: '2027-01-04', until: null }]);
+  });
+
+  it('a bundle of the revision before loads, and loads again over it unchanged', async () => {
+    const db = getTestDb();
+    const earlier = { ...input(0), manifest: { schema_revision: LOADER_SCHEMA_REVISION - 1 } };
+    const { result } = await loadFixture(db, earlier, { now: NOW });
+    expect(result.status).toBe('loaded');
+    expect(await endedTerms()).toEqual([]);
+    const again = await loadFixture(db, input(1), { now: LATER });
+    expect(again.result.status).toBe('loaded');
+    expect(await changesOf(again.bundleId)).toEqual([]);
+  });
+
+  it('a day with no proof rejects the bundle', async () => {
+    const db = getTestDb();
+    const files = termEndedBundle('2027-01-04');
+    holderRow(files, 1).field_meta = {};
+    const { result } = await loadFixture(db, input(0, files), { now: NOW });
+    expect(result.status).toBe('rejected');
+    expect(result.stats.gates.find((gate) => gate.name === 'schema_valid')?.passed).toBe(false);
+    expect(await count('officeholders')).toBe(0);
+  });
+});
+
 // The nation and its two offices (D-943): fixture rows only; the offices' names and slugs are made up.
 const NATION_KEY = 'nation:US';
 const NATION_WKB = squareWkbHex(-41, 29, -39, 31);

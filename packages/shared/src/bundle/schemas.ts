@@ -23,6 +23,17 @@ import {
 } from './common.ts';
 import type { FieldMetaRow } from './common.ts';
 
+/** A value is proved by an entry with a source URL; no value, no entry. */
+function sourced(
+  value: string | number | null | undefined,
+  proof: FieldMetaRow | undefined,
+): boolean {
+  if (value === null || value === undefined) {
+    return proof === undefined;
+  }
+  return proof !== undefined && proof.source_url !== null;
+}
+
 const BJurisdictionObject = z.strictObject({
   source_key: SourceKeySchema,
   kind: z.enum([
@@ -589,16 +600,17 @@ export const BPersonAliasSchema = z.strictObject({
 });
 export type BPersonAlias = z.infer<typeof BPersonAliasSchema>;
 
-/** The officeholder proofs `field_meta` holds: who holds the seat, `since`, `term_end`, `not_running` and `term_limited`. */
+/** The officeholder proofs `field_meta` holds: who holds the seat, `since`, `term_end`, `term_ended_on`, `not_running` and `term_limited`. */
 const OFFICEHOLDER_META_KEYS: ReadonlySet<string> = new Set([
   'person',
   'since',
   'term_end',
+  'term_ended_on',
   'not_running',
   'term_limited',
 ]);
 
-export const BOfficeholderSchema = z.strictObject({
+const BOfficeholderObject = z.strictObject({
   source_key: SourceKeySchema,
   office_key: SlugSchema,
   person_key: SourceKeySchema,
@@ -607,18 +619,28 @@ export const BOfficeholderSchema = z.strictObject({
   until: IsoDateSchema.nullable(),
   // O-D: the day the current term ends; defaulted so a row of an earlier revision still parses.
   term_end: IsoDateSchema.nullable().default(null),
+  // D-1111: the day the term ended by law, set only while no successor is on file; never worked out
+  // from term_end alone. Optional so a row of an earlier revision still parses.
+  term_ended_on: IsoDateSchema.nullable().optional(),
   seat_up_next: z.boolean().nullable(),
   term_limited: z.boolean().nullable(),
   not_running: z.boolean().nullable(),
   cash_on_hand_cents: z.int().min(0).nullable(),
   cash_as_of: IsoDateSchema.nullable(),
   cash_source_url: SafeUrlSchema.nullable(),
-  // The proof of the holder, since, term_end, not_running and term_limited only (D-944, D-945, D-942 O-A); defaulted like term_end.
+  // The proof of the holder, since, term_end, term_ended_on, not_running and term_limited only (D-944, D-945, D-942 O-A, D-1111); defaulted like term_end.
   field_meta: FieldMetaMapSchema.refine(
     (m) => Object.keys(m).every((key) => OFFICEHOLDER_META_KEYS.has(key)),
-    'officeholder field_meta holds person, since, term_end, not_running and term_limited only',
+    'officeholder field_meta holds person, since, term_end, term_ended_on, not_running and term_limited only',
   ).default({}),
 });
+export const BOfficeholderSchema = BOfficeholderObject.refine(
+  (h) => sourced(h.term_ended_on, h.field_meta.term_ended_on),
+  'a term_ended_on needs its proof with a source URL in field_meta, and a null one no proof',
+).refine(
+  (h) => (h.term_ended_on ?? null) === null || h.until === null,
+  'a term_ended_on is for a holder with no until: one who left has no open question',
+); // D-1111
 export type BOfficeholder = z.infer<typeof BOfficeholderSchema>;
 
 export const BGivenNameAliasSchema = z.strictObject({

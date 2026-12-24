@@ -4174,6 +4174,26 @@ describe('the jurisdiction employment migration', () => {
   });
 });
 
+// The columns of the approved facts (D-1111): a row the previous code writes names none of them.
+describe('the approved facts migrations', () => {
+  async function columnsOf(table: string, names: readonly string[]): Promise<unknown[]> {
+    return rows(
+      sql`select column_name as name, data_type as type, is_nullable as nullable,
+                 column_default as "default"
+          from information_schema.columns
+          where table_schema = 'public' and table_name = ${table}
+            and column_name = any(${sql.param([...names])}::text[])
+          order by column_name`,
+    );
+  }
+
+  it('an officeholder has a nullable day its term ended', async () => {
+    expect(await columnsOf('officeholders', ['term_ended_on'])).toEqual([
+      { name: 'term_ended_on', type: 'date', nullable: 'YES', default: null },
+    ]);
+  });
+});
+
 // T-office_pay_years and B-office_pay_years (D-1024): the table the pay years migration adds, its
 // checks, and the loader's upsert and delete of the rows a full bundle carries.
 describe('the office pay years migration', () => {
