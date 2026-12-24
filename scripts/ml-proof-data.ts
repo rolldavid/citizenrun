@@ -245,7 +245,8 @@ export function assertStandInTarget(p: ProofEnv): void {
 
 function assertLocalTarget(p: ProofEnv, databaseName: string): void {
   const database = localUrl(p.databaseUrl);
-  if (database === null || database.pathname !== `/${databaseName}`) {
+  // The driver lets a query name another host, so an address with one is refused.
+  if (database === null || database.pathname !== `/${databaseName}` || database.search !== '') {
     throw new ProofGuardError(`DATABASE_URL must name ${databaseName} on localhost`);
   }
   if (p.data.bucket !== E2E_DATA_BUCKET) {

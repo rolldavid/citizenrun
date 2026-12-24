@@ -162,6 +162,13 @@ describe('the guard', () => {
         },
         value: 'db.example.test',
       },
+      {
+        env: {
+          DATABASE_URL:
+            'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_e2e?host=db.example.test',
+        },
+        value: 'db.example.test',
+      },
       { env: { DATABASE_URL: 'not a url' }, value: 'not a url' },
       { env: { DATA_BUCKET: 'data' }, value: 'data' },
       { env: { DATA_BUCKET: 'e2e-data-x' }, value: 'e2e-data-x' },

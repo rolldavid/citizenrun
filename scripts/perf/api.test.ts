@@ -2033,6 +2033,7 @@ describe('feed-arm runs (L-feed-arm)', () => {
     for (const url of [
       'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_e2e',
       'postgresql://citizenrun:secretpass@db.example.test:5432/citizenrun_standin',
+      'postgresql://citizenrun:secretpass@localhost:5432/citizenrun_standin?host=db.example.test',
     ]) {
       let caught: unknown = null;
       try {
