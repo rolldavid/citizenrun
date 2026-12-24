@@ -64,6 +64,7 @@ function input(overrides: Partial<LandingInput> = {}): LandingInput {
     next: null,
     signedIn: false,
     zip: NO_ZIP,
+    methodLinks: true,
     publicPage: chrome(),
     askForAccount: () => {},
     subjectOf: {
@@ -276,7 +277,7 @@ describe('the landing fixtures', () => {
     const { landingSample } = fixtures;
     expect(landingSample.sample).toBe('ready');
     expect(landingSample.featured?.office.title).toBe('County Treasurer');
-    expect(landingSample.soon).toHaveLength(5);
+    expect(landingSample.soon).toHaveLength(3);
     expect(landingSample.people).toHaveLength(2);
     expect(landingSample.pictures).toHaveLength(4);
     expect(landingSample.logInHref).toBe('/sign-in');

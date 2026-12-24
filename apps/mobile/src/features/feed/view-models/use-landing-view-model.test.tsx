@@ -97,7 +97,7 @@ function open(next: string | null = null) {
 }
 
 function lookups(): number {
-  return stub.requests.filter((request) => request.path !== '/v1/landing').length;
+  return stub.requests.filter((request) => request.path.startsWith('/v1/geo/')).length;
 }
 
 describe('useLandingViewModel', () => {
@@ -109,6 +109,22 @@ describe('useLandingViewModel', () => {
     // A second hook instance in the same page load still gets the landing answer (PC6B-33).
     expect(open().current.vm.featured?.office).toEqual(CLERK);
     expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['the server lists corrections', json(200, { items: [], nextCursor: null }), true],
+    ['the pages are not open', apiError(404, 'not_found'), false],
+    ['nobody can say', apiError(503, 'unavailable'), false],
+  ] as const)('links the pages about the numbers only where %s', async (_name, reply, linked) => {
+    stub.use([NOTHING, { method: 'GET', path: '/v1/corrections', reply }]);
+    const asked = () => stub.requests.filter(({ path }) => path === '/v1/corrections');
+    const result = open();
+    expect(result.current.vm.methodLinks).toBe(false);
+    await waitFor(() => {
+      expect(asked()).toHaveLength(1);
+      expect(result.current.vm.methodLinks).toBe(linked);
+    });
+    expect(asked()[0]?.query).toEqual({ limit: '1' });
   });
 
   it('asks the API where the page carried no answer', async () => {

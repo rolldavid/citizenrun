@@ -50,7 +50,7 @@ const FEATURED: OfficeSummary = {
 };
 const ROW: readonly OfficeSummary[] = LANDING_OFFICES.filter(
   (office) => office.payAnnualCents !== null && office.id !== FEATURED.id,
-).slice(0, 5);
+).slice(0, 3); // E-EXP-07 answers four offices at most
 const SAMPLE: readonly OfficeSummary[] = [FEATURED, ...ROW];
 
 function landing(
@@ -75,6 +75,7 @@ function landing(
     next: overrides.next ?? null,
     signedIn: overrides.signedIn ?? false,
     zip: { ...IDLE_ZIP, ...overrides.zip },
+    methodLinks: true,
     publicPage: LANDING_CHROME,
     askForAccount: noop,
     subjectOf: {

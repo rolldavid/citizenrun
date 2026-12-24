@@ -21,6 +21,7 @@ import {
   trackCurrentPath,
 } from '@/lib/navigation';
 import type { GuardSession } from '@/lib/navigation';
+import { useMethodPagesOpen } from '@/lib/method-pages';
 import { followVisitorPath, setPendingActionResult } from '@/lib/pending-action';
 import { usePushWiring } from '@/lib/push-wiring';
 import { useLiveUpdates } from '@/lib/realtime';
@@ -163,6 +164,11 @@ export function useRootViewModel(): RootViewModel {
     showGetAppBar,
   });
 
+  // Only a visitor's rail links the page, and only a wide window has the rail.
+  const methodOpen = useMethodPagesOpen(
+    shell.viewer === 'visitor' && shell.mode === 'app' && breakpoint !== 'compact',
+  );
+
   // What the shell knows of the session, for the features that read it (the nudge events, the landing page).
   const viewerPresence = viewerPresenceOf(
     g.input.session.kind === 'pending' && assumedPresence === 'absent'
@@ -216,9 +222,7 @@ export function useRootViewModel(): RootViewModel {
       dismissTo(tabRootFor(item));
     },
     onCloseCreateDialog: closeCreateDialog,
-    onHowWeCount: () => {
-      navigateTo('/how-we-count');
-    },
+    onHowWeCount: methodOpen ? openHowWeCount : null,
     onSignUp: signInFromHere,
     onLogIn: signInFromHere,
     onSettings: () => {
@@ -231,6 +235,10 @@ export function useRootViewModel(): RootViewModel {
       void logOut();
     },
   };
+}
+
+function openHowWeCount(): void {
+  navigateTo('/how-we-count');
 }
 
 /** Opens sign-in, which comes back to the page the person is on. */

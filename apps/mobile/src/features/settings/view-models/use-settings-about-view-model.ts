@@ -1,8 +1,7 @@
 import { SOURCE_CREDITS } from '@citizenrun/shared';
 
+import { useCorrectionsProbe } from '@/lib/method-pages';
 import { session } from '@/platform/session';
-
-import { useCorrectionsProbe } from '../data/corrections-probe';
 
 import { DOCUMENT_ORDER, documentUrl, openDocument } from './document-links';
 import { aboutLinks } from './settings-about.build';
