@@ -14,6 +14,8 @@ import type { HostInstance, ViewStyle } from 'react-native';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 
+import { useOpacityStyle } from '@/ui/motion';
+
 import { HeroContext } from './provider';
 import type { HeroRuntime } from './provider';
 import type { HeroRecord, HeroState } from './store';
@@ -185,8 +187,9 @@ function RegisteredPage(props: {
   // Read once, when the page mounts.
   const [startOpacity] = useState(() => (startsHidden(runtime.getState(), heroKey) ? 0 : 1));
   const opacity = useSharedValue(startOpacity);
+  const drawn = useOpacityStyle(opacity);
   return (
-    <Animated.View style={[FILL, { opacity }]}>
+    <Animated.View style={[FILL, drawn]}>
       <HeroPageRegistration runtime={runtime} heroKey={heroKey} opacity={opacity} />
       {children}
     </Animated.View>

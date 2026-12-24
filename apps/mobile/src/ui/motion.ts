@@ -1215,7 +1215,25 @@ export function landHeroFlight(t: HeroTimeline, direction: 'forward' | 'reverse'
   t.rest.set(forward ? 0 : 1);
 }
 
-/** An opacity run on easeOut over one of the three durations a shared transition uses. */
+/**
+ * An opacity as a style. A view given the shared value itself loses its opacity whenever it is drawn
+ * again on the web, and is seen whole until the next frame of a run writes it.
+ */
+export function useOpacityStyle(value: SharedValue<number>): AnimatedStyle {
+  return useWorkletStyle(() => {
+    'worklet';
+    return { opacity: value.get() };
+  }, [value]);
+}
+
+/** The least wait there is: what waits for it starts with the next frame, whenever that comes. */
+const NEXT_FRAME_MS = 1;
+
+/**
+ * An opacity run on easeOut over one of the three durations a shared transition uses. A run's clock
+ * starts as it is asked for, so what fades in waits for its first frame: a page that takes longer
+ * to draw than its fade lasts would else be there at once.
+ */
 export function playOpacity(
   value: SharedValue<number>,
   to: 0 | 1,
@@ -1223,16 +1241,14 @@ export function playOpacity(
   onDone?: (finished: boolean) => void,
 ): void {
   const timing = { duration: motion.duration[duration], easing: EASE_OUT, reduceMotion: NEVER };
-  if (onDone === undefined) {
-    value.set(withTiming(to, timing));
-    return;
-  }
-  value.set(
-    withTiming(to, timing, (finished) => {
-      'worklet';
-      scheduleOnRN(onDone, finished === true);
-    }),
-  );
+  const run =
+    onDone === undefined
+      ? withTiming(to, timing)
+      : withTiming(to, timing, (finished) => {
+          'worklet';
+          scheduleOnRN(onDone, finished === true);
+        });
+  value.set(to === 1 ? withDelay(NEXT_FRAME_MS, run, NEVER) : run);
 }
 
 /** Cancels any running opacity animation and sets the value at once (a cut). */
