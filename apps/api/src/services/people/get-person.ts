@@ -7,6 +7,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
+import { toProfilePhoto } from '../../lib/media.ts';
 import { civicReadContextOf, loadCampaignLinks, loadCandidacyViews } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
@@ -28,6 +29,10 @@ import { personToolsState } from './tools-state.ts';
 type DetailRow = {
   /** people.name as stored, the source's spelling. */
   storedName: string;
+  photoKey: string | null;
+  photoWidth: number | null;
+  photoHeight: number | null;
+  photoCredit: string | null;
   photoLicense: string | null;
   photoSourceUrl: string | null;
   origin: string | null;
@@ -41,7 +46,6 @@ type DetailRow = {
   /** people.pending_links as stored; sent to the owner only (D-801). */
   pendingLinks: unknown;
   photoPendingSet: boolean;
-  hasPhoto: boolean;
   photoRole: string | null;
 };
 
@@ -72,6 +76,10 @@ async function readDetail(db: Db, personId: string): Promise<DetailRow | null> {
   // index: people_pkey, follows_target
   const rows = await db.execute<DetailRow>(
     sql`select p.name as "storedName",
+               p.photo_key as "photoKey",
+               p.photo_width as "photoWidth",
+               p.photo_height as "photoHeight",
+               p.photo_credit as "photoCredit",
                p.photo_license as "photoLicense",
                p.photo_source_url as "photoSourceUrl",
                p.origin ->> 'created_by' as origin,
@@ -82,7 +90,6 @@ async function readDetail(db: Db, personId: string): Promise<DetailRow | null> {
                p.volunteer_url as "volunteerUrl",
                p.pending_links as "pendingLinks",
                p.photo_pending_key is not null as "photoPendingSet",
-               p.photo_key is not null as "hasPhoto",
                p.overrides -> 'photo_key' ->> 'role' as "photoRole",
                (select count(distinct f.follower_id)::int
                 from follows f
@@ -278,7 +285,7 @@ function photoSourceOf(detail: DetailRow): PersonDetail['photoSource'] {
   if (detail.photoRole === 'owner') {
     return 'owner';
   }
-  return detail.hasPhoto ? 'public_record' : null;
+  return detail.photoKey !== null ? 'public_record' : null;
 }
 
 /** The candidate keys of PersonDetail: the owner, the tools, help, links and the viewer's claim (D-095, D-480, D-798, D-801). */
@@ -388,6 +395,7 @@ export async function loadPersonDetail(
     return null;
   }
   const candidate = await readCandidateKeys(deps, { personId: summary.id, detail, viewerId, now });
+  const profilePhoto = await toProfilePhoto(detail, deps.storage.media, now);
   // The proof of party, only when the person has one (D-944).
   const proof = fieldMetaEntries(detail.fieldMeta, [['party', 'party', summary.party]], {
     table: 'people',
@@ -399,8 +407,9 @@ export async function loadPersonDetail(
   return {
     ...summary,
     nameAsFiled: detail.storedName === summary.name ? null : detail.storedName,
-    photoLicense: detail.photoLicense,
-    photoSourceUrl: detail.photoSourceUrl,
+    photoLicense: summary.photo === null ? null : detail.photoLicense,
+    photoSourceUrl: summary.photo === null ? null : detail.photoSourceUrl,
+    profilePhoto,
     photoSource: candidate.photoSource,
     origin: originOf(detail.origin),
     website: detail.website,

@@ -21,6 +21,8 @@ type PersonDbRow = {
   photoWidth: number | null;
   photoHeight: number | null;
   photoCredit: string | null;
+  /** Decides whether the photo may be sent; never sent itself. */
+  photoLicense: string | null;
   claimedBy: string | null;
   rosterOnly: boolean;
   retiredAt: string | null;
@@ -40,6 +42,7 @@ async function readPeople(db: Db | Tx, ids: readonly string[]): Promise<PersonDb
                p.field_meta -> 'party' as "partyMeta", pa.name as "partyName",
                p.photo_key as "photoKey", p.photo_width as "photoWidth",
                p.photo_height as "photoHeight", p.photo_credit as "photoCredit",
+               p.photo_license as "photoLicense",
                p.claimed_by as "claimedBy", p.roster_only as "rosterOnly",
                to_char(p.retired_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "retiredAt",
                p.merged_into as "mergedInto"
@@ -129,14 +132,15 @@ export async function personSummaryRows(
 
   const following = await viewerFollows(db, input.viewerId, [...survivors.values()]);
   for (const [id, row] of survivors) {
+    const photo = await toPersonPhoto(row, input.ctx.media, input.now);
     result.set(id, {
       id: row.id,
       slug: row.slug,
       name: displayPersonName(row.name),
       party: row.party,
       partyLabel: ownPartyLabel(row, input.now, input.ctx),
-      photo: await toPersonPhoto(row, input.ctx.media, input.now),
-      photoCredit: row.photoCredit,
+      photo,
+      photoCredit: photo === null ? null : row.photoCredit,
       claimed: row.claimedBy !== null,
       rosterOnly: row.rosterOnly,
       retiredAt: row.retiredAt,

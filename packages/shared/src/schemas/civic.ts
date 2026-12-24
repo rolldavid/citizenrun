@@ -279,7 +279,9 @@ export const PersonSummarySchema = z
     party: nullableText,
     /** The person's own party, never `nonpartisan` (L-party-label without an office, D-944). */
     partyLabel: PartyLabelSchema,
+    /** Never a photo under a share-alike licence, which only PersonDetail.profilePhoto carries. */
     photo: MediaSchema.nullable(),
+    /** The credit of `photo`; null with it. */
     photoCredit: nullableText,
     claimed: z.boolean(),
     rosterOnly: z.boolean(),
@@ -1669,12 +1671,33 @@ export type FormViewPage = z.infer<typeof FormViewPageSchema>;
 // ---------------------------------------------------------------------------------------------------
 // People
 
+/**
+ * A photo that may be shown on the person's own page only (D-089, D-1110): whole, with its credit and
+ * its licence. It never goes into a round avatar, a row, a card or a preview.
+ */
+export const ProfilePhotoSchema = z
+  .object({
+    media: MediaSchema,
+    credit: z.string(),
+    /** The licence's SPDX id, its name as the page prints it, and its text. */
+    licenseId: z.string(),
+    licenseName: z.string(),
+    licenseUrl: z.string(),
+    sourceUrl: z.string(),
+  })
+  .meta({ id: 'ProfilePhoto' });
+
+export type ProfilePhoto = z.infer<typeof ProfilePhotoSchema>;
+
 /** The person page: every summary key and the page's own. */
 export const PersonDetailSchema = PersonSummarySchema.extend({
   /** The name as its source prints it; null when `name` is the same. */
   nameAsFiled: nullableText,
+  /** The licence and the source of `photo`; null with it. */
   photoLicense: nullableText,
   photoSourceUrl: nullableText,
+  /** The photo of a person whose licence keeps it to this page; null for every other person. */
+  profilePhoto: ProfilePhotoSchema.nullable(),
   photoSource: z.enum(['public_record', 'owner']).nullable(),
   origin: z.enum(['bundle', 'filing', 'admin']).nullable(),
   website: nullableText,

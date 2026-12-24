@@ -930,6 +930,7 @@ export const personDetailWithPartyFixture: PersonDetail = {
   nameAsFiled: null,
   photoLicense: null,
   photoSourceUrl: null,
+  profilePhoto: null,
   photoSource: null,
   origin: 'bundle',
   website: null,
