@@ -120,6 +120,7 @@ export {
   declaredRunnerRows,
   FORMS_PER_DECLARATION_MAX,
   formsForDeclaration,
+  narrows,
   officeListRankedPage,
   officeListSetPage,
   officeSummaryRows,
@@ -142,6 +143,7 @@ export type {
 export { personalImpactSql, singleIssueImpactSql, opportunitySql } from './sql/impact.ts';
 export {
   rankedScanRound,
+  rankedNarrowedPage,
   rankedNullRows,
   type RankedSort,
   type RankedStateCursor,

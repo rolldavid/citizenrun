@@ -5251,8 +5251,10 @@ describe('the record target types migration', () => {
   });
 });
 
-describe('the covering index migration', () => {
+describe('the covering index migrations', () => {
   const INDEXES: Readonly<Record<string, string>> = {
+    office_issues_issue:
+      'CREATE INDEX office_issues_issue ON public.office_issues USING btree (issue_id, relevance DESC) INCLUDE (office_id)',
     office_issues_pkey:
       'CREATE UNIQUE INDEX office_issues_pkey ON public.office_issues USING btree (office_id, issue_id) INCLUDE (relevance)',
     office_powers_power:

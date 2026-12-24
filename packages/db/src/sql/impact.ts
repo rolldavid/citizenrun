@@ -52,6 +52,13 @@ export function personalImpactSql(viewerId: string, o: string): SQL {
   );
 }
 
+/**
+ * The same term in floating point for the office_issues row aliased `oi` and the user_issues row
+ * aliased `ui`: near enough to choose the offices whose exact Impact is worth working out.
+ */
+export const issueTermEstimateSql = sql`ln(1 - (case when ui.starred then 0.9 else 0.7 end)::float8
+        * oi.relevance / 3)`;
+
 /** The single-issue Impact of the office aliased `o` for the office_issues row aliased `oi1` (left joined): a = 0.9; 0 when no row; null when unscored. */
 export function singleIssueImpactSql(o: string, oi1: string): SQL {
   const office = sql.identifier(o);

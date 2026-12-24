@@ -1,9 +1,17 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
-import { officeListFilterSql } from './civic.ts';
+import {
+  filterJoins,
+  LIST_WALK_BATCH,
+  officeListFilterSql,
+  onlyIssues,
+  textHits,
+  walkedOffices,
+} from './civic.ts';
 import type { OfficeListFilters } from './civic.ts';
-import { opportunitySql, overallSql, personalImpactSql } from './impact.ts';
+import { issueTermEstimateSql, opportunitySql, overallSql, personalImpactSql } from './impact.ts';
+import { withBoundedReads } from './search.ts';
 
 // The bound scan of L-office-list step 3: the rounds that read each state's next
 // rows of `offices_state_rank`, `offices_state_overall` or `offices_state_spt` in index order and score them with
@@ -42,17 +50,17 @@ const FIRST_BOUND = 'Infinity';
 const FIRST_ID = '00000000-0000-0000-0000-000000000000';
 
 /**
- * The index expression of the sort, over `o`: rank_base, overall_base (an upper bound of overall ÷
+ * The index expression of the sort, over `o` or the given alias: rank_base, overall_base (an upper bound of overall ÷
  * 100, L-overall), or S × P × T as the index writes it.
  */
-function boundOf(sort: RankedSort): SQL {
+function boundOf(sort: RankedSort, o: SQL = sql`o`): SQL {
   switch (sort) {
     case 'opportunity':
-      return sql`o.rank_base`;
+      return sql`${o}.rank_base`;
     case 'overall':
-      return sql`o.overall_base`;
+      return sql`${o}.overall_base`;
     case 'impact':
-      return sql`(o.scale * o.pivot * o.term_factor)`;
+      return sql`(${o}.scale * ${o}.pivot * ${o}.term_factor)`;
   }
 }
 
@@ -236,4 +244,240 @@ export async function rankedNullRows(
         limit ${input.take}`,
     'objects',
   );
+}
+
+// An estimate and the exact value it stands for differ by far less than this share.
+const SLACK = 1e-9;
+const ESTIMATE_SLACK = sql.raw('1e-9');
+
+/** The estimate of the sort's key over the matched office `m` and its estimated Impact `i.impact`. */
+function estimateOf(sort: RankedSort): SQL {
+  const opportunity = sql`i.impact * m.ease::float8 / 100`;
+  switch (sort) {
+    case 'opportunity':
+      return opportunity;
+    case 'overall':
+      // overall_base is rank_base times the two stored factors.
+      return sql`(case when m.rank_base = 0 then 0
+                       else ${opportunity} * (m.overall_base / m.rank_base)::float8 end)`;
+    case 'impact':
+      return sql`i.impact`;
+  }
+}
+
+type NarrowedInput = {
+  sort: RankedSort;
+  viewerId: string;
+  states: readonly string[];
+  filters: OfficeListFilters;
+  cursor: { k: number | null; id: string } | null;
+  take: number;
+  todayPagoPago: string;
+};
+
+type NarrowedRow = { id: string; key: number | null };
+
+/** The offices of the filter's issues that a page scores first: enough when the viewer's own issues are among them. */
+const NARROWED_FIRST = 1_000;
+
+/**
+ * One page of a narrowed personal list, at most `take` rows after `cursor`: the exact key desc (null
+ * last), then id. The matched of the `first` offices by stored bound settle the page when no other can
+ * reach it; otherwise every matched office that can is scored as one set. So a page costs about the
+ * same whether the viewer's issues meet the filter or not, where a scan by stored bound alone reads
+ * every office of the states when they do not. Typed words that more offices hold than a list reads
+ * (LIST_TEXT_HITS) leave out some of those that can reach the page.
+ */
+export async function rankedNarrowedPage(
+  db: Db | Tx,
+  input: NarrowedInput,
+  first: number = onlyIssues(input.filters) ? NARROWED_FIRST : LIST_WALK_BATCH.rows,
+): Promise<NarrowedRow[]> {
+  if (input.states.length === 0 || input.take <= 0) {
+    return [];
+  }
+  const { sort, states, filters, cursor, todayPagoPago } = input;
+  let floor: number | null = null;
+  // The offices with no value come after every bound, so a page among them starts with the set.
+  if (cursor === null || cursor.k !== null) {
+    // No cursor: an office after it may have a bound well above it.
+    const walked = await walkedOffices(
+      db,
+      { sort, states, filters, todayPagoPago, after: null },
+      { offices: LIST_WALK_BATCH.offices, rows: first },
+    );
+    const rows =
+      walked.length === 0
+        ? []
+        : await narrowedRows(db, input, { ids: walked.map((office) => office.id) });
+    const last = rows[input.take - 1]?.key ?? null;
+    if (last !== null) {
+      // Fewer offices than asked for may have ended at the walk's cap, with no bound known for the rest.
+      const rest = walked.length === first ? (walked.at(-1)?.bound ?? null) : null;
+      if (rest !== null && last > rest * (1 + SLACK)) {
+        return rows;
+      }
+      floor = last;
+    }
+  }
+  return narrowedRows(db, input, { floor });
+}
+
+/** The columns a narrowed page scores by, over `o`; those the sort does not read are null, so that its own index can hold the rest. */
+function scoreColumns(sort: RankedSort): SQL {
+  const none = sql`null::numeric`;
+  return sql`o.scale, o.pivot, o.term_factor, ${sort === 'impact' ? none : sql`o.ease`} as ease,
+                 ${sort === 'impact' ? none : sql`o.rank_base`} as rank_base,
+                 ${sort === 'overall' ? sql`o.overall_base` : none} as overall_base`;
+}
+
+/**
+ * The page over the matched of the offices `ids`, or over every matched office whose bound can reach
+ * `floor` (null: over all).
+ */
+async function narrowedRows(
+  db: Db | Tx,
+  input: NarrowedInput,
+  part: { ids: readonly string[] } | { floor: number | null },
+): Promise<NarrowedRow[]> {
+  const { sort, viewerId, filters, cursor, take, todayPagoPago } = input;
+  const bound = boundOf(sort);
+  const ids = 'ids' in part ? part.ids : null;
+  const floor = 'floor' in part ? part.floor : null;
+  const reachesFloor = (value: SQL): SQL =>
+    floor === null
+      ? sql`true`
+      : sql`${value} >= ${String(floor)}::numeric / 100 * ${sql.raw(FLOOR_SLACK)}`;
+  // Offices named by id are tested where their rows are read; the words' own index finds the others.
+  const words = ids === null ? filters.q : null;
+  const minImpact = filters.minImpact ?? null;
+  const impact = personalImpactSql(viewerId, 'o');
+  const where = sql.join(
+    [
+      sql`o.state = any(${sql.param(input.states)}::char(2)[])`,
+      sql`o.retired_at is null`,
+      sql`not o.placeholder`,
+      ...officeListFilterSql(
+        {
+          ...filters,
+          minImpact: null,
+          issueIds: ids === null ? filters.issueIds : null,
+          q: ids === null ? null : filters.q,
+        },
+        todayPagoPago,
+        impact,
+      ),
+      ...(words === null ? [] : [sql`o.id in (select hits.id from hits)`]),
+      ...(floor === null ? [] : [reachesFloor(bound)]),
+    ],
+    sql` and `,
+  );
+  // Whether an estimate may lie after the cursor, and whether it surely does.
+  const at = cursor === null ? null : { k: sql`${cursor.k}::float8`, id: sql`${cursor.id}::uuid` };
+  let mayFollow = sql`true`;
+  let follows = sql`true`;
+  let isAfter = sql`true`;
+  if (at !== null && cursor?.k === null) {
+    mayFollow = sql`(s.est is null and s.id > ${at.id})`;
+    follows = mayFollow;
+    isAfter = sql`(x.key is null and x.id > ${at.id})`;
+  } else if (at !== null) {
+    // An estimate of 0 is exact: no issue of the viewer's, or a factor of 0.
+    const zeroFollows = sql`(s.est = 0 and (${at.k} > 0 or (${at.k} = 0 and s.id > ${at.id})))`;
+    mayFollow = sql`(s.est is null or ${zeroFollows}
+                     or (s.est > 0 and s.est <= ${at.k} * (1 + ${ESTIMATE_SLACK})))`;
+    follows = sql`(s.est is null or ${zeroFollows}
+                   or (s.est > 0 and s.est < ${at.k} * (1 - ${ESTIMATE_SLACK})))`;
+    isAfter = sql`(x.key is null or x.key < ${at.k} or (x.key = ${at.k} and x.id > ${at.id}))`;
+  }
+  const mayReach =
+    minImpact === null
+      ? sql`true`
+      : sql`s.impact * (1 + ${ESTIMATE_SLACK}) >= ${minImpact}::float8`;
+  const reaches =
+    minImpact === null
+      ? sql`true`
+      : sql`s.impact >= ${minImpact}::float8 * (1 + ${ESTIMATE_SLACK})`;
+  // The factors of overall are read from offices_state_overall; the other sorts' came with the match.
+  const factors =
+    sort === 'overall'
+      ? sql`left join offices f on f.state = c.state and f.overall_base = c.overall_base and f.id = c.id
+              and f.retired_at is null and not f.placeholder`
+      : sql``;
+  const factorColumns =
+    sort === 'overall'
+      ? sql`f.pay_factor, f.confidence_factor`
+      : sql`null::numeric as pay_factor, null::numeric as confidence_factor`;
+  // index: offices_list, offices_state_rank, offices_pkey, offices_search, offices_title_near,
+  // office_issues_issue, office_issues_list, office_issues_pkey, user_issues_pkey, office_types_pkey,
+  // jurisdictions_pkey, offices_state_overall
+  const statement = sql`with ${words === null ? sql`` : sql`hits as materialized (${textHits(words, input.states, reachesFloor(boundOf(sort, sql`h`)))}),`}
+        m as materialized (
+          select o.id, o.state, ${scoreColumns(sort)}, ${bound} as bound
+          from ${
+            ids === null
+              ? sql`offices o`
+              : sql`(select o.* from offices o where o.id = any(${sql.param(ids)}::uuid[]) offset 0) o`
+          }
+          ${filterJoins(filters)}
+          where ${where}
+        ),
+        -- Which of them carry the viewer's issues, from office_issues_issue alone: often few.
+        shared as materialized (
+          select l.office_id, l.issue_id, l.relevance
+          from office_issues l
+          join m on m.id = l.office_id
+          where l.issue_id = any(array(select issue_id from user_issues where user_id = ${viewerId}::uuid))
+        ),
+        terms as (
+          select oi.office_id, sum(${issueTermEstimateSql}) as term
+          from shared oi
+          join user_issues ui on ui.issue_id = oi.issue_id and ui.user_id = ${viewerId}::uuid
+          group by oi.office_id
+        ),
+        s as materialized (
+          select m.*, i.impact, case when m.bound is null then null else ${estimateOf(sort)} end as est
+          from m
+          left join terms on terms.office_id = m.id
+          cross join lateral (
+            select case when m.scale is null or m.pivot is null or m.term_factor is null then null
+                        else least(100, 100 * (1 - exp(coalesce(terms.term, 0)))
+                                        * (m.scale * m.pivot * m.term_factor)::float8) end as impact
+          ) i
+        ),
+        p as materialized (
+          select s.*, ${follows} and ${reaches} as sure
+          from s
+          where ${mayFollow} and ${mayReach}
+        ),
+        -- The page's last estimate; null when fewer offices than a page surely follow.
+        edge as (
+          select (select p.est from p where p.sure and p.est is not null
+                  order by p.est desc offset ${take - 1} limit 1) as est
+        ),
+        c as (
+          select p.* from p, edge
+          where p.est > 0 and (edge.est is null or p.est >= edge.est * (1 - ${ESTIMATE_SLACK}))
+          union all
+          (select p.* from p, edge
+           where p.est = 0 and p.sure and coalesce(edge.est, 0) = 0 order by p.id limit ${take})
+          union all
+          (select p.* from p, edge
+           where p.est is null and p.sure and edge.est is null order by p.id limit ${take})
+          union all
+          select p.* from p where p.est is null and not p.sure
+          union all
+          select p.* from p where p.est = 0 and not p.sure
+        ),
+        x as (
+          select o.id, (${keyOf(sort, viewerId)})::float8 as key
+          from (select c.id, c.scale, c.pivot, c.term_factor, c.ease, ${factorColumns}
+                from c ${factors}) o
+          ${minImpact === null ? sql`` : sql`where (${impact}) >= ${minImpact}::numeric`}
+        )
+        select x.id, x.key from x
+        where ${isAfter}
+        order by x.key desc nulls last, x.id
+        limit ${take}`;
+  return withBoundedReads(db, (tx) => tx.execute<NarrowedRow>(statement, 'objects'));
 }
