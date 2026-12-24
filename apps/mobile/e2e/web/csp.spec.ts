@@ -78,11 +78,11 @@ async function postOfSeed02(request: APIRequestContext): Promise<string> {
 async function publicPages(request: APIRequestContext, testInfo: TestInfo): Promise<PublicPage[]> {
   const facts = readSeedFacts();
   const pages: PublicPage[] = [
-    { name: 'landing page', path: '/', ready: landing.signUp },
+    { name: 'landing page', path: '/', ready: landing.logIn },
     {
       name: 'office page',
       path: `/office/${facts.officeWithDeadline}`,
-      ready: office.publicFooter,
+      ready: office.actions,
     },
   ];
   if (facts.claimedPerson === null) {
@@ -91,11 +91,11 @@ async function publicPages(request: APIRequestContext, testInfo: TestInfo): Prom
     pages.push({
       name: 'person page',
       path: `/c/${facts.claimedPerson}`,
-      ready: SELECTORS.public.footer,
+      ready: SELECTORS.person.screen,
     });
   }
   pages.push(
-    { name: 'user page', path: `/u/${POSTER}`, ready: SELECTORS.public.footer },
+    { name: 'user page', path: `/u/${POSTER}`, ready: SELECTORS.profile.content },
     {
       name: 'post page',
       path: `/p/${await postOfSeed02(request)}`,
@@ -245,11 +245,9 @@ test.describe('logged out', () => {
     await watchCsp(page);
     const response = answerOf(await page.goto('/sign-in'), '/sign-in');
     expectEnforced(response, '/sign-in');
-    await expect(page.getByTestId(auth.emailOption)).toBeVisible();
+    await expect(page.getByTestId(auth.emailField)).toBeVisible();
     await expect(page.getByTestId(auth.appleButton)).toHaveCount(0);
     await expect(page.getByTestId(auth.googleButton)).toHaveCount(0);
-    await page.getByTestId(auth.emailOption).click();
-    await expect(page.getByTestId(auth.emailField)).toBeVisible();
     await page.waitForLoadState('networkidle');
     for (const host of PROVIDER_SCRIPTS) {
       await expect(page.locator(`script[src*="${host}"]`), host).toHaveCount(0);

@@ -1,7 +1,8 @@
-// The landing page's data (E-WEB-05, D-537): a sample of 12 offices, the best scored office
-// of each state and then the 12 best of those, with the default preview's image, cached one hour per
-// app (plan choice 39). Office cards only, never a post. When the offices cannot be read, the page
-// still opens: with the last sample, or with none.
+// The landing page's data (E-WEB-05, D-537): one featured office and up to five whose filing closes
+// soon, each with its pay on record and a deadline ahead, with the default preview's image, cached one
+// hour per app (plan choice 39). Office cards only, never a post. When the offices cannot be read, the
+// page still opens: with the last sample, or with none.
+import { localDateTimeIn } from '@citizenrun/shared';
 import type { OfficeSummary, PageImage } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
@@ -10,12 +11,30 @@ import { errorClassOf } from '../../lib/process-errors.ts';
 import { civicReadContextOf, loadOfficeSummaries } from '../../services/civic/loaders.ts';
 import { previewImageMeta } from '../og.ts';
 import { pageContextOf } from './context.ts';
+import { LANDING_SOON_DAYS, pickLandingOffices } from './landing-pick.ts';
 
 /** How long one sample is served before it is built again (plan choice 39). */
 export const LANDING_CACHE_MS = 3_600_000;
 /** How long after a failed read the offices are read again, so a slow database is not asked on every visit. */
 export const LANDING_RETRY_MS = 60_000;
-const SAMPLE_SIZE = 12;
+/** Ten years: every deadline a row can hold is nearer. */
+const ANY_DAY = 3_653;
+/** How many offices are read for the page to choose its six from. */
+const POOL_SIZE = 40;
+/** The last zone of the country where a day ends: a deadline ahead there is ahead everywhere. */
+const TODAY_ZONE = 'Pacific/Pago_Pago';
+
+/** Kinds of office few visitors could run for: they need a law degree, or no filing fills them. */
+const LEFT_OUT_TYPES = [
+  'attorney-general',
+  'district-attorney',
+  'state-appellate-judge',
+  'trial-judge',
+  'us-president',
+  'us-vice-president',
+  'party-committee',
+  'party-precinct-committee',
+];
 
 /** The landing page's sample and image. */
 export type LandingSample = { offices: OfficeSummary[]; image: PageImage };
@@ -28,27 +47,38 @@ type Entry = { staleAt: number; sample: Promise<LandingSample> };
 // One source per deps object, so each app, and each test app, has its own cache.
 const sources = new WeakMap<Deps, LandingSource>();
 
-/** The ids of the sample, best first: one office per state (02 section 5.3's lateral form). */
-async function sampleIds(deps: Deps): Promise<string[]> {
-  // index: offices_state_rank
+/**
+ * The ids to choose from, best first: of each state, the best scored office of each kind that has its
+ * pay on record and a filing deadline at most `days` days ahead.
+ */
+async function poolIds(deps: Deps, today: string, days: number): Promise<string[]> {
+  // index: offices_state_pay
   const rows = await deps.db.execute<{ id: string }>(
     sql`select t.id
         from state_rules s
         cross join lateral (
-          select o.id, o.rank_base from offices o
-          where o.state = s.state and o.retired_at is null and not o.placeholder
-          order by o.rank_base desc nulls last, o.id
-          limit 1
+          select distinct on (o.office_type_id) o.id, o.office_type_id, o.rank_base
+          from offices o
+          where o.state = s.state and o.retired_at is null and o.next_filing_deadline is not null
+            and o.next_filing_deadline between ${today}::date + 1 and ${today}::date + ${days}::int
+            and not o.placeholder and o.retention_only is not true
+            and o.pay_annual_cents > 0
+            and o.office_type_id <> all(${sql.param(LEFT_OUT_TYPES)}::text[])
+          order by o.office_type_id, o.rank_base desc nulls last, o.id
         ) t
-        order by t.rank_base desc nulls last, t.id
-        limit ${SAMPLE_SIZE}`,
+        order by row_number() over (partition by t.office_type_id order by t.rank_base desc nulls last, t.id),
+          t.rank_base desc nulls last, t.id
+        limit ${POOL_SIZE}`,
     'objects',
   );
   return rows.map((row) => row.id);
 }
 
 async function sampleOffices(deps: Deps, now: Date): Promise<OfficeSummary[]> {
-  const ids = await sampleIds(deps);
+  const today = localDateTimeIn(TODAY_ZONE, now).date;
+  const soon = await poolIds(deps, today, LANDING_SOON_DAYS);
+  // With nothing that closes soon the page still features one office whose deadline is further off.
+  const ids = soon.length > 0 ? soon : await poolIds(deps, today, ANY_DAY);
   const summaries = await loadOfficeSummaries(deps.db, {
     ids,
     viewerId: null,
@@ -56,10 +86,11 @@ async function sampleOffices(deps: Deps, now: Date): Promise<OfficeSummary[]> {
     ctx: civicReadContextOf(deps),
   });
   // The loader answers a map: the list keeps the query's order, and an id it left out is dropped.
-  return ids.flatMap((id) => {
+  const pool = ids.flatMap((id) => {
     const summary = summaries.get(id);
     return summary === undefined ? [] : [summary];
   });
+  return pickLandingOffices(pool, today);
 }
 
 async function landingImage(deps: Deps, env: ApiEnv, now: Date): Promise<PageImage> {

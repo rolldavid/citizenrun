@@ -129,9 +129,8 @@ it('keeps today in the ledger and drops expired and closed deadlines on a cached
   const today = deadlines[1];
   if (!today) throw new Error('missing office closing today');
   expect(links).toHaveLength(3);
-  expect(links[0]?.getAttribute('aria-label')).toContain(
-    'closes Tue, Nov 24. 0 days left to file.',
-  );
+  expect(links[0]?.getAttribute('aria-label')).toContain('closes Tue, Nov 24. Today.');
+  expect(links[0]?.textContent).toContain('Today');
   expect(links[0]?.getAttribute('data-testid')).toBe(
     `feed.aside-deadlines-live-${today.office.id}`,
   );

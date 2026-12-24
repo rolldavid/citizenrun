@@ -1,13 +1,15 @@
 import { newFilingAltText, runAgainstAltText } from '@citizenrun/cards';
-import { createI18n } from '@citizenrun/shared';
+import { ApiError, createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { createElement, useImperativeHandle } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { noteDailyLimit, resetDailyLimit } from '@/lib/daily-limit';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { linksFake } from '@/test/platform/links';
 import { mapFake } from '@/test/platform/map';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -139,17 +141,7 @@ const EXPANDED = [1440, 900] as const;
 /** The height of the box the map and its sheet are laid out in. */
 const BOX = 600;
 const IDS: ReadonlySet<string> = new Set(Object.values(EXPLORE_TEST_IDS));
-const SECTIONS = [
-  'Sort by',
-  'Issue',
-  'Where',
-  'Pays at least',
-  'Fits around a job',
-  'Time each week',
-  'Filing closes',
-  'Impact on your issues',
-  'Ease',
-] as const;
+const SECTIONS = ['Minimum pay', 'Filing closes within', 'Level', 'Where', 'Show'] as const;
 
 /** Renders the screen from one view-model in a window, in place of whatever was drawn before. */
 function draw(
@@ -352,6 +344,8 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   resetWideMap();
+  resetDailyLimit();
+  resetSessionPresence();
   resetRouterMock();
   resetNavigationState();
   vi.restoreAllMocks();
@@ -368,7 +362,7 @@ describe('ExploreScreenView', () => {
   });
 
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(40);
+    expect(Object.keys(FIXTURES)).toHaveLength(50);
   });
 
   // One case for each state and window, so none of them is a long one.
@@ -538,18 +532,19 @@ describe('ExploreScreenView', () => {
   it('counts the filters in force and the offices they leave', () => {
     draw(fixtures.exploreGridFiltered);
     const button = screen.getByTestId(EXPLORE_TEST_IDS.filterOpen);
-    expect(nameOf(button)).toBe('Filters 2');
+    expect(nameOf(button)).toBe('Filters 1');
     // The badge shows the count the name carries.
-    expect(button.textContent).toBe('2');
+    expect(button.textContent).toBe('1');
     expect(screen.getByTestId(EXPLORE_TEST_IDS.resultsSentence).textContent).toBe(
-      '38 offices in your districts',
+      'Offices in your districts\u00a0·\u00a038',
     );
 
-    const root = draw(fixtures.exploreGridFiltered, EXPANDED);
-    expect(nameOf(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen))).toBe('Filters 2');
-    expect(root.textContent).toContain('Sorted by: easiest');
+    draw(fixtures.exploreGridFiltered, EXPANDED);
+    expect(nameOf(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen))).toBe('Filters 1');
+    // The order is no filter: its own button names it.
+    expect(nameOf(screen.getByTestId(EXPLORE_TEST_IDS.sortOpen))).toBe('Sort: Easiest to win');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-      '38 offices in your districts',
+      'Offices in your districts\u00a0·\u00a038',
     );
     // A desktop shows the grid and the map side by side, with no switch between them.
     expect(screen.queryByTestId(EXPLORE_TEST_IDS.mode)).toBeNull();
@@ -659,9 +654,9 @@ describe('ExploreScreenView', () => {
     for (const entry of sheet.offices.items) {
       expect(within(panel).getByTestId(`explore.map-sheet-${entry.office.id}`)).toBeTruthy();
     }
-    // The panel takes the grid's place; the heading stays above it.
+    // The panel takes the grid's place, and the screen's heading names the place.
     expect(screen.queryByTestId(EXPLORE_TEST_IDS.grid)).toBeNull();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Offices in your districts');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Offices in Fixture County');
     expect(mapAt(EXPANDED[0] / 2)).toBeTruthy();
     const wholeMap = screen.getByRole('button', { name: 'Whole map' });
     expect(wholeMap).toBe(screen.getByTestId('explore.map-sheet-close'));
@@ -913,12 +908,12 @@ describe('ExploreScreenView', () => {
           expect(nativeWords(grid)).toContain('Fixture Candidate Lee');
           expect(nativeWords(grid)).toContain('Fixture Candidate Ortiz');
         } else {
-          // The thumbnail says that someone filed, in the canvas, under a link named by the
-          // filing's alt text.
+          // The thumbnail names the candidate in the canvas, under a link named by the filing's
+          // alt text.
           expect(links.map(nameOf)).toEqual(candidateAltTexts(vm));
           expect(nativeWords(grid)).not.toContain('Fixture Candidate');
           const words = [...grid.querySelectorAll('svg text')].map((text) => text.textContent);
-          expect(words.join(' ')).toContain('Someone filed for');
+          expect(words.join(' ')).toContain('Fixture Candidate Lee');
         }
       }
     }
@@ -1104,13 +1099,25 @@ describe('ExploreScreenView', () => {
     expect(screen.getByRole('alert').textContent).toContain(t('errors:internal'));
   });
 
+  it('says what to search for where the field has room for the whole sentence', () => {
+    const sampleOf = (vm: ExploreViewModel, viewport: readonly [number, number]): string | null => {
+      draw(vm, viewport);
+      const sample = screen.getByTestId(EXPLORE_TEST_IDS.searchField).getAttribute('placeholder');
+      cleanup();
+      return sample;
+    };
+    expect(sampleOf(fixtures.exploreGrid, [1440, 900])).toBe('Offices, places or people');
+    expect(sampleOf(fixtures.exploreVisitor, [820, 1180])).toBe('Offices, places or candidates');
+    expect(sampleOf(fixtures.exploreVisitor, COMPACT)).toBe('Search');
+  });
+
   it('keeps what is typed in the field and tells the view-model', () => {
     const onQueryChange = vi.fn<(text: string) => void>();
     const onFocusChange = vi.fn<(focused: boolean) => void>();
     draw(withSearch(fixtures.exploreGrid, { onQueryChange, onFocusChange }));
     const field = screen.getByTestId<HTMLInputElement>(EXPLORE_TEST_IDS.searchField);
     expect(screen.getByRole('textbox', { name: 'Search offices and places' })).toBe(field);
-    expect(field.getAttribute('placeholder')).toBe('Offices or places');
+    expect(field.getAttribute('placeholder')).toBe('Search');
     act(() => {
       field.focus();
     });
@@ -1128,14 +1135,12 @@ describe('ExploreScreenView', () => {
     const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
     const onCloseFilters = vi.fn<() => void>();
     const onClearFilters = vi.fn<() => void>();
-    const onSelectIssue = vi.fn<(id: string | null) => void>();
     draw(
       withData(fixtures.exploreFiltersOpen, {
         onApplyFilters,
         onPendingFiltersChange,
         onCloseFilters,
         onClearFilters,
-        onSelectIssue,
       }),
     );
     const sheet = screen.getByTestId(EXPLORE_TEST_IDS.filter);
@@ -1147,15 +1152,12 @@ describe('ExploreScreenView', () => {
     ]);
     const apply = screen.getByTestId('explore.filter-apply');
     expect(nameOf(apply)).toBe('Show 38 offices');
-    expect(within(sheet).getAllByText('Offices with no known value are left out.')).toHaveLength(4);
-    expect(screen.getByTestId('explore.sort-opportunity').getAttribute('aria-checked')).toBe(
-      'true',
-    );
     expect(screen.getByTestId('explore.filter-where-mine')).toBeTruthy();
     expect(screen.getByTestId('explore.filter-where-state')).toBeTruthy();
     expect(screen.getByTestId('explore.filter-min-pay-40000').textContent).toBe('$40,000');
-    expect(screen.getByTestId('explore.filter-hours-20').textContent).toBe('Up to 20 hours');
-    expect(screen.getByTestId('explore.filter-deadline-30').textContent).toBe('Within 30 days');
+    expect(screen.getByTestId('explore.filter-deadline-30').textContent).toBe('30 days');
+    expect(within(sheet).getByRole('switch', { name: /^Fits around a job/ })).toBeTruthy();
+    expect(within(sheet).queryByText('Offices with no known value are left out.')).toBeNull();
 
     // A change is kept in the sheet and counted, and applied only by the button.
     fireEvent.click(screen.getByTestId('explore.filter-min-pay-40000'));
@@ -1168,14 +1170,13 @@ describe('ExploreScreenView', () => {
     // A press on the chosen chip leaves it chosen.
     fireEvent.click(screen.getByTestId('explore.filter-min-pay-40000'));
     expect(onPendingFiltersChange).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByTestId('explore.sort-ease'));
-    expect(onPendingFiltersChange).toHaveBeenLastCalledWith({ ...pending, sort: 'ease' });
-    // The issue is the chip row's choice: it is taken at once.
-    fireEvent.click(screen.getByTestId('explore.filter-issue-climate'));
-    expect(onSelectIssue).toHaveBeenLastCalledWith('climate');
+    expect(within(sheet).getByText('Offices with no known value are left out.')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('explore.filter-level-county'));
+    const both = { ...pending, level: 'county' };
+    expect(onPendingFiltersChange).toHaveBeenLastCalledWith(both);
 
     fireEvent.click(apply);
-    expect(onApplyFilters).toHaveBeenCalledExactlyOnceWith({ ...pending, sort: 'ease' });
+    expect(onApplyFilters).toHaveBeenCalledExactlyOnceWith(both);
     expect(onCloseFilters).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByTestId('explore.filter-clear'));
@@ -1185,77 +1186,125 @@ describe('ExploreScreenView', () => {
     );
   });
 
-  it('offers the whole country alone to a viewer with no location', () => {
+  it('asks a person with no location for no place', () => {
     draw(withData(fixtures.exploreFiltersOpen, { hasLocation: false }));
-    expect(screen.getByTestId('explore.filter-where-nation').textContent).toBe('Nationwide');
-    expect(screen.queryByTestId('explore.filter-where-mine')).toBeNull();
-    expect(screen.queryByTestId('explore.filter-where-state')).toBeNull();
+    expect(screen.getByTestId('explore.filter-level')).toBeTruthy();
+    expect(screen.queryByTestId('explore.filter-where')).toBeNull();
   });
 
-  it('applies each change at once from the panel on a desktop', () => {
+  it('applies each change at once from the popover on a wider screen', () => {
+    for (const viewport of [MEDIUM, EXPANDED]) {
+      const onApplyFilters = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
+      const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
+      const onCloseFilters = vi.fn<() => void>();
+      const onOpenFilters = vi.fn<() => void>();
+      const vm = withData(fixtures.exploreFiltersOpen, {
+        onApplyFilters,
+        onPendingFiltersChange,
+        onCloseFilters,
+        onOpenFilters,
+      });
+      draw(vm, viewport);
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen).getAttribute('aria-expanded')).toBe(
+        'true',
+      );
+      fireEvent.click(screen.getByTestId('explore.filter-min-pay-40000'));
+      expect(onApplyFilters).toHaveBeenCalledExactlyOnceWith({
+        ...DEFAULT_EXPLORE_FILTERS,
+        minPayCents: 4000000,
+      });
+      expect(onPendingFiltersChange).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByTestId('explore.filter-fits-day-job'));
+      expect(onApplyFilters).toHaveBeenLastCalledWith({
+        ...DEFAULT_EXPLORE_FILTERS,
+        fitsDayJob: true,
+      });
+      // The foot's button counts the offices and closes the popover: every choice is in force.
+      const apply = screen.getByTestId('explore.filter-apply');
+      expect(nameOf(apply)).toBe('Show 38 offices');
+      fireEvent.click(apply);
+      expect(onCloseFilters).toHaveBeenCalledTimes(1);
+      expect(onApplyFilters).toHaveBeenCalledTimes(2);
+
+      // Closed, the popover is not drawn and the button opens it.
+      draw(withData(vm, { filtersOpen: false }), viewport);
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.filter)).toBeNull();
+      fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen));
+      expect(onOpenFilters).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('a press on the chosen level lets it go', () => {
     const onApplyFilters = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
-    const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
-    const onCloseFilters = vi.fn<() => void>();
-    const onOpenFilters = vi.fn<() => void>();
-    const vm = withData(fixtures.exploreFiltersOpen, {
-      onApplyFilters,
-      onPendingFiltersChange,
-      onCloseFilters,
-      onOpenFilters,
-    });
-    draw(vm, EXPANDED);
-    const panel = screen.getByTestId(EXPLORE_TEST_IDS.filter);
-    // The panel's place is as high as the row of panes, and the panel gives way inside it: a panel
-    // higher than the row would be cut at the screen's foot with its lower sections out of reach.
-    expect(panel.parentElement?.style.alignSelf).toBe('stretch');
-    expect(panel.style.flexShrink).toBe('1');
-    expect(screen.queryByTestId('explore.filter-apply')).toBeNull();
-    expect(within(panel).getByTestId('explore.filter-clear')).toBeTruthy();
-    fireEvent.click(screen.getByTestId('explore.filter-min-pay-40000'));
-    expect(onApplyFilters).toHaveBeenCalledExactlyOnceWith({
+    draw(withData(fixtures.exploreFiltersSet, { onApplyFilters }), EXPANDED);
+    const county = screen.getByTestId('explore.filter-level-county');
+    expect(county.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(county);
+    expect(onApplyFilters).toHaveBeenLastCalledWith({
       ...DEFAULT_EXPLORE_FILTERS,
       minPayCents: 4000000,
     });
-    expect(onPendingFiltersChange).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByTestId('explore.filter-fits-day-job'));
-    expect(onApplyFilters).toHaveBeenLastCalledWith({
-      ...DEFAULT_EXPLORE_FILTERS,
-      fitsDayJob: true,
-    });
-    // The button that opened the panel closes it, and so does Escape.
-    fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen));
-    expect(onCloseFilters).toHaveBeenCalledTimes(1);
-    expect(onOpenFilters).not.toHaveBeenCalled();
-    act(() => {
-      linksFake.emitKey({
-        key: 'Escape',
-        altKey: false,
-        ctrlKey: false,
-        metaKey: false,
-        inTextField: false,
-        preventDefault: () => undefined,
-      });
-    });
-    expect(onCloseFilters).toHaveBeenCalledTimes(2);
-
-    // Closed, the panel is not drawn and the button opens it.
-    draw(withData(vm, { filtersOpen: false }), EXPANDED);
-    expect(screen.queryByTestId(EXPLORE_TEST_IDS.filter)).toBeNull();
-    fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen));
-    expect(onOpenFilters).toHaveBeenCalledTimes(1);
   });
 
-  it('switches modes at compact and medium only', () => {
-    for (const viewport of [COMPACT, MEDIUM]) {
-      draw(fixtures.exploreGrid, viewport);
-      expect(screen.getByTestId('explore.mode-grid'), String(viewport[0])).toBeTruthy();
-      expect(screen.getByTestId('explore.mode-map'), String(viewport[0])).toBeTruthy();
+  it('shows the kinds chosen, one at least, and offices alone under a filter on offices', () => {
+    const onApplyFilters = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
+    draw(withData(fixtures.exploreFiltersOpen, { onApplyFilters }), EXPANDED);
+    const kind = (id: string): HTMLElement => screen.getByTestId(`explore.filter-show-${id}`);
+    for (const id of ['office', 'candidate', 'post']) {
+      expect(kind(id).getAttribute('aria-checked'), id).toBe('true');
     }
-    // A desktop shows the grid beside the map, so there is nothing to switch.
-    draw(fixtures.exploreGrid, EXPANDED);
-    expect(screen.queryByTestId('explore.mode-grid')).toBeNull();
-    expect(screen.queryByTestId('explore.mode-map')).toBeNull();
-    expect(screen.queryByTestId(EXPLORE_TEST_IDS.mode)).toBeNull();
+    fireEvent.click(kind('candidate'));
+    expect(onApplyFilters).toHaveBeenLastCalledWith({
+      ...DEFAULT_EXPLORE_FILTERS,
+      show: { office: true, candidate: false, post: true },
+    });
+    const only = { office: false, candidate: false, post: true };
+    draw(
+      withData(fixtures.exploreFiltersOpen, {
+        onApplyFilters,
+        filters: { ...DEFAULT_EXPLORE_FILTERS, show: only },
+      }),
+      EXPANDED,
+    );
+    onApplyFilters.mockClear();
+    fireEvent.click(kind('post'));
+    expect(onApplyFilters).not.toHaveBeenCalled();
+    expect(nameOf(screen.getByTestId('explore.filter-apply'))).toBe('Done');
+
+    draw(fixtures.exploreFiltersSet, EXPANDED);
+    expect(kind('office').getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByTestId('explore.filter-show-candidate')).toBeNull();
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.filter).textContent).toContain(
+      'Filters and sort are for offices.',
+    );
+  });
+
+  it('switches between the grid and the map on a phone alone', () => {
+    draw(fixtures.exploreGrid, COMPACT);
+    expect(screen.getByTestId('explore.mode-grid')).toBeTruthy();
+    expect(screen.getByTestId('explore.mode-map')).toBeTruthy();
+    // A wider screen shows the grid and the map together, so there is nothing to switch.
+    for (const viewport of [MEDIUM, EXPANDED]) {
+      draw(fixtures.exploreGrid, viewport);
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.mode), String(viewport[0])).toBeNull();
+      expect(mapAt(viewport[0] / 2), String(viewport[0])).toBeTruthy();
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.grid), String(viewport[0])).toBeTruthy();
+    }
+  });
+
+  it('on a tablet the map stands over the grid, and a chosen place takes the grid’s room', () => {
+    draw(fixtures.exploreGrid, MEDIUM);
+    expect(
+      before(
+        screen.getByTestId(EXPLORE_TEST_IDS.mapStatus),
+        screen.getByTestId(EXPLORE_TEST_IDS.resultsSentence),
+      ),
+    ).toBe(true);
+    draw(fixtures.exploreMapSelected, MEDIUM);
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.mapSheet)).toBeTruthy();
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.grid)).toBeNull();
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.mapStatus)).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Offices in Fixture County');
   });
 
   it('names the filters button at expanded', () => {
@@ -1268,24 +1317,6 @@ describe('ExploreScreenView', () => {
     const button = screen.getByTestId(EXPLORE_TEST_IDS.filterOpen);
     expect(nativeWords(button)).toBe('');
     expect(button.getAttribute('aria-label')).toBe(t('explore:filters.button'));
-  });
-
-  it('opens the filters as a panel at expanded', () => {
-    draw(fixtures.exploreFiltersOpen, EXPANDED);
-    expect(screen.getByTestId('explore.filter-clear')).toBeTruthy();
-    expect(screen.queryByTestId('explore.filter-apply')).toBeNull();
-    expect(screen.queryByRole('dialog')).toBeNull();
-    // The panel stands between the top row and the results, in the order the page reads.
-    const panel = screen.getByTestId(EXPLORE_TEST_IDS.filter);
-    expect(before(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen), panel)).toBe(true);
-    expect(before(panel, screen.getByTestId(EXPLORE_TEST_IDS.resultsSentence))).toBe(true);
-
-    draw(fixtures.exploreFiltersOpen, MEDIUM);
-    // On a tablet the same filters are a dialog, with the button that applies them.
-    const dialog = screen.getByTestId(EXPLORE_TEST_IDS.filter);
-    expect(dialog.getAttribute('role')).toBe('dialog');
-    expect(within(dialog).getByTestId('explore.filter-apply')).toBeTruthy();
-    expect(within(dialog).getByTestId('explore.filter-clear')).toBeTruthy();
   });
 
   it('puts a selected place in the results column at expanded', () => {
@@ -1397,6 +1428,20 @@ describe('ExploreScreenView', () => {
       expect(wideButton().getAttribute('aria-label')).toBe('Wider map');
     });
 
+    it.each([false, true])(
+      'the panel fades in, and stands at once under reduced motion: %s',
+      async (reducedMotion) => {
+        draw(readyOf(fixtures.exploreMapSelected), EXPANDED, { reducedMotion });
+        mapAt(EXPANDED[0] / 2);
+        fireEvent.click(wideButton());
+        const panel = screen.getByTestId(EXPLORE_TEST_IDS.mapSidePanel);
+        expect(panel.style.opacity).toBe(reducedMotion ? '1' : '0');
+        await waitFor(() => {
+          expect(panel.style.opacity).toBe('1');
+        });
+      },
+    );
+
     it('Escape closes a selected place beside the list as well', () => {
       const onClose = vi.fn<() => void>();
       const ready = readyOf(fixtures.exploreMapSelected);
@@ -1407,154 +1452,191 @@ describe('ExploreScreenView', () => {
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 
-    it('leaves the key to the filter panel while that is open', () => {
-      const onCloseFilters = vi.fn<() => void>();
-      draw(fixtures.exploreMap, EXPANDED);
-      mapAt(EXPANDED[0] / 2);
+    it('is offered where a list stands with the map: on a tablet and a desktop', () => {
+      draw(fixtures.exploreMap, COMPACT);
+      mapAt(COMPACT[0]);
+      expect(screen.queryByTestId('explore.map-wide')).toBeNull();
+      draw(fixtures.exploreMap, MEDIUM);
+      mapAt(MEDIUM[0]);
       fireEvent.click(wideButton());
-      draw(withData(fixtures.exploreMap, { filtersOpen: true, onCloseFilters }), EXPANDED);
-      mapAt(EXPANDED[0] / 2);
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.grid)).toBeNull();
+      expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
       escape();
-      expect(onCloseFilters).toHaveBeenCalledTimes(1);
-      expect(wideButton().getAttribute('aria-label')).toBe('Show the list');
-    });
-
-    it('is offered only where a list stands beside the map', () => {
-      for (const viewport of [COMPACT, MEDIUM]) {
-        draw(fixtures.exploreMap, viewport);
-        mapAt(viewport[0]);
-        expect(screen.queryByTestId('explore.map-wide'), String(viewport[0])).toBeNull();
-      }
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.grid)).toBeTruthy();
     });
   });
 
-  it('three sort chips', () => {
-    draw(fixtures.exploreGrid);
-    const row = screen.getByTestId(EXPLORE_TEST_IDS.sortChips);
-    const chips = within(row).getAllByRole('radio');
-    expect(chips.map((chip) => chip.textContent)).toEqual([
-      'Easiest',
-      'Most impact on my issues',
-      'Most pay',
-    ]);
-    expect(chips.map((chip) => chip.getAttribute('data-testid'))).toEqual([
-      'explore.sort-chip-ease',
-      'explore.sort-chip-impact',
-      'explore.sort-chip-pay',
-    ]);
-    // One group named for what it sets, with no chip chosen in the default order.
-    expect(row.getAttribute('role')).toBe('radiogroup');
-    expect(row.getAttribute('aria-label')).toBe('Sort by');
-    expect(chips.map((chip) => chip.getAttribute('aria-checked'))).toEqual([
-      'false',
-      'false',
-      'false',
-    ]);
-    // The row stands under the issue chips and over the results bar.
-    const issues = screen.getByTestId(EXPLORE_TEST_IDS.chips);
-    const sentence = screen.getByTestId(EXPLORE_TEST_IDS.resultsSentence);
-    expect(before(issues, row)).toBe(true);
-    expect(before(row, sentence)).toBe(true);
-    // A chip is a plain chip: it carries no issue tile and no color of Run.
-    for (const chip of chips) {
-      expect(chip.querySelector('svg')).toBeNull();
-    }
-    // The map has no order to change: its screen draws no sort chip.
-    draw(fixtures.exploreMap);
-    expect(screen.queryByTestId(EXPLORE_TEST_IDS.sortChips)).toBeNull();
-  });
+  describe('sort', () => {
+    const open = (): HTMLElement => {
+      fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.sortOpen));
+      return screen.getByTestId(EXPLORE_TEST_IDS.sort);
+    };
 
-  it('choosing a chip sorts and names the sort', () => {
-    const onSelect = vi.fn<(sort: 'ease' | 'impact' | 'pay') => void>();
-    draw(withData(fixtures.exploreGrid, { sortChip: { selected: null, onSelect } }));
-    fireEvent.click(screen.getByTestId('explore.sort-chip-ease'));
-    expect(onSelect).toHaveBeenLastCalledWith('ease');
-    fireEvent.click(screen.getByTestId('explore.sort-chip-impact'));
-    expect(onSelect).toHaveBeenLastCalledWith('impact');
-    fireEvent.click(screen.getByTestId('explore.sort-chip-pay'));
-    expect(onSelect).toHaveBeenLastCalledWith('pay');
-    expect(onSelect).toHaveBeenCalledTimes(3);
-
-    // Each sorted grid shows its chip chosen, and every office the unsorted list holds.
-    const cases = [
-      [fixtures.exploreSortEasiest, 'ease', 'Sorted by: easiest'],
-      [fixtures.exploreSortImpact, 'impact', 'Sorted by: most impact on your issues'],
-      [fixtures.exploreSortPay, 'pay', 'Sorted by: most pay'],
-    ] as const;
-    for (const [vm, sort, line] of cases) {
-      const ready = readyOf(vm);
-      expect(ready.data.filters.sort).toBe(sort);
-      draw(vm);
-      for (const each of ['ease', 'impact', 'pay'] as const) {
-        expect(
-          screen.getByTestId(`explore.sort-chip-${each}`).getAttribute('aria-checked'),
-          `${sort} ${each}`,
-        ).toBe(String(each === sort));
+    it('its button names the order in force and opens the orders, one of them chosen', () => {
+      for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+        const onSelectSort = vi.fn<(sort: string) => void>();
+        draw(withData(fixtures.exploreGrid, { onSelectSort }), viewport);
+        const button = screen.getByTestId(EXPLORE_TEST_IDS.sortOpen);
+        expect(nameOf(button)).toBe('Sort: Opportunity');
+        expect(button.getAttribute('aria-expanded')).toBe('false');
+        const menu = open();
+        expect(button.getAttribute('aria-expanded')).toBe('true');
+        const orders = within(menu).getAllByRole('radio');
+        expect(orders.map((order) => order.textContent)).toEqual([
+          'Opportunity',
+          'Easiest to win',
+          'Most impact on my issues',
+          'Most pay',
+          'Filing closes soonest',
+        ]);
+        expect(orders.map((order) => order.getAttribute('aria-checked'))).toEqual([
+          'true',
+          'false',
+          'false',
+          'false',
+          'false',
+        ]);
+        // One stop for Tab: the arrows move inside.
+        expect(orders.filter((order) => order.tabIndex === 0)).toHaveLength(1);
+        fireEvent.click(screen.getByTestId('explore.sort-pay'));
+        expect(onSelectSort).toHaveBeenCalledExactlyOnceWith('pay');
+        expect(button.getAttribute('aria-expanded')).toBe('false');
       }
-      // A sort changes the order and never the offices: no filter is counted.
-      expect(ready.data.activeFilterCount, sort).toBeLessThanOrEqual(1);
-      expect(ready.data.grid.items.length, sort).toBeGreaterThan(0);
-      // The chosen chip, pressed again, asks for the same sort: the view-model gives the default back.
-      const again = vi.fn<(sort: 'ease' | 'impact' | 'pay') => void>();
-      draw(withData(vm, { sortChip: { selected: sort, onSelect: again } }));
-      fireEvent.click(screen.getByTestId(`explore.sort-chip-${sort}`));
-      expect(again).toHaveBeenCalledExactlyOnceWith(sort);
-      // A desktop names the sort beside the scope sentence.
-      const wide = draw(vm, EXPANDED);
-      expect(within(wide).getByText(line), sort).toBeTruthy();
-    }
-    expect(
-      within(draw(fixtures.exploreGrid, EXPANDED)).getByText('Sorted by opportunity'),
-    ).toBeTruthy();
+    });
+
+    it('the arrows move through the orders and choose nothing', () => {
+      const onSelectSort = vi.fn<(sort: string) => void>();
+      draw(withData(fixtures.exploreGrid, { onSelectSort }), EXPANDED);
+      const menu = open();
+      const [first, second] = within(menu).getAllByRole('radio');
+      first?.focus();
+      fireEvent.keyDown(first ?? menu, { key: 'ArrowDown' });
+      expect(document.activeElement).toBe(second);
+      expect(onSelectSort).not.toHaveBeenCalled();
+    });
+
+    it('a sorted grid names its order and counts no filter', () => {
+      for (const [vm, words] of [
+        [fixtures.exploreSortEasiest, 'Sort: Easiest to win'],
+        [fixtures.exploreSortImpact, 'Sort: Most impact on my issues'],
+        [fixtures.exploreSortPay, 'Sort: Most pay'],
+        // With no issues of their own it is the impact of an issue alone.
+        [fixtures.exploreSortImpactNoIssues, 'Sort: Most impact'],
+      ] as const) {
+        draw(vm, EXPANDED);
+        expect(nameOf(screen.getByTestId(EXPLORE_TEST_IDS.sortOpen))).toBe(words);
+        expect(nameOf(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen))).toBe('Filters');
+      }
+    });
+
+    it('a visitor is offered no order by issues they do not have', () => {
+      draw(fixtures.exploreVisitor);
+      const menu = open();
+      expect(within(menu).getAllByRole('radio')).toHaveLength(4);
+      expect(screen.queryByTestId('explore.sort-impact')).toBeNull();
+    });
   });
 
-  it('the chip and the sheet agree', () => {
-    // The sheet's radios and the chips read the one sort.
-    for (const sort of ['ease', 'impact', 'pay'] as const) {
-      const sorted = withData(fixtures.exploreFiltersOpen, {
-        filters: { ...DEFAULT_EXPLORE_FILTERS, sort },
-        sortChip: { selected: sort, onSelect: () => undefined },
-      });
-      draw(sorted);
-      expect(screen.getByTestId(`explore.sort-${sort}`).getAttribute('aria-checked'), sort).toBe(
-        'true',
+  describe('for a visitor', () => {
+    it('asks for a ZIP code above the grid, and says what is wrong with one', () => {
+      for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+        const onSubmit = vi.fn((text: string) => text === '00000');
+        const ready = readyOf(fixtures.exploreVisitor);
+        const { visitor } = ready.data;
+        if (visitor === null) throw new Error('the fixture has no visitor');
+        draw(
+          withData(ready, { visitor: { ...visitor, zip: { ...visitor.zip, onSubmit } } }),
+          viewport,
+        );
+        gridAt(viewport[0]);
+        expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+          'Offices across the country',
+        );
+        const field = screen.getByLabelText('ZIP code', { selector: 'input' });
+        fireEvent.change(field, { target: { value: '12' } });
+        fireEvent.keyDown(field, { key: 'Enter' });
+        expect(onSubmit).toHaveBeenLastCalledWith('12');
+        expect(screen.getByText('Enter a five-digit ZIP code.')).toBeTruthy();
+        fireEvent.change(field, { target: { value: '00000' } });
+        expect(screen.queryByText('Enter a five-digit ZIP code.')).toBeNull();
+        fireEvent.keyDown(field, { key: 'Enter' });
+        expect(onSubmit).toHaveBeenLastCalledWith('00000');
+      }
+    });
+
+    it('says how many offices cover the ZIP code, that it is not exact, and the way on', () => {
+      for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+        const onClear = vi.fn<() => void>();
+        const ready = readyOf(fixtures.exploreVisitorZip);
+        const { visitor } = ready.data;
+        if (visitor === null) throw new Error('the fixture has no visitor');
+        draw(
+          withData(ready, { visitor: { ...visitor, zip: { ...visitor.zip, onClear } } }),
+          viewport,
+        );
+        gridAt(viewport[0]);
+        const card = screen.getByTestId(EXPLORE_TEST_IDS.zipCard);
+        expect(card.textContent).toContain('38 elected offices cover');
+        fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.zipClear));
+        expect(onClear).toHaveBeenCalledTimes(1);
+        fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.zipSignUp));
+        expect(routerCalls.at(-1)?.path).toBe('/sign-in?next=%2Fexplore');
+      }
+    });
+
+    it('says that a ZIP code is not held, or could not be looked up', () => {
+      draw(fixtures.exploreVisitorZipUnknown);
+      gridAt(COMPACT[0]);
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.zipCard).textContent).toContain('00000');
+      draw(fixtures.exploreVisitorZipFailed);
+      gridAt(COMPACT[0]);
+      expect(screen.getByText(t('common:ui.zip.failed'))).toBeTruthy();
+    });
+
+    it('starts from all issues', () => {
+      draw(fixtures.exploreVisitor);
+      expect(screen.getByTestId('explore.issue-chip-mine').textContent).toBe('All issues');
+    });
+
+    it('the end of the list says there is more with an account', () => {
+      draw(fixtures.exploreVisitorListEnd);
+      gridAt(COMPACT[0]);
+      fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.listEndSignUp));
+      expect(routerCalls.at(-1)?.path).toBe('/sign-in?next=%2Fexplore');
+      draw(fixtures.exploreGrid);
+      gridAt(COMPACT[0]);
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.listEnd)).toBeNull();
+    });
+
+    it('the day’s last read keeps what was read and offers the way on, with no retry', () => {
+      draw(fixtures.exploreVisitorDailyLimit);
+      const grid = gridAt(COMPACT[0]);
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.limit)).toBeTruthy();
+      expect(within(grid).getAllByRole('link').length).toBeGreaterThan(10);
+      expect(within(grid).queryByRole('button', { name: t('common:device.tryAgain') })).toBeNull();
+      fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.limitSignUp));
+      expect(routerCalls.at(-1)?.path).toBe('/sign-in?next=%2Fexplore');
+    });
+
+    it('a day with nothing left to read says so in place of an error', () => {
+      setSessionPresence('absent');
+      noteDailyLimit(new ApiError('daily_limit_reached'));
+      draw(fixtures.exploreDailyLimit);
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+        t('common:ui.dailyLimit.visitorTitle'),
       );
-      expect(
-        screen.getByTestId(`explore.sort-chip-${sort}`).getAttribute('aria-checked'),
-        sort,
-      ).toBe('true');
-    }
-    // The sheet words the three sorts as the chips do.
-    const words = (id: string): string => screen.getByTestId(id).textContent;
-    expect(words('explore.sort-ease')).toBe(words('explore.sort-chip-ease'));
-    expect(words('explore.sort-impact')).toBe(words('explore.sort-chip-impact'));
-    expect(words('explore.sort-pay')).toBe(words('explore.sort-chip-pay'));
-    // A sort only the sheet offers leaves every chip unchosen.
-    draw(
-      withData(fixtures.exploreFiltersOpen, {
-        filters: { ...DEFAULT_EXPLORE_FILTERS, sort: 'deadline' },
-        sortChip: { selected: null, onSelect: () => undefined },
-      }),
-    );
-    expect(screen.getByTestId('explore.sort-deadline').getAttribute('aria-checked')).toBe('true');
-    for (const sort of ['ease', 'impact', 'pay'] as const) {
-      expect(
-        screen.getByTestId(`explore.sort-chip-${sort}`).getAttribute('aria-checked'),
-        sort,
-      ).toBe('false');
-    }
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.retry)).toBeNull();
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.limitSignUp)).toBeTruthy();
+    });
   });
 
-  it('no issues: Most impact', () => {
-    draw(fixtures.exploreSortImpactNoIssues);
-    const chip = screen.getByTestId('explore.sort-chip-impact');
-    expect(chip.textContent).toBe('Most impact');
-    expect(chip.getAttribute('aria-checked')).toBe('true');
-    // With issues of the viewer's own, the chip names them.
-    draw(fixtures.exploreSortImpact);
-    expect(screen.getByTestId('explore.sort-chip-impact').textContent).toBe(
-      'Most impact on my issues',
+  it('too many requests are said above what was read', () => {
+    draw(fixtures.exploreRateLimited);
+    const grid = gridAt(COMPACT[0]);
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.limit).textContent).toContain(
+      t('explore:rateLimited'),
     );
+    expect(within(grid).getAllByRole('link').length).toBeGreaterThan(10);
   });
 
   it('says what is not known, never a guess', () => {

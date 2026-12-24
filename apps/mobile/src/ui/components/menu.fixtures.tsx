@@ -70,6 +70,24 @@ export const STATES = {
     ],
     testID: 'gallery.menu-long-label',
   },
+  // The account menu's form: round rows in a margin, and a choice named at the end of its row.
+  panel: {
+    ...MENU,
+    label: 'Account',
+    form: 'panel',
+    items: [
+      { id: 'profile', label: 'Profile', icon: 'profile', onSelect: select },
+      {
+        id: 'appearance',
+        label: 'Appearance',
+        icon: 'moon',
+        value: 'Match my device',
+        onSelect: select,
+      },
+      { id: 'log-out', label: 'Log out', icon: 'logOut', onSelect: select },
+    ],
+    testID: 'gallery.menu-panel',
+  },
 } as const satisfies Readonly<Record<string, MenuProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};

@@ -223,8 +223,9 @@ describe('SettingsAccountScreenView', () => {
       expect(within(sheet).queryByRole('button', { name: 'Close' }), String(width)).toBeNull();
       // The screen stays behind the dialog, under its own heading.
       expect(
-        within(screen.getByTestId('settings.account')).getByRole('heading', { level: 1 })
-          .textContent,
+        within(screen.getByTestId('settings.account')).getByRole('heading', {
+          name: 'Email and sign-in',
+        }).textContent,
         String(width),
       ).toBe('Email and sign-in');
     }

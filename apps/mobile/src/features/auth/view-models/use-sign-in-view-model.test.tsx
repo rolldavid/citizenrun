@@ -8,6 +8,7 @@ import { readMeFromCache } from '@/features/system';
 import { markNavigationReady, peekRememberedNext, resetNavigationState } from '@/lib/navigation';
 import { askForAccount, takePendingAction } from '@/lib/pending-action';
 import { getSessionPresence, resetSessionPresence } from '@/lib/session-state';
+import { rememberSignUpMethod, takeSignUpMethod } from '@/lib/sign-up-request';
 import { fixtureMe, fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
 import type { ProviderButtonAppearance } from '@/platform/auth';
 import { queryClient } from '@/platform/query-client';
@@ -19,7 +20,7 @@ import { queryClientFake } from '@/test/platform/query-client';
 import { sessionFake } from '@/test/platform/session';
 import { storageFake } from '@/test/platform/storage';
 import { renderHookWithClient } from '@/test/render-hook';
-import { resetRouterMock, routerCalls } from '@/test/router-mock';
+import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
 
 import type { SignInViewModel } from './sign-in.types';
 import { useSignInViewModel } from './use-sign-in-view-model';
@@ -132,9 +133,6 @@ function render(next: string | null = null): Hook {
 
 /** From the methods to a submitted code. */
 async function submitCode(hook: Hook): Promise<void> {
-  act(() => {
-    hook.result.current.onChooseEmail();
-  });
   act(() => {
     hook.result.current.email.onSubmit(` ${EMAIL.toUpperCase()} `);
   });
@@ -449,6 +447,8 @@ describe('useSignInViewModel', () => {
     act(() => {
       hook.result.current.onBack();
     });
+    // The welcome address draws this same screen, so the refusal is gone from it too.
+    expect(hook.result.current.blocked).toBeNull();
     expect(routerCalls).toEqual([{ op: 'replace', path: '/welcome' }]);
   });
 
@@ -580,9 +580,6 @@ describe('useSignInViewModel', () => {
     });
     const hook = render();
     act(() => {
-      hook.result.current.onChooseEmail();
-    });
-    act(() => {
       hook.result.current.email.onSubmit(EMAIL);
     });
     await reachStage(hook, 'code');
@@ -601,9 +598,6 @@ describe('useSignInViewModel', () => {
 
   it('sends one request for two presses of Resend in one tick', async () => {
     const hook = render();
-    act(() => {
-      hook.result.current.onChooseEmail();
-    });
     act(() => {
       hook.result.current.email.onSubmit(EMAIL);
     });
@@ -629,9 +623,6 @@ describe('useSignInViewModel', () => {
     answers({ start: json(200, { ...START, resendAvailableAt: '2999-01-01T00:00:00.000Z' }) });
     const hook = render();
     act(() => {
-      hook.result.current.onChooseEmail();
-    });
-    act(() => {
       hook.result.current.email.onSubmit(EMAIL);
     });
     await reachStage(hook, 'code');
@@ -643,9 +634,6 @@ describe('useSignInViewModel', () => {
 
   it('refuses a malformed address without a request', () => {
     const hook = render();
-    act(() => {
-      hook.result.current.onChooseEmail();
-    });
     act(() => {
       hook.result.current.email.onSubmit('not an email');
     });
@@ -661,21 +649,41 @@ describe('useSignInViewModel', () => {
     const hook = render();
     expect(hook.result.current.offline).toBe(true);
     act(() => {
-      hook.result.current.onChooseEmail();
-    });
-    act(() => {
       hook.result.current.email.onSubmit(EMAIL);
     });
     expect(hook.result.current.email.status).toBe('idle');
     expect(requests('/v1/auth/email/start')).toEqual([]);
   });
 
-  it('leaves for the welcome screen from the methods', () => {
+  it('leaves the first screen the way the person came, and only where there is a way', () => {
+    const alone = render('/settings');
+    expect(alone.result.current.canLeave).toBe(false);
+    alone.unmount();
+    setCanGoBack(true);
     const hook = render('/settings');
+    expect(hook.result.current.canLeave).toBe(true);
     act(() => {
       hook.result.current.onBack();
     });
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/welcome?next=%2Fsettings' }]);
+    expect(routerCalls).toEqual([{ op: 'back', path: null }]);
+  });
+
+  describe('the way in chosen in the sign-up prompt', () => {
+    it.each(['email', 'apple', 'google'] as const)('%s is honoured, once', (method) => {
+      rememberSignUpMethod(method);
+      const hook = render();
+      expect(hook.result.current.chosenMethod).toBe(method);
+      // Kept for as long as the screen is open, and gone for the next one.
+      hook.rerender(undefined);
+      expect(hook.result.current.chosenMethod).toBe(method);
+      hook.unmount();
+      expect(takeSignUpMethod()).toBeNull();
+      expect(render().result.current.chosenMethod).toBeNull();
+    });
+
+    it('is none where the person came by themselves', () => {
+      expect(render().result.current.chosenMethod).toBeNull();
+    });
   });
 
   it('goes back one stage at a time', async () => {
@@ -684,10 +692,6 @@ describe('useSignInViewModel', () => {
     await waitFor(() => {
       expect(getSessionPresence()).toBe('present');
     });
-    act(() => {
-      hook.result.current.onBack();
-    });
-    expect(hook.result.current.stage).toBe('email');
     act(() => {
       hook.result.current.onBack();
     });
@@ -728,6 +732,11 @@ describe('useSignInViewModel', () => {
       authFake.emitGoogle({ kind: 'token', idToken: 'fixture-id-token' });
     });
     expect(screen.vm().providersBusy).toBe(true);
+    // One way in at a time: no code is asked for while the provider's answer is on its way.
+    act(() => {
+      screen.vm().email.onSubmit(EMAIL);
+    });
+    expect(requests('/v1/auth/email/start')).toEqual([]);
     await waitFor(() => {
       expect(screen.vm().stage).toBe('agreements');
     });

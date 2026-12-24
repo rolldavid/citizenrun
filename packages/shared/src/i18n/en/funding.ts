@@ -266,7 +266,16 @@ export const funding = {
   ui: {
     section: { title: 'Funding', method: 'How this is counted' },
     screen: { title: 'Funding' },
-    entry: { title: 'Funding', subtitle: 'Committee money as filed, each row with its filing.' },
+    lead: {
+      raised: 'Raised, {{cycle}}',
+      contributions: 'Contributions reported',
+      fromCommittees: 'From committees',
+      fromIndividuals: 'From individuals',
+      ofTotal: '{{percent}} of the total',
+      donors_one: '{{count, number}} donor',
+      donors_other: '{{count, number}} donors',
+      largestFirst: 'Committees, largest first',
+    },
     group: {
       campaign: "Committees' own contributions to the campaign",
       earmarked: "Individuals' contributions earmarked through a committee",

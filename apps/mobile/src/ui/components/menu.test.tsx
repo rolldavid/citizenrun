@@ -38,7 +38,14 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['otherPost', 'ownPost', 'noIcons', 'sevenItems', 'longLabel'] as const;
+const STATE_NAMES = [
+  'otherPost',
+  'ownPost',
+  'noIcons',
+  'sevenItems',
+  'longLabel',
+  'panel',
+] as const;
 
 const ALL: Readonly<Record<StateName, MenuProps>> = STATES;
 
@@ -120,11 +127,11 @@ describe('Menu', () => {
           const props = ALL[state];
           const menu = draw(props, at, { theme });
           const name = `${state} ${theme} ${String(at[0])}`;
-          expect(menu.getAttribute('aria-label'), name).toBe('Post actions');
+          expect(menu.getAttribute('aria-label'), name).toBe(STATES[state].label);
           expect(
             rows().map((row) => row.textContent),
             name,
-          ).toEqual(props.items.map((item) => item.label));
+          ).toEqual(props.items.map((item) => item.label + (item.value ?? '')));
           for (const [index, item] of props.items.entries()) {
             const row = rows()[index];
             const label = row === undefined ? null : within(row).getByText(item.label);
@@ -133,7 +140,10 @@ describe('Menu', () => {
               written(item.destructive === true ? color[theme].danger : color[theme].text),
             );
             expect(parseFloat(label?.style.fontSize ?? ''), name).toBe(
-              typography.body.style.fontSize,
+              // The panel is a popover's form; on a phone every menu is a sheet of body rows.
+              props.form === 'panel' && at === EXPANDED
+                ? typography.label.style.fontSize
+                : typography.body.style.fontSize,
             );
             // An icon only where the action has one.
             expect(row?.querySelector('svg') !== null, name).toBe(item.icon !== undefined);
@@ -171,9 +181,12 @@ describe('Menu', () => {
   it('has a label and a role', () => {
     for (const state of STATE_NAMES) {
       const menu = draw(ALL[state]);
-      expect(screen.getByRole('menu', { name: 'Post actions' }), state).toBe(menu);
+      expect(screen.getByRole('menu', { name: STATES[state].label }), state).toBe(menu);
       for (const [index, item] of ALL[state].items.entries()) {
-        expect(rows()[index]?.getAttribute('aria-label'), state).toBe(item.label);
+        // A choice named at the end of the row is part of the row's name.
+        expect(rows()[index]?.getAttribute('aria-label'), state).toBe(
+          item.value === undefined ? item.label : `${item.label}, ${item.value}`,
+        );
       }
     }
   });

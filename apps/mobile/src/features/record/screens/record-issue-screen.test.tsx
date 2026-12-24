@@ -418,6 +418,11 @@ describe('RecordIssueScreenView', () => {
     for (const node of root.querySelectorAll<HTMLElement>('[dir="auto"]')) {
       if (node.style.fontFamily === '') continue;
       const s = styleOf(node);
+      if (/^[\d,]+ of [\d,]+$/u.test(node.textContent)) {
+        // The topic's counts are the one figure set in number type.
+        expect(stylesOf(['numeralHeading']), node.textContent).toContain(s);
+        continue;
+      }
       expect(allowed, node.textContent).toContain(s);
       expect(numerals, node.textContent).not.toContain(s);
     }

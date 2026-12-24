@@ -20,6 +20,7 @@ import { CloseIcon } from './close';
 import { CoinsIcon } from './coins';
 import { CollapseIcon } from './collapse';
 import { CommentIcon } from './comment';
+import { DocIcon } from './doc';
 import type { IconComponent } from './draw';
 import { EditIcon } from './edit';
 import { ErrorIcon } from './error';
@@ -35,6 +36,7 @@ import { HomeIcon } from './home';
 import { HomeFilledIcon } from './home-filled';
 import { ImageIcon } from './image';
 import { InfoIcon } from './info';
+import { KeyIcon } from './key';
 import { LayersIcon } from './layers';
 import { LinkIcon } from './link';
 import { LockIcon } from './lock';
@@ -70,6 +72,12 @@ import { TrashIcon } from './trash';
 import { TurnLeftIcon } from './turn-left';
 import { TurnRightIcon } from './turn-right';
 import { WarningIcon } from './warning';
+import { SortIcon } from './sort';
+import { LogOutIcon } from './log-out';
+import { MoonIcon } from './moon';
+import { ExternalIcon } from './external';
+import { HelpIcon } from './help';
+import { VolunteerIcon } from './volunteer';
 
 /** The interface icons of C-Icon, in the order of its set: every icon is project-owned SVG (D-160). */
 export const ICONS = {
@@ -101,6 +109,7 @@ export const ICONS = {
   back: BackIcon,
   chevronRight: ChevronRightIcon,
   chevronDown: ChevronDownIcon,
+  chevronUp: ChevronUpIcon,
   more: MoreIcon,
   close: CloseIcon,
   check: CheckIcon,
@@ -110,9 +119,15 @@ export const ICONS = {
   search: SearchIcon,
   filter: FilterIcon,
   settings: SettingsIcon,
+  sort: SortIcon,
+  moon: MoonIcon,
+  logOut: LogOutIcon,
+  external: ExternalIcon,
   edit: EditIcon,
   trash: TrashIcon,
   lock: LockIcon,
+  key: KeyIcon,
+  doc: DocIcon,
   link: LinkIcon,
   tag: TagIcon,
   camera: CameraIcon,
@@ -126,7 +141,6 @@ export const ICONS = {
   turnLeft: TurnLeftIcon,
   turnRight: TurnRightIcon,
   slides: SlidesIcon,
-  chevronUp: ChevronUpIcon,
   arrowLeft: ArrowLeftIcon,
   // Map and places
   map: MapIcon,
@@ -144,6 +158,8 @@ export const ICONS = {
   people: PeopleIcon,
   // Status and safety
   info: InfoIcon,
+  help: HelpIcon,
+  volunteer: VolunteerIcon,
   warning: WarningIcon,
   error: ErrorIcon,
   report: ReportIcon,

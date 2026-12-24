@@ -39,6 +39,8 @@ export type ActionRowProps =
       kind: 'office';
       /** 'row' (default): under a card, in a sheet. 'sticky': the office page's bar. 'stacked': the desktop action card. */
       layout?: 'row' | 'sticky' | 'stacked';
+      /** 'sticky' only: room past the gutter at each side, where the bar is wider than the page's content. */
+      sideRoom?: number;
       run: RunSlot;
       following: boolean;
       bookmarked: boolean;
@@ -226,8 +228,8 @@ function RunControl({ run, layout, onRun, testID }: RunControlProps): JSX.Elemen
   // The name holds the long form whatever the button shows.
   const name = t('ui.actions.runLong');
   const short = t('ui.actions.run');
-  // The office page's bar holds the large buttons of a sticky footer.
-  const buttonSize = layout === 'sticky' ? 'lg' : 'md';
+  // On the office page, in the bar and in the card, Run is the large button.
+  const buttonSize = layout === 'row' ? 'md' : 'lg';
 
   if (run.state === 'unavailable') {
     return (
@@ -306,14 +308,17 @@ function FollowControl({ on, onToggle, layout, testID }: ToggleProps): JSX.Eleme
     : { haptic: 'medium' as const };
   // Beside the bar's large Run, Follow is as high as it.
   const buttonSize = layout === 'sticky' ? 'lg' : 'md';
+  // In the bar the check would take the room of Run's own words on a phone: there the brand fill and
+  // "Following" say it.
+  const checked = layout !== 'sticky';
   return (
-    <WidthLock twin={on ? { label: follow, done: false } : { label: following, done: true }}>
+    <WidthLock twin={on ? { label: follow, done: false } : { label: following, done: checked }}>
       <Animated.View style={stamp}>
         <Button
           variant={on ? 'primary' : 'secondary'}
           size={buttonSize}
           label={on ? following : follow}
-          done={on}
+          done={on && checked}
           selected={on}
           fullWidth={true}
           onPress={onToggle}
@@ -326,8 +331,8 @@ function FollowControl({ on, onToggle, layout, testID }: ToggleProps): JSX.Eleme
 }
 
 /**
- * Bookmark: an icon button whose icon fills once bookmarked. Plain under a card and in the action
- * card; framed in the office page's bar, and nowhere else.
+ * Bookmark: an icon button whose icon fills once bookmarked. Plain under a card; framed on the office
+ * page, in its bar and in its action card.
  */
 function BookmarkControl({ on, onToggle, layout, testID }: ToggleProps): JSX.Element {
   const { t } = useTranslation('common');
@@ -335,7 +340,7 @@ function BookmarkControl({ on, onToggle, layout, testID }: ToggleProps): JSX.Ele
   return (
     <Animated.View style={stamp}>
       <IconButton
-        variant={layout === 'sticky' ? 'framed' : 'plain'}
+        variant={layout === 'row' ? 'plain' : 'framed'}
         icon="bookmark"
         selectedIcon="bookmarkFilled"
         selected={on}
@@ -372,7 +377,7 @@ const STICKY: ViewStyle = {
 const STACKED: ViewStyle = { gap: space.x2 };
 const STACKED_ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
 
-type FrameProps = { testID: string; children: ReactNode };
+type FrameProps = { testID: string; children: ReactNode; sideRoom?: number };
 
 /** The row under a card: inside the card's own padding at every width. */
 function RowFrame({ testID, children }: FrameProps): JSX.Element {
@@ -407,8 +412,8 @@ function RowGrid({ testID, first, second, third }: RowGridProps): JSX.Element {
   );
 }
 
-/** The office page's bar: the page's ground under a soft hairline, clear of the bottom inset. */
-function StickyFrame({ testID, children }: FrameProps): JSX.Element {
+/** The office page's bar: the tab bar's ground under a soft hairline, clear of the bottom inset. */
+function StickyFrame({ testID, children, sideRoom = 0 }: FrameProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
   // The one layout that reads an inset: the bar fills the bottom one with its own ground.
@@ -419,10 +424,10 @@ function StickyFrame({ testID, children }: FrameProps): JSX.Element {
       style={[
         STICKY,
         {
-          backgroundColor: theme.color.bg,
+          backgroundColor: theme.color.tabBarBg,
           borderTopColor: theme.color.ruleSoft,
           paddingBottom: space.x3 + insets.bottom,
-          paddingHorizontal: layout.gutter,
+          paddingHorizontal: layout.gutter + sideRoom,
         },
       ]}
     >
@@ -434,6 +439,7 @@ function StickyFrame({ testID, children }: FrameProps): JSX.Element {
 /** The three office actions in the layout asked for. It draws its props and holds no state of theirs. */
 function OfficeActions({
   layout = 'row',
+  sideRoom = 0,
   run,
   following,
   bookmarked,
@@ -470,7 +476,7 @@ function OfficeActions({
       return <RowGrid testID={testID} first={runControl} second={follow} third={bookmarkControl} />;
     case 'sticky':
       return (
-        <StickyFrame testID={testID}>
+        <StickyFrame testID={testID} sideRoom={sideRoom}>
           {/* Run takes the free width; Follow keeps its own. */}
           <View style={SLOT}>{runControl}</View>
           <View style={SLOT_NATURAL}>{follow}</View>

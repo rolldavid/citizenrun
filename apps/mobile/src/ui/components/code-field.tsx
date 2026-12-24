@@ -26,6 +26,10 @@ export type CodeFieldProps = {
   status: 'idle' | 'checking' | 'wrong' | 'locked';
   /** The caller's sentence for a wrong or a locked code; none while idle or checking. */
   statusText: string | null;
+  /** Default false. True where the code is all its screen asks for: the first box has the focus. */
+  autoFocus?: boolean;
+  /** Default false: the boxes keep their own width. True: the row is as wide as its place. */
+  fills?: boolean;
   testID: string;
 };
 
@@ -35,6 +39,7 @@ type Status = CodeFieldProps['status'];
 const PLACES: readonly number[] = Array.from({ length: EMAIL_CODE_DIGITS }, (_, place) => place);
 // As wide as its boxes, and never wider than the room it is given.
 const HOLDER: ViewStyle = { alignSelf: 'flex-start', maxWidth: '100%' };
+const HOLDER_FILLS: ViewStyle = { width: '100%' };
 const BOXES: ViewStyle = { flexDirection: 'row', gap: space.x2 };
 const BOX: ViewStyle = {
   width: size.codeBox.width,
@@ -44,6 +49,7 @@ const BOX: ViewStyle = {
   justifyContent: 'center',
   borderRadius: radius.control,
 };
+const BOX_FILLS: ViewStyle = { flexGrow: 1 };
 // The one input lies over the whole row and takes every tap, key and paste. It draws nothing: its
 // text, caret and selection are clear. It keeps its full opacity, because a phone gives no touch
 // and no place in the accessibility tree to a view it cannot see.
@@ -81,10 +87,20 @@ function digitsOf(text: string): string {
 
 type BoxesProps = Pick<CodeFieldProps, 'value' | 'onChangeText' | 'onComplete' | 'testID'> & {
   status: Status;
+  autoFocus: boolean;
+  fills: boolean;
 };
 
 /** The row of boxes under the one input; the input reads its name from the field around it. */
-function Boxes({ value, onChangeText, onComplete, status, testID }: BoxesProps): JSX.Element {
+function Boxes({
+  value,
+  onChangeText,
+  onComplete,
+  status,
+  autoFocus,
+  fills,
+  testID,
+}: BoxesProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
   const { describedBy, ...named } = useFieldA11y();
@@ -140,7 +156,7 @@ function Boxes({ value, onChangeText, onComplete, status, testID }: BoxesProps):
   };
 
   return (
-    <View style={HOLDER}>
+    <View style={fills ? HOLDER_FILLS : HOLDER}>
       <View
         style={BOXES}
         aria-hidden={true}
@@ -152,6 +168,7 @@ function Boxes({ value, onChangeText, onComplete, status, testID }: BoxesProps):
             key={place}
             style={[
               BOX,
+              fills ? BOX_FILLS : null,
               box,
               focused && place === next ? focusRingStyle(theme, radius.control) : null,
             ]}
@@ -175,6 +192,7 @@ function Boxes({ value, onChangeText, onComplete, status, testID }: BoxesProps):
       </View>
       <TextInput
         ref={input}
+        autoFocus={autoFocus}
         {...named}
         {...describedByProps(hintId, describedBy)}
         accessibilityHint={hint}
@@ -222,6 +240,8 @@ export function CodeField({
   onComplete,
   status,
   statusText,
+  autoFocus = false,
+  fills = false,
   testID,
 }: CodeFieldProps): JSX.Element {
   const before = useRef(status);
@@ -248,6 +268,8 @@ export function CodeField({
         onChangeText={onChangeText}
         onComplete={onComplete}
         status={status}
+        autoFocus={autoFocus}
+        fills={fills}
         testID={testID}
       />
     </FieldShell>

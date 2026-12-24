@@ -12,6 +12,7 @@ import { instantDateTime } from '@/features/settings/components/instant-text';
 import { SettingsFooter, SettingsFrame } from '@/features/settings/components/settings-frame';
 import type { SettingsFooterProps } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
+import { useSettingsPanes } from '@/features/settings/components/use-settings-panes';
 import type { SettingsExportViewModel } from '@/features/settings/view-models/settings-export.types';
 import { useSettingsExportViewModel } from '@/features/settings/view-models/use-settings-export-view-model';
 import { useNow } from '@/lib/now';
@@ -32,6 +33,8 @@ const BLOCK: ViewStyle = { marginTop: space.x6 };
 export function SettingsExportScreenView({ vm }: { vm: SettingsExportViewModel }): JSX.Element {
   const { t, i18n } = useTranslation(SETTINGS_NAMESPACES);
   const now = useNow();
+  // Beside the settings list the page is a card already, so its row stands on that one.
+  const inPane = useSettingsPanes() !== null;
 
   /** An instant as the day and the time where the device is. */
   const timeOf = (iso: string): string =>
@@ -49,7 +52,7 @@ export function SettingsExportScreenView({ vm }: { vm: SettingsExportViewModel }
           <ListRow
             title={t('settings:export.readyUntil', { time: timeOf(state.until) })}
             size="compact"
-            form="floating"
+            form={inPane ? 'inCard' : 'floating'}
             testID="settings.export-ready"
           />
         );

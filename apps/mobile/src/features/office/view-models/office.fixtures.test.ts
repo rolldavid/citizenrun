@@ -24,6 +24,7 @@ describe('the office fixtures', () => {
     expect(Object.keys(officeFixtures).sort()).toEqual(
       [
         'officeLoading',
+        'officeGaps',
         'officeError',
         'officeOffline',
         'officeStale',

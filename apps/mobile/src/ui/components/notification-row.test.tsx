@@ -95,6 +95,7 @@ const STATE_NAMES = [
   'pinnedUnread',
   'pinnedWithAction',
   'withAction',
+  'withThumb',
   'noLink',
   'withPress',
   'longText',
@@ -570,6 +571,23 @@ describe('NotificationRow', () => {
     } finally {
       restore();
     }
+  });
+
+  it('a row about a post ends in its picture, inside the one target', () => {
+    const row = drawState('withThumb');
+    const thumb = screen.getByTestId('gallery.notification-row-with-thumb-thumb');
+    expect(row.getAttribute('role')).toBe('link');
+    expect(row.contains(thumb)).toBe(true);
+    expect(within(row).queryByRole('button')).toBeNull();
+    expect(thumb.style.width).toBe(`${String(size.target)}px`);
+    expect(thumb.style.height).toBe(`${String(size.target)}px`);
+    expect(thumb.style.borderRadius).toBe(`${String(radius.small)}px`);
+    // The sentence says what the row is about: the picture says nothing more.
+    expect(thumb.getAttribute('aria-hidden')).toBe('true');
+    expect(row.getAttribute('aria-label')).toContain('@danaokafor liked your post.');
+    // A post with no picture draws no box for one.
+    const plain = draw({ ...STATES.withThumb, thumb: null });
+    expect(within(plain).queryByTestId('gallery.notification-row-with-thumb-thumb')).toBeNull();
   });
 
   it('leading by kind', () => {

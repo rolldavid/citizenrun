@@ -9,6 +9,10 @@ export const OFFICE_TEST_IDS = {
   hero: 'office.hero',
   /** The hero drawn in that block. */
   heroSurface: 'office.hero-surface',
+  /** What stands in that block while the office loads. */
+  heroLoading: 'office.hero-loading',
+  /** The first facts, over the hero's edge. */
+  firstFacts: 'office.first-facts',
   /** The bar's share action, on the hero. */
   share: 'office.share',
   /** The holder's row under the hero's tiles. */
@@ -18,8 +22,12 @@ export const OFFICE_TEST_IDS = {
   /** Base: one id per kind of notice. */
   notice: 'office.notice',
   noticeClerk: 'office.notice-clerk',
-  /** Base: one shortcut per section. */
-  jump: 'office.jump',
+  /** Base: one line per section that names what the section does not know. */
+  missing: 'office.missing',
+  /** Base: its way to tell a source. */
+  tellSource: 'office.tell-source',
+  /** The card that names the sections with nothing in them, last on the page. */
+  stillCollecting: 'office.still-collecting',
   dealLine: 'office.deal-line',
   /** Base: one id per issue. */
   issue: 'office.issue',
@@ -96,8 +104,6 @@ export const OFFICE_TEST_IDS = {
   reportSend: 'office.report-send',
   reportClose: 'office.report-close',
   actions: 'office.actions',
-  /** The footer of a visitor with no session on the web: "Open in app", then "Sign up". */
-  publicFooter: 'office.public-footer',
   runButton: 'office.run-button',
   followButton: 'office.follow-button',
   bookmarkButton: 'office.bookmark-button',

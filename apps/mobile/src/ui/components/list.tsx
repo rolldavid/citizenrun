@@ -48,6 +48,9 @@ export function isAtTop(offsetY: number): boolean {
   return offsetY <= 1;
 }
 
+/** How many columns a list may have. */
+type Columns = 1 | 2 | 3 | 4 | 5;
+
 export type ListProps<T> = {
   items: readonly T[];
   renderItem: (item: T, index: number) => ReactElement;
@@ -55,9 +58,9 @@ export type ListProps<T> = {
   /** The kind of cell an item needs: a cell is reused only for an item of its own kind. */
   typeOf?: (item: T) => string;
   /** Default 1. */
-  columns?: 1 | 2 | 3;
+  columns?: Columns;
   /** The columns an item takes; more than `columns` is `columns`. Default 1 for every item. */
-  spanOf?: (item: T, index: number) => 1 | 2 | 3;
+  spanOf?: (item: T, index: number) => Columns;
   /** Above the first item. */
   header?: ReactElement | null;
   /** Default 'none'. 'soft': a soft rule between rows. 'dotted': the feed's rule between cards. */
@@ -130,7 +133,7 @@ const BETWEEN_CARDS: ViewStyle = { gap: space.feedGap };
 const BETWEEN_ROWS: ViewStyle = { gap: space.x2 };
 const GRID_CELL: ViewStyle = { padding: space.pip };
 /** The share of a row one item takes, by the number of columns. */
-const COLUMN_SHARE = { 1: '100%', 2: '50%', 3: '33.333%' } as const;
+const COLUMN_SHARE = { 1: '100%', 2: '50%', 3: '33.333%', 4: '25%', 5: '20%' } as const;
 const FAILED: ViewStyle = { paddingVertical: space.x3 };
 /**
  * The scroll element fills the box that clips it, so its focus ring is drawn inside its edge, with the
@@ -651,7 +654,7 @@ function Skeletons({
 }: {
   shape: LoadingShape;
   count: number;
-  columns: 1 | 2 | 3;
+  columns: Columns;
 }): JSX.Element {
   const layout = useBreakpoint();
   const cells = Array.from({ length: count }, (_, index) => index);
@@ -746,12 +749,13 @@ export function List<T>({
   // never lies over the rail or the right column.
   const [askedRoom, setAskedRoom] = useState(0);
   const [ownWidth, setOwnWidth] = useState<number | null>(null);
+  // From expanded the feed column and what stands beside it are one block in the middle of the room.
+  const block =
+    layout.feedColumnWidth + (layout.showsFeedAside ? size.columnGap + size.rightColumn : 0);
   const freeRoom =
-    layout.breakpoint === 'expanded'
-      ? size.columnGap
-      : layout.breakpoint === 'medium'
-        ? Math.floor((layout.mainWidth - layout.feedColumnWidth) / 2)
-        : 0;
+    layout.breakpoint === 'compact'
+      ? 0
+      : Math.min(size.columnGap, Math.floor((layout.mainWidth - block) / 2));
   const isFeedColumn = ownWidth !== null && Math.abs(ownWidth - layout.feedColumnWidth) < 1;
   // What draws the list flush with its own edges asks for the room of a focus ring there.
   const edgeRoom = useListEdgeRoom();

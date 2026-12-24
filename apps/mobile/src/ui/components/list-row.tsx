@@ -10,7 +10,7 @@ import { usePressMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
-import { Avatar, avatarInitials } from './avatar';
+import { Avatar, avatarInitials, avatarSide } from './avatar';
 import { Button } from './button';
 import { useActionUnder, useCrowdedBeside, useLargerText } from './crowded-beside';
 import type { AvatarProps } from './avatar';
@@ -37,9 +37,10 @@ export type ListRowProps = {
     | { kind: 'tag'; node: ReactElement }
     /**
      * A small C-Button, C-FollowButton or C-Checkbox; never a C-Switch. A button goes under the
-     * words where the row cannot hold both on one line.
+     * words where the row cannot hold both on one line, unless `beside` keeps it on the words' line
+     * at any width.
      */
-    | { kind: 'action'; node: ReactElement };
+    | { kind: 'action'; node: ReactElement; beside?: boolean };
   /** A round dot at the right. */
   unread?: boolean;
   /** Default 'regular'. */
@@ -273,14 +274,15 @@ function ListRowParts({
   const tag = trailing?.kind === 'tag' ? trailing.node : null;
   const crowded = useCrowdedBeside(action !== null);
   // On a narrow screen with larger text a button goes under the words, at the row's end.
-  const under = useActionUnder(printsLabel(action));
+  const beside = trailing?.kind === 'action' && trailing.beside === true;
+  const under = useActionUnder(printsLabel(action) && !beside);
   const outer: ViewStyle = under ? { ...frame, ...STACKED } : frame;
   // With larger text what follows the title goes under it too where the line cannot hold both.
   const larger = useLargerText();
   const titleWraps = crowded || larger;
   // An avatar that prints initials stands over the row's target; the target keeps its room.
   const initialed = printsInitials(leading) ? leading : null;
-  const side = initialed === null ? 0 : size.avatar[initialed.props.size];
+  const side = initialed === null ? 0 : avatarSide(initialed.props.size);
   const room = initialed === null ? leading : <View style={{ width: side, height: side }} />;
 
   // An action takes its width off the words, so beside one the title is never cut: it wraps and
@@ -372,7 +374,7 @@ function ListRowParts({
     // The link holds the leading element, the words and the dot; the action is its sibling, so a
     // press on one never reaches the other.
     return (
-      <View style={[outer, under ? null : WITH_ACTION, groundOf(false, false)]}>
+      <View style={[outer, under || beside ? null : WITH_ACTION, groundOf(false, false)]}>
         <View style={under ? null : LINK_PART}>
           <Pressable
             role="link"

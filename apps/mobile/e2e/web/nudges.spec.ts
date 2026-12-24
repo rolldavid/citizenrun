@@ -40,6 +40,8 @@ import { shot } from './helpers/shot.ts';
 const { activity, appbar, auth, feed, landing, messages, office, post, run, shell } = SELECTORS;
 
 const CASE_TIMEOUT_MS = 180_000;
+/** A person whose page a visitor opens: it keeps the footer that offers the app. */
+const POSTER = 'seed_user_02';
 /** The member who follows, runs and posts here; no other journey reads what it does. */
 const ACTOR = seedUser('seed_user_06');
 /** The member whose inbox holds conversations. */
@@ -140,11 +142,10 @@ test.describe('a member who acts', () => {
     const place = await boxOf(prompt);
     const card = await boxOf(actions);
     if (isDesktop(testInfo)) {
-      // Under the action card, in the card's column; a member's page has no footer beside the card.
+      // Under the action card, in the card's column.
       expect(place.y).toBeGreaterThanOrEqual(card.y + card.height);
       expect(place.x).toBeLessThan(card.x + card.width);
       expect(card.x).toBeLessThan(place.x + place.width);
-      await expect(page.getByTestId(office.publicFooter)).toHaveCount(0);
     } else {
       expect(await precedes(prompt, actions)).toBe(true);
       expect(place.y + place.height).toBeLessThanOrEqual(card.y);
@@ -330,7 +331,7 @@ test.describe('a member who acts', () => {
     // Never on the way in.
     const visitor = await visitorPage(browser);
     await visitor.goto('/sign-in');
-    await expect(visitor.getByTestId(auth.emailOption)).toBeVisible();
+    await expect(visitor.getByTestId(auth.emailField)).toBeVisible();
     await expect(visitor.getByTestId(appbar.close)).toBeVisible();
     await closeAppBar(visitor);
     await visitor.waitForLoadState('networkidle');
@@ -464,8 +465,8 @@ test.describe('a member who reads', () => {
     const visitor = await visitorPage(browser);
     const beacons = await watchBeacons(visitor);
     const events = watchAppEvents(visitor);
-    await visitor.goto(`/office/${readSeedFacts().officeWithDeadline}`);
-    await expect(visitor.getByTestId(office.publicFooter)).toBeVisible();
+    await visitor.goto(`/u/${POSTER}`);
+    await expect(visitor.getByTestId(SELECTORS.public.footer)).toBeVisible();
     await visitor.getByTestId(SELECTORS.public.openInApp).click();
     await expect(visitor.getByTestId(SELECTORS.public.qr)).toBeVisible();
     await expect
@@ -475,7 +476,7 @@ test.describe('a member who reads', () => {
     await visitor.waitForLoadState('networkidle');
     expect(events.events).toEqual([]);
     await expectNoA11yViolations(visitor);
-    await expectNoCspViolations(visitor, 'the office page');
+    await expectNoCspViolations(visitor, 'the user page');
     await visitor.context().close();
   });
 });
@@ -509,7 +510,7 @@ test('the bar returns after 14 days', async ({ browser }) => {
   const page = await visitorPage(browser);
   const bar = page.getByTestId(appbar.close);
   const ready = async (): Promise<void> => {
-    await expect(page.getByTestId(landing.signUp)).toBeVisible();
+    await expect(page.getByTestId(landing.logIn)).toBeVisible();
     await page.waitForLoadState('networkidle');
   };
   const reloadAt = async (offset: number): Promise<void> => {

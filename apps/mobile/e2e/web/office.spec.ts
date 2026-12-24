@@ -36,7 +36,7 @@ const MOBILE_DIR = resolve(import.meta.dirname, '../..');
 const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
 /** The saved session of the seed user, shared by the four projects; git-ignored. */
 const STATE_FILE = resolve(MOBILE_DIR, `e2e/.auth/${SEED_USER.handle}.json`);
-/** The act-on fields: each shows its source and confidence or the words "not known yet". */
+/** The act-on fields: each is drawn with its source and confidence, or named once as missing. */
 const ACT_ON_FIELDS = [
   'payAmountCents',
   'filingFeeCents',
@@ -163,16 +163,22 @@ function saysNotKnown(text: string): boolean {
 }
 
 /**
- * An act-on field passes when it says "not known yet", when its section shows a source row with
- * its confidence, or when pressing it opens the sources sheet with a confidence and, above the low
+ * An act-on field passes when it is not drawn and the page says what it does not know, when its
+ * section shows a source row with its confidence, or when pressing it opens the sources sheet with a confidence and, above the low
  * one, an `https` link.
  */
 async function unknownOrSourced(page: Page, field: ActOnField): Promise<void> {
   const element = page.getByTestId(office.field.id(field));
-  await expect(element, field).toBeVisible();
-  if (saysNotKnown(await element.innerText())) {
+  if ((await element.count()) === 0) {
+    // A value nobody knows has no tile: its section's line names it, or the last card its section.
+    const section = field === 'payAmountCents' ? 'pay' : 'filing';
+    const line = page.getByTestId(office.missing.id(section));
+    const card = page.getByTestId(office.stillCollecting);
+    await expect(line.or(card).first(), `${field} is named as missing`).toBeVisible();
     return;
   }
+  await expect(element, field).toBeVisible();
+  expect(saysNotKnown(await element.innerText()), `${field} is drawn with its value`).toBe(false);
   const rows = await page.locator(SECTION_ROWS[field]).allInnerTexts();
   if (rows.some((text) => confidenceIn(text) !== null)) {
     return;
@@ -393,14 +399,15 @@ test('step 3: Follow and Bookmark change at once and persist', async ({ page }) 
   }
 });
 
-test('step 4: an office whose pay is not known says so', async ({ page }) => {
+test('step 4: an office whose pay is not known names it once', async ({ page }) => {
   const { officeNotKnown } = seedFacts();
   await page.goto(`/office/${officeNotKnown}`);
   const deal = page.getByTestId(office.dealLine);
   await expect(deal).toBeVisible();
-  const pay = page.getByTestId(office.field.id('payAmountCents'));
-  await expect(pay).toContainText(common.notKnownYet, { ignoreCase: true });
-  await expect(deal).toContainText(cards.deal.payUnknown);
+  // No tile and no sentence stands for the pay: the section's line, or the last card, names it.
+  await expect(page.getByTestId(office.field.id('payAmountCents'))).toHaveCount(0);
+  await expect(deal).not.toContainText(cards.deal.payUnknown);
+  await unknownOrSourced(page, 'payAmountCents');
   await expectNoA11yViolations(page);
   await shot(page, 'office-not-known');
 });
@@ -426,7 +433,9 @@ test('step 5: Run stands in the action bar before Follow and Bookmark', async ({
   await expectNoA11yViolations(page);
 });
 
-test('step 6: a visitor with no session sees the public footer', async ({ browser }, testInfo) => {
+test('step 6: a visitor with no session has the same actions and signs up in place', async ({
+  browser,
+}) => {
   const { officeWithDeadline } = seedFacts();
   const path = `/office/${officeWithDeadline}`;
   // A new context with no session stands in for logging out, which would end the stored session
@@ -441,25 +450,21 @@ test('step 6: a visitor with no session sees the public footer', async ({ browse
     await page.goto(path);
     await expect(page.getByTestId(office.dealLine)).toBeVisible();
     await expect(page.locator('#os-hero')).toHaveCount(0);
-    // The sticky "Open in app" and "Sign up" footer, and the announcement bar.
-    const footer = page.getByTestId(office.publicFooter);
-    await expect(footer).toBeVisible();
-    await expect(footer.getByTestId(publicIds.openInApp)).toBeVisible();
-    await expect(footer.getByTestId(publicIds.signUp)).toBeVisible();
-    await expect(page.getByTestId(appbar.close)).toBeVisible();
-    const desktop = testInfo.project.name.startsWith('desktop');
-    // On a desktop the action card stays in the right column beside the footer.
+    // The actions everyone has, no second footer, and the announcement bar.
     const follow = page.getByTestId(office.followButton).filter({ visible: true });
-    if (desktop) {
-      await expect(follow).toHaveCount(1);
-    }
+    await expect(page.getByTestId(office.runButton).filter({ visible: true })).toHaveCount(1);
+    await expect(follow).toHaveCount(1);
+    await expect(page.getByTestId(publicIds.footer)).toHaveCount(0);
+    await expect(page.getByTestId(appbar.close)).toBeVisible();
     await expectNoA11yViolations(page);
     await shot(page, 'office-public');
-    if (desktop) {
-      await follow.click();
-      await expect(page).toHaveURL((url) => url.pathname === '/sign-in');
-      expect(new URL(page.url()).searchParams.get('next')).toBe(path);
-    }
+    // The page stays under the prompt, whose way to log in comes back to it.
+    await follow.click();
+    await expect(page.getByTestId(SELECTORS.signUp.prompt)).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe(path);
+    await page.getByTestId(SELECTORS.signUp.promptPart.id('log-in')).click();
+    await expect(page).toHaveURL((url) => url.pathname === '/sign-in');
+    expect(new URL(page.url()).searchParams.get('next')).toBe(path);
   } finally {
     await context.close();
   }

@@ -13,6 +13,7 @@ import {
   takeClaimDialogRequest,
   useFeedOriginReporter,
 } from '@/lib/navigation';
+import { useNow } from '@/lib/now';
 import { askForAccount } from '@/lib/pending-action';
 import { rememberRecipient } from '@/lib/share-handoff';
 import { useShareMenu } from '@/lib/share-menu';
@@ -42,6 +43,7 @@ import {
   claimStateFor,
   claimedProfileFor,
   helpTargetFor,
+  mapOfficeSlug,
   messageHrefFor,
   personFollowEvent,
   personMenu,
@@ -54,6 +56,7 @@ import type {
   PersonReadyData,
   PersonViewModel,
 } from './person.types';
+import { personSubject } from './sign-up-subject';
 import { postCells } from './user-profile.build';
 
 type ClaimCheck = NonNullable<ReturnType<typeof claimInputCheck>>;
@@ -83,8 +86,12 @@ export function usePersonViewModel(slug: string): PersonViewModel {
   // The seat supplies the party and district independently of page readiness. While it
   // loads, and when it fails, the page is drawn without the party.
   const seatOffice = useSeatOffice(seatSlug);
+  // The map stands on the office the header names, which may be another than the seat held.
+  const now = useNow();
+  const mapSlug = detail === undefined ? null : mapOfficeSlug(detail, now);
+  const mapOffice = useSeatOffice(mapSlug);
   const online = useIsOnline();
-  const mapStyle = useMapStyle(online && seatOffice.data?.outline != null);
+  const mapStyle = useMapStyle(online && mapOffice.data?.outline != null);
   const me = useMe().me;
   const signedIn = me !== null;
   const posts = usePersonPostPages(detail?.id ?? null);
@@ -277,15 +284,21 @@ export function usePersonViewModel(slug: string): PersonViewModel {
             toggleFollow();
           }
         : () => {
-            askForAccount({ kind: 'follow_person', personId: detail.id, slug: detail.slug });
+            askForAccount(
+              { kind: 'follow_person', personId: detail.id, slug: detail.slug },
+              { subject: personSubject(detail, now) },
+            );
           };
 
   // A visitor is not told whether the owner takes messages; that is answered once they have an account.
   const askToMessage =
-    signedIn || claimedBy === null
+    signedIn || detail === undefined || claimedBy === null
       ? null
       : () => {
-          askForAccount({ kind: 'message', userId: claimedBy.id, handle: claimedBy.handle });
+          askForAccount(
+            { kind: 'message', userId: claimedBy.id, handle: claimedBy.handle },
+            { subject: personSubject(detail, now) },
+          );
         };
 
   const view = viewStateOf<PersonReadyData | null>(
@@ -296,10 +309,10 @@ export function usePersonViewModel(slug: string): PersonViewModel {
         : {
             ...buildPerson({
               person: detail,
-              ...(seatSlug !== null && !seatOffice.isError
+              ...(mapSlug !== null && !mapOffice.isError
                 ? {
                     seatMap: {
-                      office: seatOffice.data ?? null,
+                      office: mapOffice.data ?? null,
                       meta: mapStyle.data,
                       open: openExploreOnOffice,
                     },
@@ -307,6 +320,8 @@ export function usePersonViewModel(slug: string): PersonViewModel {
                 : {}),
               seatPartisan: seatOffice.data?.partisan ?? null,
               seatOffice: seatOffice.data ?? null,
+              seatPending:
+                seatSlug !== null && seatOffice.data === undefined && !seatOffice.isError,
               openExternal: (url) => {
                 void links.openExternal(url);
               },
@@ -328,6 +343,12 @@ export function usePersonViewModel(slug: string): PersonViewModel {
                   onRetryMore: posts.onRetryMore,
                 }
               : null,
+            onRetryPosts:
+              posts.source.status === 'error'
+                ? () => {
+                    void posts.source.refetch();
+                  }
+                : null,
             share,
             shareMenu: shareMenu.vm,
             menu: personMenu({ personId: detail.id, signedIn, share, report }),

@@ -5,7 +5,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { setPageLoad } from '@/ui/first-screen';
 import { motion } from '@/ui/motion';
-import { color, size } from '@/ui/tokens';
+import { size } from '@/ui/tokens';
 
 import { FilterSheet } from './filter-sheet';
 import type { FilterSheetProps } from './filter-sheet';
@@ -40,13 +40,6 @@ const VIEWPORTS = [COMPACT, MEDIUM, EXPANDED] as const;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 
-/** A color as the page writes it back, so a token and a rendered color compare. */
-function written(value: string): string {
-  const probe = document.createElement('span');
-  probe.style.color = value;
-  return probe.style.color;
-}
-
 /** Renders one filter sheet in a window of the given size, in place of whatever was drawn before. */
 function draw(
   props: FilterSheetProps,
@@ -56,6 +49,14 @@ function draw(
   cleanup();
   setViewport(viewport[0], viewport[1]);
   renderWithProviders(<FilterSheet {...props} />, options);
+}
+
+/**
+ * The headings of an open filter sheet: a phone's sheet has a title, and the popover, which stands
+ * under its button, is named by it and draws none.
+ */
+function headingsOf(viewport: readonly [number, number]): string[] {
+  return viewport === COMPACT ? ['Filters', ...SECTION_LABELS] : SECTION_LABELS;
 }
 
 /** The level 2 headings inside `root`, in order. */
@@ -92,7 +93,7 @@ describe('FilterSheet', () => {
               continue;
             }
             const root = screen.getByTestId(props.testID);
-            expect(headingsIn(root), name).toEqual(['Filters', ...SECTION_LABELS]);
+            expect(headingsIn(root), name).toEqual(headingsOf(viewport));
             // Each section's own controls, as the caller gave them.
             expect(within(root).getByRole('radiogroup', { name: 'Sort by' }), name).toBeDefined();
             expect(
@@ -113,18 +114,13 @@ describe('FilterSheet', () => {
 
   it('has a label and a role', () => {
     setPageLoad('behind');
-    for (const viewport of [COMPACT, MEDIUM] as const) {
+    for (const viewport of VIEWPORTS) {
       draw(STATES.open, viewport);
       const frame = screen.getByTestId('gallery.filter-sheet-open');
-      expect(screen.getByRole('dialog', { name: 'Filters' })).toBe(frame);
+      expect(screen.getByRole('dialog', { name: 'Filters' }).contains(frame)).toBe(true);
       expect(within(frame).getByRole('button', { name: 'Show 38 offices' })).toBeDefined();
       expect(within(frame).getByRole('button', { name: 'Clear' })).toBeDefined();
     }
-    draw(STATES.open, EXPANDED);
-    const panel = screen.getByTestId('gallery.filter-sheet-open');
-    expect(within(panel).getByRole('heading', { level: 2, name: 'Filters' })).toBeDefined();
-    expect(within(panel).getByRole('button', { name: 'Close' })).toBeDefined();
-    expect(within(panel).getByRole('button', { name: 'Clear' })).toBeDefined();
   });
 
   it('has a testID', () => {
@@ -137,9 +133,7 @@ describe('FilterSheet', () => {
         expect(props.testID, name).toMatch(TEST_ID);
         expect(screen.getByTestId(props.testID), name).toBeDefined();
         expect(screen.getByTestId(`${props.testID}-clear`), name).toBeDefined();
-        const expanded = viewport === EXPANDED;
-        expect(screen.queryByTestId(`${props.testID}-apply`) !== null, name).toBe(!expanded);
-        expect(screen.queryByTestId(`${props.testID}-close`) !== null, name).toBe(expanded);
+        expect(screen.getByTestId(`${props.testID}-apply`), name).toBeDefined();
       }
     }
     // With the screen's id, the parts take the ids Explore's tests look for.
@@ -147,7 +141,7 @@ describe('FilterSheet', () => {
     expect(screen.getByTestId('explore.filter-apply')).toBeDefined();
     expect(screen.getByTestId('explore.filter-clear')).toBeDefined();
     draw({ ...STATES.open, testID: 'explore.filter' }, EXPANDED);
-    expect(screen.getByTestId('explore.filter-close')).toBeDefined();
+    expect(screen.getByTestId('explore.filter-apply')).toBeDefined();
     expect(screen.getByTestId('explore.filter-clear')).toBeDefined();
   });
 
@@ -163,18 +157,6 @@ describe('FilterSheet', () => {
     });
     expect(frame.style.opacity).toBe('1');
     expect(frame.style.transform).toBe('');
-    vi.useRealTimers();
-    // The panel stands still with reduced motion or without it: it opens and closes in place.
-    for (const reducedMotion of [true, false]) {
-      draw(STATES.open, EXPANDED, { reducedMotion });
-      const panel = screen.getByTestId('gallery.filter-sheet-open');
-      expect(panel.style.transform, String(reducedMotion)).toBe('');
-      expect(panel.style.opacity, String(reducedMotion)).toBe('');
-      for (const part of [panel, ...panel.querySelectorAll<HTMLElement>('*')]) {
-        expect(part.style.animationName, String(reducedMotion)).toBe('');
-        expect(part.style.transition, String(reducedMotion)).toBe('');
-      }
-    }
   });
 
   it('phone form', () => {
@@ -201,68 +183,48 @@ describe('FilterSheet', () => {
     // Nothing else is applied or closed by the footer: those are the caller's.
     expect(onApply).toHaveBeenCalledTimes(1);
     expect(onClose).not.toHaveBeenCalled();
-    // A full sheet: it rests at the window's height less its top inset.
-    expect(frame.style.height).toBe('100%');
+    // It is as tall as what it holds, and never taller than the window less its top inset.
+    expect(frame.style.maxHeight).toBe('100%');
   });
 
-  it('desktop form', () => {
+  it('is a popover under its button on a wider screen', () => {
     setPageLoad('behind');
-    const onApply = vi.fn<() => void>();
-    const onClear = vi.fn<() => void>();
-    const onClose = vi.fn<() => void>();
-    draw({ ...STATES.open, onApply, onClear, onClose }, EXPANDED);
-    expect(screen.queryByRole('dialog')).toBeNull();
-    const panel = screen.getByTestId('gallery.filter-sheet-open');
-    // A card panel of the filter panel's width on the surface.
-    expect(parseFloat(panel.style.width)).toBe(size.filterPanel);
-    expect(panel.style.backgroundColor).toBe(written(color.light.surface));
-    // The panel gives way to a place lower than its sections, so its body scrolls inside it.
-    expect(panel.style.flexShrink).toBe('1');
-    expect(panel.style.overflow).toBe('hidden');
-    const heading = within(panel).getByRole('heading', { level: 2, name: 'Filters' });
-    expect(headingsIn(panel)).toEqual(['Filters', ...SECTION_LABELS]);
-    // Focus moves to the heading's place when the panel opens.
-    expect(document.activeElement?.contains(heading)).toBe(true);
-    expect(document.activeElement?.textContent).toBe('Filters');
-    fireEvent.click(screen.getByTestId('gallery.filter-sheet-open-close'));
-    expect(onClose).toHaveBeenCalledTimes(1);
-    // Clear alone in the foot: each change applies at once, so there is no apply button.
-    expect(screen.queryByTestId('gallery.filter-sheet-open-apply')).toBeNull();
-    expect(within(panel).queryByText('Show 38 offices')).toBeNull();
-    fireEvent.click(screen.getByTestId('gallery.filter-sheet-open-clear'));
-    expect(onClear).toHaveBeenCalledTimes(1);
-    expect(onApply).not.toHaveBeenCalled();
-    // Closed, nothing is drawn.
+    for (const viewport of [MEDIUM, EXPANDED] as const) {
+      const onApply = vi.fn<() => void>();
+      const onClear = vi.fn<() => void>();
+      const onClose = vi.fn<() => void>();
+      draw({ ...STATES.open, onApply, onClear, onClose }, viewport);
+      const panel = screen.getByTestId('gallery.filter-sheet-open');
+      expect(parseFloat(panel.style.width)).toBe(size.filterPanel);
+      expect(headingsIn(panel)).toEqual(SECTION_LABELS);
+      // The sections scroll and the foot stays: what it holds is outside what scrolls.
+      const apply = within(panel).getByTestId('gallery.filter-sheet-open-apply');
+      const clear = within(panel).getByTestId('gallery.filter-sheet-open-clear');
+      const [firstLabel] = within(panel).getAllByRole('heading', { level: 2 });
+      let scroller = firstLabel?.parentElement ?? null;
+      while (scroller !== null && scroller.style.maxHeight === '')
+        scroller = scroller.parentElement;
+      expect(scroller === null ? [] : headingsIn(scroller)).toEqual(SECTION_LABELS);
+      expect(scroller?.contains(apply)).toBe(false);
+      expect(scroller?.contains(clear)).toBe(false);
+      // It never asks for more height than the window has.
+      expect(parseFloat(scroller?.style.maxHeight ?? '')).toBeLessThan(viewport[1]);
+      expect(clear.compareDocumentPosition(apply) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      fireEvent.click(clear);
+      expect(onClear).toHaveBeenCalledTimes(1);
+      expect(onApply).not.toHaveBeenCalled();
+      fireEvent.click(apply);
+      expect(onApply).toHaveBeenCalledTimes(1);
+      expect(onClose).not.toHaveBeenCalled();
+    }
     draw(STATES.closed, EXPANDED);
     expect(screen.queryByTestId('gallery.filter-sheet-closed')).toBeNull();
-    expect(screen.queryByText('Filters')).toBeNull();
-  });
-
-  it('is a dialog at medium', () => {
-    setPageLoad('behind');
-    draw(STATES.open, MEDIUM);
-    const frame = screen.getByRole('dialog', { name: 'Filters' });
-    expect(headingsIn(frame)).toEqual(['Filters', ...SECTION_LABELS]);
-    expect(within(frame).getByTestId('gallery.filter-sheet-open-apply').textContent).toBe(
-      'Show 38 offices',
-    );
-    expect(screen.queryByTestId('gallery.filter-sheet-open-close')).toBeNull();
-    // Its sections are taller than a tablet's window: the frame keeps to the window, the box round
-    // the sections gives way, and the button that applies them stays outside what scrolls.
-    expect(frame.style.maxHeight).toBe('100%');
-    const apply = within(frame).getByTestId('gallery.filter-sheet-open-apply');
-    const box = [...frame.children].find((child) => child.contains(apply));
-    if (!(box instanceof HTMLElement)) throw new Error('the sections stand in no box');
-    expect(box.style.flexShrink).toBe('1');
-    expect(box.style.minHeight).toBe('0px');
-    const scroller = box.firstElementChild;
-    expect(scroller === null ? [] : headingsIn(scroller as HTMLElement)).toEqual(SECTION_LABELS);
-    expect(scroller?.contains(apply)).toBe(false);
+    expect(screen.queryByText('Sort by')).toBeNull();
   });
 
   it('uncounted label', () => {
     setPageLoad('behind');
-    for (const viewport of [COMPACT, MEDIUM] as const) {
+    for (const viewport of VIEWPORTS) {
       draw(STATES.uncounted, viewport);
       expect(screen.getByTestId('gallery.filter-sheet-uncounted-apply').textContent).toBe(
         'Show offices',

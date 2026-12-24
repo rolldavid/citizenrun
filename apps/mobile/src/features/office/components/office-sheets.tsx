@@ -64,7 +64,7 @@ export function OfficeSheets({
   const [proof, setProof] = useState<FieldProofProps | null>(null);
   // The field a report opened from a value's footing starts on.
   const [reportField, setReportField] = useState<FieldReportField | null>(null);
-  const { office, fieldReport, onOpenSource } = vm.data;
+  const { office, fieldReport, onOpenSource, onSignInToReport } = vm.data;
   // A report cannot be sent by a visitor, nor without a connection: the footing then offers none.
   const canReport = fieldReport !== null && !vm.stale;
 
@@ -98,8 +98,14 @@ export function OfficeSheets({
         setOpen('report');
       },
       scrollToBlock: onScrollToBlock,
+      tellSource: canReport
+        ? () => {
+            setReportField(null);
+            setOpen('report');
+          }
+        : onSignInToReport,
     }),
-    [onScrollToBlock, onOpenSource, canReport],
+    [onScrollToBlock, onOpenSource, onSignInToReport, canReport],
   );
 
   const close = (): void => {

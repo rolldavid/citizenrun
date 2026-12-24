@@ -7,9 +7,6 @@ import { size, space } from '@/ui/tokens';
 
 import { useTight } from './use-tight';
 
-/** The grid shows ten rows of chips. */
-const ROWS = 10;
-
 const GRID: ViewStyle = { gap: space.x1 };
 const ROW: ViewStyle = { flexDirection: 'row', gap: space.x2 };
 const CELL: ViewStyle = { flex: 1 };
@@ -22,14 +19,20 @@ const QUIET = {
 } as const;
 
 /**
- * The issue grid before the issues have come: flat blocks in the grid's shape, two to a row and
- * one to a row where the grid draws one column. A screen reader meets one progress bar.
+ * The issue grid before the issues have come: flat blocks in the grid's shape, `columns` to a row
+ * and one to a row where the grid draws one column. A screen reader meets one progress bar.
  */
-export function IssuesSkeleton(): JSX.Element {
-  const perRow = useTight() ? 1 : 2;
+export function IssuesSkeleton({
+  columns = 2,
+  rows = 10,
+}: {
+  columns?: 2 | 3;
+  rows?: number;
+}): JSX.Element {
+  const perRow = useTight() ? 1 : columns;
   return (
     <View style={GRID}>
-      {Array.from({ length: ROWS }, (_row, row) => (
+      {Array.from({ length: rows }, (_row, row) => (
         <View key={row} style={ROW}>
           {Array.from({ length: perRow }, (_cell, cell) => (
             <View key={cell} style={CELL} {...(row === 0 && cell === 0 ? {} : QUIET)}>

@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
-import { color, rule, size, space } from '@/ui/tokens';
+import { color, size, space } from '@/ui/tokens';
 
 import { FundingPeriod } from './funding-period';
 import type { FundingPeriodProps } from './funding-period';
@@ -48,6 +48,7 @@ const STATE_NAMES = [
   'bundled',
   'platformTotal',
   'spending',
+  'extremes',
   'scopeGroup',
 ] as const;
 
@@ -61,6 +62,7 @@ const AT_REST = ['', 'scale(1)'];
 // The two sentences the component says itself, when a page of rows did not load.
 const FAILED = "This didn't load.";
 const RETRY = 'Try again';
+const UNKNOWN = 'not known yet';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -98,9 +100,9 @@ function draw(
 
 /** Every element that draws words. */
 function words(root: HTMLElement): HTMLElement[] {
-  // A lone space keeps the text of a link reading as its name does: it is no word.
+  // The space that keeps two boxes' words apart in the page's text draws nothing.
   return [...root.querySelectorAll<HTMLElement>('[dir="auto"]')].filter(
-    (node) => node.textContent !== ' ',
+    (node) => node.textContent.trim() !== '',
   );
 }
 
@@ -112,6 +114,11 @@ function given(props: FundingPeriodProps): Set<string> {
       strings.add(text);
     }
   };
+  for (const figure of [props.figures?.total, ...(props.figures?.parts ?? [])]) {
+    add(figure?.label);
+    if (figure != null) add(figure.value ?? UNKNOWN);
+    figure?.lines.forEach(add);
+  }
   for (const total of props.totals) {
     add(total.text);
     add(total.report?.label);
@@ -122,6 +129,8 @@ function given(props: FundingPeriodProps): Set<string> {
     add(group.siteLink?.label);
     add(group.siteLink?.host);
     for (const row of group.rows) {
+      add(row.name);
+      add(row.figure?.text);
       add(row.line);
       add(row.sideLine);
       row.notes.forEach(add);
@@ -237,22 +246,13 @@ describe('FundingPeriod', () => {
             if (group.rows.length > 0) {
               const items = within(block).getAllByRole('listitem');
               expect(items, name).toHaveLength(group.rows.length);
-              // A soft rule splits two rows, inside the later row's item; a row that begins a
-              // part of its group has room over it in the rule's place.
+              // Each row is a card with room over it, and more over one that begins a part.
               const parts: readonly number[] = group.parts ?? [];
               items.forEach((item, index) => {
-                const first = item.firstElementChild as HTMLElement;
-                const ruled =
-                  first.getAttribute('aria-hidden') === 'true' &&
-                  first.style.height === `${String(rule.hairline)}px`;
-                const begins = index > 0 && parts.includes(index);
-                expect(ruled, `${name} ${String(index)}`).toBe(index > 0 && !begins);
+                const room = parts.includes(index) ? space.x4 : space.x2;
                 expect(item.style.marginTop, `${name} ${String(index)}`).toBe(
-                  begins ? `${String(space.x4)}px` : '',
+                  index === 0 ? '' : `${String(room)}px`,
                 );
-                if (ruled) {
-                  expect(first.style.backgroundColor, name).toBe(written(color[theme].ruleSoft));
-                }
               });
             }
           }
@@ -273,7 +273,6 @@ describe('FundingPeriod', () => {
     expect(STATES.notCovered.groups).toHaveLength(0);
     expect(STATES.notCovered.totals).toHaveLength(0);
     expect(STATES.typeBreakdown.totals.map((total) => total.id)).toEqual([
-      'raised',
       'typeBreakdown',
       'typeBreakdownRow',
       'typeBreakdownRow',
@@ -307,9 +306,18 @@ describe('FundingPeriod', () => {
     );
     const items = within(block).getAllByRole('listitem');
     // The rows in the order given: a subtotal, its payments, the next subtotal, and the people last.
-    expect(items.map((item) => item.querySelector('[dir="auto"]')?.textContent)).toEqual(
-      onlyGroup('spending').rows.map((row) => row.line),
-    );
+    expect(
+      items.map((item) => item.querySelector('[role="group"]')?.getAttribute('aria-label')),
+    ).toEqual(onlyGroup('spending').rows.map((row) => row.line));
+    // The purposes are compared with each other; a payment, part of one, has its amount and no bar.
+    expect(onlyGroup('spending').rows.map((row) => row.figure?.share ?? null)).toEqual([
+      1,
+      null,
+      null,
+      960 / 15_620,
+      null,
+      null,
+    ]);
     // A payment opens its filing; a subtotal and the people's total open nothing.
     expect(items.map((item) => item.querySelector('[role="button"]') !== null)).toEqual([
       false,
@@ -319,8 +327,8 @@ describe('FundingPeriod', () => {
       true,
       false,
     ]);
-    // Every row is drawn the same: one size, one weight, one color, no mark for a purpose.
-    const lines = items.map((item) => item.querySelector<HTMLElement>('[dir="auto"]'));
+    // Every named row is drawn the same: one size, one weight, one color, no mark for a purpose.
+    const lines = items.slice(0, -1).map((item) => item.querySelector<HTMLElement>('[dir="auto"]'));
     expect(new Set(lines.map((line) => line?.style.fontFamily)).size).toBe(1);
     expect(new Set(lines.map((line) => line?.style.fontSize)).size).toBe(1);
     expect(new Set(lines.map((line) => line?.style.color)).size).toBe(1);
@@ -555,7 +563,7 @@ describe('FundingPeriod', () => {
         const drawn = words(block).map((node) => node.textContent);
         expect(drawn[0], state).toBe(group.heading.text);
         expect(drawn[1], state).toBe(
-          group.rows[0]?.line ?? group.noneLine?.text ?? group.uncheckedLine,
+          group.rows[0]?.name ?? group.rows[0]?.line ?? group.noneLine?.text ?? group.uncheckedLine,
         );
       }
     }
@@ -563,9 +571,14 @@ describe('FundingPeriod', () => {
 
   it('the summary leads the period', () => {
     const root = draw(STATES.stateScope);
-    expect(words(root)[0]?.textContent).toBe(STATES.stateScope.totals[0]?.text);
-    expect(words(root)[0]?.textContent).toContain('$184,500 in contributions');
-    expect(root.textContent).not.toMatch(/raised|raising/);
+    // The label, the amount, then the whole summary under it.
+    expect(
+      words(root)
+        .slice(0, 3)
+        .map((node) => node.textContent),
+    ).toEqual(['Contributions reported', '$184,500', STATES.stateScope.figures.total.lines[0]]);
+    expect(words(root)[2]?.textContent).toContain('$184,500 in contributions');
+    expect(root.textContent).not.toMatch(/raised|raising/i);
   });
 
   it.each([
@@ -575,11 +588,13 @@ describe('FundingPeriod', () => {
     const root = draw(STATES[state]);
     const summary = state === 'stateAsFiled';
     const note = within(root).getByText('Totals for this state are shown as filed.');
-    expect(words(root)[summary ? 1 : 0]).toBe(note);
+    expect(words(root)[summary ? 3 : 0]).toBe(note);
     expect(note.style.fontSize).toBe('13px');
     expect(note.style.color).toBe(written(color.light.textSecondary));
     expect(root.textContent.includes('$184,500 in contributions')).toBe(summary);
-    if (summary) expect(words(root)[0]?.textContent).toBe(STATES.stateAsFiled.totals[0]?.text);
+    if (summary) {
+      expect(words(root)[2]?.textContent).toBe(STATES.stateAsFiled.figures.total.lines[0]);
+    }
   });
 
   it('see all after the rows', () => {
@@ -658,6 +673,48 @@ describe('FundingPeriod', () => {
     expect(platform.compareDocumentPosition(campaign)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(campaign.textContent).not.toContain('Fixture Pay Platform');
     expect(within(campaign).getAllByRole('listitem')).toHaveLength(2);
+  });
+
+  it('leads with what was raised and where it came from, each as it was sent', () => {
+    const root = draw(STATES.covered);
+    const inside = within(root);
+    const { total } = STATES.covered.figures;
+    const raised = inside.getByTestId('gallery.funding-period-covered-raised');
+    expect(words(raised).map((node) => node.textContent)).toEqual([
+      'Raised, 2025-26',
+      '$1,250,000',
+      ...total.lines,
+    ]);
+    expect(
+      inside.getByTestId('gallery.funding-period-covered-from-committees').textContent,
+    ).toMatch(/From committees\s*\$180,000/);
+    // The amount that is not known says so: no zero, and none worked out from the other two.
+    const partly = draw(STATES.typeBreakdown);
+    const people = within(partly).getByTestId(
+      'gallery.funding-period-type-breakdown-from-individuals',
+    );
+    expect(people.textContent).toMatch(/From individuals\s*not known yet/);
+    // Nothing sent: no figure and no empty tile.
+    const none = draw({ ...STATES.covered, figures: null });
+    expect(within(none).queryByText('Raised, 2025-26')).toBeNull();
+    expect(within(none).queryByText('From committees')).toBeNull();
+  });
+
+  it('gives a long amount the whole row, so it never breaks', () => {
+    const { figures } = STATES.covered;
+    const long = draw({
+      ...STATES.covered,
+      figures: {
+        total: { ...figures.total, value: '$1,250,000,000' },
+        parts: figures.parts.map((part) => ({ ...part, value: '$1,050,000,000' })),
+      },
+    });
+    const usual = draw(STATES.covered);
+    const sizeOf = (root: HTMLElement, text: string): number =>
+      parseFloat(within(root).getByText(text).style.fontSize);
+    expect(sizeOf(usual, '$1,250,000')).toBe(40);
+    cleanup();
+    expect(sizeOf(long, '$1,250,000,000')).toBe(28);
   });
 
   it('keeps the order it is given', () => {
@@ -759,7 +816,7 @@ describe('FundingPeriod', () => {
     );
     expect(within(root).getByTestId(group.testID).querySelectorAll(PRESSABLE)).toHaveLength(0);
     expect(within(root).queryByTestId(group.partTestIDs.noneLine)).toBeNull();
-    const zero = STATES.groupUnchecked.totals[1];
+    const zero = STATES.groupUnchecked.totals[0];
     expect(
       within(root)
         .getByTestId(zero?.reportTestID ?? '')
@@ -785,7 +842,7 @@ describe('FundingPeriod', () => {
     const links = within(root).getAllByRole('link', { name: form.label });
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['/support', '/support']);
     expect(links.map((link) => link.getAttribute('data-testid'))).toEqual([
-      STATES.groupUnchecked.totals[1]?.reportTestID,
+      STATES.groupUnchecked.totals[0]?.reportTestID,
       others.partTestIDs.noneReport,
     ]);
   });
@@ -809,7 +866,7 @@ describe('FundingPeriod', () => {
     // and take no press.
     const controls = within(root).getAllByRole('button', { name: offline.label });
     expect(controls.map((control) => control.getAttribute('data-testid'))).toEqual([
-      STATES.groupUnchecked.totals[1]?.reportTestID,
+      STATES.groupUnchecked.totals[0]?.reportTestID,
       others.partTestIDs.noneReport,
     ]);
     for (const control of controls) {
@@ -922,7 +979,7 @@ describe('FundingPeriod', () => {
     expect(note.compareDocumentPosition(showAll) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('nothing is colored and no figure is set apart', () => {
+  it('nothing is colored, and only an amount that was given stands apart', () => {
     for (const theme of ['light', 'dark'] as const) {
       for (const state of STATE_NAMES) {
         if (state === 'groupMoreFailed') {
@@ -935,13 +992,28 @@ describe('FundingPeriod', () => {
           expect(marks, state).not.toContain(part.style.color);
           expect(marks, state).not.toContain(part.style.backgroundColor);
         }
-        // Outside the headings, no line is in a bold weight, and no figure is its own element.
+        // Outside the headings, only an amount the period was given is in number type.
+        const { figures } = ALL[state];
+        const amounts = new Set(
+          [
+            figures?.total?.value,
+            ...(figures?.parts ?? []).map((part) => part.value),
+            ...[...ALL[state].groups, ...(ALL[state].scopeGroups ?? [])].flatMap((group) =>
+              group.rows.map((row) => row.figure?.text),
+            ),
+          ].filter((amount) => typeof amount === 'string'),
+        );
         for (const node of words(root)) {
           if (node.getAttribute('role') === 'heading') {
             continue;
           }
-          expect(node.style.fontFamily, state).not.toMatch(/-(?:Bold|ExtraBold)$/);
           expect(node.children, state).toHaveLength(0);
+          if (amounts.has(node.textContent)) {
+            expect(node.style.fontFamily, state).toMatch(/-ExtraBold$/);
+            expect(node.style.color, state).toBe(written(color[theme].text));
+          } else if (node.style.textTransform !== 'uppercase') {
+            expect(node.style.fontFamily, state).not.toMatch(/-ExtraBold$/);
+          }
         }
       }
     }

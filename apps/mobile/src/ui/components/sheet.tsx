@@ -11,6 +11,7 @@ import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
 import { focusRingStyle } from '@/ui/focus';
 import { motion, useFade, useSheetRise } from '@/ui/motion';
+import { useWindowTopInset } from '@/ui/shells/top-chrome';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
@@ -27,6 +28,10 @@ export type SheetProps = {
   open: boolean;
   onClose: () => void;
   title?: string;
+  /** The accessible name of a sheet with no title: its caller draws the heading. */
+  label?: string;
+  /** The widest its dialog form is drawn. Default size.dialogMax. */
+  dialogWidth?: number;
   detents?: readonly ('content' | 'half' | 'full')[];
   dismissible?: boolean;
   footer?: ReactNode;
@@ -105,7 +110,7 @@ function heightOf(detent: Detent): ViewStyle {
   }
 }
 
-type CompactSheetProps = Omit<SheetProps, 'detents' | 'dismissible'> & {
+type CompactSheetProps = Omit<SheetProps, 'detents' | 'dismissible' | 'dialogWidth'> & {
   detents: readonly Detent[];
   dismissible: boolean;
 };
@@ -120,6 +125,7 @@ function CompactSheet({
   open,
   onClose,
   title,
+  label,
   detents,
   dismissible,
   footer,
@@ -129,6 +135,7 @@ function CompactSheet({
   const theme = useTheme();
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
+  const windowTop = useWindowTopInset();
   const { t } = useTranslation('common');
   const titleId = useId();
   const { mounted, shown } = usePresence(open, motion.duration.sheet);
@@ -146,7 +153,7 @@ function CompactSheet({
   const fills = detent !== 'content';
   // A toast stands over the sheet's top edge where the window has the room, so it covers nothing
   // of a short sheet; on a tall one it rises from the line above the footer.
-  const clear = layout.height - insets.top - frameHeight;
+  const clear = layout.height - windowTop - frameHeight;
   const toastLift = frameHeight > 0 && clear >= TOAST_ROOM ? outletTop : 0;
   const bar = <View style={[GRABBER, { backgroundColor: theme.color.rule }]} />;
 
@@ -163,11 +170,12 @@ function CompactSheet({
           if (dismissible) onClose();
         }}
       >
-        <View ref={holdWindow} style={[ROOT, { paddingTop: insets.top }]}>
+        <View ref={holdWindow} style={[ROOT, { paddingTop: windowTop }]}>
           <Animated.View
             role="dialog"
             aria-modal={true}
             aria-labelledby={title === undefined ? undefined : titleId}
+            aria-label={title === undefined ? label : undefined}
             accessibilityViewIsModal={true}
             testID={testID}
             onFocus={(event) => {
@@ -270,6 +278,8 @@ export function Sheet({
   open,
   onClose,
   title,
+  label,
+  dialogWidth,
   detents = CONTENT_ONLY,
   dismissible = true,
   footer,
@@ -288,6 +298,7 @@ export function Sheet({
         dismissible={dismissible}
         testID={testID}
         {...(title === undefined ? {} : { title })}
+        {...(label === undefined ? {} : { label })}
         {...(footer === undefined ? {} : { footer })}
       >
         {children}
@@ -300,6 +311,8 @@ export function Sheet({
       onClose={onClose}
       size="sm"
       title={title ?? null}
+      {...(label === undefined ? {} : { label })}
+      {...(dialogWidth === undefined ? {} : { width: dialogWidth })}
       dismissible={dismissible}
       testID={testID}
     >

@@ -8,12 +8,8 @@ tags:
 # Seed user 01 signs in with the email code; an account that exists goes straight in.
 - extendedWaitUntil:
     visible:
-      id: 'auth.welcome-start'
+      id: 'auth.email-field'
     timeout: 30000
-- tapOn:
-    id: 'auth.welcome-start'
-- tapOn:
-    id: 'auth.email-option'
 - tapOn:
     id: 'auth.email-field'
 - inputText: seed_user_01@example.test

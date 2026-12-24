@@ -14,8 +14,10 @@ import { Text } from './text';
 
 type LedgerItem = {
   id: string;
-  /** Whole days until filing closes. */
+  /** Whole days until filing closes; 0 on the day it closes. */
   daysLeft: number;
+  /** The word under the count, translated: "days", "day", or on the last day "Today" alone. */
+  unit: string;
   office: string;
   /** The place and the closing date: "Alder · closes Fri, Nov 20". */
   line: string;
@@ -45,11 +47,13 @@ const ROW: ViewStyle = {
   paddingHorizontal: space.rowPadding,
   borderRadius: radius.row,
 };
-// The day column: the count at the middle of a tile that grows with a long count and large text.
+// The day column: the count over its word at the middle of a tile that grows with a long count and
+// large text.
 const DAY: ViewStyle = {
   minWidth: size.dayColumn,
   minHeight: size.dayColumn,
   paddingHorizontal: space.x1,
+  paddingVertical: space.x1,
   marginRight: space.x3,
   alignItems: 'center',
   justifyContent: 'center',
@@ -62,12 +66,16 @@ const CAUTION: ViewStyle = { marginTop: space.x2 };
 function LedgerRow({ item, testID }: { item: LedgerItem; testID: string }): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
+  const today = item.daysLeft === 0;
+  const words = { office: item.office, line: item.line };
   return (
     <Pressable
       role="link"
       href={item.href}
       // One sentence: the office, its date, then the count the row draws first.
-      label={t('ui.ledger.row', { count: item.daysLeft, office: item.office, line: item.line })}
+      label={
+        today ? t('ui.ledger.today', words) : t('ui.ledger.row', { count: item.daysLeft, ...words })
+      }
       // A row card has a ground of its own, so it paints its fills itself and moves when pressed.
       hover="none"
       feedback="move"
@@ -97,9 +105,15 @@ function LedgerRow({ item, testID }: { item: LedgerItem; testID: string }): JSX.
             <WordSpace />
           </View>
           <View style={[DAY, { backgroundColor: theme.color.tintBlue }]}>
-            {/* The row's name carries the count, so a screen reader skips the bare numeral. */}
-            <Text role="numeralTitle" tabular={true} hidden={true}>
-              {String(item.daysLeft)}
+            {/* The row's name carries the count, so a screen reader skips the tile. */}
+            {today ? null : (
+              <Text role="numeralHeading" tabular={true} hidden={true}>
+                {String(item.daysLeft)}
+              </Text>
+            )}
+            <WordSpace />
+            <Text role="meta" tone={today ? 'primary' : 'secondary'} hidden={true}>
+              {item.unit}
             </Text>
           </View>
         </View>
@@ -110,8 +124,9 @@ function LedgerRow({ item, testID }: { item: LedgerItem; testID: string }): JSX.
 
 /**
  * C-DeadlineLedger: the filing deadlines near the viewer, in the desktop right column. A head,
- * then one row card for each office, five at most: a plain day count in its column beside the
- * office and the line that carries its closing date, so no count stands without its date. Under
+ * then one row card for each office, five at most: a plain day count over the word "days" in its
+ * column, "Today" alone on the last day, beside the office and the line that carries its closing
+ * date, so no count stands without its word and its date. Under
  * the list is the one caution line its caller passes. No ring, no flag and no color say how near a
  * date is: the count does. Without items it draws nothing.
  */

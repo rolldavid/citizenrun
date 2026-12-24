@@ -122,13 +122,21 @@ export const FIXTURE_SUGGESTED_LONG: Suggested = {
   following: false,
 };
 
-type Deadline = { id: string; daysLeft: number; office: string; line: string; href: string };
+type Deadline = {
+  id: string;
+  daysLeft: number;
+  unit: string;
+  office: string;
+  line: string;
+  href: string;
+};
 
 /** Six offices whose filing closes, nearest first; the ledger draws five at most. */
 export const FIXTURE_DEADLINES: readonly Deadline[] = [
   {
     id: 'fixture-city-council-ward-3',
     daysLeft: 5,
+    unit: 'days',
     office: 'City Council Ward 3',
     line: 'Alder · closes Fri, Nov 20',
     href: '/office/fixture-city-council-ward-3',
@@ -136,6 +144,7 @@ export const FIXTURE_DEADLINES: readonly Deadline[] = [
   {
     id: 'fixture-county-treasurer',
     daysLeft: 12,
+    unit: 'days',
     office: 'County Treasurer',
     line: 'Wren County · closes Fri, Nov 27',
     href: '/office/fixture-county-treasurer',
@@ -143,6 +152,7 @@ export const FIXTURE_DEADLINES: readonly Deadline[] = [
   {
     id: 'fixture-school-board',
     daysLeft: 26,
+    unit: 'days',
     office: 'School Board Seat 4',
     line: 'Alder Schools · closes Fri, Dec 11',
     href: '/office/fixture-school-board',
@@ -150,6 +160,7 @@ export const FIXTURE_DEADLINES: readonly Deadline[] = [
   {
     id: 'fixture-county-assessor',
     daysLeft: 33,
+    unit: 'days',
     office: 'County Assessor',
     line: 'Wren County · closes Fri, Dec 18',
     href: '/office/fixture-county-assessor',
@@ -157,6 +168,7 @@ export const FIXTURE_DEADLINES: readonly Deadline[] = [
   {
     id: 'fixture-library-board',
     daysLeft: 54,
+    unit: 'days',
     office: 'Library Board Seat 1',
     line: 'Alder · closes Fri, Jan 8, 2027',
     href: '/office/fixture-library-board',
@@ -164,6 +176,7 @@ export const FIXTURE_DEADLINES: readonly Deadline[] = [
   {
     id: 'fixture-water-board',
     daysLeft: 124,
+    unit: 'days',
     office: 'Water Board Seat 2',
     line: 'Wren County · closes Fri, Mar 19, 2027',
     href: '/office/fixture-water-board',

@@ -93,7 +93,7 @@ describe('buildShareModel', () => {
     expect(shareOf(known, { photoDataUri: null }).canvas.top.photoHref).toBeNull();
     // With no holder shown there is no one to picture.
     expect(
-      shareOf(RUN_AGAINST_FIXTURES.runForNoHolder, { photoDataUri: photo }).canvas.top.photoHref,
+      shareOf(RUN_AGAINST_FIXTURES.noHolder, { photoDataUri: photo }).canvas.top.photoHref,
     ).toBeNull();
   });
 

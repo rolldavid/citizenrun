@@ -10,6 +10,7 @@ import {
   visibleUser,
 } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
+import { displayPersonName } from '@citizenrun/shared';
 import type {
   Logger,
   OfficeSummary,
@@ -215,7 +216,7 @@ async function loadTags(
       ref = {
         targetType: 'person',
         id: tag.targetId,
-        label: tag.personName,
+        label: displayPersonName(tag.personName),
         slug: tag.personSlug,
         handle: null,
       };

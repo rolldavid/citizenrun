@@ -300,6 +300,9 @@ describe('useRootViewModel', () => {
 
   it('shows the update screen when an upgrade is blocked', async () => {
     const { result } = await readyHook();
+    act(() => {
+      setRoute('/explore');
+    });
     expect(result.current.system).toBeNull();
     expect(result.current.shell.mode).toBe('app');
 
@@ -317,10 +320,13 @@ describe('useRootViewModel', () => {
   it('gives the shell the route and the signed-out values', async () => {
     const { result } = await readyHook();
     expect(result.current.shell).toEqual({
-      mode: 'app',
-      active: 'home',
+      mode: 'bare',
+      active: null,
       unread: { messages: 0, activity: 0 },
-      place: null,
+      viewer: 'visitor',
+      account: null,
+      page: null,
+      searchKey: true,
       signedIn: false,
       showGetAppBar: false,
       suspended: null,
@@ -329,7 +335,7 @@ describe('useRootViewModel', () => {
     act(() => {
       setRoute('/no-such-page');
     });
-    expect(result.current.shell.mode).toBe('bare');
+    expect(result.current.shell.mode).toBe('app');
     expect(result.current.shell.active).toBeNull();
   });
 
@@ -651,6 +657,54 @@ describe('useRootViewModel', () => {
       signedOut.result.current.onNavigate('profile');
     });
     expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Fprofile' }]);
+  });
+
+  it("leads a visitor's rows and prompts, and comes back to the page they were on", async () => {
+    sessionFake.scriptPresence('absent');
+    const { result } = await readyHook();
+    for (const press of ['onHowWeCount', 'onSignUp', 'onLogIn'] as const) {
+      act(() => {
+        setRoute('/explore');
+      });
+      act(() => {
+        result.current[press]();
+      });
+    }
+    expect(routerCalls).toEqual([
+      { op: 'push', path: '/how-we-count' },
+      { op: 'push', path: '/sign-in?next=%2Fexplore' },
+      { op: 'push', path: '/sign-in?next=%2Fexplore' },
+    ]);
+  });
+
+  it("leads the account menu's rows, and logs out once", async () => {
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute(), { method: 'POST', path: '/v1/auth/logout', reply: json(204, null) }]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.account).not.toBeNull();
+    });
+    act(() => {
+      result.current.onSettings();
+    });
+    act(() => {
+      result.current.onAppearance();
+    });
+    expect(routerCalls).toEqual([
+      { op: 'push', path: '/settings' },
+      { op: 'push', path: '/settings/appearance' },
+    ]);
+    act(() => {
+      result.current.onLogOut();
+      result.current.onLogOut();
+    });
+    await waitFor(() => {
+      expect(result.current.shell.viewer).toBe('visitor');
+    });
+    await waitFor(() => {
+      expect(routerCalls).toContainEqual({ op: 'replace', path: '/' });
+    });
+    expect(requestsTo('POST', '/v1/auth/logout')).toHaveLength(1);
   });
 
   it("dismisses to the item's root when it is chosen again", async () => {

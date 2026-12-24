@@ -27,6 +27,7 @@ export function GetAppBarHostView({ vm }: { vm: GetAppBarViewModel }): JSX.Eleme
       <>
         <GetAppBar
           text={vm.text}
+          shortText={vm.shortText}
           buttonLabel={vm.buttonLabel}
           onGetApp={vm.onGetApp}
           onClose={vm.onClose}

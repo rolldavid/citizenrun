@@ -114,7 +114,8 @@ describe('SuggestedFollows', () => {
           expect(within(root).getByText(props.title), name).toBeDefined();
           expect(rowsOf(props), name).toHaveLength(props.items.length);
           for (const item of props.items) {
-            // The name at full contrast over the reason in the secondary color, neither cut.
+            // The name at full contrast over the reason in the secondary color. In the right column
+            // the reason keeps to two lines at the default text size; nothing else is cut.
             const title = within(root).getByText(shownOf(item));
             const line = within(root).getByText(item.line);
             expect(title.style.color, name).toBe(written(color[theme].text));
@@ -122,8 +123,9 @@ describe('SuggestedFollows', () => {
             expect(parseFloat(title.style.fontSize), name).toBeCloseTo(
               (typography.label.style.fontSize ?? 0) * scale,
             );
-            expect(line.style.webkitLineClamp, name).toBe('');
-            expect(line.style.whiteSpace, name).not.toBe('nowrap');
+            expect(title.style.whiteSpace, name).not.toBe('nowrap');
+            const held = props.placement === 'aside' && scale === 1;
+            expect(line.style.getPropertyValue('-webkit-line-clamp'), name).toBe(held ? '2' : '');
           }
         }
       }
@@ -293,6 +295,26 @@ describe('SuggestedFollows', () => {
       .getByTestId(`${props.testID}-fixture-dana`)
       .querySelector<HTMLElement>('[style*="min-height"]');
     expect(box?.style.minHeight).toBe(`${String(size.buttonSmall)}px`);
+  });
+
+  it('in the right column the button never goes under the name', () => {
+    try {
+      for (const [width, scale] of [
+        [1440, 1],
+        [1440, 1.3],
+        [360, 1.3],
+      ] as const) {
+        setViewport(width, 900);
+        const root = draw(STATES.asideFive, { textScale: scale });
+        for (const row of (root.children[1] as HTMLElement).children) {
+          const card = row as HTMLElement;
+          expect(card.style.flexDirection, String(width)).toBe('row');
+          expect(['', 'nowrap'], String(width)).toContain(card.style.flexWrap);
+        }
+      }
+    } finally {
+      setViewport(1440, 900);
+    }
   });
 
   it('a row links to its href and the button is a separate target', () => {

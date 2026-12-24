@@ -5,7 +5,8 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { Disclosure } from '@/ui/components/disclosure';
-import { FactTile, FactTiles } from '@/ui/components/fact-tile';
+import { FactTile } from '@/ui/components/fact-tile';
+import { FactTiles } from '@/ui/components/fact-tiles';
 import { GroupCard } from '@/ui/components/group-card';
 import { Rule } from '@/ui/components/rule';
 import { SectionHeader } from '@/ui/components/section-header';

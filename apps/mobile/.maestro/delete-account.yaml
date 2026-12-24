@@ -30,5 +30,5 @@ tags:
 # Phones go back to the welcome screen.
 - extendedWaitUntil:
     visible:
-      id: 'auth.welcome-start'
+      id: 'auth.email-field'
     timeout: 30000

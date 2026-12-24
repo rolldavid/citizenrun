@@ -154,6 +154,15 @@ describe('GetAppBar', () => {
     }
   });
 
+  it('says the short line on a phone, and the whole one from there up', () => {
+    const props = { ...STATES.default, shortText: 'Get deadline alerts' };
+    expect(within(draw(props)).getByText(STATES.default.text)).toBeDefined();
+    expect(screen.queryByText('Get deadline alerts')).toBeNull();
+    setViewport(390, 844);
+    expect(within(draw(props)).getByText('Get deadline alerts')).toBeDefined();
+    expect(screen.queryByText(STATES.default.text)).toBeNull();
+  });
+
   it('takes the gutter of the window it is in', () => {
     expect(draw(STATES.default).style.paddingLeft).toBe(`${String(gutter.regular)}px`);
     setViewport(360, 740);

@@ -31,10 +31,11 @@ export type FactTileProps = {
   /**
    * Look only. 'plain': half a row. 'wide': across both columns. 'wash': on the wash gradient with
    * no shadow, for a section's one large figure. 'split': wide, with the days-left block at its right.
+   * 'lead': one of the page's first two facts: a large value, half a row at every text size.
    */
-  form?: 'plain' | 'wide' | 'wash' | 'split';
-  /** 'split' only: the count and its words ("12", "days left"), beside the date the tile states. */
-  daysLeft?: { count: string; words: string } | null;
+  form?: 'plain' | 'wide' | 'wash' | 'split' | 'lead';
+  /** 'split' only: the count and its words ("12", "days left"), beside the date the tile states; on the last day the words alone. */
+  daysLeft?: { count: string | null; words: string } | null;
   /**
    * 'about' reads as an estimate does. 'upTo' says "up to" before a figure that is the most the law
    * allows, on the figure's baseline and never as a tag.
@@ -57,11 +58,11 @@ export type FactTileProps = {
   testID?: string;
 };
 
-/** The padding of a tile and the room between two tiles: between two steps of the space scale. */
+/** The padding of a tile: between two steps of the space scale. */
 const TILE_PADDING = space.x3 + space.pip;
-const TILE_GAP = space.x2 + space.pip;
 
-const TILES: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: TILE_GAP };
+// Two tiles of a row are as tall as the taller of them.
+const STRETCH: ViewStyle = { flexGrow: 1 };
 const TILE: ViewStyle = { borderRadius: radius.row, padding: TILE_PADDING, minWidth: 0 };
 // Half a row less the room between: two stand side by side and a third starts the next row.
 const HALF: ViewStyle = { flexGrow: 1, flexShrink: 1, flexBasis: '40%' };
@@ -91,22 +92,25 @@ const DAYS: ViewStyle = {
   alignItems: 'center',
 };
 
-/** A row of fact tiles: two side by side with the tile gap between them, and the rows the same apart. */
-export function FactTiles({ children }: { children: React.ReactNode }): JSX.Element {
-  return <View style={TILES}>{children}</View>;
-}
-
 /**
  * The days-left block: the count over its words on the coral tint, beside a deadline's date and
  * never without it.
  */
-export function DaysLeftBlock({ count, words }: { count: string; words: string }): JSX.Element {
+export function DaysLeftBlock({
+  count,
+  words,
+}: {
+  count: string | null;
+  words: string;
+}): JSX.Element {
   const theme = useTheme();
   return (
     <View style={[DAYS, { backgroundColor: theme.color.tintCoral }]}>
-      <Text role="numeralHeading" tone="onTintCoral" tabular align="center">
-        {count}
-      </Text>
+      {count === null ? null : (
+        <Text role="numeralHeading" tone="onTintCoral" tabular align="center">
+          {count}
+        </Text>
+      )}
       <Text role="caption" tone="onTintCoral" align="center">
         {words}
       </Text>
@@ -118,12 +122,12 @@ export function DaysLeftBlock({ count, words }: { count: string; words: string }
  * C-FactTile: one fact as a tile: term, pay, seats up. A label in capitals with its icon, the value
  * and one line with its date or reason. The tile itself says "about" before an estimate, at full
  * contrast, and draws the unknown tag where the value is not known; it never fades a value and
- * never leaves a dash. "Up to" stands before a legal maximum as a small word on the figure's
+ * never leaves a dash. "About", and "up to" before a legal maximum, are a small word on the figure's
  * baseline. Under a value that is worked out, disputed or past its freshness target one caption
  * says so, in the line's place; a disputed tile keeps its value. Two stand in a row inside
- * `FactTiles`; at large text they stack. With `onPress` or a `proof` the tile is one target that
- * opens the value's footing: it gives under a finger as every pressable surface does, and draws no
- * chevron, no icon and no underline to say so.
+ * `FactTiles`; at large text they stack, but for a page's two lead tiles, whose words wrap instead.
+ * With `onPress` or a `proof` the tile is one target that opens the value's footing: it gives under a
+ * finger as every pressable surface does, and draws no chevron, no icon and no underline to say so.
  */
 export function FactTile({
   label,
@@ -152,7 +156,8 @@ export function FactTile({
   }
   const stacked = Math.max(layout.fontScale, theme.textScale) >= textScale.tightFrom;
   const wash = form === 'wash';
-  const whole = stacked || form === 'wide' || form === 'split';
+  const lead = form === 'lead';
+  const whole = (stacked && !lead) || form === 'wide' || form === 'split';
   const upTo = qualifier === 'upTo';
   const about = value.about || qualifier === 'about';
   const drawn =
@@ -165,9 +170,11 @@ export function FactTile({
           : value.text;
   // The mark stands where the line does: a tile has one caption.
   const caption = mark === null ? line : mark.text;
-  // The one large figure steps down a size at large text, so it stays inside its tile on a phone.
-  const numeral = wash ? (stacked ? 'numeralDisplay' : 'numeralHero') : 'numeralTitle';
-  const role = valueRole === 'numeral' ? numeral : 'heading';
+  // Half a row holds a sum at a lead tile's size, but not once the text is large: it steps down one.
+  const numeral = lead && stacked ? 'numeralHeading' : 'numeralTitle';
+  const role = valueRole === 'numeral' || lead ? numeral : 'heading';
+  // The small word before a figure: that it is an estimate, or the most the law allows.
+  const before = upTo ? t('qualifier.upTo') : about ? t('about') : null;
 
   const facts = (
     <>
@@ -183,13 +190,13 @@ export function FactTile({
       <View style={VALUE}>
         {drawn === null ? (
           <Tag variant="unknown" />
-        ) : upTo ? (
+        ) : before === null ? (
+          <Text role={role}>{drawn}</Text>
+        ) : (
           // The small word and the figure are one line of text, so they share a baseline.
           <Text role={role}>
-            <Text role="bodyStrong">{t('qualifier.upTo')}</Text> {value.text}
+            <Text role="bodyStrong">{before}</Text> {value.text}
           </Text>
-        ) : (
-          <Text role={role}>{drawn}</Text>
         )}
       </View>
       {caption === null ? null : <WordSpace />}
@@ -250,6 +257,7 @@ export function FactTile({
         {...(proof === null ? {} : { hint: t('proof.hint') })}
         feedback="move"
         hover="none"
+        stretch={true}
         radius={radius.row}
         testID={testID ?? ''}
         onPress={open}
@@ -265,6 +273,7 @@ export function FactTile({
                     : theme.color.surface,
               ),
               TARGET,
+              STRETCH,
             ]}
           >
             {wash && !hovered && !pressed ? paint : null}

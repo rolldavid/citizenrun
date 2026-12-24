@@ -14,12 +14,13 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { currentPath, navigateTo, replaceWith } from '@/lib/navigation';
 import {
+  pageOfAction,
   requestCommentFocus,
   returnPathOf,
   setPendingActionResult,
   takePendingAction,
 } from '@/lib/pending-action';
-import type { PendingAction, PendingActionRecord } from '@/lib/pending-action';
+import type { PendingAction, PendingActionRecord, ReturnOptions } from '@/lib/pending-action';
 import { getSessionPresence } from '@/lib/session-state';
 import { rememberRecipient } from '@/lib/share-handoff';
 import { attempt, failureCode } from '@/lib/view-models/query';
@@ -156,6 +157,30 @@ export async function runPendingAction(me: Me, client: QueryClient): Promise<voi
     replaceWith(path);
   }
   await finish(record, client);
+}
+
+/**
+ * Runs a press of a person who has an account, where they stand: nothing is kept, and only an action
+ * that is a page of its own opens one. `me` is null while the person's own record still loads.
+ */
+export async function runActionNow(
+  action: PendingAction,
+  back: ReturnOptions,
+  me: Me | null,
+  client: QueryClient,
+): Promise<void> {
+  if (me !== null && isOwnAccount(action, me)) {
+    return;
+  }
+  if (action.kind === 'comment') {
+    requestCommentFocus(action.postId);
+    const page = pageOfAction(action);
+    if (currentPath() !== page) {
+      navigateTo(page);
+    }
+    return;
+  }
+  await finish({ action, from: back.from ?? 'page', savedAt: new Date().toISOString() }, client);
 }
 
 /** Allows the next run. Called by tests. */

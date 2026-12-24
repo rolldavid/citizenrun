@@ -9,7 +9,8 @@ import { motion } from '@/ui/motion';
 import { color, radius, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
-import { FactTile, FactTiles } from './fact-tile';
+import { FactTile } from './fact-tile';
+import { FactTiles } from './fact-tiles';
 import { STATES as TILES } from './fact-tile.fixtures';
 import { FieldProofSheet } from './field-proof-sheet';
 import type { FieldProofProps, FieldProofSheetProps } from './field-proof-sheet';

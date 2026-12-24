@@ -63,7 +63,7 @@ export function PersonPositionsGroup({ data, t, ctx }: PersonPositionsProps): JS
   }
   return (
     <View style={SECTION} testID={PERSON_TEST_IDS.positions}>
-      <SectionHeader label={t('profile:section.positions')} />
+      <SectionHeader label={shown.heading} />
       {shown.kind === 'none' ? (
         <View style={NONE}>
           <Text role="body" testID={PERSON_TEST_IDS.positionsNone}>

@@ -3,8 +3,9 @@ import type { Db, OfficeSummaryRow, Tx } from '@citizenrun/db';
 import {
   BallotTrackSchema,
   civicId,
-  FALLBACK_TIME_ZONE,
+  displayPersonName,
   electoralVotesToWin,
+  FALLBACK_TIME_ZONE,
   fieldFamily,
   fieldMetaEntries,
   freshnessOf,
@@ -291,7 +292,7 @@ function electoralLastOf(
   const single = leaders.length === 1 && winner !== undefined && most > 0 ? winner : null;
   return {
     electionDate: row.electoralLastElectionDate,
-    winnerName: single === null ? null : single[0],
+    winnerName: single === null ? null : displayPersonName(single[0]),
     winnerParty: single === null ? null : single[1].party,
     winnerElectoralVotes: single === null ? null : single[1].votes,
     totalElectoralVotes: byName.size === 0 ? null : total,
@@ -1147,7 +1148,7 @@ export async function loadResultViews(
         row.candidates === null
           ? null
           : row.candidates.map((candidate) => ({
-              name: candidate.name,
+              name: displayPersonName(candidate.name),
               party: candidate.party,
               votes: candidate.votes,
               winner: candidate.winner,
@@ -1207,7 +1208,7 @@ function electorCandidatesOf(
     return null;
   }
   return parsed.data.map((candidate: StoredElectorCandidate) => ({
-    name: candidate.name,
+    name: displayPersonName(candidate.name),
     party: candidate.party,
     votes: candidate.votes,
     electoralVotes: candidate.electoral_votes,

@@ -17,6 +17,8 @@ describe('the auth fixtures', () => {
         'signInMethodsBanned',
         'signInMethodsSignupsClosed',
         'signInMethodsNoApple',
+        'signInAppleFirst',
+        'signInGoogleFirst',
         'signInEmail',
         'signInEmailSending',
         'signInEmailError',
@@ -58,6 +60,9 @@ describe('the auth fixtures', () => {
       appleButton: null,
       googleButton: FIXTURE_GOOGLE_BUTTON,
     });
+    expect(f.signInAppleFirst.chosenMethod).toBe('apple');
+    expect(f.signInGoogleFirst.chosenMethod).toBe('google');
+    expect(f.signInEmail.chosenMethod).toBe('email');
     expect(f.signInEmailSending.email.status).toBe('sending');
     expect(f.signInEmailError.email.errorCode).toBe('email_undeliverable');
     expect(f.signInCode.code).toMatchObject({
@@ -76,7 +81,7 @@ describe('the auth fixtures', () => {
     expect(f.signInState.statePicker.codes).toBe(STATE_CODES);
     expect(f.signInAdultsOnly.blocked).toBe('adultsOnly');
     expect(f.signInStateUnavailable.blocked).toEqual({ stateUnavailable: 'VT' });
-    expect(f.signInOffline).toMatchObject({ stage: 'email', offline: true });
+    expect(f.signInOffline).toMatchObject({ stage: 'methods', offline: true });
     for (const fixture of Object.values(signInFixtures)) {
       expect(fixture.signingUp).toBe(
         ['checkingAge', 'state', 'agreements', 'finishing'].includes(fixture.stage),
@@ -96,11 +101,7 @@ describe('the auth fixtures', () => {
   });
 
   it('welcome fixture', () => {
-    expect(Object.keys(welcomeFixtures)).toEqual(['welcomeDefault']);
-    expect(welcomeFixtures.welcomeDefault).toEqual({
-      startHref: '/sign-in',
-      links: { terms: 'https://example.test/terms', privacyPolicy: 'https://example.test/privacy' },
-    });
+    expect(welcomeFixtures).toHaveProperty('welcomeDefault', signInFixtures.signInMethods);
   });
 
   it('re-authentication fixtures are its six states', () => {

@@ -1,26 +1,26 @@
 export const onboarding = {
   progress: {
     label: 'Step {{step}} of {{total}}',
-    count: '{{step}} / {{total}}',
   },
   photo: {
     title: 'Add a photo',
-    body: 'So people know it is you. You can skip this.',
+    body: 'People follow faces. You can change it later.',
     choose: 'Choose a photo',
     chooseAnother: 'Choose another',
     skip: 'Skip',
     continue: 'Continue',
-    needPhoto: 'Choose a photo, or skip',
     uploading: 'Uploading',
   },
   handle: {
     title: 'Pick your handle',
-    body: 'This is how people find you. It does not have to be your real name.',
+    body: 'It is how people find and tag you.',
     label: 'Handle',
-    helper: '3 to 20 characters: letters, numbers, _ and . You can change it once every 30 days.',
+    helper:
+      '3 to 20 characters: letters, numbers, periods and underscores. You can change it once every 30 days.',
     continue: 'Continue',
     needHandle: 'Pick a handle that is free',
     free: 'That one is free.',
+    freeNamed: '{{handle}} is free.',
     taken: 'Taken. Try another.',
     reserved: 'That one is not available. Try another.',
     tooShort: 'Use at least 3 characters.',
@@ -32,11 +32,12 @@ export const onboarding = {
     checkFailed: 'We could not check that. Try again.',
   },
   issues: {
-    title: 'What do you want to change?',
-    body: 'Pick 3 to 10. Star up to three.',
+    title: 'What do you care about?',
+    body: 'Pick 3 to 10. Star up to three to rank them first.',
     privacy: 'Your issues are stored privately to rank your feed and are never shown publicly.',
     changeLater: 'You can change these later.',
-    continue: 'Continue',
+    continueWith: 'Continue with {{picked}}',
+    showAll: 'Show all {{total}}',
     count: '{{picked}} picked, {{starred}} starred',
     maxPicked: '10 is the most',
     maxStarred: '3 stars is the most',
@@ -44,12 +45,12 @@ export const onboarding = {
   },
   location: {
     title: 'Where do you live?',
-    body: 'We use it to find your districts and the offices on your ballot.',
+    body: 'We use it to find your districts, then drop the exact spot. It never shows on your profile.',
     useDevice: 'Use my location',
     or: 'or',
     addressLabel: 'Address or ZIP',
     find: 'Find my districts',
-    skip: 'Skip',
+    skip: 'Skip for now',
     continue: 'Continue',
     notCovered: "We don't cover {{territory}} yet. Your feed covers the whole country for now.",
     needStreet: 'Add a street address.',
@@ -59,14 +60,15 @@ export const onboarding = {
   },
   reveal: {
     // The office count picks the key by its plural category; the plural is the district count's.
+    // The office count and its noun stay on one line.
     summaryOneOffice_one:
-      'You live in <n>{{count}}</n> district with <n>{{offices}}</n> elected office.',
+      'You live in <n>{{count}}</n> district with <n>{{offices}}</n>\u00a0elected\u00a0office.',
     summaryOneOffice_other:
-      'You live in <n>{{count}}</n> districts with <n>{{offices}}</n> elected office.',
+      'You live in <n>{{count}}</n> districts with <n>{{offices}}</n>\u00a0elected\u00a0office.',
     summaryManyOffices_one:
-      'You live in <n>{{count}}</n> district with <n>{{offices}}</n> elected offices.',
+      'You live in <n>{{count}}</n> district with <n>{{offices}}</n>\u00a0elected\u00a0offices.',
     summaryManyOffices_other:
-      'You live in <n>{{count}}</n> districts with <n>{{offices}}</n> elected offices.',
+      'You live in <n>{{count}}</n> districts with <n>{{offices}}</n>\u00a0elected\u00a0offices.',
     mayInclude_one: '{{count}} more district may include you. Each office page says how to check.',
     mayInclude_other:
       '{{count}} more districts may include you. Each office page says how to check.',

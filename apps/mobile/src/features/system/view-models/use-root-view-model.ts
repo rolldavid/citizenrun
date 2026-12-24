@@ -1,4 +1,4 @@
-import { BRAND } from '@citizenrun/shared';
+import { BRAND, routeClassOf } from '@citizenrun/shared';
 import { onlineManager } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useReducer, useRef, useState } from 'react';
@@ -9,10 +9,13 @@ import { reportClientError } from '@/lib/client-errors';
 import { watchDailyLimit } from '@/lib/daily-limit';
 import {
   clearRememberedNext,
+  currentPath,
   dismissTo,
   navigateTo,
   navTargetFor,
   rememberTabItem,
+  replaceWith,
+  signInHref,
   tabItemOf,
   tabRootFor,
   trackCurrentPath,
@@ -141,6 +144,7 @@ export function useRootViewModel(): RootViewModel {
   const shell = buildShell({
     path,
     system,
+    presence: g.presence,
     session: guardSession,
     me,
     unreadActivity,
@@ -197,7 +201,45 @@ export function useRootViewModel(): RootViewModel {
       dismissTo(tabRootFor(item));
     },
     onCloseCreateDialog: closeCreateDialog,
+    onHowWeCount: () => {
+      navigateTo('/how-we-count');
+    },
+    onSignUp: signInFromHere,
+    onLogIn: signInFromHere,
+    onSettings: () => {
+      navigateTo('/settings');
+    },
+    onAppearance: () => {
+      navigateTo('/settings/appearance');
+    },
+    onLogOut: () => {
+      void logOut();
+    },
   };
+}
+
+/** Opens sign-in, which comes back to the page the person is on. */
+function signInFromHere(): void {
+  const path = currentPath();
+  navigateTo(signInHref(routeClassOf(path) === 'unknown' ? '/' : path));
+}
+
+// A second press while the first is on its way changes nothing.
+let loggingOut = false;
+
+/** Ends the session as the Log out row of the settings does. The code loads when it is asked for. */
+async function logOut(): Promise<void> {
+  if (loggingOut) return;
+  loggingOut = true;
+  try {
+    const { logout } = await import('@/features/auth');
+    await logout();
+    replaceWith('/');
+  } catch (error) {
+    reportClientError(error, { route: null, component: null }, 'app.log_out_failed');
+  } finally {
+    loggingOut = false;
+  }
 }
 
 /** The guard's session rows: no session (rows 3 to 6), Me not yet loaded (row 7), Me loaded. */

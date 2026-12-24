@@ -6,7 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders, setViewport } from '@/test/render';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
-import { FactTile, FactTiles } from './fact-tile';
+import { FactTile } from './fact-tile';
+import { FactTiles } from './fact-tiles';
 import * as factTileFixtures from './fact-tile.fixtures';
 import { FeaturedCard } from './featured-card';
 import * as featuredCardFixtures from './featured-card.fixtures';

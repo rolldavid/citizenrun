@@ -25,6 +25,7 @@ import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { FieldReportState } from '../data/use-field-report';
 
+import { officeSectionsOf } from './office-sections';
 import type { OfficeReadyData, OfficeSocialKey, OfficeViewModel } from './office.types';
 
 type OfficeReady = Extract<OfficeViewModel, { status: 'ready' }>['data'];
@@ -56,6 +57,7 @@ export type OfficeBuildInput = {
     onShowAll: () => void;
     onSelectIssue: (issueId: string) => void;
     onOpenSource: (url: string) => void;
+    onSignInToReport: () => void;
     onRefresh: () => void;
     onOpenMap: (slug: string) => void; // MAP-mini-map: opens Explore's map on the office's district
     onTogglePart?: (key: WinPartKey) => void; // block 3c: opens a part, or closes the open one
@@ -232,17 +234,20 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
     onToggleFollowPerson: callbacks.onToggleFollowPerson,
     onShowAll: callbacks.onShowAll,
   });
+  const depth = officeDepthOf(office);
+  const winPath = officeWinOf({
+    office,
+    issues: input.issues,
+    candidates: candidates.entries.map((entry) => entry.candidacy),
+    open: input.open ?? ALL_CLOSED,
+    onTogglePart: callbacks.onTogglePart ?? noop,
+    onTogglePerson: callbacks.onTogglePerson ?? noop,
+  });
   return {
     office,
-    depth: officeDepthOf(office),
-    ...officeWinOf({
-      office,
-      issues: input.issues,
-      candidates: candidates.entries.map((entry) => entry.candidacy),
-      open: input.open ?? ALL_CLOSED,
-      onTogglePart: callbacks.onTogglePart ?? noop,
-      onTogglePerson: callbacks.onTogglePerson ?? noop,
-    }),
+    depth,
+    ...winPath,
+    sections: officeSectionsOf({ office, depth, win: winPath.win, run: winPath.run }),
     actions: {
       ...runStateFor(office, true),
       following: office.viewer.following,
@@ -281,6 +286,7 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
           onReset: fieldReport.reset,
         }
       : null,
+    onSignInToReport: signedIn ? null : callbacks.onSignInToReport,
     onOpenSource: callbacks.onOpenSource,
     onRefresh: callbacks.onRefresh,
   };

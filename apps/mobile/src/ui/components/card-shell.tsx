@@ -11,6 +11,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 import { HeroSourceView, useHeroSource } from '@/ui/transition';
 
+import { avatarSide } from './avatar';
 import { DoubleTapHeart } from './double-tap-heart';
 import { IconButton } from './icon-button';
 import { OverTarget, printsInitials } from './list-row';
@@ -244,7 +245,7 @@ export function CardShell({
   // link's name then holds every word in it.
   const initialed =
     header.titleHref !== undefined && printsInitials(header.leading) ? header.leading : null;
-  const initialSide = initialed === null ? 0 : size.avatar[initialed.props.size];
+  const initialSide = initialed === null ? 0 : avatarSide(initialed.props.size);
   const drawnBox = (): JSX.Element => {
     if (box.kind === 'media') {
       return (

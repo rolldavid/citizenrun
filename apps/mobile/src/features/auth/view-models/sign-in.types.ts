@@ -1,10 +1,10 @@
 import type { ErrorCode } from '@citizenrun/shared';
 import type { ComponentType } from 'react';
 
+import type { SignUpMethod } from '@/lib/view-models/sign-up.types';
 import type { AppleSignInButtonProps, GoogleSignInButtonProps } from '@/platform/auth'; // PC6C-18
 
-export type SignInStage =
-  'methods' | 'email' | 'code' | 'checkingAge' | 'state' | 'agreements' | 'finishing';
+export type SignInStage = 'methods' | 'code' | 'checkingAge' | 'state' | 'agreements' | 'finishing';
 
 type Bound<P> = ComponentType<
   Pick<P, Extract<keyof P, 'appearance' | 'testID' | 'accessibilityLabel'>>
@@ -14,6 +14,8 @@ type Bound<P> = ComponentType<
 export type SignInViewModel = {
   stage: SignInStage;
   signingUp: boolean; // true from 'checkingAge' on
+  /** The way in chosen in the sign-up prompt: it comes first and has the focus. Null: none was. */
+  chosenMethod: SignUpMethod | null;
   providersBusy: boolean;
   appleButton: Bound<AppleSignInButtonProps> | null;
   googleButton: Bound<GoogleSignInButtonProps> | null;
@@ -47,6 +49,7 @@ export type SignInViewModel = {
   } | null;
   blocked: 'adultsOnly' | { stateUnavailable: string } | null; // SCR-sign-in
   offline: boolean;
-  onChooseEmail: () => void;
+  /** Whether the first screen has a page behind it to go back to. */
+  canLeave: boolean;
   onBack: () => void;
 };

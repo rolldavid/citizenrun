@@ -11,6 +11,7 @@ import { Icon } from './icon';
 import { KeyGroup, menuRowAfterKey } from './key-group';
 import type { KeyGroupKey } from './key-group';
 import { Popover } from './popover';
+import type { PopoverPlacement } from './popover-placement';
 import { Pressable } from './pressable';
 import { Sheet } from './sheet';
 import { Text } from './text';
@@ -25,10 +26,21 @@ export type MenuProps = {
     id: string;
     label: string;
     icon?: IconName;
+    /** The current choice, at the end of the row: it is part of the row's name. */
+    value?: string;
     destructive?: boolean;
     disabled?: boolean;
     onSelect: () => void;
   }[];
+  /** Of the popover. Default 'below-end'. */
+  placement?: PopoverPlacement;
+  /** Of the popover. Default the control's width, never under size.popoverMin. */
+  width?: number;
+  /**
+   * Default 'list'. 'panel': the rows stand inside a small margin with round corners of their own,
+   * in the label role: the account menu at the foot of the rail.
+   */
+  form?: 'list' | 'panel';
   /** The accessible name of the menu. */
   label: string;
   testID: string;
@@ -46,7 +58,11 @@ const ROW: ViewStyle = {
   paddingHorizontal: space.x4,
   paddingVertical: space.x2,
 };
+const ROW_PANEL: ViewStyle = { ...ROW, paddingHorizontal: space.x3 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+// Beside a value the action keeps its own width and the value wraps: a word is never broken.
+const WORDS_BESIDE: ViewStyle = { flexGrow: 1, flexShrink: 0 };
+const VALUE: ViewStyle = { flexShrink: 1, minWidth: 0 };
 
 /**
  * Gives a control the focus where a layer notes what had it and hands it back: on the web, whose
@@ -76,6 +92,9 @@ export function Menu({
   onClose,
   anchor,
   items,
+  placement = 'below-end',
+  width,
+  form = 'list',
   label,
   testID,
 }: MenuProps): JSX.Element | null {
@@ -120,6 +139,7 @@ export function Menu({
   }
 
   const compact = layout.breakpoint === 'compact';
+  const panel = form === 'panel' && !compact;
   const enabled = items.flatMap((item, index) => (item.disabled ? [] : [index]));
   const position = Math.max(0, enabled.indexOf(active));
   const onKeyDown = (event: KeyGroupKey): void => {
@@ -149,11 +169,11 @@ export function Menu({
               rows.current[at] = row;
             }}
             role="menuitem"
-            label={item.label}
+            label={item.value === undefined ? item.label : `${item.label}, ${item.value}`}
             disabled={item.disabled ?? false}
             hover="fill"
             feedback="fill"
-            radius={radius.small}
+            radius={panel ? radius.tile : radius.small}
             focusable={at === enabled[position]}
             onFocusChange={(focused) => {
               if (focused) setActive(at);
@@ -165,13 +185,25 @@ export function Menu({
               item.onSelect();
             }}
           >
-            <View style={[ROW, { minHeight: compact ? size.listRowMin : size.listRowCompact }]}>
+            <View
+              style={[
+                panel ? ROW_PANEL : ROW,
+                { minHeight: compact ? size.listRowMin : size.listRowCompact },
+              ]}
+            >
               {item.icon === undefined ? null : <Icon name={item.icon} size="medium" tone={tone} />}
-              <View style={WORDS}>
-                <Text role="body" tone={tone}>
+              <View style={item.value === undefined ? WORDS : WORDS_BESIDE}>
+                <Text role={panel ? 'label' : 'body'} tone={tone}>
                   {item.label}
                 </Text>
               </View>
+              {item.value === undefined ? null : (
+                <View style={VALUE}>
+                  <Text role={panel ? 'caption' : 'body'} tone="secondary">
+                    {item.value}
+                  </Text>
+                </View>
+              )}
             </View>
           </Pressable>
         );
@@ -191,8 +223,9 @@ export function Menu({
       open={open}
       onClose={dismiss}
       anchor={anchor}
-      placement="below-end"
-      padded={false}
+      placement={placement}
+      {...(width === undefined ? {} : { width })}
+      padded={panel ? 'rows' : false}
       label={label}
       testID={testID}
     >

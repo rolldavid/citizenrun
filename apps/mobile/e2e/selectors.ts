@@ -9,17 +9,15 @@ export function derived<A extends string>(base: string, id: (arg: A) => string):
 /** Every `testID` the journeys and the phone flows find an element by, grouped by feature. */
 export const SELECTORS = {
   auth: {
-    welcome: 'auth.welcome',
-    welcomeStart: 'auth.welcome-start',
-    welcomeTerms: 'auth.welcome-terms',
-    welcomePrivacy: 'auth.welcome-privacy',
     signIn: 'auth.sign-in',
     methodsTerms: 'auth.methods-terms',
     methodsPrivacy: 'auth.methods-privacy',
     appleButton: 'auth.apple-button',
     googleButton: 'auth.google-button',
-    emailOption: 'auth.email-option',
     emailField: 'auth.email-field',
+    // What a visitor pressed before signing up, and the line that says it was done.
+    waiting: 'auth.waiting',
+    actionFinished: 'auth.action-finished',
     emailContinue: 'auth.email-continue',
     codeField: 'auth.code-field',
     codeVerify: 'auth.code-verify',
@@ -59,6 +57,7 @@ export const SELECTORS = {
     issue: derived('onboarding.issue', (issueId: string) => `onboarding.issue-${issueId}`),
     issueStar: derived('onboarding.issue', (issueId: string) => `onboarding.issue-${issueId}-star`),
     issuesContinue: 'onboarding.issues-continue',
+    issuesShowAll: 'onboarding.issues-show-all',
     issuesPart: derived('onboarding.issues', (part: 'retry') => `onboarding.issues-${part}`),
     location: 'onboarding.location',
     locationSkip: 'onboarding.location-skip',
@@ -181,6 +180,9 @@ export const SELECTORS = {
   office: {
     screen: 'office.screen',
     hero: 'office.hero',
+    // What the page does not know: one line per section, and the card that names the empty ones.
+    missing: derived('office.missing', (section: string) => `office.missing-${section}`),
+    stillCollecting: 'office.still-collecting',
     dealLine: 'office.deal-line',
     // One element per field, by its camelCase name: among them the fact rows `costToRunCents`,
     // `effortHours`, `effortCostCents` and `cashOnHandCents`.
@@ -205,8 +207,6 @@ export const SELECTORS = {
     reportSheet: 'office.report-sheet',
     reportSend: 'office.report-send',
     actionCard: 'office.action-card',
-    // The "Open in app" and "Sign up" footer a visitor with no session sees in place of the actions.
-    publicFooter: 'office.public-footer',
     results: 'office.results',
     lean: 'office.lean',
     leanPrimaryDecides: 'office.lean-primary-decides',
@@ -311,24 +311,14 @@ export const SELECTORS = {
       'explore.sort',
       (sort: 'opportunity' | 'impact' | 'ease' | 'pay' | 'deadline') => `explore.sort-${sort}`,
     ),
-    // The three sort chips under the issue chips.
-    sortChip: derived(
-      'explore.sort-chip',
-      (sort: 'ease' | 'impact' | 'pay') => `explore.sort-chip-${sort}`,
-    ),
+    // The button that names the order in force, and the menu it opens.
+    sortOpen: 'explore.sort-open',
     filterOpen: 'explore.filter-open',
-    // The filter sheet, with its footer's buttons.
-    filter: derived(
-      'explore.filter',
-      (part: 'apply' | 'clear' | 'close') => `explore.filter-${part}`,
-    ),
+    // The filters, with the buttons of their foot.
+    filter: derived('explore.filter', (part: 'apply' | 'clear') => `explore.filter-${part}`),
     filterWhere: derived(
       'explore.filter-where',
       (scope: 'mine' | 'state' | 'nation') => `explore.filter-where-${scope}`,
-    ),
-    filterIssue: derived(
-      'explore.filter-issue',
-      (issueId: string) => `explore.filter-issue-${issueId}`,
     ),
     filterMinPay: 'explore.filter-min-pay',
     filterMinPayOption: derived(
@@ -336,25 +326,27 @@ export const SELECTORS = {
       (dollars: 'any' | '10000' | '40000' | '80000') => `explore.filter-min-pay-${dollars}`,
     ),
     filterFitsDayJob: 'explore.filter-fits-day-job',
-    filterHours: derived(
-      'explore.filter-hours',
-      (hours: 'any' | '10' | '20' | '40') => `explore.filter-hours-${hours}`,
-    ),
     filterDeadline: derived(
       'explore.filter-deadline',
       (days: 'any' | '30' | '90') => `explore.filter-deadline-${days}`,
     ),
-    filterImpact: derived(
-      'explore.filter-impact',
-      (score: 'any' | '25' | '51') => `explore.filter-impact-${score}`,
+    filterLevel: derived(
+      'explore.filter-level',
+      (level: 'federal' | 'state' | 'county' | 'local' | 'special') =>
+        `explore.filter-level-${level}`,
     ),
-    filterEase: derived(
-      'explore.filter-ease',
-      (score: 'any' | '34' | '67') => `explore.filter-ease-${score}`,
+    filterShow: derived(
+      'explore.filter-show',
+      (kind: 'office' | 'candidate' | 'post') => `explore.filter-show-${kind}`,
     ),
     resultsSentence: 'explore.results-sentence',
     locationOff: 'explore.location-off',
     locationOffSet: 'explore.location-off-set',
+    // Above a visitor's grid: the ZIP field, or what the ZIP code covers.
+    zipCard: 'explore.zip-card',
+    zipField: 'explore.zip-field',
+    zipClear: 'explore.zip-clear',
+    zipSignUp: 'explore.zip-sign-up',
     emptyClear: 'explore.empty-clear',
     searchField: 'explore.search-field',
     searchResults: 'explore.search-results',
@@ -433,10 +425,14 @@ export const SELECTORS = {
     unreadBadge: 'messages.unread-badge',
     // The list pane beside the thread on a wide window.
     listPane: 'messages.list-pane',
+    // The button of the pane beside the list while no conversation is open.
+    paneNew: 'messages.pane-new',
   },
   profile: {
     screen: 'profile.screen',
     settings: 'profile.settings',
+    // The office an account runs for, in its header.
+    runningChip: 'profile.running-chip',
     header: 'profile.header',
     // The whole content of another user's page.
     content: 'profile.content',
@@ -470,7 +466,6 @@ export const SELECTORS = {
   },
   person: {
     facts: 'person.facts',
-    partyTags: 'person.party-tags',
     partyNote: 'person.party-note',
     miniMap: 'person.mini-map',
     miniMapPart: derived(
@@ -478,11 +473,19 @@ export const SELECTORS = {
       (part: 'frame' | 'credit' | 'map') => `person.mini-map-${part}`,
     ),
     screen: 'person.screen',
+    // The page's sections; Record and Funding are tabs only where the page asks for no help.
+    tab: derived(
+      'person.tab',
+      (tab: 'posts' | 'record' | 'funding' | 'filings') => `person.tab-${tab}`,
+    ),
+    // The office the header names, and its row beside the page.
+    office: 'person.office',
+    officeRow: 'person.office-row',
     menu: 'person.menu',
     // The posts block of a person's page, and its grid.
     posts: 'person.posts',
     postGrid: 'person.post-grid',
-    // The fixed row that opens the person's Funding where the page shows "I'll help".
+    // The links beside the tabs that open Funding and the Record where the page shows "I'll help".
     fundingEntry: 'person.funding-entry',
     recordEntry: 'person.record-entry',
     // The header's parts: the status tag, "Created from public filings" and the campaign's website.
@@ -492,8 +495,11 @@ export const SELECTORS = {
     // The actions of a person's page. "I'll help" is the same button on an account's page.
     follow: 'person.follow',
     helpButton: 'person.help-button',
+    // Donate and Volunteer each open a small window first: the site, and the link that leaves.
+    donateOpen: 'person.donate-open',
     donate: 'person.donate',
     donateDomain: 'person.donate-domain',
+    volunteerOpen: 'person.volunteer-open',
     volunteer: 'person.volunteer',
     volunteerDomain: 'person.volunteer-domain',
     claim: 'person.claim',
@@ -537,10 +543,10 @@ export const SELECTORS = {
     rowExport: 'settings.row-export',
     rowDeleteAccount: 'settings.row-delete-account',
     rowAbout: 'settings.row-about',
-    rowTerms: 'settings.row-terms',
-    rowPrivacyPolicy: 'settings.row-privacy-policy',
-    rowContentPolicy: 'settings.row-content-policy',
-    rowSupport: 'settings.row-support',
+    // The settings list beside a page on a wide window, and the question about an unsaved change.
+    listPane: 'settings.list-pane',
+    unsavedKeep: 'settings.unsaved-keep',
+    unsavedDiscard: 'settings.unsaved-discard',
     logout: 'settings.logout',
     profile: 'settings.profile',
     profilePart: derived('settings.profile', (part: 'retry') => `settings.profile-${part}`),
@@ -660,7 +666,6 @@ export const SELECTORS = {
     suspendedAppeal: 'system.suspended-appeal',
     suspendedContinue: 'system.suspended-continue',
     suspendedBanner: 'system.suspended-banner',
-    notFoundHome: 'system.not-found-home',
     updateAction: 'system.update-action',
   },
   safety: {
@@ -915,13 +920,21 @@ export const SELECTORS = {
   },
   // The landing page a visitor with no session sees on the web.
   landing: {
-    signUp: 'landing.sign-up',
-    sampleCard: 'landing.sample-card',
-    cardHero: 'landing.card-hero',
-    storeApple: 'landing.store-apple',
-    storeGoogle: 'landing.store-google',
+    logIn: 'landing.log-in',
+    explore: 'landing.explore',
+    zip: 'landing.zip',
+    card: 'landing.card',
+    footer: 'landing.footer',
   },
-  // The footer of the public pages and the landing page, for a visitor with no session.
+  // The prompt that asks a visitor for an account over the page they are on.
+  signUp: {
+    prompt: 'signup.prompt',
+    promptPart: derived(
+      'signup.prompt',
+      (part: 'apple' | 'google' | 'email' | 'log-in' | 'close') => `signup.prompt-${part}`,
+    ),
+  },
+  // The footer of the public pages, for a visitor with no session.
   public: {
     footer: 'public.footer',
     signUp: 'public.sign-up',

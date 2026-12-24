@@ -293,6 +293,32 @@ export const STATES = {
     status: 'loading',
     testID: 'gallery.media-grid-photos-loading',
   },
+  // A profile's and Explore's pictures as one shape: squares close together, round at its corners.
+  squares: {
+    form: 'squares',
+    columns: 3,
+    cells: photoCells(9),
+    status: 'ready',
+    testID: 'gallery.media-grid-squares',
+  },
+  // A last row that is not full, and a canvas among the photos: the middle of it.
+  squaresShortRow: {
+    form: 'squares',
+    columns: 3,
+    cells: [
+      cellOf('known', `${OFFICE_FIXTURES.known.id}-a`, 'gallery.media-grid-squares-short-row'),
+      ...photoCells(4),
+    ],
+    status: 'ready',
+    testID: 'gallery.media-grid-squares-short-row',
+  },
+  squaresLoading: {
+    form: 'squares',
+    columns: 3,
+    cells: [],
+    status: 'loading',
+    testID: 'gallery.media-grid-squares-loading',
+  },
   // Explore's grid under a pointer: each cell draws its inner outline. PREVIEW holds the state.
   hover: {
     columns: 2,

@@ -32,9 +32,9 @@ const NAMES: readonly (readonly [string, Level])[] = [
   ['Fixture Judicial District', 'state'],
   ['Fixture State House District 30', 'state'],
   ['Fixture State Senate District 22', 'state'],
-  ['Fixture State', 'state'],
-  ['Fixture Congressional District 4', 'federal'],
   ['Fixture Prosecutorial District', 'state'],
+  ['Fixture Congressional District 4', 'federal'],
+  ['Fixture State', 'state'],
 ];
 
 /** Fourteen exact districts, each with an outline of its own size. */

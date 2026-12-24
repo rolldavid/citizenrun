@@ -106,21 +106,12 @@ function isDisabled(element: HTMLElement): boolean {
   return element.getAttribute('aria-disabled') === 'true';
 }
 
-/** How a button is drawn: the look of its box and of its label. */
-function lookOf(element: HTMLElement): string[] {
-  return [element, ...element.querySelectorAll<HTMLElement>('*')].map(
-    (each) => `${each.className} | ${each.style.cssText}`,
-  );
-}
-
-/** The nearest box that holds both elements. */
-function sharedBox(first: HTMLElement, second: HTMLElement): HTMLElement {
-  for (let box = first.parentElement; box !== null; box = box.parentElement) {
-    if (box.contains(second)) {
-      return box;
-    }
-  }
-  throw new Error('the two elements share no box');
+/** What a button is filled with; empty for a quiet one. */
+function groundOf(element: HTMLElement): string {
+  return [element, ...element.querySelectorAll<HTMLElement>('*')]
+    .map((each) => each.style.backgroundColor)
+    .filter((color) => color !== '' && color !== 'rgba(0, 0, 0, 0)' && color !== 'transparent')
+    .join(' ');
 }
 
 /** The roles a person works a screen by. */
@@ -156,76 +147,58 @@ describe('OnboardingPhotoScreenView', () => {
           titles.map((title) => title.textContent),
           name,
         ).toEqual(['Add a photo']);
-        expect(within(root).getByText('So people know it is you. You can skip this.')).toBeTruthy();
+        expect(
+          within(root).getByText('People follow faces. You can change it later.'),
+        ).toBeTruthy();
       }
     }
     setViewport(390, 844);
   });
 
-  it('skip is as prominent as choose', () => {
-    setViewport(390, 844);
+  /** The buttons of the step, from the top. */
+  function buttons(): string[] {
+    return within(screen.getByTestId('onboarding.photo'))
+      .getAllByRole('button')
+      .map((each) => each.getAttribute('data-testid') ?? '');
+  }
+
+  it('choosing is the action until there is a photo, and skipping is quiet', () => {
     const { vm, spies } = spied(fixtures.photoNone);
     draw(vm);
+    expect(buttons()).toEqual(['onboarding.photo-choose', 'onboarding.photo-skip']);
     const choose = button('onboarding.photo-choose');
     const skip = button('onboarding.photo-skip');
     expect(screen.getByRole('button', { name: 'Choose a photo' })).toBe(choose);
     expect(screen.getByRole('button', { name: 'Skip' })).toBe(skip);
     expect(isDisabled(choose)).toBe(false);
     expect(isDisabled(skip)).toBe(false);
-    // One variant and one size: the two are drawn alike, and unlike the ink button of the footer.
-    expect(lookOf(skip)).toEqual(lookOf(choose));
-    expect(lookOf(button('onboarding.photo-continue'))).not.toEqual(lookOf(choose));
-    // Side by side, each with an equal share of the row.
-    const row = sharedBox(choose, skip);
-    expect(row.style.flexDirection).toBe('row');
-    const halves = [...row.children].map((half) =>
-      half instanceof HTMLElement ? half.style.flexGrow : '',
-    );
-    expect(halves).toEqual(['1', '1']);
-    expect(row.children[0]?.contains(choose)).toBe(true);
-    expect(row.children[1]?.contains(skip)).toBe(true);
+    expect(groundOf(choose)).not.toBe(groundOf(skip));
+    // The step starts on its action.
+    expect(document.activeElement).toBe(choose);
 
     fireEvent.click(skip);
     expect(spies.onSkip).toHaveBeenCalledTimes(1);
     fireEvent.click(choose);
     expect(spies.onChoose).toHaveBeenCalledTimes(1);
+    expect(spies.onContinue).not.toHaveBeenCalled();
   });
 
-  it('the two buttons stack on a tight layout', () => {
-    layout.isTight = true;
-    try {
-      draw(fixtures.photoReady);
-      const choose = button('onboarding.photo-choose');
-      const skip = button('onboarding.photo-skip');
-      // One over the other, each as wide as the column, so a wrapped label leaves them one size.
-      const column = sharedBox(choose, skip);
-      expect(column.style.flexDirection).not.toBe('row');
-      expect(column.children).toHaveLength(2);
-      expect(column.children[0]?.contains(choose)).toBe(true);
-      expect(column.children[1]?.contains(skip)).toBe(true);
-      expect(lookOf(skip)).toEqual(lookOf(choose));
-    } finally {
-      layout.isTight = false;
-    }
-  });
-
-  it('continue waits for a photo', () => {
-    const none = spied(fixtures.photoNone);
-    draw(none.vm);
-    const waiting = button('onboarding.photo-continue');
-    expect(screen.getByRole('button', { name: 'Choose a photo, or skip' })).toBe(waiting);
-    expect(waiting.textContent).toBe('Choose a photo, or skip');
-    expect(isDisabled(waiting)).toBe(true);
-    fireEvent.click(waiting);
-    expect(none.spies.onContinue).not.toHaveBeenCalled();
-
+  it('sending the photo is the action once there is one', () => {
+    draw(fixtures.photoNone);
+    const action = groundOf(button('onboarding.photo-choose'));
     const ready = spied(fixtures.photoReady);
     draw(ready.vm);
+    expect(buttons()).toEqual([
+      'onboarding.photo-continue',
+      'onboarding.photo-choose',
+      'onboarding.photo-skip',
+    ]);
     const go = button('onboarding.photo-continue');
     expect(screen.getByRole('button', { name: 'Continue' })).toBe(go);
     expect(isDisabled(go)).toBe(false);
+    expect(groundOf(go)).toBe(action);
+    expect(groundOf(button('onboarding.photo-choose'))).not.toBe(action);
     expect(button('onboarding.photo-choose').textContent).toBe('Choose another');
-    expect(screen.queryByText('Choose a photo')).toBeNull();
     fireEvent.click(go);
     expect(ready.spies.onContinue).toHaveBeenCalledTimes(1);
   });
@@ -306,8 +279,7 @@ describe('OnboardingPhotoScreenView', () => {
 
   it('a failure with no photo left waits for a new one', () => {
     draw(fixtures.photoFailedPrepareFailed);
-    expect(isDisabled(button('onboarding.photo-continue'))).toBe(true);
-    expect(button('onboarding.photo-continue').textContent).toBe('Choose a photo, or skip');
+    expect(screen.queryByTestId('onboarding.photo-continue')).toBeNull();
     expect(button('onboarding.photo-choose').textContent).toBe('Choose a photo');
 
     draw(fixtures.photoFailedGeneric);
@@ -316,53 +288,23 @@ describe('OnboardingPhotoScreenView', () => {
   });
 
   it('the step bar', () => {
-    const root = draw(fixtures.photoNone);
+    draw(fixtures.photoNone);
     const bar = screen.getByRole('progressbar', { name: 'Step 2 of 5' });
     expect(bar.getAttribute('aria-valuenow')).toBe('2');
     expect(bar.getAttribute('aria-valuemax')).toBe('5');
-    // The count is drawn for the eye; the bar's name says it.
-    expect(within(root).getByText('2 / 5').getAttribute('aria-hidden')).toBe('true');
-    expect(screen.queryByTestId('shell.app-bar-back')).toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
+    // The account is made: there is nothing to go back to.
+    expect(screen.queryByTestId('auth.back')).toBeNull();
   });
 
-  it('the step bar keeps to the column in a wide window', () => {
-    setViewport(1440, 900);
-    try {
-      draw(fixtures.photoNone);
-      const bar = screen.getByRole('progressbar', { name: 'Step 2 of 5' });
-      const row = bar.parentElement?.parentElement;
-      const widest = Number.parseFloat(row?.style.maxWidth ?? '');
-      // The column is 600 wide at most, less its two gutters.
-      expect(widest).toBeGreaterThan(500);
-      expect(widest).toBeLessThan(600);
-      expect(row?.style.alignSelf).toBe('center');
-    } finally {
-      setViewport(390, 844);
-    }
-  });
-
-  it('offline disables the footer', () => {
+  it('offline the action says so and nothing else is offered', () => {
     const { vm, spies } = spied(fixtures.photoOffline);
     const root = draw(vm);
     expect(within(root).getByText('No connection. This may be out of date.')).toBeTruthy();
-    const go = button('onboarding.photo-continue');
-    expect(screen.getByRole('button', { name: 'Needs a connection' })).toBe(go);
-    expect(isDisabled(go)).toBe(true);
-    fireEvent.click(go);
+    const only = screen.getByRole('button', { name: 'Needs a connection' });
+    expect(within(root).getAllByRole('button')).toEqual([only]);
+    expect(isDisabled(only)).toBe(true);
+    fireEvent.click(only);
     expect(spies.onContinue).not.toHaveBeenCalled();
-  });
-
-  it('the heading is smaller on a tight layout', () => {
-    draw(fixtures.photoNone);
-    const wide = screen.getByRole('heading', { level: 1 }).style.fontSize;
-    layout.isTight = true;
-    try {
-      draw(fixtures.photoNone);
-      const tight = screen.getByRole('heading', { level: 1 }).style.fontSize;
-      expect(Number.parseFloat(tight)).toBeLessThan(Number.parseFloat(wide));
-    } finally {
-      layout.isTight = false;
-    }
+    expect(spies.onChoose).not.toHaveBeenCalled();
   });
 });

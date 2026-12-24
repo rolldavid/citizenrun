@@ -223,7 +223,7 @@ describe('ReauthSheet', () => {
     expect(within(sheet).queryByTestId('auth.apple-button')).toBeNull();
     expect(sheet.textContent).toContain('fixture@example.test');
     expect(within(sheet).getByTestId('auth.code-resend-live').textContent).toBe(
-      'Send again in 30 seconds',
+      'Send a new code in 30 seconds',
     );
     const verify = within(sheet).getByTestId('auth.code-verify');
     expect(isDisabled(verify)).toBe(true);
@@ -234,7 +234,7 @@ describe('ReauthSheet', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onSubmit).toHaveBeenLastCalledWith('123456');
     expect(isDisabled(verify)).toBe(false);
-    expect(verify.textContent).toBe('Verify');
+    expect(verify.textContent).toBe('Continue');
     fireEvent.click(verify);
     expect(onSubmit).toHaveBeenCalledTimes(2);
     expect(onSubmit).toHaveBeenLastCalledWith('123456');
@@ -246,13 +246,13 @@ describe('ReauthSheet', () => {
     // A code that turned out wrong is typed again from the first box.
     redraw(withCode({ onSubmit, status: 'wrong' }));
     expect(codeField().value).toBe('');
-    expect(sheet.textContent).toContain('That code is not right. Try again.');
+    expect(sheet.textContent).toContain('That code did not match. Try again or send a new one.');
     expect(within(sheet).getByTestId('auth.code-verify').textContent).toBe('Enter the 6 digits');
   });
 
   it('a wrong code fixture and a spent code', () => {
     const wrong = draw(fixtures.reauthCodeWrong);
-    expect(wrong.textContent).toContain('That code is not right. Try again.');
+    expect(wrong.textContent).toContain('That code did not match. Try again or send a new one.');
 
     const onSubmit = vi.fn<(code: string) => void>();
     const locked = draw(withCode({ onSubmit, status: 'locked' }));

@@ -15,10 +15,10 @@ function sentence(exactDistrictCount: number, officeCount: number): string {
 
 describe('revealSummaryProps', () => {
   it("the summary's four forms", () => {
-    expect(sentence(14, 38)).toBe('You live in 14 districts with 38 elected offices.');
-    expect(sentence(1, 1)).toBe('You live in 1 district with 1 elected office.');
-    expect(sentence(1, 38)).toBe('You live in 1 district with 38 elected offices.');
-    expect(sentence(14, 1)).toBe('You live in 14 districts with 1 elected office.');
+    expect(sentence(14, 38)).toBe('You live in 14 districts with 38\u00a0elected\u00a0offices.');
+    expect(sentence(1, 1)).toBe('You live in 1 district with 1\u00a0elected\u00a0office.');
+    expect(sentence(1, 38)).toBe('You live in 1 district with 38\u00a0elected\u00a0offices.');
+    expect(sentence(14, 1)).toBe('You live in 14 districts with 1\u00a0elected\u00a0office.');
   });
 
   it('counts the districts and takes its sentence from the offices', () => {
@@ -42,7 +42,7 @@ describe('revealSummaryProps', () => {
       'en',
     );
     expect(t(i18nKey, values)).toBe(
-      'You live in <n>14</n> districts with <n>38</n> elected offices.',
+      'You live in <n>14</n> districts with <n>38</n>\u00a0elected\u00a0offices.',
     );
   });
 });

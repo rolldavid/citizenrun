@@ -97,18 +97,18 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   await page.setExtraHTTPHeaders({ 'x-real-ip': clientAddress(runId) });
   await freezeClock(page);
 
-  // Step 1: a visitor with no session stays on / and sees the landing page: its sign-up button, the
-  // sample's office cards (at least one; the seeded sample decides which), the public footer and the
-  // announcement bar. Its sign-up button opens the sign-in screen.
+  // Step 1: a visitor with no session stays on / and sees the landing page: "Log in", the
+  // featured office's card (the seeded sample decides which), the page's own footer and the
+  // announcement bar. "Log in" opens the sign-in screen, which offers both ways in.
   await page.goto('/');
   await expect(page).toHaveURL(new URL('/', baseURL).href);
-  await expect(page.getByTestId(landing.signUp)).toBeVisible();
-  await expect(page.getByTestId(landing.sampleCard).first()).toBeVisible();
-  await expect(page.getByTestId(SELECTORS.public.footer)).toBeVisible();
+  await expect(page.getByTestId(landing.logIn)).toBeVisible();
+  await expect(page.getByTestId(landing.card)).toBeVisible();
+  await expect(page.getByTestId(landing.footer)).toBeVisible();
   await expect(page.getByTestId(appbar.close)).toBeVisible();
   await expectNoA11yViolations(page);
   await shot(page, 'signup-welcome');
-  await page.getByTestId(landing.signUp).click();
+  await page.getByTestId(landing.logIn).click();
   await expect(page.getByTestId(auth.signIn)).toBeVisible();
 
   // Step 2: email, the address, continue. The machine time starts at the first press.
@@ -124,7 +124,6 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
       toolingMs += Date.now() - at;
     }
   };
-  await page.getByTestId(auth.emailOption).click();
   await page.getByTestId(auth.emailField).fill(email);
   await page.getByTestId(auth.emailContinue).click();
   await expect(page.getByTestId(auth.codeField)).toBeVisible();
@@ -192,15 +191,15 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   expect(consented.age?.sourceTier).toBeNull();
   await untimed(() => expectNoA11yViolations(page));
 
-  // Step 6: skipping is as prominent as going on.
+  // Step 6: choosing is the step's one action, and skipping stands right under it.
   await untimed(() => shot(page, 'signup-photo'));
   const skip = page.getByTestId(onboarding.photoSkip);
-  const proceed = page.getByTestId(onboarding.photoContinue);
-  const [skipBox, proceedBox] = await Promise.all([skip.boundingBox(), proceed.boundingBox()]);
-  expect(skipBox?.height, 'Skip is as tall as Continue').toBe(proceedBox?.height);
+  const choose = page.getByTestId(onboarding.photoChoose);
+  await expect(page.getByTestId(onboarding.photoContinue), 'nothing to send yet').toHaveCount(0);
   await expect(skip).toBeEnabled();
   await expect(skip).toBeInViewport();
-  await expect(proceed).toBeInViewport();
+  await expect(choose).toBeEnabled();
+  await expect(choose).toBeInViewport();
   await untimed(() => expectNoA11yViolations(page));
 
   // Step 6b: skip the photo.
@@ -216,7 +215,7 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   );
   await handleField.fill(handle);
   await expect(page.getByTestId(onboarding.handleStatus)).toHaveAccessibleDescription(
-    t('onboarding:handle.free'),
+    t('onboarding:handle.freeNamed', { handle }),
   );
   await untimed(() => expectNoA11yViolations(page));
   await untimed(() => shot(page, 'signup-handle'));
@@ -224,6 +223,7 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
 
   // Step 8: two picks are not enough.
   const [first, second, third] = PICKS;
+  await page.getByTestId(onboarding.issuesShowAll).click();
   await page.getByTestId(onboarding.issue.id(first)).click();
   await page.getByTestId(onboarding.issue.id(second)).click();
   await expect(page.getByTestId(onboarding.issuesContinue)).toBeDisabled();

@@ -20,10 +20,12 @@ import { AUTO_MAX_ZOOM } from './map-constants';
 import type { MapViewerDistrict } from './office-map.types';
 import {
   REVEAL_PADDING,
+  homeDistricts,
   revealBounds,
   revealFit,
   revealOrder,
   revealState,
+  statewideIds,
   useDistrictReveal,
 } from './use-district-reveal';
 import type { DistrictReveal } from './use-district-reveal';
@@ -176,7 +178,7 @@ describe('revealFit', () => {
     const order = FIXTURE_REVEAL_ORDER;
     expect(AUTO_MAX_ZOOM).toBe(12);
     for (const shown of [1, 2, 3]) {
-      const fit = revealFit(order, shown, 240);
+      const fit = revealFit(order, shown, false, 240);
       expect(fit, String(shown)).toEqual({
         bounds: revealBounds(order, shown),
         opts: {
@@ -188,13 +190,56 @@ describe('revealFit', () => {
       expect(fit?.opts.padding).toEqual(REVEAL_PADDING);
     }
     // A jump is the same fit with no duration.
-    expect(revealFit(order, 3, 0)?.opts).toEqual({
+    expect(revealFit(order, 3, false, 0)?.opts).toEqual({
       durationMs: 0,
       padding: REVEAL_PADDING,
       maxZoom: 12,
     });
-    expect(revealFit(order, 0, 240)).toBeNull();
-    expect(revealFit([], 1, 240)).toBeNull();
+    expect(revealFit(order, 0, false, 240)).toBeNull();
+    expect(revealFit([], 1, false, 240)).toBeNull();
+  });
+});
+
+describe('the last frame', () => {
+  const at = (
+    name: string,
+    level: Level,
+    bbox: readonly [number, number, number, number],
+  ): MapViewerDistrict => ({
+    ...square(name, level, 1),
+    outline: { svg: 'M0 0 L1000 0 L1000 1000 L0 1000 Z', bbox: [...bbox] },
+  });
+  const city = at('Fixture City', 'local', [400, 400, 420, 420]);
+  const senate = at('Fixture Senate District', 'state', [300, 300, 500, 500]);
+  const congress = at('Fixture Congressional District', 'federal', [200, 300, 600, 500]);
+  const state = at('Fixture State', 'state', [0, 0, 1000, 1000]);
+  const namesHeld = (districts: readonly MapViewerDistrict[]): string[] =>
+    namesOf(homeDistricts(revealOrder(districts)));
+
+  it('holds every district but the state', () => {
+    const order = revealOrder([state, congress, city, senate]);
+    expect([...statewideIds(order)]).toEqual([state.districtId]);
+    expect(homeDistricts(order)).toEqual([city, senate, congress]);
+    expect(revealFit(order, 4, true, 240)?.bounds).toEqual(revealBounds(order, 3));
+    // Until it settles the camera is out on the whole state.
+    expect(revealFit(order, 4, false, 240)?.bounds).toEqual(revealBounds(order, 4));
+  });
+
+  it('leaves out a district of the shape of the state, however its outline was rounded', () => {
+    const only = at('Fixture District At Large', 'federal', [1, 0, 1000, 998]);
+    expect(namesHeld([state, only, city])).toEqual(['Fixture City']);
+  });
+
+  it('is the state where every district covers it', () => {
+    const only = at('Fixture District At Large', 'federal', [0, 0, 1000, 1000]);
+    expect(namesHeld([state, only])).toEqual(['Fixture State', 'Fixture District At Large']);
+    expect(namesHeld([state])).toEqual(['Fixture State']);
+  });
+
+  it('leaves out nothing where no district holds the others', () => {
+    expect(homeDistricts(FIXTURE_REVEAL_ORDER)).toBe(FIXTURE_REVEAL_ORDER);
+    const apart = at('Fixture City', 'local', [900, 900, 920, 920]);
+    expect(namesHeld([senate, apart])).toEqual(['Fixture City', 'Fixture Senate District']);
   });
 });
 
@@ -209,6 +254,7 @@ describe('useDistrictReveal', () => {
       order: [FIXTURE_REVEAL_CITY, FIXTURE_REVEAL_SCHOOL_DISTRICT, FIXTURE_REVEAL_COUNTY],
       shown: 3,
       done: true,
+      settled: true,
       stepMs: 0,
     };
     expect(revealState(all)).toEqual(final);
@@ -222,6 +268,7 @@ describe('useDistrictReveal', () => {
       order: final.order,
       shown: 0,
       done: false,
+      settled: false,
       stepMs: motion.duration.sheet,
     });
     expect(motion.duration.sheet).toBe(240);
@@ -231,6 +278,7 @@ describe('useDistrictReveal', () => {
         order: [],
         shown: 0,
         done: true,
+        settled: true,
         stepMs: 0,
       });
     }

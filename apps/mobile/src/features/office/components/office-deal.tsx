@@ -27,14 +27,15 @@ export type OfficeDealProps = OfficeBlockProps & {
 };
 
 const VISIBLE_ISSUES = 3;
-const SYMBOL = { pay: 'coins', hours: 'clock', impact: 'layers', votes: 'people' } as const;
 const FACT: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
-  columnGap: space.x3,
+  columnGap: space.x2 + space.pip,
   minHeight: size.target,
   paddingVertical: space.x1,
 };
+// A row a target high has room of its own over and under its words: the card gives that much back.
+const FACTS: ViewStyle = { marginVertical: -space.x2 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const CHIPS: ViewStyle = {
   flexDirection: 'row',
@@ -44,13 +45,19 @@ const CHIPS: ViewStyle = {
 };
 
 /**
- * Block 3: the deal in whole sentences under its head, then the issues the office moves as small
- * chips. A sentence that states a figure opens what explains it: pay the pay section, impact the
+ * Block 3: the deal in whole sentences under its head, only those the page can write, then the issues
+ * the office moves as small chips. A sentence that states a figure opens what explains it: pay the pay section, impact the
  * panel its score is worked out in, the votes to win the block that says what winning takes (the
  * Ease panel on a page without that block), and electoral votes the block that says how the
  * office is won.
  */
-export function OfficeDeal({ data, t, ctx, onOpenPanel, onOpenWin }: OfficeDealProps): JSX.Element {
+export function OfficeDeal({
+  data,
+  t,
+  ctx,
+  onOpenPanel,
+  onOpenWin,
+}: OfficeDealProps): JSX.Element | null {
   const page = useOfficeSheets();
   const parts = presentDealParts(
     data.office,
@@ -76,48 +83,56 @@ export function OfficeDeal({ data, t, ctx, onOpenPanel, onOpenWin }: OfficeDealP
       },
     },
     data.depth,
-  );
+    // A sentence whose value nobody knows is not written.
+  ).filter(({ id }) => data.sections.deal.includes(id));
   const chips = presentIssueChips(data.office, data.issues, data.singleIssue, t);
   // A selectable issue is always reachable. Only shorten a long list of read-only tags.
   const [expandedOffice, setExpandedOffice] = useState<string | null>(null);
   const expanded = expandedOffice === data.office.id;
   const canFold = data.singleIssue === null && chips.length > VISIBLE_ISSUES;
   const visible = canFold && !expanded ? chips.slice(0, VISIBLE_ISSUES) : chips;
+  if (parts.length === 0 && data.singleIssue === null) {
+    return null;
+  }
   return (
     <View>
       <SectionHeader label={t('office:section.deal')} />
-      <View testID={OFFICE_TEST_IDS.dealLine}>
-        <GroupCard>
-          {parts.map(({ id, text, onPress }) => {
-            const row = (
-              <View style={FACT}>
-                <Icon name={SYMBOL[id]} tone="brand" size="medium" />
-                <View style={WORDS}>
-                  <Text role="label">{text}</Text>
-                </View>
-                {onPress === undefined ? null : (
-                  <Icon name="chevronRight" size="medium" tone="secondary" />
-                )}
-              </View>
-            );
-            return onPress === undefined ? (
-              <View key={id}>{row}</View>
-            ) : (
-              <Pressable
-                key={id}
-                role="button"
-                label={text}
-                hint={t('common:ui.deal.opensInputs')}
-                onPress={onPress}
-                radius={radius.small}
-                testID={`${OFFICE_TEST_IDS.dealLine}-${id}`}
-              >
-                {row}
-              </Pressable>
-            );
-          })}
-        </GroupCard>
-      </View>
+      {parts.length === 0 ? null : (
+        <View testID={OFFICE_TEST_IDS.dealLine}>
+          <GroupCard>
+            <View style={FACTS}>
+              {parts.map(({ id, text, onPress }) => {
+                const row = (
+                  <View style={FACT}>
+                    <Icon name="check" tone="brand" size="medium" />
+                    <View style={WORDS}>
+                      <Text role="body">{text}</Text>
+                    </View>
+                    {onPress === undefined ? null : (
+                      <Icon name="chevronRight" size="medium" tone="secondary" />
+                    )}
+                  </View>
+                );
+                return onPress === undefined ? (
+                  <View key={id}>{row}</View>
+                ) : (
+                  <Pressable
+                    key={id}
+                    role="button"
+                    label={text}
+                    hint={t('common:ui.deal.opensInputs')}
+                    onPress={onPress}
+                    radius={radius.small}
+                    testID={`${OFFICE_TEST_IDS.dealLine}-${id}`}
+                  >
+                    {row}
+                  </Pressable>
+                );
+              })}
+            </View>
+          </GroupCard>
+        </View>
+      )}
       {chips.length === 0 ? null : (
         <View style={CHIPS}>
           {visible.map((chip) => (

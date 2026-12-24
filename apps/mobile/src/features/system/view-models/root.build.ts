@@ -1,10 +1,11 @@
+import { routeClassOf } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 
 import { activeItemFor, shellModeFor } from '@/lib/navigation';
 import type { GuardResult, GuardSession } from '@/lib/navigation';
 import type { SessionPresence } from '@/platform/session';
 
-import type { RootViewModel, SystemScreenId } from './root.types';
+import type { NavItem, RootViewModel, SystemScreenId } from './root.types';
 import { hasContinued } from './suspension-visit';
 
 // SCR-system-agreements
@@ -68,22 +69,37 @@ function suspensionOf(me: Me | null): RootViewModel['shell']['suspended'] {
   return { reason: me.suspension.reason, since: me.suspension.since };
 }
 
-/** The rail foot's place (D-529): none without a place name, so no count is drawn without one. */
-function placeOf(me: Me | null): RootViewModel['shell']['place'] {
-  if (me === null || me.location.placeName === null) {
+/** The person at the foot of the rail. */
+function accountOf(me: Me | null): RootViewModel['shell']['account'] {
+  if (me === null) {
     return null;
   }
+  const picture = me.avatar?.thumb ?? me.avatar;
   return {
-    name: me.location.placeName,
-    districtCount: me.location.districtCount,
-    officeCount: me.location.officeCount,
+    name: me.name,
+    handle: me.handle,
+    image: picture === null ? null : { key: picture.key, url: picture.url },
   };
+}
+
+const METHOD_PATH = '/how-we-count';
+const SETTINGS_PATH = '/settings';
+
+function pageOf(path: string): RootViewModel['shell']['page'] {
+  if (path === METHOD_PATH) return 'method';
+  return path === SETTINGS_PATH || path.startsWith(`${SETTINGS_PATH}/`) ? 'settings' : null;
+}
+
+/** A visitor has no Home: every page that is no other row of their rail was reached from Explore. */
+function visitorItem(path: string, page: RootViewModel['shell']['page']): NavItem | null {
+  return page === null && routeClassOf(path) !== 'unknown' ? 'explore' : null;
 }
 
 /** AppShellProps; the agreements sheet sits over the navigator, so it keeps the shell. */
 export function buildShell(input: {
   path: string;
   system: SystemScreenId | null;
+  presence: SessionPresence;
   session: GuardSession;
   me: Me | null;
   unreadActivity: number;
@@ -91,13 +107,42 @@ export function buildShell(input: {
   showGetAppBar: boolean;
 }): RootViewModel['shell'] {
   const replacesNavigator = systemReplacesNavigator(input.system);
+  const viewer = viewerOf(input.presence, input.session);
+  // The landing page draws its own header. Until it is known who is here, `/` may be that page.
+  const landing = input.path === '/' && viewer !== 'account';
+  // The not-found page keeps the shell, so there is always a way on.
+  const lost = routeClassOf(input.path) === 'unknown';
+  const mode =
+    replacesNavigator || landing
+      ? 'bare'
+      : lost
+        ? 'app'
+        : shellModeFor(input.path, replacesNavigator);
+  const page = pageOf(input.path);
+  const active = activeItemFor(input.path);
   return {
-    mode: shellModeFor(input.path, replacesNavigator),
-    active: replacesNavigator ? null : activeItemFor(input.path),
+    mode,
+    active:
+      replacesNavigator || mode === 'bare'
+        ? null
+        : viewer === 'visitor'
+          ? visitorItem(input.path, page)
+          : active,
     unread: { messages: input.unreadMessages, activity: input.unreadActivity },
-    place: placeOf(input.me),
+    viewer,
+    account: accountOf(input.me),
+    page,
+    searchKey: !replacesNavigator && (mode === 'app' || (landing && viewer === 'visitor')),
     signedIn: input.session.kind === 'ready',
     showGetAppBar: input.showGetAppBar,
     suspended: suspensionOf(input.me),
   };
+}
+
+function viewerOf(
+  presence: SessionPresence,
+  session: GuardSession,
+): RootViewModel['shell']['viewer'] {
+  if (session.kind === 'none') return 'visitor';
+  return session.kind === 'ready' || presence === 'present' ? 'account' : 'unknown';
 }

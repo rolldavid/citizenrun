@@ -1,4 +1,4 @@
-import { cleanup } from '@testing-library/react';
+import { cleanup, fireEvent, screen as page } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { loadOnDemandPages } from '@/conventions/testing/render-registry';
@@ -124,6 +124,7 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
   ),
   'C-NotificationRow': keysAre<NotificationRowProps>()(
     'leading',
+    'thumb',
     'text',
     'accessibleText',
     'ageLabel',
@@ -173,8 +174,19 @@ const OTHER_SCREENS = Object.entries(SCREEN_FIXTURES).filter(
   ([screen]) => !OWN_SCREENS.has(screen),
 );
 
+/** The ids drawn in the whole document at this moment. */
+function drawnIds(): string[] {
+  return [...document.body.querySelectorAll('[data-testid]')].map(
+    (part) => part.getAttribute('data-testid') ?? '',
+  );
+}
+
+/** The tabs of a person's page that hold the Funding and Record sections. */
+const SECTION_TABS = ['person.tab-funding', 'person.tab-record'] as const;
+
 /**
  * The ids one fixture draws, in the whole document: a sheet stands outside the screen's own view.
+ * The sections behind a person's tabs are opened in turn, and what each draws counts as well.
  * A fixture that cannot be drawn shows nothing here; the registry's own test is where that fails.
  */
 function idsOf(screen: string, fixture: string): string[] {
@@ -191,9 +203,21 @@ function idsOf(screen: string, fixture: string): string[] {
   } finally {
     quiet.mockRestore();
   }
-  return [...document.body.querySelectorAll('[data-testid]')].map(
-    (part) => part.getAttribute('data-testid') ?? '',
-  );
+  const first = drawnIds();
+  const ids = [...first];
+  for (const id of SECTION_TABS) {
+    const tab = page.queryByTestId(id);
+    if (tab !== null) {
+      // Nothing of a section is drawn until its tab is opened.
+      expect(
+        first.filter((drawnId) => RECORD_ID.test(drawnId)),
+        `${screen} ${fixture}`,
+      ).toEqual([]);
+      fireEvent.click(tab);
+      ids.push(...drawnIds());
+    }
+  }
+  return ids;
 }
 
 beforeAll(async () => {

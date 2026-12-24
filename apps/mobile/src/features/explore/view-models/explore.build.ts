@@ -1,4 +1,5 @@
 // SCR-explore: the pure parts of the Explore view-model.
+import { illustrationFor } from '@citizenrun/cards';
 import type {
   ExploreItem,
   LngLatBounds,
@@ -12,6 +13,7 @@ import type { ListExploreParams } from '@citizenrun/shared/api';
 
 import type { OfficeToggles, RunOffice } from '@/features/office';
 import type { PendingAction } from '@/lib/pending-action';
+import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 import type { OfficeEntry, Paged, PersonEntry, UserEntry } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
 import { buildUserEntry } from '@/lib/view-models/user-href';
@@ -24,45 +26,100 @@ import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
 import type {
   ExploreCell,
   ExploreFilters,
+  ExploreKind,
   ExploreMapSheet,
   ExploreSearch,
-  ExploreSortChip,
+  ExploreSort,
 } from './explore.types';
 
-const FILTER_KEYS = Object.keys(DEFAULT_EXPLORE_FILTERS) as readonly (keyof ExploreFilters)[];
+/** The filters on a fact of an office, which a candidate and a post do not have. */
+const OFFICE_FILTERS = [
+  'scope',
+  'minPayCents',
+  'fitsDayJob',
+  'maxHours',
+  'deadlineWithin',
+  'minImpact',
+  'minEase',
+  'level',
+] as const satisfies readonly (keyof ExploreFilters)[];
 
-/** The filters that differ from the defaults, the sort included. */
-export function activeFilterCount(filters: ExploreFilters): number {
-  return FILTER_KEYS.filter((key) => filters[key] !== DEFAULT_EXPLORE_FILTERS[key]).length;
+export const EXPLORE_KINDS: readonly ExploreKind[] = ['office', 'candidate', 'post'];
+
+function officeFiltersSet(filters: ExploreFilters): number {
+  return OFFICE_FILTERS.filter((key) => filters[key] !== DEFAULT_EXPLORE_FILTERS[key]).length;
 }
 
-/** The chip that shows the filters' sort: the sort when it is one of the three, else none. */
-export function sortChipOf(filters: ExploreFilters): ExploreSortChip | null {
-  switch (filters.sort) {
-    case 'ease':
-    case 'impact':
-    case 'pay':
-      return filters.sort;
-    case 'opportunity':
-    case 'deadline':
-      return null;
-  }
+function showsEveryKind(filters: ExploreFilters): boolean {
+  return EXPLORE_KINDS.every((kind) => filters.show[kind]);
+}
+
+/** Whether a filter or an order is set that only the office list has: the grid then holds offices alone. */
+export function listsOfficesOnly(filters: ExploreFilters): boolean {
+  return officeFiltersSet(filters) > 0 || filters.sort !== DEFAULT_EXPLORE_FILTERS.sort;
+}
+
+/** The filters that differ from the defaults. The sort is no filter: its own button says it. */
+export function activeFilterCount(filters: ExploreFilters): number {
+  return officeFiltersSet(filters) + (showsEveryKind(filters) ? 0 : 1);
+}
+
+/** The mixed grid with no filter and the default sort; the office list otherwise, and for offices alone. */
+export function gridSourceOf(filters: ExploreFilters): 'mix' | 'offices' {
+  const others = filters.show.candidate || filters.show.post;
+  return !listsOfficesOnly(filters) && others ? 'mix' : 'offices';
 }
 
 /**
- * The filters after a press on a sort chip: its sort, or the default order when it was already
- * chosen. The chips and the filter sheet's radios set this one sort.
+ * The filters as they are kept: a filter or an order on offices brings the offices back where the
+ * grid was set to leave them out.
  */
-export function filtersForSortChip(filters: ExploreFilters, chip: ExploreSortChip): ExploreFilters {
-  return {
-    ...filters,
-    sort: filters.sort === chip ? DEFAULT_EXPLORE_FILTERS.sort : chip,
-  };
+export function settledFilters(filters: ExploreFilters): ExploreFilters {
+  return listsOfficesOnly(filters) && !filters.show.office
+    ? { ...filters, show: DEFAULT_EXPLORE_FILTERS.show }
+    : filters;
 }
 
-/** The mixed grid with no filter and the default sort; the office list otherwise. */
-export function gridSourceOf(filters: ExploreFilters): 'mix' | 'offices' {
-  return activeFilterCount(filters) === 0 ? 'mix' : 'offices';
+/**
+ * The orders a person is offered. "Most impact" weighs an office by the person's own issues, so a
+ * visitor, who has none, is not offered it.
+ */
+export function sortsFor(isVisitor: boolean): readonly ExploreSort[] {
+  return isVisitor
+    ? ['opportunity', 'ease', 'pay', 'deadline']
+    : ['opportunity', 'ease', 'impact', 'pay', 'deadline'];
+}
+
+/** The tiles wanted on screen before the mixed grid stops looking for more of a chosen kind. */
+const KIND_CELLS_MIN = 12;
+/** The pages in a row that may hold none of the chosen kinds before the list is taken to have no more. */
+const KIND_PAGES_WITHOUT = 3;
+
+/**
+ * The mixed grid with some kinds left out. The API mixes the kinds and takes no filter on them, so a
+ * page is read on until enough tiles are found, or until some pages in a row hold none.
+ */
+export function mixOfKinds(input: {
+  cells: readonly ExploreCell[];
+  /** The kinds of the items of each page read, in order. */
+  pages: readonly (readonly string[])[];
+  filters: ExploreFilters;
+  hasNextPage: boolean;
+}): { cells: ExploreCell[]; ended: boolean; needsMore: boolean } {
+  const { cells, pages, filters, hasNextPage } = input;
+  if (showsEveryKind(filters)) {
+    return { cells: [...cells], ended: false, needsMore: false };
+  }
+  const isWanted = (kind: string): boolean =>
+    EXPLORE_KINDS.some((each) => each === kind && filters.show[each]);
+  const kept = cells.filter((cell) => filters.show[cell.kind]);
+  const last = pages.slice(-KIND_PAGES_WITHOUT);
+  const ended = last.length === KIND_PAGES_WITHOUT && last.every((kinds) => !kinds.some(isWanted));
+  return {
+    cells: kept,
+    ended,
+    needsMore: !ended && hasNextPage && pages.length > 0 && kept.length < KIND_CELLS_MIN,
+  };
 }
 
 /** E-EXP-01's query: lists as one comma-separated value; never `near` or `bbox`. */
@@ -84,6 +141,7 @@ export function officeListParams(
   if (filters.deadlineWithin !== null) params.deadlineWithin = filters.deadlineWithin;
   if (filters.minImpact !== null) params.minImpact = filters.minImpact;
   if (filters.minEase !== null) params.minEase = filters.minEase;
+  if (filters.level !== null) params.level = filters.level;
   params.limit = limit;
   return params;
 }
@@ -298,16 +356,23 @@ export function sheetPlaceOf(
   };
 }
 
-/** One office with its link and its action row. */
 /**
  * An office for a visitor: each action asks for an account, and is finished on Explore after it
  * (D-1088).
  */
 export function visitorEntryOf(
   office: OfficeSummary,
-  ask: (action: PendingAction) => void,
+  ask: (action: PendingAction, subject: SignUpSubject) => void,
+  detailOf: (office: OfficeSummary) => string | null,
 ): OfficeEntry {
   const target = { officeId: office.id, slug: office.slug };
+  // Read when the press is made: most offices of a list are never pressed.
+  const subject = (): SignUpSubject => ({
+    kind: 'office',
+    title: office.title,
+    detail: detailOf(office),
+    illustration: illustrationFor(office.officeTypeId),
+  });
   return {
     office,
     href: `/office/${office.slug}`,
@@ -317,23 +382,36 @@ export function visitorEntryOf(
       following: false,
       bookmarked: false,
       onRun: () => {
-        ask({ kind: 'run', ...target });
+        ask({ kind: 'run', ...target }, subject());
       },
       onToggleFollow: () => {
-        ask({ kind: 'follow_office', ...target });
+        ask({ kind: 'follow_office', ...target }, subject());
       },
       onToggleBookmark: () => {
-        ask({ kind: 'bookmark_office', ...target });
+        ask({ kind: 'bookmark_office', ...target }, subject());
       },
     },
   };
 }
 
-/** A visitor with no ZIP code has no districts and no state, so those two scopes fall back to the nation. */
+/** A person as the sign-up prompt shows them. */
+export function personSubjectOf(person: PersonSummary): SignUpSubject {
+  return { kind: 'person', title: person.name, detail: null, image: person.photo };
+}
+
+/**
+ * A visitor's filters. With no ZIP code there are no districts and no state, so those two scopes
+ * fall back to the nation; an order by the person's own issues falls back to the default one.
+ */
 export function filtersForVisitor(filters: ExploreFilters, hasZip: boolean): ExploreFilters {
-  return hasZip || filters.scope === null || filters.scope === 'nation'
-    ? filters
-    : { ...filters, scope: null };
+  const homeless = !hasZip && (filters.scope === 'mine' || filters.scope === 'state');
+  const personal = filters.sort === 'impact';
+  if (!homeless && !personal) return filters;
+  return {
+    ...filters,
+    scope: homeless ? null : filters.scope,
+    sort: personal ? DEFAULT_EXPLORE_FILTERS.sort : filters.sort,
+  };
 }
 
 const ZIP_IN_PROGRESS = /^[0-9]{1,5}(-[0-9]{0,4})?$/;
@@ -343,6 +421,7 @@ export function isZipText(text: string): boolean {
   return ZIP_IN_PROGRESS.test(text);
 }
 
+/** One office with its link and its action row. */
 export function officeEntryOf(
   office: OfficeSummary,
   toggles: OfficeToggles,
