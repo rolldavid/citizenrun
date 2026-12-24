@@ -680,12 +680,12 @@ describe('Oregon statute pass, special-district', () => {
     expect(defaults.get('special-district-other')).toBeUndefined();
     expect(powersOf('154737')).toEqual([]);
     expect(powersOf('252614')).toEqual([]);
-    expect(
-      powersOf('239797').map((r) => [r.power_id, r.relevance, r.quote, r.confidence]),
-    ).toEqual([['water-supply-rates', 3, null, 'low']]);
-    expect(
-      powersOf('154739').map((r) => [r.power_id, r.relevance, r.quote, r.confidence]),
-    ).toEqual([['soil-water-conservation', 3, null, 'low']]);
+    expect(powersOf('239797').map((r) => [r.power_id, r.relevance, r.quote, r.confidence])).toEqual(
+      [['water-supply-rates', 3, null, 'low']],
+    );
+    expect(powersOf('154739').map((r) => [r.power_id, r.relevance, r.quote, r.confidence])).toEqual(
+      [['soil-water-conservation', 3, null, 'low']],
+    );
   });
 
   it('terms start as the law says', () => {

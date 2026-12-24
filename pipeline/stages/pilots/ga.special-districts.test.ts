@@ -158,9 +158,11 @@ describe('Georgia special districts', () => {
     expect(template.special_districts).toHaveLength(27);
     expect(entries).toHaveLength(141);
     expect(template.special_districts.filter((b) => b.elected.value)).toHaveLength(24);
-    expect(
-      template.special_districts.filter((b) => !b.elected.value).map((b) => b.key),
-    ).toEqual(['housing-authority', 'hospital-authority', 'development-authority']);
+    expect(template.special_districts.filter((b) => !b.elected.value).map((b) => b.key)).toEqual([
+      'housing-authority',
+      'hospital-authority',
+      'development-authority',
+    ]);
     const fixedEntries = entries.filter((e) => e.seat_count_known !== false);
     const unknownSeatEntries = entries.filter((e) => e.seat_count_known === false);
     expect(fixedEntries).toHaveLength(139);

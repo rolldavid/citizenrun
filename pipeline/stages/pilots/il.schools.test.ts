@@ -286,10 +286,10 @@ describe('Illinois school and education fragment', () => {
   it('boards elected in part receive odd-year consolidated elections while unscheduled boards stay blank', () => {
     for (const key of [KANKAKEE_111, KANKAKEE_COLLEGE]) {
       for (const office of officesOf(run, key)) {
-        expect(electionsOf(run, office.slug).map((e) => e.election_date), office.title).toEqual([
-          '2027-04-06',
-          '2029-04-03',
-        ]);
+        expect(
+          electionsOf(run, office.slug).map((e) => e.election_date),
+          office.title,
+        ).toEqual(['2027-04-06', '2029-04-03']);
       }
     }
     for (const office of officesOf(run, CHESTER_NON_HIGH_122)) {

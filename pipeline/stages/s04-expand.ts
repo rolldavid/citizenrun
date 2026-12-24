@@ -875,7 +875,8 @@ export function makeS04Expand(deps: S04Deps): StageModule {
                 boardSized.removed === 0
                   ? chartered.output.conflicts
                   : chartered.output.conflicts.filter(
-                      (row) => !(row.table === 'offices' && boardSized.removedSlugs.has(row.row_key)),
+                      (row) =>
+                        !(row.table === 'offices' && boardSized.removedSlugs.has(row.row_key)),
                     ),
             };
       // Before step 8: the result-derived cycles (D-942 O-A).

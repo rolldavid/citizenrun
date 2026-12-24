@@ -392,7 +392,9 @@ describe('Ohio municipal family', () => {
     expect(office(COLDWATER_VILLAGE, 'Coldwater village Council').partisan).toBeNull();
     expect(office(MENDON_VILLAGE, 'Mendon village Council').partisan).toBe(false);
     // Village mayors outside Cuyahoga County default to the 2023/2027 cycle; village clerks stay undated.
-    expect(dates(MENDON_VILLAGE, 'Mendon village Mayor')).toEqual([['2027-11-02', 'general', null]]);
+    expect(dates(MENDON_VILLAGE, 'Mendon village Mayor')).toEqual([
+      ['2027-11-02', 'general', null],
+    ]);
     expect(dates(COLDWATER_VILLAGE, 'Coldwater village Clerk')).toEqual([]);
   });
 

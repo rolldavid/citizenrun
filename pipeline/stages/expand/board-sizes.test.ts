@@ -2,7 +2,6 @@ import { BOfficeSchema } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { loadSources, sourceHosts } from '../../lib/data-files.ts';
-import type { SourceEntry } from '../../lib/data-files.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import {
@@ -87,7 +86,7 @@ describe('verified board sizes', () => {
     const uncitable = new Set(
       sources
         .filter((row) => row.forbidden && !(row.mode === 'manual' && row.owner_item !== undefined))
-        .flatMap((row) => sourceHosts(row as SourceEntry)),
+        .flatMap((row) => sourceHosts(row)),
     );
     for (const src of file.sources) {
       const host = new URL(src.url).hostname;

@@ -56,7 +56,7 @@ function brokenZz(change: (t: Mutable) => void): string {
 }
 
 /** A cited fixture value. */
-function fixtureCited(value: number): Mutable {
+function fixtureCited(value: number | readonly number[]): Mutable {
   return {
     value,
     source_url: 'https://example.test/zz/code',
@@ -706,7 +706,9 @@ describe('validateTemplateText', () => {
     const unsorted = brokenZz((t) => {
       at(t, 'government_types', 1, 'offices', 0)['legal_sizes'] = fixtureCited([6, 4]);
     });
-    expect(paths(unsorted, zzContext())).toEqual(['government_types.1.offices.0.legal_sizes.value']);
+    expect(paths(unsorted, zzContext())).toEqual([
+      'government_types.1.offices.0.legal_sizes.value',
+    ]);
   });
 
   it('rule 11: the fixture carries term starts on the governor and both chambers, and a retention rule', () => {

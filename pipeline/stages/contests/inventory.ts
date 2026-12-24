@@ -329,7 +329,8 @@ export function pickBoardSizeFromInventory(
     let sourceUrl = '';
     for (const [, entry] of dated) {
       const matching = [...allowed].filter(
-        (size) => Math.floor(size / 2) === entry.magnitude || Math.ceil(size / 2) === entry.magnitude,
+        (size) =>
+          Math.floor(size / 2) === entry.magnitude || Math.ceil(size / 2) === entry.magnitude,
       );
       if (matching.length === 1 && matching[0] !== undefined) {
         deduced.add(matching[0]);

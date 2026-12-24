@@ -189,7 +189,8 @@ describe('Illinois municipal family', () => {
             },
           });
         }
-        const stripFields = entry.key === 'village-trustees' ? [...fields, 'elected_in_part'] : fields;
+        const stripFields =
+          entry.key === 'village-trustees' ? [...fields, 'elected_in_part'] : fields;
         expect(strip(entry, stripFields), entry.key).toEqual(strip(before, stripFields));
         compared += 1;
       }

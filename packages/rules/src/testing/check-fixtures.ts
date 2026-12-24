@@ -180,6 +180,7 @@ const OFFICE_KEY_SET: Record<keyof OfficeRef, true> = {
   templateKey: true,
   officeTypeId: true,
   jurisdictionKind: true,
+  jurisdictionKey: true,
   districtKey: true,
   countyGeoid: true,
   partisan: true,

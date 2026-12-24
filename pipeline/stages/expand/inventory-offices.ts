@@ -124,7 +124,10 @@ function chooseRows(input: InventoryOfficesInput): {
     // (3) a row of a type none of the unit's offices has is added beside them.
     const entryByType = new Map<string, InventoryUnitOffice>();
     for (const o of existing) {
-      if ((o.fromPlaceholderEntry || o.seatCountKnown === false) && !entryByType.has(o.officeTypeId)) {
+      if (
+        (o.fromPlaceholderEntry || o.seatCountKnown === false) &&
+        !entryByType.has(o.officeTypeId)
+      ) {
         entryByType.set(o.officeTypeId, o);
       }
     }

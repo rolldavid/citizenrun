@@ -293,9 +293,7 @@ describe('OH school and education boards', () => {
         title,
       ).toEqual(['2025-11-04', '2027-11-02', '2029-11-06']);
     }
-    expect(
-      electionsOf(run, officeTitled('Cleveland Municipal School District').slug),
-    ).toEqual([]);
+    expect(electionsOf(run, officeTitled('Cleveland Municipal School District').slug)).toEqual([]);
   });
 
   it('the city board placeholder is elected at each odd-year general', () => {

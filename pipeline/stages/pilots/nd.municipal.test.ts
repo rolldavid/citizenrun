@@ -301,7 +301,9 @@ describe('North Dakota municipal fragment', () => {
 
   it('township officers are elected at the annual meeting in March with no papers filed', () => {
     // N.D.C.C. 58-04-01 & 58-05-04: supervisors annually in March; clerk & treasurer even-year March; assessor undated.
-    expect(electionDates(MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors').length).toBeGreaterThan(0);
+    expect(
+      electionDates(MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors').length,
+    ).toBeGreaterThan(0);
     expect(electionDates(MENOKEN_TOWNSHIP, 'Menoken township Clerk').length).toBeGreaterThan(0);
     expect(electionDates(MENOKEN_TOWNSHIP, 'Menoken township Treasurer').length).toBeGreaterThan(0);
     expect(electionDates(MENOKEN_TOWNSHIP, 'Menoken township Assessor')).toEqual([]);
