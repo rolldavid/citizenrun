@@ -167,6 +167,19 @@ describe('Idaho party family', () => {
         { local: true },
         false,
       ],
+      [
+        'county-chair',
+        'party-committee',
+        '{jurisdiction} County Chair',
+        'at_large',
+        1,
+        null,
+        'id_party_county_chair',
+        'id_party_no_filing',
+        true,
+        { local: true },
+        false,
+      ],
     ]);
     expect(committee.offices[0]?.eligibility.map((e) => [e.kind, e.value, e.citation])).toEqual([
       ['min_age', '18', 'Idaho Code § 34-624(2)'],
@@ -201,6 +214,14 @@ describe('Idaho party family', () => {
           ]),
         ).toEqual([
           [
+            `${county} ${name} Party County Chair`,
+            'party-committee',
+            1,
+            false,
+            'primary_ballot',
+            `county_approx:${key}`,
+          ],
+          [
             `${county} ${name} Party Precinct Committeeman`,
             'party-precinct-committee',
             1,
@@ -221,7 +242,13 @@ describe('Idaho party family', () => {
     // (34-601(1)), each the office's own party's. The declaration from the twelfth Monday to 5 p.m.
     // on the tenth Friday before (34-704(3)); the write-in declaration of intent by 5 p.m. on the
     // ninth Friday before (34-702A(3)).
-    const [office] = officesOf(run, 'party:ID:16061:constitution');
+    const office = officesOf(run, 'party:ID:16061:constitution').find(
+      (o) => o.office_type_id === 'party-precinct-committee',
+    );
+    const chair = officesOf(run, 'party:ID:16061:constitution').find(
+      (o) => o.office_type_id === 'party-committee',
+    );
+    expect(electionsOf(run, chair?.slug ?? '')).toEqual([]);
     if (office === undefined) {
       throw new Error('no Lewis County constitution office');
     }
@@ -317,7 +344,7 @@ describe('Idaho statute pass, party', () => {
 
   it('party offices carry their statute fields', () => {
     const offices = merged.party_committee.offices;
-    expect(offices.map((o) => o.key)).toEqual([KEY]);
+    expect(offices.map((o) => o.key)).toEqual([KEY, 'county-chair']);
     const entry = offices[0];
     // 34-624(1) starts the term on the eighth day after the primary, which no term-start rule (a
     // month with a fixed day or an nth weekday) states in every year: none is written.
@@ -354,8 +381,14 @@ describe('Idaho statute pass, party', () => {
         const countyOffices = officesOf(mergedRun, `party:ID:${geoid}:${party}`);
         expect(
           countyOffices.map((o) => [o.office_type_id, o.party_selection, o.term_years]),
-        ).toEqual([['party-precinct-committee', 'primary_ballot', 2]]);
-        const rows = countyOffices[0]?.eligibility ?? [];
+        ).toEqual([
+          ['party-committee', 'primary_ballot', null],
+          ['party-precinct-committee', 'primary_ballot', 2],
+        ]);
+        const precinctOffice = countyOffices.find(
+          (o) => o.office_type_id === 'party-precinct-committee',
+        );
+        const rows = precinctOffice?.eligibility ?? [];
         const own = rows.filter(
           (row) => row.source_url === SECTION_624 || row.source_url === SECTION_704,
         );
@@ -374,9 +407,7 @@ describe('Idaho statute pass, party', () => {
             .filter((row) => !own.includes(row))
             .map((row) => [row.kind, row.value, row.source_url]),
         ).toEqual(carriedCommon);
-        expect(countyOffices[0]?.eligibility?.some((row) => row.source_url === ART_VI_3)).toBe(
-          false,
-        );
+        expect(precinctOffice?.eligibility?.some((row) => row.source_url === ART_VI_3)).toBe(false);
       }
     }
   });
