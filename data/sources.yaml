@@ -10049,16 +10049,20 @@
   publisher: 'Judicial Council of California'
   url: https://courts.ca.gov/
   terms_url: https://courts.ca.gov/about/terms-use
-  terms_read_on: 2026-12-05
-  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: Judicial Council Terms of Use state "You may not ... engage in any data mining, or use "bots" or similar data gathering and extraction tools or methods in connection with this Website or the Content." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Judicial Council of California'
   robots_checked_on: 2026-12-02
   ci_status: unknown
-  notes: 'Serves the judgeship counts and the Supreme Court and Courts of Appeal rosters the California template cites. robots.txt of each host answered 200 and allowed the pages read on 2026-12-02. Terms of Use, read 2026-12-05 through the pipeline''s fetcher (robots allowed): "You may download publicly-available Content on this Website only for your personal, non-commercial use, provided that: (i) you keep intact all copyright and other proprietary notices". The project states judgeship counts and court rosters, which are facts, with a link to the page.'
+  notes: 'Serves the judgeship counts and the Supreme Court and Courts of Appeal rosters the California template cites. robots.txt of each host answered 200 and allowed the pages read on 2026-12-02. Judicial Council Terms of Use (https://courts.ca.gov/about/terms-use) forbid data mining and bots; set to mode manual so automated requests stop on these three hosts without globally blocking unrelated county court subdomains.'
   hosts: [courts.ca.gov, supreme.courts.ca.gov, appellate.courts.ca.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: ca-courts
 
 - id: ca-boe
   kind: crawl_host
@@ -17063,9 +17067,9 @@
   name: 'Denver County Court'
   publisher: 'County Court of the City and County of Denver'
   url: https://www.denvercountycourt.org/judicial-officers/
-  terms_url: https://www.denvercountycourt.org/privacy/
-  terms_read_on: 2026-12-22
-  basis: "Public government records: the court's own pages, quoted with a link to the page. Privacy policy states no restriction on automated reading or public-record reuse."
+  terms_url: https://www.denvercountycourt.org/terms/
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: Denver County Court Terms of Use state "You shall not utilize software or bots to engage in unauthorized data collection or screen scraping." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Denver County Court'
   robots_checked_on: 2026-12-22
@@ -17080,9 +17084,13 @@
         checked_on: 2026-12-22,
       }
   fetch_class: adapter
-  notes: 'Serves the home page (19-judge count) and the Judicial Officers page (/judicial-officers/) read weekly by the Denver County Court roster adapter. Verified live on 2026-12-22: robots.txt answers 200 with empty Disallow, /privacy/ states no reuse restriction, and /judicial-officers/ lists all 19 sitting County Court Judges (including Presiding Judge) cleanly separated from appointed Magistrates. No contact data is read.'
+  notes: 'Serves the home page (19-judge count) and the Judicial Officers page (/judicial-officers/). Verified robots.txt answers 200 with empty Disallow on 2026-12-22, but /terms/ prohibits using software or bots for unauthorized data collection or screen scraping. Held in mode manual with no automated requests until written permission is obtained.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: co-denver-county-court
 
 - id: in-iga
   kind: crawl_host
@@ -31469,17 +31477,21 @@
   publisher: 'Judicial Council of California'
   url: https://supreme.courts.ca.gov/about-court/justices-court
   terms_url: https://courts.ca.gov/about/terms-use
-  terms_read_on: 2026-12-05
-  basis: 'Public government records: the justices of each court, their titles and stated start, quoted with a link to the page. The terms were read for the ca-courts row on the same hosts.'
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: Judicial Council Terms of Use state "You may not ... engage in any data mining, or use "bots" or similar data gathering and extraction tools or methods in connection with this Website or the Content." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Judicial Council of California'
   robots_checked_on: 2026-12-02
   ci_status: unknown
   state: CA
   hosts: [supreme.courts.ca.gov, appellate.courts.ca.gov]
-  notes: "The Supreme Court page and each appellate district's justices page, read as crawl pages; only the name, title, division and stated start reach a record, never a phone, email, street address or portrait (D-084, D-333). A court whose directory was read speaks for its bench, and CourtListener's record of the same judge raises the holder to high."
+  notes: 'The Supreme Court page and each appellate district justices page; only name, title, division and stated start are read when saved, never contact data or portraits. Judicial Council Terms of Use (https://courts.ca.gov/about/terms-use) forbid data mining and bots; set to mode manual so automated reads stop while CourtListener continues to supply judicial holders.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: aoc-rosters
 
 - id: tx-tceq-water-districts
   kind: crawl_host
@@ -54379,9 +54391,9 @@
   name: 'Judicial Branch of California Supreme Court and Courts of Appeal Justices'
   publisher: 'Judicial Branch of California'
   url: https://supreme.courts.ca.gov/about-court/justices-court
-  terms_url: https://www.courts.ca.gov/11529.htm
-  terms_read_on: 2026-12-23
-  basis: 'Official Judicial Branch of California directories of sitting retention-elected Justices of the Supreme Court of California and all six California Courts of Appeal districts (Cal. Const. art. VI, § 16). Judicial Council of California terms reviewed 2026-12-23 contain no restriction on automated reading or civic reuse.'
+  terms_url: https://courts.ca.gov/about/terms-use
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: Judicial Council Terms of Use linked from the supreme and appellate court sites state "You may not ... engage in any data mining, or use "bots" or similar data gathering and extraction tools or methods in connection with this Website or the Content." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Judicial Branch of California'
   robots_checked_on: 2026-12-23
@@ -54402,18 +54414,22 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: supreme.courts.ca.gov and appellate.courts.ca.gov robots.txt allow all justices pages. Extracts only current sitting justices (stopping before Former Justices) with zero contact fields.'
+  notes: 'Judicial Council Terms of Use (https://courts.ca.gov/about/terms-use) forbid data mining and bots. Held in mode manual with no automated requests pending written permission.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: ca-appellate-judges
 
 - id: ca-oc-judges
   kind: crawl_host
   name: 'Superior Court of California, County of Orange Judicial Officers Directory'
   publisher: 'Superior Court of California, County of Orange'
   url: https://www.occourts.org/general-information/judicial-officers
-  terms_url: https://www.courts.ca.gov/11529.htm
-  terms_read_on: 2026-12-23
-  basis: 'Official Orange County Superior Court directory of sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms reviewed 2026-12-23 contain no restriction on automated reading or civic reuse.'
+  terms_url: https://www.occourts.org/general-information/terms-and-conditions
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: Orange County Superior Court Terms and Conditions prohibit users from "Engage in any data mining, web mining, web harvesting, use of "bots," ..." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Superior Court of California, County of Orange'
   robots_checked_on: 2026-12-23
@@ -54428,18 +54444,22 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: www.occourts.org/robots.txt allows /general-information/judicial-officers. Reads only elected judge names and departments, skipping appointed Commissioners ((COMM.)) and phone columns.'
+  notes: 'Orange County Superior Court Terms and Conditions (https://www.occourts.org/general-information/terms-and-conditions) forbid data mining, web harvesting, and bots. Held in mode manual with no automated requests pending written permission.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: ca-oc-judges
 
 - id: ca-alameda-judges
   kind: crawl_host
   name: 'Superior Court of California, County of Alameda Judicial Directory'
   publisher: 'Superior Court of California, County of Alameda'
   url: https://www.alameda.courts.ca.gov/general-information/judicial-directory-and-assignments
-  terms_url: https://www.courts.ca.gov/11529.htm
-  terms_read_on: 2026-12-23
-  basis: 'Official Alameda County Superior Court Judicial Directory and Assignments PDF listing sitting elected Alameda County Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms reviewed 2026-12-23 contain no restriction on automated reading or civic reuse.'
+  terms_url: https://courts.ca.gov/about/terms-use
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: court home page links the Judicial Council Terms of Use, which state "You may not ... engage in any data mining, or use "bots" or similar data gathering and extraction tools or methods in connection with this Website or the Content." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Superior Court of California, County of Alameda'
   robots_checked_on: 2026-12-23
@@ -54454,18 +54474,22 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: www.alameda.courts.ca.gov/robots.txt allows /general-information/ and /system/files/. Extracts only sitting judges from the Judicial Officer column and skips Commissioners (Comm.), unassigned departments, and all contact info.'
+  notes: 'Court home page links Judicial Council Terms of Use (https://courts.ca.gov/about/terms-use), which forbid data mining and bots. Held in mode manual with no automated requests pending written permission.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: ca-alameda-judges
 
 - id: ca-fresno-judges
   kind: crawl_host
   name: 'Superior Court of California, County of Fresno Judicial Assignments'
   publisher: 'Superior Court of California, County of Fresno'
   url: https://www.fresno.courts.ca.gov/general-information/judicial-assignments
-  terms_url: https://www.courts.ca.gov/11529.htm
-  terms_read_on: 2026-12-23
-  basis: 'Official Fresno County Superior Court Judicial Assignments table listing sitting elected Fresno County Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms reviewed 2026-12-23 contain no restriction on automated reading or civic reuse.'
+  terms_url: https://courts.ca.gov/about/terms-use
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: court home page links the Judicial Council Terms of Use, which state "You may not ... engage in any data mining, or use "bots" or similar data gathering and extraction tools or methods in connection with this Website or the Content." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Superior Court of California, County of Fresno'
   robots_checked_on: 2026-12-23
@@ -54480,18 +54504,22 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: www.fresno.courts.ca.gov/robots.txt allows /general-information/judicial-assignments. Skips Commissioners, Retired Judges, Pro Tems, Closed/Vacant rows, and phone columns.'
+  notes: 'Court home page links Judicial Council Terms of Use (https://courts.ca.gov/about/terms-use), which forbid data mining and bots. Held in mode manual with no automated requests pending written permission.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: ca-fresno-judges
 
 - id: ca-stanislaus-judges
   kind: crawl_host
   name: 'Superior Court of California, County of Stanislaus Judicial Assignments'
   publisher: 'Superior Court of California, County of Stanislaus'
   url: https://www.stanislaus.courts.ca.gov/general-information/judicial-assignments
-  terms_url: https://www.courts.ca.gov/11529.htm
-  terms_read_on: 2026-12-23
-  basis: 'Official Stanislaus County Superior Court Judicial Assignments table listing sitting elected Stanislaus County Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms reviewed 2026-12-23 contain no restriction on automated reading or civic reuse.'
+  terms_url: https://courts.ca.gov/about/terms-use
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: court home page links the Judicial Council Terms of Use, which state "You may not ... engage in any data mining, or use "bots" or similar data gathering and extraction tools or methods in connection with this Website or the Content." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Superior Court of California, County of Stanislaus'
   robots_checked_on: 2026-12-23
@@ -54506,18 +54534,22 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: www.stanislaus.courts.ca.gov/robots.txt allows /general-information/judicial-assignments. Reads only Dept and Judge columns with zero contact fields.'
+  notes: 'Court home page links Judicial Council Terms of Use (https://courts.ca.gov/about/terms-use), which forbid data mining and bots. Held in mode manual with no automated requests pending written permission.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: ca-stanislaus-judges
 
 - id: ca-monterey-judges
   kind: crawl_host
   name: 'Superior Court of California, County of Monterey Judicial Assignments'
   publisher: 'Superior Court of California, County of Monterey'
   url: https://www.monterey.courts.ca.gov/general-information/judicial-assignments
-  terms_url: https://www.courts.ca.gov/11529.htm
-  terms_read_on: 2026-12-23
-  basis: 'Official Monterey County Superior Court Judicial Assignments table listing sitting elected Monterey County Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms reviewed 2026-12-23 contain no restriction on automated reading or civic reuse.'
+  terms_url: https://www.monterey.courts.ca.gov/general-information/administration/terms-use
+  terms_read_on: '2026-12-24'
+  basis: 'Monterey County Superior Court publishes its own Terms of Use with no bot ban found, but its home page also links the Judicial Council Terms of Use (https://courts.ca.gov/about/terms-use), which forbid data mining and bots. Held in manual mode pending review of which terms govern.'
   licence_spdx: null
   attribution: 'Superior Court of California, County of Monterey'
   robots_checked_on: 2026-12-23
@@ -54532,18 +54564,22 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: www.monterey.courts.ca.gov/robots.txt allows /general-information/judicial-assignments. Reads only Hon. judge lines and skips appointed Commissioners (Comm.) and all contact data.'
+  notes: 'Court home page links both its own Terms of Use (https://www.monterey.courts.ca.gov/general-information/administration/terms-use) and the Judicial Council Terms of Use (https://courts.ca.gov/about/terms-use). Held conservatively in mode manual with no automated requests pending a terms determination.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: ca-monterey-judges
 
 - id: ca-marin-judges
   kind: crawl_host
   name: 'Superior Court of California, County of Marin Judicial Assignments'
   publisher: 'Superior Court of California, County of Marin'
   url: https://www.marin.courts.ca.gov/general-information/judicial-assignments
-  terms_url: https://www.courts.ca.gov/11529.htm
-  terms_read_on: 2026-12-23
-  basis: 'Official Marin County Superior Court Judicial Assignments table listing sitting elected Marin County Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms reviewed 2026-12-23 contain no restriction on automated reading or civic reuse.'
+  terms_url: https://courts.ca.gov/about/terms-use
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: court home page links the Judicial Council Terms of Use, which state "You may not ... engage in any data mining, or use "bots" or similar data gathering and extraction tools or methods in connection with this Website or the Content." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Superior Court of California, County of Marin'
   robots_checked_on: 2026-12-23
@@ -54558,9 +54594,13 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: www.marin.courts.ca.gov/robots.txt allows /general-information/judicial-assignments. Reads only Judge rows and skips Traffic Referees, Commissioners, and phone columns.'
+  notes: 'Court home page links Judicial Council Terms of Use (https://courts.ca.gov/about/terms-use), which forbid data mining and bots. Held in mode manual with no automated requests pending written permission.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: ca-marin-judges
 
 - id: wa-waco-officers
   kind: crawl_host
@@ -55900,9 +55940,9 @@
   name: 'Florida Fifteenth Judicial Circuit Judges Directory (Palm Beach County)'
   publisher: 'Fifteenth Judicial Circuit of Florida'
   url: https://15thcircuit.com/judges-by-division?field_court_value=0
-  terms_url: null
-  terms_read_on: 2026-12-23
-  basis: 'Official Fifteenth Judicial Circuit of Florida (Palm Beach County) directories of sitting elected Circuit Judges and County Court Judges (Fla. Const. art. V, §§ 10-11). No restrictive terms of use were found on the site.'
+  terms_url: https://15thcircuit.com/terms-and-conditions
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection and reuse: Fifteenth Judicial Circuit Terms and Conditions state site content "may not be copied, ... indexed, catalogued, or distributed in any way ... without the express prior written consent." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Fifteenth Judicial Circuit of Florida'
   robots_checked_on: 2026-12-23
@@ -55923,9 +55963,13 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: robots.txt on 15thcircuit.com answered 200 and allows /judges-by-division. Reads both Circuit (field_court_value=0) and County (field_court_value=1) listings, deduplicating multi-division judges with zero contact PII.'
+  notes: 'Fifteenth Judicial Circuit Terms and Conditions (https://15thcircuit.com/terms-and-conditions) prohibit copying, indexing, cataloguing, or distributing site content without express prior written consent. Held in mode manual with no automated requests pending written permission.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: fl-15cir-judges
 
 - id: fl-16cir-judges
   kind: crawl_host
@@ -55958,9 +56002,9 @@
   name: 'Superior Court of California, County of Kern Judicial Officers Directory'
   publisher: 'Superior Court of California, County of Kern'
   url: https://www.kern.courts.ca.gov/general-information/judicial-officers
-  terms_url: null
-  terms_read_on: 2026-12-23
-  basis: 'Official Superior Court of California, County of Kern directory of sitting elected Superior Court Judges (Cal. Const. art. VI, § 16). No restrictive terms of use were found on the site.'
+  terms_url: https://courts.ca.gov/about/terms-use
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: court home page links the Judicial Council Terms of Use, which state "You may not ... engage in any data mining, or use "bots" or similar data gathering and extraction tools or methods in connection with this Website or the Content." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Superior Court of California, County of Kern'
   robots_checked_on: 2026-12-23
@@ -55975,18 +56019,22 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: robots.txt on www.kern.courts.ca.gov answered 200 and allows /general-information/judicial-officers. Extracts sitting Kern County Superior Court Judges and excludes appointed Court Commissioners and vacant departments.'
+  notes: 'Court home page links Judicial Council Terms of Use (https://courts.ca.gov/about/terms-use), which forbid data mining and bots. Held in mode manual with no automated requests pending written permission.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: ca-kern-judges
 
 - id: ca-ventura-judges
   kind: crawl_host
   name: 'Superior Court of California, County of Ventura Judicial Assignments'
   publisher: 'Superior Court of California, County of Ventura'
   url: https://www.ventura.courts.ca.gov/judicial-assignments-ventura
-  terms_url: null
-  terms_read_on: 2026-12-23
-  basis: 'Official Superior Court of California, County of Ventura directory of sitting elected Superior Court Judges (Cal. Const. art. VI, § 16). No restrictive terms of use were found on the site.'
+  terms_url: https://www.ventura.courts.ca.gov/online-services/terms-use
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: Ventura County Superior Court Terms of Use prohibit "data mining, web mining, web harvesting, use of "bots"" on the website. Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Superior Court of California, County of Ventura'
   robots_checked_on: 2026-12-23
@@ -56001,9 +56049,13 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: robots.txt on www.ventura.courts.ca.gov answered 200 and allows /judicial-assignments-ventura. Filters strictly to sitting Judge titles and excludes appointed Commissioners and unassigned courtrooms.'
+  notes: 'Ventura County Superior Court Terms of Use (https://www.ventura.courts.ca.gov/online-services/terms-use) forbid data mining, web harvesting, and bots. Held in mode manual with no automated requests pending written permission.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: ca-ventura-judges
 
 - id: ca-sandiego-council
   kind: crawl_host
@@ -56062,9 +56114,9 @@
   name: 'Montgomery County Public Schools Board of Education Members Directory'
   publisher: 'Montgomery County Public Schools'
   url: https://www.montgomeryschoolsmd.org/boe/members/
-  terms_url: null
-  terms_read_on: 2026-12-23
-  basis: 'Official Montgomery County Public Schools directory of sitting voter-elected Board of Education members across Districts 1-5 and two at-large seats (Md. Code, Educ. § 3-901). No restrictive terms of use were found on the site.'
+  terms_url: https://www.montgomeryschoolsmd.org/info/terms-of-use/
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: Montgomery County Public Schools Terms of Use state users are "prohibited from using any robot, spider, or other automatic or manual process to collect, mine, monitor, or copy any of the Content." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Montgomery County Public Schools'
   robots_checked_on: 2026-12-23
@@ -56079,9 +56131,13 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: robots.txt on www.montgomeryschoolsmd.org answered 200 and allows /boe/members/. Extracts all 7 voter-elected Board of Education members and strictly excludes the Student Member of the Board (SMOB).'
+  notes: 'Montgomery County Public Schools Terms of Use (https://www.montgomeryschoolsmd.org/info/terms-of-use/) prohibit robots, spiders, and automated collection or copying of site content. Held in mode manual with no automated requests pending written permission.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: md-montgomery-school-board
 
 - id: mi-kent-precinct-delegates
   kind: crawl_host
@@ -56744,9 +56800,9 @@
   name: 'Superior Court of California, County of San Mateo Directory of Judges'
   publisher: 'Superior Court of California, County of San Mateo'
   url: https://sanmateo.courts.ca.gov/general-information/judges/directory-judges
-  terms_url: https://sanmateo.courts.ca.gov/administrative/privacy-policy
-  terms_read_on: 2026-12-23
-  basis: 'Official San Mateo County Superior Court Directory of Judges. The court privacy policy covers server logs and visitor privacy with no restriction on reading or reusing public judicial rosters. Retains strictly sitting Judges, dropping Commissioners, addresses, phone numbers, and department emails.'
+  terms_url: https://sanmateo.courts.ca.gov/terms-use
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: San Mateo County Superior Court Terms of Use prohibit "data mining, web mining, web harvesting, use of "bots"" on the website. Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Superior Court of California, County of San Mateo'
   robots_checked_on: 2026-12-23
@@ -56761,18 +56817,22 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: robots.txt on sanmateo.courts.ca.gov allows /general-information/judges/directory-judges. Reads only sitting Judge names and effective date.'
+  notes: 'San Mateo County Superior Court Terms of Use (https://sanmateo.courts.ca.gov/terms-use) forbid data mining, web harvesting, and bots. Held in mode manual with no automated requests pending written permission.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: ca-sanmateo-judges
 
 - id: ca-santabarbara-judges
   kind: crawl_host
   name: 'Superior Court of California, County of Santa Barbara Judicial Assignments'
   publisher: 'Superior Court of California, County of Santa Barbara'
   url: https://www.santabarbara.courts.ca.gov/general-information/judicial-assignments
-  terms_url: https://www.santabarbara.courts.ca.gov/public-resources/privacy-statement
-  terms_read_on: 2026-12-23
-  basis: 'Official Santa Barbara County Superior Court Judicial Assignments directory. The court privacy statement covers server log collection with no restriction on reading or reusing public judicial rosters. Retains strictly sitting Judges, excluding Commissioners and vacant departments.'
+  terms_url: https://courts.ca.gov/about/terms-use
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: court home page links the Judicial Council Terms of Use, which state "You may not ... engage in any data mining, or use "bots" or similar data gathering and extraction tools or methods in connection with this Website or the Content." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Superior Court of California, County of Santa Barbara'
   robots_checked_on: 2026-12-23
@@ -56787,18 +56847,22 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: robots.txt on www.santabarbara.courts.ca.gov allows /general-information/judicial-assignments. Reads only accordion headers matching Judge entries.'
+  notes: 'Court home page links Judicial Council Terms of Use (https://courts.ca.gov/about/terms-use), which forbid data mining and bots. Held in mode manual with no automated requests pending written permission.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: ca-santabarbara-judges
 
 - id: ca-solano-judges
   kind: crawl_host
   name: 'Superior Court of California, County of Solano Judicial Directory'
   publisher: 'Superior Court of California, County of Solano'
   url: https://solano.courts.ca.gov/general-information/judicial-directory
-  terms_url: null
-  terms_read_on: 2026-12-23
-  basis: 'Official Solano County Superior Court Judicial Directory. No restrictive terms of use found on 2026-12-23. Reads only sitting Judge names and department role lines; omits Court Commissioners, addresses, and phone numbers.'
+  terms_url: https://courts.ca.gov/about/terms-use
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: court home page links the Judicial Council Terms of Use, which state "You may not ... engage in any data mining, or use "bots" or similar data gathering and extraction tools or methods in connection with this Website or the Content." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Superior Court of California, County of Solano'
   robots_checked_on: 2026-12-23
@@ -56813,18 +56877,22 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: robots.txt on solano.courts.ca.gov allows /general-information/judicial-directory. Reads strictly sitting Judges and drops Commissioners and contact lines.'
+  notes: 'Court home page links Judicial Council Terms of Use (https://courts.ca.gov/about/terms-use), which forbid data mining and bots. Held in mode manual with no automated requests pending written permission.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: ca-solano-judges
 
 - id: ca-santacruz-judges
   kind: crawl_host
   name: 'Superior Court of California, County of Santa Cruz Judicial Assignments'
   publisher: 'Superior Court of California, County of Santa Cruz'
   url: https://www.santacruz.courts.ca.gov/general-information/judicial-assignments
-  terms_url: null
-  terms_read_on: 2026-12-23
-  basis: 'Official Santa Cruz County Superior Court Judicial Assignments directory. No restrictive terms of use found on 2026-12-23. Reads only department headings and sitting Judge names; omits vacant seats, visiting judges, and commissioners.'
+  terms_url: https://courts.ca.gov/about/terms-use
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: court home page links the Judicial Council Terms of Use, which state "You may not ... engage in any data mining, or use "bots" or similar data gathering and extraction tools or methods in connection with this Website or the Content." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Superior Court of California, County of Santa Cruz'
   robots_checked_on: 2026-12-23
@@ -56839,18 +56907,22 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: robots.txt on www.santacruz.courts.ca.gov allows /general-information/judicial-assignments. Reads strictly sitting Judges.'
+  notes: 'Court home page links Judicial Council Terms of Use (https://courts.ca.gov/about/terms-use), which forbid data mining and bots. Held in mode manual with no automated requests pending written permission.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: ca-santacruz-judges
 
 - id: ca-sonoma-judges
   kind: crawl_host
   name: 'Superior Court of California, County of Sonoma Judicial Assignments'
   publisher: 'Superior Court of California, County of Sonoma'
   url: https://sonoma.courts.ca.gov/general-information/judicial-assignments
-  terms_url: null
-  terms_read_on: 2026-12-23
-  basis: 'Official Sonoma County Superior Court Judicial Assignments directory. No restrictive terms of use found on 2026-12-23. Reads only card headings and judicial role lines; omits Superior Court Commissioners, phone numbers, and courthouse addresses.'
+  terms_url: https://courts.ca.gov/about/terms-use
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: court home page links the Judicial Council Terms of Use, which state "You may not ... engage in any data mining, or use "bots" or similar data gathering and extraction tools or methods in connection with this Website or the Content." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Superior Court of California, County of Sonoma'
   robots_checked_on: 2026-12-23
@@ -56865,9 +56937,13 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: robots.txt on sonoma.courts.ca.gov allows /general-information/judicial-assignments. Reads strictly sitting Judges and drops Commissioners.'
+  notes: 'Court home page links Judicial Council Terms of Use (https://courts.ca.gov/about/terms-use), which forbid data mining and bots. Held in mode manual with no automated requests pending written permission.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: ca-sonoma-judges
 
 - id: wi-dane-supervisors
   kind: crawl_host
@@ -57615,8 +57691,8 @@
   publisher: 'Democratic Party of Virginia'
   url: https://vademocrats.org/your-party/state-steering-committee/
   terms_url: https://vademocrats.org/dpva-terms-of-service/
-  terms_read_on: 2026-12-23
-  basis: 'Official Democratic Party of Virginia State Steering Committee roster. Reviewed dpva-terms-of-service on 2026-12-23: covers SMS text messaging alerts only with no restriction on reading public leadership pages. Strips all email protection anchors at parse time.'
+  terms_read_on: '2026-12-24'
+  basis: 'Terms forbid automated collection: Democratic Party of Virginia Terms of Service state "You will not: ... Use any data mining, robots or similar data gathering or extraction methods designed to scrape or extract data from our Site." Held in manual mode pending written permission.'
   licence_spdx: null
   attribution: 'Democratic Party of Virginia'
   robots_checked_on: 2026-12-23
@@ -57631,9 +57707,13 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: vademocrats.org/robots.txt allows /your-party/ for CitizenRunBot. Live parse emitted 38 sitting State Steering Committee officers, DNC members, CD chairs, and caucus leaders with zero contact PII.'
+  notes: 'Democratic Party of Virginia Terms of Service (https://vademocrats.org/dpva-terms-of-service/) forbid data mining, robots, and automated extraction. Held in mode manual with no automated requests pending written permission.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-24'
+  owner_item: va-democratic-steering-committee
 
 - id: de-democratic-state-executive-committee
   kind: crawl_host
