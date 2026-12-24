@@ -15,6 +15,7 @@ import {
   WIN_BENCHMARKS_REVISION,
   text,
 } from './common.ts';
+import { DonorCategoryKindSchema } from './donor-category-kind.ts';
 import {
   BLabelChangeSchema,
   BOverrideResolutionSchema,
@@ -41,6 +42,8 @@ import {
 import { looksLikePersonName, looksPersonal } from './personal-data.ts';
 import { FEC_ORGANISATION_ENTITIES, SPENDING_BASES, SPENDING_PURPOSES } from '../funding/vocab.ts';
 import type { SpendingPurpose } from '../funding/vocab.ts';
+
+export { DonorCategoryKindSchema };
 
 // Each row schema refines, after its fields, every check constraint of its table that reads only
 // the row; the issue message is the constraint's name, so the writer fails before the loader does.
@@ -1533,7 +1536,6 @@ export type BStateLobbyingRow = z.infer<typeof BStateLobbyingRowSchema>;
 export const DonorCategoryCodeSchema = z
   .string()
   .regex(/^(naics-[0-9]{2,6}(-[0-9]{2})?|ig-[a-z]+(-[a-z]+)*|st-[a-z]+(-[a-z]+)*)$/);
-export const DonorCategoryKindSchema = z.enum(['industry', 'interest_group', 'status']);
 /** The donor scheme's version, as its data file states it. */
 export const SchemeVersionSchema = z
   .string()
