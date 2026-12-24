@@ -416,67 +416,105 @@ type LabelStyle = {
   kinds: readonly string[];
   /** The level whose color the name is set in; null for a precinct, which is no level of government. */
   level: MapLevel | null;
-  /** The level that must be chosen for the names to be drawn; null for always. */
-  onlyWith: MapLevel | null;
+  /** Drawn with every level chosen, only with its own, or only with another. */
+  drawn: 'always' | 'chosen' | 'context';
   weight: 'bold' | 'regular';
   capitals: boolean;
 };
 
+type LabelText = Omit<LabelStyle, 'drawn'>;
+const STATE_NAME: LabelText = { kinds: ['state'], level: 'state', weight: 'bold', capitals: true };
+const COUNTY_NAME: LabelText = {
+  kinds: ['county'],
+  level: 'county',
+  weight: 'bold',
+  capitals: false,
+};
+const CITY_NAME: LabelText = {
+  kinds: ['city'],
+  level: 'local',
+  weight: 'regular',
+  capitals: false,
+};
+const TOWNSHIP_NAME: LabelText = {
+  kinds: ['township'],
+  level: 'local',
+  weight: 'regular',
+  capitals: false,
+};
+
 /** The names of `cr-labels` by layer (D-1087): states, counties, cities, places and precincts always; the rest with their level. */
 export const LABEL_STYLES: Readonly<Record<LabelLayer, LabelStyle>> = {
-  state: { kinds: ['state'], level: 'state', onlyWith: null, weight: 'bold', capitals: true },
-  city: { kinds: ['city'], level: 'local', onlyWith: null, weight: 'regular', capitals: false },
-  county: { kinds: ['county'], level: 'county', onlyWith: null, weight: 'bold', capitals: false },
-  // A place the Census names that has no government of its own: no level, so no level color.
-  place: { kinds: ['place'], level: null, onlyWith: null, weight: 'regular', capitals: false },
-  township: {
-    kinds: ['township'],
-    level: 'local',
-    onlyWith: null,
+  precinct: {
+    kinds: ['precinct'],
+    level: null,
+    drawn: 'always',
     weight: 'regular',
     capitals: false,
   },
-  congress: {
-    kinds: ['congress'],
-    level: 'federal',
-    onlyWith: 'federal',
-    weight: 'bold',
-    capitals: false,
-  },
-  chamber: {
-    kinds: ['upper', 'lower', 'court'],
-    level: 'state',
-    onlyWith: 'state',
+  // A place the Census names that has no government of its own: no level, so no level color.
+  place: { kinds: ['place'], level: null, drawn: 'always', weight: 'regular', capitals: false },
+  township: { ...TOWNSHIP_NAME, drawn: 'context' },
+  county: { ...COUNTY_NAME, drawn: 'context' },
+  city: { ...CITY_NAME, drawn: 'context' },
+  state: { ...STATE_NAME, drawn: 'context' },
+  special: {
+    kinds: ['water', 'fire', 'hospital', 'soil', 'transit', 'power', 'other'],
+    level: 'special',
+    drawn: 'chosen',
     weight: 'regular',
     capitals: false,
   },
   local: {
     kinds: ['school', 'ward'],
     level: 'local',
-    onlyWith: 'local',
+    drawn: 'chosen',
     weight: 'regular',
     capitals: false,
   },
-  special: {
-    kinds: ['water', 'fire', 'hospital', 'soil', 'transit', 'power', 'other'],
-    level: 'special',
-    onlyWith: 'special',
+  'chosen-township': { ...TOWNSHIP_NAME, drawn: 'chosen' },
+  'chosen-city': { ...CITY_NAME, drawn: 'chosen' },
+  'chosen-county': { ...COUNTY_NAME, drawn: 'chosen' },
+  chamber: {
+    kinds: ['upper', 'lower', 'court'],
+    level: 'state',
+    drawn: 'chosen',
     weight: 'regular',
     capitals: false,
   },
-  precinct: {
-    kinds: ['precinct'],
-    level: null,
-    onlyWith: null,
-    weight: 'regular',
+  'chosen-state': { ...STATE_NAME, drawn: 'chosen' },
+  congress: {
+    kinds: ['congress'],
+    level: 'federal',
+    drawn: 'chosen',
+    weight: 'bold',
     capitals: false,
   },
 };
 
+/** Where a name stands from its point, in the order tried: on it, under it, over it, beside it, then at a corner. */
+export const LABEL_ANCHORS = [
+  'center',
+  'top',
+  'bottom',
+  'left',
+  'right',
+  'top-left',
+  'top-right',
+  'bottom-left',
+  'bottom-right',
+] as const;
+
+/** Whether a name layer is drawn with this level chosen. */
+export function labelDrawn(style: LabelStyle, chosen: MapLevel): boolean {
+  return style.drawn === 'always' || (style.drawn === 'chosen') === (style.level === chosen);
+}
+
 /**
  * The names of states, counties, places and precincts, from our own tiles and above the mask, so a
- * name on a coast is whole (D-1087). A pin is placed before a name, and the selected district's
- * name is left to the overlay, which sets it one size up.
+ * name on a coast is whole (D-1087). A pin is placed before a name, and an area's pin stands on the
+ * very point its name has: the name then stands under, over or beside the pin. The selected
+ * district's name is left to the overlay, which sets it one size up.
  */
 function labelLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
   if (!has(deps, LABELS_SOURCE)) return [];
@@ -492,7 +530,7 @@ function labelLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
     return layer(`cr-label-${name}`, 'symbol', LABELS_SOURCE, LABELS_LAYER, ANCHOR_TOP, {
       filter: selected === null ? kinds : ['all', kinds, ['!=', ['id'], selected]],
       layout: {
-        visibility: visibility(style.onlyWith === null || style.onlyWith === state.chosen),
+        visibility: visibility(labelDrawn(style, state.chosen)),
         'text-field': ['get', 'name'],
         // Each stack is written whole: both map libraries take one font, never a stack worked out.
         ...(style.weight === 'bold'
@@ -501,13 +539,10 @@ function labelLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
         'text-size': style.capitals ? D.labelStateSize : D.labelSize,
         'text-max-width': D.labelMaxWidthEms,
         'text-padding': D.labelPadding,
-        // A county's point is often its seat's: its name stands over or under the city's instead of leaving.
-        ...(name === 'county'
-          ? {
-              'text-variable-anchor': ['center', 'top', 'bottom'],
-              'text-radial-offset': D.labelSlideEms,
-            }
-          : {}),
+        'text-variable-anchor': [...LABEL_ANCHORS],
+        'text-radial-offset': D.labelSlideEms,
+        // Beside a pin the lines of a name are set against it.
+        'text-justify': 'auto',
         'symbol-sort-key': ['get', 'rank'],
         ...(style.capitals
           ? { 'text-transform': 'uppercase', 'text-letter-spacing': D.labelStateTracking }

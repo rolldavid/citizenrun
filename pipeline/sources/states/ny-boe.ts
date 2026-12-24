@@ -209,6 +209,8 @@ export const ACTIVITY_SELECT = ['filer_id', 'count(filer_id) AS row_count'] as c
 export const REPORT_GROUP = [
   'filer_id',
   'election_year',
+  'election_type',
+  'report_type',
   'filing_abbrev',
   'r_amend',
   'filing_sched_abbrev',
@@ -219,6 +221,8 @@ export const REPORT_SELECT = [...REPORT_GROUP, 'count(filer_id) AS row_count'] a
 export const ORG_SELECT = [
   'filer_id',
   'election_year',
+  'election_type',
+  'report_type',
   'filing_abbrev',
   'r_amend',
   'filing_sched_abbrev',
@@ -232,6 +236,8 @@ export const ORG_SELECT = [
 export const SUM_GROUP = [
   'filer_id',
   'election_year',
+  'election_type',
+  'report_type',
   'filing_abbrev',
   'r_amend',
   'filing_sched_abbrev',
@@ -365,6 +371,8 @@ export const SPENDING_REPORT_SELECT = REPORT_SELECT;
 export const SPENDING_SELECT = [
   'filer_id',
   'election_year',
+  'election_type',
+  'report_type',
   'filing_abbrev',
   'r_amend',
   'filing_sched_abbrev',
@@ -606,11 +614,17 @@ function sumCents(value: string): number {
   return cents;
 }
 
-/** The report a row belongs to: `<filer>-<election year>-<filing>`; null when a part is unreadable. */
+/**
+ * The report a row belongs to: `<filer>-<election year>-<election type>-<report type>-<filing>`
+ * when `election_type` or `report_type` is present, else `<filer>-<election year>-<filing>`; null
+ * when a required part is unreadable.
+ */
 export function nyReportId(
   filerId: string,
   electionYear: string | null,
   filingAbbrev: string | null,
+  electionType: string | null = null,
+  reportType: string | null = null,
 ): string | null {
   if (
     !FILER_ID.test(filerId) ||
@@ -621,7 +635,9 @@ export function nyReportId(
   ) {
     return null;
   }
-  return `${filerId}-${electionYear}-${filingAbbrev}`;
+  return electionType !== null || reportType !== null
+    ? `${filerId}-${electionYear}-${electionType ?? ''}-${reportType ?? ''}-${filingAbbrev}`
+    : `${filerId}-${electionYear}-${filingAbbrev}`;
 }
 
 function byteOrder(a: string, b: string): number {
@@ -725,6 +741,8 @@ export function parseReportCounts(rows: readonly unknown[]): ReportFacts {
       text(row, 'filer_id') ?? '',
       text(row, 'election_year'),
       text(row, 'filing_abbrev'),
+      text(row, 'election_type'),
+      text(row, 'report_type'),
     );
     if (reportId === null) continue;
     const flag = flags.get(reportId) ?? { y: 0, n: 0 };
@@ -760,6 +778,8 @@ export function parseSpendingReportCounts(rows: readonly unknown[]): Set<string>
       text(row, 'filer_id') ?? '',
       text(row, 'election_year'),
       text(row, 'filing_abbrev'),
+      text(row, 'election_type'),
+      text(row, 'report_type'),
     );
     if (reportId === null) continue;
     const flag = flags.get(reportId) ?? { y: 0, n: 0 };
@@ -807,7 +827,13 @@ export function parseExpenditurePage(
       bump(dropped, 'expense_row_invalid');
       continue;
     }
-    const reportId = nyReportId(filerId, text(row, 'election_year'), text(row, 'filing_abbrev'));
+    const reportId = nyReportId(
+      filerId,
+      text(row, 'election_year'),
+      text(row, 'filing_abbrev'),
+      text(row, 'election_type'),
+      text(row, 'report_type'),
+    );
     if (reportId === null) {
       bump(dropped, 'expense_row_invalid');
       continue;
@@ -886,7 +912,13 @@ function rowKey(
   if (!(NY_CONTRIBUTION_SCHEDULES as readonly string[]).includes(schedule)) {
     return { drop: NY_NOT_CONTRIBUTION[schedule] ?? 'not_contribution' };
   }
-  const reportId = nyReportId(filerId, text(row, 'election_year'), text(row, 'filing_abbrev'));
+  const reportId = nyReportId(
+    filerId,
+    text(row, 'election_year'),
+    text(row, 'filing_abbrev'),
+    text(row, 'election_type'),
+    text(row, 'report_type'),
+  );
   if (reportId === null) {
     return { drop: 'row_invalid' };
   }

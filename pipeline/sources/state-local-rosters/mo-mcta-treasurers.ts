@@ -53,11 +53,38 @@ const BLOCKED_NAME_RE =
   /\b(?:vacant|vacancy|unknown|unfilled|interim|acting|appointed|pending|none|tbd|open|office|treasurer|county)\b/iu;
 const CREDENTIAL_RE = /(?:,?\s+(?:CPA|CFE|CGFM|MBA|MPA|JD|Esq\.?))+$/iu;
 
+/** Township-organization counties electing a combined Collector-Treasurer under RSMo § 54.010.3. */
+const MO_TOWNSHIP_COUNTIES: ReadonlySet<string> = new Set([
+  'Barton County',
+  'Bates County',
+  'Caldwell County',
+  'Carroll County',
+  'Chariton County',
+  'Daviess County',
+  'DeKalb County',
+  'Dunklin County',
+  'Gentry County',
+  'Grundy County',
+  'Harrison County',
+  'Henry County',
+  'Linn County',
+  'Livingston County',
+  'Mercer County',
+  'Nodaway County',
+  'Putnam County',
+  'Stoddard County',
+  'Sullivan County',
+  'Texas County',
+  'Vernon County',
+]);
+
 /** Maps a Missouri MCTA county treasurer row to its canonical Missouri template title. */
 export function moMctaTreasurerTitle(unitName: string, role: string): string | null {
   if (role !== 'Treasurer') return null;
   if (!COUNTY_NAME_RE.test(unitName)) return null;
-  return `${unitName} Treasurer`;
+  return MO_TOWNSHIP_COUNTIES.has(unitName)
+    ? `${unitName} Collector-Treasurer`
+    : `${unitName} Treasurer`;
 }
 
 function byteOrder(a: string, b: string): number {

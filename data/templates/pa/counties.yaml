@@ -209,12 +209,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Every county elects a district attorney; 53 Pa.C.S. § 2962(a)(11) bars a home-rule charter
+      # from altering the office of district attorney or vacancy procedures for it.
       - key: 'district-attorney'
         office_type: 'district-attorney'
-        applies_to:
-          name_pattern: '^(?!(Allegheny|Delaware|Erie|Lackawanna|Lehigh|Luzerne|Northampton) County$).* County$'
-          population_min: null
-          population_max: null
+        applies_to: null
         title: '{jurisdiction} District Attorney'
         seats:
           arrangement: 'at_large'

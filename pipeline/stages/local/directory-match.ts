@@ -903,7 +903,8 @@ export type CanonicalRowOfficerFamily =
   | 'moderator'
   | 'highway_superintendent'
   | 'high_bailiff'
-  | 'public_advocate';
+  | 'public_advocate'
+  | 'police_chief';
 
 const NON_PRINCIPAL_OFFICER =
   /\b(?:deputy|assistant|asst\.?|associate|under-?sheriff|undersheriff|chief\s+deputy|acting|interim|former|retired|candidate|elect|vacant|vacancy|pro\s+tem)\b/iu;
@@ -963,6 +964,7 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   highway_superintendent: new Set(['township-officer']),
   high_bailiff: new Set(['county-row-other']),
   public_advocate: new Set(['city-officer']),
+  police_chief: new Set(['city-officer', 'township-officer']),
 };
 
 function cleanRolePhrase(raw: string): string {
@@ -1162,6 +1164,10 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   ],
   [/^(?:county\s+)?high\s+bailiff$/u, 'high_bailiff'],
   [/^(?:city\s+)?public\s+advocate$/u, 'public_advocate'],
+  [
+    /^(?:(?:city|town|village|municipal)\s+)?(?:chief\s+of\s+police|police\s+chief|marshal)$/u,
+    'police_chief',
+  ],
 ];
 
 /** Classifies a raw or unit-stripped office title into a canonical row-officer family, or null. */
@@ -1352,7 +1358,7 @@ export function matchCanonicalRowOfficer(input: {
 // 3b. Effective seat sanitization, county-labeled seats, and party-committee office matching
 
 const GENERIC_ROLE_AS_SEAT =
-  /^(?:(?:city|town|village|borough|county|municipal|township|district|school|board|council|parish)\s+)?(?:council(?:member|man|woman|person|lor|or)?s?|alder(?:m[ae]n|wom[ae]n|persons?)|commissioners?|supervisors?|select(?:m[ae]n|wom[ae]n|persons?)|trustees?|directors?|members?|representatives?|legislators?|freeholders?|vice[-\s]?mayor|chair(?:man|woman|person)?|vice[-\s]?chair(?:man|woman|person)?|president|vice[-\s]?president|council|commission|board|committee)$/iu;
+  /^(?:(?:(?:city|town|village|borough|county|municipal|township|district|school|board|council|committee|parish)\s+){0,2}(?:council(?:member|man|woman|person|lor|or)?s?|alder(?:m[ae]n|wom[ae]n|persons?)|commissioners?|supervisors?|select(?:m[ae]n|wom[ae]n|persons?)|trustees?|directors?|members?|representatives?|legislators?|freeholders?|magistrates?|police\s+jur(?:y|ors?)|vice[-\s]?mayor|chair(?:man|woman|person)?|vice[-\s]?chair(?:man|woman|person)?|president|vice[-\s]?president|council|commission|board|committee|select\s?board|quorum\s+court|fiscal\s+court)|board\s+of\s+(?:(?:county|city|town|village|borough|municipal|parish|school)\s+)?(?:commissioners?|supervisors?|alder(?:m[ae]n|wom[ae]n|persons?)|trustees?|select(?:m[ae]n|wom[ae]n|persons?)|directors?|education|school\s+directors?))$/iu;
 
 const SEAT_CUE_IN_TEXT =
   /\d|\bat[- ]large\b|\b(?:district|dist\.?|ward|wd\.?|position|pos\.?|seat|place|pl\.?|post|division|div\.?|zone|precinct|pct\.?|sub-?dist(?:rict)?\.?|area|region|group|north(?:ern)?|south(?:ern)?|east(?:ern)?|west(?:ern)?)\b|\b(?:county|parish|borough)$/iu;
@@ -1443,13 +1449,480 @@ export function matchCountySeatOffice(input: {
 
 const PARTY_STATE_COMMITTEE_TITLE = /\bstate\s+(?:central\s+|executive\s+)?committee/iu;
 const PARTY_PRECINCT_TITLE =
-  /\b(?:precinct\s+(?:committee(?:man|woman|person|officer|member)?|delegate|chair(?:man|woman|person)?)|county\s+committee\s+member|division\s+committee)\b/iu;
+  /\b(?:precinct\s+(?:committee(?:\s*(?:man|woman|person|officer|member))?|delegate|chair(?:man|woman|person)?)|county\s+(?:central\s+)?committee\s+(?:member|person|man|woman)|member\s+of\s+(?:the\s+)?county\s+(?:central\s+)?committee|division\s+committee|(?:central\s+)?committee(?:man|woman|person))\b/iu;
 const PARTY_COUNTY_COMMITTEE_TITLE =
   /\b(?:central\s+committee|county\s+(?:executive\s+|central\s+)?committee|county\s+(?:party\s+)?chair(?:man|woman|person)?)\b/iu;
 
+const PRECINCT_ORDINALS: Readonly<Record<string, string>> = {
+  '1st': '1',
+  '2nd': '2',
+  '3rd': '3',
+  '4th': '4',
+  '5th': '5',
+  '6th': '6',
+  '7th': '7',
+  '8th': '8',
+  '9th': '9',
+  '10th': '10',
+  '11th': '11',
+  '12th': '12',
+  '13th': '13',
+  '14th': '14',
+  '15th': '15',
+  '16th': '16',
+  '17th': '17',
+  '18th': '18',
+  '19th': '19',
+  '20th': '20',
+  first: '1',
+  second: '2',
+  third: '3',
+  fourth: '4',
+  fifth: '5',
+  sixth: '6',
+  seventh: '7',
+  eighth: '8',
+  ninth: '9',
+  tenth: '10',
+};
+
+const COMPASS_ABBREV: Readonly<Record<string, string>> = {
+  e: 'east',
+  w: 'west',
+  n: 'north',
+  s: 'south',
+  ne: 'northeast',
+  nw: 'northwest',
+  se: 'southeast',
+  sw: 'southwest',
+};
+
+export type MunicipalPlaceClass = 'city' | 'township' | 'borough' | 'village' | 'town';
+
+const MUNICIPAL_CLASS_TOKENS: ReadonlySet<string> = new Set<MunicipalPlaceClass>([
+  'city',
+  'township',
+  'borough',
+  'village',
+  'town',
+]);
+
+const PRECINCT_SUBDIVISION_STOPWORDS: ReadonlySet<string> = new Set([
+  'ward',
+  'district',
+  'division',
+  'precinct',
+  'north',
+  'south',
+  'east',
+  'west',
+  'northeast',
+  'northwest',
+  'southeast',
+  'southwest',
+  'upper',
+  'lower',
+  'middle',
+  'central',
+  'at',
+  'large',
+]);
+
+function is2020VtdDistrict(districtKey: string | undefined): boolean {
+  return districtKey !== undefined && districtKey.startsWith('tiger:vtd:');
+}
+
+function extractMunicipalClass(tier2: string): MunicipalPlaceClass | null {
+  if (tier2 === '') return null;
+  let found: MunicipalPlaceClass | null = null;
+  for (const tok of tier2.split(' ')) {
+    if (!MUNICIPAL_CLASS_TOKENS.has(tok)) continue;
+    const cls = tok as MunicipalPlaceClass;
+    if (found !== null && found !== cls) return null;
+    found = cls;
+  }
+  return found;
+}
+
+/**
+ * Extracts the base locality name for municipal-class ambiguity checks (e.g., `rochester borough 1`
+ * -> `rochester`, `east rochester` -> `east rochester`, `bedminster district east` -> `bedminster`).
+ */
+export function municipalBasePlaceName(raw: string): string {
+  const t2 = precinctLabelTier2(precinctLabelTier1(raw));
+  if (t2 === '') return '';
+  const tokens = t2.split(' ');
+  const out: string[] = [];
+  for (const tok of tokens) {
+    if (tok === '') continue;
+    if (MUNICIPAL_CLASS_TOKENS.has(tok)) break;
+    if (/\d/u.test(tok)) break;
+    if (out.length > 0 && (PRECINCT_SUBDIVISION_STOPWORDS.has(tok) || tok.length === 1)) break;
+    out.push(tok);
+  }
+  return out.join(' ');
+}
+
+/**
+ * Builds a map of normalized base place name -> distinct municipal place classes present among the
+ * state's municipal and township jurisdictions, used to refuse unclear-class precinct matches when
+ * both kinds exist (such as Rochester Borough and Rochester Township).
+ */
+export function buildMunicipalPlaceClasses(
+  units: readonly Pick<DirectoryUnitRef, 'kind' | 'name'>[],
+): ReadonlyMap<string, ReadonlySet<MunicipalPlaceClass>> {
+  const byBase = new Map<string, Set<MunicipalPlaceClass>>();
+  for (const unit of units) {
+    if (unit.kind !== 'city' && unit.kind !== 'township') continue;
+    const t2 = precinctLabelTier2(precinctLabelTier1(unit.name));
+    const cls = extractMunicipalClass(t2);
+    if (cls === null) continue;
+    const base = municipalBasePlaceName(unit.name);
+    if (base === '') continue;
+    let set = byBase.get(base);
+    if (set === undefined) {
+      set = new Set<MunicipalPlaceClass>();
+      byBase.set(base, set);
+    }
+    set.add(cls);
+  }
+  return byBase;
+}
+
+function isPerPrecinctPartyOffice(rec: DirectoryOfficeRecord): boolean {
+  if (rec.district_key !== undefined) {
+    return !rec.district_key.startsWith('county_approx:');
+  }
+  return /,\s*precinct\s+/iu.test(rec.title);
+}
+
+function extractVtdPrecinctLabel(officeTitle: string): string | null {
+  const match = /,\s*precinct\s+(.+)$/iu.exec(officeTitle.trim());
+  const label = match?.[1]?.trim() ?? '';
+  return label === '' ? null : label;
+}
+
+function extractRowPrecinctLabel(rawTitle: string, seat: string | null): string | null {
+  const trimmedSeat = seat?.trim() ?? '';
+  if (trimmedSeat !== '') return trimmedSeat;
+  const precinctMatch = /,\s*precinct\s+(.+)$/iu.exec(rawTitle);
+  if (precinctMatch?.[1] !== undefined && precinctMatch[1].trim() !== '') {
+    return precinctMatch[1].trim();
+  }
+  const commaIdx = rawTitle.indexOf(',');
+  if (commaIdx !== -1) {
+    const after = rawTitle.slice(commaIdx + 1).trim();
+    if (after !== '') return after;
+  }
+  return null;
+}
+
+function partyGenderTag(text: string): 'male' | 'female' | 'neutral' {
+  const combined =
+    /\bcommitteeman\s+(?:or|and)\s+committeewoman\b/iu.test(text) ||
+    /\bmale\s+(?:or|and)\s+female\b/iu.test(text);
+  if (combined) return 'neutral';
+  const hasMale = /\b(?:committeeman|male)\b/iu.test(text);
+  const hasFemale = /\b(?:committeewoman|female)\b/iu.test(text);
+  if (hasMale && !hasFemale) return 'male';
+  if (hasFemale && !hasMale) return 'female';
+  return 'neutral';
+}
+
+function partyGenderCompatible(rowText: string, officeTitle: string): boolean {
+  const rowGender = partyGenderTag(rowText);
+  const officeGender = partyGenderTag(officeTitle);
+  if (rowGender === 'neutral' || officeGender === 'neutral') return true;
+  return rowGender === officeGender;
+}
+
+function precinctLabelTier1(raw: string): string {
+  let s = raw
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[‘’`']/gu, '')
+    .replace(/[–—]/gu, '-')
+    .replace(/\s*&\s*/gu, ' and ')
+    .replace(/\s*\((?:male|female)\)\s*$/gu, '')
+    .replace(/\s*-\s*(?:male|female)\s*$/gu, '')
+    .replace(/\bst\.(?=\S)/gu, 'saint ')
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/\bste\.(?=\S)/gu, 'sainte ')
+    .replace(/\bste\.?\s+/gu, 'sainte ')
+    .replace(/\bmt\.(?=\S)/gu, 'mount ')
+    .replace(/\bmt\.?\s+/gu, 'mount ')
+    .replace(/\bft\.(?=\S)/gu, 'fort ')
+    .replace(/\bft\.?\s+/gu, 'fort ')
+    .replace(/\b(?:charter|civil)\s+township\b/gu, 'township')
+    .replace(/\btwp\.?(?=\s|$|[,-])/gu, 'township')
+    .replace(/\bboro\.?(?=\s|$|[,-])/gu, 'borough')
+    .replace(/\b(?:vlg|vil)\.?(?=\s|$|[,-])/gu, 'village')
+    .replace(/\bpct\.?(?=\s|$|[,-])/gu, 'precinct')
+    .replace(/\bwd\.?(?=\s|$|[,-])/gu, 'ward')
+    .replace(/\b(?:voting|election)\s+dist(?:rict)?\.?(?=\s|$|[,-])/gu, 'district')
+    .replace(/\bdist\.?(?=\s|$|[,-])/gu, 'district')
+    .replace(/\bdiv\.?(?=\s|$|[,-])/gu, 'division')
+    .replace(SPACED_PROPER_PREFIX, '$1$2')
+    .replace(SPACED_MC_PREFIX, 'mc$1')
+    .trim();
+
+  // Rewrite leading `city/township/borough/village/town of <place>` to `<place> <class>`.
+  const leadClass = /^(city|township|borough|village|town)\s+of\s+(.+)$/u.exec(s);
+  if (leadClass?.[1] !== undefined && leadClass[2] !== undefined) {
+    const cls = leadClass[1];
+    const rest = leadClass[2];
+    const commaIdx = rest.indexOf(',');
+    if (commaIdx !== -1) {
+      s = `${rest.slice(0, commaIdx).trim()} ${cls} ${rest.slice(commaIdx + 1).trim()}`;
+    } else {
+      const subIdx = rest.search(/\b(?:ward|precinct|district|division)\b/u);
+      s =
+        subIdx > 0
+          ? `${rest.slice(0, subIdx).trim()} ${cls} ${rest.slice(subIdx).trim()}`
+          : `${rest} ${cls}`;
+    }
+  }
+
+  // Normalize ordinal ward/district/precinct/division (`8th ward` -> `ward 8`).
+  s = s.replace(
+    /\b(1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|11th|12th|13th|14th|15th|16th|17th|18th|19th|20th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+(ward|district|precinct|division)\b/gu,
+    (_, ord: string, kind: string) => `${kind} ${PRECINCT_ORDINALS[ord] ?? ord}`,
+  );
+
+  // Normalize compact ward-district / ward-precinct (`14-4` <-> `ward 14 district 4` / `ward 14 precinct 4`).
+  s = s
+    .replace(
+      /\bward\s+0*(\d+)\s*,?\s*(?:precinct|district|division)\s+0*(\d+[a-z]?)\b/gu,
+      'ward $1 $2',
+    )
+    .replace(/\bward\s+0*(\d+)\s*-\s*0*(\d+[a-z]?)\b/gu, 'ward $1 $2')
+    .replace(/(?<=\s|^)0*(\d+)\s*-\s*0*(\d+[a-z]?)\b/gu, 'ward $1 $2');
+
+  // Strip leading zeros on standalone numeric tokens (`014` -> `14`, `04` -> `4`) and normalize punctuation.
+  s = s
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .replace(/\b0+(\d+[a-z]?)\b/gu, '$1')
+    .replace(/^precinct\s+(?=[a-z])/u, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+
+  return s;
+}
+
+function precinctLabelTier2(tier1: string): string {
+  if (tier1 === '') return '';
+  let s = tier1;
+  // Strip a leading numeric precinct/municipality code only when followed by a locality word
+  // (`14 birmingham 1` -> `birmingham 1`, `21 e bradford n 2` -> `e bradford n 2`).
+  s = s.replace(/^\d+\s+(?=[a-z](?:\s+[a-z]{2,}|[a-z]+))/u, '');
+  const tokens = s.split(' ');
+  const expanded: string[] = [];
+  for (let i = 0; i < tokens.length; i += 1) {
+    const tok = tokens[i] ?? '';
+    if (tok === '') continue;
+    const prev = tokens[i - 1] ?? '';
+    const next = tokens[i + 1] ?? '';
+    // Drop generic `precinct` / `district` / `division` words when preceded by a locality word.
+    if (
+      (tok === 'precinct' || tok === 'district' || tok === 'division') &&
+      expanded.some((t) => /[a-z]{2,}/u.test(t))
+    ) {
+      continue;
+    }
+    const compass = COMPASS_ABBREV[tok];
+    if (compass !== undefined && (prev !== '' || next !== '')) {
+      // Avoid expanding single-letter precinct suffixes like `Concord Twp E` (last token after a locality)
+      // unless paired with a number (`E Bradford N 2` -> `East Bradford North 2`) or preceding a locality word.
+      const isLeadingOrBeforeLocalityOrNum =
+        tok.length === 2 ||
+        (next !== '' && (/^[a-z]{2,}$/u.test(next) || /^\d+[a-z]?$/u.test(next)));
+      if (isLeadingOrBeforeLocalityOrNum) {
+        expanded.push(compass);
+        continue;
+      }
+    }
+    expanded.push(tok);
+  }
+  return expanded.join(' ');
+}
+
+function precinctLabelStripClass(tier2: string): string {
+  if (tier2 === '') return '';
+  const tokens = tier2.split(' ').filter((t) => t !== '' && !MUNICIPAL_CLASS_TOKENS.has(t));
+  if (tokens.length === 0) return '';
+  return tokens.join(' ');
+}
+
+function precinctLabelSingleWard(label: string): string {
+  if (label === '') return '';
+  // Allow `<place> [<class>] ward <N>` <-> `<place> [<class>] <N>` ONLY when a single numeric token
+  // appears at the end (never touching two-number `ann arbor ward 2 16`).
+  const nums = label.match(/\b\d+[a-z]?\b/gu) ?? [];
+  if (nums.length !== 1) return label;
+  return label.replace(/\bward\s+(\d+[a-z]?)$/u, '$1');
+}
+
+function precinctVtdResult(
+  office: BodyOffice,
+  rec: DirectoryOfficeRecord | undefined,
+  seat: string | null,
+): PartyOfficePlacement {
+  if (is2020VtdDistrict(rec?.district_key)) {
+    return { listed: 'precinct_vtd_unverified', matchedSlug: office.slug };
+  }
+  return { slug: office.slug, seat: seat ?? office.label };
+}
+
+function matchPrecinctVtdOffice(input: {
+  readonly rawTitle: string;
+  readonly seat: string | null;
+  readonly vtdOffices: readonly BodyOffice[];
+  readonly records: ReadonlyMap<string, DirectoryOfficeRecord>;
+  readonly placeClasses?: ReadonlyMap<string, ReadonlySet<MunicipalPlaceClass>> | undefined;
+}): PartyOfficePlacement {
+  const rowLabel = extractRowPrecinctLabel(input.rawTitle, input.seat);
+  if (rowLabel === null) return { listed: 'seat_unknown' };
+  const rowGenderText = `${input.rawTitle} ${input.seat ?? ''}`;
+
+  const rowT1 = precinctLabelTier1(rowLabel);
+  if (rowT1 === '') return { listed: 'seat_unknown' };
+  const rowT2 = precinctLabelTier2(rowT1);
+  const rowClass = extractMunicipalClass(rowT2);
+  const rowBase = municipalBasePlaceName(rowLabel);
+
+  type VtdCandidate = {
+    readonly office: BodyOffice;
+    readonly rec: DirectoryOfficeRecord;
+    readonly t1: string;
+    readonly t2: string;
+    readonly placeClass: MunicipalPlaceClass | null;
+    readonly base: string;
+    readonly hasWard: boolean;
+    readonly hasDistrict: boolean;
+  };
+
+  const allCandidates: VtdCandidate[] = [];
+  const vtdClassesByBase = new Map<string, Set<MunicipalPlaceClass>>();
+  const classlessStylesByBase = new Map<string, { ward: boolean; district: boolean }>();
+
+  for (const office of input.vtdOffices) {
+    const rec = input.records.get(office.slug);
+    if (rec === undefined) continue;
+    const vtdLabel = extractVtdPrecinctLabel(rec.title);
+    if (vtdLabel === null) continue;
+    const t1 = precinctLabelTier1(vtdLabel);
+    if (t1 === '') continue;
+    const t2 = precinctLabelTier2(t1);
+    const placeClass = extractMunicipalClass(t2);
+    const base = municipalBasePlaceName(vtdLabel);
+    const hasWard = /\bward\b/u.test(t1);
+    const hasDistrict = /\bdistrict\b/u.test(t1) && !hasWard;
+    if (base !== '') {
+      if (placeClass !== null) {
+        let set = vtdClassesByBase.get(base);
+        if (set === undefined) {
+          set = new Set<MunicipalPlaceClass>();
+          vtdClassesByBase.set(base, set);
+        }
+        set.add(placeClass);
+      } else {
+        const style = classlessStylesByBase.get(base) ?? { ward: false, district: false };
+        if (hasWard) style.ward = true;
+        if (hasDistrict) style.district = true;
+        classlessStylesByBase.set(base, style);
+      }
+    }
+    if (!partyGenderCompatible(rowGenderText, rec.title)) continue;
+    // Two different known municipal classes (e.g. borough vs township) never match at any tier.
+    if (rowClass !== null && placeClass !== null && rowClass !== placeClass) continue;
+    allCandidates.push({ office, rec, t1, t2, placeClass, base, hasWard, hasDistrict });
+  }
+  if (allCandidates.length === 0) return { listed: 'seat_unknown' };
+
+  const placeHasMultipleClasses = (base: string): boolean => {
+    if (base === '') return false;
+    const combined = new Set<MunicipalPlaceClass>();
+    for (const c of vtdClassesByBase.get(base) ?? []) combined.add(c);
+    for (const c of input.placeClasses?.get(base) ?? []) combined.add(c);
+    if (combined.size > 1) return true;
+    const style = classlessStylesByBase.get(base);
+    if (style !== undefined && style.ward && style.district) return true;
+    return false;
+  };
+
+  const ambiguousRowBase = placeHasMultipleClasses(rowBase);
+  // If the row's municipal class is unclear and both kinds exist for that place, never guess.
+  if (rowClass === null && ambiguousRowBase) {
+    return { listed: 'seat_unknown' };
+  }
+
+  // Keep the place class intact through Tier 1, Tier 2, and single-ward Tier 2b.
+  const tier1Matches = allCandidates.filter((c) => c.t1 === rowT1);
+  if (tier1Matches.length === 1 && tier1Matches[0] !== undefined) {
+    return precinctVtdResult(tier1Matches[0].office, tier1Matches[0].rec, input.seat);
+  }
+  if (tier1Matches.length > 1) return { listed: 'seat_unknown' };
+
+  if (rowT2 !== '') {
+    const tier2Matches = allCandidates.filter((c) => c.t2 === rowT2);
+    if (tier2Matches.length === 1 && tier2Matches[0] !== undefined) {
+      return precinctVtdResult(tier2Matches[0].office, tier2Matches[0].rec, input.seat);
+    }
+    if (tier2Matches.length > 1) return { listed: 'seat_unknown' };
+
+    const rowT2Ward = precinctLabelSingleWard(rowT2);
+    if (rowT2Ward !== rowT2) {
+      const tier2WardMatches = allCandidates.filter(
+        (c) => precinctLabelSingleWard(c.t2) === rowT2Ward,
+      );
+      if (tier2WardMatches.length === 1 && tier2WardMatches[0] !== undefined) {
+        return precinctVtdResult(tier2WardMatches[0].office, tier2WardMatches[0].rec, input.seat);
+      }
+      if (tier2WardMatches.length > 1) return { listed: 'seat_unknown' };
+    }
+  }
+
+  // Class-optional fallback: ONLY when the base place does NOT have multiple municipal classes
+  // (so e.g. Bedminster Township East can match classless BEDMINSTER DISTRICT EAST, while
+  // Rochester Borough 1 and Rochester Township 1 never collapse onto ROCHESTER DISTRICT 01).
+  if (ambiguousRowBase) {
+    return { listed: 'seat_unknown' };
+  }
+
+  const rowT3 = precinctLabelStripClass(rowT2);
+  if (rowT3 !== '') {
+    const tier3Compatible = allCandidates.filter(
+      (c) =>
+        (rowClass === null || c.placeClass === null || rowClass === c.placeClass) &&
+        !placeHasMultipleClasses(c.base),
+    );
+    const tier3Matches = tier3Compatible.filter((c) => precinctLabelStripClass(c.t2) === rowT3);
+    if (tier3Matches.length === 1 && tier3Matches[0] !== undefined) {
+      return precinctVtdResult(tier3Matches[0].office, tier3Matches[0].rec, input.seat);
+    }
+    if (tier3Matches.length > 1) return { listed: 'seat_unknown' };
+
+    const rowT3Ward = precinctLabelSingleWard(rowT3);
+    if (rowT3Ward !== '') {
+      const wardMatches = tier3Compatible.filter(
+        (c) => precinctLabelSingleWard(precinctLabelStripClass(c.t2)) === rowT3Ward,
+      );
+      if (wardMatches.length === 1 && wardMatches[0] !== undefined) {
+        return precinctVtdResult(wardMatches[0].office, wardMatches[0].rec, input.seat);
+      }
+    }
+  }
+
+  return { listed: 'seat_unknown' };
+}
+
 export type PartyOfficePlacement =
   | { readonly slug: string; readonly seat: string | null }
-  | { readonly listed: 'no_office' | 'seat_unknown' }
+  | {
+      readonly listed: 'no_office' | 'seat_unknown' | 'precinct_vtd_unverified';
+      readonly matchedSlug?: string;
+    }
   | null;
 
 /**
@@ -1462,6 +1935,7 @@ export function matchPartyOffice(input: {
   readonly unitName: string | undefined;
   readonly unitOffices: readonly BodyOffice[];
   readonly records: ReadonlyMap<string, DirectoryOfficeRecord> | undefined;
+  readonly placeClasses?: ReadonlyMap<string, ReadonlySet<MunicipalPlaceClass>> | undefined;
 }): PartyOfficePlacement {
   if (input.officeTitle === null || input.records === undefined) return null;
   const rawTitle = input.officeTitle.trim();
@@ -1475,18 +1949,30 @@ export function matchPartyOffice(input: {
   );
   if (partyOffices.length === 0) return { listed: 'no_office' };
 
-  // 1. Exact/normalized title match against non-placeholder party offices (handles per-precinct
-  // expanded seats and modeled county committees such as Carroll County Republican Central Committee).
+  const hasVtdPrecinctOffices =
+    isPrecinct &&
+    partyOffices.some((o) => {
+      if (o.officeTypeId !== 'party-precinct-committee') return false;
+      const rec = input.records?.get(o.slug);
+      return rec !== undefined && isPerPrecinctPartyOffice(rec);
+    });
+
+  // 1. Exact/normalized title match against party offices (handles per-precinct expanded seats
+  // including placeholder per-VTD offices whose seat count is party-rule variable, and non-placeholder
+  // modeled county committees such as Carroll County Republican Central Committee).
+  // Order more-specific seat-qualified targets first and never let a county_approx stand-in hijack
+  // a precinct row when per-VTD offices exist on the unit.
   const candidateTargets: string[] = [];
   if (input.unitName !== undefined && input.unitName !== '') {
-    candidateTargets.push(`${input.unitName} ${rawTitle}`);
     if (input.seat !== null && input.seat.trim() !== '') {
       const seat = input.seat.trim();
       if (!rawTitle.toLowerCase().includes(seat.toLowerCase())) {
+        candidateTargets.push(`${input.unitName} ${rawTitle}, Precinct ${seat}`);
         candidateTargets.push(`${input.unitName} ${rawTitle}, ${seat}`);
         candidateTargets.push(`${input.unitName} ${rawTitle} ${seat}`);
       }
     }
+    candidateTargets.push(`${input.unitName} ${rawTitle}`);
   }
   candidateTargets.push(rawTitle);
 
@@ -1494,7 +1980,15 @@ export function matchPartyOffice(input: {
     const normTarget = normalizeExactTitle(target);
     const exactMatches = partyOffices.filter((o) => {
       const rec = input.records?.get(o.slug);
-      if (rec === undefined || rec.placeholder) return false;
+      if (rec === undefined) return false;
+      if (rec.placeholder && o.officeTypeId !== 'party-precinct-committee') return false;
+      if (
+        hasVtdPrecinctOffices &&
+        o.officeTypeId === 'party-precinct-committee' &&
+        !isPerPrecinctPartyOffice(rec)
+      ) {
+        return false;
+      }
       return (
         rec.title === target ||
         (normTarget !== '' && normalizeExactTitle(rec.title) === normTarget) ||
@@ -1502,7 +1996,18 @@ export function matchPartyOffice(input: {
       );
     });
     if (exactMatches.length === 1 && exactMatches[0] !== undefined) {
-      return { slug: exactMatches[0].slug, seat: exactMatches[0].label ?? input.seat };
+      const matched = exactMatches[0];
+      const matchedRec = input.records.get(matched.slug);
+      if (matchedRec?.placeholder === true && is2020VtdDistrict(matchedRec.district_key)) {
+        return { listed: 'precinct_vtd_unverified', matchedSlug: matched.slug };
+      }
+      return {
+        slug: matched.slug,
+        seat:
+          matched.officeTypeId === 'party-precinct-committee'
+            ? (input.seat ?? matched.label)
+            : (matched.label ?? input.seat),
+      };
     }
   }
 
@@ -1523,12 +2028,32 @@ export function matchPartyOffice(input: {
     const precinctOffices = partyOffices.filter(
       (o) => o.officeTypeId === 'party-precinct-committee',
     );
-    if (precinctOffices.length === 0) return { listed: 'no_office' };
-    if (precinctOffices.length === 1 && precinctOffices[0] !== undefined) {
-      return { slug: precinctOffices[0].slug, seat: input.seat };
+    if (precinctOffices.length > 0) {
+      const vtdOffices = precinctOffices.filter((o) => {
+        const rec = input.records?.get(o.slug);
+        return rec !== undefined && isPerPrecinctPartyOffice(rec);
+      });
+      if (vtdOffices.length > 0) {
+        return matchPrecinctVtdOffice({
+          rawTitle,
+          seat: input.seat,
+          vtdOffices,
+          records: input.records,
+          placeClasses: input.placeClasses,
+        });
+      }
+      if (precinctOffices.length === 1 && precinctOffices[0] !== undefined) {
+        return { slug: precinctOffices[0].slug, seat: input.seat };
+      }
+      // Multiple non-VTD precinct offices exist without a unique match: never guess.
+      return { listed: 'seat_unknown' };
     }
-    // Multiple per-precinct offices exist and exact precinct matching found none: never guess.
-    return { listed: 'seat_unknown' };
+    if (
+      !/\bcounty\s+(?:central\s+)?committee\b/iu.test(rawTitle) &&
+      !/\bcentral\s+committee(?:man|woman|person)\b/iu.test(rawTitle)
+    ) {
+      return { listed: 'no_office' };
+    }
   }
 
   const countyCommitteeOffices = partyOffices.filter((o) => {
@@ -1551,6 +2076,7 @@ export type DirectoryDropReason =
   | 'office_not_body'
   | 'no_office'
   | 'seat_unknown'
+  | 'precinct_vtd_unverified'
   | 'not_current'
   | 'directory_out_of_scope'
   | 'manual_out_of_scope'
