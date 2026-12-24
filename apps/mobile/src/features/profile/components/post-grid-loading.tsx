@@ -17,6 +17,9 @@ export const POST_GRID_COLUMNS = 3;
 const WAITING_ROWS = [0, 1, 2] as const;
 const WAITING_CELLS = [0, 1, 2] as const;
 const WAITING: ViewStyle = { alignSelf: 'stretch', gap: size.gridGap, overflow: 'hidden' };
+// Three rows of three squares with one gap both ways make a square: the grid keeps its place from the
+// first frame, before it knows its width, so nothing under it moves when the squares come.
+const UNMEASURED: ViewStyle = { aspectRatio: 1 };
 const WAITING_ROW: ViewStyle = { flexDirection: 'row', gap: size.gridGap };
 
 /**
@@ -44,6 +47,7 @@ export function PostGridLoading({
         WAITING,
         // As the grid itself: to the window's edges on a phone, one rounded shape above it.
         compact ? { marginHorizontal: -layout.gutter } : { borderRadius: radius.card },
+        cell === null ? UNMEASURED : {},
       ]}
       onLayout={(event) => {
         setWidth(event.nativeEvent.layout.width);
