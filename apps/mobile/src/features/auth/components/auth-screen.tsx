@@ -19,7 +19,7 @@ import { Notice } from '@/ui/components/notice';
 import { Progress } from '@/ui/components/progress';
 import { Screen } from '@/ui/components/screen';
 import { Text } from '@/ui/components/text';
-import { useFocusOnMount } from '@/ui/focus';
+import { useCountedHeading, useFocusOnMount } from '@/ui/focus';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { rule, size, space } from '@/ui/tokens';
@@ -219,6 +219,17 @@ const QUIET: ViewStyle = {
 const FOOT_ROOM: ViewStyle = { paddingBottom: space.x8 };
 const BAND: ViewStyle = { marginTop: space.x3, marginBottom: space.x6 };
 
+/** The heading of a step whose control takes the focus as it opens. */
+function QuietTitle({ title }: { title: string }): JSX.Element {
+  const titleRef = useRef<TextInstance>(null);
+  useCountedHeading(titleRef);
+  return (
+    <Text ref={titleRef} role="title" heading={1}>
+      {title}
+    </Text>
+  );
+}
+
 /** The heading of a step that takes the focus as it opens, so a screen reader announces the step. */
 function AnnouncedTitle({ title }: { title: string }): JSX.Element {
   const titleRef = useRef<TextInstance>(null);
@@ -331,9 +342,7 @@ export function AuthScreen({
             {typeof title !== 'string' ? (
               title
             ) : controlTakesFocus ? (
-              <Text role="title" heading={1}>
-                {title}
-              </Text>
+              <QuietTitle title={title} />
             ) : (
               <AnnouncedTitle title={title} />
             )}

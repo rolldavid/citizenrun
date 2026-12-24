@@ -40,6 +40,11 @@ export type TextFieldProps = {
   autoFocus?: boolean;
   submitLabel?: 'done' | 'next' | 'search' | 'send';
   onSubmit?: () => void;
+  /**
+   * Default false: the keyboard's own key ends the typing. True: the field keeps the focus, so what
+   * was refused can be put right at once.
+   */
+  staysOnSubmit?: boolean;
   /** Reaches the input, so a caller can focus or blur it. */
   ref?: Ref<TextInputInstance>;
   /** Called when the input takes focus and when it loses it. */
@@ -73,6 +78,7 @@ type InputProps = Pick<
   status: NonNullable<TextFieldProps['status']>;
   disabled: boolean;
   autoFocus: boolean;
+  staysOnSubmit: boolean;
 };
 
 /** What each kind sets on the input. */
@@ -132,6 +138,9 @@ function BusyIcon({
   );
 }
 
+// A phone reads the first name; the web's input knows only the second.
+const STAYS = { submitBehavior: 'submit', blurOnSubmit: false } as const;
+
 /** The input in its frame; it reads its name and its description from the field around it. */
 function Input({
   value,
@@ -146,6 +155,7 @@ function Input({
   autoFocus,
   submitLabel,
   onSubmit,
+  staysOnSubmit,
   ref,
   onFocusChange,
   onKeyPress,
@@ -202,6 +212,7 @@ function Input({
       returnKeyType={submitLabel}
       enterKeyHint={submitLabel}
       onSubmitEditing={onSubmit}
+      {...(staysOnSubmit ? STAYS : null)}
       onFocus={() => {
         setFocused(true);
         onFocusChange?.(true);
@@ -304,6 +315,7 @@ export function TextField({
   autoFocus = false,
   submitLabel,
   onSubmit,
+  staysOnSubmit = false,
   ref,
   onFocusChange,
   onKeyPress,
@@ -353,6 +365,7 @@ export function TextField({
         {...(onClear === undefined ? {} : { onClear })}
         {...(submitLabel === undefined ? {} : { submitLabel })}
         {...(onSubmit === undefined ? {} : { onSubmit })}
+        staysOnSubmit={staysOnSubmit}
         {...(ref === undefined ? {} : { ref })}
         {...(onFocusChange === undefined ? {} : { onFocusChange })}
         {...(onKeyPress === undefined ? {} : { onKeyPress })}

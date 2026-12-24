@@ -54,6 +54,7 @@ export function EmailField({
       autoFocus={autoFocus}
       submitLabel="next"
       onSubmit={onSubmit}
+      staysOnSubmit={true}
       {...(refusal === null ? {} : { status: 'error' as const, statusText: refusal })}
       testID={testID}
     />
