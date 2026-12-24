@@ -843,18 +843,9 @@ export async function runMoneyBundle(
     lobbyingRows,
   );
 
-  // The donor categories (D-946): the scheme, the federal and state breakdowns, money_gate_16
-  // and the five rule from the partials.
-  const category = await categoryChecks(ctx, opts, {
-    output: categories,
-    states,
-    previous,
-    built,
-    rows: prepared.rows,
-  });
-  // The winners' benchmark (D-943), over the person cycles the overrides left, and money_gate_17.
+  // The winners' benchmark, over the person cycles the overrides left, and money_gate_17.
   const benchmarks = benchmarksOf(funding.winBenchmarks, prepared.rows.money_person_cycles);
-  // A campaign's own spending (D-942 O-O): the federal lines with each carried state's, and
+  // A campaign's own spending: the federal lines with each carried state's, and
   // money_gate_18 when the bundle lists them.
   // A filer whose own link a finance_link withdraw left out loses its lines, as its receipts.
   const listed = spendingFiles(
@@ -870,15 +861,12 @@ export async function runMoneyBundle(
           built.finance_filer_links,
           prepared.rows.finance_filer_links,
         );
-  const checks = [
-    ...prepared.checks,
-    ...category.checks,
-    ...(benchmarks === null ? [] : [gate17(benchmarks, prepared.rows.money_person_cycles)]),
-    ...(spending === null ? [] : [gate18(spending, prepared.rows)]),
-  ];
+  const benchmarkChecks =
+    benchmarks === null ? [] : [gate17(benchmarks, prepared.rows.money_person_cycles)];
+  const spendingChecks = spending === null ? [] : [gate18(spending, prepared.rows)];
 
   // 8. The reports and the topic queues, before the gates decide, so a refused bundle still
-  // leaves them (PIPE-money-topics step 7).
+  // leaves them.
   const reports = await copyReports(
     ctx,
     version,
@@ -893,6 +881,28 @@ export async function runMoneyBundle(
     version,
     files: reports + stateReports + categoryReports,
   });
+
+  // Stop on cheap gate failures before scanning donor category partials in categoryChecks.
+  const cheapChecks = [...prepared.checks, ...benchmarkChecks, ...spendingChecks];
+  const cheapFailed = cheapChecks.filter(blocking);
+  if (cheapFailed.length > 0) {
+    ctx.log.warn('money.bundle_refused', {
+      reason: 'gates',
+      gates: cheapFailed.map((check) => check.name),
+    });
+    return outcome(cheapChecks, null);
+  }
+
+  // The donor categories: the scheme, the federal and state breakdowns, money_gate_16
+  // and the five rule from the partials.
+  const category = await categoryChecks(ctx, opts, {
+    output: categories,
+    states,
+    previous,
+    built,
+    rows: prepared.rows,
+  });
+  const checks = [...prepared.checks, ...category.checks, ...benchmarkChecks, ...spendingChecks];
 
   const failed = checks.filter(blocking);
   if (failed.length > 0) {

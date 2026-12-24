@@ -178,6 +178,7 @@ async function context(): Promise<{
   ctx: RunContext;
   bucket: DataBucket;
   warnings: () => Record<string, unknown>[];
+  events: () => Record<string, unknown>[];
 }> {
   const { bucket } = await getTestBucket('data');
   const { log, lines } = captureLogger();
@@ -193,6 +194,7 @@ async function context(): Promise<{
     bucket,
     warnings: () =>
       lines.map((line) => line.parsed).filter((line) => line['event'] === 'money.input_missing'),
+    events: () => lines.map((line) => line.parsed),
   };
 }
 
@@ -251,8 +253,8 @@ async function writeAll(ctx: RunContext): Promise<void> {
 
 const LEGISLATORS = [
   'last_name,first_name,middle_name,suffix,nickname,full_name,birthday,gender,type,state,district,senate_class,party,url,address,phone,contact_form,rss_url,twitter,facebook,youtube,youtube_id,bioguide_id,thomas_id,opensecrets_id,lis_id,fec_ids,cspan_id,govtrack_id,votesmart_id,ballotpedia_id,washington_post_id,icpsr_id,wikipedia_id',
-  'Member,Fixture,,,,Fixture Member,,,rep,ZZ,1,,Fixture,,,,,,,,,,Z000001,,,,"H6ZZ01001,H8ZZ01001",,,,,,,',
-  "O'Senator,Fixture,Q.,Jr.,Fix,Fixture O'Senator,,,sen,ZZ,,2,Fixture,,,,,,,,,,Z000002,,,,S6ZZ00001,,,,,,,",
+  'Member,Fixture,,,,Fixture Member,,,rep,WY,1,,Fixture,,,,,,,,,,Z000001,,,,"H6ZZ01001,H8ZZ01001",,,,,,,',
+  "O'Senator,Fixture,Q.,Jr.,Fix,Fixture O'Senator,,,sen,WY,,2,Fixture,,,,,,,,,,Z000002,,,,S6ZZ00001,,,,,,,",
 ].join('\n');
 
 async function writeLegislators(bucket: DataBucket, edition: string, text: string, sha?: string) {
@@ -338,7 +340,7 @@ describe('the money inputs', () => {
         fecIds: ['H6ZZ01001', 'H8ZZ01001'],
         senateClass: null,
         chamber: 'house',
-        state: 'ZZ',
+        state: 'WY',
         district: '1',
         nameTokens: ['FIXTURE', 'MEMBER'],
       },
@@ -348,7 +350,7 @@ describe('the money inputs', () => {
         fecIds: ['S6ZZ00001'],
         senateClass: 2,
         chamber: 'senate',
-        state: 'ZZ',
+        state: 'WY',
         district: null,
         nameTokens: ['FIXTURE', 'Q', 'OSENATOR', 'JR', 'FIX'],
       },
@@ -393,5 +395,22 @@ describe('the money inputs', () => {
     const { ctx, bucket } = await context();
     await writeLegislators(bucket, '2026-12-01', LEGISLATORS.replace('fec_ids', 'fec_numbers'));
     await expect(loadLegislators(ctx)).rejects.toThrow(/fec_ids/);
+  });
+
+  it('excludes territorial delegates outside covered states and logs the excluded count', async () => {
+    const { ctx, bucket, events } = await context();
+    const csv = [
+      LEGISLATORS,
+      'Delegate,Fixture,,,,Fixture Delegate,,,rep,GU,0,,Fixture,,,,,,,,,,Z000009,,,,H6GU00009,,,,,,,',
+    ].join('\n');
+    await writeLegislators(bucket, '2026-12-01', csv);
+    const loaded = await loadLegislators(ctx);
+    expect(loaded.map((member) => [member.bioguideId, member.state])).toEqual([
+      ['Z000001', 'WY'],
+      ['Z000002', 'WY'],
+    ]);
+    expect(events().filter((line) => line['event'] === 'money.members_outside_coverage')).toEqual([
+      expect.objectContaining({ event: 'money.members_outside_coverage', members: 1 }),
+    ]);
   });
 });

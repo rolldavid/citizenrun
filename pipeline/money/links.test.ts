@@ -13,7 +13,7 @@ import {
   fixtureContext,
   quietLog,
 } from '../templates/__fixtures__/zz-fake-fetcher.ts';
-import { parseMoneyLegislators } from './inputs.ts';
+import { filterCoveredLegislators, parseMoneyLegislators } from './inputs.ts';
 import {
   buildLinks,
   campaignGroupOf,
@@ -370,6 +370,69 @@ describe('buildLinks on the saved excerpts', () => {
     }
     // Nothing in a row or the queue carries a candidate's name as the cn file spells it.
     expect(JSON.stringify(result)).not.toContain('ARENHOLZ');
+  });
+
+  it('excludes territorial delegates outside covered states so they produce zero links', async () => {
+    const header =
+      'last_name,first_name,middle_name,suffix,nickname,full_name,birthday,gender,type,state,district,senate_class,party,url,address,phone,contact_form,rss_url,twitter,facebook,youtube,youtube_id,bioguide_id,thomas_id,opensecrets_id,lis_id,fec_ids,cspan_id,govtrack_id,votesmart_id,ballotpedia_id,washington_post_id,icpsr_id,wikipedia_id';
+    const csv = [
+      header,
+      'Delegate,Guam,,,,Guam Delegate,,,rep,GU,0,,Fixture,,,,,,,,,,Z000099,,,,H6GU00099,,,,,,,',
+      'Member,Texas,,,,Texas Member,,,rep,TX,1,,Fixture,,,,,,,,,,Z000098,,,,H0TX07170,,,,,,,',
+    ].join('\n');
+    const covered = filterCoveredLegislators(await parseMoneyLegislators(csv));
+    expect(covered.map((member) => [member.personKey, member.state])).toEqual([
+      ['bioguide:Z000098', 'TX'],
+    ]);
+    const result = build({
+      legislators: covered,
+      cn: [
+        ...base.cn,
+        {
+          cycle: 2026,
+          candidateId: 'H6GU00099',
+          name: 'DELEGATE, GUAM',
+          electionYear: 2026,
+          officeState: 'GU',
+          office: 'H',
+          district: '00',
+          incumbentChallenger: 'I',
+          status: 'C',
+          principalCommitteeId: 'C99999099',
+        },
+      ],
+      ccl: [
+        ...base.ccl,
+        {
+          cycle: 2026,
+          candidateId: 'H6GU00099',
+          candidateElectionYear: 2026,
+          fecElectionYear: 2026,
+          committeeId: 'C99999099',
+          committeeType: 'H',
+          designation: 'P',
+          linkageId: '999999901',
+        },
+      ],
+      cm: [
+        ...base.cm,
+        {
+          cycle: 2026,
+          committeeId: 'C99999099',
+          name: 'GUAM DELEGATE FOR CONGRESS',
+          designation: 'P',
+          type: 'H',
+          filingFrequency: 'Q',
+          orgType: null,
+          connectedOrgName: null,
+          candidateId: 'H6GU00099',
+        },
+      ],
+    });
+    expect(result.rows.filter((row) => row.person_key === 'bioguide:Z000099')).toEqual([]);
+    expect(
+      result.rows.filter((row) => row.person_key === 'bioguide:Z000098').length,
+    ).toBeGreaterThan(0);
   });
 });
 

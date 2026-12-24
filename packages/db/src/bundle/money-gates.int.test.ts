@@ -330,7 +330,7 @@ describe('loadMoneyBundle gates', () => {
         }),
         'references',
       );
-      expect(detail).toBe('1 failing rows: entity_topic_links:2');
+      expect(detail).toBe('1 failing rows: entity_topic_links=1 | entity_topic_links:2');
     });
 
     it('rejects an issue money list of an issue that does not exist', async () => {
@@ -344,12 +344,14 @@ describe('loadMoneyBundle gates', () => {
         }),
         'references',
       );
-      expect(detail).toBe(`1 failing rows: issue_money_lists:${String(ISSUE_IDS.length + 1)}`);
+      expect(detail).toBe(
+        `1 failing rows: issue_money_lists=1 | issue_money_lists:${String(ISSUE_IDS.length + 1)}`,
+      );
     });
 
     it('rejects a link to a person no row has', async () => {
       const missing = 'fixture:people:missing';
-      await expectRejected(
+      const detail = await expectRejected(
         {
           rows: withChange(world, (rows) => {
             rows.finance_filer_links.push(campaignLink(missing, 'C99999813', 2026));
@@ -357,6 +359,8 @@ describe('loadMoneyBundle gates', () => {
         },
         'references',
       );
+      expect(detail).toContain('finance_filer_links=1 | federal/fixture=1');
+      expect(detail).not.toContain(missing);
     });
 
     it('rejects two person cycles that resolve to one person', async () => {

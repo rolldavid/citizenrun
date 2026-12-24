@@ -25,7 +25,7 @@ import {
   RAW_STAGE_ID,
 } from './build-inputs.ts';
 import { moneyBuildExitCode, runMoneyBuild } from './build.ts';
-import { bulkFileName, moneyBulkExitCode, runMoneyBulk } from './bulk.ts';
+import { bulkFileName, bulkMetaCycles, moneyBulkExitCode, runMoneyBulk } from './bulk.ts';
 import {
   conduitFiles,
   excludedFromConduits,
@@ -42,6 +42,7 @@ import {
 } from './inputs.ts';
 import { federalCycles, filedCandidatesOf, moneyLinksStage } from './links.ts';
 import { firstDueDate } from './due-dates.ts';
+import { cycleOfDate } from './period.ts';
 import { readRawForCommittees, stopOnSigterm } from './raw.ts';
 import type { RawReadInputs } from './raw.ts';
 import { hasReportCoveringCycle, line23FromBulk } from './status.ts';
@@ -264,7 +265,9 @@ async function moneyRaw(
   signal: AbortSignal | undefined,
 ): Promise<number> {
   const files = loadFundingFiles(repoRoot());
-  const cycles = federalCycles(files).sort((a, b) => a - b);
+  const configuredCycles = federalCycles(files).sort((a, b) => a - b);
+  const currentCycle = cycleOfDate(ctx.today);
+  const cycles: number[] = [];
   const platforms = platformCommittees(files);
   const cmRows: CmRow[] = [];
   const txns: CommitteeTxnRow[] = [];
@@ -282,10 +285,19 @@ async function moneyRaw(
   };
   let links;
   try {
-    await requiredMeta(ctx, BULK_STAGE);
+    const bulkMeta = await requiredMeta(ctx, BULK_STAGE);
+    const publishedCycles = bulkMetaCycles(bulkMeta);
     // A bulk file holds hundreds of thousands of kept rows; spreading them as call arguments
     // overflows the stack, so they are appended one by one.
-    for (const cycle of cycles) {
+    for (const cycle of configuredCycles) {
+      if (cycle > currentCycle && !publishedCycles.has(cycle)) {
+        continue;
+      }
+      cycles.push(cycle);
+      if (cycle === currentCycle && !publishedCycles.has(cycle)) {
+        summaries.set(cycle, new Map());
+        continue;
+      }
       for (const row of await requiredFile(
         ctx,
         BULK_STAGE,

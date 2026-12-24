@@ -357,6 +357,7 @@ describe('pipeline-records workflow', () => {
       'money-state',
       'money-lobbying',
       'money-categories --bulk',
+      'money-categories --build',
     ]);
     expect(Object.keys(dispatchInputs(MONEY))).toEqual([
       'command',
@@ -384,6 +385,7 @@ describe('pipeline-records workflow', () => {
       'money-state',
       'money-lobbying',
       'money-categories --bulk',
+      'money-categories --build',
     ]);
     expect(script).not.toContain('money-notice-list');
   });
