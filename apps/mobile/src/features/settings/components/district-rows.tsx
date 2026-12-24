@@ -10,6 +10,7 @@ import { space } from '@/ui/tokens';
 
 import { SETTINGS_NAMESPACES } from './settings-translation';
 import type { SettingsT } from './settings-translation';
+import { useSettingsPanes } from './use-settings-panes';
 
 type District = LocationResult['districts'][number];
 
@@ -45,6 +46,8 @@ function levelText(level: District['district']['level'], t: SettingsT): string {
  */
 export function DistrictRows({ districts }: DistrictRowsProps): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
+  // Beside the settings list the page is a card already, so its rows stand on that one.
+  const inPane = useSettingsPanes() !== null;
   return (
     <View role="list" style={ROWS}>
       {districts.map(({ district, approximate }) => {
@@ -53,7 +56,7 @@ export function DistrictRows({ districts }: DistrictRowsProps): JSX.Element {
           <View key={district.id} role="listitem">
             <ListRow
               size="compact"
-              form="floating"
+              form={inPane ? 'inCard' : 'floating'}
               title={district.name}
               subtitle={approximate ? t('settings:location.levelApprox', { level }) : level}
               testID="settings.location-district"

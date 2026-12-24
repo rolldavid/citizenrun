@@ -7,12 +7,14 @@ import { ToastHost } from '@/ui/components/toast';
 import { color } from '@/ui/tokens';
 
 import * as aboutFixtures from '../view-models/settings-about.fixtures';
+import * as blockedFixtures from '../view-models/settings-blocked.fixtures';
 import * as issuesFixtures from '../view-models/settings-issues.fixtures';
 import * as profileFixtures from '../view-models/settings-profile.fixtures';
 import * as listFixtures from '../view-models/settings.fixtures';
 import type { SettingsViewModel } from '../view-models/settings.types';
 
 import { SettingsAboutScreenView } from './settings-about-screen';
+import { SettingsBlockedScreenView } from './settings-blocked-screen';
 import { SettingsIssuesScreenView } from './settings-issues-screen';
 import { SettingsLayout } from './settings-layout';
 import { SettingsProfileScreenView } from './settings-profile-screen';
@@ -153,6 +155,15 @@ describe('SettingsLayout', () => {
     expect(screen.getByTestId('settings')).toBeTruthy();
     expect(screen.queryByTestId('settings.profile')).toBeNull();
     expect(screen.getAllByTestId('settings.row-profile')).toHaveLength(1);
+  });
+
+  it('an empty list of blocked accounts is said on the card, with no list to scroll', () => {
+    setRoute('/settings/blocked');
+    draw(<SettingsBlockedScreenView vm={blockedFixtures.blockedEmpty} />);
+    expect(screen.getByText('You have not blocked anyone.')).toBeTruthy();
+    expect(screen.queryByTestId('settings.blocked-list')).toBeNull();
+    draw(<SettingsBlockedScreenView vm={blockedFixtures.blockedEmpty} />, PHONE);
+    expect(screen.getByTestId('settings.blocked-list')).toBeTruthy();
   });
 
   it('the pages open while the account is not known, and the way out waits for it', () => {

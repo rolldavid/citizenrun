@@ -249,26 +249,24 @@ const GROUP_CARD: ViewStyle = {
   paddingVertical: space.x1,
 };
 
-// In the card beside the list a group is a quiet ground with no shadow: no card stands on a card.
-const GROUP_WELL: ViewStyle = { ...GROUP_CARD, borderRadius: radius.row };
-
 const UNDER_HEAD: ViewStyle = { marginTop: space.x2 };
 
-/** The card a settings screen's rows stand on. */
+/**
+ * The card a settings screen's rows stand on. Beside the settings list the page is a card already,
+ * so the rows stand on that one.
+ */
 export function SettingsCard({ children }: { children: ReactNode }): JSX.Element {
   const theme = useTheme();
-  const inPane = useSettingsPanes() !== null;
+  if (useSettingsPanes() !== null) {
+    return <View>{children}</View>;
+  }
   return (
     <View
-      style={
-        inPane
-          ? [GROUP_WELL, { backgroundColor: theme.color.well }]
-          : [
-              GROUP_CARD,
-              elevationStyle(theme.name, 'raised'),
-              { backgroundColor: theme.color.surface },
-            ]
-      }
+      style={[
+        GROUP_CARD,
+        elevationStyle(theme.name, 'raised'),
+        { backgroundColor: theme.color.surface },
+      ]}
     >
       {children}
     </View>

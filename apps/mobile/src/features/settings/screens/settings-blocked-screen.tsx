@@ -9,6 +9,7 @@ import type { ViewStyle } from 'react-native';
 import { errorText } from '@/features/settings/components/error-text';
 import { SettingsFrame } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
+import { useSettingsPanes } from '@/features/settings/components/use-settings-panes';
 import { useToastOn } from '@/features/settings/components/use-toast-on';
 import type { SettingsBlockedViewModel } from '@/features/settings/view-models/settings-blocked.types';
 import { useSettingsBlockedViewModel } from '@/features/settings/view-models/use-settings-blocked-view-model';
@@ -85,6 +86,11 @@ function BlockedAccount({
   );
 }
 
+/** Nobody is blocked: the list ended with nothing in it. */
+function isEmpty({ blocked }: BlockedData): boolean {
+  return blocked.items.length === 0 && blocked.status === 'end';
+}
+
 /** The list itself, and the toast of an unblock that was refused. */
 function BlockedList({ data, stale }: { data: BlockedData; stale: boolean }): JSX.Element {
   const { t, i18n } = useTranslation(SETTINGS_NAMESPACES);
@@ -93,13 +99,19 @@ function BlockedList({ data, stale }: { data: BlockedData; stale: boolean }): JS
   const now = useNow();
   const ctx = useMemo<CardContext>(() => ({ locale: i18n.language, now }), [i18n.language, now]);
   const { blocked, errorCode } = data;
+  const inPane = useSettingsPanes() !== null;
 
   useToastOn(errorCode !== null, {
     kind: 'error',
     text: errorCode === null ? '' : errorText(errorCode, t),
   });
 
-  const none = blocked.items.length === 0 && blocked.status === 'end';
+  const none = isEmpty(data);
+  const empty = <EmptyState art="none" title={t('settings:blocked.empty')} />;
+  // With no row there is nothing to scroll: beside the settings list the card is as tall as the words.
+  if (none && inPane) {
+    return empty;
+  }
   return (
     <View style={LIST}>
       <List<BlockedRow>
@@ -113,7 +125,7 @@ function BlockedList({ data, stale }: { data: BlockedData; stale: boolean }): JS
         loadingShape="row"
         // The list draws its empty state only while it is ready: a list that ended with nothing is that.
         status={none ? 'ready' : blocked.status}
-        empty={<EmptyState art="none" title={t('settings:blocked.empty')} />}
+        empty={empty}
         onEndReached={blocked.onEndReached}
         onRetryMore={blocked.onRetryMore}
         restoreKey="/settings/blocked#list"
@@ -126,13 +138,14 @@ function BlockedList({ data, stale }: { data: BlockedData; stale: boolean }): JS
 /** SCR-settings-blocked: the accounts the viewer has blocked, each with Unblock. */
 export function SettingsBlockedScreenView({ vm }: { vm: SettingsBlockedViewModel }): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
+  const inPane = useSettingsPanes() !== null;
   return (
     <SettingsFrame
       state={vm}
       title={t('settings:blocked.title')}
       parentHref="/settings"
       firstGroup={null}
-      list={true}
+      list={!(inPane && vm.status === 'ready' && isEmpty(vm.data))}
       testID="settings.blocked"
     >
       {(data, stale) => <BlockedList data={data} stale={stale} />}
