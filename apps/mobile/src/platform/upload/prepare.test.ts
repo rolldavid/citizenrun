@@ -540,9 +540,7 @@ describe('prepareVideo on the web', () => {
     const { launchImageLibraryAsync } = await import('expo-image-picker');
     vi.mocked(launchImageLibraryAsync).mockResolvedValueOnce({
       canceled: false,
-      assets: [
-        { uri: previewUri, width: 1280, height: 720, type: 'video', duration: 20_000, file },
-      ],
+      assets: [{ uri: previewUri, width: 1280, height: 720, type: 'video', duration: 20, file }],
     });
     await upload.pickPostMedia();
     return upload;

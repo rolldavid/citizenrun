@@ -227,7 +227,7 @@ describe('GET /v1/posts/:id', () => {
     expect(view.mediaCount).toBe(2);
   });
 
-  it('a finished photo is { id, kind, display } with a 320-wide thumbnail', async () => {
+  it('a finished photo is { id, kind, display, description } with a 320-wide thumbnail', async () => {
     const { userId, auth } = await member();
     const post = await insertPost(testApp.deps.db, { authorId: userId, status: 'processing' });
     const media = await insertPostMedia(testApp.deps.db, { postId: post.id, unfinished: true });
@@ -241,7 +241,8 @@ describe('GET /v1/posts/:id', () => {
     await testApp.deps.db.update(posts).set({ status: 'live' }).where(eq(posts.id, post.id));
     const view = await viewOf(post.id);
     const [item] = view.media;
-    expect(Object.keys(item ?? {}).sort()).toEqual(['display', 'id', 'kind']);
+    expect(Object.keys(item ?? {}).sort()).toEqual(['description', 'display', 'id', 'kind']);
+    expect(item?.description).toBeNull();
     expect(item?.id).toBe(media.id);
     expect(item?.kind).toBe('image');
     expect(item?.display.thumb?.width).toBe(320);

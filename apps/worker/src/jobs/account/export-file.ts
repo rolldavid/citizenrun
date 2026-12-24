@@ -236,8 +236,14 @@ async function postsOf(
     'objects',
   );
   // index: posts_author, post_media_position_key; legal_holds_target for the holds
-  const items = await db.execute<{ post_id: string; object_key: string; held: boolean }>(
-    sql`select m.post_id::text as post_id, m.object_key,
+  const items = await db.execute<{
+    post_id: string;
+    object_key: string;
+    position: number;
+    slide: Record<string, unknown> | null;
+    held: boolean;
+  }>(
+    sql`select m.post_id::text as post_id, m.object_key, m.position, m.slide,
           exists (select 1 from legal_holds h
                   where h.status = 'active'
                     and ((h.target_type = 'post' and h.target_id = m.post_id)
@@ -257,7 +263,14 @@ async function postsOf(
   }
   const statusOf = new Map(rows.map((row) => [row.id, row.status]));
   const urlsOf = new Map<string, string[]>();
+  const slidesByPost = new Map<string, { position: number; design: Record<string, unknown> }[]>();
   for (const item of items) {
+    // As the caption, the words a person wrote are theirs whatever became of the post.
+    if (item.slide !== null) {
+      const slides = slidesByPost.get(item.post_id) ?? [];
+      slides.push({ position: item.position, design: item.slide });
+      slidesByPost.set(item.post_id, slides);
+    }
     const status = statusOf.get(item.post_id);
     if (status === undefined || !MEDIA_URL_STATUSES.has(status) || item.held) {
       continue;
@@ -277,6 +290,7 @@ async function postsOf(
     sharedOfficeId: row.sharedOfficeId,
     tags: tagsOf.get(row.id) ?? [],
     mediaUrls: urlsOf.get(row.id) ?? [],
+    slides: slidesByPost.get(row.id) ?? [],
   }));
 }
 

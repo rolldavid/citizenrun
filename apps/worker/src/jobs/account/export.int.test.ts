@@ -3,6 +3,7 @@ import {
   claims,
   dataExports,
   markAccountDeleting,
+  postMedia,
   posts,
   pushTickets,
   users,
@@ -30,7 +31,7 @@ import { BRAND, EXPORT_FILE_TTL_MS, ExportFileSchema, newId } from '@citizenrun/
 import { loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { exportKey, mediaUrl, postMediaKeys } from '@citizenrun/shared/storage';
-import { FakeClock, marker } from '@citizenrun/shared/testing';
+import { FakeClock, marker, slideDesign } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { testWorkerEnv } from '../../testing/env.ts';
@@ -232,6 +233,9 @@ describe('J-account.export', () => {
   it('holds every exported row', async () => {
     const clock = new FakeClock();
     const kind = await scenario(clock);
+    const [slideMedia = ''] = kind.social.postMediaIds;
+    const slide = slideDesign('Fixture slide');
+    await getTestDb().update(postMedia).set({ slide }).where(eq(postMedia.id, slideMedia));
     const exportId = await queuedExport(kind.user.id);
     const media = await getTestBucket('media');
     const at = clock.now().toISOString();
@@ -261,6 +265,7 @@ describe('J-account.export', () => {
         sharedOfficeId: null,
         tags: [{ targetType: 'office', targetId: kind.social.taggedOfficeId }],
         mediaUrls: [await urlOf(first ?? '', firstMedia ?? '')],
+        slides: [{ position: 0, design: slide }],
       },
       {
         id: second ?? '',
@@ -272,6 +277,7 @@ describe('J-account.export', () => {
         sharedOfficeId: null,
         tags: [],
         mediaUrls: [await urlOf(second ?? '', secondMedia ?? '')],
+        slides: [],
       },
       {
         id: kind.social.repostId,
@@ -283,6 +289,7 @@ describe('J-account.export', () => {
         sharedOfficeId: null,
         tags: [],
         mediaUrls: [],
+        slides: [],
       },
     ].sort((a, b) => a.id.localeCompare(b.id));
     expect(file.posts).toEqual(expectedPosts);

@@ -31,6 +31,7 @@ import {
   newId,
 } from '@citizenrun/shared';
 import type { ErrorCode, ReportReason } from '@citizenrun/shared';
+import { slideDesign } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
@@ -788,6 +789,14 @@ describe('POST /v1/reports', () => {
     await insertPostMedia(testApp.deps.db, { postId: captionless.id });
     await created(await report(onPost(captionless.id), { auth: first.auth }));
     expect(await jobsNaming('moderate.text', captionless.id)).toHaveLength(0);
+
+    // The words of a slide are screened as a caption is.
+    const slide = await insertPost(testApp.deps.db, { caption: null });
+    await insertPostMedia(testApp.deps.db, { postId: slide.id, slide: slideDesign('Words') });
+    await created(await report(onPost(slide.id), { auth: first.auth }));
+    expect(await jobsNaming('moderate.text', slide.id)).toEqual([
+      { kind: 'caption', targetId: slide.id, reason: 'report' },
+    ]);
   });
 
   it('a reported held bio and a reported person enqueue no screen', async () => {

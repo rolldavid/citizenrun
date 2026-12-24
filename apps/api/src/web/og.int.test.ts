@@ -33,6 +33,7 @@ import {
 } from '@citizenrun/db/testing';
 import { BRAND, color, createI18n, issue, newId } from '@citizenrun/shared';
 import type { PersonDetail, TFunction } from '@citizenrun/shared';
+import { slideDesign } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -1087,6 +1088,22 @@ describe('link previews', () => {
       expect(rendered.alt).toBe(`A post by ${author?.name ?? ''} on ${BRAND.displayName}.`);
       expect(rendered.width).toBe(1200);
       expect(rendered.height).toBe(630);
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    'a post that starts with a slide previews the slide',
+    async () => {
+      const db = testApp.deps.db;
+      const post = await insertPost(db, { caption: null });
+      const slide = await insertPostMedia(db, {
+        postId: post.id,
+        withObject: true,
+        slide: slideDesign('Vote on Tuesday'),
+      });
+      await expectPreviewPng(await send(`/og/post/${post.id}.png`), 'post');
+      expect((await sourceOf('post', post.id)).imageKey).toBe(slide.objectKey);
     },
     RENDER_TIMEOUT_MS,
   );

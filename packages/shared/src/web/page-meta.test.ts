@@ -407,6 +407,15 @@ describe('the public page heads', () => {
     }
   });
 
+  it('a post with no caption is described by its first slide', () => {
+    const slides = { media: [{ description: null }, { description: 'Vote\non Tuesday' }] };
+    expect(postPageMeta({ ...post(null), ...slides }, ctx()).description).toBe('Vote on Tuesday');
+    expect(postPageMeta({ ...post('Mine'), ...slides }, ctx()).description).toBe('Mine');
+    expect(postPageMeta({ ...post(null, 'held'), ...slides }, ctx()).description).toBe(
+      'A post by @test_user on Fixture App.',
+    );
+  });
+
   it('landing meta', () => {
     const meta = landingPageMeta(
       ctx({ image: { hash: HASH, alt: 'See the offices you could run for.' } }),

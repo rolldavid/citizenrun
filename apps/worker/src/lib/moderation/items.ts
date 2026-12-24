@@ -6,6 +6,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { applyRepostCounter } from '../media/decide-post.ts';
 import { movePost, postStatusOf } from '../media/post-status.ts';
 import type { PostStatus } from '../media/post-status.ts';
+import { wordsOfPost } from '../media/post-words.ts';
 
 // The text items the screening jobs act on (captions, comments and bios), their hold flags and
 // their moves (CTL-61, CTL-62). Counters move only when a row's status changed, in the same
@@ -80,8 +81,8 @@ export function flagTargetOf(kind: ScreenKind, targetId: string): FlagTarget {
 }
 
 /**
- * The caption of a post, a comment or the bio of a user, with its status columns; null when the row
- * is gone. With `forUpdate` the row is locked for the caller's transaction.
+ * The words of a post (its caption and those of its slides), a comment or the bio of a user, with
+ * its status columns; null when the row is gone. With `forUpdate` the row is locked for the caller's transaction.
  */
 export async function loadScreenItem(
   db: Db | Tx,
@@ -112,7 +113,7 @@ export async function loadScreenItem(
         target,
         postId: row.id,
         authorId: row.authorId,
-        text: row.caption,
+        text: await wordsOfPost(db, row),
         status: postStatusOf(row.status),
         aiScreenStatus: screenStatusOf(row.aiScreenStatus),
         repostOf: row.repostOf,
@@ -172,10 +173,13 @@ export async function loadScreenItem(
   }
 }
 
-/** The caption of a comment's post, sent as the comment's context; null when it has none. */
+/** The words of a comment's post, sent as the comment's context; null when it has none. */
 export async function parentCaptionOf(db: Db | Tx, postId: string): Promise<string | null> {
-  const [row] = await db.select({ caption: posts.caption }).from(posts).where(eq(posts.id, postId));
-  return row?.caption ?? null;
+  const [row] = await db
+    .select({ id: posts.id, caption: posts.caption })
+    .from(posts)
+    .where(eq(posts.id, postId));
+  return row === undefined ? null : wordsOfPost(db, row);
 }
 
 /** The author's status and sign-up time; null when the account is gone. */

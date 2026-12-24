@@ -19,6 +19,7 @@ import type {
   TagRef,
   UserSummary,
 } from '@citizenrun/shared';
+import { slideWords } from '@citizenrun/shared/slide';
 import { and, eq, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { isFinishedMedia, toPostMedia } from '../../lib/media.ts';
@@ -119,6 +120,7 @@ async function loadMedia(
       height: postMedia.height,
       durationMs: postMedia.durationMs,
       blurhash: postMedia.blurhash,
+      slide: postMedia.slide,
     })
     .from(postMedia)
     .where(sql`${postMedia.postId} = any(${uuidArray(rows.map((row) => row.id))})`)
@@ -126,21 +128,26 @@ async function loadMedia(
   // Only a plain post shows media; a repost or share has none of its own.
   const plain = new Set(rows.filter((row) => viewKind(row) === 'post').map((row) => row.id));
   const counts = new Map<string, number>();
-  const shown: { postId: string; row: PostMediaRow }[] = [];
-  for (const { postId, kind, ...rest } of mediaRows) {
+  const shown: { postId: string; row: PostMediaRow; description: string | null }[] = [];
+  for (const { postId, kind, slide, ...rest } of mediaRows) {
     counts.set(postId, (counts.get(postId) ?? 0) + 1);
     if (!isMediaKind(kind)) {
       throw new Error('A post_media row has an unknown kind');
     }
     const row: PostMediaRow = { ...rest, kind };
     if (plain.has(postId) && isFinishedMedia(row)) {
-      shown.push({ postId, row });
+      shown.push({ postId, row, description: slideWords(slide) });
     }
   }
   const built = await Promise.all(
-    shown.map(async ({ postId, row }) => ({
+    shown.map(async ({ postId, row, description }) => ({
       postId,
-      item: { id: row.id, kind: row.kind, display: await toPostMedia(row, ctx.media, ctx.now) },
+      item: {
+        id: row.id,
+        kind: row.kind,
+        display: await toPostMedia(row, ctx.media, ctx.now),
+        description,
+      },
     })),
   );
   const media = new Map<string, PostMedia[]>();

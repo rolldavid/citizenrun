@@ -1,0 +1,78 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "c320e3d1-6cce-4572-8c6a-7b351b475fc5",
+  "prevIds": [
+    "0deed324-9a8c-4f7a-b90b-3365b6cf7026",
+    "ba5f0380-efcc-4e43-b63f-d10435bd88e1"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "post_media",
+        "slide"
+      ],
+      "writes": [
+        "s|col|public.post_media.slide",
+        "n|col|public.post_media.slide",
+        "e|col|public.post_media.slide"
+      ],
+      "reads": [
+        "n|tbl|public.post_media",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "post_media"
+      ],
+      "writes": [
+        "s|ck|public.post_media.post_media_slide_check",
+        "n|ck|public.post_media.post_media_slide_check",
+        "e|ck|public.post_media.post_media_slide_check",
+        "n|con|public.post_media.post_media_slide_check"
+      ],
+      "reads": [
+        "n|tbl|public.post_media",
+        "n|sch|public",
+        "n|col|public.post_media.slide",
+        "n|col|public.post_media.kind"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "post_media",
+        "name": "slide",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "post_media",
+        "name": "post_media_slide_check",
+        "value": "\"slide\" is null or (\"kind\" = 'image' and jsonb_typeof(\"slide\") = 'object')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

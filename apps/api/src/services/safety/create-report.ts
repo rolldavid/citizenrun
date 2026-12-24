@@ -63,7 +63,10 @@ function screenOf(
 ): { kind: ModeratedTextKind; targetId: string } | null {
   switch (target.type) {
     case 'post':
-      return target.caption !== null && !hidden ? { kind: 'caption', targetId: target.id } : null;
+      // The words of its slides are read with the caption (D-1084).
+      return (target.caption !== null || target.hasSlides) && !hidden
+        ? { kind: 'caption', targetId: target.id }
+        : null;
     case 'comment':
       return hidden ? null : { kind: 'comment', targetId: target.id };
     case 'user':

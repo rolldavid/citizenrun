@@ -163,6 +163,15 @@ export const CANVAS = {
   district: { posterMax: 450, posterMin: 300, posterOverhang: 0.14, location: 250, thumb: 420 },
 } as const;
 
+/** A slide a person makes, in units of a canvas 1080 wide: every number its layout uses. */
+export const SLIDE = {
+  width: 1080,
+  heights: { square: 1080, portrait: 1350 },
+  type: 72, // the type size of a box at scale 1, before its face's own factor
+  padding: { x: 28.8, y: 14.4 }, // from the words to the edge of the plate
+  plateRadius: 26,
+} as const;
+
 /** The photo slot of a canvas, in units: a 4:5 rectangle inside the margin. */
 export const PHOTO_BOX = { x: 630, y: 86, width: 384, height: 480 } as const;
 

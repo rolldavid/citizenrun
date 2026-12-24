@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { APPLE_APP_LINK_COMPONENTS, color, FONT_FILES, fixed, goHost } from '@citizenrun/shared';
+import { SLIDE_FONT_FILES } from '@citizenrun/shared/slide';
 import { getConfig } from 'expo/config';
 import type { ExpoConfig } from 'expo/config';
 import { describe, expect, it, vi } from 'vitest';
@@ -682,10 +683,11 @@ describe('buildConfig', () => {
     ).toThrow('native-strings.en.json has no ios.NSCameraUsageDescription');
   });
 
-  it('the four fonts are embedded', () => {
-    const fonts = Object.values(FONT_FILES).map(
-      (name) => `../../packages/cards/assets/fonts/${name}.ttf`,
-    );
+  it('the four fonts and the slide fonts are embedded', () => {
+    const fonts = [
+      ...Object.values(FONT_FILES).map((name) => `../../packages/cards/assets/fonts/${name}.ttf`),
+      ...SLIDE_FONT_FILES.map((name) => `../../packages/cards/assets/slide-fonts/${name}.ttf`),
+    ];
     expect(plugin(build('development'), 'expo-font')).toEqual(['expo-font', { fonts }]);
     for (const path of fonts) {
       expect(existsSync(resolve(MOBILE_DIR, path))).toBe(true);

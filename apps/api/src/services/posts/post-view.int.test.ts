@@ -11,6 +11,7 @@ import {
 } from '@citizenrun/db/testing';
 import { PostViewSchema } from '@citizenrun/shared';
 import type { PostView } from '@citizenrun/shared';
+import { slideDesign } from '@citizenrun/shared/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { civicReadContextOf } from '../civic/loaders.ts';
 import { createTestApp } from '../../testing/app.ts';
@@ -112,6 +113,16 @@ describe('loadPostViews', () => {
     });
     // The author sees their own flag.
     expect((await viewOf(post.authorId, post.id)).viewer.isAuthor).toBe(true);
+  });
+
+  it('a slide carries its words and never its design', async () => {
+    const db = testApp.deps.db;
+    const post = await insertPost(db);
+    await insertPostMedia(db, { postId: post.id, slide: slideDesign('Vote\non Tuesday') });
+    await insertPostMedia(db, { postId: post.id });
+    const view = await viewOf(null, post.id);
+    expect(view.media.map((item) => item.description)).toEqual(['Vote\non Tuesday', null]);
+    expect(JSON.stringify(view)).not.toContain('jakarta-bold');
   });
 
   it('tags drop retired, merged and invisible targets', async () => {

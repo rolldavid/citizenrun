@@ -13,12 +13,14 @@ import type { PickedPhoto, PickedVideo, PickOutcome } from '@/platform/upload';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { linksFake } from '@/test/platform/links';
+import { slideImageFake } from '@/test/platform/slide-image';
 import { storageFake } from '@/test/platform/storage';
 import { uploadFake } from '@/test/platform/upload';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import { postUpload } from '../data/post-upload';
+import { slideKit } from '../data/slide-kit';
 
 import { cropRectFor, useCreateViewModel } from './use-create-view-model';
 
@@ -519,7 +521,7 @@ describe('useCreateViewModel', () => {
     });
   });
 
-  it("the drop zone is live only on the dialog's pick stage", () => {
+  it('the dialog takes a drop until the details, and in the editor it adds', async () => {
     const screen = mount();
     expect(uploadFake.calls).toEqual([{ op: 'useFileDrop', enabled: false }]);
     screen.unmount();
@@ -531,7 +533,17 @@ describe('useCreateViewModel', () => {
       uploadFake.emitDrop(picked([photo(1)]));
     });
     expect(dialog.result.current.stage).toBe('crop');
-    expect(uploadFake.calls).toContainEqual({ op: 'useFileDrop', enabled: false });
+    act(() => {
+      uploadFake.emitDrop(picked([photo(2)]));
+    });
+    expect(dialog.result.current.media).toHaveLength(2);
+    expect(ops('useFileDrop')).not.toContainEqual({ op: 'useFileDrop', enabled: false });
+    act(() => {
+      dialog.result.current.onNext();
+    });
+    await advance(0);
+    expect(dialog.result.current.stage).toBe('details');
+    expect(ops('useFileDrop').at(-1)).toEqual({ op: 'useFileDrop', enabled: false });
   });
 
   it('paused posting disables choosing', () => {
@@ -558,5 +570,176 @@ describe('useCreateViewModel', () => {
     });
     expect(ops('pickPostMedia')).toHaveLength(0);
     expect(hook.result.current.failure).toBe('account_suspended');
+  });
+});
+
+describe('the post studio', () => {
+  const studioOf = (hook: Hook) => hook.result.current.studio;
+
+  /** A new text slide with words in its box. */
+  function writeSlide(hook: Hook, text: string): void {
+    act(() => {
+      studioOf(hook).onStartText('cobalt', 'anton');
+    });
+    write(hook, text);
+  }
+  /** Words in the open box, then "Done". */
+  function write(hook: Hook, text: string): void {
+    const { typingBoxId } = studioOf(hook);
+    if (typingBoxId === null) throw new Error('no box is open');
+    act(() => {
+      studioOf(hook).onBoxChange(typingBoxId, { text });
+      studioOf(hook).onEndTyping();
+    });
+  }
+  async function next(hook: Hook): Promise<void> {
+    act(() => {
+      hook.result.current.onNext();
+    });
+    await advance(0);
+  }
+
+  it('a post of words alone is drawn, encoded and sent with its design', async () => {
+    const start = vi.spyOn(postUpload, 'start');
+    const hook = mount();
+    expect(studioOf(hook)).toMatchObject({ stage: 'start', kind: 'slides', slideId: null });
+    writeSlide(hook, 'Vote on Tuesday');
+    expect(studioOf(hook)).toMatchObject({
+      stage: 'edit',
+      slides: [{ kind: 'text', background: 'cobalt' }],
+      colorOptions: ['white', 'sun'],
+      plateOptions: ['none', 'fill', 'veil'],
+    });
+    await next(hook);
+    expect(hook.result.current.stage).toBe('details');
+    expect(slideImageFake.calls.filter((call) => call.op !== 'loadFonts')).toEqual([
+      { op: 'render', boxes: 1, photo: false },
+      { op: 'release' },
+    ]);
+    act(() => {
+      hook.result.current.onPost('');
+    });
+    const media = start.mock.calls[0]?.[0].media;
+    if (media?.kind !== 'photos') throw new Error('no photos were sent');
+    expect(media.files).toMatchObject([{ kind: 'photo', contentType: 'image/jpeg' }]);
+    expect(media.slides).toMatchObject([
+      { v: 1, ratio: 'portrait', background: 'cobalt', boxes: [{ font: 'anton', scale: 1.4 }] },
+    ]);
+    start.mockRestore();
+  });
+
+  it('photos, words on a photo and text slides go in the order set', async () => {
+    const start = vi.spyOn(postUpload, 'start');
+    const hook = mount();
+    await choose(hook, picked([photo(1), photo(2)]));
+    expect(studioOf(hook).slideId).toBe(hook.result.current.media[0]?.id);
+    act(() => {
+      studioOf(hook).onAddBox('zilla-slab');
+    });
+    expect(studioOf(hook).colorOptions).toEqual(['white', 'sun']);
+    write(hook, 'On the photo');
+    writeSlide(hook, 'Last made, first shown');
+    act(() => {
+      studioOf(hook).onMoveSlide(studioOf(hook).slideId ?? '', 0);
+    });
+    await next(hook);
+    act(() => {
+      hook.result.current.onPost('Caption');
+    });
+    const media = start.mock.calls[0]?.[0].media;
+    if (media?.kind !== 'photos') throw new Error('no photos were sent');
+    expect(media.files).toHaveLength(3);
+    expect(media.slides?.map((slide) => slide?.boxes[0]?.text ?? null)).toEqual([
+      'Last made, first shown',
+      'On the photo',
+      null,
+    ]);
+    expect(slideImageFake.calls.filter((call) => call.op === 'render')).toEqual([
+      { op: 'render', boxes: 1, photo: false },
+      { op: 'render', boxes: 1, photo: true },
+    ]);
+    start.mockRestore();
+  });
+
+  it('"Next" stops at a text slide with no words', async () => {
+    const hook = mount();
+    act(() => {
+      studioOf(hook).onStartText('sun', 'jakarta-bold');
+    });
+    const empty = studioOf(hook).slideId;
+    writeSlide(hook, 'Written');
+    await next(hook);
+    expect(studioOf(hook)).toMatchObject({ stage: 'edit', slideId: empty, notice: 'emptySlide' });
+    expect(slideImageFake.calls.some((call) => call.op === 'render')).toBe(false);
+    act(() => {
+      studioOf(hook).onDismissNotice();
+    });
+    expect(studioOf(hook).notice).toBeNull();
+  });
+
+  it('nothing changes the slides while they are being drawn', async () => {
+    const hook = mount();
+    writeSlide(hook, 'As it was');
+    const id = studioOf(hook).boxId ?? '';
+    act(() => {
+      hook.result.current.onNext();
+      studioOf(hook).onBoxChange(id, { text: 'Too late' });
+      studioOf(hook).onAddTextSlide();
+    });
+    await advance(0);
+    expect(hook.result.current.stage).toBe('details');
+    expect(studioOf(hook).slides).toMatchObject([{ boxes: [{ text: 'As it was' }] }]);
+  });
+
+  it('a slide that cannot be drawn stays in the editor and frees what was made', async () => {
+    const hook = mount();
+    await choose(hook, picked([photo(1)]));
+    writeSlide(hook, 'Words');
+    slideImageFake.scriptRender({ kind: 'failed' });
+    await next(hook);
+    expect(hook.result.current).toMatchObject({ stage: 'crop', failure: 'prepare_failed' });
+    expect(ops('release')).toHaveLength(1);
+  });
+
+  it("a new account's slide may not hold a link", async () => {
+    const hook = mount({ me: { newAccountUntil: '2027-03-08T12:00:00.000Z' } });
+    writeSlide(hook, 'Read https://example.test/plan');
+    await next(hook);
+    act(() => {
+      hook.result.current.onPost('');
+    });
+    expect(hook.result.current.failure).toBe('links_not_allowed');
+  });
+
+  it('a tall box is made to fit, again when the post turns square', async () => {
+    const hook = mount();
+    writeSlide(hook, 'one\ntwo\nthree\nfour');
+    await vi.waitFor(() => {
+      expect(slideKit()).not.toBeNull();
+    });
+    const id = studioOf(hook).boxId ?? '';
+    const scaleOf = () => studioOf(hook).slides[0]?.boxes[0]?.scale ?? 0;
+    act(() => {
+      studioOf(hook).onBoxChange(id, { scale: 4 });
+    });
+    const portrait = scaleOf();
+    expect(portrait).toBeLessThan(4);
+    act(() => {
+      hook.result.current.onRatioChange('square');
+    });
+    expect(scaleOf()).toBeLessThan(portrait);
+  });
+
+  it('a pick past ten slides says so, and adding photos keeps the words', async () => {
+    const hook = mount();
+    writeSlide(hook, 'First');
+    uploadFake.scriptPickPostMedia(picked(Array.from({ length: 10 }, (_, n) => photo(n + 1))));
+    act(() => {
+      studioOf(hook).onAddPhotos();
+    });
+    await advance(0);
+    expect(studioOf(hook)).toMatchObject({ notice: 'slideLimit', canAddSlide: false });
+    expect(studioOf(hook).slides).toHaveLength(10);
+    expect(studioOf(hook).slideId).toBe(hook.result.current.media[1]?.id);
   });
 });

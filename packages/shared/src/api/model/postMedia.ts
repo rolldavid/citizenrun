@@ -8,4 +8,6 @@ export interface PostMedia {
   id: string;
   kind: PostMediaKind;
   display: Media | null;
+  /** @nullable */
+  description?: string | null;
 }

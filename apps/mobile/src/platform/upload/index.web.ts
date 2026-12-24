@@ -99,6 +99,17 @@ async function pickAvatarPhoto(): Promise<PickOutcome> {
   }
 }
 
+/**
+ * A picked file as PickedMedia. In a browser the picker answers the video element's own `duration`:
+ * seconds, no number for a recording that states no length, and 0 for a file it cannot read. The
+ * phones' picker, and this app, count milliseconds.
+ */
+function pickedOf(asset: ImagePicker.ImagePickerAsset): PickedMedia {
+  const seconds = asset.duration ?? null;
+  const known = seconds !== null && Number.isFinite(seconds) && seconds > 0;
+  return assetToPicked({ ...asset, duration: known ? Math.round(seconds * 1000) : null });
+}
+
 /** A picked video whose size or length the picker did not report, completed from the file's metadata. */
 async function completeVideo(item: PickedVideo): Promise<PickedVideo> {
   if (item.width > 0 && item.height > 0 && item.durationMs !== null) {
@@ -135,7 +146,7 @@ async function pickPostMedia(): Promise<PickOutcome> {
       if (asset.file !== undefined) {
         files.set(asset.uri, asset.file);
       }
-      const item = assetToPicked(asset);
+      const item = pickedOf(asset);
       items.push(item.kind === 'video' ? await completeVideo(item) : item);
     }
     return classifyPicked(items);

@@ -282,11 +282,15 @@ export const FONT_COVERAGE: Readonly<Record<'sans', readonly (readonly [number, 
   ],
 };
 
-/** True when every character of `text` is in the face's coverage. Pure; iterates by code point. */
+/** Characters no font draws: a line break and a tab only place the text around them. */
+const UNDRAWN = new Set(['\n', '\r', '\t']);
+
+/** True when every drawn character of `text` is in the face's coverage. Pure; iterates by code point. */
 export function fontCovers(face: FontFace, text: string): boolean {
   // The four faces map the same code points, so every face reads the one table.
   const ranges = FONT_COVERAGE.sans;
   for (const ch of text) {
+    if (UNDRAWN.has(ch)) continue;
     const point = ch.codePointAt(0);
     // undefined only for an empty string, which the iteration never yields
     if (point === undefined) return false;

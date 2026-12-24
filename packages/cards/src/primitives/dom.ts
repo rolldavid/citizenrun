@@ -7,6 +7,7 @@ import type {
   ClipPathProps,
   DefsProps,
   FontAttrs,
+  NamedFace,
   FontFace,
   GProps,
   ImageProps,
@@ -90,6 +91,14 @@ export function TSpan(props: TSpanProps): JSX.Element {
 export function fontAttrs(face: FontFace): FontAttrs {
   const { family, weight } = FONT_CSS[canvasFaceFile(face)];
   return { fontFamily: family, fontWeight: String(weight) };
+}
+
+/** A slide's face, with the interface's own for a letter it lacks and the system's for the rest. */
+export function faceAttrs({ family, weight }: NamedFace): FontAttrs {
+  return {
+    fontFamily: `'${family}', '${FONT_CSS.extrabold.family}', sans-serif`,
+    fontWeight: String(weight),
+  };
 }
 
 /** What every root `Svg` spreads: the namespace, and what hides a canvas from screen readers (D-277). */
