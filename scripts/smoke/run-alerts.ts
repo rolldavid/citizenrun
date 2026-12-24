@@ -693,6 +693,24 @@ export function countEmailSkipped(lines: readonly string[], jobIds?: readonly st
   ).length;
 }
 
+/** The load of the moved copy, as the checks after it need it. */
+export type LoadedCopy = {
+  readonly bundleId: string;
+  readonly at: Date;
+  readonly moved: readonly string[];
+  /** The stack log's size before the load: what the load raised can be logged at any time after. */
+  readonly logOffset: number;
+};
+
+/** The skip lines (`countEmailSkipped`) of `jobIds` the stack logged since the load. */
+export async function emailSkippedSinceLoad(
+  stackLog: string,
+  load: LoadedCopy,
+  jobIds: readonly string[],
+): Promise<number> {
+  return countEmailSkipped(await logLinesAfter(stackLog, load.logOffset), jobIds);
+}
+
 /**
  * Whether a calendar file names a ballot line: `party:` anywhere in a property value, or the chosen
  * line as a word of its own in a value with its links left out. Office names such as "Independent
@@ -750,7 +768,7 @@ function seededChecks(
   let follower: { night: Session; day: Session } | null = null;
   let choice: OfficeChoice | null = null;
   let declarationId: string | null = null;
-  let loaded: { bundleId: string; at: Date; moved: readonly string[] } | null = null;
+  let loaded: LoadedCopy | null = null;
   let reminder: { logOffset: number; emailFrom: string; emailDay: number } | null = null;
   const sends: { ticket: string; job: string | null; sentAt: Date }[] = [];
 
@@ -976,6 +994,7 @@ function seededChecks(
     load: async (r) => {
       const c = need(choice, 'office-choice');
       const decl = need(declarationId, 'declare');
+      const logOffset = await stackLogSize();
       const load = await loadMovedCopy(r, c);
       if (load === null) {
         return;
@@ -1000,7 +1019,7 @@ function seededChecks(
         }
       }
       const at = deps.now();
-      loaded = { bundleId: load.bundleId, at, moved: load.moved };
+      loaded = { bundleId: load.bundleId, at, moved: load.moved, logOffset };
       r.fact('loadedAt', at.toISOString());
     },
 
@@ -1307,7 +1326,6 @@ function seededChecks(
       const decl = need(declarationId, 'declare');
       const d = need(declarer, 'accounts');
       const load = need(loaded, 'load');
-      const logOffset = await stackLogSize();
       const emailFrom = utcToday(deps.now());
       const emailDayStart = await emailSince(emailFrom);
       type Row = {
@@ -1369,8 +1387,9 @@ function seededChecks(
                 ?.pushed_at,
             ),
             email: emails.length === 1 ? (emails[0] ?? null) : null,
-            skipped: countEmailSkipped(
-              await logLinesAfter(args.stackLog, logOffset),
+            skipped: await emailSkippedSinceLoad(
+              args.stackLog,
+              load,
               emails.map((job) => job.id),
             ),
           };
