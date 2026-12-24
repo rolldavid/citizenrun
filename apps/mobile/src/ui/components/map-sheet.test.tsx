@@ -1460,6 +1460,24 @@ describe('MapSheet', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('Escape closes the place alone: the key goes no further than the panel', () => {
+    const onClose = vi.fn();
+    const heard = vi.fn();
+    window.addEventListener('keydown', heard);
+    try {
+      draw({ ...STATES.byLevel, onClose }, EXPANDED);
+      const head = screen.getByTestId(`${STATES.byLevel.testID}-group-county-head`);
+      fireEvent.keyDown(head, { key: 'Escape' });
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(heard).not.toHaveBeenCalled();
+      // Any other key is left alone.
+      fireEvent.keyDown(head, { key: '/' });
+      expect(heard).toHaveBeenCalledTimes(1);
+    } finally {
+      window.removeEventListener('keydown', heard);
+    }
+  });
+
   it("the panel's foot stays in view under the rows that scroll", () => {
     draw(STATES.byLevel, EXPANDED);
     const panel = screen.getByTestId(STATES.byLevel.testID);
