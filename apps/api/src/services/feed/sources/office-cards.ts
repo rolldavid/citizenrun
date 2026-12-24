@@ -69,13 +69,16 @@ type StateScan = {
   capped: boolean;
 };
 
+/** One row a round: its best offices, and for each state how many rows it read and the last of them. */
 type RoundRow = {
-  state: string;
-  id: string;
-  rank_base: string;
-  rank_base_value: number;
-  bound_value: number;
-  opportunity: number | null;
+  best: ScanRow[];
+  ends: {
+    state: string;
+    read: number;
+    last_id: string;
+    last_rank_base: string;
+    last_bound: number;
+  }[];
 };
 
 /** The best `limit` offices of the given states by Opportunity, read per state by the bound scan. */
@@ -109,7 +112,8 @@ export async function topOfficesByOpportunity(
     exhausted: false,
     capped: false,
   }));
-  const found: ScanRow[] = [];
+  // The best `limit` rows read so far, best first: no other row read can be in the result.
+  let found: ScanRow[] = [];
   let batch = input.batchPerState;
   let certain = false;
 
@@ -121,7 +125,7 @@ export async function topOfficesByOpportunity(
     // Once `limit` rows are known, a row whose bound is below the last of them cannot be among the
     // best, so it is not read; a state that then reads fewer rows than it takes has none left. With
     // that floor a round reads every row that can still count, up to the cap, and is the last one.
-    const kth = [...found].sort(compareRanked)[input.limit - 1]?.key ?? null;
+    const kth = found[input.limit - 1]?.key ?? null;
     const takes = active.map((scan) =>
       Math.min(kth === null ? batch : input.capPerState, input.capPerState - scan.read),
     );
@@ -129,22 +133,22 @@ export async function topOfficesByOpportunity(
       kth === null
         ? sql``
         : sql`and ${so.rankBase} >= ${String(kth)}::numeric / ${byRankBase ? 1 : RANK_BASE_BOUND_FACTOR}::numeric * ${FLOOR_SLACK}::numeric`;
+    const key = byRankBase
+      ? sql`${so.rankBase}::float8`
+      : sql`(${opportunitySql(personalImpactSql(ctx.userId, 'o'), 'o')})::float8`;
+    // The rows stay in Postgres: a round reads thousands and only the best `limit` can matter.
     // index: offices_state_rank; office_issues_pkey and user_issues_pkey (inside L-impact-sql)
-    const rows = await tx.execute<RoundRow>(
+    const [round] = await tx.execute<RoundRow>(
       sql`with st(state, after_bound, after_id, take) as (
             select * from unnest(${sql.param(active.map((scan) => scan.state))}::char(2)[],
                                  ${sql.param(active.map((scan) => scan.afterBound ?? FIRST_BOUND))}::numeric[],
                                  ${sql.param(active.map((scan) => scan.afterId ?? FIRST_ID))}::uuid[],
                                  ${sql.param(takes)}::int[])
-          )
-          select st.state::text as state, r.id, r.rank_base::text as rank_base,
-                 r.rank_base::float8 as rank_base_value,
-                 (${sql.param(RANK_BASE_BOUND_FACTOR)}::numeric * r.rank_base)::float8 as bound_value,
-                 r.opportunity
+          ), r as materialized (
+          select st.state, x.id, x.rank_base, x.key
           from st
           cross join lateral (
-            select ${so.id} as id, ${so.rankBase} as rank_base,
-                   (${opportunitySql(personalImpactSql(ctx.userId, 'o'), 'o')})::float8 as opportunity
+            select ${so.id} as id, ${so.rankBase} as rank_base, ${key} as key
             from ${offices} ${so}
             where ${so.state} = st.state and ${activeOffices(so)} and not ${so.placeholder}
               and ${so.rankBase} is not null
@@ -154,26 +158,36 @@ export async function topOfficesByOpportunity(
               and ${so.id} <> all(${exclude}::uuid[])
             order by ${so.rankBase} desc nulls last, ${so.id}
             limit st.take
-          ) r
-          order by st.state, r.rank_base desc, r.id`,
+          ) x
+          )
+          select coalesce((
+              select json_agg(json_build_object('id', b.id, 'key', b.key))
+              from (select r.id, r.key from r order by r.key desc nulls last, r.id limit ${input.limit}) b
+            ), '[]') as best,
+            coalesce((
+              select json_agg(json_build_object(
+                'state', e.state::text, 'read', e.read, 'last_id', e.last_id,
+                'last_rank_base', e.last_rank_base::text,
+                'last_bound', (${byRankBase ? 1 : RANK_BASE_BOUND_FACTOR}::numeric * e.last_rank_base)::float8))
+              from (
+                select r.state, count(*)::int as read, min(r.rank_base) as last_rank_base,
+                       (array_agg(r.id order by r.rank_base, r.id desc))[1] as last_id
+                from r group by r.state
+              ) e
+            ), '[]') as ends`,
       'objects',
     );
-    const last = new Map<string, RoundRow>();
-    const counts = new Map<string, number>();
-    for (const row of rows) {
-      found.push({ id: row.id, key: byRankBase ? row.rank_base_value : row.opportunity });
-      last.set(row.state, row);
-      counts.set(row.state, (counts.get(row.state) ?? 0) + 1);
-    }
+    found = [...found, ...(round?.best ?? [])].sort(compareRanked).slice(0, input.limit);
+    const ends = new Map((round?.ends ?? []).map((end) => [end.state, end]));
     active.forEach((scan, index) => {
       const take = takes[index] ?? 0;
-      const read = counts.get(scan.state) ?? 0;
+      const end = ends.get(scan.state);
+      const read = end?.read ?? 0;
       scan.read += read;
-      const lastRow = last.get(scan.state);
-      if (lastRow !== undefined) {
-        scan.afterBound = lastRow.rank_base;
-        scan.afterId = lastRow.id;
-        scan.unreadBound = byRankBase ? lastRow.rank_base_value : lastRow.bound_value;
+      if (end !== undefined) {
+        scan.afterBound = end.last_rank_base;
+        scan.afterId = end.last_id;
+        scan.unreadBound = end.last_bound;
       }
       if (read < take) {
         scan.exhausted = true;
@@ -195,7 +209,7 @@ export async function topOfficesByOpportunity(
       scope: input.scope ?? (scans.length === 1 ? 'state' : 'nation'),
     });
   }
-  const ranked = found.sort(compareRanked);
+  const ranked = [...found];
   const withKey = ranked.filter((row) => row.key !== null).length;
   if (exhausted && withKey < input.limit) {
     // Offices with no rank_base have no Opportunity: they follow every scored office, by id.
@@ -224,7 +238,7 @@ export async function topOfficesByOpportunity(
 }
 
 /**
- * The stop test: at least `limit` rows known and the `limit`-th best key strictly above the bound
+ * The stop test over the best rows known, best first: at least `limit` of them and the `limit`-th best key strictly above the bound
  * of every state still holding unread rows (an unread row equal to the bound could sort before it,
  * since ties break by id). A null `limit`-th key is certain only once every state is exhausted.
  */
@@ -236,7 +250,7 @@ function boundHolds(
   if (found.length < limit) {
     return false;
   }
-  const kth = [...found].sort(compareRanked)[limit - 1];
+  const kth = found[limit - 1];
   if (kth === undefined) {
     return false;
   }
