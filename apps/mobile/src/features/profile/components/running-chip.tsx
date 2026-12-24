@@ -8,6 +8,7 @@ import type { Href } from '@/lib/view-models/common.types';
 import { Icon } from '@/ui/components/icon';
 import { OfficeTile } from '@/ui/components/office-tile';
 import { Pressable } from '@/ui/components/pressable';
+import { WordSpace } from '@/ui/components/fact-row';
 import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import { elevationStyle } from '@/ui/elevation';
@@ -68,9 +69,16 @@ export function RunningChip({ entry, officeHref, t }: RunningChipProps): JSX.Ele
             <Text role="meta" tone="secondary">
               {t('profile:user.running')}
             </Text>
+            <WordSpace />
             <Text role="label">{office.title}</Text>
           </View>
-          {tagged ? <Tag label={status} variant={filed ? 'solid' : 'outline'} /> : null}
+          {tagged ? (
+            // The tag stands at the middle of the chip, however many lines the title takes.
+            <View>
+              <WordSpace />
+              <Tag label={status} variant={filed ? 'solid' : 'outline'} />
+            </View>
+          ) : null}
           <Icon name="chevronRight" size="small" tone="secondary" />
         </View>
       </Pressable>

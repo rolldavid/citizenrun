@@ -130,7 +130,7 @@ export function ProfileHeader({
             {name ?? handle}
           </Text>
         </View>
-        {tag}
+        {tag === null ? null : <View>{tag}</View>}
       </View>
       {name === null ? null : (
         <Text role="meta" tone="secondary">
@@ -201,7 +201,7 @@ export function ProfileHeader({
                 {name ?? handle}
               </Text>
             </View>
-            {tag}
+            {tag === null ? null : <View>{tag}</View>}
             {actions.length === 0 && more === null && support === null ? null : (
               <View style={WIDE_ACTIONS}>
                 {actions.map((action, index) => (

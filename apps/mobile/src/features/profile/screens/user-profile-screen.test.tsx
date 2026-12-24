@@ -697,6 +697,8 @@ describe('UserProfileScreenView', () => {
       // Said by the person and not found in a filing: the chip says so in its name and its tag.
       expect(nameOf(chip)).toBe('Running for Fixture School Board Member. Not verified');
       expect(within(chip).getByText('Not verified')).toBeTruthy();
+      // The words on it, read in a row, are the words of its name.
+      expect(chip.textContent).toBe('Running for Fixture School Board Member Not verified');
     }
     // On a phone with large text the tag gives the title its room; the name still says it.
     draw(fixtures.userRunning, COMPACT, { textScale: 1.3 });
