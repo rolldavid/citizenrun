@@ -593,49 +593,102 @@ export async function readCaliforniaRoster(
     maxBytes: PAGE_MAX_BYTES,
     state: 'CA',
   });
-  if (page.kind !== 'ok') return readFailure(CA_ROSTER.key, page);
-  const files = findRosterFiles(Buffer.from(page.bytes).toString('utf8'), page.finalUrl);
-  if (files === null) return { kind: 'not_found', directory: CA_ROSTER.key, url: page.finalUrl };
-  const rows: DirectoryRow[] = [];
-  const unread: string[] = [];
-  const refused: string[] = [];
-  const failed: string[] = [];
-  const fetchFailed: string[] = [];
-  let documents = 1;
-  for (const [url, parse] of [
-    [files.counties, parseCountiesText],
-    [files.cities, parseCitiesText],
-  ] as const) {
-    const file = await fetchBody(ctx, url, {
-      class: 'adapter',
-      maxBytes: PDF_MAX_BYTES,
-      state: 'CA',
-    });
-    if (file.kind === 'deferred') return readFailure(CA_ROSTER.key, file);
-    if (file.kind === 'refused') {
-      refused.push(url);
-      continue;
+  if (page.kind === 'deferred') return readFailure(CA_ROSTER.key, page);
+  const year = Number(ctx.today.slice(0, 4));
+  const directFor = (edition: number) => ({
+    year: edition,
+    counties: `https://admin.cdn.sos.ca.gov/ca-roster/${String(edition)}/counties.pdf`,
+    cities: `https://admin.cdn.sos.ca.gov/ca-roster/${String(edition)}/cities-towns.pdf`,
+  });
+  const candidates =
+    page.kind === 'ok'
+      ? (() => {
+          const found = findRosterFiles(Buffer.from(page.bytes).toString('utf8'), page.finalUrl);
+          return found ? [found] : null;
+        })()
+      : year > 2026
+        ? [directFor(year), directFor(year - 1)]
+        : [directFor(year)];
+  if (candidates === null)
+    return {
+      kind: 'not_found',
+      directory: CA_ROSTER.key,
+      url: page.kind === 'ok' ? page.finalUrl : CA_ROSTER_PAGE,
+    };
+
+  const readEdition = async (files: {
+    readonly year: number;
+    readonly counties: string;
+    readonly cities: string;
+  }) => {
+    const rows: DirectoryRow[] = [];
+    const unread: string[] = [];
+    const refused: string[] = [];
+    const failed: string[] = [];
+    const fetchFailed: string[] = [];
+    let documents = page.kind === 'ok' ? 1 : 0;
+    for (const [url, parse] of [
+      [files.counties, parseCountiesText],
+      [files.cities, parseCitiesText],
+    ] as const) {
+      const file = await fetchBody(ctx, url, {
+        class: 'adapter',
+        maxBytes: PDF_MAX_BYTES,
+        state: 'CA',
+      });
+      if (file.kind === 'deferred') return { deferred: readFailure(CA_ROSTER.key, file) } as const;
+      if (file.kind === 'refused') {
+        refused.push(url);
+        continue;
+      }
+      if (file.kind === 'fetch_error') {
+        fetchFailed.push(url);
+        failed.push(url);
+        continue;
+      }
+      documents += 1;
+      let text: string;
+      try {
+        text = await readText(file.bytes);
+      } catch {
+        failed.push(url);
+        continue;
+      }
+      const parsed = parse(text, { sourceUrl: file.finalUrl, readOn: ctx.today });
+      rows.push(...parsed.rows);
+      unread.push(...parsed.unread);
     }
-    if (file.kind === 'fetch_error') {
-      fetchFailed.push(url);
-      failed.push(url);
-      continue;
-    }
-    documents += 1;
-    let text: string;
-    try {
-      text = await readText(file.bytes);
-    } catch {
-      failed.push(url);
-      continue;
-    }
-    const parsed = parse(text, { sourceUrl: file.finalUrl, readOn: ctx.today });
-    rows.push(...parsed.rows);
-    unread.push(...parsed.unread);
+    return { files, rows, unread, refused, failed, fetchFailed, documents } as const;
+  };
+
+  const primary = candidates[0];
+  if (primary === undefined) {
+    return {
+      kind: 'not_found',
+      directory: CA_ROSTER.key,
+      url: page.kind === 'ok' ? page.finalUrl : CA_ROSTER_PAGE,
+    };
   }
+  let attempt = await readEdition(primary);
+  if ('deferred' in attempt) return attempt.deferred;
+  // If the current year's CDN folder is not published yet (e.g. 2027 in early January),
+  // fall back to the prior year's folder.
+  const secondary = candidates[1];
+  if (
+    secondary !== undefined &&
+    (attempt.rows.length === 0 || attempt.fetchFailed.length > 0) &&
+    attempt.refused.length === 0
+  ) {
+    const fallback = await readEdition(secondary);
+    if ('deferred' in fallback) return fallback.deferred;
+    if (fallback.rows.length > 0) attempt = fallback;
+  }
+
+  const { files, rows, unread, refused, failed, fetchFailed, documents } = attempt;
   const clean = cleanRows(rows);
   // Never report an empty or transiently broken section read as `ok`: otherwise s09-local records
   // `ca-roster=ok` with 0 rows (or drops an entire section) and skips retries for the full cadence.
+  if (page.kind !== 'ok' && clean.rows.length === 0) return readFailure(CA_ROSTER.key, page);
   if (refused.length === 2) {
     return {
       kind: 'refused',

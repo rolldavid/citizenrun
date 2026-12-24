@@ -1198,6 +1198,7 @@ describe('pipeline-records workflow', () => {
     expect(asMap(submit.concurrency, 'concurrency')).toEqual({
       group: 'pipeline-ai',
       'cancel-in-progress': false,
+      queue: 'max',
     });
     // Only the daily job sends them.
     for (const id of Object.keys(jobs(AI_SUBMIT))) {

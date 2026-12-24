@@ -4,7 +4,11 @@ import {
   txStatutorySeat,
   txStatutoryQuote,
 } from '../../sources/state-local-rosters/tx-statutory.ts';
-import { txCourtName, txCourtPeriod } from '../../sources/state-local-rosters/tx-courts.ts';
+import {
+  txCourtName,
+  txDistrictCourtPeriod,
+  txStatutoryCourtPeriod,
+} from '../../sources/state-local-rosters/tx-courts.ts';
 import {
   TX_DISTRICT,
   txDistrictId,
@@ -23,7 +27,7 @@ export function texasDistrictSeats(input: Parameters<typeof texasCourtSeats>[0])
   if (
     !input.refs ||
     !input.records ||
-    !txCourtPeriod(input.today) ||
+    (!txDistrictCourtPeriod(input.today) && !txStatutoryCourtPeriod(input.today)) ||
     input.units.filter((u) => u.state === 'TX' && u.kind === 'state' && u.source_key === unit)
       .length !== 1
   )
@@ -39,7 +43,11 @@ export function texasDistrictSeats(input: Parameters<typeof texasCourtSeats>[0])
     refs.set(r.template_key, refs.has(r.template_key) ? null : r);
   }
   const today = input.today;
-  function valid(r: DirectoryHolder, quote: typeof txDistrictQuote) {
+  function valid(
+    r: DirectoryHolder,
+    quote: typeof txDistrictQuote,
+    period: (day: string) => boolean,
+  ) {
     if (
       !r.name ||
       !r.seat ||
@@ -52,7 +60,8 @@ export function texasDistrictSeats(input: Parameters<typeof texasCourtSeats>[0])
       r.term_end !== null ||
       r.saved_at !== undefined ||
       r.as_of !== undefined ||
-      !txCourtPeriod(r.read_on) ||
+      !period(today) ||
+      !period(r.read_on) ||
       r.read_on > today ||
       !(Date.parse(today) - Date.parse(r.read_on) <= 7 * 86400000)
     )
@@ -109,7 +118,13 @@ export function texasDistrictSeats(input: Parameters<typeof texasCourtSeats>[0])
     const labels = new Set<string>(),
       names = new Set<string>();
     for (const r of entries) {
-      if (!r.first || !r.last || !r.seat || r.unit_name !== county || !valid(r, txStatutoryQuote))
+      if (
+        !r.first ||
+        !r.last ||
+        !r.seat ||
+        r.unit_name !== county ||
+        !valid(r, txStatutoryQuote, txStatutoryCourtPeriod)
+      )
         break;
       const n = txStatutorySeat(r.seat)?.n;
       if (n === undefined || (ref.seats === 1 ? n !== null : n === null || n > ref.seats)) break;
@@ -128,7 +143,7 @@ export function texasDistrictSeats(input: Parameters<typeof texasCourtSeats>[0])
     if (id) unique.set(id, unique.has(id) ? null : row);
   }
   for (const [id, r] of unique) {
-    if (!r?.seat || !valid(r, txDistrictQuote)) continue;
+    if (!r?.seat || !valid(r, txDistrictQuote, txDistrictCourtPeriod)) continue;
     const ref = refs.get('district-judge-' + id);
     if (
       !ref ||

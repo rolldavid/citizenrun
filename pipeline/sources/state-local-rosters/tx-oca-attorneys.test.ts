@@ -40,11 +40,20 @@ function mockContext(
 }
 
 describe('Texas OCA County & Criminal District Attorneys adapter', () => {
-  it('maps County Attorney and Criminal District Attorney titles to canonical Texas templates', () => {
+  it('maps County Attorney, Criminal District Attorney, and Judicial District Attorney titles to canonical Texas templates', () => {
     expect(txOcaAttorneyTitle('Parmer County', 'County Attorney')).toBe('Parmer County Attorney');
     expect(txOcaAttorneyTitle('Dallas County', 'Criminal District Attorney')).toBe(
       'Dallas County Criminal District Attorney',
     );
+    expect(txOcaAttorneyTitle('Texas', 'District Attorney, 452nd Judicial District')).toBe(
+      'District Attorney, 452nd Judicial District',
+    );
+    expect(txOcaAttorneyTitle('Texas', 'Harris County District Attorney')).toBe(
+      'Harris County District Attorney',
+    );
+    expect(txOcaAttorneyTitle('Texas', 'District Attorney, 31st Judicial District')).toBeNull();
+    expect(txOcaAttorneyTitle('Texas', 'District Attorney, 112th Judicial District')).toBeNull();
+    expect(txOcaAttorneyTitle('Texas', 'District Attorney, 268th Judicial District')).toBeNull();
     expect(txOcaAttorneyTitle('Dallas County', 'Sheriff')).toBeNull();
   });
 
@@ -64,7 +73,7 @@ describe('Texas OCA County & Criminal District Attorneys adapter', () => {
     expect(flipOcaAttorneyName('Reyes, Taylor (Tay) L.')).toBe('Taylor (Tay) L. Reyes');
   });
 
-  it('parses County Attorneys and statutory Criminal District Attorneys while excluding phone column and multi-county DAs', () => {
+  it('parses County Attorneys, Criminal DAs, and judicial-district DAs while excluding phones and the 31st, 112th, and 268th districts', () => {
     const page1: PdfItem[] = [
       { str: 'District and County Attorneys', x: 240, y: 761, width: 178 },
       { str: '5/4/2026', x: 54, y: 24, width: 24 },
@@ -80,7 +89,11 @@ describe('Texas OCA County & Criminal District Attorneys adapter', () => {
       { str: 'Quinn, Morgan', x: 54, y: 702, width: 50 },
       { str: 'Dist Atty, Dallas', x: 150, y: 702, width: 50 },
       { str: '(214) 555-0102', x: 240, y: 702, width: 43 },
-      // Right column: multi-county Dist Atty (excluded)
+      // Left column: Excluded 268th Judicial District (Fort Bend)
+      { str: 'Patel, Devon', x: 54, y: 691, width: 50 },
+      { str: 'Dist Atty, Fort Bend', x: 150, y: 691, width: 60 },
+      { str: '(281) 555-0105', x: 240, y: 691, width: 43 },
+      // Right column: multi-county Dist Atty (452nd Judicial District)
       { str: 'Reyes, Taylor', x: 342, y: 724, width: 50 },
       { str: 'Dist Atty, Edwards', x: 438, y: 724, width: 55 },
       { str: '(325) 555-0103', x: 528, y: 724, width: 43 },
@@ -94,6 +107,32 @@ describe('Texas OCA County & Criminal District Attorneys adapter', () => {
       { str: 'Ellis, Sam', x: 342, y: 691, width: 50 },
       { str: 'Dist Atty, Kendall', x: 438, y: 691, width: 55 },
       { str: '(830) 555-0104', x: 528, y: 691, width: 43 },
+      // Right column: single-county judicial district DA (Harris County District Attorney)
+      { str: 'Brooks, Avery', x: 342, y: 680, width: 50 },
+      { str: 'Dist Atty, Harris', x: 438, y: 680, width: 55 },
+      { str: '(713) 555-0106', x: 528, y: 680, width: 43 },
+      // Right column: Excluded 31st Judicial District (Gray, Hemphill, Lipscomb, Roberts, Wheeler)
+      { str: 'Carter, Riley', x: 342, y: 669, width: 50 },
+      { str: 'Dist Atty, Gray', x: 438, y: 669, width: 55 },
+      { str: 'Carter, Riley', x: 342, y: 658, width: 50 },
+      { str: 'Dist Atty, Hemphill', x: 438, y: 658, width: 55 },
+      { str: 'Carter, Riley', x: 342, y: 647, width: 50 },
+      { str: 'Dist Atty, Lipscomb', x: 438, y: 647, width: 55 },
+      { str: 'Carter, Riley', x: 342, y: 636, width: 50 },
+      { str: 'Dist Atty, Roberts', x: 438, y: 636, width: 55 },
+      { str: 'Carter, Riley', x: 342, y: 625, width: 50 },
+      { str: 'Dist Atty, Wheeler', x: 438, y: 625, width: 55 },
+      // Right column: Excluded 112th Judicial District (Crockett, Pecos, Reagan, Sutton, Upton)
+      { str: 'Parker, Alex', x: 342, y: 614, width: 50 },
+      { str: 'Dist Atty, Crockett', x: 438, y: 614, width: 55 },
+      { str: 'Parker, Alex', x: 342, y: 603, width: 50 },
+      { str: 'Dist Atty, Pecos', x: 438, y: 603, width: 55 },
+      { str: 'Parker, Alex', x: 342, y: 592, width: 50 },
+      { str: 'Dist Atty, Reagan', x: 438, y: 592, width: 55 },
+      { str: 'Parker, Alex', x: 342, y: 581, width: 50 },
+      { str: 'Dist Atty, Sutton', x: 438, y: 581, width: 55 },
+      { str: 'Parker, Alex', x: 342, y: 570, width: 50 },
+      { str: 'Dist Atty, Upton', x: 438, y: 570, width: 55 },
     ];
 
     const parsed = parseTxOcaAttorneysItems([page1], {
@@ -106,6 +145,20 @@ describe('Texas OCA County & Criminal District Attorneys adapter', () => {
       parsed?.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.asOf, r.selection]),
     ).toEqual([
       ['Dallas County', 'Criminal District Attorney', 'Morgan Quinn', '2026-05-04', 'elected'],
+      [
+        'District Attorney, 452nd Judicial District',
+        'District Attorney, 452nd Judicial District',
+        'Taylor Reyes',
+        '2026-05-04',
+        'elected',
+      ],
+      [
+        'Harris County District Attorney',
+        'Harris County District Attorney',
+        'Avery Brooks',
+        '2026-05-04',
+        'elected',
+      ],
       ['Kendall County', 'Criminal District Attorney', 'Sam Ellis', '2026-05-04', 'elected'],
       ['Parmer County', 'County Attorney', 'Jordan Mercer', '2026-05-04', 'elected'],
       ['Upshur County', 'Criminal District Attorney', 'Casey Vance, Jr.', '2026-05-04', 'elected'],

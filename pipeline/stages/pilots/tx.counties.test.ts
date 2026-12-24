@@ -616,9 +616,9 @@ describe('Texas statute pass, county', () => {
     for (const da of districtAttorneys()) {
       rule(da.key, da.term_start);
     }
-    // The milestone 2 county offices are another pass's and keep no term start here.
+    // All county officers begin on January 1 under Tex. Gov't Code § 601.003(a).
     for (const key of MILESTONE_2_KEYS) {
-      expect(countyEntry(key).term_start, key).toBeNull();
+      rule(key, countyEntry(key).term_start);
     }
   });
 });

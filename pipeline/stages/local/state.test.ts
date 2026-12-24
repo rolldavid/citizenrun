@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { DataBucket } from '../../lib/bucket.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import {
@@ -317,5 +318,44 @@ describe('dated roster snapshots', () => {
     // Re-running skips all 3 snapshotted entries and copies nothing new.
     const second = await snapshotAllRosterStates(ctx, states, '2026-12');
     expect(second).toEqual({ copied: 0, skipped: 3, missing: totalSlots - 3 });
+  });
+
+  it('catches snapshot write failures in writeRosterState and logs local.roster_snapshot_failed', async () => {
+    const inner = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const read: RosterRead<StoredDirectories> = {
+      state: 'TX',
+      source: 'directories',
+      read_on: '2026-12-24',
+      read_at: '2026-12-24T03:17:00.000Z',
+      payload: { rows: [], outcomes: { sample_dir: 'ok' } },
+    };
+    const snapKey = rosterSnapshotKey('2026-12', 'TX', 'directories');
+    const failingBucket: DataBucket = {
+      ...inner,
+      putJson(key, value, schema) {
+        if (key === snapKey) {
+          return Promise.reject(new Error('transient snapshot write failure'));
+        }
+        return inner.putJson(key, value, schema);
+      },
+    };
+    await expect(
+      writeRosterState({ bucket: failingBucket, log }, read, StoredDirectoriesSchema),
+    ).resolves.toBeUndefined();
+    expect(await readStoredJson(inner, rosterStateKey('TX', 'directories'))).toEqual(read);
+    expect(await inner.head(snapKey)).toBeNull();
+    expect(
+      lines.filter((entry) => entry.parsed['event'] === 'local.roster_snapshot_failed'),
+    ).toEqual([
+      expect.objectContaining({
+        parsed: expect.objectContaining({
+          event: 'local.roster_snapshot_failed',
+          state: 'TX',
+          source: 'directories',
+          read_on: '2026-12-24',
+        }),
+      }),
+    ]);
   });
 });
