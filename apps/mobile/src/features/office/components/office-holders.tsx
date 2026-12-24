@@ -32,9 +32,9 @@ const UNDER_ROW: ViewStyle = { paddingHorizontal: space.rowPadding };
  * cash on record, the cash and the day it was reported, which opens the report; under a holder
  * with a funding line, that line, the same words for each. Under them all, the one line that says
  * nobody has run against the holder in years, when that is so, the one that says how many seats
- * have a holder nobody can name, and the one that says the number of seats is not known (D-1111). Under a holder's row and the lines
- * that belong to it, the control that opens their positions on the viewer's issues, where they
- * have any (D-943).
+ * have a holder nobody can name, and the one that says the number of seats is not known (D-1111).
+ * Under a holder's row and the lines that belong to it, the control that opens their positions on
+ * the viewer's issues, where they have any (D-943).
  */
 export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();

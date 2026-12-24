@@ -71,7 +71,7 @@ function payMaximumLine(
   }
 }
 
-/** The row line of a pay known only as the least the law allows: the pay of the law, never the office's (D-1111). */
+/** The row line of a pay known only as the least the law allows: the law's, never the office's (D-1111). */
 function payMinimumLine(place: string, min: PayMinimum, t: TFunction, ctx: CardContext): string {
   const amount = formatMoney(min.cents, ctx.locale);
   switch (min.period) {

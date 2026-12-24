@@ -87,8 +87,9 @@ function payKnown(office: OfficeSummary): boolean {
 
 /**
  * The source lines of an office's canvas as text, each with the field it covers: pay, or the law
- * that sets its least where nothing more is known, then filing, then votes, at most one per field, whether or not a canvas has room to draw it. A field with no
- * value or no proof has no line; an office with none gives an empty list.
+ * that sets its least where nothing more is known, then filing, then votes, at most one per field,
+ * whether or not a canvas has room to draw it. A field with no value or no proof has no line; an
+ * office with none gives an empty list.
  */
 export function officeSourceLines(
   office: OfficeSummary,

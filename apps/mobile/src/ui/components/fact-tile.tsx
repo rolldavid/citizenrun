@@ -124,8 +124,8 @@ export function DaysLeftBlock({
  * and one line with its date or reason. The tile itself says "about" before an estimate, at full
  * contrast, and draws the unknown tag where the value is not known; it never fades a value and
  * never leaves a dash. "About", and "up to" or "at least" before a legal limit, are small words on
- * the figure's baseline. Under a value that is worked out, disputed or past its freshness target one caption
- * says so, in the line's place; a disputed tile keeps its value. Two stand in a row inside
+ * the figure's baseline. Under a value that is worked out, disputed or past its freshness target one
+ * caption says so, in the line's place; a disputed tile keeps its value. Two stand in a row inside
  * `FactTiles`; at large text they stack, but for a page's two lead tiles, whose words wrap instead.
  * With `onPress` or a `proof` the tile is one target that opens the value's footing: it gives under a
  * finger as every pressable surface does, and draws no chevron, no icon and no underline to say so.

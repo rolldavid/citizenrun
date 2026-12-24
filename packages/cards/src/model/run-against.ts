@@ -152,7 +152,10 @@ function statusSentence(status: Status, t: TFunction): string | null {
   }
 }
 
-/** The source lines a canvas draws: pay or the law that sets its least, then filing, then votes only when one of the first two is missing. */
+/**
+ * The source lines a canvas draws: pay or the law that sets its least, then filing, then votes only
+ * when one of the first two is missing.
+ */
 function canvasSourceLines(office: OfficeSummary, t: TFunction, ctx: CardContext): SourceLines {
   const lines = officeSourceLines(office, t, ctx);
   const lineOf = (field: 'pay' | 'payLaw' | 'filing' | 'votes'): string[] =>
