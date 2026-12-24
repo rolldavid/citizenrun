@@ -1418,7 +1418,7 @@ describe('MapSheet', () => {
     expect(links.map((link) => link.textContent)).toEqual([
       'County TreasurerPays about $52,900 a year · closes Fri, Nov 27',
       expect.stringMatching(/^County ClerkPays \$61,200 a year$/),
-      expect.stringMatching(/closes Fri, Nov 27$/),
+      expect.stringMatching(/Closes Fri, Nov 27$/),
     ]);
     // The date alone: nothing stands before it, and no separator either.
     expect(links[2]?.textContent).not.toContain('·');
