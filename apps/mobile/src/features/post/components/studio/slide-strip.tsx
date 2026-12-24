@@ -13,7 +13,12 @@ import {
   useSimultaneousGestures,
 } from 'react-native-gesture-handler';
 import type { PanGestureActiveEvent } from 'react-native-gesture-handler';
-import Animated, { useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  scrollTo,
+  useAnimatedRef,
+  useFrameCallback,
+  useSharedValue,
+} from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
@@ -31,54 +36,21 @@ import { radius, size, space, z } from '@/ui/tokens';
 
 import { outlineOf } from './choices';
 import { SlidePicture } from './slide-picture';
+import { cellAt, edgeSpeed, GAP, movedTo, placeNear, widthOf } from './strip-geometry';
+import type { Cell } from './strip-geometry';
 import { slideHeight } from './studio-layout';
 import { useDrawn } from './use-drawn';
 
 /** Thumbnails to a row in the pane. */
 const PER_ROW = 5;
-const GAP = space.x2;
 /** How far the pointer goes, and how long a finger rests, before a thumbnail is picked up. */
 const DRAG_FROM = 6;
 const HOLD_MS = 250;
 /** A row that scrolls keeps room for the outline of the slide in view, and for one that is lifted. */
 const ROW_ROOM = space.x2;
 
-type Cell = { width: number; height: number };
-
-/** Where the thumbnail in a place stands. */
-export function cellAt(place: number, perRow: number, cell: Cell): { x: number; y: number } {
-  return {
-    x: (place % perRow) * (cell.width + GAP),
-    y: Math.floor(place / perRow) * (cell.height + GAP),
-  };
-}
-
-/** The place nearest to a point of the strip, among `count`. */
-export function placeNear(
-  point: { x: number; y: number },
-  count: number,
-  perRow: number,
-  cell: Cell,
-): number {
-  let nearest = 0;
-  let least = Number.POSITIVE_INFINITY;
-  for (let place = 0; place < count; place += 1) {
-    const at = cellAt(place, perRow, cell);
-    const away = Math.hypot(point.x - (at.x + cell.width / 2), point.y - (at.y + cell.height / 2));
-    if (away < least) {
-      least = away;
-      nearest = place;
-    }
-  }
-  return nearest;
-}
-
-/** The order with one item moved to another place. */
-export function movedTo<Item>(items: readonly Item[], from: number, to: number): Item[] {
-  const rest = items.filter((_, index) => index !== from);
-  const item = items[from];
-  return item === undefined ? rest : [...rest.slice(0, to), item, ...rest.slice(to)];
-}
+/** A frame that took longer, in milliseconds, scrolls no further than this one. */
+const LONGEST_FRAME = 50;
 
 // A drag moves what is under it and selects nothing on the page: a web style that React Native's
 // types leave out.
@@ -236,7 +208,7 @@ export function SlideStrip({
   const [adding, setAdding] = useState(false);
   const addButton = useRef<HostInstance | null>(null);
   const thumbs = useRef(new Map<string, ViewInstance>());
-  const scroller = useRef<ScrollViewInstance | null>(null);
+  const scroller = useAnimatedRef<ScrollViewInstance>();
   const total = slides.length;
   const wide = layout === 'wrap';
   const perRow = wide ? PER_ROW : LIMITS.photosPerPost + 1;
@@ -268,6 +240,34 @@ export function SlideStrip({
     say(to);
   };
 
+  const carry = (x: number, y: number): void => {
+    setCarried((before) => {
+      if (before === null) return before;
+      const to = placeNear({ x, y }, total, perRow, cell);
+      return to === before.to ? before : { ...before, to };
+    });
+  };
+
+  // While a slide is carried to an end of a row that scrolls, the row goes on under it.
+  const offset = useSharedValue(0);
+  const shown = useSharedValue(0);
+  const finger = useSharedValue(0);
+  const longest = 2 * inset + widthOf(total + (canAdd ? 1 : 0), perRow, cell);
+  const edge = useFrameCallback(({ timeSincePreviousFrame }) => {
+    'worklet';
+    const speed = edgeSpeed(inset + finger.get() - offset.get(), shown.get());
+    const most = Math.max(longest - shown.get(), 0);
+    const step = (speed * Math.min(timeSincePreviousFrame ?? 0, LONGEST_FRAME)) / 1000;
+    const next = Math.min(Math.max(offset.get() + step, 0), most);
+    const gone = next - offset.get();
+    if (gone === 0) return;
+    offset.set(next);
+    scrollTo(scroller, next, 0, false);
+    carriedX.set(carriedX.get() + gone);
+    finger.set(finger.get() + gone);
+    scheduleOnRN(carry, finger.get(), 0);
+  }, false);
+
   const lift = (x: number, y: number): void => {
     const place = placeNear({ x, y }, total, perRow, cell);
     const slide = slides[place];
@@ -277,15 +277,10 @@ export function SlideStrip({
     carriedY.set(start.y);
     setCarried({ id: slide.id, to: place });
     onSelect(slide.id);
-  };
-  const carry = (x: number, y: number): void => {
-    setCarried((before) => {
-      if (before === null) return before;
-      const to = placeNear({ x, y }, total, perRow, cell);
-      return to === before.to ? before : { ...before, to };
-    });
+    if (!wide) edge.setActive(true);
   };
   const drop = (): void => {
+    edge.setActive(false);
     setCarried(null);
     if (carried === null || from < 0 || carried.to === from) return;
     playHaptic('light');
@@ -303,6 +298,7 @@ export function SlideStrip({
   const atOnce = pointer || wide;
   const onActivate = (event: PanGestureActiveEvent): void => {
     'worklet';
+    finger.set(event.x);
     scheduleOnRN(lift, event.x - event.translationX, event.y - event.translationY);
   };
   const onUpdate = (event: PanGestureActiveEvent): void => {
@@ -310,6 +306,7 @@ export function SlideStrip({
     carriedX.set(carriedX.get() + event.changeX);
     // A row of the dock scrolls, and cuts off what leaves its line.
     if (wide) carriedY.set(carriedY.get() + event.changeY);
+    finger.set(event.x);
     scheduleOnRN(carry, event.x, event.y);
   };
   const onFinalize = (): void => {
@@ -334,21 +331,22 @@ export function SlideStrip({
   const gesture = useSimultaneousGestures(drag, rested, hover);
 
   // The slide in view is in the row's view too.
+  const carriedId = carried?.id;
   const viewed = cellAt(Math.max(at, 0), perRow, cell).x;
   useEffect(() => {
-    if (wide) return;
+    // A slide in the hand stays under it: the row comes to it once it is let go.
+    if (wide || carriedId !== undefined) return;
     scroller.current?.scrollTo({
       x: Math.max(viewed - 2 * (width + GAP), 0),
       y: 0,
       animated: true,
     });
-  }, [viewed, wide, width]);
+  }, [viewed, wide, width, carriedId, scroller]);
 
   const cells = total + (canAdd ? 1 : 0);
   const rows = Math.ceil(cells / perRow);
-  const across = Math.min(cells, perRow);
   const box = {
-    width: across * cell.width + (across - 1) * GAP,
+    width: widthOf(cells, perRow, cell),
     height: rows * cell.height + (rows - 1) * GAP,
   };
   const addAt = cellAt(total, perRow, cell);
@@ -436,6 +434,13 @@ export function SlideStrip({
           horizontal={true}
           showsHorizontalScrollIndicator={false}
           scrollEnabled={carried === null}
+          scrollEventThrottle={16}
+          onScroll={({ nativeEvent }) => {
+            if (carried === null) offset.set(nativeEvent.contentOffset.x);
+          }}
+          onLayout={({ nativeEvent }) => {
+            shown.set(nativeEvent.layout.width);
+          }}
           style={{ marginHorizontal: -inset, marginVertical: -ROW_ROOM }}
           contentContainerStyle={{ paddingHorizontal: inset, paddingVertical: ROW_ROOM }}
         >
