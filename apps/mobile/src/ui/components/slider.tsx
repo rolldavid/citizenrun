@@ -15,6 +15,7 @@ import { elevationStyle } from '@/ui/elevation';
 import { focusRingStyle } from '@/ui/focus';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
+import { useTouchAction } from '@/ui/touch-action';
 
 export type SliderProps = {
   /** The accessible name. */
@@ -97,20 +98,24 @@ export function Slider({ label, value, onChange, less, more, testID }: SliderPro
     if (travel > 0) set(((x - size.slider.thumb / 2) / travel) * MOST);
   };
 
-  const pan = usePanGesture({
-    activeOffsetX: DRAG_FROM,
-    failOffsetY: SCROLL_FROM,
-    onUpdate: (event) => {
-      'worklet';
-      scheduleOnRN(setAt, event.x);
-    },
-  });
-  const tap = useTapGesture({
-    onActivate: (event) => {
-      'worklet';
-      scheduleOnRN(setAt, event.x);
-    },
-  });
+  const pan = usePanGesture(
+    useTouchAction('pan-y', {
+      activeOffsetX: DRAG_FROM,
+      failOffsetY: SCROLL_FROM,
+      onUpdate: (event) => {
+        'worklet';
+        scheduleOnRN(setAt, event.x);
+      },
+    }),
+  );
+  const tap = useTapGesture(
+    useTouchAction('pan-y', {
+      onActivate: (event) => {
+        'worklet';
+        scheduleOnRN(setAt, event.x);
+      },
+    }),
+  );
   const gesture = useSimultaneousGestures(pan, tap);
   const left = (travel * at) / MOST;
 

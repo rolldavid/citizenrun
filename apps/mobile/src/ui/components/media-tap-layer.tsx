@@ -15,6 +15,7 @@ import type { LayoutChangeEvent, ViewStyle } from 'react-native';
 
 import { assertRouterPath } from '@/lib/router-path';
 import { gesture, radius } from '@/ui/tokens';
+import { useTouchAction } from '@/ui/touch-action';
 
 import { Pressable } from './pressable';
 
@@ -200,15 +201,17 @@ const DoubleTapZone = lazy(async () => {
   const { GestureDetector, GestureHandlerRootView, useTapGesture } =
     await import('react-native-gesture-handler');
   function Zone({ onDoubleTap }: ZoneProps): JSX.Element {
-    const tap = useTapGesture({
-      numberOfTaps: 2,
-      maxDelay: gesture.doubleTapMs,
-      // The like is the caller's own function, which runs with the app's state.
-      runOnJS: true,
-      onActivate: () => {
-        onDoubleTap();
-      },
-    });
+    const tap = useTapGesture(
+      useTouchAction('manipulation', {
+        numberOfTaps: 2,
+        maxDelay: gesture.doubleTapMs,
+        // The like is the caller's own function, which runs with the app's state.
+        runOnJS: true,
+        onActivate: () => {
+          onDoubleTap();
+        },
+      }),
+    );
     return (
       <GestureHandlerRootView style={FILL}>
         {/* A page under the zone still scrolls and pinches; the browser's own double-tap zoom is off. */}
