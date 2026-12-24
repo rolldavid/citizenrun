@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import { listKeys, putObject } from '../../lib/bucket-ops.ts';
 import { deleteMediaObjects } from '../../lib/media-delete.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
+import { recordSitemapPaths } from '../sitemap/record-paths.ts';
 import type { JobDefinition } from '../types.ts';
 import {
   SITEMAP_INDEX_KEY,
@@ -75,9 +76,57 @@ async function* entries(
   }
 }
 
+type RecordDates = { money: string | null; records: string | null };
+
+// The UTC date of the newest loaded bundle of each kind; null for a kind never loaded. These loads
+// keep no list of the rows they changed, so a page takes the date of its kind's newest load.
+async function recordDates(db: Db): Promise<RecordDates> {
+  // index: data_bundles_loaded
+  const rows = await db.execute<{ kind: 'money' | 'records'; lastmod: string | null }>(
+    sql`select b.kind, to_char(max(b.loaded_at) at time zone 'UTC', 'YYYY-MM-DD') as lastmod
+        from data_bundles b
+        where b.kind in ('money', 'records') and b.status = 'loaded'
+        group by b.kind`,
+    'objects',
+  );
+  const of = (kind: 'money' | 'records'): string | null =>
+    rows.find((row) => row.kind === kind)?.lastmod ?? null;
+  return { money: of('money'), records: of('records') };
+}
+
+/** The date of a record page: its own kind's load, and the later of the two for a method page. */
+function recordLastmod(path: string, { money, records }: RecordDates): string | null {
+  if (path.startsWith('/committees/') || path.endsWith('/funding')) {
+    return money;
+  }
+  if (path.startsWith('/c/') || path.startsWith('/measures/')) {
+    return records;
+  }
+  // The dates are YYYY-MM-DD, so the later one sorts last.
+  return (
+    [money, records]
+      .filter((date) => date !== null)
+      .sort()
+      .at(-1) ?? null
+  );
+}
+
+// The record pages that show (D-949): the paths come from the sitemap's one reader of them.
+async function* recordEntries(
+  db: Db,
+  publicUrl: string,
+  count: { urls: number },
+): AsyncIterable<SitemapEntry> {
+  const dates = await recordDates(db);
+  for await (const path of recordSitemapPaths(db)) {
+    count.urls += 1;
+    yield { loc: `${publicUrl}${path}`, lastmod: recordLastmod(path, dates) };
+  }
+}
+
 /**
- * J-sitemap.build: writes the office and person parts, then the index over them, then deletes the
- * parts the new index does not list. Part names follow their position and the index is written
+ * J-sitemap.build: writes the office, person and record parts, then the index over them, then
+ * deletes the parts the new index does not list. Part names follow their position and the index is written
  * after every part, so a repeat or a retry overwrites the same objects. User and post pages are
  * never listed.
  */
@@ -118,7 +167,14 @@ export const sitemapBuild: JobDefinition<'sitemap.build'> = {
       '/c/',
       people,
     );
-    const written = [...officeParts, ...personParts];
+    const records = { urls: 0 };
+    const recordParts = await writeParts(
+      'records',
+      recordEntries(ctx.db, publicUrl, records),
+      put,
+      touch,
+    );
+    const written = [...officeParts, ...personParts, ...recordParts];
 
     // The index last, so it never lists a part that is not there yet.
     const today = ctx.now().toISOString().slice(0, 10);
@@ -156,6 +212,7 @@ export const sitemapBuild: JobDefinition<'sitemap.build'> = {
     ctx.log.info('sitemap.built', {
       offices: offices.urls,
       people: people.urls,
+      records: records.urls,
       parts: written.length,
     });
   },
