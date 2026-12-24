@@ -11,7 +11,7 @@ import {
 } from '@/lib/pending-action';
 import type { AccountAction } from '@/lib/pending-action';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
-import { resetSignUpRequest, signUpRequest, takeSignUpMethod } from '@/lib/sign-up-request';
+import { chosenSignUpMethod, resetSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -144,7 +144,7 @@ describe('useSignUpPrompt', () => {
       expect(document.activeElement).toBe(button);
       expect(signUpRequest()).toBeNull();
       expect(takePendingAction()).toBeNull();
-      expect(takeSignUpMethod()).toBeNull();
+      expect(chosenSignUpMethod()).toBeNull();
       expect(routerCalls).toEqual([]);
       // The same press asks again.
       press(button);
@@ -165,8 +165,7 @@ describe('useSignUpPrompt', () => {
       { op: 'push', path: '/sign-in?next=%2Foffice%2Fwren-county-clerk' },
     ]);
     expect(takePendingAction()).toMatchObject({ action: RUN, from: 'page' });
-    expect(takeSignUpMethod()).toBe(method);
-    expect(takeSignUpMethod()).toBeNull();
+    expect(chosenSignUpMethod()).toBe(method);
     expect(signUpRequest()).toBeNull();
   });
 

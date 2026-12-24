@@ -6,7 +6,7 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import { buildVariants, hidesAppleSignIn } from '@/lib/env';
 import { canGoBack, goBack, publicPageUrl, rememberNext, replaceWith } from '@/lib/navigation';
 import { dropPendingAction } from '@/lib/pending-action';
-import { takeSignUpMethod } from '@/lib/sign-up-request';
+import { chosenSignUpMethod, forgetSignUpMethod } from '@/lib/sign-up-request';
 import { failureCode, useIsOnline } from '@/lib/view-models/query';
 import type { ApiFailure, Outcome } from '@/lib/view-models/query';
 import { ageAssurance } from '@/platform/age-assurance';
@@ -107,7 +107,8 @@ async function checkAge(): Promise<SignInEvent> {
 export function useSignInViewModel(input: { next: string | null }): SignInViewModel {
   const [state, dispatch] = useReducer(signInReducer, INITIAL_SIGN_IN_STATE);
   // Read once, as the screen opens: the prompt that asked has already offered every way in.
-  const [chosenMethod] = useState(takeSignUpMethod);
+  const [chosenMethod] = useState(chosenSignUpMethod);
+  useEffect(forgetSignUpMethod, []);
   const [canLeave] = useState(canGoBack);
   const offline = !useIsOnline();
   const client = useQueryClient();
