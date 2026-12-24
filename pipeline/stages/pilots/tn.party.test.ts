@@ -123,6 +123,7 @@ describe('Tennessee party family', () => {
     expect(committee.offices.map((o) => [o.key, o.schedule, o.track_set])).toEqual([
       ['state-executive-committeeman', 'tn_party_state_executive_committee', 'tn_party_primary'],
       ['state-executive-committeewoman', 'tn_party_state_executive_committee', 'tn_party_primary'],
+      ['county-chair', 'tn_party_county_chair', 'tn_party_no_filing'],
     ]);
     for (const id of [...tnPartyPart.schedules, ...tnPartyPart.trackSets]) {
       expect(committee.offices.some((o) => o.schedule === id || o.track_set === id)).toBe(true);
@@ -182,6 +183,14 @@ describe('Tennessee party family', () => {
       ]);
       expect(view, key).toEqual([
         [
+          `${name ?? ''} County Chair`,
+          'party-committee',
+          1,
+          null,
+          'primary_ballot',
+          `county_approx:${key ?? ''}`,
+        ],
+        [
           `${name ?? ''} State Executive Committeeman`,
           'party-committee',
           1,
@@ -201,7 +210,10 @@ describe('Tennessee party family', () => {
     }
     // The family's offices only, with no pay and no filing value on the office itself.
     const partyRefs = run.expand.officeRefs.filter((r) => r.jurisdiction_kind === 'party');
-    expect([...new Set(partyRefs.map((r) => r.template_key))].sort()).toEqual(PARTY_KEYS);
+    expect([...new Set(partyRefs.map((r) => r.template_key))].sort()).toEqual([
+      'county-chair',
+      ...PARTY_KEYS,
+    ]);
     for (const office of run.expand.offices.filter((o) =>
       o.jurisdiction_key.startsWith('party:'),
     )) {
@@ -225,10 +237,13 @@ describe('Tennessee party family', () => {
     ]) {
       const party = key.split(':')[3] ?? '';
       for (const office of officesOf(run, key)) {
+        const expected = office.title.endsWith(' County Chair')
+          ? []
+          : [['2026-08-06', 'primary', party]];
         expect(
           electionsOf(run, office.slug).map((e) => [e.election_date, e.kind, e.party]),
           office.title,
-        ).toEqual([['2026-08-06', 'primary', party]]);
+        ).toEqual(expected);
       }
     }
   });
@@ -236,7 +251,9 @@ describe('Tennessee party family', () => {
   it('a committee candidate qualifies by petition by noon on 10 March 2026', () => {
     // The 2026 key dates: "Tuesday, March 10, 2026,12:00 Noon"; 25 signers and no fee (Hamilton
     // County's guide); filed in the county of residence (Montgomery County's guidelines).
-    const office = officesOf(run, MOORE_REPUBLICAN)[1];
+    const office = officesOf(run, MOORE_REPUBLICAN).find((o) =>
+      o.title.endsWith('State Executive Committeewoman'),
+    );
     const election = only(electionsOf(run, office?.slug ?? ''));
     expect(
       tracksOf(run, election.source_key).map((t) => [
@@ -293,6 +310,7 @@ describe('Tennessee statute pass, party', () => {
     expect(normalised.offices.map((o) => [o.key, o.term_start, o.term_years?.value])).toEqual([
       ['state-executive-committeeman', null, 4],
       ['state-executive-committeewoman', null, 4],
+      ['county-chair', null, undefined],
     ]);
     // The harness grounds nothing, so every template quote is low here (PIPE-templates step 5).
     const guide =
@@ -335,11 +353,12 @@ describe('Tennessee statute pass, party', () => {
         offices.map((o) => [o.office_type_id, o.term_years]),
         key,
       ).toEqual([
+        ['party-committee', null],
         ['party-committee', 4],
         ['party-committee', 4],
       ]);
-      expect(offices[0]?.eligibility, key).toEqual(rows('a man'));
-      expect(offices[1]?.eligibility, key).toEqual(rows('a woman'));
+      expect(offices[1]?.eligibility, key).toEqual(rows('a man'));
+      expect(offices[2]?.eligibility, key).toEqual(rows('a woman'));
     }
   });
 });

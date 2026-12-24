@@ -363,7 +363,7 @@ describe('Georgia counties family rules', () => {
         office: office(CLAYTON_SHERIFF, 'cert'),
         contest: { date: '2026-11-03', kind: 'general', party: null },
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('a consolidated law enforcement county elects its officers without party from 2028', () => {

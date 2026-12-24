@@ -367,6 +367,6 @@ describe('Tennessee counties family rules', () => {
         office: office(GREENE_MAYOR, 'cert'),
         contest: { date: '2026-08-06', kind: 'general', party: null },
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 });

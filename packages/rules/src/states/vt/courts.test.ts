@@ -338,7 +338,7 @@ describe('Vermont courts family rules', () => {
   it('no certification day is computed', () => {
     expect(
       rules.certificationDate({ office: office(PROBATE_JUDGE, 'cert'), contest: GENERAL_2026 }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('no closing hour without a source', () => {

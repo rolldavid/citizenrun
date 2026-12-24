@@ -37,8 +37,9 @@ export const SUSSEX_COMMITTEE: DirectorySource = {
   notes:
     'Require the current November Democratic list with the reviewed layout. The May Republican list corroborates district identities only. Read no contact columns and infer no individual service dates.',
 };
+// N.J.S.A. 19:5-3, 19:23-40: keep the 2026 list active until the June 2027 primary.
 export function sussexPeriod(day: string) {
-  return day >= '2026-12-21' && day <= '2027-02-07';
+  return day >= '2026-12-21' && day < '2027-06-08';
 }
 export function sussexListing(html: string) {
   const $ = load(html);

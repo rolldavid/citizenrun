@@ -228,9 +228,9 @@ describe('GA special-district rules', () => {
     ]) {
       expect(rules.filingTracks({ office: SUPERVISOR, contest })).toEqual([]);
     }
-    expect(rules.certificationDate({ office: SUPERVISOR, contest: general('2026-11-03') })).toBe(
-      null,
-    );
+    expect(
+      rules.certificationDate({ office: SUPERVISOR, contest: general('2026-11-03') }),
+    ).not.toBeNull();
   });
 
   it('an id the part does not export is refused', () => {

@@ -143,6 +143,7 @@ describe('Idaho, the merged template', () => {
     expect(template.county_pay).toBe('local');
     expect(template.party_committee.offices.map((o) => o.office_type)).toEqual([
       'party-precinct-committee',
+      'party-committee',
     ]);
   });
 
@@ -242,6 +243,13 @@ describe('Idaho, the merged template', () => {
     ] as const) {
       const key = `party:ID:16061:${party}`;
       expect(rows(capture('party'), key)).toEqual([
+        [
+          `Lewis County ${label} Party County Chair`,
+          'party-committee',
+          1,
+          false,
+          `county_approx:${key}`,
+        ],
         [
           `Lewis County ${label} Party Precinct Committeeman`,
           'party-precinct-committee',

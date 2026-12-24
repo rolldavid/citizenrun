@@ -10,6 +10,7 @@
 // (D-330). Tenn. Code Ann. 8-24-102 sets only a minimum salary, which the county legislative body
 // may exceed, so the template's `county_pay` is local and this part gives no `countyPay` (D-317).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { tnLocalCertification } from '../statutory-certification.ts';
 import { THURSDAY, TUESDAY, addDays, daysBefore, nthWeekdayOfMonth, roll } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -391,7 +392,6 @@ export const tnCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: TN_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // No canvass or certification section has been read, so no date is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => tnLocalCertification(contest),
   runPlan,
 };

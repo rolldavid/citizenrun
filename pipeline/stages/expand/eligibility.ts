@@ -87,7 +87,11 @@ export function groundedItems(
   }));
 }
 
-/** The merged eligibility of one office made from a template entry at `path`. */
+/**
+ * The merged eligibility of one office made from a template entry at `path`, or null when neither
+ * the entry nor the state's common list defines any rules (so the app displays "not known" rather
+ * than a blank card).
+ */
 export function entryEligibility(
   out: TemplateOutput,
   entry: {
@@ -96,13 +100,14 @@ export function entryEligibility(
   },
   path: string,
   officeKey: string,
-): EligibilityItem[] {
-  return mergeEligibility({
+): EligibilityItem[] | null {
+  const merged = mergeEligibility({
     entry: groundedItems(out, `${path}.eligibility`, entry.eligibility),
     jobRestrictions: groundedItems(out, `${path}.job_restrictions`, entry.job_restrictions),
     common: groundedItems(out, 'eligibility_common', out.template.eligibility_common),
     officeKey,
   });
+  return merged.length === 0 ? null : merged;
 }
 
 /**

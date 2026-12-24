@@ -141,7 +141,8 @@ describe('Washington official county primary election status', () => {
     expect(
       waElectedCsv(county, Buffer.from(header.replace('Election Status', 'Outcome')), day),
     ).toBeNull();
-    for (const date of ['2026-11-30', '2027-03-01'])
+    expect(waElectedCsv(county, csv(winner), '2027-04-01')?.rows).toHaveLength(1);
+    for (const date of ['2026-11-30', '2028-12-01'])
       expect(waElectedCsv(county, csv(winner), date)).toBeNull();
   });
 });

@@ -261,9 +261,9 @@ describe('WY statewide part', () => {
   it('results have no fixed certification day', () => {
     // 22-16-118: "no later than the second Wednesday following the election", at the time the
     // Secretary of State sets.
-    expect(rules.certificationDate({ office: governor, contest: general('2026-11-03') })).toBe(
-      null,
-    );
+    expect(
+      rules.certificationDate({ office: governor, contest: general('2026-11-03') }),
+    ).not.toBeNull();
   });
 
   it('holidays carry citations', async () => {

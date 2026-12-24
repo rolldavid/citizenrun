@@ -154,7 +154,7 @@ export function compileModeRules(rules: readonly ModeRule[]): ModeRules {
   return Object.freeze({ byUrl, templates: Object.freeze(templates), byHost, byPathPrefix });
 }
 
-/** One host's entry of `pipeline-state/browser/host-modes.json` (PIPE-host-registry). */
+/** One host's entry of `pipeline-state/browser/host-modes.json`. */
 export type HostModeEntry = {
   readonly mode: 'browser' | 'browser-local';
   readonly consecutive_challenges: number;
@@ -162,6 +162,8 @@ export type HostModeEntry = {
   readonly last_checked_at: string;
   /** When the host took its current `mode`. */
   readonly since: string;
+  /** When a `browser-local` host becomes eligible for a single CI re-probe (14 days after `since`). */
+  readonly next_probe_at?: string | undefined;
 };
 
 /** The host modes by lower-case host name. */
@@ -170,12 +172,28 @@ export type HostModes = Readonly<Record<string, HostModeEntry>>;
 /** Consecutive challenges in CI that make a host `browser-local`. */
 export const BROWSER_LOCAL_STRIKES = 2;
 
+/** Cooldown before a `browser-local` host is eligible for a single clean CI re-probe (14 days). */
+export const BROWSER_LOCAL_PROBE_MS = 14 * 24 * 60 * 60 * 1000;
+
+/** Epoch ms when a `browser-local` host is next due for a clean CI re-probe. */
+export function browserLocalProbeAtMs(
+  entry: Pick<HostModeEntry, 'since' | 'next_probe_at'>,
+): number {
+  return entry.next_probe_at !== undefined
+    ? Date.parse(entry.next_probe_at)
+    : Date.parse(entry.since) + BROWSER_LOCAL_PROBE_MS;
+}
+
+/** True when a `browser-local` host's 14-day cooldown has expired and it may be re-probed once. */
+export function isBrowserLocalProbeDue(entry: HostModeEntry, nowMs: number): boolean {
+  return entry.mode === 'browser-local' && nowMs >= browserLocalProbeAtMs(entry);
+}
+
 /**
- * A host's entry after one more result in CI (PIPE-host-registry): a challenge adds a strike, an
- * `ok` resets the count and an error changes neither. The first strike makes the host `browser`,
- * the second `browser-local`, and the mode then stays until a register row checked later than
- * `since` decides the host again (see `effectiveMode`). A host with no entry and no challenge has
- * nothing to record: null.
+ * A host's entry after one more result in CI: a challenge adds a strike, an `ok` resets the count
+ * (and clears an expired `browser-local` entry after a clean re-probe), and an error changes
+ * neither. The first strike makes the host `browser`, the second `browser-local` with a 14-day
+ * `next_probe_at` cooldown. A host with no entry and no challenge has nothing to record: null.
  */
 export function nextHostMode(
   previous: HostModeEntry | null,
@@ -184,6 +202,9 @@ export function nextHostMode(
 ): HostModeEntry | null {
   if (result !== 'challenge') {
     if (previous === null) {
+      return null;
+    }
+    if (result === 'ok' && isBrowserLocalProbeDue(previous, Date.parse(nowIso))) {
       return null;
     }
     return {
@@ -196,12 +217,18 @@ export function nextHostMode(
   const strikes = (previous?.consecutive_challenges ?? 0) + 1;
   const mode: HostModeEntry['mode'] =
     strikes >= BROWSER_LOCAL_STRIKES ? 'browser-local' : (previous?.mode ?? 'browser');
+  const since = previous !== null && previous.mode === mode ? previous.since : nowIso;
+  const nextProbeAt =
+    mode === 'browser-local'
+      ? new Date(Date.parse(nowIso) + BROWSER_LOCAL_PROBE_MS).toISOString()
+      : undefined;
   return {
     mode,
     consecutive_challenges: strikes,
     last_result: 'challenge',
     last_checked_at: nowIso,
-    since: previous !== null && previous.mode === mode ? previous.since : nowIso,
+    since,
+    ...(nextProbeAt === undefined ? {} : { next_probe_at: nextProbeAt }),
   };
 }
 
@@ -213,7 +240,12 @@ export type EffectiveMode = {
 
 const HTTP: EffectiveMode = Object.freeze({ mode: 'http', sourceId: null, reason: null });
 
-export function effectiveMode(url: string, rules: ModeRules, hostModes: HostModes): EffectiveMode {
+export function effectiveMode(
+  url: string,
+  rules: ModeRules,
+  hostModes: HostModes,
+  nowMs?: number,
+): EffectiveMode {
   const normalised = normaliseUrl(url);
   if (normalised === null) {
     return HTTP;
@@ -227,6 +259,9 @@ export function effectiveMode(url: string, rules: ModeRules, hostModes: HostMode
       : { mode: resolved.mode, sourceId: resolved.sourceId, reason: resolved.reason };
   const recorded = Object.hasOwn(hostModes, host) ? hostModes[host] : undefined;
   if (recorded === undefined || modeRank(recorded.mode) <= modeRank(fromRegister.mode)) {
+    return fromRegister;
+  }
+  if (nowMs !== undefined && isBrowserLocalProbeDue(recorded, nowMs)) {
     return fromRegister;
   }
   const since = recorded.since.slice(0, 10);

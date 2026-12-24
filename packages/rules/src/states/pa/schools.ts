@@ -14,6 +14,7 @@ import {
 } from '../../dates.ts';
 import type { HolidayCalendar } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { paCountyCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -298,7 +299,6 @@ export const paSchoolsPart: StateRulesPart = {
     }
     return directorTracks(contest, holidays);
   },
-  // No canvass or certification section was read for these elections: no computable date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => paCountyCertification(contest),
   runPlan: directorRunPlan,
 };

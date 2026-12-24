@@ -97,9 +97,9 @@ function officeTitle(s: WaElectedSource, party: 'democratic' | 'republican') {
   return title + label;
 }
 
-// This is election evidence only, useful at the start of the new term.
-// Recheck weekly for corrections. Stop after the opening quarter.
-export const waElectedPeriod = (day: string) => day >= '2026-12-01' && day < '2027-03-01';
+// Certified August 2026 primary winners serve a two-year statutory term
+// from December 1, 2026 through November 30, 2028 (RCW 29A.80.051).
+export const waElectedPeriod = (day: string) => day >= '2026-12-01' && day < '2028-12-01';
 export function waElectedPost(s: WaElectedSource, html: string) {
   const $ = load(html);
   const option = (selector: string, id: string, label: string) => {

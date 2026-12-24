@@ -346,6 +346,6 @@ describe('Maryland municipal family', () => {
         office: MAYOR,
         contest: { date: '2024-11-05', kind: 'general', party: null },
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 });

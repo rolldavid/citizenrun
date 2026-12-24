@@ -23,7 +23,8 @@ const proofs = {
 // Selection, Votes or the number of candidates to infer capacity or service.
 export const PHILADELPHIA_2026 = {
   checkedAt: '2026-12-20T18:53:23.000Z',
-  recheckOn: '2027-03-20', // 90-day review, not a term or election date
+  // Next gubernatorial-year primary for the 2026-2030 Ward Executive Committee term (25 P.S. § 2753).
+  recheckOn: '2030-05-21',
   parties: proofs,
   democraticWard: 'https://48thwardphiladelphia.org/who-are-my-committee-people/',
   office:

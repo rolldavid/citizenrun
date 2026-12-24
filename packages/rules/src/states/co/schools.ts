@@ -10,6 +10,7 @@
 // cites took effect (D-330).
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { coLocalCertification } from '../statutory-certification.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import {
   TUESDAY,
@@ -722,8 +723,6 @@ export const coSchoolsPart: StateRulesPart = {
   filingTracks: (input, holidays) =>
     withPartisanOffice(input.office, input.contest, filingTracks(input, holidays)),
   // A school election is canvassed by its county and a congressional-district or at-large seat by
-  // the state board of canvassers (C.R.S. 1-10-102, 1-10-103): which canvass finishes an office is
-  // not in the office reference and those sections were not read for a day, so none is given.
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => coLocalCertification(contest),
   runPlan: selectPlan,
 };

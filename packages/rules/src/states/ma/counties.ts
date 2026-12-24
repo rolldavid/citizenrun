@@ -10,6 +10,7 @@
 // One schedule, ma_county_state, gives every even year's state primary and state election; each
 // office's stagger groups (c. 54, ss. 157, 158 and 160) choose its years.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { maStateCountyCertification } from '../statutory-certification.ts';
 import {
   TUESDAY,
   addDays,
@@ -540,8 +541,7 @@ export const maCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: MA_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // The canvass sections give no computable certification day (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => maStateCountyCertification(contest),
   countyPay: ({ office, year }) => countyPay(office, year),
   runPlan,
 };

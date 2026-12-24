@@ -47,6 +47,21 @@ export const VA_RESULTS_COLUMNS: readonly string[] = [
   'votes',
 ];
 
+/** The 30-column header with trailing division hierarchy columns used by newer VA search downloads. */
+export const VA_RESULTS_COLUMNS_30: readonly string[] = [
+  ...VA_RESULTS_COLUMNS,
+  'hierarchy_division_type_1',
+  'hierarchy_division_name_1',
+  'hierarchy_division_type_2',
+  'hierarchy_division_name_2',
+];
+
+function isKnownVaHeader(header: readonly string[]): boolean {
+  const matches = (expected: readonly string[]): boolean =>
+    header.length === expected.length && header.every((name, i) => name === expected[i]);
+  return matches(VA_RESULTS_COLUMNS) || matches(VA_RESULTS_COLUMNS_30);
+}
+
 const MONTHS: Readonly<Record<string, string>> = {
   Jan: '01',
   Feb: '02',
@@ -161,18 +176,12 @@ export function parseVaText(text: string, date: string): readonly ContestTally[]
     throw new ResultsFormatError(SOURCE_ID, 'the export is not a well-formed CSV file');
   }
   const [header, ...body] = rows;
-  if (
-    header === undefined ||
-    header.length !== VA_RESULTS_COLUMNS.length ||
-    header.some((name, i) => name !== VA_RESULTS_COLUMNS[i])
-  ) {
+  if (header === undefined || !isKnownVaHeader(header)) {
     throw new ResultsFormatError(SOURCE_ID, 'the export has a header the reader does not know');
   }
   const byContest = new Map<string, Row[]>();
   for (const values of body) {
-    const row: Row = Object.fromEntries(
-      VA_RESULTS_COLUMNS.map((name, i) => [name, values[i] ?? '']),
-    );
+    const row: Row = Object.fromEntries(header.map((name, i) => [name, values[i] ?? '']));
     // Ballot questions are not candidate contests, and a row of another date is not this export's.
     if (cell(row, 'question_text') !== '' || !cell(row, 'election_date').startsWith(date)) continue;
     const id = cell(row, 'contest_id');
@@ -236,7 +245,8 @@ export const vaResults: StateResultsSource = {
   id: SOURCE_ID,
   state: 'VA',
   status: 'export',
-  parserVersion: 1,
+  resolver: 'inventory',
+  parserVersion: 2,
 
   listDates(): Promise<readonly string[] | null> {
     // The dates come from the state's elections; the search page is read only to find a date's events.

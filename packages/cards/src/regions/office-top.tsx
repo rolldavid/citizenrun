@@ -8,7 +8,7 @@ import { baselineFromCapTop, clipText, fitWrapped, layoutText } from '../layout-
 import type { OfficeTopModel } from '../model/region-models.ts';
 import { CanvasText } from './canvas-text.tsx';
 import { HOLDER_COLUMN } from './holder-column.ts';
-import { capitals, capitalsWidth, KickerRegion } from './kicker.tsx';
+import { capitals, capitalsWidth, KickerRegion, layoutKicker } from './kicker.tsx';
 
 // CARD-region-office-top: the top zone of an office canvas: the kicker, the title in its column,
 // the place, the election line, the holder block, and the drawing or the photo. The drawing is
@@ -42,6 +42,22 @@ export const STICKER = {
   line2: 116,
 } as const;
 const ART_TOP = 86;
+/** The air between a kicker and the photo: beside it, and under its baseline when it is too long. */
+const PHOTO_UNDER_KICKER = 18;
+
+/**
+ * The photo's box. A photo fills its box, so a kicker that reaches it moves the box's top under the
+ * kicker's line; the foot stays, and the photo is cropped a little more. A drawing stands clear of
+ * the longest kicker at its corner and never moves.
+ */
+function photoBoxFor(model: OfficeTopModel): Box {
+  const { x, width, baseline } = layoutKicker(model.kicker, model.kicker.issueId !== null).label;
+  if (x + width + PHOTO_UNDER_KICKER <= PHOTO_BOX.x) {
+    return PHOTO_BOX;
+  }
+  const y = baseline + PHOTO_UNDER_KICKER;
+  return { ...PHOTO_BOX, y, height: PHOTO_BOX.y + PHOTO_BOX.height - y };
+}
 
 /** Where the sticker of a canvas stands, with its label in capitals. */
 export type StickerPlacement = { x: number; y: number; text: string };
@@ -167,6 +183,7 @@ export function layoutOfficeTop(
   }
 
   const half = CANVAS.stroke.keyline / 2;
+  const photoBox = photoBoxFor(model);
   return {
     title: {
       size: fitted.size,
@@ -193,13 +210,13 @@ export function layoutOfficeTop(
         ? null
         : {
             href: model.photoHref,
-            box: PHOTO_BOX,
-            corners: cornerPieces(PHOTO_BOX, CANVAS.radius.stat),
+            box: photoBox,
+            corners: cornerPieces(photoBox, CANVAS.radius.stat),
             keyline: {
-              x: PHOTO_BOX.x + half,
-              y: PHOTO_BOX.y + half,
-              width: PHOTO_BOX.width - CANVAS.stroke.keyline,
-              height: PHOTO_BOX.height - CANVAS.stroke.keyline,
+              x: photoBox.x + half,
+              y: photoBox.y + half,
+              width: photoBox.width - CANVAS.stroke.keyline,
+              height: photoBox.height - CANVAS.stroke.keyline,
               rx: CANVAS.radius.stat - half,
             },
           },

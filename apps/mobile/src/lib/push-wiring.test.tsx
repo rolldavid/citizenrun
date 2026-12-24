@@ -10,6 +10,12 @@ import type { ApiStub, StubReply } from '@/test/api-stub';
 import { pushFake } from '@/test/platform/push';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
+import {
+  holdRunPlanSheet,
+  markNavigationReady,
+  resetNavigationState,
+  trackCurrentPath,
+} from './navigation';
 import { resetPushRegistration, usePushRegistration } from './push-registration';
 import { resetPushWiring, usePushWiring } from './push-wiring';
 import type { PushWiringInput } from './push-wiring';
@@ -69,6 +75,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   resetRouterMock();
   resetPushWiring();
+  resetNavigationState();
   resetPushRegistration();
   resetSessionPresence();
 });
@@ -237,6 +244,22 @@ describe('usePushWiring', () => {
     // The navigation came before the request.
     expect(routerCallsAtRead).toEqual([1]);
     expect(onUnreadChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it('a tap over the plan closes its sheet first', async () => {
+    renderWiring();
+    await initialized();
+    markNavigationReady();
+    trackCurrentPath('/office/county-treasurer/run');
+    holdRunPlanSheet('/office/county-treasurer');
+    act(() => {
+      pushFake.emitOpen({ url: '/messages', nid: null, t: 'message' });
+    });
+    await settle();
+    expect(routerCalls).toEqual([
+      { op: 'dismissTo', path: '/office/county-treasurer' },
+      { op: 'push', path: '/messages' },
+    ]);
   });
 
   it('a failed mark leaves the count alone', async () => {

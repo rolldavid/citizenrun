@@ -14,6 +14,7 @@ import {
   roll,
 } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { kyLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -247,8 +248,6 @@ export const kySpecialDistrictsPart: StateRulesPart = {
     }
     return tracks(contestRef, holidays);
   },
-  // The county clerk certifies the supervisors' election to the commission (262.210), and no
-  // section read dates it: none is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => kyLocalCertification(contest),
   runPlan,
 };

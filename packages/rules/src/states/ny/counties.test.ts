@@ -480,7 +480,7 @@ describe('New York counties family rules', () => {
         office: office(ERIE_DISTRICT_ATTORNEY, 'cert'),
         contest: GENERAL_2027,
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('no computed 2028 date in a fixture', () => {

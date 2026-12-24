@@ -6,6 +6,7 @@
 // primaries (§§ 7-13-40, 7-13-50); party candidates file in March (§ 7-11-15, whose window 2026
 // Act 137 changes from 1 January 2027) and petition candidates by noon on 15 July (§ 7-13-351).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { scLocalCertification } from '../statutory-certification.ts';
 import {
   SATURDAY,
   SUNDAY,
@@ -571,7 +572,6 @@ export const scSchoolsPart: StateRulesPart = {
     }
     throw new RangeError(`sc schools: unknown track set ${office.trackSet}`);
   },
-  // No canvass section was read for a computable certification date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => scLocalCertification(contest),
   runPlan: runPlanFor,
 };

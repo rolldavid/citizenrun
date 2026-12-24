@@ -36,6 +36,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_partisan'
         track_set: 'ia_county_partisan'
         partisan:
@@ -127,6 +136,15 @@ government_types:
           quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
           citation: 'Iowa Code § 331.201(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -222,6 +240,15 @@ government_types:
           quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
           citation: 'Iowa Code § 331.201(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -317,6 +344,15 @@ government_types:
           quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
           citation: 'Iowa Code § 331.201(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -412,6 +448,15 @@ government_types:
           quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
           citation: 'Iowa Code § 331.201(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -507,6 +552,15 @@ government_types:
           quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
           citation: 'Iowa Code § 331.201(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -602,6 +656,15 @@ government_types:
           quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
           citation: 'Iowa Code § 331.201(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -697,6 +760,15 @@ government_types:
           quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
           citation: 'Iowa Code § 331.201(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -792,6 +864,15 @@ government_types:
           quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
           citation: 'Iowa Code § 331.201(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -887,6 +968,15 @@ government_types:
           quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
           citation: 'Iowa Code § 331.201(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -982,6 +1072,15 @@ government_types:
           quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
           citation: 'Iowa Code § 331.201(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1077,6 +1176,15 @@ government_types:
           quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
           citation: 'Iowa Code § 331.201(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1172,6 +1280,15 @@ government_types:
           quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
           citation: 'Iowa Code § 331.201(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1267,6 +1384,15 @@ government_types:
           quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
           citation: 'Iowa Code § 331.201(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1362,6 +1488,15 @@ government_types:
           quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
           citation: 'Iowa Code § 331.201(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1458,6 +1593,15 @@ government_types:
           quote: '3. The term of office of the auditor is four years.'
           citation: 'Iowa Code § 331.501(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_partisan'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1509,6 +1653,15 @@ government_types:
           quote: '4. The term of office of the sheriff is four years.'
           citation: 'Iowa Code § 331.651(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_partisan'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1575,6 +1728,15 @@ government_types:
           quote: '3. The term of office of the treasurer is four years.'
           citation: 'Iowa Code § 331.551(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_partisan'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1626,6 +1788,15 @@ government_types:
           quote: '3. The term of office of the recorder is four years.'
           citation: 'Iowa Code § 331.601(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_partisan'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1677,6 +1848,15 @@ government_types:
           quote: '3. The term of office of the county attorney is four years.'
           citation: 'Iowa Code § 331.751(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_county_partisan'
         track_set: 'ia_county_partisan'
         partisan:

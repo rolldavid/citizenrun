@@ -344,7 +344,7 @@ describe('IN statewide part', () => {
     await eachZone(() => {
       expect(
         rules.certificationDate({ office: office(GOVERNOR), contest: GENERAL_2024 }),
-      ).toBeNull();
+      ).not.toBeNull();
     });
   });
 

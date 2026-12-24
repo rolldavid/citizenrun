@@ -8,6 +8,7 @@ import {
   API_KEY_VARIABLES,
   GITHUB_TOKEN_HOSTS,
   BLOCKED_RETRY_MS,
+  BLOCKED_RETRY_TIERS_MS,
   RATE_LIMIT_RETRY_MS,
   HOST_MIN_GAP_MS,
   blockedRetryMs,
@@ -31,6 +32,7 @@ import {
   readQueue,
   removeFromQueue,
 } from './hosts.ts';
+import type { HostRegistryFile } from './hosts.ts';
 import { EMPTY_RULES, makeFetcher, removeStateDirs, robotsAnswer } from './test-fakes.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -38,37 +40,69 @@ const T0 = Date.parse('2026-11-26T12:00:00.000Z');
 const iso = (ms: number) => new Date(ms).toISOString();
 
 describe('blocked hosts are marked, not evaded', () => {
-  it('a blocked host is skipped for 30 days, then tried once', async () => {
+  it('applies tiered refusal backoff (3d -> 7d -> 14d -> 30d) by consecutive_blocks and resets on ok', async () => {
     const bucket = createMemoryBucket();
     const registry = new HostRegistry(bucket);
     await registry.load();
     expect(registry.isBlocked('a.example.test', T0)).toBe(false);
+    expect(BLOCKED_RETRY_TIERS_MS).toEqual([3 * DAY_MS, 7 * DAY_MS, 14 * DAY_MS, 30 * DAY_MS]);
+
+    // 1st block -> 3 days
     registry.markBlocked('a.example.test', 403, 'challenge', iso(T0));
     await registry.save();
-
     const reloaded = new HostRegistry(bucket);
     await reloaded.load();
     expect(reloaded.blockedHosts()).toEqual(['a.example.test']);
-    expect(reloaded.isBlocked('a.example.test', T0 + 29 * DAY_MS)).toBe(true);
-    expect(reloaded.isBlocked('A.Example.Test', T0 + BLOCKED_RETRY_MS - 1)).toBe(true);
-    // After 30 days one request is allowed; its outcome is recorded.
-    expect(reloaded.isBlocked('a.example.test', T0 + BLOCKED_RETRY_MS)).toBe(false);
-    reloaded.markBlocked('a.example.test', 403, 'challenge', iso(T0 + BLOCKED_RETRY_MS));
-    expect(reloaded.isBlocked('a.example.test', T0 + BLOCKED_RETRY_MS + DAY_MS)).toBe(true);
-    reloaded.markOk('a.example.test', 200, iso(T0 + 61 * DAY_MS));
+    expect(reloaded.entry('a.example.test')?.consecutive_blocks).toBe(1);
+    expect(reloaded.isBlocked('a.example.test', T0 + 3 * DAY_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('A.Example.Test', T0 + 3 * DAY_MS)).toBe(false);
+
+    // 2nd consecutive block -> 7 days
+    const t2 = T0 + 3 * DAY_MS;
+    reloaded.markBlocked('a.example.test', 403, 'challenge', iso(t2));
+    expect(reloaded.entry('a.example.test')?.consecutive_blocks).toBe(2);
+    expect(reloaded.isBlocked('a.example.test', t2 + 7 * DAY_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('a.example.test', t2 + 7 * DAY_MS)).toBe(false);
+
+    // 3rd consecutive block -> 14 days
+    const t3 = t2 + 7 * DAY_MS;
+    reloaded.markBlocked('a.example.test', 403, 'challenge', iso(t3));
+    expect(reloaded.entry('a.example.test')?.consecutive_blocks).toBe(3);
+    expect(reloaded.isBlocked('a.example.test', t3 + 14 * DAY_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('a.example.test', t3 + 14 * DAY_MS)).toBe(false);
+
+    // 4th and subsequent consecutive blocks -> capped at 30 days
+    const t4 = t3 + 14 * DAY_MS;
+    reloaded.markBlocked('a.example.test', 403, 'challenge', iso(t4));
+    expect(reloaded.entry('a.example.test')?.consecutive_blocks).toBe(4);
+    expect(reloaded.isBlocked('a.example.test', t4 + BLOCKED_RETRY_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('a.example.test', t4 + BLOCKED_RETRY_MS)).toBe(false);
+
+    const t5 = t4 + BLOCKED_RETRY_MS;
+    reloaded.markBlocked('a.example.test', 403, 'challenge', iso(t5));
+    expect(reloaded.entry('a.example.test')?.consecutive_blocks).toBe(5);
+    expect(reloaded.isBlocked('a.example.test', t5 + BLOCKED_RETRY_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('a.example.test', t5 + BLOCKED_RETRY_MS)).toBe(false);
+
+    // Clean ok resets the host and restarts tiered backoff at 3 days on a future block.
+    const tOk = t5 + BLOCKED_RETRY_MS;
+    reloaded.markOk('a.example.test', 200, iso(tOk));
     await reloaded.save();
-    expect(reloaded.isBlocked('a.example.test', T0 + 61 * DAY_MS)).toBe(false);
+    expect(reloaded.isBlocked('a.example.test', tOk)).toBe(false);
     const file = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
     expect(file?.['a.example.test']).toEqual({
       status: 'ok',
-      since: iso(T0 + 61 * DAY_MS),
+      since: iso(tOk),
       last_status: 200,
-      last_checked_at: iso(T0 + 61 * DAY_MS),
+      last_checked_at: iso(tOk),
       reason: null,
     });
+    reloaded.markBlocked('a.example.test', 403, 'challenge', iso(tOk + DAY_MS));
+    expect(reloaded.entry('a.example.test')?.consecutive_blocks).toBe(1);
+    expect(reloaded.isBlocked('a.example.test', tOk + 4 * DAY_MS)).toBe(false);
   });
 
-  it('an existing repeated_429 entry lifts after 6 hours while challenge and first_request_403 stay blocked for 30 days', async () => {
+  it('keeps 6h for repeated_429 and starts legacy entries without consecutive_blocks at tier 1 (3d)', async () => {
     const bucket = createMemoryBucket();
     const at = iso(T0);
     await bucket.putJson(
@@ -104,25 +138,28 @@ describe('blocked hosts are marked, not evaded', () => {
     expect(RATE_LIMIT_RETRY_MS).toBe(6 * 60 * 60 * 1000);
     expect(BLOCKED_RETRY_MS).toBe(30 * DAY_MS);
     expect(blockedRetryMs('repeated_429')).toBe(RATE_LIMIT_RETRY_MS);
-    expect(blockedRetryMs('first_request_403')).toBe(BLOCKED_RETRY_MS);
-    expect(blockedRetryMs('challenge')).toBe(BLOCKED_RETRY_MS);
-    expect(blockedRetryMs(null)).toBe(BLOCKED_RETRY_MS);
+    expect(blockedRetryMs('repeated_429', 10)).toBe(RATE_LIMIT_RETRY_MS);
+    expect(blockedRetryMs('first_request_403', 1)).toBe(3 * DAY_MS);
+    expect(blockedRetryMs('challenge', 2)).toBe(7 * DAY_MS);
+    expect(blockedRetryMs('challenge', 3)).toBe(14 * DAY_MS);
+    expect(blockedRetryMs('challenge', 4)).toBe(BLOCKED_RETRY_MS);
+    expect(blockedRetryMs(null, 4)).toBe(BLOCKED_RETRY_MS);
 
     // Just before 6 hours all three are still blocked.
     expect(reloaded.isBlocked('query.wikidata.org', T0 + RATE_LIMIT_RETRY_MS - 1)).toBe(true);
     expect(reloaded.isBlocked('forbidden.example.test', T0 + RATE_LIMIT_RETRY_MS - 1)).toBe(true);
     expect(reloaded.isBlocked('walled.example.test', T0 + RATE_LIMIT_RETRY_MS - 1)).toBe(true);
 
-    // At 6 hours repeated_429 lifts; first_request_403 and challenge stay blocked for 30 days.
+    // At 6 hours repeated_429 lifts; legacy refusal entries stay blocked until 3 days.
     expect(reloaded.isBlocked('query.wikidata.org', T0 + RATE_LIMIT_RETRY_MS)).toBe(false);
     expect(reloaded.isBlocked('QUERY.WIKIDATA.ORG', T0 + RATE_LIMIT_RETRY_MS)).toBe(false);
     expect(reloaded.isBlocked('forbidden.example.test', T0 + RATE_LIMIT_RETRY_MS)).toBe(true);
     expect(reloaded.isBlocked('walled.example.test', T0 + RATE_LIMIT_RETRY_MS)).toBe(true);
 
-    expect(reloaded.isBlocked('forbidden.example.test', T0 + BLOCKED_RETRY_MS - 1)).toBe(true);
-    expect(reloaded.isBlocked('walled.example.test', T0 + BLOCKED_RETRY_MS - 1)).toBe(true);
-    expect(reloaded.isBlocked('forbidden.example.test', T0 + BLOCKED_RETRY_MS)).toBe(false);
-    expect(reloaded.isBlocked('walled.example.test', T0 + BLOCKED_RETRY_MS)).toBe(false);
+    expect(reloaded.isBlocked('forbidden.example.test', T0 + 3 * DAY_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('walled.example.test', T0 + 3 * DAY_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('forbidden.example.test', T0 + 3 * DAY_MS)).toBe(false);
+    expect(reloaded.isBlocked('walled.example.test', T0 + 3 * DAY_MS)).toBe(false);
   });
 
   it('does not persist a signed blob link in the local recovery queue', async () => {
@@ -234,7 +271,7 @@ describe('shared object storage hosts (7.1 rule 5)', () => {
       last_checked_at: at,
       reason,
     });
-    const file = {
+    const file: HostRegistryFile = {
       's3-us-west-2.amazonaws.com': mark('first_request_403'),
       'fixture-bucket.storage.googleapis.com': mark('first_request_403'),
       's3.amazonaws.com': mark('challenge'),

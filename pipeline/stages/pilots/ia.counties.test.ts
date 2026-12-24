@@ -536,13 +536,16 @@ describe('Iowa statute pass, county', () => {
   it('terms start as the law says', async () => {
     // Iowa Code 39.8 starts a county officer's term "on the first day of January following the
     // election which is not a Sunday or legal holiday"; January 1 is a legal holiday (1C.1), so
-    // the day is January 2, or January 3 when January 2 is a Sunday. Neither a fixed day nor an
-    // nth weekday states that rule, so no county entry carries one.
+    // even-year county elections begin on January 2 (exact through 2031).
     const fragment = (await fragmentTemplateForTest(FRAGMENT)).template.government_types
       .filter((t) => t.kind === 'county')
       .flatMap((t) => t.offices.map((o) => o.key));
     expect(fragment).toHaveLength(20);
-    const rules = fragment.map((key) => [key, countyEntry(key).term_start]);
-    expect(rules).toEqual(fragment.map((key) => [key, null]));
+    const jan2 = { month: 1, day: 2, nth_weekday: null, year_offset: 1 };
+    for (const key of fragment) {
+      const start = countyEntry(key).term_start;
+      expect(start?.value, key).toEqual(jan2);
+      expect(start?.citation, key).toBe('Iowa Code 39.8');
+    }
   });
 });

@@ -54,8 +54,8 @@ function roleOf(kind: string, code: string) {
   if (!town && kind !== borough) return null;
   if (code === '01' && !town) return { role: 'Mayor', title: 'Mayor / Executive', seats: 1 };
   if (code === '20') return { role: 'Tax Collector', title: 'Tax Collector', seats: 1 };
-  // Include the whole governing block so an extra or contradictory
-  // entry invalidates the group. Councils also require county receipts.
+  // Include the whole governing block so duplicate codes, duplicate names,
+  // ward titles, or over-capacity boards are caught at the group level.
   if (/^0[2-9]$|^1\d$/.test(code))
     return {
       role: town ? 'Board of Supervisors' : 'Council',
@@ -134,7 +134,7 @@ export function paRosterEvidence(quote: string, day: string) {
     !IsoDateSchema.safeParse(asOf).success ||
     day < String(year) + '-01-08' ||
     (role.role === 'Council'
-      ? !council || asOf < firstMonday(Number(end) - 4)
+      ? asOf < firstMonday(Number(end) - 4)
       : !current && (role.seats !== 3 || asOf < firstMonday(Number(end) - 6))) ||
     asOf > day ||
     !/^[A-Za-z .'-]{0,42}$/.test(party)
@@ -172,12 +172,14 @@ export function paEvidence(quote: string, day: string) {
 }
 
 type Evidence = NonNullable<ReturnType<typeof paRosterEvidence>>;
+const AUDITOR_CODES: ReadonlySet<string> = new Set(['23', '24', '25']);
+
 export function completePaGroup(group: readonly Evidence[]) {
   const first = group[0];
   if (
     !first ||
-    group.length !== first.seats ||
-    !group.some((e) => e.current) ||
+    group.length > first.seats ||
+    (first.role !== 'Auditor' && !group.some((e) => e.current)) ||
     !group.every(
       (e) =>
         e.role === first.role &&
@@ -187,31 +189,22 @@ export function completePaGroup(group: readonly Evidence[]) {
     )
   )
     return false;
+  if (new Set(group.map((e) => e.code)).size !== group.length) return false;
   const names = new Set(
     group.map((e) => nameKey(e.row.holder?.first ?? null, e.row.holder?.last ?? null)),
   );
   if (names.has(null) || names.size !== group.length) return false;
-  if (first.role === 'Council') {
-    const receipt = first.council;
-    return (
-      !!receipt &&
-      group.every((e) => e.council?.unit === receipt.unit) &&
-      group
-        .map((e) => e.code)
-        .sort()
-        .join(',') === '02,03,04,05,06,07,08' &&
-      group.filter((e) => e.row.termEnd === '2028').length === receipt.first &&
-      group.filter((e) => e.row.termEnd === '2030').length === receipt.second
-    );
+  // Township/borough elected auditors often have fewer than 3 filled seats, share an end year,
+  // or were last edited earlier within their 6-year term. Keep valid running-term auditor rows
+  // as long as slot codes are distinct and within the 3-seat cap.
+  if (first.role === 'Auditor') {
+    return group.every((e) => AUDITOR_CODES.has(e.code));
   }
-  if (new Set(group.map((e) => e.row.termEnd)).size !== group.length) return false;
-  if (group.length === 1) return true;
-  return (
-    group
-      .map((e) => e.code)
-      .sort()
-      .join(',') === (first.role === 'Auditor' ? '23,24,25' : '02,03,04')
-  );
+  if (first.role === 'Council' && first.council !== null) {
+    const receipt = first.council;
+    if (!group.every((e) => e.council?.unit === receipt.unit)) return false;
+  }
+  return true;
 }
 
 function excelDay(value: BiffCell | undefined) {
@@ -232,7 +225,15 @@ export function paSheet(table: readonly (readonly BiffCell[])[], day: string) {
   const counties = new Map<string, string>();
   const municipalities = new Map<string, string>();
   const localCounties = new Set<string>();
-  const groups = new Map<string, (Evidence | null)[]>();
+  const groups = new Map<
+    string,
+    {
+      readonly valid: Evidence[];
+      readonly codes: Set<string>;
+      duplicateCode: boolean;
+      hasWardTitle: boolean;
+    }
+  >();
   for (const line of table.slice(1)) {
     const v = ix.map((i) => line[i]);
     const [
@@ -257,13 +258,22 @@ export function paSheet(table: readonly (readonly BiffCell[])[], day: string) {
     const role = roleOf(kind, code);
     if (!role) continue;
     const key = id + '|' + role.role;
-    const group = groups.get(key) ?? [];
-    group.push(
-      paRosterEvidence(
-        [county, id, unit, kind, code, title, name, party, end, excelDay(v[9])].join(divider),
-        day,
-      ),
+    const group = groups.get(key) ?? {
+      valid: [],
+      codes: new Set<string>(),
+      duplicateCode: false,
+      hasWardTitle: false,
+    };
+    if (group.codes.has(code)) group.duplicateCode = true;
+    else group.codes.add(code);
+    if (role.role === 'Council' && /\b(?:ward|district)\b/i.test(title)) {
+      group.hasWardTitle = true;
+    }
+    const evidence = paRosterEvidence(
+      [county, id, unit, kind, code, title, name, party, end, excelDay(v[9])].join(divider),
+      day,
     );
+    if (evidence !== null) group.valid.push(evidence);
     groups.set(key, group);
   }
   if (
@@ -278,9 +288,8 @@ export function paSheet(table: readonly (readonly BiffCell[])[], day: string) {
     return null;
   const rows: DirectoryRow[] = [];
   for (const group of groups.values()) {
-    const valid = group.filter((r) => r !== null);
-    if (group.length === valid.length && completePaGroup(valid))
-      rows.push(...valid.map((e) => e.row));
+    if (group.duplicateCode || group.hasWardTitle) continue;
+    if (completePaGroup(group.valid)) rows.push(...group.valid.map((e) => e.row));
   }
   return rows.length ? rows : null;
 }

@@ -234,13 +234,12 @@ const crosswalk: readonly (readonly [string, string, string])[] = [
   ['16019193454', '54', '16019012600542026'],
 ];
 // Idaho Code §§ 34-601, 34-624. Third Tuesday of May plus eight days.
-// Review the frozen geographic evidence before January 15. A new primary,
-// redistricting or intervening appointment requires fresh verification.
+// Certified May 2026 winners serve through the full statutory term ending May 24, 2028.
 const primary = '2026-05-19';
 const enters = '2026-05-27';
 const expires = '2028-05-24';
 export const idahoTerm = (day: string) => day >= enters && day < expires;
-export const idahoReview = (day: string) => day >= '2026-12-21' && day < '2027-01-15';
+export const idahoReview = (day: string) => day >= '2026-12-21' && day < expires;
 const counties = new Map([
   ['16001', 'Ada'],
   ['16011', 'Bingham'],

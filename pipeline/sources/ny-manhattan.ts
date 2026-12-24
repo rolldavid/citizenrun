@@ -14,7 +14,9 @@ export const MANHATTAN = {
   published,
   county: '36061',
   checkedAt: '2026-12-21T02:45:58.000Z',
-  reviewBy: '2027-02-02',
+  // N.Y. Election Law §§ 2-106(3)-(4), 2-112(1)(b): 2025-2027 committee serves until
+  // the next biennial organizing window opens on September 17, 2027.
+  reviewBy: '2027-09-17',
   layout: '02fe533fcc6e491fa7abf54dd8e9032c5925999d3c5823ed95aa76e12892ac51',
 } as const;
 const positions = new Map<string, number>();

@@ -48,6 +48,8 @@ const { messages, profile } = SELECTORS;
 /** The handles of the two members: B follows A, so A's first message is no request. */
 const A_HANDLE = 'seed_user_12';
 const B_HANDLE = 'seed_user_11';
+/** A seed account with conversations of its own, whose last messages it sent. */
+const INBOX_HANDLE = 'seed_user_01';
 /** Accounts B does not follow and has no seed conversation with; each project uses one of each. */
 const ACCEPTED_POOL = [
   'seed_user_33',
@@ -431,4 +433,20 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
       await member.context.close();
     }
   }
+});
+
+test('a thread is drawn with the code that came with the inbox', async ({ browser }) => {
+  const member = await memberFor(browser, INBOX_HANDLE);
+  const { page } = member;
+  await page.goto('/messages');
+  const row = page.getByTestId(messages.row).first();
+  await expect(row).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  // From here no code arrives: each request for it is left waiting, as on a slow connection. The
+  // field to write in is fetched on its own, after the thread.
+  await page.route('**/*.js', () => undefined);
+  await row.click();
+  await expect(page.getByTestId(messages.thread)).toBeVisible();
+  await expect(page.getByTestId(messages.bubble).first()).toBeVisible();
+  await member.context.close();
 });

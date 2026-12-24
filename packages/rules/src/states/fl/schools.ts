@@ -15,6 +15,7 @@
 // day off a weekend or holiday, so none is rolled (D-330).
 import { chapter99Plan, writeInOfficer } from './chapter99.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { flCountyCertification } from '../statutory-certification.ts';
 import { addDays, novemberElectionDay } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -545,7 +546,6 @@ export const flSchoolsPart: StateRulesPart = {
   contests: ({ office, year }) => contests(office, year),
   // No day is rolled, so the state's holidays are not read (D-330).
   filingTracks: ({ office, contest }) => filingTracks(office, contest),
-  // No canvass section has been read for these offices, so no date is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => flCountyCertification(contest),
   runPlan,
 };

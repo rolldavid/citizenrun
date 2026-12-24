@@ -108,6 +108,7 @@ export const waResults: StateResultsSource = {
   id: SOURCE_ID,
   state: 'WA',
   status: 'export',
+  resolver: 'inventory',
   parserVersion: 1,
 
   listDates(): Promise<readonly string[] | null> {

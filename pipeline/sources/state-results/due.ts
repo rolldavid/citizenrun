@@ -1,8 +1,7 @@
-// When a results host may be asked (PIPE-results-state; D-331 as D-945 amends it): never on
-// election night, never before 06:00 local on the day after, and only for elections 1 to 45 days
-// past; a host whose terms allow reading live returns also from its state's poll-closing hour.
-// History mode (`--from <year>`) asks for every archived election from that year on, under the
-// same night and morning rules.
+// When a results host may be asked: never on election night, never before 06:00 local on the day
+// after, and only for elections 1 to 60 days past; a host whose terms allow reading live returns
+// also from its state's poll-closing hour. History mode (`--from <year>`) asks for every archived
+// election from that year on, under the same night and morning rules.
 import { addDays, toDayNumber } from '@citizenrun/rules';
 
 /** The first local minute a results host may be asked on the day after an election. */
@@ -10,7 +9,7 @@ const MORNING_MINUTES = 6 * 60;
 /** Election night starts at 17:00 local on the election date. */
 const EVENING_MINUTES = 17 * 60;
 /** The oldest election, in days before local today, that is still due. */
-export const DUE_DAYS = 45;
+export const DUE_DAYS = 60;
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -57,9 +56,9 @@ function minutesOf(time: string | null | undefined): number | null {
 }
 
 /**
- * Dates d with 1 <= (local today - d) <= 45 days, except d = local today - 1 while local time is
- * before 06:00. With `electionNight` (the source's `election_night_reads`, D-945) the election
- * date itself is due from `pollsCloseLocal` on, through the night.
+ * Dates d with 1 <= (local today - d) <= 60 days, except d = local today - 1 while local time is
+ * before 06:00. With `electionNight` the election date itself is due from `pollsCloseLocal` on,
+ * through the night.
  */
 export function dueElectionDates(input: {
   readonly electionDates: readonly string[];

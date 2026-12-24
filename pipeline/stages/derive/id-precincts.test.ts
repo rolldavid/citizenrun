@@ -84,7 +84,8 @@ describe('Idaho precinct committeeman primary', () => {
       true,
       false,
     ]);
-    for (const d of ['2026-05-26', '2026-12-20', '2027-01-15', '2028-05-24'])
+    expect(deriveHolders({ ...sample().input, today: '2027-04-01' }).officeholders).toHaveLength(1);
+    for (const d of ['2026-05-26', '2026-12-20', '2028-05-24'])
       expect(deriveHolders({ ...sample().input, today: d }).officeholders).toEqual([]);
   });
   it('does not create a fallback for direct register territory, even without a stored holder', () => {

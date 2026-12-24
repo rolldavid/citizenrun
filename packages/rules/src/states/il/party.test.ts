@@ -9,7 +9,9 @@ import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import { ilBaseRules } from './base.ts';
 import {
+  IL_PARTY_COUNTY_CHAIR,
   IL_PARTY_KEY_CYCLES,
+  IL_PARTY_NO_FILING,
   IL_PARTY_WARD_TOWNSHIP,
   WARD_OR_TOWNSHIP_KEY,
   ilPartyPart,
@@ -83,17 +85,34 @@ describe('Illinois party part', () => {
   it('ids carry the family prefix', () => {
     // The pipeline's family test checks that data/templates/il/party.yaml names each id.
     expect(ilPartyPart.family).toBe('party');
-    expect([...ilPartyPart.schedules, ...ilPartyPart.trackSets]).toEqual([IL_PARTY_WARD_TOWNSHIP]);
+    expect([...ilPartyPart.schedules, ...ilPartyPart.trackSets]).toEqual([
+      IL_PARTY_WARD_TOWNSHIP,
+      IL_PARTY_COUNTY_CHAIR,
+      IL_PARTY_NO_FILING,
+    ]);
     for (const id of [...ilPartyPart.schedules, ...ilPartyPart.trackSets]) {
       expect(id.startsWith('il_party_')).toBe(true);
     }
-    // No id of the part is one the base module already exports; the fixtures run on each.
+    // No id of the part is one the base module already exports; primary-ballot schedules have fixture contests.
     for (const id of ilPartyPart.schedules) {
       expect(ilBaseRules.schedules).not.toContain(id);
-      expect(IL_PARTY_FIXTURES.some((f) => f.contests.some((c) => c.office.schedule === id))).toBe(
-        true,
-      );
     }
+    expect(
+      IL_PARTY_FIXTURES.some((f) =>
+        f.contests.some((c) => c.office.schedule === IL_PARTY_WARD_TOWNSHIP),
+      ),
+    ).toBe(true);
+    expect(
+      partRules.contests({
+        office: {
+          ...cookOffice,
+          templateKey: 'county-chair',
+          schedule: IL_PARTY_COUNTY_CHAIR,
+          trackSet: IL_PARTY_NO_FILING,
+        },
+        year: 2026,
+      }),
+    ).toEqual([]);
   });
 
   it('one track of each kind', () => {

@@ -352,6 +352,8 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       const holders = deriveHolders({
         ...(idaho ? { idaho } : {}),
         today: ctx.today,
+        state,
+        elections,
         offices,
         termStarts,
         results,

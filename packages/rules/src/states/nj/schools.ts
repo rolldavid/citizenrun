@@ -7,6 +7,7 @@ import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import { daysBefore, nthWeekdayOfMonth, TUESDAY } from '../../dates.ts';
 import { NJ_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { njLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -204,8 +205,6 @@ export const njSchoolsPart: StateRulesPart = {
     return annualContests(year);
   },
   filingTracks: ({ office, contest }) => tracksFor(office, contest),
-  // The county board of canvassers meets 15 days after the election (19:19-1), but no section
-  // read dates the certification itself: no computable date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => njLocalCertification(contest),
   runPlan: boardRunPlan,
 };

@@ -361,6 +361,6 @@ describe('Oregon courts part', () => {
         contest: { date: '2020-05-19', kind: 'primary', party: null },
       }),
     ).toEqual([]);
-    expect(rules.certificationDate({ office: justice, contest: PRIMARY_2026 })).toBeNull();
+    expect(rules.certificationDate({ office: justice, contest: PRIMARY_2026 })).not.toBeNull();
   });
 });

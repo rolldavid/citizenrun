@@ -53,9 +53,9 @@ describe('resultsDue', () => {
     // Once the newest export carries the certified label the daily run stops.
     const certified = state({ certifiedSeen: new Map([[ELECTION, true]]) });
     expect(plan('2027-11-12T14:37:00.000Z', [certified])).toEqual([]);
-    // 45 days past is still due; 46 is not.
-    expect(plan('2027-12-17T14:37:00.000Z')).toEqual([{ state: 'WA', mode: 'canvass' }]);
-    expect(plan('2027-12-18T14:37:00.000Z')).toEqual([]);
+    // 60 days past is still due; 61 is not.
+    expect(plan('2028-01-01T14:37:00.000Z')).toEqual([{ state: 'WA', mode: 'canvass' }]);
+    expect(plan('2028-01-02T14:37:00.000Z')).toEqual([]);
   });
 
   it('weekly on Mondays otherwise', () => {

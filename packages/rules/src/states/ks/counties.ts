@@ -6,6 +6,7 @@
 // schedule gives every even year's days; which of those years an office is elected in follows
 // from its template's stagger group (PIPE-expand step 8).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { ksCountyCertification } from '../statutory-certification.ts';
 import {
   TUESDAY,
   addDays,
@@ -317,8 +318,8 @@ function filingTracks(
  * election officer may move the canvass to any business day up to the thirteenth day (25-3104),
  * so the code gives no computable date (D-322).
  */
-function certificationDate(): Computed<IsoDate> | null {
-  return null;
+function certificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  return ksCountyCertification(contest);
 }
 
 // The run plan (PIPE-runplan-format): the generic steps with their generic `when`, anchor and form
@@ -410,6 +411,6 @@ export const ksCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: KS_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  certificationDate: () => certificationDate(),
+  certificationDate: ({ contest }) => certificationDate(contest),
   runPlan,
 };

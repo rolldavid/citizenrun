@@ -24,9 +24,12 @@ import type { EnhancedVotingSite } from '../enhanced-voting.ts';
 import { downloadExport } from './store.ts';
 import {
   ContestAccumulator,
+  cleanCell,
   countCell,
   decodeText,
   fetchPage,
+  parseSeatCountFromTitle,
+  parseVoteForInstruction,
   sortTallies,
   withZip,
 } from './read.ts';
@@ -36,7 +39,27 @@ import type { ContestTally, StateResultsSource, StoredExport } from './types.ts'
 export const SOURCE_IDS = ['clarity-enr'] as const;
 
 export const CLARITY_HOST = 'results.enr.clarityelections.com';
+/** Official county and state hosts serving Clarity ENR under their own domains. */
+export const CLARITY_CUSTOM_HOSTS: ReadonlySet<string> = new Set([
+  'www.dupageresults.gov',
+  'dupageresults.gov',
+  'www.enr-scvotes.org',
+  'enr-scvotes.org',
+  'electionresults.iowa.gov',
+]);
 export const CLARITY_ELECTIONS_FILE = 'clarity-elections.yaml';
+
+/** True when `host` is Clarity's own host or a valid county/state custom Clarity host. */
+export function isClarityHost(host: string): boolean {
+  const lower = host.toLowerCase();
+  return (
+    lower === CLARITY_HOST ||
+    lower.endsWith('.clarityelections.com') ||
+    CLARITY_CUSTOM_HOSTS.has(lower) ||
+    lower.endsWith('.gov') ||
+    lower.endsWith('.us')
+  );
+}
 /** The one file of the detail archive the parser reads. */
 export const DETAIL_XML = 'detail.xml';
 
@@ -72,18 +95,46 @@ export type ClarityElection = z.infer<typeof ClarityElectionSchema>;
 const SITE_PATH = /^\/([A-Z]{2})\/(?:([A-Za-z][A-Za-z0-9_.-]{0,60})\/)?(\d{1,9})\/$/u;
 
 function sitePath(siteUrl: string): RegExpExecArray | null {
-  const url = new URL(siteUrl);
-  if (url.host !== CLARITY_HOST || url.search !== '' || url.hash !== '') return null;
+  let url: URL;
+  try {
+    url = new URL(siteUrl);
+  } catch {
+    return null;
+  }
+  if (
+    (url.protocol !== 'https:' && url.protocol !== 'http:') ||
+    !isClarityHost(url.hostname) ||
+    url.search !== '' ||
+    url.hash !== ''
+  ) {
+    return null;
+  }
   return SITE_PATH.exec(url.pathname);
 }
 
-/** True when the entry's site is on Clarity's host (else it is an Enhanced Voting site). */
+/** True when the entry's site is a Clarity site (on Clarity's host or a valid county/state Clarity host). */
 export function isClaritySite(siteUrl: string): boolean {
+  return sitePath(siteUrl) !== null;
+}
+
+/**
+ * Extracts the county name from a Clarity county site or stored export URL
+ * (`/<ST>/<County>/<election id>/...`), converting underscores to spaces; null for statewide URLs.
+ */
+export function clarityCountyFromUrl(url: string): string | null {
+  let parsed: URL;
   try {
-    return new URL(siteUrl).host === CLARITY_HOST;
+    parsed = new URL(url);
   } catch {
-    return false;
+    return null;
   }
+  if (!isClarityHost(parsed.hostname)) return null;
+  const match = /^\/[A-Z]{2}\/([A-Za-z][A-Za-z0-9_.-]{0,60})\/\d{1,9}(?:\/|$)/u.exec(
+    parsed.pathname,
+  );
+  if (match === null) return null;
+  const county = (match[1] ?? '').replaceAll('_', ' ').trim();
+  return county === '' ? null : county;
 }
 
 /** One election site whichever host serves it: an Enhanced Voting election by its client and election. */
@@ -243,6 +294,11 @@ function withChoiceParty(tally: ContestTally): ContestTally {
   return labelled.length === 1 && one !== undefined ? { ...tally, partyText: one[0] } : tally;
 }
 
+export type ClarityParseOptions = {
+  /** Called with the count of empty-named contest rows skipped rather than failing the whole file. */
+  readonly onSkippedEmpty?: (count: number) => void;
+};
+
 /**
  * The tallies of one Clarity `detail.xml`. A candidate's votes are its `Choice`'s `totalVotes` alone,
  * never the sum of its `VoteType` children as well. A statewide file (with `ElectionVoterTurnout`)
@@ -254,6 +310,7 @@ export function parseClarityDetailXml(
   raw: Uint8Array,
   scope?: ClarityScope,
   source: string = SOURCE_FOR_ERRORS,
+  options?: ClarityParseOptions,
 ): readonly ContestTally[] {
   let doc: unknown;
   try {
@@ -276,12 +333,16 @@ export function parseClarityDetailXml(
   }
   const electionLabel = textOf(root['ElectionName']);
   const tallies: ContestTally[] = [];
+  let skippedEmpty = 0;
   for (const contest of nodes(root['Contest'])) {
     const contestName = (attr(contest, 'text') ?? '').trim().replace(/\s+/gu, ' ');
     if (contestName === '') {
-      throw new ResultsFormatError(source, 'a contest has no name');
+      skippedEmpty += 1;
+      continue;
     }
-    const voteFor = countCell(source, attr(contest, 'voteFor'));
+    const rawVoteFor = countCell(source, attr(contest, 'voteFor'));
+    const voteFor =
+      rawVoteFor !== null && rawVoteFor > 0 ? rawVoteFor : parseSeatCountFromTitle(contestName);
     const partyMatch = CONTEST_PARTY.exec(contestName);
     const trailingParty = partyMatch?.[1] ?? partyMatch?.[2] ?? null;
     const leadingParty =
@@ -326,11 +387,14 @@ export function parseClarityDetailXml(
     }
     tallies.push(withChoiceParty(accumulator.tally(source, jurisdiction)));
   }
+  if (skippedEmpty > 0) {
+    options?.onSkippedEmpty?.(skippedEmpty);
+  }
   return sortTallies(tallies);
 }
 
 const ClaritySummaryContestSchema = z.object({
-  C: z.string(),
+  C: z.string().nullable().optional(),
   VF: z.union([z.number(), z.string()]).nullable().optional(),
   CH: z.array(z.string()),
   P: z.array(z.string().nullable().optional()).optional(),
@@ -342,6 +406,26 @@ const ClaritySummaryPayloadSchema = z.union([
   z.object({ Contests: z.array(ClaritySummaryContestSchema) }),
 ]);
 
+function parseSummaryVoteFor(
+  source: string,
+  raw: number | string | null | undefined,
+  contestName: string,
+): number | null {
+  if (raw !== undefined && raw !== null) {
+    const cleaned = cleanCell(String(raw));
+    if (cleaned !== '') {
+      if (/^-?\d{1,12}$/u.test(cleaned)) {
+        const n = countCell(source, cleaned);
+        if (n !== null && n > 0) return n;
+      } else {
+        const parsed = parseVoteForInstruction(cleaned);
+        if (parsed !== null && parsed > 0) return parsed;
+      }
+    }
+  }
+  return parseSeatCountFromTitle(contestName);
+}
+
 /**
  * The tallies of one Clarity `json/en/summary.json` (array of contests) or `json/sum.json`
  * (`{ Contests: [...] }`), used when a site publishes no `reports/detailxml.zip`.
@@ -350,6 +434,8 @@ export function parseClaritySummaryJson(
   raw: Uint8Array,
   source: string = SOURCE_FOR_ERRORS,
   electionLabel: string | null = null,
+  jurisdiction: string | null = null,
+  options?: ClarityParseOptions,
 ): readonly ContestTally[] {
   let parsed: unknown;
   try {
@@ -363,18 +449,17 @@ export function parseClaritySummaryJson(
   }
   const contests = Array.isArray(checked.data) ? checked.data : checked.data.Contests;
   const tallies: ContestTally[] = [];
+  let skippedEmpty = 0;
   for (const contest of contests) {
-    const contestName = contest.C.trim().replace(/\s+/gu, ' ');
+    const contestName = (contest.C ?? '').trim().replace(/\s+/gu, ' ');
     if (contestName === '') {
-      throw new ResultsFormatError(source, 'a contest has no name');
+      skippedEmpty += 1;
+      continue;
     }
     if (contest.CH.length !== contest.V.length) {
       throw new ResultsFormatError(source, 'a contest choice count disagrees with its vote count');
     }
-    const voteFor =
-      contest.VF === undefined || contest.VF === null
-        ? null
-        : countCell(source, String(contest.VF));
+    const voteFor = parseSummaryVoteFor(source, contest.VF, contestName);
     const partyMatch = CONTEST_PARTY.exec(contestName);
     const trailingParty = partyMatch?.[1] ?? partyMatch?.[2] ?? null;
     const leadingParty =
@@ -403,7 +488,10 @@ export function parseClaritySummaryJson(
         magnitude: voteFor,
       });
     }
-    tallies.push(withChoiceParty(accumulator.tally(source, null)));
+    tallies.push(withChoiceParty(accumulator.tally(source, jurisdiction)));
+  }
+  if (skippedEmpty > 0) {
+    options?.onSkippedEmpty?.(skippedEmpty);
   }
   return sortTallies(tallies);
 }
@@ -436,9 +524,9 @@ function stateOfCode(code: string | undefined): StateCode | null {
   return upper !== undefined && STATES.has(upper) ? (upper as StateCode) : null;
 }
 
-/** `/<ST>/<County>/<election id>/<version>/reports/detailxml.zip`: a county site's stored export. */
+/** `/<ST>/<County>/<election id>/<version>/(reports/detailxml.zip|json/.../summary.json|json/sum.json)`: a county site's stored export. */
 const COUNTY_EXPORT_PATH =
-  /^\/([A-Z]{2})\/[A-Za-z][A-Za-z0-9_.-]{0,60}\/\d{1,9}\/\d{1,12}\/reports\/detailxml\.zip$/u;
+  /^\/([A-Z]{2})\/[A-Za-z][A-Za-z0-9_.-]{0,60}\/\d{1,9}\/\d{1,12}\/(?:reports\/detailxml\.zip|json\/(?:en\/summary|sum)\.json)$/u;
 
 /** The state a stored county export's URL names (its site's path); null for any other URL. */
 export function clarityExportState(url: string): StateCode | null {
@@ -448,7 +536,7 @@ export function clarityExportState(url: string): StateCode | null {
   } catch {
     return null;
   }
-  if (parsed.host !== CLARITY_HOST) return null;
+  if (!isClarityHost(parsed.hostname)) return null;
   return stateOfCode(COUNTY_EXPORT_PATH.exec(parsed.pathname)?.[1]);
 }
 
@@ -490,7 +578,8 @@ export function claritySource(
     severalPerDate: scope === 'county',
     // 2: a county site's party code ending a primary contest's name is the contest's party.
     // 3: a primary contest naming no party takes its candidates' one party code.
-    parserVersion: 3,
+    // 4: preserve county on summary JSON, skip empty contest names, and parse -1 voteFor from titles.
+    parserVersion: 4,
 
     async listDates(): Promise<readonly string[] | null> {
       // The listed elections, not the host's own indexes: no request.
@@ -533,6 +622,20 @@ export function claritySource(
       const trimmed = decodeText(raw).trimStart();
       if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
         return Promise.resolve().then(() => parseClaritySummaryJson(raw, id));
+      }
+      return withZip(id, raw, async (zip) => {
+        if (!zip.names.includes(DETAIL_XML)) {
+          throw new ResultsFormatError(id, 'the archive holds no detail.xml');
+        }
+        return parseClarityDetailXml(await zip.read(DETAIL_XML), scope, id);
+      });
+    },
+
+    parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
+      const trimmed = decodeText(raw).trimStart();
+      if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        const county = scope === 'county' ? clarityCountyFromUrl(stored.url) : null;
+        return Promise.resolve().then(() => parseClaritySummaryJson(raw, id, null, county));
       }
       return withZip(id, raw, async (zip) => {
         if (!zip.names.includes(DETAIL_XML)) {
@@ -631,7 +734,7 @@ export function enhancedVotingSource(
     // The answer's own official flag says whether it is certified; no label is read.
     certifiedLabel: null,
     severalPerDate: true,
-    parserVersion: 1,
+    parserVersion: 2,
 
     async listDates(): Promise<readonly string[] | null> {
       return [...new Set((await listed()).map(({ entry }) => entry.election_date))].sort();

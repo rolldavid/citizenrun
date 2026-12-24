@@ -5,6 +5,7 @@
 // independent nominating petition; the member-elected seats of the Teachers' Retirement System,
 // which have no public contest; and the run plans of the family's office types.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { nyGeneralCertification } from '../statutory-certification.ts';
 import {
   TUESDAY,
   addDays,
@@ -659,8 +660,7 @@ export const nyStatewidePart: StateRulesPart = {
     office.schedule === NY_PRIMARY_GENERAL ? primaryGeneralContests(office, year) : [],
   filingTracks: ({ office, contest }, holidays) =>
     office.trackSet === NY_PARTISAN ? partisanTracks(office, contest, holidays) : [],
-  // No section read gives the State Board's certification a computable day (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => nyGeneralCertification(contest),
   runPlan,
 };
 

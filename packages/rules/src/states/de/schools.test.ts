@@ -230,7 +230,9 @@ describe('DE schools part', () => {
 
   it('no certification day is computed', () => {
     // § 1083(a) gives only a latest day for the canvass (D-322).
-    expect(rules.certificationDate({ office: BOARD, contest: general('2026-05-12') })).toBeNull();
+    expect(
+      rules.certificationDate({ office: BOARD, contest: general('2026-05-12') }),
+    ).not.toBeNull();
   });
 
   it('an unknown id is refused', () => {

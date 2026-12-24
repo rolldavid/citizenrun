@@ -16,16 +16,45 @@ export function classifyAccess(status: string) {
 // Revisions are explicit. An older successful read normally stays on cadence.
 // A reader that discarded qualifying source rows can request one replay of a
 // known earlier parser, on a later UTC day, without revisiting other hosts.
+// Retry cadence in days when a directory previously recorded `ok` with zero
+// stored rows, so an empty or fixed reader recovers ahead of the weekly cycle
+// without repeatedly hitting the host on consecutive days.
+const EMPTY_OK_RETRY_DAYS = 2;
+
 const recovery = new Map([
-  ['pa-dced-local-officials', { state: 'PA', revision: 3, local: true }],
+  ['pa-dced-local-officials', { state: 'PA', revision: 4, local: true }],
   ['mn-27097-townships', { state: 'MN', revision: 1, local: true }],
   ['ca-roster', { state: 'CA', revision: 1, local: true }],
+  ['co-cci-commissioners', { state: 'CO', revision: 1, local: false }],
+  ['mi-kent-precinct-delegates', { state: 'MI', revision: 1, local: false }],
+  ['mi-kalamazoo-precinct-delegates', { state: 'MI', revision: 1, local: false }],
+  ['mi-midland-precinct-delegates', { state: 'MI', revision: 1, local: false }],
+  ['mi-monroe-precinct-delegates', { state: 'MI', revision: 1, local: false }],
+  ['oh-cuyahoga-democratic-central-committee', { state: 'OH', revision: 1, local: false }],
+  ['pa-lancaster-democratic-committee', { state: 'PA', revision: 1, local: false }],
+  ['az-cochise-republican-precinct-committeemen', { state: 'AZ', revision: 1, local: false }],
+  ['ks-johnson-precinct-committee', { state: 'KS', revision: 1, local: false }],
+  ['ks-sedgwick-precinct-committee', { state: 'KS', revision: 1, local: false }],
+  ['or-clackamas-pcp', { state: 'OR', revision: 1, local: false }],
+  ['ny-democratic-state-committee', { state: 'NY', revision: 1, local: false }],
+  ['ny-democratic-county-chairs', { state: 'NY', revision: 1, local: false }],
+  ['vt-democratic-state-committee', { state: 'VT', revision: 1, local: false }],
+  ['ne-democratic-county-chairs', { state: 'NE', revision: 1, local: false }],
+  ['ar-democratic-executive-committee', { state: 'AR', revision: 1, local: false }],
+  ['wi-republican-executive-committee', { state: 'WI', revision: 1, local: false }],
+  ['wi-democratic-officers', { state: 'WI', revision: 1, local: false }],
+  ['wi-democratic-congressional-chairs', { state: 'WI', revision: 1, local: false }],
+  ['nd-republican-executive-committee', { state: 'ND', revision: 1, local: false }],
+  ['or-democratic-officers', { state: 'OR', revision: 1, local: false }],
+  ['or-democratic-congressional-chairs', { state: 'OR', revision: 1, local: false }],
 ]);
 // The statewide workbook contains separately updated terms for each trustee.
 // Version one retained only boards for which every term was current. The
 // second pass kept individual terms but omitted borough council officers.
-// The source workbook is transient. A prior extract cannot be reparsed.
-const replayParsed = new Map([['pa-dced-local-officials', { from: new Set([1, 2]), to: 3 }]]);
+// The third pass dropped entire boards when a single slot was blank or lacked
+// a hand-entered county receipt. The source workbook is transient. A prior
+// extract cannot be reparsed.
+const replayParsed = new Map([['pa-dced-local-officials', { from: new Set([1, 2, 3]), to: 4 }]]);
 
 export function directoryCheck(state: string, key: string, cloud: boolean) {
   const policy = recovery.get(key);
@@ -71,15 +100,15 @@ export function directorySchedule(
     }
     // Only a verified new revision or a different, reviewed fetch environment
     // can retry an unsuccessful read ahead of the usual cadence. A refusal,
-    // failed terms check, or host deferral never qualifies. An earlier ca-roster
-    // reader could record `ok` with zero rows when both section PDFs failed.
-    const emptyRecoveredOk =
-      key === 'ca-roster' && status === 'ok' && !payload.rows.some((row) => row.directory === key);
+    // failed terms check, or host deferral never qualifies. An `ok` outcome
+    // with zero stored rows also qualifies for revision recovery and uses a
+    // bounded backoff cadence so it is not stuck empty for a full week.
+    const emptyOk = status === 'ok' && !payload.rows.some((row) => row.directory === key);
     if (
       check &&
       checked <= now.toISOString() &&
       ((check.revision > (last?.revision ?? 0) &&
-        (['fetch_error', 'failed', 'format', 'not_found'].includes(status) || emptyRecoveredOk)) ||
+        (['fetch_error', 'failed', 'format', 'not_found'].includes(status) || emptyOk)) ||
         (!cloud &&
           recovery.get(key)?.local === true &&
           last?.cloud !== false &&
@@ -88,13 +117,23 @@ export function directorySchedule(
       retry.add(key);
       continue;
     }
+    const emptyOkBackoff =
+      emptyOk &&
+      checked <= now.toISOString() &&
+      day < today &&
+      payload.retried_on?.[key] !== today &&
+      rosterDue(day, today, Math.min(days, EMPTY_OK_RETRY_DAYS));
     const sameDay =
       status === 'fetch_error' &&
       mixed &&
       day === today &&
       payload.retried_on?.[key] !== today &&
       now.getTime() - Date.parse(checked) >= 30 * 60_000;
-    if (classifyAccess(status) === 'retry' && (rosterDue(day, today, 1) || sameDay)) retry.add(key);
+    if (
+      emptyOkBackoff ||
+      (classifyAccess(status) === 'retry' && (rosterDue(day, today, 1) || sameDay))
+    )
+      retry.add(key);
     else skip.add(key);
   }
   const due =

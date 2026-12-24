@@ -158,7 +158,7 @@ describe('NJ special-district rules', () => {
   it('no certification date is computed', () => {
     expect(
       rules.certificationDate({ office: COMMISSIONER, contest: general('2026-02-21') }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

@@ -123,6 +123,17 @@ government_types:
           quote: 'Effective January 1, 1964, there shall be a sheriff, coroner, assessor, tax collector and surveyor for each county to be selected as elsewhere provided herein, who shall hold their office for four years and who shall be eligible to immediately succeed themselves in office,'
           citation: 'Miss. Const. art. 5, § 135'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://extension.msstate.edu/sites/default/files/publications/P3221_web.pdf'
+          quote: 'The term of office of the sheriff starts on the first Monday of January after the election.'
+          citation: 'Miss. Code Ann. § 25-1-5'
         schedule: 'ms_county_general'
         track_set: 'ms_county_partisan'
         partisan:

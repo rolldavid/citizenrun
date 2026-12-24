@@ -11,6 +11,7 @@
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import { NJ_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { njLocalCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   SUNDAY,
@@ -492,7 +493,6 @@ export const njMunicipalPart: StateRulesPart = {
   runPlanOfficeTypes: [...NJ_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,
-  // The canvass sections (19:20) were not read for a computable day: no date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => njLocalCertification(contest),
   runPlan,
 };

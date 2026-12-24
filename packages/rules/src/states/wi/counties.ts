@@ -20,6 +20,7 @@
 // - wi_county_partisan: party nomination papers (8.15(1)) and independent nomination papers
 //   (8.20(8)(a)), with the signature ranges of 8.15(6).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { wiCountyCertification } from '../statutory-certification.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import type { KeyCycleLike } from '../../cycles.ts';
 import {
@@ -501,7 +502,7 @@ const STATE_CANVASS = cite(
 
 function certificationDate(office: OfficeRef, contest: ContestRef): Computed<IsoDate> | null {
   if (office.officeTypeId !== 'district-attorney') {
-    return null;
+    return wiCountyCertification(contest);
   }
   if (contest.kind === 'primary') {
     return computed(addDays(firstWeekdayAfter(contest.date, WEDNESDAY), 14), STATE_CANVASS);

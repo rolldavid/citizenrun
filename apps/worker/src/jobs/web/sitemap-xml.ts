@@ -5,11 +5,11 @@ import { gzipSync } from 'node:zlib';
 /** The most URLs one urlset may hold (sitemaps.org 0.9). */
 export const SITEMAP_PART_URLS = 50_000;
 
-/** One page address and the UTC date it last changed, `YYYY-MM-DD`. */
-export type SitemapEntry = { loc: string; lastmod: string };
+/** One page address and the UTC date it last changed, `YYYY-MM-DD`; null when no date is known. */
+export type SitemapEntry = { loc: string; lastmod: string | null };
 
 /** The kinds of part the job writes. */
-export type SitemapKind = 'offices' | 'people';
+export type SitemapKind = 'offices' | 'people' | 'records';
 
 /** The folder of the media bucket that holds the index and its parts. */
 export const SITEMAP_PREFIX = 'sitemaps/';
@@ -18,7 +18,7 @@ export const SITEMAP_PREFIX = 'sitemaps/';
 export const SITEMAP_INDEX_KEY = `${SITEMAP_PREFIX}sitemap.xml`;
 
 /** The name of a part, after the folder. */
-export const SITEMAP_PART_NAME = /^(offices|people)-\d{4}\.xml\.gz$/;
+export const SITEMAP_PART_NAME = /^(offices|people|records)-\d{4}\.xml\.gz$/;
 
 const DECLARATION = '<?xml version="1.0" encoding="UTF-8"?>\n';
 const NAMESPACE = 'http://www.sitemaps.org/schemas/sitemap/0.9';
@@ -39,12 +39,12 @@ export function escapeXml(text: string): string {
     .replaceAll("'", '&apos;');
 }
 
-/** A urlset with one `<url>` line per entry. */
+/** A urlset with one `<url>` line per entry; an entry with no date has no `<lastmod>`. */
 export function urlsetXml(entries: readonly SitemapEntry[]): string {
-  const lines = entries.map(
-    (entry) =>
-      `<url><loc>${escapeXml(entry.loc)}</loc><lastmod>${escapeXml(entry.lastmod)}</lastmod></url>\n`,
-  );
+  const lines = entries.map(({ loc, lastmod }) => {
+    const changed = lastmod === null ? '' : `<lastmod>${escapeXml(lastmod)}</lastmod>`;
+    return `<url><loc>${escapeXml(loc)}</loc>${changed}</url>\n`;
+  });
   return `${DECLARATION}<urlset xmlns="${NAMESPACE}">\n${lines.join('')}</urlset>\n`;
 }
 

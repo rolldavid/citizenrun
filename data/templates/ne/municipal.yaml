@@ -706,6 +706,17 @@ government_types:
           quote: Except for officers first appointed after the county has adopted township organization, the term of each officer shall be four years or until his or her successor is elected and qualified.
           citation: Neb. Rev. Stat. 32-530
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'thu'
+            year_offset: 1
+          source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+          quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+          citation: 'Neb. Const. art. XVII, sec. 5'
         schedule: ne_muni_township
         track_set: ne_muni_general_filing
         partisan:

@@ -326,7 +326,7 @@ describe('Missouri counties family rules', () => {
     );
     expect(
       rules.certificationDate({ office: office(SHERIFF, 'cert'), contest: GENERAL_2026 }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('no computed 2028 date in a fixture', () => {

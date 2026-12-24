@@ -15,6 +15,8 @@ const ELECTION_CODE_7_8 = `${ILCS}001000050K7-8.htm`;
 const PA_102_15 = 'https://ilga.gov/Documents/legislation/publicacts/102/102-0015.htm';
 
 export const IL_PARTY_WARD_TOWNSHIP = 'il_party_ward_township';
+export const IL_PARTY_COUNTY_CHAIR = 'il_party_county_chair';
+export const IL_PARTY_NO_FILING = 'il_party_no_filing';
 
 /** The template key whose years the schedule gives (D-894). */
 export const WARD_OR_TOWNSHIP_KEY = 'ward-or-township-committeeperson';
@@ -95,6 +97,10 @@ function onCycle(cycle: Cycle, year: number): boolean {
 }
 
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
+  if (office.schedule === IL_PARTY_COUNTY_CHAIR) {
+    assertServed(year);
+    return [];
+  }
   if (office.schedule !== IL_PARTY_WARD_TOWNSHIP) {
     throw new RangeError(`IL party: unknown schedule ${office.schedule}`);
   }
@@ -117,11 +123,10 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
 
 export const ilPartyPart: StateRulesPart = {
   family: 'party',
-  schedules: [IL_PARTY_WARD_TOWNSHIP],
-  trackSets: [],
+  schedules: [IL_PARTY_WARD_TOWNSHIP, IL_PARTY_COUNTY_CHAIR],
+  trackSets: [IL_PARTY_NO_FILING],
   runPlanOfficeTypes: [],
   contests: ({ office, year }) => contests(office, year),
-  // The part names no track set: the base module's `il_precinct_committee` gives the tracks.
   filingTracks: () => [],
   // A primary's canvass has no day the code fixes (10 ILCS 5/7-56), as the base module says.
   certificationDate: () => null,

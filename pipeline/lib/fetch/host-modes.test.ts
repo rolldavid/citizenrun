@@ -33,6 +33,7 @@ describe('host modes (PIPE-host-registry)', () => {
       last_result: 'challenge',
       last_checked_at: T2,
       since: T2,
+      next_probe_at: '2026-12-22T02:37:00.000Z',
     });
     await recordHostResult(bucket, HOST, 'ok', T3);
     expect((await readHostModes(bucket))[HOST]).toMatchObject({
@@ -41,7 +42,11 @@ describe('host modes (PIPE-host-registry)', () => {
       last_result: 'ok',
       last_checked_at: T3,
       since: T2,
+      next_probe_at: '2026-12-22T02:37:00.000Z',
     });
+    // A clean ok after the 14-day next_probe_at clears the browser-local entry completely.
+    await recordHostResult(bucket, HOST, 'ok', '2026-12-22T02:37:00.000Z');
+    expect((await readHostModes(bucket))[HOST]).toBeUndefined();
   });
 
   it('an ok between two challenges keeps the host browser', async () => {

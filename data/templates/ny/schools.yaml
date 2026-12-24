@@ -621,6 +621,15 @@ government_types:
           quote: 'b. Syracuse: Four Years;'
           citation: 'N.Y. Educ. Law § 2553(4)(b)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         schedule: 'ny_school_large_city'
         track_set: 'ny_school_large_city'
         # No section read says whether Syracuse's candidates run on party lines.
