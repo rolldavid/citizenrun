@@ -37,6 +37,7 @@ export const EXPLORE_TEST_IDS = {
   searchKinds: 'explore.search-kinds',
   searchExample: 'explore.search-example',
   searchEmpty: 'explore.search-empty',
+  searchRetry: 'explore.search-retry',
   mode: 'explore.mode',
   map: 'explore.map',
   mapStatus: 'explore.map-status',

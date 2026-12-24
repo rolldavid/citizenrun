@@ -184,7 +184,7 @@ export function PostPageBody({
             end={
               chrome !== null && data.composer.mode === 'signedOut' ? (
                 <View>
-                  <SignInLine href={data.composer.signInHref} place="list" />
+                  <SignInLine onPress={data.composer.onAskToComment} place="list" />
                   <View style={END_ROOM} />
                 </View>
               ) : (

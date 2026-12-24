@@ -114,6 +114,12 @@ function endLocalCalls() {
   return sessionFake.calls.filter((call) => call.op === 'endLocal');
 }
 
+const CORRECTIONS_ROUTE: StubRoute = {
+  method: 'GET',
+  path: '/v1/corrections',
+  reply: json(200, { items: [], nextCursor: null }),
+};
+
 function requestsTo(method: string, path: string) {
   return stub.requests.filter((request) => request.method === method && request.path === path);
 }
@@ -483,6 +489,33 @@ describe('useRootViewModel', () => {
     expect(getSessionPresence()).toBe('present');
   });
 
+  it('draws the shell for a visitor while Me fails on the web, and redirects nobody', async () => {
+    sessionFake.scriptPresence('unknown');
+    setRoute('/explore');
+    stub.use([{ method: 'GET', path: '/v1/me', reply: apiError(503, 'unavailable') }]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.viewer).toBe('visitor');
+    });
+    expect(result.current.shell).toMatchObject({ mode: 'app', active: 'explore', signedIn: false });
+    expect(getViewerPresence()).toBe('signedOut');
+    // Nothing is known, so nothing is ended and nobody is sent away.
+    expect(getSessionPresence()).toBe('unknown');
+    expect(endLocalCalls()).toEqual([]);
+    expect(routerCalls).toEqual([]);
+
+    // The answer takes over when it comes.
+    stub.use([meRoute()]);
+    await act(async () => {
+      await queryClient.get().refetchQueries();
+    });
+    await waitFor(() => {
+      expect(result.current.shell).toMatchObject({ viewer: 'account', signedIn: true });
+    });
+    expect(getSessionPresence()).toBe('present');
+    expect(getViewerPresence()).toBe('signedIn');
+  });
+
   it('treats a 401 from Me as a logout and opens sign-in from a session route', async () => {
     sessionFake.scriptPresence('unknown');
     setRoute('/settings/export');
@@ -661,13 +694,19 @@ describe('useRootViewModel', () => {
 
   it("leads a visitor's rows and prompts, and comes back to the page they were on", async () => {
     sessionFake.scriptPresence('absent');
+    setViewport(1440, 900);
+    setRoute('/explore');
+    stub.use([CORRECTIONS_ROUTE]);
     const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.onHowWeCount).not.toBeNull();
+    });
     for (const press of ['onHowWeCount', 'onSignUp', 'onLogIn'] as const) {
       act(() => {
         setRoute('/explore');
       });
       act(() => {
-        result.current[press]();
+        result.current[press]?.();
       });
     }
     expect(routerCalls).toEqual([
@@ -675,6 +714,32 @@ describe('useRootViewModel', () => {
       { op: 'push', path: '/sign-in?next=%2Fexplore' },
       { op: 'push', path: '/sign-in?next=%2Fexplore' },
     ]);
+  });
+
+  it('offers a visitor no way to pages that are not open, and asks once and only where it draws one', async () => {
+    sessionFake.scriptPresence('absent');
+    setViewport(1440, 900);
+    setRoute('/explore');
+    stub.use([{ ...CORRECTIONS_ROUTE, reply: apiError(404, 'not_found') }]);
+    const { result, unmount } = await readyHook();
+    await waitFor(() => {
+      expect(requestsTo('GET', '/v1/corrections')).toHaveLength(1);
+    });
+    await settle();
+    expect(result.current.onHowWeCount).toBeNull();
+    act(() => {
+      setRoute('/search');
+    });
+    await settle();
+    expect(requestsTo('GET', '/v1/corrections')).toHaveLength(1);
+    unmount();
+
+    // A phone has no rail, and an account's rail no such row.
+    queryClientFake.reset();
+    setViewport(390, 844);
+    await readyHook();
+    await settle();
+    expect(requestsTo('GET', '/v1/corrections')).toHaveLength(1);
   });
 
   it("leads the account menu's rows, and logs out once", async () => {

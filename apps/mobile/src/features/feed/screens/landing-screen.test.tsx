@@ -137,18 +137,34 @@ describe('LandingScreenView', () => {
     }
   });
 
-  it('the row holds five tiles on a wide window, four on a narrower one, and all where it scrolls', () => {
+  it('the row holds the three offices beside the featured one at every width', () => {
     const tiles = (): number =>
       within(screen.getByTestId('landing.soon')).getAllByRole('listitem').length;
-    draw(landingSample, DESKTOP);
-    expect(tiles()).toBe(5);
-    expect(screen.getByTestId('landing.explore-all').getAttribute('href')).toBe('/explore');
-    draw(landingSample, [1100, 800]);
-    expect(tiles()).toBe(4);
+    for (const viewport of [DESKTOP, [1100, 800], TABLET] as const) {
+      draw(landingSample, viewport);
+      expect(tiles()).toBe(3);
+      expect(screen.queryByTestId('landing.soon-scroll')).toBeNull();
+      expect(screen.getByTestId('landing.explore-all').getAttribute('href')).toBe('/explore');
+    }
     draw(landingSample, PHONE);
-    expect(tiles()).toBe(5);
+    expect(tiles()).toBe(3);
     expect(screen.getByTestId('landing.soon-scroll')).toBeTruthy();
     expect(screen.queryByTestId('landing.explore-all')).toBeNull();
+  });
+
+  it('links the pages about the numbers only while they are open', () => {
+    draw({ ...landingSample, methodLinks: false }, DESKTOP);
+    for (const id of [
+      'landing.how-we-count',
+      'landing.footer-method',
+      'landing.footer-corrections',
+    ]) {
+      expect(screen.queryByTestId(id), id).toBeNull();
+    }
+    expect(screen.getByTestId('landing.count')).toBeTruthy();
+    expect(screen.getByTestId('landing.footer-terms')).toBeTruthy();
+    draw(landingSample, DESKTOP);
+    expect(screen.getByTestId('landing.how-we-count').getAttribute('href')).toBe('/how-we-count');
   });
 
   it('never says more of the row than is known of it', () => {
@@ -282,8 +298,8 @@ describe('LandingScreenView', () => {
 
   it('fonts pending draws skeletons where text is drawn on a canvas', () => {
     const container = draw(landingSample, DESKTOP, false);
-    // The card, five tiles and three filings; a post's photo holds no drawn text.
-    expect(container.querySelectorAll('[role="progressbar"]')).toHaveLength(9);
+    // The card, three tiles and three filings; a post's photo holds no drawn text.
+    expect(container.querySelectorAll('[role="progressbar"]')).toHaveLength(7);
     expect(screen.getByTestId('landing.card-box').getAttribute('aria-label')).toContain(
       'County Treasurer',
     );

@@ -37,5 +37,5 @@ export type { AppleLinkComponent } from './app-links.ts';
 export { safeInternalPath, signInPath } from './sign-in-path.ts';
 export { contactLinkLabel, contactPlaceOf } from './contact-place.ts';
 export type { ContactPlace } from './contact-place.ts';
-export { landingPromise, sentenceRuns } from './landing-promise.ts';
+export { featuredFirst, landingPromise, sentenceRuns } from './landing-promise.ts';
 export type { IssueNamer, LandingPromise, SentenceRun } from './landing-promise.ts';

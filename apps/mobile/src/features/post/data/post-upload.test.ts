@@ -14,7 +14,7 @@ import { hapticsFake } from '@/test/platform/haptics';
 import { storageFake } from '@/test/platform/storage';
 import { uploadFake } from '@/test/platform/upload';
 
-import { postUpload } from './post-upload';
+import { nextPostDraft, postUpload } from './post-upload';
 import type { PostUploadJob } from './post-upload';
 import { postUploadState } from './post-upload-state';
 
@@ -468,6 +468,23 @@ describe('the post upload', () => {
     postUpload.start(second, client);
     await untilPosted(2);
     expect(postUpload.recentPostIds()).toEqual([second.postId, job.postId]);
+  });
+
+  it('a post that ends takes its own draft and never the next one', async () => {
+    const end = async (how: 'sent' | 'discarded'): Promise<void> => {
+      if (how === 'sent') return untilPosted();
+      (await untilFailed()).onDiscard();
+    };
+    for (const how of ['sent', 'discarded'] as const) {
+      postUpload.resetForTests();
+      routes(how === 'sent' ? {} : { posts: () => apiError(422, 'links_not_allowed') });
+      storageFake.seed({ 'draft:post': { text: CAPTION, savedAt: NOW } });
+      postUpload.start(photoJob([100]), client);
+      expect(nextPostDraft(), how).toBe('');
+      storageFake.seed({ 'draft:post': { text: 'The next caption', savedAt: NOW } });
+      await end(how);
+      expect(nextPostDraft(), how).toBe('The next caption');
+    }
   });
 
   it('a published post is felt once, with the success haptic', async () => {

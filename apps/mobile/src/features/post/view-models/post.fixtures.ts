@@ -173,6 +173,7 @@ function ready(post: PostView, overrides: Partial<PostData> = {}): Ready {
         onCancelReply: noop,
         signInHref: `/sign-in?next=${encodeURIComponent(`/p/${post.id}`)}`,
         onAskToComment: noop,
+        focusAsked: false,
         takeFocus: () => false,
       },
       repost: null,

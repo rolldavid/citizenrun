@@ -2,6 +2,7 @@
 // https://www.masc.sc/uptown/11-2026/its-time-cities-update-contact-information-municipal-association
 // SC Code 5-15-20 elects the mayor at large under all forms. Council
 // representation and a regular election schedule do not prove individual terms.
+import { nameKey } from '@citizenrun/shared';
 import { readWeeklyGroups } from './weekly.ts';
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
@@ -11,7 +12,13 @@ import {
   municipalProfiles,
   type LeagueTarget,
 } from './municipal-profiles.ts';
-import { directoryRow, rowCarriesContact, words, type DirectoryRead } from './types.ts';
+import {
+  directoryRow,
+  rowCarriesContact,
+  words,
+  type DirectoryRead,
+  type DirectoryRow,
+} from './types.ts';
 
 export const MASC = 'https://www.masc.sc/publications/municipal-online-directory';
 const groups = [[0, 1], [2, 3], [4, 5], [6], [7], [8, 9], [10]];
@@ -89,6 +96,60 @@ export function mascFact(
   return rowCarriesContact(row) ? null : row;
 }
 
+export function mascCouncilFact(
+  t: LeagueTarget,
+  url: string,
+  name: string,
+  date: string,
+  method: string,
+  day: string,
+  today = day,
+  directory = mascDay(day),
+) {
+  const timing = schedule.exec(date);
+  if (
+    !directory ||
+    !isMasc(directory) ||
+    !mascDay(day) ||
+    !mascDay(today) ||
+    !t.kind ||
+    !/^45\d{5}$/.test(t.place) ||
+    url !== root + pathFor(t) ||
+    !timing ||
+    !representation.test(method)
+  )
+    return null;
+  const current =
+    timing[2] === 'odd' &&
+    (timing[1] === 'November' || (timing[1] === 'April' && today < '2027-04-01'));
+  if (!current) return null;
+  const holder = mayorName(name);
+  if (!holder) return null;
+  const row = directoryRow({
+    directory,
+    unit: { state: 'SC', kind: t.kind, name: t.city, county: t.county },
+    holder,
+    officeTitle: 'Councilmember',
+    bodyName: 'Municipal Council',
+    sourceUrl: url,
+    readOn: day,
+    electedFrom: method,
+    quote: [
+      (t.kind === 'city' ? 'City' : 'Town') + ' of ' + t.city,
+      'County',
+      t.county,
+      'Election Date',
+      date,
+      'Method of Representation',
+      method,
+      'Municipal Officials',
+      'Councilmember',
+      name,
+    ].join(' … '),
+  });
+  return rowCarriesContact(row) ? null : row;
+}
+
 export function mascMayor(
   html: string,
   t: LeagueTarget,
@@ -141,6 +202,64 @@ export function mascMayor(
       .toArray()
       .every((e) => e.name === 'i' && $(e).hasClass('fa-award') && !$(e).contents().length);
   return mascFact(t, url, safe ? words(member.text()) : '', date, method, day, day, directory);
+}
+
+export function mascOfficials(
+  html: string,
+  t: LeagueTarget,
+  url: string,
+  day: string,
+  directory = mascDay(day),
+): DirectoryRow[] {
+  const mayor = mascMayor(html, t, url, day, directory);
+  if (!mayor) return [];
+  const $ = load(html);
+  const field = (selector: string, label: string, cls: string) => {
+    const keys = $(selector).filter((_, e) => words($(e).text()) === label);
+    return keys.length === 1 ? words(keys.next(cls).text()) : '';
+  };
+  const date = field(
+    '.field--name-regular-election-date > .field__label',
+    'Election Date',
+    '.field__item',
+  );
+  const method = field(
+    '.field--name-method-of-representation > .field__label',
+    'Method of Representation',
+    '.field__item',
+  );
+  const heading = $('h2').filter((_, e) => words($(e).text()) === 'Municipal Officials');
+  const table = heading.next('div.content').find('table');
+  if (heading.length !== 1 || table.length !== 1) return [mayor];
+  const councilCandidates: { row: DirectoryRow; id: string }[] = [];
+  const seen = new Set<string>();
+  const dupes = new Set<string>();
+  for (const tr of table.children('tbody').children('tr').toArray()) {
+    const cells = $(tr).children('td');
+    const role = cells.eq(0).children('strong');
+    const member = cells.eq(1);
+    const safe =
+      cells.length === 2 &&
+      role.length === 1 &&
+      words(role.text()) === 'Councilmember' &&
+      words(cells.eq(0).text()) === 'Councilmember' &&
+      member
+        .children()
+        .toArray()
+        .every((e) => e.name === 'i' && $(e).hasClass('fa-award') && !$(e).contents().length);
+    if (!safe) continue;
+    const row = mascCouncilFact(t, url, words(member.text()), date, method, day, day, directory);
+    const id = row?.holder && nameKey(row.holder.first, row.holder.last);
+    if (!row || !id) continue;
+    if (seen.has(id)) dupes.add(id);
+    seen.add(id);
+    councilCandidates.push({ row, id });
+  }
+  const out: DirectoryRow[] = [mayor];
+  for (const { row, id } of councilCandidates) {
+    if (!dupes.has(id)) out.push(row);
+  }
+  return out;
 }
 
 export function mascLinks(html: string, targets: readonly LeagueTarget[]) {
@@ -242,7 +361,7 @@ export function readMascGroups(
         'SC',
         directory,
         profiles,
-        (html, t, url, day) => mascMayor(html, t, url, day, directory),
+        (html, t, url, day) => mascOfficials(html, t, url, day, directory),
         count,
         MASC,
         expired,

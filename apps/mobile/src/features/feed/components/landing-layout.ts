@@ -17,14 +17,20 @@ export type LandingLayout = {
   words: number;
   /** Between the words and the card, and between the race's words and its pictures. */
   gap: number;
-  /** The tiles in the row where they stand still; null where the row scrolls sideways. */
-  columns: 4 | 5 | null;
+  /**
+   * The columns under the row of three tiles where it stands still: the tiles take the last three, and
+   * the words of the row the ones before them. Null where the row scrolls sideways.
+   */
+  columns: 3 | 4 | 5 | null;
   tileGap: number;
   /** The width of one tile of the row. */
   tile: number;
   /** Larger text on a phone: only the mark of the lockup fits. */
   largeText: boolean;
 };
+
+/** The offices of the page beside the featured one. */
+export const SOON_TILES = 3;
 
 function clamp(low: number, value: number, high: number): number {
   return Math.min(Math.max(low, value), high);
@@ -51,8 +57,14 @@ export function landingLayout(input: {
   const stacked =
     form === 'compact' || room < min || (form === 'medium' && scale >= textScale.tightFrom);
   const card = stacked ? Math.min(width - 2 * space.x3, max) : beside;
-  const columns = form === 'expanded' ? columnsFor(width) : null;
   const tileGap = form === 'compact' ? space.x2 : space.x3;
+  const least = size.landing.tile[form === 'compact' ? 'compact' : 'medium'];
+  const columns =
+    form === 'expanded'
+      ? columnsFor(width)
+      : SOON_TILES * least + (SOON_TILES - 1) * tileGap <= content
+        ? SOON_TILES
+        : null;
   return {
     form,
     side,
@@ -64,10 +76,7 @@ export function landingLayout(input: {
     gap,
     columns,
     tileGap,
-    tile:
-      columns === null
-        ? size.landing.tile[form === 'compact' ? 'compact' : 'medium']
-        : (content - tileGap * (columns - 1)) / columns,
+    tile: columns === null ? least : (content - tileGap * (columns - 1)) / columns,
     largeText: form === 'compact' && scale >= textScale.tightFrom,
   };
 }

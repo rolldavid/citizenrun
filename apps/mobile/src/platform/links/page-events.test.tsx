@@ -1,3 +1,4 @@
+import { BackHandler } from 'react-native';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type * as NativeIndex from './index.native';
@@ -174,5 +175,69 @@ describe('page events', () => {
     } finally {
       window.removeEventListener('popstate', router);
     }
+  });
+
+  it('a held Back is undone in the browser and never reaches the router', () => {
+    const router = vi.fn<(event: Event) => void>();
+    window.addEventListener('popstate', router);
+    const go = vi.spyOn(window.history, 'go').mockImplementation(() => undefined);
+    const at = { index: 3 };
+    vi.stubGlobal('navigation', { currentEntry: at });
+    const start = window.location.pathname;
+    /** The browser moves to an entry, then says so. */
+    const stepTo = (path: string, index: number): void => {
+      window.history.replaceState(null, '', path);
+      at.index = index;
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    };
+    try {
+      window.history.replaceState(null, '', '/create');
+      const onBack = vi.fn();
+      const release = web.holdBack(onBack);
+      stepTo('/', 2);
+      expect(onBack).toHaveBeenCalledTimes(1);
+      expect(go.mock.calls).toEqual([[1]]);
+      // The step the undoing makes is no Back.
+      stepTo('/create', 3);
+      expect(onBack).toHaveBeenCalledTimes(1);
+      // Forward is undone the other way.
+      stepTo('/explore', 4);
+      expect(go.mock.calls).toEqual([[1], [-1]]);
+      stepTo('/create', 3);
+      expect(router).not.toHaveBeenCalled();
+
+      // A browser that does not say where it stands: one step back.
+      release();
+      vi.stubGlobal('navigation', undefined);
+      const releaseNext = web.holdBack(onBack);
+      stepTo('/', 2);
+      expect(go).toHaveBeenLastCalledWith(1);
+      stepTo('/create', 3);
+
+      releaseNext();
+      releaseNext();
+      stepTo('/', 2);
+      expect(router).toHaveBeenCalledTimes(1);
+      expect(onBack).toHaveBeenCalledTimes(3);
+    } finally {
+      window.removeEventListener('popstate', router);
+      window.history.replaceState(null, '', start);
+      go.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("a phone's back button runs the hold in place of the navigation", () => {
+    const remove = vi.fn();
+    const listen = vi.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove });
+    const onBack = vi.fn();
+    const release = phone.holdBack(onBack);
+    expect(listen.mock.calls[0]?.[0]).toBe('hardwareBackPress');
+    const event = { type: 'hardwareBackPress', timeStamp: 0 } as const;
+    expect(listen.mock.calls[0]?.[1](event)).toBe(true);
+    expect(onBack).toHaveBeenCalledTimes(1);
+    release();
+    expect(remove).toHaveBeenCalledTimes(1);
+    listen.mockRestore();
   });
 });

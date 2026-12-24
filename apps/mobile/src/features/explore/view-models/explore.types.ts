@@ -71,6 +71,8 @@ export type ExploreSearch = {
   onFocusChange: (focused: boolean) => void;
   onSelectPlace: (id: string) => void;
   onOpenOffice: (officeId: string) => void;
+  /** Asks again after 'error'. */
+  onRetry: () => void;
   onClose: () => void;
 };
 

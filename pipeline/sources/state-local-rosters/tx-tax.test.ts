@@ -108,7 +108,12 @@ it('keeps only the actual tax section date and exact corroborated name', () => {
     name,
   });
   expect(JSON.stringify(m.row)).not.toMatch(/private|@|Chief|Appraiser|Avery/);
-  for (const stale of ['12/31/2024', '02/29/2025', '12/27/2026', '2025'])
+  // Older valid update dates (e.g. 2024) are accepted without blocking sitting assessors.
+  expect(taxRow(html.replace('07/12/2025', '12/31/2024'), county, key, today, name)).toMatchObject({
+    asOf: '2024-12-31',
+    holder: { full: name },
+  });
+  for (const stale of ['02/29/2025', '12/27/2026', '2025'])
     expect(taxRow(html.replace('07/12/2025', stale), county, key, today, name)).toBeNull();
   for (const bad of [
     html + html,
@@ -118,7 +123,9 @@ it('keeps only the actual tax section date and exact corroborated name', () => {
     html.replace('Tax Assessor-Collector:', 'Sheriff/Tax Assessor-Collector:'),
   ])
     expect(taxRow(bad, county, key, today, name)).toBeNull();
-  for (const n of ['Jamie Example', 'Jamie X. Example', 'Jamie Q. Example Jr.'])
+  // Allows omitted middle initial between Comptroller and SOS while rejecting conflicting initials/suffixes.
+  expect(taxRow(html, county, key, today, 'Jamie Example')?.holder?.full).toBe(name);
+  for (const n of ['Jamie X. Example', 'Jamie Q. Example Jr.'])
     expect(taxRow(html, county, key, today, n)).toBeNull();
   expect(
     taxRow(html.replace(name, 'Jamie Q. Example, Jr.'), county, key, today, 'Jamie Q. Example Jr')

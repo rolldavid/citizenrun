@@ -69,17 +69,25 @@ function inSentence(label: string): string {
 }
 
 /**
- * How much the office decides on its main issue. The summary's score is about that issue only
+ * The level of the office's score on its main issue. The summary's score is about that issue only
  * where it says so; any other score is about several and is not said of one.
  */
+function mainImpactLevel(office: OfficeSummary): ReturnType<typeof impactLevel> {
+  const { headlineIssueId, impactIssueId } = office;
+  return headlineIssueId === null || impactIssueId !== headlineIssueId
+    ? null
+    : impactLevel(office.impact);
+}
+
+/** How much the office decides on its main issue. */
 function impactOf(
   office: OfficeSummary,
   t: TFunction,
   issueName: IssueNamer,
 ): { impact: string; issue: string } | null {
-  const { headlineIssueId, impactIssueId } = office;
-  if (headlineIssueId === null || impactIssueId !== headlineIssueId) return null;
-  const level = impactLevel(office.impact);
+  const { headlineIssueId } = office;
+  const level = mainImpactLevel(office);
+  if (headlineIssueId === null) return null;
   const issue = issueName(headlineIssueId, t);
   if (level === null || issue === null) return null;
   const words = {
@@ -160,4 +168,27 @@ export function landingPromise(
     source: sentenceRuns(linked ? `${about} ${t('feed:landing.promiseSources')}` : about),
     sourcesPath: linked ? `/office/${office.slug}` : null,
   };
+}
+
+/** How many of the sentence's parts beside the pay the office fills. */
+function knownParts(office: OfficeSummary): number {
+  return [
+    office.hoursPerWeek !== null,
+    mainImpactLevel(office) !== null,
+    office.votesToWin !== null,
+  ].filter(Boolean).length;
+}
+
+/**
+ * The offices with the featured one first: the one whose sentence is the most completely known, the
+ * earliest of equals. The others keep their order.
+ */
+export function featuredFirst(offices: readonly OfficeSummary[]): OfficeSummary[] {
+  const [first, ...rest] = offices;
+  if (first === undefined) return [];
+  const featured = rest.reduce(
+    (best, next) => (knownParts(next) > knownParts(best) ? next : best),
+    first,
+  );
+  return [featured, ...offices.filter((office) => office !== featured)];
 }

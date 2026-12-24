@@ -515,4 +515,38 @@ describe('Wisconsin statute pass, municipal', () => {
       expect([o.pay_kind, o.pay_amount_cents, o.pay_max_cents], title).toEqual([null, null, null]);
     }
   });
+
+  it('town and village entries carry statutory eligibility rules', () => {
+    const townKeys = ['wi-muni-town-board', 'wi-muni-town-clerk', 'wi-muni-town-treasurer'];
+    const villageKeys = [
+      'wi-muni-village-president',
+      'wi-muni-village-clerk',
+      'wi-muni-village-treasurer',
+      'wi-muni-village-constable',
+      'wi-muni-village-trustees',
+      'wi-muni-village-trustees-small',
+    ];
+    for (const key of townKeys) {
+      expect(
+        entry(key).eligibility.map((e) => [e.kind, e.citation]),
+        key,
+      ).toEqual([
+        ['min_age', 'Wis. Stat. 6.02(1), with 60.30(2)(a)'],
+        ['residency', 'Wis. Stat. 6.02(1), with 60.30(2)(a)'],
+        ['other', 'Wis. Stat. 60.30(2)(a)'],
+        ['other', 'Wis. Stat. 8.21(4)(a)'],
+      ]);
+    }
+    for (const key of villageKeys) {
+      expect(
+        entry(key).eligibility.map((e) => [e.kind, e.citation]),
+        key,
+      ).toEqual([
+        ['min_age', 'Wis. Stat. 6.02(1), with 61.19'],
+        ['residency', 'Wis. Stat. 6.02(1), with 61.19'],
+        ['other', 'Wis. Stat. 61.19'],
+        ['other', 'Wis. Stat. 8.21(4)(a)'],
+      ]);
+    }
+  });
 });

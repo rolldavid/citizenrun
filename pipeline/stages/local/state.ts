@@ -379,7 +379,15 @@ export async function writeRosterState<T>(
     read,
     rosterReadSchema(payload),
   );
-  await ensureRosterSnapshot(ctx, read);
+  try {
+    await ensureRosterSnapshot(ctx, read);
+  } catch {
+    ctx.log?.warn('local.roster_snapshot_failed', {
+      state: read.state,
+      source: read.source,
+      read_on: read.read_on,
+    });
+  }
 }
 
 /** True when a source last read on `readOn` is due again on `today` (`days` or more later), or was never read. */

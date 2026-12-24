@@ -247,6 +247,7 @@ export function parseNdBarnesTownshipsPdf(
   const unread: string[] = [];
   const seen = new Set<string>();
   let currentTown = '';
+  let kind: 'township' | 'city' = 'township';
 
   for (const page of pages) {
     for (const line of groupPdfLines(page, 2)) {
@@ -254,6 +255,14 @@ export function parseNdBarnesTownshipsPdf(
       const twpMatch = /(?:^Text37:\s*|^)([A-Za-z][A-Za-z .'-]+?)\s+Township$/iu.exec(full);
       if (twpMatch !== null) {
         currentTown = titleCasePlace(twpMatch[1] ?? '');
+        kind = 'township';
+        continue;
+      }
+      const heading = /^Text37:\s*(.+)$/iu.exec(full);
+      if (heading !== null) {
+        const city = /^City\s+Of\s+(.+)$/iu.exec(heading[1] ?? '');
+        currentTown = city ? titleCasePlace(city[1] ?? '') : '';
+        kind = 'city';
         continue;
       }
       if (currentTown === '') continue;
@@ -262,7 +271,12 @@ export function parseNdBarnesTownshipsPdf(
       const nameText = lineSlice(line, 75, 205);
       if (roleText === '' || nameText === '') continue;
 
-      const office = normalizePlainsOffice(roleText);
+      const office =
+        kind === 'city'
+          ? /^Mayor|^Council|^Commissi|^Alder|^President/iu.test(roleText)
+            ? { officeTitle: roleText, bodyName: null, role: null }
+            : null
+          : normalizePlainsOffice(roleText);
       if (office === null) continue;
 
       const holder = parseRosterPerson(nameText);
@@ -278,7 +292,7 @@ export function parseNdBarnesTownshipsPdf(
       rows.push(
         directoryRow({
           directory,
-          unit: { state: 'ND', name: currentTown, kind: 'township', county: 'Barnes' },
+          unit: { state: 'ND', name: currentTown, kind, county: 'Barnes' },
           officeTitle: office.officeTitle,
           bodyName: office.bodyName,
           holder,
@@ -311,18 +325,21 @@ export function parseNyMonroeTownsPdf(
   const unread: string[] = [];
   const seen = new Set<string>();
   let inTowns = false;
+  let kind: 'township' | 'village' = 'township';
   let currentTown = '';
 
   for (const page of pages) {
     for (const line of groupPdfLines(page, 2)) {
       const full = lineSlice(line, 0, 420);
-      if (/^TOWN\s+OFFICIALS$/iu.test(full)) {
+      if (/^(?:TOWN|VILLAGE)\s+OFFICIALS$/iu.test(full)) {
         inTowns = true;
+        kind = /^VILLAGE/iu.test(full) ? 'village' : 'township';
+        currentTown = '';
         continue;
       }
       if (
         inTowns &&
-        /^(?:VILLAGE\s+OFFICIALS|CITY\s+OF\s+ROCHESTER|COUNTY\s+DEPARTMENTS|SCHOOL\s+DISTRICTS|STATE\s+OFFICIALS|FEDERAL\s+OFFICIALS)/iu.test(
+        /^(?:CITY\s+OF\s+ROCHESTER|COUNTY\s+DEPARTMENTS|SCHOOL\s+DISTRICTS|STATE\s+OFFICIALS|FEDERAL\s+OFFICIALS)/iu.test(
           full,
         )
       ) {
@@ -338,24 +355,38 @@ export function parseNyMonroeTownsPdf(
       // Town heading is centered ALL-CAPS single line with no right-column name.
       if (
         nameCol === '' &&
-        /^[A-Z][A-Z .'-]{2,26}$/u.test(full) &&
+        /^(?:TOWN\/VILLAGE\s+OF\s+)?[A-Z][A-Z .'-]{2,26}$/u.test(full) &&
         !/^(?:VACANT|TOWN\s+OFFICIALS|NEW\s+YORK)$/u.test(full)
       ) {
-        currentTown = titleCasePlace(full);
+        currentTown = titleCasePlace(full.replace(/^TOWN\/VILLAGE\s+OF\s+/u, ''));
         continue;
       }
       if (currentTown === '' || roleCol === '' || nameCol === '') continue;
 
       let officeTitle: string | null = null;
       let bodyName: string | null = null;
-      if (/^(?:Town\s+)?Supervisor$/iu.test(roleCol)) {
+      if (kind === 'village') {
+        if (/^Mayor(?:\/Supervisor)?$/iu.test(roleCol)) officeTitle = 'Mayor';
+        else if (/^(?:Deputy\s+Mayor\s*\/\s*)?Trustee$/iu.test(roleCol)) {
+          officeTitle = 'Trustee';
+          bodyName = 'Village Board';
+        } else if (/^(?:Village\s+)?(?:Justice|Judge)$/iu.test(roleCol))
+          officeTitle = 'Village Justice';
+        else continue;
+      } else if (/^(?:Town\s+)?Supervisor$/iu.test(roleCol)) {
         officeTitle = 'Supervisor';
-      } else if (/^Council(?:member|man|woman|person)$/iu.test(roleCol)) {
+      } else if (
+        /^(?:Deputy\s+Supervisor\s*\/\s*)?Council(?:member|man|woman|person)$/iu.test(roleCol)
+      ) {
         officeTitle = 'Council Member';
         bodyName = 'Town Board';
-      } else if (/^Town\s+Clerk(?:\/.+)?$/iu.test(roleCol)) {
+      } else if (/^(?:Town\s+)?(?:Justice|Judge)$/iu.test(roleCol)) {
+        officeTitle = 'Town Justice';
+      } else if (/^(?:Town\s+)?Clerk(?:\/.+)?$/iu.test(roleCol)) {
         officeTitle = 'Town Clerk';
-      } else if (/^(?:Town\s+)?Highway\s+Superintendent$/iu.test(roleCol)) {
+      } else if (
+        /^(?:(?:Town\s+)?Highway\s+Superintendent|Superintendent\s+of\s+Highways)$/iu.test(roleCol)
+      ) {
         officeTitle = 'Highway Superintendent';
       } else {
         continue;
@@ -370,20 +401,22 @@ export function parseNyMonroeTownsPdf(
         unread.push(`${currentTown} | ${officeTitle} | ${nameCol}`);
         continue;
       }
-      const key = `${currentTown.toLowerCase()}|${officeTitle}|${holder.full.toLowerCase()}`;
+      const key = `${kind}|${currentTown.toLowerCase()}|${officeTitle}|${holder.full.toLowerCase()}`;
       if (seen.has(key)) continue;
       seen.add(key);
 
       rows.push(
         directoryRow({
           directory,
-          unit: { state: 'NY', name: currentTown, kind: 'township', county: 'Monroe' },
+          unit: { state: 'NY', name: currentTown, kind, county: 'Monroe' },
           officeTitle,
           bodyName,
           holder,
           selection: 'elected',
           sourceUrl: source.sourceUrl,
-          quote: words(`Town of ${currentTown} | ${roleCol} | ${holder.full}`),
+          quote: words(
+            `${kind === 'village' ? 'Village' : 'Town'} of ${currentTown} | ${roleCol} | ${holder.full}`,
+          ),
           readOn: source.readOn,
         }),
       );
@@ -410,8 +443,44 @@ export function parseWiVilasTownsPdf(
   const seen = new Set<string>();
   let inLocalGov = false;
   let currentTown = '';
+  let kind: 'township' | 'city' = 'township';
+  let member = '';
 
   for (const page of pages) {
+    const board = groupPdfLines(page, 2).some((l) =>
+      /^SUPERVISORS ELECTED TO THE/u.test(lineSlice(l, 0, 560)),
+    );
+    for (const line of board ? groupPdfLines(page, 2) : []) {
+      const left = lineSlice(line, 100, 340);
+      const district = /^District\s+(\d{1,2})$/iu.exec(left)?.[1];
+      if (district === undefined) {
+        if (
+          left !== '' &&
+          !/^(?:Town|City|Wards?|SUPERVISORS|COUNTY|(?:\d(?:st|nd)? )?(?:Vice )?Chair\w*)\b/iu.test(
+            left,
+          )
+        )
+          member = left;
+        continue;
+      }
+      const holder = parseRosterPerson(member.replace(/\s+([.,])\s*/gu, '$1 '));
+      if (holder === null) unread.push(`Vilas County | District ${district} | ${member}`);
+      else
+        rows.push(
+          directoryRow({
+            directory,
+            unit: { state: 'WI', name: 'Vilas County', kind: 'county', county: 'Vilas' },
+            officeTitle: 'County Board Supervisor',
+            bodyName: 'County Board',
+            seat: `District ${district}`,
+            holder,
+            selection: 'elected',
+            sourceUrl: source.sourceUrl,
+            quote: words(`Vilas County | Supervisor | District ${district} | ${holder.full}`),
+            readOn: source.readOn,
+          }),
+        );
+    }
     for (const line of groupPdfLines(page, 2)) {
       const full = lineSlice(line, 0, 560);
       if (/^LOCAL\s+MUNICIPAL\s+GOVERNMENT\s+CONTACT\s+INFORMATION$/iu.test(full)) {
@@ -431,22 +500,33 @@ export function parseWiVilasTownsPdf(
       const townHeading = /^Town\s+of\s+([A-Za-z][A-Za-z '’.-]+)$/iu.exec(full);
       if (townHeading !== null) {
         currentTown = titleCasePlace((townHeading[1] ?? '').replace(/’/gu, "'"));
+        kind = 'township';
         continue;
       }
-      if (/^City\s+of\s+/iu.test(full)) {
-        currentTown = '';
+      const cityHeading = /^City\s+of\s+([A-Za-z .'-]+)$/iu.exec(full);
+      if (cityHeading !== null) {
+        currentTown = cityHeading[1] ?? '';
+        kind = 'city';
         continue;
       }
       if (currentTown === '') continue;
 
       const roleCol = lineSlice(line, 70, 225);
-      const nameCol = lineSlice(line, 226, 415);
+      const nameCol = lineSlice(line, 226, 440).replace(/\s+\(?\d{3}\)?[ .-]\d{3}.*$/u, '');
       if (roleCol === '' || nameCol === '') continue;
 
       let officeTitle: string | null = null;
       let bodyName: string | null = null;
       let role: string | null = null;
-      if (/^Town\s+Chair(?:person|man)?$/iu.test(roleCol)) {
+      let seat: string | null = null;
+      if (kind === 'city') {
+        seat = /^Alder(?:man|person|woman)\s+(Dist\.?\s*\d+)$/iu.exec(roleCol)?.[1] ?? null;
+        if (/^Mayor$/iu.test(roleCol)) officeTitle = 'Mayor';
+        else if (seat !== null) {
+          officeTitle = 'Alderperson';
+          bodyName = 'Common Council';
+        } else continue;
+      } else if (/^Town\s+Chair(?:person|man)?$/iu.test(roleCol)) {
         officeTitle = 'Board Supervisor';
         bodyName = 'Town Board';
         role = 'Chair';
@@ -475,14 +555,17 @@ export function parseWiVilasTownsPdf(
       rows.push(
         directoryRow({
           directory,
-          unit: { state: 'WI', name: currentTown, kind: 'township', county: 'Vilas' },
+          unit: { state: 'WI', name: currentTown, kind, county: 'Vilas' },
           officeTitle,
+          seat,
           bodyName,
           holder,
           role,
           selection: 'elected',
           sourceUrl: source.sourceUrl,
-          quote: words(`Town of ${currentTown} | ${roleCol} | ${holder.full}`),
+          quote: words(
+            `${kind === 'city' ? 'City' : 'Town'} of ${currentTown} | ${roleCol} | ${holder.full}`,
+          ),
           readOn: source.readOn,
         }),
       );

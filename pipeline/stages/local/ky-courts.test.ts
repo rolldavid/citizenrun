@@ -162,7 +162,14 @@ describe('Kentucky Court of Justice county reports', () => {
     expect(JSON.stringify(kyCourtRows(text, one, day))).not.toContain('@');
     expect(kyCourtRows(text, two, day)).toBeNull();
     expect(kyCourtRows(text.replace('</div><p>unrelated', '<p>unrelated'), one, day)).toBeNull();
-    expect(kyCourtRows(text, one, '2027-01-04')).toBeNull();
+    // On 2027-01-04, 4-year district judges stop while 8-year circuit judges and 6-year clerks stay live.
+    expect(kyCourtRows(text, one, '2027-01-01')).toHaveLength(4);
+    expect(kyCourtRows(text, one, '2027-01-04')?.map((r) => r.officeTitle)).toEqual([
+      'Chief Circuit Judge',
+      'Judge',
+      'Circuit Court Clerk',
+    ]);
+    expect(kyCourtRows(text, one, '2031-01-06')).toBeNull();
     for (const name of [
       'Vacant',
       'Robin Judge-Elect',
@@ -240,5 +247,44 @@ describe('Kentucky Court of Justice county reports', () => {
       { ...read.payload, rows: read.payload.rows.map((r) => ({ ...r, term_end: '2027' })) },
     ])
       expect(kyCourtSeats({ ...input, read: { ...read, payload } })).toEqual([]);
+  });
+
+  it('keeps circuit judges and circuit clerks live past 2027-01-01 and 2027-01-04 while ending district judges on 2027-01-04', () => {
+    for (const checkDay of ['2027-01-01', '2027-01-04'] as const) {
+      const checkAt = checkDay + 'T14:00:00.000Z';
+      const source = [
+        ...(kyCourtRows(html(one), one, checkDay) ?? []),
+        ...(kyCourtRows(html(two, judge + family + district), two, checkDay) ?? []),
+      ];
+      const rows = source.map(directoryHolderOf).filter((r) => r !== null);
+      const payload = StoredDirectoriesSchema.parse({
+        rows,
+        outcomes: { [key]: 'ok' },
+        attempted_at: { [key]: checkAt },
+      });
+      const holdings = kyCourtSeats({
+        read: { state: 'KY', source: 'directories', read_at: checkAt, read_on: checkDay, payload },
+        now: new Date(checkAt),
+        areas,
+        units: [unit],
+        refs,
+        records,
+        blocked: new Set<string>(),
+      });
+      if (checkDay === '2027-01-01') {
+        expect(holdings.map((h) => h.officeKey).sort()).toEqual([
+          'ky-test-circuit',
+          'ky-test-circuit',
+          'ky-test-clerk',
+          'ky-test-district',
+        ]);
+      } else {
+        expect(holdings.map((h) => h.officeKey).sort()).toEqual([
+          'ky-test-circuit',
+          'ky-test-circuit',
+          'ky-test-clerk',
+        ]);
+      }
+    }
   });
 });

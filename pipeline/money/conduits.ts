@@ -22,7 +22,8 @@ import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
 import { streamIndiv } from '../sources/fec/indiv-stream.ts';
 import type { IndivStreamResult } from '../sources/fec/indiv-stream.ts';
-import { MONEY_BULK_STAGE, bulkMetaCycles } from './bulk.ts';
+import { CORE_BULK_DATASETS } from './build-inputs.ts';
+import { MONEY_BULK_STAGE, bulkFileName } from './bulk.ts';
 import { writeStageRows } from './inputs.ts';
 import { MONEY_LINKS_STAGE, completeStageRows, federalCycles, readBulkRows } from './links.ts';
 import { cycleOfDate } from './period.ts';
@@ -447,7 +448,9 @@ export async function runMoneyConduits(
   }
   const currentCycle = cycleOfDate(ctx.today);
   const bulkMeta = await readStageMeta(ctx.bucket, MONEY_BULK_STAGE, SCOPE);
-  const publishedCycles = bulkMeta === null ? new Set<number>() : bulkMetaCycles(bulkMeta);
+  const bulkNames = new Set((bulkMeta?.files ?? []).map((file) => file.name));
+  const hasCompleteCore = (cycle: number): boolean =>
+    CORE_BULK_DATASETS.every((dataset) => bulkNames.has(bulkFileName(dataset, cycle)));
   const listed = platformCommittees(files);
   const linkRows = await linkRowsOf(ctx);
   const covered = coveredCommitteesOf(linkRows);
@@ -456,12 +459,12 @@ export async function runMoneyConduits(
   const cycles: number[] = [];
   const cmByCycle = new Map<number, CmRow[]>();
   for (const cycle of configuredCycles) {
-    if (cycle > currentCycle && !publishedCycles.has(cycle)) {
+    if (cycle > currentCycle && !hasCompleteCore(cycle)) {
       continue;
     }
     const cm = await readBulkRows(ctx, 'fec-cm', cycle, CmRowSchema);
     if (cm === null) {
-      if (cycle === currentCycle && !publishedCycles.has(cycle)) {
+      if (cycle === currentCycle && !hasCompleteCore(cycle)) {
         ctx.log.info('money.cycle_bulk_unpublished', { cycle });
         continue;
       }

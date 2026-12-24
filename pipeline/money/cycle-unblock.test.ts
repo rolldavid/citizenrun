@@ -60,7 +60,10 @@ async function writeLegislatorsCsv(bucket: DataBucket, csv: string): Promise<voi
   );
 }
 
-function linksBulkStage(with2026Ccl = true): StageModule {
+function linksBulkStage(
+  opts: { readonly with2026Ccl?: boolean; readonly partial2028Cn?: boolean } = {},
+): StageModule {
+  const { with2026Ccl = true, partial2028Cn = false } = opts;
   const files: Record<string, readonly object[]> = {
     fec_cn_2018: [],
     fec_ccl_2018: [],
@@ -79,6 +82,9 @@ function linksBulkStage(with2026Ccl = true): StageModule {
   };
   if (with2026Ccl) {
     files['fec_ccl_2026'] = cclRows('ccl26.txt', 2026);
+  }
+  if (partial2028Cn) {
+    files['fec_cn_2028'] = [];
   }
   return {
     id: 's07-money-bulk',
@@ -121,11 +127,11 @@ describe('money coverage, 2028 cycle rollover, and early bundle gate refusal', (
     ]);
   });
 
-  it('on 2027-01-02 money-links passes with empty 2028 FEC files and still fails if 2026 is missing', async () => {
+  it('money-links passes with empty or single-file partial 2028 FEC bulk and still fails if 2026 is missing', async () => {
     const bucket = createMemoryBucket();
     const { ctx } = buildContext(bucket, '2027-01-02T12:00:00.000Z', 'links-2027-ok');
     await writeLegislatorsCsv(bucket, linkFixture('legislators-current.csv'));
-    await runStage(linksBulkStage(true), ctx, ['US'], { dryRun: false });
+    await runStage(linksBulkStage(), ctx, ['US'], { dryRun: false });
 
     const ok = await runStage(moneyLinksStage, ctx, ['US'], { dryRun: false });
     expect(ok.exitCode).toBe(0);
@@ -153,15 +159,34 @@ describe('money coverage, 2028 cycle rollover, and early bundle gate refusal', (
     }
     expect(reports[0]?.loaded_cycles).toEqual([2018, 2020, 2022, 2024, 2026, 2028]);
 
+    // A single early 2028 FEC file (cn without ccl/cm) treats the brand-new 2028 cycle as empty
+    // both in December 2026 (future cycle) and in January 2027 (current cycle).
+    const { ctx: earlyDecCtx } = buildContext(
+      bucket,
+      '2026-12-28T12:00:00.000Z',
+      'links-2026-early-2028',
+    );
+    await runStage(linksBulkStage({ partial2028Cn: true }), earlyDecCtx, ['US'], { dryRun: false });
+    const earlyDec = await runStage(moneyLinksStage, earlyDecCtx, ['US'], { dryRun: false });
+    expect(earlyDec.exitCode).toBe(0);
+
+    const { ctx: partialJanCtx } = buildContext(
+      bucket,
+      '2027-01-02T12:30:00.000Z',
+      'links-2027-partial-2028',
+    );
+    const partialJan = await runStage(moneyLinksStage, partialJanCtx, ['US'], { dryRun: false });
+    expect(partialJan.exitCode).toBe(0);
+
     // Missing a closed cycle (<= 2026) still fails money-links.
     const { ctx: missingCtx } = buildContext(bucket, '2027-01-02T13:00:00.000Z', 'links-2027-fail');
-    await runStage(linksBulkStage(false), missingCtx, ['US'], { dryRun: false });
+    await runStage(linksBulkStage({ with2026Ccl: false }), missingCtx, ['US'], { dryRun: false });
     const missing = await runStage(moneyLinksStage, missingCtx, ['US'], { dryRun: false });
     expect(missing.exitCode).toBe(1);
     expect(missing.summaries[0]?.failedChecks).toEqual(['input:s07-money-bulk']);
   }, 60_000);
 
-  it('on 2027-01-02 money-build passes with empty 2028 FEC files and fails on partial 2028 bulk', async () => {
+  it('money-build treats a single early 2028 FEC file as empty while still failing a previously populated cycle', async () => {
     const bucket = createMemoryBucket();
     const { ctx } = buildContext(bucket, '2027-01-02T12:00:00.000Z', 'build-2027-ok');
     await writeBuildInputs(ctx);
@@ -186,21 +211,82 @@ describe('money coverage, 2028 cycle rollover, and early bundle gate refusal', (
       { cycle: 2028, summary_through: null, spending_through: null },
     ]);
 
-    const { ctx: partialCtx } = buildContext(
+    // A single early 2028 FEC file (e.g. fec_cm_2028 before cn/ccl/pas2/oth) does not crash the
+    // build in December 2026 (future cycle) or January 2027 (brand-new current cycle).
+    const { ctx: partialDecCtx } = buildContext(
       bucket,
-      '2027-01-02T13:00:00.000Z',
-      'build-2027-partial',
+      '2026-12-28T12:00:00.000Z',
+      'build-2026-partial-2028',
     );
-    await writeBulk(partialCtx, (bulk) => {
+    await writeBulk(partialDecCtx, (bulk) => {
       bulk['fec_cm_2028'] = [];
     });
-    const partial = await runMoneyBuild(
-      partialCtx,
+    const partialDec = await runMoneyBuild(
+      partialDecCtx,
       { spendingOnly: false },
       { topicFiles: TOPICS },
     );
-    expect(moneyBuildExitCode(partial)).toBe(1);
-    expect(partial.checks).toContainEqual(
+    expect(moneyBuildExitCode(partialDec)).toBe(0);
+
+    const { ctx: partialJanCtx } = buildContext(
+      bucket,
+      '2027-01-02T13:00:00.000Z',
+      'build-2027-partial-2028',
+    );
+    const partialJan = await runMoneyBuild(
+      partialJanCtx,
+      { spendingOnly: false },
+      { topicFiles: TOPICS },
+    );
+    expect(moneyBuildExitCode(partialJan)).toBe(0);
+    const partialOut = await readFundingOutput(bucket);
+    const partialScope = BMoneyScopeSchema.parse(rowsOf(partialOut.text, 'money_scopes')[0]);
+    expect(partialScope.periods).toContainEqual({
+      cycle: 2028,
+      summary_through: null,
+      spending_through: null,
+    });
+
+    // Once 2028 has been populated in a prior funding output, missing core bulk files still fail.
+    const { ctx: populatedCtx } = buildContext(
+      bucket,
+      '2027-02-02T12:00:00.000Z',
+      'build-2027-populated',
+    );
+    await runStage(
+      {
+        id: 's07-funding',
+        milestone: 14,
+        blockingChecks: [],
+        states: () => Promise.resolve(['US']),
+        async run(_c, _s, opts) {
+          return {
+            files: [
+              await opts.out.writeRows('money_scopes', [
+                {
+                  ...partialScope,
+                  periods: partialScope.periods.map((period) =>
+                    period.cycle === 2028 ? { ...period, summary_through: '2027-01-31' } : period,
+                  ),
+                },
+              ]),
+            ],
+            checks: [],
+            datasets: {},
+          };
+        },
+      },
+      populatedCtx,
+      ['US'],
+      { dryRun: false },
+    );
+    const degraded = await runMoneyBuild(
+      populatedCtx,
+      { spendingOnly: false },
+      { topicFiles: TOPICS },
+    );
+    expect(moneyBuildExitCode(degraded)).toBe(1);
+    expect(degraded.checks).toContainEqual(
       expect.objectContaining({ name: 'input:s07-money-bulk', passed: false }),
     );
   }, 60_000);

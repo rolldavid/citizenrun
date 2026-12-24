@@ -419,4 +419,50 @@ describe('readCaliforniaRoster', () => {
       expect(partial.rows.length).toBeGreaterThan(0);
     }
   });
+
+  it('falls back to direct CDN PDFs when the landing page is refused, including 2026 fallback before 2027 publishes', async () => {
+    const counties = await savedText('counties.txt');
+    const cities = await savedText('cities-towns.txt');
+    const bucket = createMemoryBucket();
+    const pdfText = (bytes: Uint8Array) =>
+      Promise.resolve(Buffer.from(bytes).toString('utf8') === 'counties' ? counties : cities);
+
+    // Landing page 403 in 2026 -> reads 2026 CDN PDFs directly.
+    const ctx2026 = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, {
+        [CA_ROSTER_PAGE]: { kind: 'challenge', status: 403 },
+        [COUNTIES_URL]: { body: 'counties', contentType: 'application/pdf' },
+        [CITIES_URL]: { body: 'cities', contentType: 'application/pdf' },
+      }),
+      now: NOW,
+    });
+    const res2026 = await readCaliforniaRoster(ctx2026, { pdfText });
+    expect(res2026.kind).toBe('ok');
+    if (res2026.kind === 'ok') expect(res2026.rows.length).toBeGreaterThan(0);
+
+    // Landing page 403 in early 2027 with 2027 folder 404 -> falls back cleanly to 2026 folder.
+    const ctx2027 = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, {
+        [CA_ROSTER_PAGE]: { kind: 'challenge', status: 403 },
+        'https://admin.cdn.sos.ca.gov/ca-roster/2027/counties.pdf': {
+          kind: 'error',
+          status: 404,
+          reason: 'http_status',
+        },
+        'https://admin.cdn.sos.ca.gov/ca-roster/2027/cities-towns.pdf': {
+          kind: 'error',
+          status: 404,
+          reason: 'http_status',
+        },
+        [COUNTIES_URL]: { body: 'counties', contentType: 'application/pdf' },
+        [CITIES_URL]: { body: 'cities', contentType: 'application/pdf' },
+      }),
+      now: new Date('2027-01-15T16:00:00.000Z'),
+    });
+    const res2027 = await readCaliforniaRoster(ctx2027, { pdfText });
+    expect(res2027.kind).toBe('ok');
+    if (res2027.kind === 'ok') expect(res2027.rows.length).toBeGreaterThan(0);
+  });
 });

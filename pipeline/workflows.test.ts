@@ -1369,7 +1369,7 @@ const SUMMARY_ENV = {
   ...AI_ENV,
   AI_SUMMARY_BUDGET_USD: '${{ vars.AI_SUMMARY_BUDGET_USD }}',
 };
-const ONE_WRITER = { group: 'pipeline-ai', 'cancel-in-progress': false };
+const ONE_WRITER = { group: 'pipeline-ai', 'cancel-in-progress': false, queue: 'max' };
 /** The label stage6Jobs gives the phrases-draft job. */
 const PHRASES_JOB = 'pipeline-ai-submit.yml phrases-draft';
 /** The daily submit job, which also submits the labels queue (PIPE-ai-label). */
@@ -1653,7 +1653,11 @@ describe('the stage 6 workflows', () => {
       ['pipeline-ai-submit.yml', submit],
       ['pipeline-ai-collect.yml', collect],
     ] as const) {
-      expect(flow.concurrency, file).toEqual({ group: flow.name, 'cancel-in-progress': false });
+      expect(flow.concurrency, file).toEqual({
+        group: flow.name,
+        'cancel-in-progress': false,
+        queue: 'max',
+      });
     }
     expect(crawl.concurrency).toEqual({
       group:

@@ -61,7 +61,7 @@ export function taxFact(parts: readonly string[], county: string, url: string, d
   const m = /^Last Updated: (\d\d)\/(\d\d)\/(\d{4})$/u.exec(update ?? '');
   if (!m) return null;
   const asOf = [m[3], m[1], m[2]].join('-');
-  if (!date.safeParse(asOf).success || asOf < '2025-01-01' || asOf > day) return null;
+  if (!date.safeParse(asOf).success || asOf > day) return null;
   const n = official.slice(TX_TAX_ROLE.length + 2);
   if (
     /\b(?:appraiser|tax|sheriff|assessor|collector|treasurer|chief|assistant|administrator|manager)\b/iu.test(
@@ -97,7 +97,23 @@ export function taxRow(
       .toLowerCase();
   const url = taxUrl(county),
     fact = taxFact(parts, county, url, day);
-  if (!fact || norm(fact.holder.full) !== norm(secretaryName)) return null;
+  if (!fact) return null;
+  const secretaryHolder = txCourtName(secretaryName);
+  const sameName =
+    norm(fact.holder.full) === norm(secretaryName) ||
+    (secretaryHolder !== null &&
+      fact.holder.first !== null &&
+      secretaryHolder.first !== null &&
+      fact.holder.last !== null &&
+      secretaryHolder.last !== null &&
+      fact.holder.first.toLowerCase() === secretaryHolder.first.toLowerCase() &&
+      fact.holder.last.toLowerCase() === secretaryHolder.last.toLowerCase() &&
+      fact.holder.suffix === secretaryHolder.suffix &&
+      (fact.holder.middle === null ||
+        secretaryHolder.middle === null ||
+        fact.holder.middle.replace(/\.$/, '').toLowerCase() ===
+          secretaryHolder.middle.replace(/\.$/, '').toLowerCase()));
+  if (!sameName) return null;
   const row = directoryRow({
     directory,
     unit: { state: 'TX', kind: 'county', name: county, county: null },

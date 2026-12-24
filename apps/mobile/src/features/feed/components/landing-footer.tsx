@@ -65,9 +65,12 @@ function FooterLink({
 export function LandingFooter({
   chrome,
   layout,
+  methodLinks,
 }: {
   chrome: PublicPageChrome;
   layout: LandingLayout;
+  /** "How we count" and the corrections page are open. */
+  methodLinks: boolean;
 }): JSX.Element {
   const { t } = useLandingText();
   const getApp = useRef<HostInstance>(null);
@@ -94,16 +97,20 @@ export function LandingFooter({
         </Text>
       </View>
       <View style={LINKS}>
-        <FooterLink
-          label={t('common:ui.nav.method')}
-          href="/how-we-count"
-          testID="landing.footer-method"
-        />
-        <FooterLink
-          label={t('feed:landing.corrections')}
-          href="/corrections"
-          testID="landing.footer-corrections"
-        />
+        {methodLinks ? (
+          <>
+            <FooterLink
+              label={t('common:ui.nav.method')}
+              href="/how-we-count"
+              testID="landing.footer-method"
+            />
+            <FooterLink
+              label={t('feed:landing.corrections')}
+              href="/corrections"
+              testID="landing.footer-corrections"
+            />
+          </>
+        ) : null}
         <FooterLink
           label={t('settings:row.terms')}
           href={publicPageUrl('/terms')}
