@@ -1,0 +1,682 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { JSX, ReactNode, Ref, RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ScrollView, View } from 'react-native';
+import type {
+  AccessibilityActionEvent,
+  LayoutChangeEvent,
+  ScrollViewInstance,
+  TextInstance,
+  ViewInstance,
+  ViewProps,
+  ViewStyle,
+} from 'react-native';
+
+import { elevationStyle } from '@/ui/elevation';
+import { focusRingStyle } from '@/ui/focus';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useTheme } from '@/ui/theme';
+import { radius, rule, size, space } from '@/ui/tokens';
+import type { LevelId } from '@/ui/tokens';
+
+import { Button } from './button';
+import { DeadlineLine } from './deadline-line';
+import { Icon } from './icon';
+import { IconButton } from './icon-button';
+import { IssueTile } from './issue-tile';
+import { LevelMark } from './level-mark';
+import { OfficeTile } from './office-tile';
+import { Pressable } from './pressable';
+import { Rule } from './rule';
+import { Skeleton } from './skeleton';
+import { Text } from './text';
+
+/** Something that could not be read: the sentence that says so, and the button that reads it again. */
+type Retry = { text: string; retry: { label: string; onPress: () => void } };
+
+export type MapPlaceProps = {
+  /**
+   * The selected place and its count ("1 of 6 offices"); null while it loads. A place whose name is
+   * known before its count has a null `countLabel`: a quiet line stands there while the sheet loads.
+   */
+  place: { title: string; countLabel: string | null } | null;
+  offices: readonly {
+    id: string;
+    illustration: string | null;
+    /** The office's lead issue; null draws no issue tile. */
+    issueId: string | null;
+    /** The lead issue's short name, the label of its tile; the tile is decorative without it. */
+    issueName?: string | null;
+    title: string;
+    /** Place and pay, wrapping as needed; empty draws nothing. */
+    line: string;
+    /** The win line (D-943, D-948) under `line`, wrapping as needed; null draws nothing. */
+    win: string | null;
+    /**
+     * The closing text, with the flag label at seven days or fewer; null draws no closing line.
+     * `inline` sets a text with no flag after `line`, on its line.
+     */
+    deadline: { flagLabel: string | null; text: string; inline?: boolean } | null;
+    /** The office's level of government and its word: draws the level mark and the word under the title. */
+    level?: { id: LevelId; label: string };
+    href: string;
+  }[];
+  /**
+   * The place's offices by level of government (D-1087). With it the sheet draws one group per
+   * level in place of `offices`: a head that opens and closes, the group's rows, and the button
+   * that shows the rest.
+   */
+  groups?: readonly {
+    level: LevelId;
+    /** "County · 7 offices": the head's words, set in capitals. */
+    heading: string;
+    open: boolean;
+    onToggle: () => void;
+    /** The rows shown now. */
+    offices: MapPlaceProps['offices'];
+    /** True while the group's rows load. */
+    loading: boolean;
+    /** How many rows are on their way, so the group keeps its height as they arrive. Default three. */
+    expected?: number;
+    /** The rows could not be read: the sentence that says so and the way to try again. */
+    failed?: Retry | null;
+    /** "Show all 7" or "Show more"; null when every row is shown. */
+    more: { label: string; onPress: () => void } | null;
+  }[];
+  /**
+   * True for the panel over the side of the wide map: focus moves to its heading as it opens on a
+   * place, an icon alone closes it, and it leaves the shadow to the box that holds it.
+   */
+  focusHeading?: boolean;
+  status: 'loading' | 'ready' | 'empty';
+  emptyText: string;
+  /** With 'empty', when what is missing could not be read: the button under `emptyText` that tries again. */
+  retry?: Retry['retry'] | null;
+  /** "Confirm with your election office." */
+  caution: string;
+  /** A sideways swipe of the header, and the header's two accessibility actions. */
+  onSwipePlace?: (direction: 'next' | 'previous') => void;
+  /** The office under the pointer or holding focus; null when it leaves. */
+  onHoverOffice?: (id: string | null) => void;
+  /** The visible action that returns to the whole map. */
+  closeLabel: string;
+  onClose: () => void;
+  testID: string;
+};
+type Office = MapPlaceProps['offices'][number];
+
+/** The rows a loading sheet draws. */
+const LOADING_ROWS = [0, 1, 2] as const;
+
+export const FILL: ViewStyle = { flex: 1 };
+const HEADER: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  paddingVertical: space.x3,
+};
+// The icon that closes the panel stands level with the place's name, its drawing on the panel's edge.
+const CLOSE_ICON: ViewStyle = { alignSelf: 'flex-start', marginRight: -space.x2 };
+const TITLE: ViewStyle = { flex: 1, minWidth: 0, gap: space.x1 };
+
+const CLOSE: ViewStyle = { marginLeft: space.x2 };
+const ROW: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  minHeight: size.listRowMin,
+  paddingVertical: space.x2,
+};
+const LEADING: ViewStyle = { marginRight: space.x3 };
+const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+const TAIL: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x2,
+  marginLeft: space.x3,
+};
+const LEVEL_LINE: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x1 + space.pip,
+  paddingVertical: space.pip,
+};
+const EMPTY: ViewStyle = { alignItems: 'flex-start', gap: space.x3, paddingVertical: space.x2 };
+const GROUP_HEAD: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x2,
+  minHeight: size.target,
+  paddingVertical: space.x2,
+};
+const GROUP_WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+const GROUP_MORE: ViewStyle = { alignItems: 'flex-start', paddingBottom: space.x2 };
+const CAUTION: ViewStyle = { paddingVertical: space.x3 };
+const PANEL: ViewStyle = { flex: 1, borderRadius: radius.card, overflow: 'hidden' };
+
+type HeaderProps = Pick<
+  MapPlaceProps,
+  'place' | 'onSwipePlace' | 'testID' | 'onClose' | 'closeLabel' | 'focusHeading'
+> & {
+  gutter: number;
+  /** The place's count is on its way. */
+  counting: boolean;
+};
+
+/** The place and its count. With `onSwipePlace` it carries the two actions a swipe stands for. */
+export function Header({
+  place,
+  onSwipePlace,
+  testID,
+  gutter,
+  closeLabel,
+  onClose,
+  focusHeading = false,
+  counting,
+}: HeaderProps): JSX.Element {
+  const { t } = useTranslation('common');
+  const heading = useRef<TextInstance>(null);
+  const title = place?.title ?? null;
+  // The panel opens on a place: focus moves to its name, so a screen reader says where it is.
+  useEffect(() => {
+    if (focusHeading && title !== null) heading.current?.focus();
+  }, [focusHeading, title]);
+  const actions =
+    onSwipePlace === undefined
+      ? {}
+      : {
+          accessibilityActions: [
+            { name: 'nextPlace', label: t('ui.mapSheet.next') },
+            { name: 'previousPlace', label: t('ui.mapSheet.previous') },
+          ],
+          onAccessibilityAction: (event: AccessibilityActionEvent): void => {
+            const { actionName } = event.nativeEvent;
+            if (actionName === 'nextPlace') {
+              onSwipePlace('next');
+            } else if (actionName === 'previousPlace') {
+              onSwipePlace('previous');
+            }
+          },
+        };
+  return (
+    <View style={[HEADER, { paddingHorizontal: gutter }]} testID={`${testID}-header`} {...actions}>
+      <View style={TITLE}>
+        {place === null ? (
+          <Skeleton shape="line" />
+        ) : (
+          <Text
+            ref={heading}
+            role="heading"
+            heading={2}
+            numberOfLines={2}
+            focusTarget={focusHeading}
+            testID={`${testID}-title`}
+          >
+            {place.title}
+          </Text>
+        )}
+        {place === null ? null : place.countLabel === null ? (
+          counting ? (
+            <Skeleton shape="line" />
+          ) : null
+        ) : (
+          <Text role="meta" tone="secondary" tabular={true}>
+            {place.countLabel}
+          </Text>
+        )}
+      </View>
+      <View style={focusHeading ? [CLOSE, CLOSE_ICON] : CLOSE}>
+        {focusHeading ? (
+          <IconButton
+            icon="close"
+            label={closeLabel}
+            onPress={onClose}
+            testID={`${testID}-close`}
+          />
+        ) : (
+          <Button
+            icon="close"
+            size="sm"
+            variant="quiet"
+            label={closeLabel}
+            onPress={onClose}
+            testID={`${testID}-close`}
+          />
+        )}
+      </View>
+    </View>
+  );
+}
+
+/** What stands between two facts of a row. */
+const BETWEEN = ' · ';
+
+/** The row's facts on one line: what it pays, then when filing closes, in the ink of a date a person acts on. */
+function Facts({ line, closing }: { line: string; closing: string | null }): JSX.Element | null {
+  if (line === '' && closing === null) return null;
+  return (
+    <Text role="caption" tone="secondary">
+      {line}
+      {closing === null ? null : (
+        <>
+          {line === '' ? null : BETWEEN}
+          <Text role="caption" tone="primary">
+            {closing}
+          </Text>
+        </>
+      )}
+    </Text>
+  );
+}
+
+type RowProps = {
+  office: Office;
+  gutter: number;
+  onHoverOffice: MapPlaceProps['onHoverOffice'];
+  testID: string;
+  /** Reaches the row's link, so the first of the rows "Show all" brings can take the focus. */
+  linkRef?: Ref<ViewInstance>;
+};
+
+/**
+ * One office of the place: the row is one link, and what it says is what it prints. The box round
+ * it tells the caller when a pointer or the keyboard is on the row, so the map can show its
+ * district.
+ */
+function MapSheetRow({ office, gutter, onHoverOffice, testID, linkRef }: RowProps): JSX.Element {
+  const { deadline } = office;
+  const inline = deadline?.inline === true && deadline.flagLabel === null;
+  const enter = (): void => {
+    onHoverOffice?.(office.id);
+  };
+  const leave = (): void => {
+    onHoverOffice?.(null);
+  };
+  return (
+    <View onPointerEnter={enter} onPointerLeave={leave} onFocus={enter} onBlur={leave}>
+      <Pressable
+        {...(linkRef === undefined ? {} : { ref: linkRef })}
+        role="link"
+        href={office.href}
+        // The row's name is its own text: the title, the line, the win line, the flag, the date.
+        label=""
+        hover="fill"
+        feedback="moveAndFill"
+        radius={radius.none}
+        testID={`${testID}-${office.id}`}
+      >
+        {({ hovered, pressed }) => (
+          <View style={[ROW, { paddingHorizontal: gutter }]}>
+            <View style={LEADING}>
+              <OfficeTile illustration={office.illustration} size="lg" decorative={true} />
+            </View>
+            <View style={WORDS}>
+              <Text role="label">{office.title}</Text>
+              {office.level === undefined ? null : (
+                // The level's mark and its word: a level is never told by its color alone.
+                <View style={LEVEL_LINE}>
+                  <LevelMark level={office.level.id} size="row" />
+                  <Text role="meta" tone="secondary">
+                    {office.level.label}
+                  </Text>
+                </View>
+              )}
+              <Facts line={office.line} closing={inline ? deadline.text : null} />
+              {office.win === null ? null : (
+                // It wraps: a figure is never cut with an ellipsis.
+                <Text role="caption" tone="secondary">
+                  {office.win}
+                </Text>
+              )}
+              {deadline === null || inline ? null : (
+                <DeadlineLine variant="row" text={deadline.text} flagLabel={deadline.flagLabel} />
+              )}
+            </View>
+            <View style={TAIL}>
+              {office.issueId === null ? null : (
+                <IssueTile
+                  issueId={office.issueId}
+                  size="tile"
+                  keyline={hovered || pressed}
+                  {...(office.issueName == null ? {} : { label: office.issueName })}
+                />
+              )}
+              <Icon name="chevronRight" size="medium" tone="secondary" />
+            </View>
+          </View>
+        )}
+      </Pressable>
+    </View>
+  );
+}
+
+type Group = NonNullable<MapPlaceProps['groups']>[number];
+
+type GroupProps = {
+  group: Group;
+  gutter: number;
+  onHoverOffice: MapPlaceProps['onHoverOffice'];
+  testID: string;
+};
+
+/**
+ * The offices of one level of government: a head that opens and closes the group (the level's
+ * mark, its word and its count), the rows, and the button that shows the rest.
+ */
+function LevelGroup({ group, gutter, onHoverOffice, testID }: GroupProps): JSX.Element {
+  const sides: ViewStyle = { paddingHorizontal: gutter };
+  const id = `${testID}-group-${group.level}`;
+  // "Show all" leaves with the rows it brings: the first of them takes the focus it held.
+  const next = useRef<ViewInstance>(null);
+  const [from, setFrom] = useState<number | null>(null);
+  const brought = from !== null && group.offices.length > from;
+  useEffect(() => {
+    if (brought) next.current?.focus();
+  }, [brought]);
+  return (
+    <View testID={id}>
+      <Pressable
+        role="button"
+        label={group.heading}
+        state={{ expanded: group.open }}
+        hover="fill"
+        feedback="fill"
+        radius={radius.none}
+        onPress={group.onToggle}
+        testID={`${id}-head`}
+      >
+        <View style={[GROUP_HEAD, sides]}>
+          <LevelMark level={group.level} size="heading" />
+          <View style={GROUP_WORDS}>
+            <Text role="eyebrow" tone="secondary" tabular={true} hidden={true}>
+              {group.heading}
+            </Text>
+          </View>
+          <Icon name={group.open ? 'chevronUp' : 'chevronDown'} size="medium" tone="secondary" />
+        </View>
+      </Pressable>
+      {group.open ? (
+        <>
+          {group.failed == null ? null : (
+            <View style={[EMPTY, sides]} aria-live="polite">
+              <Text role="body">{group.failed.text}</Text>
+              <Button
+                variant="secondary"
+                size="sm"
+                label={group.failed.retry.label}
+                // Every group's button reads the same: its name says which level it reads again.
+                accessibilityLabel={`${group.failed.retry.label}, ${group.heading}`}
+                onPress={group.failed.retry.onPress}
+                testID={`${id}-retry`}
+              />
+            </View>
+          )}
+          {group.loading && group.offices.length === 0
+            ? LOADING_ROWS.slice(0, group.expected).map((index) => (
+                <View key={index} style={sides}>
+                  <Skeleton shape="row" />
+                </View>
+              ))
+            : group.offices.map((office, index) => (
+                <MapSheetRow
+                  key={office.id}
+                  office={office}
+                  gutter={gutter}
+                  onHoverOffice={onHoverOffice}
+                  testID={testID}
+                  {...(index === from ? { linkRef: next } : {})}
+                />
+              ))}
+          {group.more === null ? null : (
+            <View style={[GROUP_MORE, sides]}>
+              <Button
+                variant="quiet"
+                size="sm"
+                label={group.more.label}
+                accessibilityLabel={`${group.more.label}, ${group.heading}`}
+                busy={group.loading}
+                onPress={() => {
+                  setFrom(group.offices.length);
+                  group.more?.onPress();
+                }}
+                testID={`${id}-more`}
+              />
+            </View>
+          )}
+        </>
+      ) : null}
+      <Rule variant="soft" />
+    </View>
+  );
+}
+
+type ContentProps = Pick<
+  MapPlaceProps,
+  'offices' | 'groups' | 'status' | 'emptyText' | 'retry' | 'testID'
+> & {
+  onHoverOffice: MapPlaceProps['onHoverOffice'];
+  gutter: number;
+  /** The caution after the last row; null where it stands under the scrolled rows. */
+  caution: string | null;
+  /** The height of the first thing under the header, which the peek shows. */
+  onFirstHeight?: (height: number) => void;
+};
+
+// The scroll area fills the box that clips it, so its ring is drawn inside its edge.
+export const RING_INSET = -(rule.focus + rule.focusGap);
+
+/** What the web's scroll element has, and a phone's scroll view has not. */
+type FocusHost = {
+  addEventListener: (type: 'focus' | 'blur', listener: () => void) => void;
+  removeEventListener: (type: 'focus' | 'blur', listener: () => void) => void;
+};
+
+function isFocusHost(host: unknown): host is FocusHost {
+  return (
+    typeof host === 'object' &&
+    host !== null &&
+    'addEventListener' in host &&
+    typeof host.addEventListener === 'function' &&
+    'removeEventListener' in host &&
+    typeof host.removeEventListener === 'function'
+  );
+}
+
+/**
+ * True while the list's scroll area itself has the focus (DS-focus). A browser makes an area that
+ * scrolls and holds no control a Tab stop, so the keyboard can scroll it: the loading rows and the
+ * empty line are such an area, and the stop shows the ring like any other. A phone's scroll view
+ * hears no such event and stays as it is.
+ */
+export function useScrollAreaFocus(scrollRef: RefObject<ScrollViewInstance | null>): boolean {
+  const [focused, setFocused] = useState(false);
+  useLayoutEffect(() => {
+    const host: unknown = scrollRef.current?.getScrollableNode();
+    if (!isFocusHost(host)) return undefined;
+    const focus = (): void => {
+      setFocused(true);
+    };
+    const blur = (): void => {
+      setFocused(false);
+    };
+    host.addEventListener('focus', focus);
+    host.addEventListener('blur', blur);
+    return () => {
+      host.removeEventListener('focus', focus);
+      host.removeEventListener('blur', blur);
+      setFocused(false);
+    };
+  }, [scrollRef]);
+  return focused;
+}
+
+/** Who to confirm with, at the foot of the place's offices. */
+function Caution({ text, gutter }: { text: string; gutter: number }): JSX.Element {
+  return (
+    <View style={[CAUTION, { paddingHorizontal: gutter }]}>
+      <Text role="caption" tone="secondary">
+        {text}
+      </Text>
+    </View>
+  );
+}
+
+/** What stands under the header: the rows, the loading rows or the empty line, then the caution. */
+export function Content({
+  offices,
+  groups,
+  status,
+  emptyText,
+  retry = null,
+  caution,
+  onHoverOffice,
+  testID,
+  gutter,
+  onFirstHeight,
+}: ContentProps): JSX.Element {
+  const sides: ViewStyle = { paddingHorizontal: gutter };
+  const first =
+    onFirstHeight === undefined
+      ? {}
+      : {
+          testID: `${testID}-first`,
+          onLayout: (event: LayoutChangeEvent): void => {
+            onFirstHeight(event.nativeEvent.layout.height);
+          },
+        };
+  let list: ReactNode;
+  if (status === 'loading') {
+    list = LOADING_ROWS.map((index) => (
+      <View key={index} style={sides} {...(index === 0 ? first : {})}>
+        <Skeleton shape="row" />
+      </View>
+    ));
+  } else if (status === 'empty' || (groups === undefined ? offices : groups).length === 0) {
+    list = (
+      <View style={[EMPTY, sides]} {...first}>
+        <Text role="body">{emptyText}</Text>
+        {retry === null ? null : (
+          <Button
+            variant="secondary"
+            size="sm"
+            label={retry.label}
+            onPress={retry.onPress}
+            testID={`${testID}-retry`}
+          />
+        )}
+      </View>
+    );
+  } else if (groups !== undefined) {
+    list = groups.map((group, index) => (
+      <View key={group.level} {...(index === 0 ? first : {})}>
+        <LevelGroup group={group} gutter={gutter} onHoverOffice={onHoverOffice} testID={testID} />
+      </View>
+    ));
+  } else {
+    list = offices.map((office, index) => (
+      <View key={office.id} {...(index === 0 ? first : {})}>
+        <MapSheetRow
+          office={office}
+          gutter={gutter}
+          onHoverOffice={onHoverOffice}
+          testID={testID}
+        />
+      </View>
+    ));
+  }
+  return (
+    <>
+      {list}
+      {caution === null ? null : <Caution text={caution} gutter={gutter} />}
+    </>
+  );
+}
+
+/** Only handle an unmodified Escape from the selection, never from the map or another panel. */
+export function dismissal(
+  onClose: () => void,
+): Pick<ViewProps, 'onAccessibilityEscape' | 'onKeyDown'> {
+  return {
+    onAccessibilityEscape: onClose,
+    onKeyDown: (event) => {
+      const { key, altKey, ctrlKey, metaKey, shiftKey } = event.nativeEvent;
+      if (key !== 'Escape' || altKey || ctrlKey || metaKey || shiftKey) return;
+      event.preventDefault();
+      onClose();
+    },
+  };
+}
+
+/**
+ * C-MapPlacePanel: the offices of the place chosen on the map, as a card with no drag. On a desktop
+ * it stands beside the map in the results column, or over the side of the wide map. Its head names
+ * the place, its rows scroll under it, and its foot says who to confirm with. A state, a county, a
+ * city or a township lists its offices in one group for each level of government.
+ */
+export function MapPlacePanel({
+  place,
+  offices,
+  groups,
+  focusHeading,
+  status,
+  emptyText,
+  retry = null,
+  caution,
+  onSwipePlace,
+  onHoverOffice,
+  closeLabel,
+  onClose,
+  testID,
+}: MapPlaceProps): JSX.Element {
+  const theme = useTheme();
+  const { gutter } = useBreakpoint();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const scrollFocused = useScrollAreaFocus(scrollRef);
+  const side = focusHeading === true;
+  return (
+    <View
+      {...dismissal(onClose)}
+      style={[
+        PANEL,
+        { backgroundColor: theme.color.surface },
+        side ? null : elevationStyle(theme.name, 'card'),
+      ]}
+      testID={testID}
+    >
+      <Header
+        place={place}
+        counting={status === 'loading'}
+        testID={testID}
+        gutter={gutter}
+        {...(onSwipePlace === undefined ? {} : { onSwipePlace })}
+        closeLabel={closeLabel}
+        onClose={onClose}
+        {...(focusHeading === undefined ? {} : { focusHeading })}
+      />
+      <Rule variant="soft" />
+      <ScrollView
+        ref={scrollRef}
+        style={
+          scrollFocused
+            ? [FILL, focusRingStyle(theme, radius.none), { outlineOffset: RING_INSET }]
+            : FILL
+        }
+        nestedScrollEnabled={true}
+        showsVerticalScrollIndicator={false}
+      >
+        <Content
+          offices={offices}
+          {...(groups === undefined ? {} : { groups })}
+          status={status}
+          emptyText={emptyText}
+          retry={retry}
+          caution={null}
+          onHoverOffice={onHoverOffice}
+          testID={testID}
+          gutter={gutter}
+        />
+      </ScrollView>
+      {/* The foot stays in view while the rows scroll. */}
+      <Rule variant="soft" />
+      <Caution text={caution} gutter={gutter} />
+    </View>
+  );
+}
