@@ -111,7 +111,6 @@ test('sign in returns a visitor to the district', async ({ page, context }, test
   expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(district);
   // The link Explore gives a visitor there, which names the district to come back to.
   await page.goto(`/sign-in?next=${encodeURIComponent(district)}`);
-  await page.getByTestId(auth.emailOption).click();
   await page.getByTestId(auth.emailField).fill(email);
   await page.getByTestId(auth.emailContinue).click();
   await expect(page.getByTestId(auth.codeField)).toBeVisible();

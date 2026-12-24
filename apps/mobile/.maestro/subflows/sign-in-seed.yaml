@@ -5,12 +5,8 @@ appId: ${APP_ID}
 ---
 - extendedWaitUntil:
     visible:
-      id: 'auth.welcome-start'
+      id: 'auth.email-field'
     timeout: 30000
-- tapOn:
-    id: 'auth.welcome-start'
-- tapOn:
-    id: 'auth.email-option'
 - tapOn:
     id: 'auth.email-field'
 - inputText: ${EMAIL}

@@ -124,7 +124,6 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
       toolingMs += Date.now() - at;
     }
   };
-  await page.getByTestId(auth.emailOption).click();
   await page.getByTestId(auth.emailField).fill(email);
   await page.getByTestId(auth.emailContinue).click();
   await expect(page.getByTestId(auth.codeField)).toBeVisible();
@@ -192,15 +191,15 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   expect(consented.age?.sourceTier).toBeNull();
   await untimed(() => expectNoA11yViolations(page));
 
-  // Step 6: skipping is as prominent as going on.
+  // Step 6: choosing is the step's one action, and skipping stands right under it.
   await untimed(() => shot(page, 'signup-photo'));
   const skip = page.getByTestId(onboarding.photoSkip);
-  const proceed = page.getByTestId(onboarding.photoContinue);
-  const [skipBox, proceedBox] = await Promise.all([skip.boundingBox(), proceed.boundingBox()]);
-  expect(skipBox?.height, 'Skip is as tall as Continue').toBe(proceedBox?.height);
+  const choose = page.getByTestId(onboarding.photoChoose);
+  await expect(page.getByTestId(onboarding.photoContinue), 'nothing to send yet').toHaveCount(0);
   await expect(skip).toBeEnabled();
   await expect(skip).toBeInViewport();
-  await expect(proceed).toBeInViewport();
+  await expect(choose).toBeEnabled();
+  await expect(choose).toBeInViewport();
   await untimed(() => expectNoA11yViolations(page));
 
   // Step 6b: skip the photo.
@@ -216,7 +215,7 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   );
   await handleField.fill(handle);
   await expect(page.getByTestId(onboarding.handleStatus)).toHaveAccessibleDescription(
-    t('onboarding:handle.free'),
+    t('onboarding:handle.freeNamed', { handle }),
   );
   await untimed(() => expectNoA11yViolations(page));
   await untimed(() => shot(page, 'signup-handle'));
@@ -224,6 +223,7 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
 
   // Step 8: two picks are not enough.
   const [first, second, third] = PICKS;
+  await page.getByTestId(onboarding.issuesShowAll).click();
   await page.getByTestId(onboarding.issue.id(first)).click();
   await page.getByTestId(onboarding.issue.id(second)).click();
   await expect(page.getByTestId(onboarding.issuesContinue)).toBeDisabled();

@@ -194,9 +194,24 @@ describe('OnboardingIssuesScreenView', () => {
     setViewport(390, 844);
   });
 
-  it('all 19 chips', () => {
+  /** Shows every issue, where the step starts with twelve. */
+  function showAll(): void {
+    fireEvent.click(screen.getByTestId('onboarding.issues-show-all'));
+  }
+
+  it('twelve at first, then all 19', () => {
     draw(fixtures.issuesNone);
+    expect(printedNames()).toEqual(SHORT_NAMES.slice(0, 12));
+    // Two to a row on a phone.
+    expect(chipsPerRow()).toEqual([2, 2, 2, 2, 2, 2]);
+    expect(screen.getByRole('button', { name: 'Show all 19' })).toBe(
+      screen.getByTestId('onboarding.issues-show-all'),
+    );
+    showAll();
+    expect(screen.queryByTestId('onboarding.issues-show-all')).toBeNull();
     const all = chips();
+    // The focus goes on to the first of the rest.
+    expect(document.activeElement).toBe(all[12]);
     expect(all.map((each) => each.getAttribute('data-testid'))).toEqual(
       FIXTURE_ISSUES.map((issue) => `onboarding.issue-${issue.id}`),
     );
@@ -209,8 +224,31 @@ describe('OnboardingIssuesScreenView', () => {
     expect(screen.getByRole('group', { name: 'What do you care about?' })).toBe(
       screen.getByTestId('onboarding.issue'),
     );
-    // Two to a row, the odd one out alone.
     expect(chipsPerRow()).toEqual([2, 2, 2, 2, 2, 2, 2, 2, 2, 1]);
+  });
+
+  it('three to a row from a tablet up', () => {
+    for (const [width, height] of [
+      [820, 1180],
+      [1440, 900],
+    ] as const) {
+      setViewport(width, height);
+      draw(fixtures.issuesNone);
+      expect(chipsPerRow()).toEqual([3, 3, 3, 3]);
+      showAll();
+      expect(chipsPerRow()).toEqual([3, 3, 3, 3, 3, 3, 1]);
+    }
+    setViewport(390, 844);
+  });
+
+  it('a pick saved before is never out of sight', () => {
+    const last = FIXTURE_ISSUES.at(-1)?.id ?? '';
+    draw(readyWith(fixtures.issuesNone, { initial: [{ issueId: last, starred: false }] }));
+    expect(isChecked(chip(last))).toBe(true);
+    expect(screen.queryByTestId('onboarding.issues-show-all')).toBeNull();
+    // A list of twelve or fewer has nothing more to show.
+    draw(readyWith(fixtures.issuesNone, { issues: FIXTURE_ISSUES.slice(0, 12) }));
+    expect(screen.queryByTestId('onboarding.issues-show-all')).toBeNull();
   });
 
   it('an issue this build does not know shows its full name', () => {
@@ -219,56 +257,47 @@ describe('OnboardingIssuesScreenView', () => {
       { id: 'fixture-new-issue', name: 'Fixture issue name', icon: 'fixture-new-issue', sort: 20 },
     ];
     draw(readyWith(fixtures.issuesNone, { issues }));
+    showAll();
     expect(printedNames().at(-1)).toBe('Fixture issue name');
     expect(chips()).toHaveLength(20);
   });
 
-  it('three to continue', () => {
+  it('three to continue, and the button counts them', () => {
     const onContinue = vi.fn<(picked: Picked) => void>();
-    const root = draw(readyWith(fixtures.issuesTwo, { onContinue }));
-    expect(within(root).getByText('2 picked, 0 starred')).toBeTruthy();
-    expect(within(root).getByText('You can change these later.')).toBeTruthy();
+    draw(readyWith(fixtures.issuesTwo, { onContinue }));
     expect(screen.getByRole('button', { name: 'Pick 3 or more' })).toBe(continueButton());
     expect(isDisabled(continueButton())).toBe(true);
     fireEvent.click(continueButton());
     expect(onContinue).not.toHaveBeenCalled();
 
     fireEvent.click(chip('climate'));
-    expect(within(root).getByText('3 picked, 0 starred')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Continue' })).toBe(continueButton());
+    expect(screen.getByRole('button', { name: 'Continue with 3' })).toBe(continueButton());
     expect(isDisabled(continueButton())).toBe(false);
 
     fireEvent.click(chip('climate'));
-    expect(within(root).getByText('2 picked, 0 starred')).toBeTruthy();
+    expect(continueButton().textContent).toBe('Pick 3 or more');
     expect(isDisabled(continueButton())).toBe(true);
   });
 
-  it('the count is announced', () => {
-    const root = draw(fixtures.issuesFive);
-    const line = within(root).getByText('5 picked, 2 starred');
-    expect(line.closest('[aria-live="polite"]')).not.toBeNull();
-  });
-
-  it('the eleventh does nothing', () => {
+  it('the eleventh does nothing, and the step says why', () => {
     const root = draw(fixtures.issuesTen);
-    expect(within(root).getByText('10 picked, 2 starred')).toBeTruthy();
+    expect(continueButton().textContent).toBe('Continue with 10');
     fireEvent.click(chip('schools'));
     expect(isChecked(chip('schools'))).toBe(false);
     expect(chips().filter(isChecked)).toHaveLength(10);
-    expect(within(root).getByText('10 is the most')).toBeTruthy();
-    expect(within(root).queryByText('10 picked, 2 starred')).toBeNull();
-    // The next change brings the count back.
+    const line = within(root).getByText('10 is the most');
+    expect(line.closest('[aria-live="polite"]')).not.toBeNull();
+    // The next change takes the sentence away.
     fireEvent.click(chip('medicare-for-all'));
     expect(within(root).queryByText('10 is the most')).toBeNull();
-    expect(within(root).getByText('9 picked, 2 starred')).toBeTruthy();
+    expect(continueButton().textContent).toBe('Continue with 9');
     fireEvent.click(chip('schools'));
     expect(isChecked(chip('schools'))).toBe(true);
-    expect(within(root).getByText('10 picked, 2 starred')).toBeTruthy();
+    expect(continueButton().textContent).toBe('Continue with 10');
   });
 
   it('the fourth star', () => {
     const root = draw(fixtures.issuesStarLimit);
-    expect(within(root).getByText('5 picked, 3 starred')).toBeTruthy();
     expect(screen.getByRole('checkbox', { name: 'Star Property taxes' })).toBe(
       star('property-taxes'),
     );
@@ -277,10 +306,9 @@ describe('OnboardingIssuesScreenView', () => {
     expect(within(root).getByText('3 stars is the most')).toBeTruthy();
     // Letting a star go makes room for another.
     fireEvent.click(star('utility-bills'));
-    expect(within(root).getByText('5 picked, 2 starred')).toBeTruthy();
+    expect(within(root).queryByText('3 stars is the most')).toBeNull();
     fireEvent.click(star('property-taxes'));
     expect(isChecked(star('property-taxes'))).toBe(true);
-    expect(within(root).getByText('5 picked, 3 starred')).toBeTruthy();
   });
 
   it('a star shows on a picked chip only', () => {
@@ -292,12 +320,12 @@ describe('OnboardingIssuesScreenView', () => {
 
   it('unpicking removes the star', () => {
     const onContinue = vi.fn<(picked: Picked) => void>();
-    const root = draw(readyWith(fixtures.issuesFive, { onContinue }));
+    draw(readyWith(fixtures.issuesFive, { onContinue }));
     fireEvent.click(chip('rent-housing'));
-    expect(within(root).getByText('4 picked, 1 starred')).toBeTruthy();
+    expect(continueButton().textContent).toBe('Continue with 4');
     // Picked again, it comes back without its star.
     fireEvent.click(chip('rent-housing'));
-    expect(within(root).getByText('5 picked, 1 starred')).toBeTruthy();
+    expect(continueButton().textContent).toBe('Continue with 5');
     expect(isChecked(star('rent-housing'))).toBe(false);
     fireEvent.click(continueButton());
     expect(onContinue.mock.calls).toEqual([
@@ -316,6 +344,7 @@ describe('OnboardingIssuesScreenView', () => {
   it('continue sends sort order', () => {
     const onContinue = vi.fn<(picked: Picked) => void>();
     draw(readyWith(fixtures.issuesNone, { onContinue }));
+    showAll();
     for (const issueId of ['transit', 'climate', 'foreign-wars', 'rent-housing']) {
       fireEvent.click(chip(issueId));
     }
@@ -343,27 +372,19 @@ describe('OnboardingIssuesScreenView', () => {
   });
 
   it('a refused save says why and keeps the picks', () => {
-    const root = draw(fixtures.issuesSubmitError);
+    draw(fixtures.issuesSubmitError);
     expect(screen.getByRole('alert').textContent).toBe(
       "One of those issues isn't available anymore. Choose again.",
     );
-    expect(within(root).getByText('5 picked, 2 starred')).toBeTruthy();
+    expect(continueButton().textContent).toBe('Continue with 5');
     expect(isDisabled(continueButton())).toBe(false);
   });
 
   it('one column when tight', () => {
     layout.isTight = true;
     try {
-      const root = draw(fixtures.issuesTight);
-      expect(chipsPerRow()).toEqual(Array.from({ length: 19 }, () => 1));
-      expect(within(root).getByText('5 picked, 2 starred')).toBeTruthy();
-      // The footer keeps its count and gives up its helper.
-      expect(within(root).queryByText('You can change these later.')).toBeNull();
-      const tight = screen.getByRole('heading', { level: 1 }).style.fontSize;
-      layout.isTight = false;
       draw(fixtures.issuesTight);
-      const wide = screen.getByRole('heading', { level: 1 }).style.fontSize;
-      expect(Number.parseFloat(tight)).toBeLessThan(Number.parseFloat(wide));
+      expect(new Set(chipsPerRow())).toEqual(new Set([1]));
     } finally {
       layout.isTight = false;
     }
@@ -373,7 +394,7 @@ describe('OnboardingIssuesScreenView', () => {
     const loading = draw(fixtures.issuesLoading);
     expect(screen.getAllByRole('progressbar', { name: 'Loading' })).toHaveLength(1);
     expect(screen.queryByTestId('onboarding.issue')).toBeNull();
-    expect(screen.queryByTestId('shell.app-bar-back')).toBeNull();
+    expect(screen.queryByTestId('auth.back')).toBeNull();
     expect(within(loading).queryByText(PRIVACY)).toBeNull();
     expect(isDisabled(continueButton())).toBe(true);
     expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
@@ -404,15 +425,14 @@ describe('OnboardingIssuesScreenView', () => {
     const { rerender } = renderWithProviders(
       <OnboardingIssuesScreenView vm={fixtures.issuesLoading} />,
     );
-    const root = screen.getByTestId('onboarding.issues');
     const heading = screen.getByRole('heading', { level: 1 });
     rerender(<OnboardingIssuesScreenView vm={fixtures.issuesFive} />);
-    expect(within(root).getByText('5 picked, 2 starred')).toBeTruthy();
+    expect(continueButton().textContent).toBe('Continue with 5');
     expect(screen.getByRole('heading', { level: 1 })).toBe(heading);
     fireEvent.click(chip('climate'));
     // A later answer from the server does not undo what the person picked since.
     rerender(<OnboardingIssuesScreenView vm={fixtures.issuesSending} />);
-    expect(within(root).getByText('6 picked, 2 starred')).toBeTruthy();
+    expect(continueButton().textContent).toBe('Continue with 6');
     expect(isChecked(chip('climate'))).toBe(true);
   });
 
@@ -444,7 +464,7 @@ describe('OnboardingIssuesScreenView', () => {
   it('back comes with the issues', () => {
     const onBack = vi.fn<() => void>();
     draw(readyWith(fixtures.issuesFive, { onBack }));
-    fireEvent.click(screen.getByTestId('shell.app-bar-back'));
+    fireEvent.click(screen.getByTestId('auth.back'));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 });
@@ -507,6 +527,22 @@ describe('IssuesStepView', () => {
     expect(within(root).getByText('5 picked, 2 starred')).toBeTruthy();
     expect(within(root).queryByText('You can change these later.')).toBeNull();
     expect(screen.queryByRole('progressbar')).toBeNull();
+  });
+
+  it('counts the picks, and says a limit in the place of the count', () => {
+    const root = drawStep(fixtures.issuesTen, null, true);
+    const line = within(root).getByText('10 picked, 2 starred');
+    expect(line.closest('[aria-live="polite"]')).not.toBeNull();
+    expect(within(root).getByText('You can change these later.')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('probe.issue-schools'));
+    expect(within(root).getByText('10 is the most')).toBeTruthy();
+    expect(within(root).queryByText('10 picked, 2 starred')).toBeNull();
+    fireEvent.click(screen.getByTestId('probe.issue-medicare-for-all'));
+    expect(within(root).getByText('9 picked, 2 starred')).toBeTruthy();
+    // Every issue is there from the start.
+    expect(
+      within(screen.getByTestId('probe.issue')).getByTestId('probe.issue-foreign-wars'),
+    ).toBeTruthy();
   });
 
   it('takes a save that has finished', () => {

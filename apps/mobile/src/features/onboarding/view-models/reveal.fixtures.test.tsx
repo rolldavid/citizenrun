@@ -112,9 +112,9 @@ describe('the reveal fixtures', () => {
       'Fixture Judicial District',
       'Fixture State House District 30',
       'Fixture State Senate District 22',
-      'Fixture State',
-      'Fixture Congressional District 4',
       'Fixture Prosecutorial District',
+      'Fixture Congressional District 4',
+      'Fixture State',
     ]);
     expect(FIXTURE_REVEAL_DISTRICTS.map((item) => item.district.level)).toEqual([
       'local',

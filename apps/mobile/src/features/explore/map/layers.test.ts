@@ -132,7 +132,7 @@ function everyOutput(theme: ThemeName): MapLayerSpec[] {
       ...buildLayers(state, fixtureDeps(theme, false)),
     ]),
     ...buildMaskLayers(tokens),
-    ...buildRevealLayers(3, tokens),
+    ...buildRevealLayers(3, tokens, mapLevelTokens(tokens.theme)),
   ];
 }
 
@@ -286,7 +286,7 @@ describe('layers', () => {
           { name: `${name} hover`, layers: buildLayers(state, fixtureDeps(theme, true)) },
           { name, layers: buildLayers(state, fixtureDeps(theme, false)) },
         ]),
-        { name: 'reveal', layers: buildRevealLayers(3, tokens) },
+        { name: 'reveal', layers: buildRevealLayers(3, tokens, mapLevelTokens(tokens.theme)) },
       ];
       for (const { name, layers } of cases) {
         const style = fullStyle(theme, layers);
@@ -340,8 +340,8 @@ describe('layers', () => {
       }
     }
     walk(
-      buildRevealLayers(2, mapThemeTokens('light')),
-      buildRevealLayers(2, mapThemeTokens('dark')),
+      buildRevealLayers(2, mapThemeTokens('light'), mapLevelTokens('light')),
+      buildRevealLayers(2, mapThemeTokens('dark'), mapLevelTokens('dark')),
       [],
     );
     expect(differences).toBeGreaterThan(0);
@@ -869,31 +869,57 @@ describe('layers', () => {
       'line-width': tokens.dims.faintLine,
     });
 
-    const reveal = buildRevealLayers(2, tokens);
+    const reveal = buildRevealLayers(2, tokens, mapLevelTokens(tokens.theme));
     expect(reveal.map((spec) => spec.id)).toEqual([
       'cr-mask',
       'cr-mask-edge',
-      'cr-reveal-casing',
-      'cr-reveal-line',
+      'cr-reveal-federal-fill',
+      'cr-reveal-state-fill',
+      'cr-reveal-county-fill',
+      'cr-reveal-local-fill',
+      'cr-reveal-special-fill',
+      'cr-reveal-statewide-line',
+      'cr-reveal-special-casing',
+      'cr-reveal-special-line',
+      'cr-reveal-local-casing',
+      'cr-reveal-local-line-far',
+      'cr-reveal-local-line',
+      'cr-reveal-county-casing',
+      'cr-reveal-county-line',
+      'cr-reveal-state-casing',
+      'cr-reveal-state-line',
+      'cr-reveal-federal-casing',
+      'cr-reveal-federal-line',
     ]);
+    const levels = mapLevelTokens(tokens.theme);
     for (const spec of reveal.slice(2)) {
+      const level = spec.id.split('-')[2];
+      const fill = spec.type === 'fill';
       expect(spec.source).toBe('cr-overlay');
       expect(spec.sourceLayer).toBeNull();
-      expect(spec.before).toBe('anchor-line');
-      expect(spec.layout).toEqual({ 'line-join': 'miter' });
+      expect(spec.before).toBe(fill ? 'anchor-fill' : 'anchor-line');
       expect(spec.filter).toEqual([
         'all',
-        ['==', ['get', 'kind'], 'reveal'],
+        ['==', ['get', 'kind'], fill ? 'reveal-fill' : 'reveal'],
+        ['==', ['get', 'level'], level],
         ['<=', ['get', 'order'], 2],
       ]);
     }
-    expect(reveal[2]?.paint).toEqual({
-      'line-color': tokens.lineCasing,
-      'line-width': tokens.dims.selectionCasing,
+    // Each level's fill, color and line are the ones the map by level draws it with.
+    const chosen = buildLayers(stateNamed('county'), fixtureDeps('light', false));
+    for (const part of ['casing', 'line']) {
+      const own = reveal.find((spec) => spec.id === `cr-reveal-county-${part}`);
+      const by = chosen.find((spec) => spec.id === `cr-county-${part}`);
+      expect(by?.paint).toMatchObject(own?.paint ?? { missing: part });
+    }
+    expect(reveal.find((spec) => spec.id === 'cr-reveal-county-fill')?.paint).toEqual({
+      'fill-color': levels.fill.county,
+      'fill-opacity': 1,
     });
-    expect(reveal[3]?.paint).toEqual({
-      'line-color': tokens.selection,
-      'line-width': tokens.dims.selectionLine,
+    // The state is one thin whole line, with no casing and no fill.
+    expect(reveal.find((spec) => spec.id === 'cr-reveal-statewide-line')?.paint).toEqual({
+      'line-color': levels.color.state,
+      'line-width': tokens.dims.districtLine,
     });
     // buildLayers draws the same two mask layers.
     const layers = buildLayers(stateNamed('federal'), fixtureDeps('light', true));

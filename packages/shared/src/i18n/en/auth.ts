@@ -1,10 +1,6 @@
 export const auth = {
   welcome: {
-    title: 'See the offices you could run for.',
-    body: 'What each one pays, what it decides, and how to get on the ballot.',
-    start: 'Continue',
-    legal: '<terms>Terms</terms> · <privacy>Privacy policy</privacy>',
-    documentTitle: 'Welcome',
+    body: 'See what each office pays, what it decides and how many votes it takes. Then follow the people running, or run.',
   },
   methods: {
     title: 'Sign up or log in',
@@ -17,9 +13,8 @@ export const auth = {
     legal: '<terms>Terms</terms> · <privacy>Privacy policy</privacy>',
   },
   email: {
-    title: 'What is your email?',
-    body: 'We send a 6-digit code. No password.',
     label: 'Email',
+    invalid: 'Enter an email address, like name@example.com.',
     continue: 'Continue',
     needAddress: 'Enter your email',
     code: {
@@ -28,17 +23,18 @@ export const auth = {
     },
   },
   code: {
-    title: 'Enter the code',
+    title: 'Enter the 6-digit code',
     label: '6-digit code',
-    verify: 'Verify',
+    verify: 'Continue',
     needCode: 'Enter the 6 digits',
-    resend: 'Send again',
-    resendIn_one: 'Send again in {{count}} second',
-    resendIn_other: 'Send again in {{count}} seconds',
+    resend: 'Send a new code',
+    resendIn_one: 'Send a new code in {{count}} second',
+    resendIn_other: 'Send a new code in {{count}} seconds',
     resendLimited: 'Too many codes. Try again in {{minutes}} minutes.',
     changeEmail: 'Use a different email',
     sentTo: 'We sent a 6-digit code to {{email}}. It works for 10 minutes.',
-    wrong: 'That code is not right. Try again.',
+    sentToStep: 'We sent it to {{email}}. It works for 10 minutes.',
+    wrong: 'That code did not match. Try again or send a new one.',
     locked: 'Too many tries. Send a new code.',
     expired: 'That code has expired. Send a new one.',
   },
@@ -64,5 +60,10 @@ export const auth = {
     title: 'Sign in again to continue',
     body: 'This keeps your account safe.',
     sendCode: 'Email me a code',
+  },
+  waiting: {
+    tooOld:
+      '“{{action}}” was over an hour ago, so it will not finish by itself. Press it again after you sign up.',
+    failed: '“{{action}}” did not finish. {{reason}}',
   },
 } as const;

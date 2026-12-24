@@ -5,10 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { AuthScreen } from '@/features/auth';
+import type { AuthNotice } from '@/features/auth';
 import { errorText } from '@/features/onboarding/components/error-text';
 import { localDateOf } from '@/features/onboarding/components/local-date';
-import type { StepNotice } from '@/features/onboarding/components/step-footer';
-import { StepFrame } from '@/features/onboarding/components/step-frame';
 import { STEP_NAMESPACES } from '@/features/onboarding/components/step-translation';
 import type { OnboardingHandleViewModel } from '@/features/onboarding/view-models/handle.types';
 import { useOnboardingHandleViewModel } from '@/features/onboarding/view-models/use-onboarding-handle-view-model';
@@ -33,7 +33,7 @@ export function OnboardingHandleScreenView({ vm }: { vm: OnboardingHandleViewMod
       case 'checking':
         return t('common:ui.handle.checking');
       case 'free':
-        return t('onboarding:handle.free');
+        return t('onboarding:handle.freeNamed', { handle: value });
       case 'taken':
         return t('onboarding:handle.taken');
       case 'reserved':
@@ -64,7 +64,7 @@ export function OnboardingHandleScreenView({ vm }: { vm: OnboardingHandleViewMod
     }
   };
 
-  const noticeOf = (): StepNotice | null => {
+  const noticeOf = (): AuthNotice | null => {
     const { errorCode, changeAvailableAt } = vm.submit;
     if (errorCode === null) {
       return null;
@@ -88,21 +88,20 @@ export function OnboardingHandleScreenView({ vm }: { vm: OnboardingHandleViewMod
   const canContinue = vm.check === 'free' || vm.check === 'failed' || unchanged;
 
   return (
-    <StepFrame
+    <AuthScreen
       step={3}
       onBack={vm.onBack}
       title={t('onboarding:handle.title')}
-      helper={t('onboarding:handle.body')}
+      body={t('onboarding:handle.body')}
       offline={vm.offline}
       notice={noticeOf()}
-      footer={{
-        primary: {
-          label: canContinue ? t('onboarding:handle.continue') : t('onboarding:handle.needHandle'),
-          onPress: vm.onContinue,
-          disabled: !canContinue,
-          busy: vm.submit.status === 'sending',
-          testID: 'onboarding.handle-continue',
-        },
+      controlTakesFocus={true}
+      action={{
+        label: canContinue ? t('onboarding:handle.continue') : t('onboarding:handle.needHandle'),
+        onPress: vm.onContinue,
+        disabled: !canContinue,
+        busy: vm.submit.status === 'sending',
+        testID: 'onboarding.handle-continue',
       }}
       testID="onboarding.handle"
     >
@@ -115,6 +114,7 @@ export function OnboardingHandleScreenView({ vm }: { vm: OnboardingHandleViewMod
         }}
         check={vm.check === 'failed' ? 'invalid' : vm.check}
         statusText={statusText()}
+        autoFocus={true}
         testID="onboarding.handle-field"
       />
       <View style={HELPER}>
@@ -122,7 +122,7 @@ export function OnboardingHandleScreenView({ vm }: { vm: OnboardingHandleViewMod
           {t('onboarding:handle.helper')}
         </Text>
       </View>
-    </StepFrame>
+    </AuthScreen>
   );
 }
 

@@ -245,11 +245,9 @@ test.describe('logged out', () => {
     await watchCsp(page);
     const response = answerOf(await page.goto('/sign-in'), '/sign-in');
     expectEnforced(response, '/sign-in');
-    await expect(page.getByTestId(auth.emailOption)).toBeVisible();
+    await expect(page.getByTestId(auth.emailField)).toBeVisible();
     await expect(page.getByTestId(auth.appleButton)).toHaveCount(0);
     await expect(page.getByTestId(auth.googleButton)).toHaveCount(0);
-    await page.getByTestId(auth.emailOption).click();
-    await expect(page.getByTestId(auth.emailField)).toBeVisible();
     await page.waitForLoadState('networkidle');
     for (const host of PROVIDER_SCRIPTS) {
       await expect(page.locator(`script[src*="${host}"]`), host).toHaveCount(0);

@@ -405,6 +405,26 @@ describe('TextField', () => {
     }
   });
 
+  it('keeps the focus on submit only where its screen asks', () => {
+    vi.useFakeTimers();
+    try {
+      for (const staysOnSubmit of [true, false]) {
+        const input = draw(probe({ onSubmit: vi.fn(), staysOnSubmit }));
+        act(() => {
+          input.focus();
+        });
+        fireEvent.keyDown(input, { key: 'Enter' });
+        act(() => {
+          vi.runAllTimers();
+        });
+        expect(document.activeElement === input).toBe(staysOnSubmit);
+        cleanup();
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('the leading icon is medium, in the secondary color, before the text', () => {
     const input = drawState('leadingIcon');
     const icon = frameOf(input).querySelector('svg')?.closest<HTMLElement>('[aria-hidden="true"]');

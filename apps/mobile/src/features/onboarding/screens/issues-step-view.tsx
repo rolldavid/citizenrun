@@ -1,6 +1,6 @@
 import { assertNever } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -10,9 +10,11 @@ import { errorText } from '@/features/onboarding/components/error-text';
 import { IssuesControl } from '@/features/onboarding/components/issues-control';
 import { IssuesSkeleton } from '@/features/onboarding/components/issues-skeleton';
 import { StepFooter } from '@/features/onboarding/components/step-footer';
+import { issueLimitText } from '@/features/onboarding/components/issue-limit-text';
 import { STEP_NAMESPACES } from '@/features/onboarding/components/step-translation';
 import { useTight } from '@/features/onboarding/components/use-tight';
 import type { OnboardingIssuesData } from '@/features/onboarding/view-models/issues.types';
+import { useIssueSelection } from '@/features/onboarding/view-models/use-issue-selection';
 import type { ViewState } from '@/lib/view-state';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen } from '@/ui/components/screen';
@@ -44,51 +46,14 @@ export type IssuesStepViewProps = {
 };
 
 type IssuesStepData = Extract<IssuesStepVm, { status: 'ready' }>['data'];
-type Selection = { picked: readonly string[]; starred: readonly string[] };
-type Limit = 'selected' | 'starred';
-
-const NOTHING_PICKED: Selection = { picked: [], starred: [] };
 
 const CONTENT: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x6 };
 const HELPER: ViewStyle = { marginTop: space.x2 };
 const CONTROL: ViewStyle = { marginTop: space.x6 };
 
-/** The saved picks the list still holds, in the list's order. */
-function savedSelection(data: IssuesStepData): Selection {
-  const saved = new Map(data.initial.map((pick) => [pick.issueId, pick.starred]));
-  const picked = data.issues.filter((issue) => saved.has(issue.id)).map((issue) => issue.id);
-  return { picked, starred: picked.filter((id) => saved.get(id) === true) };
-}
-
-/** The selection with one issue picked or let go; an issue let go loses its star. */
-function toggled(selection: Selection, issueId: string, data: IssuesStepData): Selection {
-  if (selection.picked.includes(issueId)) {
-    return {
-      picked: selection.picked.filter((id) => id !== issueId),
-      starred: selection.starred.filter((id) => id !== issueId),
-    };
-  }
-  const picked = new Set([...selection.picked, issueId]);
-  return {
-    picked: data.issues.filter((issue) => picked.has(issue.id)).map((issue) => issue.id),
-    starred: selection.starred,
-  };
-}
-
-/** The selection with one picked issue's star set or taken away. */
-function starToggled(selection: Selection, issueId: string): Selection {
-  if (selection.starred.includes(issueId)) {
-    return { ...selection, starred: selection.starred.filter((id) => id !== issueId) };
-  }
-  if (!selection.picked.includes(issueId)) {
-    return selection;
-  }
-  return { ...selection, starred: [...selection.starred, issueId] };
-}
-
 /**
- * The issues step: pick 3 to 10 issues and star up to 3. Sign-up draws it with the step bar, and
- * the settings screen draws it under its own app bar. The picks are the screen's own until the
+ * The issue picker under an app bar, as the settings screen draws it: pick 3 to 10 issues and star
+ * up to 3. The picks are the screen's own until the
  * footer's button hands them over, in the list's order.
  */
 export function IssuesStepView({
@@ -106,20 +71,9 @@ export function IssuesStepView({
   const headingRef = useRef<TextInstance>(null);
   // A screen reader announces the step by its heading.
   useFocusOnMount(headingRef);
-  const [chosen, setChosen] = useState<Selection | null>(null);
-  const [limitHit, setLimitHit] = useState<Limit | null>(null);
-
-  // The saved picks are taken once, the first time the issues are there.
-  let selection = chosen ?? NOTHING_PICKED;
-  if (chosen === null && vm.status === 'ready') {
-    selection = savedSelection(vm.data);
-    setChosen(selection);
-  }
-
-  const change = (next: Selection): void => {
-    setChosen(next);
-    setLimitHit(null);
-  };
+  const { selection, limitHit, onToggle, onToggleStar, onLimit, picks } = useIssueSelection(
+    vm.status === 'ready' ? vm.data : null,
+  );
 
   const countLine = t('onboarding:issues.count', {
     picked: selection.picked.length,
@@ -127,17 +81,6 @@ export function IssuesStepView({
   });
   const info = (line: string): NonNullable<StickyFooterProps['info']> =>
     showChangeLater ? { line, helper: t('onboarding:issues.changeLater') } : { line };
-
-  const limitLine = (limit: Limit): string => {
-    switch (limit) {
-      case 'selected':
-        return t('onboarding:issues.maxPicked');
-      case 'starred':
-        return t('onboarding:issues.maxStarred');
-      default:
-        return assertNever(limit);
-    }
-  };
 
   const readyPrimary = (data: IssuesStepData, stale: boolean): StickyFooterProps['primary'] => {
     if (stale) {
@@ -153,12 +96,7 @@ export function IssuesStepView({
     return {
       label: primaryLabel,
       onPress: () => {
-        data.onContinue(
-          selection.picked.map((issueId) => ({
-            issueId,
-            starred: selection.starred.includes(issueId),
-          })),
-        );
+        data.onContinue(picks());
       },
       busy: data.submit.status === 'sending',
       testID: testIDs.primary,
@@ -184,7 +122,7 @@ export function IssuesStepView({
           <StepFooter
             notice={errorCode === null ? null : { text: errorText(errorCode, t) }}
             footer={{
-              info: info(limitHit === null ? countLine : limitLine(limitHit)),
+              info: info(limitHit === null ? countLine : issueLimitText(limitHit, t)),
               ...(primary === undefined ? {} : { primary }),
             }}
           />
@@ -211,13 +149,9 @@ export function IssuesStepView({
             picked={selection.picked}
             starred={selection.starred}
             limits={data.limits}
-            onToggle={(issueId) => {
-              change(toggled(selection, issueId, data));
-            }}
-            onToggleStar={(issueId) => {
-              change(starToggled(selection, issueId));
-            }}
-            onLimit={setLimitHit}
+            onToggle={onToggle}
+            onToggleStar={onToggleStar}
+            onLimit={onLimit}
             testID={testIDs.grid}
           />
         );

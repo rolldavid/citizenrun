@@ -13,6 +13,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 
+import { FinishedActionSlot } from '@/features/auth/root';
 import { GetAppBarSlot } from '@/features/nudges/root';
 import {
   AdultsOnlyScreen,
@@ -161,6 +162,7 @@ export default function RootLayout() {
                         </Suspense>
                       ) : null}
                       <SignUpHost onPost={openPost} />
+                      <FinishedActionSlot />
                     </RootLayoutScreenView>
                   </ToastHost>
                 </HeroTransitionProvider>

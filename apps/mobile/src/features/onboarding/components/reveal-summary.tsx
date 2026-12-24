@@ -2,21 +2,21 @@ import { useRef } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { TextInstance, ViewStyle } from 'react-native';
+import type { TextInstance } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { Text } from '@/ui/components/text';
 import { useFocusOnMount } from '@/ui/focus';
+import { motion, useRise } from '@/ui/motion';
 
 import { revealSummaryProps } from './present-reveal';
+import { HELD } from './reveal-rows';
 
 export type RevealSummaryProps = { districtCount: number; officeCount: number; hidden: boolean };
 
 export const REVEAL_SUMMARY_TEST_ID = 'onboarding.reveal-summary';
 
 type Figures = Pick<RevealSummaryProps, 'districtCount' | 'officeCount'>;
-
-// The line's place, held clear until the line is shown.
-const HELD: ViewStyle = { opacity: 0 };
 
 /** One figure of the closing line: the number as it is, in the title's numeral face. */
 function Figure({ children }: { children?: ReactNode }): JSX.Element {
@@ -51,12 +51,7 @@ function ShownLine(props: Figures): JSX.Element {
 /** The line's place before the line: the same sentence, unseen, unread and not to be found. */
 function HeldLine(props: Figures): JSX.Element {
   return (
-    <View
-      style={HELD}
-      aria-hidden={true}
-      importantForAccessibility="no-hide-descendants"
-      accessibilityElementsHidden={true}
-    >
+    <View {...HELD}>
       <Text role="title" hidden={true}>
         <Sentence {...props} />
       </Text>
@@ -66,17 +61,22 @@ function HeldLine(props: Figures): JSX.Element {
 
 /**
  * SCR-onboarding-reveal: the closing line, one sentence with the two real numbers. While `hidden`
- * it holds its place so nothing under it moves when it cuts in; it is a heading, takes the focus
- * and can be found only once it is shown.
+ * it holds its place so nothing under it moves when it rises into it; it is a heading, takes the
+ * focus and can be found only once it is shown.
  */
 export function RevealSummary({
   districtCount,
   officeCount,
   hidden,
 }: RevealSummaryProps): JSX.Element {
-  return hidden ? (
-    <HeldLine districtCount={districtCount} officeCount={officeCount} />
-  ) : (
-    <ShownLine districtCount={districtCount} officeCount={officeCount} />
+  const rise = useRise(!hidden, motion.distance.riseIncoming, motion.duration.revealStep);
+  return (
+    <Animated.View style={rise}>
+      {hidden ? (
+        <HeldLine districtCount={districtCount} officeCount={officeCount} />
+      ) : (
+        <ShownLine districtCount={districtCount} officeCount={officeCount} />
+      )}
+    </Animated.View>
   );
 }

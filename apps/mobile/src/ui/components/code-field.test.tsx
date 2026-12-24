@@ -579,4 +579,17 @@ describe('CodeField', () => {
       expect(box.style.flexShrink).toBe('1');
     }
   });
+
+  it('takes the focus only where its screen asks', () => {
+    expect(draw(probe())).not.toBe(document.activeElement);
+    cleanup();
+    expect(draw({ ...probe(), autoFocus: true })).toBe(document.activeElement);
+  });
+
+  it('the row is as wide as its place where its screen asks', () => {
+    const row = (props: Partial<CodeFieldProps>): HTMLElement[] =>
+      boxesOf(draw({ ...probe(), ...props }));
+    expect(row({ fills: true }).map((box) => box.style.flexGrow)).toEqual(Array(6).fill('1'));
+    expect(row({}).every((box) => box.style.flexGrow !== '1')).toBe(true);
+  });
 });

@@ -55,20 +55,9 @@ function family(
  * out of the list with its first reader, and delete the list when it is empty.
  */
 const AWAITING_READER: readonly string[] = [
-  'auth:methods.body',
-  'auth:methods.or',
   'cards:thumb.captionYears_one',
   'cards:thumb.captionYears_other',
   'cards:thumb.filed',
-  'common:ui.finished.run',
-  'common:ui.finished.runPlain',
-  'common:ui.finished.follow',
-  'common:ui.finished.followOfficePlain',
-  'common:ui.finished.followPersonPlain',
-  'common:ui.finished.save',
-  'common:ui.finished.gone',
-  'common:ui.finished.messageRefused',
-  'common:ui.finished.messageFailed',
   'common:ui.dailyLimit.visitorTitle',
   'common:ui.dailyLimit.visitorBody',
   'common:ui.dailyLimit.accountTitle',
@@ -117,8 +106,6 @@ const AWAITING_READER: readonly string[] = [
   'office:actionCard.lastDay',
   'office:actionCard.closes',
   'office:actionCard.noSignatures',
-  'onboarding:issues.continueWith',
-  'onboarding:issues.showAll',
 ];
 
 export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [

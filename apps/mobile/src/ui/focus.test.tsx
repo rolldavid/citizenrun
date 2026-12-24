@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/render';
 
 import { setPageLoad } from './first-screen';
-import { focusRingStyle, useFocusOnMount } from './focus';
+import { focusRingStyle, useCountedHeading, useFocusOnMount } from './focus';
 import { useFocusBackOnLeave } from './focus-back';
 import type { Theme } from './theme';
 import { color, gradient, radius, shadow } from './tokens';
@@ -52,6 +52,13 @@ function Heading(): ReactElement {
   );
 }
 
+/** The heading of a screen whose own control takes the focus. */
+function Counted(): ReactElement {
+  const ref = useRef<HostInstance | null>(null);
+  useCountedHeading(ref);
+  return <View ref={ref} testID="fixture.counted" tabIndex={-1} />;
+}
+
 describe('focus', () => {
   it('focusRingStyle draws the ring in focusRing', () => {
     expect(focusRingStyle(themeOf('light'), radius.control)).toEqual({
@@ -92,6 +99,15 @@ describe('focus', () => {
       </StrictMode>,
     );
     expect(document.activeElement).toBe(document.body);
+  });
+
+  it('a heading that leaves the focus alone is still the first of its page load', () => {
+    setPageLoad('start');
+    renderWithProviders(<Counted />);
+    expect(document.activeElement).toBe(document.body);
+    cleanup();
+    renderWithProviders(<Heading />);
+    expect(document.activeElement).toBe(screen.getByTestId('fixture.heading'));
   });
 
   it('a screen opened from a control gives it the focus back when it leaves', () => {

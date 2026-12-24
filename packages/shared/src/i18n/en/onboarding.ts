@@ -1,7 +1,6 @@
 export const onboarding = {
   progress: {
     label: 'Step {{step}} of {{total}}',
-    count: '{{step}} / {{total}}',
   },
   photo: {
     title: 'Add a photo',
@@ -10,17 +9,17 @@ export const onboarding = {
     chooseAnother: 'Choose another',
     skip: 'Skip',
     continue: 'Continue',
-    needPhoto: 'Choose a photo, or skip',
     uploading: 'Uploading',
   },
   handle: {
     title: 'Pick your handle',
-    body: 'This is how people find you. It does not have to be your real name.',
+    body: 'It is how people find and tag you.',
     label: 'Handle',
     helper: '3 to 20 characters: letters, numbers, _ and . You can change it once every 30 days.',
     continue: 'Continue',
     needHandle: 'Pick a handle that is free',
     free: 'That one is free.',
+    freeNamed: '{{handle}} is free.',
     taken: 'Taken. Try another.',
     reserved: 'That one is not available. Try another.',
     tooShort: 'Use at least 3 characters.',
@@ -36,7 +35,6 @@ export const onboarding = {
     body: 'Pick 3 to 10. Star up to three to rank them first.',
     privacy: 'Your issues are stored privately to rank your feed and are never shown publicly.',
     changeLater: 'You can change these later.',
-    continue: 'Continue',
     continueWith: 'Continue with {{picked}}',
     showAll: 'Show all {{total}}',
     count: '{{picked}} picked, {{starred}} starred',
@@ -46,7 +44,7 @@ export const onboarding = {
   },
   location: {
     title: 'Where do you live?',
-    body: 'We use it to find your districts and the offices on your ballot.',
+    body: 'We use it to find your districts, then drop the exact spot. It never shows on your profile.',
     useDevice: 'Use my location',
     or: 'or',
     addressLabel: 'Address or ZIP',

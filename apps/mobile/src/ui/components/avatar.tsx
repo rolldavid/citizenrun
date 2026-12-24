@@ -29,6 +29,8 @@ export type AvatarProps = {
   handle: string | null;
   /** Default false. True where the name is printed beside it: hidden from screen readers. */
   decorative?: boolean;
+  /** Default false. True: a page avatar has its wide side on a phone too. */
+  wide?: boolean;
   testID?: string;
 };
 
@@ -135,12 +137,13 @@ export function Avatar({
   name,
   handle,
   decorative = false,
+  wide = false,
   testID,
 }: AvatarProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
   const { breakpoint } = useBreakpoint();
-  const side = avatarSide(sizeName, breakpoint);
+  const side = avatarSide(sizeName, wide ? 'medium' : breakpoint);
   const role = INITIALS_ROLE[sizeName];
   const person = filled(name) ?? filled(handle);
   const initials = image === null ? avatarInitials(name, handle) : '';

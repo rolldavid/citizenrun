@@ -20,6 +20,8 @@ export type HandleFieldProps = {
   check: 'idle' | 'checking' | 'free' | 'taken' | 'reserved' | 'invalid';
   /** The caller's sentence for the check's answer; none while idle or checking. */
   statusText: string | null;
+  /** Default false. True where the handle is all its screen asks for. */
+  autoFocus?: boolean;
   testID: string;
 };
 
@@ -46,11 +48,12 @@ function statusOf(check: Check): FieldShellProps['status'] {
 }
 
 type InputProps = Pick<HandleFieldProps, 'value' | 'onChangeText' | 'testID'> & {
+  autoFocus: boolean;
   status: FieldShellProps['status'];
 };
 
 /** The input behind its "@"; it reads its name and its description from the field around it. */
-function Input({ value, onChangeText, status, testID }: InputProps): JSX.Element {
+function Input({ value, onChangeText, status, autoFocus, testID }: InputProps): JSX.Element {
   const { describedBy, ...named } = useFieldA11y();
   const preview = useInteractionPreview();
   const input = useRef<TextInputInstance>(null);
@@ -73,6 +76,7 @@ function Input({ value, onChangeText, status, testID }: InputProps): JSX.Element
     >
       <TextInput
         ref={input}
+        autoFocus={autoFocus}
         {...named}
         {...describedByProps(describedBy)}
         style={[text, ONE_LINE]}
@@ -110,6 +114,7 @@ export function HandleField({
   onChangeText,
   check,
   statusText,
+  autoFocus = false,
   testID,
 }: HandleFieldProps): JSX.Element {
   const { t } = useTranslation('common');
@@ -126,7 +131,13 @@ export function HandleField({
       {...(checking ? { helper: t('ui.handle.checking') } : {})}
       {...(statusText === null ? {} : { statusText })}
     >
-      <Input value={value} onChangeText={onChangeText} status={status} testID={testID} />
+      <Input
+        value={value}
+        onChangeText={onChangeText}
+        status={status}
+        autoFocus={autoFocus}
+        testID={testID}
+      />
     </FieldShell>
   );
 }

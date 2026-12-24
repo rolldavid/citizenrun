@@ -50,6 +50,8 @@ type ButtonBase = {
   /** Sets the selected state: Run while running, Follow while following. */
   selected?: boolean;
   haptic?: HapticName;
+  /** Reaches the press target, so a screen can start the focus on its action. */
+  ref?: PressableProps['ref'];
   testID: string;
 };
 
@@ -250,6 +252,7 @@ export function Button({
   accessibilityHint,
   selected,
   haptic,
+  ref,
   testID,
 }: ButtonProps): JSX.Element {
   const theme = useTheme();
@@ -353,6 +356,7 @@ export function Button({
         disabled={disabled}
         state={selected === undefined ? { busy } : { busy, selected }}
         testID={testID}
+        {...(ref === undefined ? {} : { ref })}
         radius={corner}
         feedback={look.feedback}
         hover={look.hover}

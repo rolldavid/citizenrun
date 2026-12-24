@@ -16,14 +16,17 @@ const DEADLINE = 1200;
 
 const LEVELS: readonly Level[] = ['local', 'county', 'special', 'state', 'federal'];
 
-/** Fourteen exact fixture districts, each a square one kilometre wider than the one before. */
+/**
+ * Fourteen exact fixture districts, each a square one kilometre wider than the one before. The
+ * largest is of no state level and lies around the state's, so none covers a whole state.
+ */
 const FOURTEEN: readonly MapViewerDistrict[] = Array.from({ length: 14 }, (_, index) => {
   const half = (index + 1) * 500;
   return {
     districtId: `d_fixture_step_${String(index + 1)}`,
     tileId: 400 + index,
     name: `Fixture District ${String(index + 1).padStart(2, '0')}`,
-    level: LEVELS[index % LEVELS.length] ?? 'local',
+    level: LEVELS[(index + 2) % LEVELS.length] ?? 'local',
     exact: true,
     outline: {
       svg: 'M0 0 L1000 0 L1000 1000 L0 1000 Z',
@@ -48,10 +51,15 @@ function pass(ms: number): void {
 }
 
 function stateOf(answer: DistrictReveal): Omit<DistrictReveal, 'order'> {
-  return { shown: answer.shown, done: answer.done, stepMs: answer.stepMs };
+  return {
+    shown: answer.shown,
+    done: answer.done,
+    settled: answer.settled,
+    stepMs: answer.stepMs,
+  };
 }
 
-const ALL_AT_ONCE = { shown: 14, done: true, stepMs: 0 };
+const ALL_AT_ONCE = { shown: 14, done: true, settled: true, stepMs: 0 };
 
 describe('useDistrictReveal', () => {
   beforeEach(() => {
@@ -80,16 +88,31 @@ describe('useDistrictReveal', () => {
 
   it('nothing is drawn before the map is ready', () => {
     const { result } = reveal(FOURTEEN, { sequence: true, ready: false });
-    expect(stateOf(result.current)).toEqual({ shown: 0, done: false, stepMs: STEP });
+    expect(stateOf(result.current)).toEqual({
+      shown: 0,
+      done: false,
+      settled: false,
+      stepMs: STEP,
+    });
     pass(DEADLINE - 1);
-    expect(stateOf(result.current)).toEqual({ shown: 0, done: false, stepMs: STEP });
+    expect(stateOf(result.current)).toEqual({
+      shown: 0,
+      done: false,
+      settled: false,
+      stepMs: STEP,
+    });
   });
 
   it('the first district is drawn when the map is ready', () => {
     const { result, rerender } = reveal(FOURTEEN, { sequence: true, ready: false });
     pass(500);
     rerender({ sequence: true, ready: true });
-    expect(stateOf(result.current)).toEqual({ shown: 1, done: false, stepMs: STEP });
+    expect(stateOf(result.current)).toEqual({
+      shown: 1,
+      done: false,
+      settled: false,
+      stepMs: STEP,
+    });
     // The deadline is gone: the time it would have fired at changes nothing.
     pass(DEADLINE - 500 - STEP + 1);
     expect(result.current.shown).toBeLessThan(14);
@@ -97,7 +120,12 @@ describe('useDistrictReveal', () => {
 
     // A map that is ready from the start draws the first at once.
     const fromStart = reveal(FOURTEEN, { sequence: true, ready: true });
-    expect(stateOf(fromStart.result.current)).toEqual({ shown: 1, done: false, stepMs: STEP });
+    expect(stateOf(fromStart.result.current)).toEqual({
+      shown: 1,
+      done: false,
+      settled: false,
+      stepMs: STEP,
+    });
   });
 
   it('one more district every reveal step', () => {
@@ -111,34 +139,49 @@ describe('useDistrictReveal', () => {
     // The map reporting that it is loading again does not hold the reveal.
     rerender({ sequence: true, ready: false });
     pass(STEP);
-    expect(stateOf(result.current)).toEqual({ shown: 3, done: false, stepMs: STEP });
+    expect(stateOf(result.current)).toEqual({
+      shown: 3,
+      done: false,
+      settled: false,
+      stepMs: STEP,
+    });
     pass(10 * STEP - 1);
-    expect(stateOf(result.current)).toEqual({ shown: 12, done: false, stepMs: STEP });
+    expect(stateOf(result.current)).toEqual({
+      shown: 12,
+      done: false,
+      settled: false,
+      stepMs: STEP,
+    });
     pass(1);
     expect(result.current.shown).toBe(13);
     pass(STEP);
     // 3,120 ms after the first: the last district, and the camera still steps to it.
-    expect(stateOf(result.current)).toEqual({ shown: 14, done: true, stepMs: STEP });
+    expect(stateOf(result.current)).toEqual({ shown: 14, done: true, settled: true, stepMs: STEP });
     expect(vi.getTimerCount()).toBe(0);
     pass(10 * STEP);
-    expect(stateOf(result.current)).toEqual({ shown: 14, done: true, stepMs: STEP });
+    expect(stateOf(result.current)).toEqual({ shown: 14, done: true, settled: true, stepMs: STEP });
   });
 
   it('one district is done as soon as the map is ready', () => {
     const { result, rerender } = reveal(FOURTEEN.slice(0, 1), { sequence: true, ready: false });
-    expect(stateOf(result.current)).toEqual({ shown: 0, done: false, stepMs: STEP });
+    expect(stateOf(result.current)).toEqual({
+      shown: 0,
+      done: false,
+      settled: false,
+      stepMs: STEP,
+    });
     rerender({ sequence: true, ready: true });
-    expect(stateOf(result.current)).toEqual({ shown: 1, done: true, stepMs: STEP });
+    expect(stateOf(result.current)).toEqual({ shown: 1, done: true, settled: true, stepMs: STEP });
     expect(vi.getTimerCount()).toBe(0);
   });
 
   it('an empty list is done at once', () => {
     for (const sequence of [false, true]) {
       const { result, rerender } = reveal([], { sequence, ready: false });
-      expect(stateOf(result.current)).toEqual({ shown: 0, done: true, stepMs: 0 });
+      expect(stateOf(result.current)).toEqual({ shown: 0, done: true, settled: true, stepMs: 0 });
       expect(vi.getTimerCount()).toBe(0);
       rerender({ sequence, ready: true });
-      expect(stateOf(result.current)).toEqual({ shown: 0, done: true, stepMs: 0 });
+      expect(stateOf(result.current)).toEqual({ shown: 0, done: true, settled: true, stepMs: 0 });
       expect(vi.getTimerCount()).toBe(0);
     }
   });
@@ -147,7 +190,12 @@ describe('useDistrictReveal', () => {
     const { result, rerender } = reveal(FOURTEEN, { sequence: true, ready: false });
     expect(vi.getTimerCount()).toBe(1);
     pass(DEADLINE - 1);
-    expect(stateOf(result.current)).toEqual({ shown: 0, done: false, stepMs: STEP });
+    expect(stateOf(result.current)).toEqual({
+      shown: 0,
+      done: false,
+      settled: false,
+      stepMs: STEP,
+    });
     pass(1);
     expect(stateOf(result.current)).toEqual(ALL_AT_ONCE);
     expect(vi.getTimerCount()).toBe(0);
@@ -162,7 +210,12 @@ describe('useDistrictReveal', () => {
   it('turning the sequence off midway shows everything at once', () => {
     const { result, rerender } = reveal(FOURTEEN, { sequence: true, ready: true });
     pass(2 * STEP);
-    expect(stateOf(result.current)).toEqual({ shown: 3, done: false, stepMs: STEP });
+    expect(stateOf(result.current)).toEqual({
+      shown: 3,
+      done: false,
+      settled: false,
+      stepMs: STEP,
+    });
     expect(vi.getTimerCount()).toBe(1);
     rerender({ sequence: false, ready: true });
     expect(stateOf(result.current)).toEqual(ALL_AT_ONCE);
@@ -210,20 +263,40 @@ describe('useDistrictReveal', () => {
       );
     }
     const six = pinnedAt(6);
-    expect(stateOf(six.result.current)).toEqual({ shown: 6, done: false, stepMs: 0 });
+    expect(stateOf(six.result.current)).toEqual({
+      shown: 6,
+      done: false,
+      settled: false,
+      stepMs: 0,
+    });
     expect(six.result.current.order).toEqual(FOURTEEN);
     expect(vi.getTimerCount()).toBe(0);
     // Neither the map nor the time moves it.
     six.rerender({ sequence: true, ready: true });
     pass(5000);
-    expect(stateOf(six.result.current)).toEqual({ shown: 6, done: false, stepMs: 0 });
+    expect(stateOf(six.result.current)).toEqual({
+      shown: 6,
+      done: false,
+      settled: false,
+      stepMs: 0,
+    });
     six.rerender({ sequence: false, ready: true });
-    expect(stateOf(six.result.current)).toEqual({ shown: 6, done: false, stepMs: 0 });
+    expect(stateOf(six.result.current)).toEqual({
+      shown: 6,
+      done: false,
+      settled: false,
+      stepMs: 0,
+    });
     expect(vi.getTimerCount()).toBe(0);
 
     expect(stateOf(pinnedAt(20).result.current)).toEqual(ALL_AT_ONCE);
     expect(stateOf(pinnedAt(14).result.current)).toEqual(ALL_AT_ONCE);
-    expect(stateOf(pinnedAt(-3).result.current)).toEqual({ shown: 0, done: false, stepMs: 0 });
+    expect(stateOf(pinnedAt(-3).result.current)).toEqual({
+      shown: 0,
+      done: false,
+      settled: false,
+      stepMs: 0,
+    });
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -239,5 +312,44 @@ describe('useDistrictReveal', () => {
     expect(vi.getTimerCount()).toBe(1);
     stepping.unmount();
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('a reveal with a statewide district steps out to it, then settles, in the same time', () => {
+    const state: MapViewerDistrict = {
+      ...FIXTURE_REVEAL_ORDER[2],
+      districtId: 'd_fixture_reveal_state',
+      name: 'Fixture State',
+      level: 'state',
+      outline: {
+        svg: 'M0 0 L1000 0 L1000 500 L0 500 Z',
+        bbox: [-9_300_000, 4_000_000, -8_300_000, 4_500_000],
+      },
+    } as MapViewerDistrict;
+    const four = [...FIXTURE_REVEAL_ORDER, state];
+    const { result } = reveal(four, { sequence: true, ready: true });
+    // Three quarters of a step each, so the four and the settling move last four steps in all.
+    const pace = (STEP * 3) / 4;
+    expect(stateOf(result.current)).toEqual({
+      shown: 1,
+      done: false,
+      settled: false,
+      stepMs: pace,
+    });
+    pass(3 * pace);
+    expect(stateOf(result.current)).toEqual({ shown: 4, done: true, settled: false, stepMs: pace });
+    pass(pace - 1);
+    expect(result.current.settled).toBe(false);
+    pass(1);
+    expect(stateOf(result.current)).toEqual({ shown: 4, done: true, settled: true, stepMs: STEP });
+    expect(4 * pace + STEP).toBe(4 * STEP);
+    expect(vi.getTimerCount()).toBe(0);
+    // At once, it is settled at once.
+    const still = reveal(four, { sequence: false, ready: true });
+    expect(stateOf(still.result.current)).toEqual({
+      shown: 4,
+      done: true,
+      settled: true,
+      stepMs: 0,
+    });
   });
 });

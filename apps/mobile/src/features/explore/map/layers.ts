@@ -176,27 +176,81 @@ export function buildMaskLayers(tokens: MapThemeTokens): MapLayerSpec[] {
   ];
 }
 
-/** The district reveal's layers (MAP-district-reveal): the mask and the outlines drawn so far. */
-export function buildRevealLayers(shown: number, tokens: MapThemeTokens): MapLayerSpec[] {
+/** The `level` a reveal's feature carries where its district covers the whole state (D-1100). */
+export const REVEAL_STATEWIDE = 'statewide';
+
+/**
+ * The district reveal's layers (MAP-district-reveal): the mask and the districts drawn so far, each in
+ * its level's fill, color and line style as the map by level draws them. A district that covers the
+ * whole state is one thin line with no fill, under the others (D-1100).
+ */
+export function buildRevealLayers(
+  shown: number,
+  tokens: MapThemeTokens,
+  levels: MapLevelTokens,
+): MapLayerSpec[] {
   const T = tokens;
   const D = tokens.dims;
-  const filter: StyleExpression = [
+  const drawn = (kind: string, level: string): StyleExpression => [
     'all',
-    ['==', ['get', 'kind'], 'reveal'],
+    ['==', ['get', 'kind'], kind],
+    ['==', ['get', 'level'], level],
     ['<=', ['get', 'order'], shown],
   ];
-  const layout = { 'line-join': 'miter' } as const;
+  const line = (id: string, level: string, parts: LayerParts): MapLayerSpec =>
+    layer(id, 'line', OVERLAY_SOURCE_ID, null, ANCHOR_LINE, {
+      filter: drawn('reveal', level),
+      ...parts,
+    });
   return [
     ...buildMaskLayers(tokens),
-    layer('cr-reveal-casing', 'line', OVERLAY_SOURCE_ID, null, ANCHOR_LINE, {
-      filter,
-      layout,
-      paint: { 'line-color': T.lineCasing, 'line-width': D.selectionCasing },
+    // The larger level's fill is below, so a smaller district keeps its own tint.
+    ...LEVEL_ORDER.map((level) =>
+      layer(`cr-reveal-${level}-fill`, 'fill', OVERLAY_SOURCE_ID, null, ANCHOR_FILL, {
+        filter: drawn('reveal-fill', level),
+        paint: {
+          'fill-color': levels.fill[level],
+          // Special districts lie over the others: their fill is light, as on the map by level.
+          'fill-opacity': level === 'special' ? T.dim : 1,
+        },
+      }),
+    ),
+    line('cr-reveal-statewide-line', REVEAL_STATEWIDE, {
+      layout: SHARP_LINE,
+      paint: { 'line-color': levels.color.state, 'line-width': D.districtLine },
     }),
-    layer('cr-reveal-line', 'line', OVERLAY_SOURCE_ID, null, ANCHOR_LINE, {
-      filter,
-      layout,
-      paint: { 'line-color': T.selection, 'line-width': D.selectionLine },
+    // Where two levels' lines run together the larger level's is on top (MAP_LEVELS).
+    ...MAP_LEVELS.flatMap((level) => {
+      const style = levelLine[level];
+      const dots = level === 'local';
+      const color = levels.color[level];
+      return [
+        line(`cr-reveal-${level}-casing`, level, {
+          layout: SHARP_LINE,
+          paint: { 'line-color': T.lineCasing, 'line-width': style.width + D.levelCasingExtra },
+        }),
+        // Dots too close to read are a thin solid line.
+        ...(dots
+          ? [
+              line(`cr-reveal-${level}-line-far`, level, {
+                maxzoom: D.localDotsFromZoom,
+                layout: SHARP_LINE,
+                paint: { 'line-color': color, 'line-width': D.localLineFar },
+              }),
+            ]
+          : []),
+        line(`cr-reveal-${level}-line`, level, {
+          ...(dots ? { minzoom: D.localDotsFromZoom } : {}),
+          layout: style.cap === 'round' ? ROUND_LINE : SHARP_LINE,
+          paint: {
+            'line-color': color,
+            'line-width': style.width,
+            ...(style.dash.length === 0
+              ? {}
+              : { 'line-dasharray': dashOf(style.dash, style.width) }),
+          },
+        }),
+      ];
     }),
   ];
 }

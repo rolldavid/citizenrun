@@ -39,6 +39,7 @@ const ACTIONS: ViewStyle = {
 };
 
 const SECONDS_PER_MINUTE = 60;
+export const RESEND_TEST_ID = 'auth.code-resend-live';
 
 /** How the field looks for each answer to a code; an expired code locks the field as a spent one does. */
 function fieldStatus(status: Code['status']): CodeFieldProps['status'] {
@@ -71,72 +72,76 @@ function statusText(status: Code['status'], t: AuthT): string | null {
   }
 }
 
-/** "Send again": it waits out the gap between two codes, and says how long the wait is. */
-function ResendButton({ code }: { code: Code }): JSX.Element {
+type Resend = { label: string; onPress?: () => void; disabled?: boolean; busy?: boolean };
+
+/** "Send a new code": it waits out the gap between two codes, and says how long the wait is. */
+export function useResend(code: Code): Resend {
   const { t } = useTranslation(AUTH_NAMESPACES);
   const seconds = useSecondsUntil(code.resendAvailableAt);
-  const testID = 'auth.code-resend-live';
-
-  if (code.resendStatus === 'limited' && code.resendRetryAfterSeconds !== null) {
-    const minutes = Math.ceil(code.resendRetryAfterSeconds / SECONDS_PER_MINUTE);
-    return (
-      <Button
-        variant="quiet"
-        label={t('auth:code.resendLimited', { minutes })}
-        disabled={true}
-        testID={testID}
-      />
-    );
-  }
   if (code.resendStatus === 'limited') {
-    // A limit that names no wait.
-    return (
-      <Button variant="quiet" label={t('errors:rate_limited')} disabled={true} testID={testID} />
-    );
+    return {
+      label:
+        code.resendRetryAfterSeconds === null
+          ? // A limit that names no wait.
+            t('errors:rate_limited')
+          : t('auth:code.resendLimited', {
+              minutes: Math.ceil(code.resendRetryAfterSeconds / SECONDS_PER_MINUTE),
+            }),
+      disabled: true,
+    };
   }
   if (seconds > 0) {
-    return (
-      <Button
-        variant="quiet"
-        label={t('auth:code.resendIn', { count: seconds })}
-        disabled={true}
-        testID={testID}
-      />
-    );
+    return { label: t('auth:code.resendIn', { count: seconds }), disabled: true };
   }
+  return {
+    label: t('auth:code.resend'),
+    onPress: code.onResend,
+    busy: code.resendStatus === 'sending',
+  };
+}
+
+export type CodeBoxesProps = CodeControlProps & Pick<CodeFieldProps, 'autoFocus' | 'fills'>;
+
+/** The six boxes with their answer under them. The field sends the code itself when its sixth digit lands. */
+export function CodeBoxes({
+  code,
+  value,
+  onChangeText,
+  autoFocus = false,
+  fills = false,
+  testIDs,
+}: CodeBoxesProps): JSX.Element {
+  const { t } = useTranslation(AUTH_NAMESPACES);
   return (
-    <Button
-      variant="quiet"
-      label={t('auth:code.resend')}
-      onPress={code.onResend}
-      busy={code.resendStatus === 'sending'}
-      testID={testID}
+    <CodeField
+      label={t('auth:code.label')}
+      value={value}
+      onChangeText={onChangeText}
+      onComplete={code.onSubmit}
+      status={fieldStatus(code.status)}
+      statusText={statusText(code.status, t)}
+      autoFocus={autoFocus}
+      fills={fills}
+      testID={testIDs.field}
     />
   );
 }
 
 /**
- * The sign-in code and what goes with it: the six boxes, the address the code went to, and the two
- * ways on when no code arrives. The field sends the code itself when its sixth digit lands.
+ * The sign-in code in a sheet: the six boxes, the address the code went to, and the two ways on when
+ * no code arrives.
  */
 export function CodeControl({ code, value, onChangeText, testIDs }: CodeControlProps): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
+  const resend = useResend(code);
   return (
     <View>
-      <CodeField
-        label={t('auth:code.label')}
-        value={value}
-        onChangeText={onChangeText}
-        onComplete={code.onSubmit}
-        status={fieldStatus(code.status)}
-        statusText={statusText(code.status, t)}
-        testID={testIDs.field}
-      />
+      <CodeBoxes code={code} value={value} onChangeText={onChangeText} testIDs={testIDs} />
       <View style={SENT_TO}>
         <Text role="caption">{t('auth:code.sentTo', { email: code.sentTo })}</Text>
       </View>
       <View style={ACTIONS}>
-        <ResendButton code={code} />
+        <Button variant="quiet" {...resend} testID={RESEND_TEST_ID} />
         <Button
           variant="quiet"
           label={t('auth:code.changeEmail')}
