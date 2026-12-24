@@ -205,6 +205,12 @@ function withEntry(vm: PostViewModel, entry: Partial<PostData['entry']>): Ready 
   return withData(ready, { entry: { ...ready.data.entry, ...entry } });
 }
 
+/** A ready fixture whose comments are written through these. */
+function withComposer(vm: PostViewModel, composer: Partial<PostData['composer']>): Ready {
+  const ready = readyOf(vm);
+  return withData(ready, { composer: { ...ready.data.composer, ...composer } });
+}
+
 /** The nearest box round an element that keeps room at its sides or above it. */
 function barOf(element: HTMLElement): HTMLElement {
   let box = element.parentElement;
@@ -566,18 +572,38 @@ describe('PostScreenView', () => {
     expect(onToggleLike).toHaveBeenCalledTimes(1);
   });
 
-  it('a visitor is asked to sign in, in place of the composer', () => {
-    draw(fixtures.postSignedOut);
+  it('a visitor is asked for an account where they stand, in place of the composer', () => {
+    const onAskToComment = vi.fn();
+    draw(withComposer(fixtures.postSignedOut, { onAskToComment }));
     expect(screen.queryByTestId('post.comment-field')).toBeNull();
     expect(screen.queryByTestId('post.comment-send')).toBeNull();
-    const link = screen.getByTestId('post.sign-in');
-    expect(link.textContent).toBe('Sign in to comment.');
-    expect(link.getAttribute('href')).toBe(
-      readyOf(fixtures.postSignedOut).data.composer.signInHref,
-    );
+    // A button and no link: the page is not left.
+    const line = screen.getByRole('button', { name: 'Sign in to comment.' });
+    expect(line.textContent).toBe('Sign in to comment.');
+    expect(line.getAttribute('href')).toBeNull();
+    fireEvent.click(line);
+    expect(onAskToComment).toHaveBeenCalledTimes(1);
     // Nobody is answered, and no comment has a menu.
     expect(screen.queryByTestId('post.comment-row-reply')).toBeNull();
     expect(screen.queryByTestId('post.comment-row-menu')).toBeNull();
+  });
+
+  it('the comment field takes the focus once it is asked to, on the screen in front', async () => {
+    const takeFocus = vi.fn(() => true);
+    const { rerender } = draw(withComposer(fixtures.postPhoto, { takeFocus }));
+    const field = await screen.findByTestId('post.comment-field');
+    // Drawn before anything asked: the page stood open under sign-in.
+    expect(takeFocus).not.toHaveBeenCalled();
+    act(() => {
+      setScreenFocused(false);
+    });
+    rerender(<Page vm={withComposer(fixtures.postPhoto, { takeFocus, focusAsked: true })} />);
+    expect(document.activeElement).not.toBe(field);
+    act(() => {
+      setScreenFocused(true);
+    });
+    expect(takeFocus).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(field);
   });
 
   it("the sign-in line keeps the screen's gutter", () => {
@@ -1376,12 +1402,11 @@ describe("the post's page of a visitor with no session on the web", () => {
     return withData(SIGNED_OUT, { publicPage: { ...chrome, onReady } });
   }
 
-  /** The line that asks to sign in, which is a link to where the fixture says. */
+  /** The line that asks for an account. */
   function signInLine(): HTMLElement {
-    const link = screen.getByRole('link', { name: 'Sign in to comment.' });
-    expect(link.getAttribute('data-testid')).toBe('post.sign-in');
-    expect(link.getAttribute('href')).toBe(SIGNED_OUT.data.composer.signInHref);
-    return link;
+    const line = screen.getByRole('button', { name: 'Sign in to comment.' });
+    expect(line.getAttribute('data-testid')).toBe('post.sign-in');
+    return line;
   }
 
   /** The last comment drawn. */
