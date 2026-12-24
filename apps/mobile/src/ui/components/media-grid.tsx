@@ -70,6 +70,7 @@ export type MediaGridProps = {
   | 'onRefresh'
   | 'refreshing'
   | 'restoreKey'
+  | 'scrollToTopRequest'
   | 'testID'
 >;
 
@@ -366,6 +367,7 @@ export function MediaGrid({
   onRefresh,
   refreshing,
   restoreKey,
+  scrollToTopRequest,
   testID,
 }: MediaGridProps): JSX.Element {
   const layout = useBreakpoint();
@@ -478,6 +480,7 @@ export function MediaGrid({
             {...(onRefresh === undefined ? {} : { onRefresh })}
             {...(refreshing === undefined ? {} : { refreshing })}
             {...(restoreKey === undefined ? {} : { restoreKey })}
+            {...(scrollToTopRequest === undefined ? {} : { scrollToTopRequest })}
             testID={`${testID}-list`}
           />
         </ListEdgeRoom>

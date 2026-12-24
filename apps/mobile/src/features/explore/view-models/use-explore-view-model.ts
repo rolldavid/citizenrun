@@ -103,6 +103,7 @@ import { groupedPlaceOf, usePlaceGroups } from './use-place-groups';
 import { nearMeDecision } from './near-me';
 import type { NearMeDecision, NearMeInput } from './near-me';
 import { officeSubjectDetail } from './office-subject';
+import { useGridRun } from './use-grid-run';
 import { useZipHome } from './use-zip-home';
 
 export type UseExploreViewModelInput = {
@@ -624,6 +625,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   // A ZIP code typed in the search field is answered by the grid, the map and the notice above the
   // grid: search closes and hands the screen back.
   const zipStatus = zipHome.status;
+  const gridRun = useGridRun(filters, selectedIssueId, zipStatus);
   const answeredStatus = useRef<typeof zipStatus>('none');
   useEffect(() => {
     const before = answeredStatus.current;
@@ -1049,6 +1051,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
             status: gridStatus,
             errorCode: grid.isError ? failureCode(readApiFailure(grid.error)) : null,
             source,
+            run: gridRun,
             onEndReached: () => {
               if (!gridEnded && grid.hasNextPage && !grid.isFetching) void grid.fetchNextPage();
             },

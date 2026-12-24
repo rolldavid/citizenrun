@@ -373,6 +373,44 @@ describe('Explore for a visitor', () => {
     expect(storageFake.calls.filter((call) => call.op === 'set')).toEqual([]);
   });
 
+  it('the grid starts from its top with each new choice and each answered ZIP code', async () => {
+    const hook = await loaded();
+    const run = (): number => dataOf(hook).grid.run;
+    const first = run();
+    act(() => {
+      dataOf(hook).onSelectSort('opportunity');
+    });
+    expect(run()).toBe(first);
+    act(() => {
+      dataOf(hook).onSelectSort('ease');
+    });
+    expect(run()).toBe(first + 1);
+    act(() => {
+      dataOf(hook).onApplyFilters({ ...dataOf(hook).filters, level: 'state' });
+    });
+    act(() => {
+      dataOf(hook).onSelectIssue('climate');
+    });
+    expect(run()).toBe(first + 3);
+    // More of the same list is no new choice.
+    act(() => {
+      dataOf(hook).grid.onEndReached();
+    });
+    await tick(50);
+    expect(run()).toBe(first + 3);
+    // A code no one knows is answered above the first tile, so the grid shows its top for it too.
+    useRoutes({
+      'POST /v1/geo/zip': json(422, {
+        error: { code: 'location_not_found', message: '', fields: {} },
+      }),
+    });
+    act(() => {
+      dataOf(hook).search.onQueryChange('00000');
+    });
+    await until(() => !['none', 'looking'].includes(visitorOf(hook).zip.status));
+    expect(run()).toBe(first + 4);
+  });
+
   it('the map moves to the exact local district of a ZIP code, not to all it lies in', async () => {
     const [local] = PLACE.districts;
     if (local === undefined) throw new Error('the place has no district');

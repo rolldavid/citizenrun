@@ -39,7 +39,7 @@ export type ExploreGridProps = {
   form: 'edge' | 'column';
 };
 
-/** Where the grid keeps its scroll offset. */
+/** Where the grid keeps its scroll offset, each run its own: a new one opens at its top. */
 const RESTORE_KEY = '/explore#grid';
 
 const UNDER_NOTICE: ViewStyle = { paddingBottom: space.x3, gap: space.x3 };
@@ -276,7 +276,8 @@ export function ExploreGrid({
       onRetryMore={grid.onRetryMore}
       onRefresh={data.onRefresh}
       refreshing={refreshing}
-      restoreKey={RESTORE_KEY}
+      restoreKey={`${RESTORE_KEY}-${String(grid.run)}`}
+      scrollToTopRequest={grid.run}
       testID={EXPLORE_TEST_IDS.grid}
     />
   );
