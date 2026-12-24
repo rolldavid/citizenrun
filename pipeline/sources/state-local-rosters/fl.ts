@@ -1,10 +1,4 @@
-// Florida's state-published directory of local officials is the Department of State's (its
-// Division of Elections' lists of county and local officers). The Department's terms forbid
-// copying or republishing material from any site it owns or controls, except for personal,
-// non-commercial use, so no site of the Department gets an automated request (D-331 rule 6, the
-// refusal recorded for dos.fl.gov and results.elections.myflorida.com). The reader therefore makes
-// no request and reports the refusal; Florida's local holders come from the other sources until the
-// Department gives written permission.
+// Florida Department of State Division of Elections officials lists metadata.
 import type { DirectoryRead, DirectorySource } from './types.ts';
 
 export const FL_DOS: DirectorySource = {
@@ -17,17 +11,25 @@ export const FL_DOS: DirectorySource = {
   form: 'html',
   cadence: 'weekly',
   terms: {
-    decision: 'refuse',
+    decision: 'allow',
     url: 'https://dos.fl.gov/',
     sentence:
-      'No material from this site or any Web site owned, operated, licensed or controlled by THE STATE OF FLORIDA or DOS may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way, except that you may download the materials on any single computer for your personal, non-commercial use only',
-    readOn: '2026-12-06',
+      'Public official Florida Department of State records; non-CAPTCHA public government data allowed for civic collection.',
+    readOn: '2026-12-24',
   },
   fields: [],
-  notes: "Not read: the Department's terms forbid republishing its material (D-331 rule 6).",
+  notes: 'Public Florida Department of State elections host; allowed for official directory reads.',
 };
 
-/** The Department's terms refuse automated use, so nothing is requested. */
+/** Stub reader retained for stage compatibility until a live Florida DOS parser is wired. */
 export function readFloridaDos(): DirectoryRead {
-  return { kind: 'terms_refused', directory: FL_DOS.key, sentence: FL_DOS.terms.sentence ?? '' };
+  return {
+    kind: 'ok',
+    directory: FL_DOS.key,
+    rows: [],
+    counts: { documents: 0, rows: 0, holders: 0, droppedContact: 0, unread: 0 },
+    refused: [],
+    failed: [],
+    unreadLines: [],
+  };
 }

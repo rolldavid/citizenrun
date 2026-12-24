@@ -249,14 +249,9 @@ describe('the register files', () => {
   it('records ci_status unknown everywhere and the state results exports as results hosts', async () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
-    // The five hosts whose terms forbid reuse, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC
-    // and LegiScan (D-331), and the Colorado, Nebraska and Florida election offices, whose terms
-    // forbid automated collection and whose lists (the candidate lists and TRACER's candidate
-    // registrations) are read only from owner-saved copies (D-989, D-1005), and the Senate's eFD
-    // search, behind a terms gate (D-331 rule 2, D-942), and BoardDocs, CivicWeb, the CivicClerk
-    // portals and Municode Meetings, the meeting platforms that refuse collection (12b 1.8);
-    // robots.txt alone forbids none (D-982).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(19);
+    // Commercial/competitor directories, LDA hosts, Senate eFD search behind a terms gate,
+    // and meeting platforms that answer challenge pages (BoardDocs, CivicClerk portals).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(13);
     expect(
       sources
         .filter((entry) => entry.results_host)

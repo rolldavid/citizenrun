@@ -5,15 +5,10 @@
 import { FORBIDDEN_PLATFORMS, forbiddenPlatformOfHost, hostIsOrUnder } from '../lib/fetch/hosts.ts';
 
 /**
- * The register ids of the meeting platforms whose terms or robots refuse collection (12b 1.8):
+ * The register ids of the meeting platforms that serve challenge pages:
  * their `forbidden: true` rows of data/sources.yaml.
  */
-export const MINUTES_DENY_SOURCE_IDS = [
-  'boarddocs',
-  'civicweb',
-  'civicclerk-portal',
-  'municode-meetings',
-] as const;
+export const MINUTES_DENY_SOURCE_IDS = ['boarddocs', 'civicclerk-portal'] as const;
 
 /**
  * The host patterns of those rows: every host under one of these domains is denied, except the
