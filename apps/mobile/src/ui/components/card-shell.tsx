@@ -111,6 +111,8 @@ function wordsOf(node: ReactNode): string {
 
 const MENU: ViewStyle = { marginLeft: space.x2 };
 const META: ViewStyle = { rowGap: space.x2, paddingBottom: space.cardPadding };
+// Under a picture with no row of actions between them.
+const META_ALONE: ViewStyle = { paddingTop: space.x3 };
 const CARD: ViewStyle = { borderRadius: radius.card };
 // A post's media stands inside the card's edges, with corners of its own.
 const MEDIA: ViewStyle = {
@@ -393,7 +395,9 @@ export function CardShell({
       </View>
       {drawnBox()}
       {actions}
-      <View style={[META, { paddingHorizontal: sides }]}>{meta}</View>
+      <View style={[META, actions === null ? META_ALONE : null, { paddingHorizontal: sides }]}>
+        {meta}
+      </View>
     </View>
   );
 }
