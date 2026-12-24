@@ -265,16 +265,15 @@ describe('Michigan municipal family', () => {
   });
 
   it('a general law village gets its statutory offices', () => {
-    // MCL 62.1(1): a president, 6 trustees, a clerk and a treasurer.
+    // MCL 62.1(1): a president, 6 trustees, and clerk; Romeo appoints its treasurer by ordinance.
     expect(rows(ROMEO)).toEqual([
       ['Romeo village Clerk', 'city-officer', 1, false],
       ['Romeo village President', 'mayor', 1, false],
-      ['Romeo village Treasurer', 'city-officer', 1, false],
       ['Romeo village Trustee', 'city-council', 6, false],
     ]);
     // MCL 168.642(5): every even year general, no primary; 62.4 two-year terms; 62.5 three trustees
     // at each election.
-    for (const office of ['President', 'Clerk', 'Treasurer', 'Trustee']) {
+    for (const office of ['President', 'Clerk', 'Trustee']) {
       expect(datesOf(ROMEO, `Romeo village ${office}`), office).toEqual([
         '2026-11-03 general null',
         '2028-11-07 general null',
@@ -562,7 +561,6 @@ describe('Michigan statute pass, municipal', () => {
       [CLINTON, 'Clinton charter township Trustee', 'mi-muni-charter-township-trustees'],
       [ROMEO, 'Romeo village President', 'mi-muni-village-president'],
       [ROMEO, 'Romeo village Trustee', 'mi-muni-village-trustees'],
-      [ROMEO, 'Romeo village Treasurer', 'mi-muni-village-treasurer'],
       [DETROIT, 'Detroit city Mayor', 'detroit-mayor'],
       [DETROIT, 'Detroit city Council, At-Large', 'detroit-council-at-large'],
       [DETROIT, 'Detroit city Council, District 4', 'detroit-council-district'],
