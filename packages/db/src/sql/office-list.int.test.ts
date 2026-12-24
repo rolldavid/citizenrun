@@ -447,7 +447,9 @@ describe('L-office-list statements', () => {
         hoursPerWeek: n % 5 === 1 ? null : String(5 * (n % 5)),
         retiredAt: n === 17 ? new Date('2027-01-01T00:00:00Z') : null,
         placeholder: n === 23,
+        title: n % 5 === 4 ? 'Dock Clerk' : n % 2 === 0 ? 'Harbor Master' : 'Harbour Mastery',
       });
+      await refreshOfficeSearch(db, [office.id]);
       if (n % 4 !== 3) {
         await setOfficeIssues(db, office.id, [
           {
@@ -477,6 +479,13 @@ describe('L-office-list statements', () => {
         levels: types.map((t) => t.level),
       },
       none: { issueIds: ['no-such-issue'] },
+      words: { q: 'harbor' },
+      nearTitle: { q: 'harbr mastr' },
+      fewWords: { q: 'dock' },
+      noWords: { q: 'lighthouse' },
+      wordsAndIssue: { q: 'harbor', issueIds: [issue] },
+      wordsAndImpact: { q: 'harbor', minImpact: 30 },
+      wordsAndSeveral: { q: 'master', levels: types.map((t) => t.level), minPayCents: 1_000_000 },
     };
     const sorts: OfficeListSort[] = [
       'opportunity',

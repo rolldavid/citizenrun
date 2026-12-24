@@ -1,0 +1,86 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d4bc3ce9-d06f-4083-9c1a-b9cab0e7129f",
+  "prevIds": [
+    "4e5914b7-4ab7-4672-9565-1ad808c0c56c",
+    "c320e3d1-6cce-4572-8c6a-7b351b475fc5"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "offices",
+        "offices_title_trgm"
+      ],
+      "writes": [
+        "s|idx|public.offices_title_trgm",
+        "n|idx|public.offices_title_trgm",
+        "e|idx|public.offices_title_trgm",
+        "n|rel|public.offices_title_trgm"
+      ],
+      "reads": [
+        "e|tbl|public.offices",
+        "n|sch|public",
+        "e|col|public.offices.title"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "offices",
+        "offices_title_near"
+      ],
+      "writes": [
+        "s|idx|public.offices_title_near",
+        "n|idx|public.offices_title_near",
+        "e|idx|public.offices_title_near",
+        "n|rel|public.offices_title_near"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.offices.title"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "offices_title_near",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "title",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": {
+              "name": "gist_trgm_ops",
+              "default": false
+            }
+          }
+        ],
+        "isUnique": false,
+        "where": "\"retired_at\" is null",
+        "with": "",
+        "method": "gist",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"offices_title_trgm\"]"
+    }
+  ]
+}

@@ -183,20 +183,56 @@ export async function powerOffices(
 
 export type NameOfficeRow = { officeId: string; score: number };
 
-/** L-search-name-sql, offices: at most 50, best first; placeholders kept, retired offices and jurisdictions left out; reads no power (D-292). */
-export async function nameOffices(db: Db | Tx, normalized: string): Promise<NameOfficeRow[]> {
-  const rows = await db.execute<{ id: string; score: NumberText }>(
-    sql`-- index: offices_search, offices_title_trgm, jurisdictions_name_trgm, offices_jurisdiction
+/** The most offices ranked that hold every typed word, that have the nearest titles, and of the nearest places. */
+export const SEARCH_HITS = { words: 2_000, titles: 200, places: 1_000 } as const;
+
+/**
+ * Runs `read` with sequential scans off. A capped read of the offices that hold a word has no
+ * order, so the planner may prefer to walk the table, which is long where those offices lie together.
+ */
+export async function withoutSeqScan<T>(db: Db | Tx, read: (tx: Tx) => Promise<T>): Promise<T> {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`set local enable_seqscan = off`);
+    const result = await read(tx);
+    // Within a caller's transaction the setting would outlive this read.
+    await tx.execute(sql`set local enable_seqscan to default`);
+    return result;
+  });
+}
+
+/**
+ * L-search-name-sql, offices: at most 50, best first; placeholders kept, retired offices and
+ * jurisdictions left out; reads no power (D-292). A word may be in most offices, so the read is
+ * bounded: when more than `most.words` hold it, those ranked are the titles and the places nearest
+ * to the text and that many of the rest. With fewer, every match is ranked.
+ */
+export async function nameOffices(
+  db: Db | Tx,
+  normalized: string,
+  most: { words: number; titles: number; places: number } = SEARCH_HITS,
+): Promise<NameOfficeRow[]> {
+  const rows = await withoutSeqScan(db, (tx) =>
+    tx.execute<{ id: string; score: NumberText }>(
+      sql`-- index: offices_search, offices_title_near, jurisdictions_name_trgm, offices_jurisdiction
 with q as (select websearch_to_tsquery('english', ${normalized}) as tsq),
 hits as (
-  select o.id from offices o, q
-   where o.search @@ q.tsq and o.retired_at is null          -- offices_search
+  (select o.id from offices o
+    where o.search @@ websearch_to_tsquery('english', ${normalized}) and o.retired_at is null   -- offices_search
+    limit ${most.words})
   union
-  select o.id from offices o
-   where o.title % ${normalized} and o.retired_at is null              -- offices_title_trgm
+  (select o.id from offices o
+    where o.title % ${normalized} and o.retired_at is null              -- offices_title_near
+    order by similarity(o.title, ${normalized}) desc, o.id
+    limit ${most.titles})
   union
-  select o.id from jurisdictions j join offices o on o.jurisdiction_id = j.id
-   where j.name % ${normalized} and j.retired_at is null and o.retired_at is null   -- jurisdictions_name_trgm, offices_jurisdiction
+  (select o.id
+   from (select j.id, similarity(j.name, ${normalized}) as near from jurisdictions j
+          where j.name % ${normalized} and j.retired_at is null         -- jurisdictions_name_trgm
+          order by near desc, j.id limit ${most.places}) j
+   cross join lateral (select o.id from offices o
+                        where o.jurisdiction_id = j.id and o.retired_at is null) o   -- offices_jurisdiction
+   order by j.near desc, j.id, o.id
+   limit ${most.places})
 )
 select o.id,
        greatest(ts_rank_cd(o.search, q.tsq, 32), similarity(o.title, ${normalized}), similarity(j.name, ${normalized})) as score
@@ -206,7 +242,8 @@ join jurisdictions j on j.id = o.jurisdiction_id
 cross join q
 order by score desc, similarity(o.title, ${normalized}) desc, o.id
 limit 50`,
-    'objects',
+      'objects',
+    ),
   );
   return rows.map((row) => ({ officeId: row.id, score: toNumber(row.score) }));
 }
