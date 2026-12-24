@@ -263,7 +263,29 @@ afterEach(() => {
   resetRouterMock();
 });
 
+/** The roles of everything a person can press, tick, choose or type in. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on the page has a name a screen reader says. */
+function expectNamedControls(said: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(
+      screen.queryAllByRole(role, { name: /\S/u }),
+      `${said}: a ${role} with no name`,
+    ).toHaveLength(screen.queryAllByRole(role).length);
+  }
+}
+
 describe('ActivityScreenView', () => {
+  it.each(Object.keys(FIXTURES))('renders every fixture with named controls: %s', (name) => {
+    const vm = FIXTURES[name];
+    if (vm === undefined) throw new Error(`no fixture ${name}`);
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw(vm, viewport);
+      expectNamedControls(`${name} at ${String(viewport[0])}`);
+    }
+  });
+
   it('renders every fixture', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
@@ -656,7 +678,7 @@ describe('ActivityScreenView', () => {
     const quoted = within(row).getByText('A fixture comment on the square photo, kept short.');
     // The quoted words are a smaller line inside the row's one text, after the whole sentence.
     const sentence = quoted.parentElement;
-    expect(sentence?.textContent).toBe(
+    expect(sentence?.textContent.trimEnd()).toBe(
       '@test_bell commented on your post.\nA fixture comment on the square photo, kept short.',
     );
     expect(Number.parseFloat(quoted.style.fontSize)).toBeLessThan(
@@ -664,6 +686,20 @@ describe('ActivityScreenView', () => {
     );
     // A like quotes nothing.
     expect(rows()[0]?.textContent).not.toContain('\n');
+  });
+
+  it('the words drawn in a comment row are the words of its name', () => {
+    draw(fixtures.activityLongText);
+    const n = fixtures.activityLongText.data.days
+      .flatMap((day) => day.rows)
+      .map((row) => row.notification)
+      .find((notification) => notification.type === 'comment');
+    if (n?.type !== 'comment') throw new Error('the fixture has a comment row');
+    const row = rows().find((element) => element.textContent.includes(n.comment.excerpt));
+    if (row === undefined) throw new Error('the comment row is drawn');
+    // The age is a word of its own after the quoted words, as it is in the name.
+    const drawn = row.textContent.replace(/\s+/gu, ' ').trim();
+    expect(nameOf(row)).toContain(drawn);
   });
 
   it('a single new follower can be followed back', () => {

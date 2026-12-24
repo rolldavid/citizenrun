@@ -153,26 +153,36 @@ export type SettingsGroupProps = {
 
 // The card of a group: its rows stand on one raised surface (D-907).
 const GROUP_CARD: ViewStyle = {
-  marginTop: space.x2,
   borderRadius: radius.card,
   paddingHorizontal: space.x4,
   paddingVertical: space.x1,
 };
 
+const UNDER_HEAD: ViewStyle = { marginTop: space.x2 };
+
+/** The card a settings screen's rows stand on. */
+export function SettingsCard({ children }: { children: ReactNode }): JSX.Element {
+  const theme = useTheme();
+  return (
+    <View
+      style={[
+        GROUP_CARD,
+        elevationStyle(theme.name, 'raised'),
+        { backgroundColor: theme.color.surface },
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
 /** A group of a settings screen: its label, then its rows on one card. */
 export function SettingsGroup({ label, first = false, children }: SettingsGroupProps): JSX.Element {
-  const theme = useTheme();
   return (
     <View style={first ? null : GROUP_AFTER}>
       <SectionHeader label={label} level={2} />
-      <View
-        style={[
-          GROUP_CARD,
-          elevationStyle(theme.name, 'raised'),
-          { backgroundColor: theme.color.surface },
-        ]}
-      >
-        {children}
+      <View style={UNDER_HEAD}>
+        <SettingsCard>{children}</SettingsCard>
       </View>
     </View>
   );
@@ -216,7 +226,7 @@ export function SettingsFooter({
             BAR,
             {
               backgroundColor: theme.color.bg,
-              borderTopColor: theme.color.rule,
+              borderTopColor: theme.color.ruleSoft,
               paddingBottom: space.x3 + insets.bottom,
               paddingLeft: layout.gutter + insets.left,
               paddingRight: layout.gutter + insets.right,

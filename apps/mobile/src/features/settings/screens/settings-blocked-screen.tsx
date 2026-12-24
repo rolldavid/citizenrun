@@ -58,6 +58,8 @@ function BlockedAccount({
   return (
     <PersonRow
       {...presentPersonRow({ kind: 'account', user, href: null, testID: ROW_ID }, t, ctx)}
+      // The whole handle is what tells one account from another, so it has a line of its own.
+      stackHandle={true}
       action={
         stale ? (
           <Button

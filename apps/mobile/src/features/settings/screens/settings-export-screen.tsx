@@ -49,7 +49,7 @@ export function SettingsExportScreenView({ vm }: { vm: SettingsExportViewModel }
           <ListRow
             title={t('settings:export.readyUntil', { time: timeOf(state.until) })}
             size="compact"
-            divider={false}
+            form="floating"
             testID="settings.export-ready"
           />
         );
