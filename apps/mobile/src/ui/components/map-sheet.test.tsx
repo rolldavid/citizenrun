@@ -1416,16 +1416,16 @@ describe('MapSheet', () => {
     const { testID } = STATES.byLevel;
     const links = within(screen.getByTestId(`${testID}-group-county`)).getAllByRole('link');
     expect(links.map((link) => link.textContent)).toEqual([
-      'County TreasurerPays about $52,900 a year · closes Nov 27',
+      'County TreasurerPays about $52,900 a year · closes Fri, Nov 27',
       expect.stringMatching(/^County ClerkPays \$61,200 a year$/),
-      expect.stringMatching(/closes Nov 27$/),
+      expect.stringMatching(/closes Fri, Nov 27$/),
     ]);
     // The date alone: nothing stands before it, and no separator either.
     expect(links[2]?.textContent).not.toContain('·');
     // A date a person acts on is in the full ink, on the same line as the pay.
-    const date = within(links[0] ?? document.body).getByText('closes Nov 27');
+    const date = within(links[0] ?? document.body).getByText('closes Fri, Nov 27');
     expect(date.style.color).toBe(written(color.light.text));
-    expect(date.parentElement?.textContent).toBe('Pays about $52,900 a year · closes Nov 27');
+    expect(date.parentElement?.textContent).toBe('Pays about $52,900 a year · closes Fri, Nov 27');
   });
 
   it('the first row "Show all" brings takes the focus the button held', () => {

@@ -329,10 +329,10 @@ export const STATES = {
         open: true,
         onToggle: nothing,
         offices: [
-          inPlace(TREASURER, 'Pays about $52,900 a year', 'closes Nov 27'),
+          inPlace(TREASURER, 'Pays about $52,900 a year', 'closes Fri, Nov 27'),
           inPlace(CLERK, 'Pays $61,200 a year'),
           // The pay is not known: the line holds the date alone.
-          inPlace(DISTRICT_2, '', 'closes Nov 27'),
+          inPlace(DISTRICT_2, '', 'closes Fri, Nov 27'),
         ],
         loading: false,
         more: { label: 'Show all 7', onPress: nothing },
@@ -356,7 +356,7 @@ export const STATES = {
         open: true,
         onToggle: nothing,
         offices: [
-          inPlace(WATER, 'Unpaid · Placed approximately', 'closes Jan 8, 2027'),
+          inPlace(WATER, 'Unpaid · Placed approximately', 'closes Fri, Jan 8, 2027'),
           inPlace(FIRE, 'Placed approximately'),
         ],
         loading: false,
