@@ -189,5 +189,9 @@ export const explore = {
     placePayDay: 'Pays {{amount}} per day of service',
     placePayDay_about: 'Pays about {{amount}} per day of service',
     placeUnpaid: 'Unpaid',
+    placeCloses: 'Closes {{date}}',
+    placeClosesAt: 'Closes {{date}} at {{time}}',
+    placeOpens: 'Opens {{date}}',
+    placeClosed: 'Closed {{date}}',
   },
 } as const;

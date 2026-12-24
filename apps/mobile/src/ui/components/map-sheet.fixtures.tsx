@@ -332,7 +332,7 @@ export const STATES = {
           inPlace(TREASURER, 'Pays about $52,900 a year', 'closes Fri, Nov 27'),
           inPlace(CLERK, 'Pays $61,200 a year'),
           // The pay is not known: the line holds the date alone.
-          inPlace(DISTRICT_2, '', 'closes Fri, Nov 27'),
+          inPlace(DISTRICT_2, '', 'Closes Fri, Nov 27'),
         ],
         loading: false,
         more: { label: 'Show all 7', onPress: nothing },

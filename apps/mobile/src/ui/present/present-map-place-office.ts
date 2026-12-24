@@ -62,23 +62,42 @@ function payOf(office: OfficeSummary, t: TFunction, ctx: CardContext): string | 
   return payWords(max.period, amount, false, t);
 }
 
-/** "closes Nov 27", with the year where it is not this one; null where there is no date to name. */
-function closingOf(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
+/** The closing text where it begins the line, "Closes Nov 27": each has a catalog string of its own. */
+function leadingClosing(
+  state: 'open' | 'not_open' | 'closed',
+  date: string,
+  time: string | null,
+  t: TFunction,
+): string {
+  switch (state) {
+    case 'open':
+      return time === null
+        ? t('explore:map.placeCloses', { date })
+        : t('explore:map.placeClosesAt', { date, time });
+    case 'not_open':
+      return t('explore:map.placeOpens', { date });
+    case 'closed':
+      return t('explore:map.placeClosed', { date });
+  }
+}
+
+/** "closes Nov 27", with the year where it is not this one; null where there is no date to name. `leads`: nothing stands before it. */
+function closingOf(
+  office: OfficeSummary,
+  leads: boolean,
+  t: TFunction,
+  ctx: CardContext,
+): string | null {
   const { filingDeadline: deadline } = office;
   const { state } = officeRowClosing(office, t, ctx);
   if (deadline === null || state === 'none' || state === 'unknown') return null;
   const zone = deadline.timezone ?? office.jurisdiction.timezone;
   const thisYear = localDateTimeIn(zone, ctx.now).date.slice(0, 4);
   const style = deadline.date.slice(0, 4) === thisYear ? 'short' : 'medium';
-  return closingRowText(
-    {
-      state,
-      // The line may wrap, and a date is never split over two lines.
-      date: formatDate(deadline.date, ctx.locale, style).replaceAll(' ', NO_BREAK),
-      time: deadline.time === null ? null : formatLocalTime(deadline.time, zone, t),
-    },
-    t,
-  );
+  // The line may wrap, and a date is never split over two lines.
+  const date = formatDate(deadline.date, ctx.locale, style).replaceAll(' ', NO_BREAK);
+  const time = deadline.time === null ? null : formatLocalTime(deadline.time, zone, t);
+  return leads ? leadingClosing(state, date, time, t) : closingRowText({ state, date, time }, t);
 }
 
 /**
@@ -95,22 +114,20 @@ export function presentMapPlaceOffice(
   ctx: CardContext,
 ): MapSheetOffice {
   const row = presentMapSheetOffice(office, t, ctx);
-  const closing = closingOf(office, t, ctx);
   const line = [
     // Not the place chosen, and not a name the title already is.
     [chosen, row.title].includes(office.jurisdiction.name) ? null : officeRowPlace(office, t),
     payOf(office, t, ctx),
     office.district.geometryQuality === 'exact' ? null : t('explore:map.placeApproximate'),
   ].filter((part) => part !== null);
+  const flagLabel = row.deadline?.flagLabel ?? null;
+  const closing = closingOf(office, line.length === 0 && flagLabel === null, t, ctx);
   return {
     ...row,
     issueId: null,
     issueName: null,
     win: null,
     line: line.join(BETWEEN),
-    deadline:
-      closing === null
-        ? null
-        : { flagLabel: row.deadline?.flagLabel ?? null, text: closing, inline: true },
+    deadline: closing === null ? null : { flagLabel, text: closing, inline: true },
   };
 }

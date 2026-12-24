@@ -47,6 +47,26 @@ describe('presentMapPlaceOffice', () => {
     expect(row(office, office.jurisdiction.name)).toMatchObject({ line: '', deadline: null });
   });
 
+  it('a closing date that begins the line has a capital, and one after a flag has not', () => {
+    const payUnknown: OfficeSummary = {
+      ...known,
+      payAnnualCents: null,
+      payAmountCents: null,
+      payPeriod: null,
+    };
+    const filingDeadline = { date: '2027-12-17', time: '12:00', timezone: 'America/New_York' };
+    expect(row(payUnknown)).toMatchObject({ line: '', deadline: { text: 'Closes Nov\u00a027' } });
+    expect(row({ ...payUnknown, filingDeadline }).deadline?.text).toBe(
+      'Closes Dec\u00a017,\u00a02027 at 12:00 noon Eastern',
+    );
+    const close = OFFICE_FIXTURES.estimate;
+    const flagged: OfficeSummary = { ...payUnknown, filingDeadline: close.filingDeadline };
+    expect(row(flagged).deadline).toMatchObject({
+      flagLabel: '5 days to file',
+      text: 'closes Nov\u00a020',
+    });
+  });
+
   it('an unpaid office says so', () => {
     const unpaid: OfficeSummary = {
       ...known,
