@@ -604,6 +604,57 @@ describe('L-office-list statements', () => {
     }
   });
 
+  it('an issue filter walks the index of a score sort and one of the issues', async () => {
+    const db = getTestDb();
+    const indexes: Array<[OfficeListSort, string]> = [
+      ['opportunity', 'offices_state_rank'],
+      ['overall', 'offices_state_overall'],
+      ['impact', 'offices_state_spt'],
+    ];
+    for (const [sort, index] of indexes) {
+      const plans: string[] = [];
+      const read = db.transaction(async (tx) => {
+        await tx.execute(sql`set local enable_seqscan = off`);
+        await tx.execute(sql`set local enable_bitmapscan = off`);
+        const explaining = {
+          execute: async (statement: SQL) => {
+            const rows = await tx.execute<{ 'QUERY PLAN': string }>(
+              sql`explain (costs off) ${statement}`,
+              'objects',
+            );
+            plans.push(rows.map((row) => row['QUERY PLAN']).join('\n'));
+            return [];
+          },
+        } as unknown as Db;
+        for (const after of [
+          null,
+          { k: 12.5, id: '00000000-0000-0000-0000-000000000001', p: false },
+        ]) {
+          await officeListRankedPage(explaining, {
+            states: ['ZX', 'ZZ'],
+            filters: { ...NO_FILTERS, issueIds: ['any'] },
+            sort,
+            todayPagoPago: TODAY,
+            after,
+            limit: 24,
+          });
+        }
+        tx.rollback();
+      });
+      await expect(read).rejects.toThrow(TransactionRollbackError);
+      // Each page is the walk, then the whole list, as the walk found nothing.
+      expect(plans).toHaveLength(4);
+      for (const plan of [plans[0], plans[2]]) {
+        expect(plan, sort).toContain(`Index Only Scan using ${index} on offices`);
+        expect(plan, sort).toMatch(
+          /Index Only Scan using office_issues_(list|pkey) on office_issues/,
+        );
+        expect(plan, sort).toContain('Merge Append');
+      }
+      expect(plans[2], sort).toMatch(/Index Cond: .*12\.5/);
+    }
+  });
+
   it('an NC filter returns the national offices, on the set and the ranked path', async () => {
     const db = getTestDb();
     const nation = await insertJurisdiction(db, { kind: 'nation', state: 'US', timezone: null });

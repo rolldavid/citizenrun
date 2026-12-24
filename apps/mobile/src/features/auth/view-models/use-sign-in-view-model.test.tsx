@@ -1,6 +1,7 @@
 import { LEGAL_VERSIONS, STATE_CODES } from '@citizenrun/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, render as renderView, waitFor } from '@testing-library/react';
+import { Suspense, use } from 'react';
 import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,7 +9,7 @@ import { readMeFromCache } from '@/features/system';
 import { markNavigationReady, peekRememberedNext, resetNavigationState } from '@/lib/navigation';
 import { askForAccount, takePendingAction } from '@/lib/pending-action';
 import { getSessionPresence, resetSessionPresence } from '@/lib/session-state';
-import { rememberSignUpMethod, takeSignUpMethod } from '@/lib/sign-up-request';
+import { chosenSignUpMethod, rememberSignUpMethod } from '@/lib/sign-up-request';
 import { fixtureMe, fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
 import type { ProviderButtonAppearance } from '@/platform/auth';
 import { queryClient } from '@/platform/query-client';
@@ -677,8 +678,40 @@ describe('useSignInViewModel', () => {
       hook.rerender(undefined);
       expect(hook.result.current.chosenMethod).toBe(method);
       hook.unmount();
-      expect(takeSignUpMethod()).toBeNull();
+      expect(chosenSignUpMethod()).toBeNull();
       expect(render().result.current.chosenMethod).toBeNull();
+    });
+
+    it('is kept when React throws the first render of the screen away', async () => {
+      rememberSignUpMethod('email');
+      let arrive = (): void => undefined;
+      const part = new Promise<void>((resolve) => {
+        arrive = resolve;
+      });
+      const drawn: SignInViewModel['chosenMethod'][] = [];
+      function Screen(): JSX.Element {
+        const { chosenMethod } = useSignInViewModel({ next: null });
+        use(part);
+        drawn.push(chosenMethod);
+        return <></>;
+      }
+      await act(async () => {
+        renderView(
+          <QueryClientProvider client={queryClient.get()}>
+            <Suspense fallback={null}>
+              <Screen />
+            </Suspense>
+          </QueryClientProvider>,
+        );
+        await Promise.resolve();
+      });
+      expect(drawn).toEqual([]);
+      await act(async () => {
+        arrive();
+        await part;
+      });
+      expect(drawn[0]).toBe('email');
+      expect(chosenSignUpMethod()).toBeNull();
     });
 
     it('is none where the person came by themselves', () => {

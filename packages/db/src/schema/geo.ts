@@ -72,6 +72,8 @@ export const jurisdictions = pgTable(
       .on(table.parentId)
       .where(sql`${table.parentId} is not null`),
     index('jurisdictions_name_trgm').using('gin', table.name.op('gin_trgm_ops')),
+    // Trigrams, name and id in one index, so the places near a typed word are ranked without the table.
+    index('jurisdictions_name_near').using('gist', table.name.op('gist_trgm_ops')),
   ],
 );
 

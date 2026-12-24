@@ -195,7 +195,11 @@ describe('the flight helpers', () => {
     for (const timing of recorded.timings) {
       expect(timing.config.reduceMotion).toBe(ReduceMotion.Never);
     }
-    expect(recorded.delays.map((delay) => delay.reduceMotion)).toEqual([ReduceMotion.Never]);
+    // The rest of the flight home, and the fade in.
+    expect(recorded.delays.map((delay) => delay.reduceMotion)).toEqual([
+      ReduceMotion.Never,
+      ReduceMotion.Never,
+    ]);
   });
 
   it('an opacity run takes one of the three lengths, on easeOut', () => {
@@ -211,7 +215,11 @@ describe('the flight helpers', () => {
     playOpacity(withPage.value, 1, 'gridToPost', (finished) => {
       ended.push(finished);
     });
-    const run = withPage.writes[0] as Timing;
+    // What fades in starts with its first frame, however long that takes to come.
+    expect(withPage.writes).toHaveLength(1);
+    const wait = withPage.writes[0] as Delay;
+    expect(wait).toMatchObject({ kind: 'delay', ms: 1 });
+    const run = wait.animation as Timing;
     expect(run).toMatchObject({ kind: 'timing', to: 1 });
     expect(run.config.duration).toBe(280);
     run.callback?.(true);

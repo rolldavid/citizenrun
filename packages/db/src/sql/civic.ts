@@ -32,7 +32,7 @@ import type { people } from '../schema/people.ts';
 import { declarations } from '../schema/social.ts';
 import { opportunitySql, overallSql, personalImpactSql, singleIssueImpactSql } from './impact.ts';
 import { recordsLiveOfficeIds } from './record-surface.ts';
-import { withoutSeqScan } from './search.ts';
+import { withBoundedReads } from './search.ts';
 import { visibleUser } from './visibility.ts';
 
 // The query helpers of A4: a list of civic rows leaves retired rows out. Each is built from the
@@ -1570,6 +1570,18 @@ export async function officeListSetPage(
   return toOfficeListRows(rows, key);
 }
 
+const NO_LIST_FILTERS: OfficeListFilters = {
+  issueIds: null,
+  levels: null,
+  officeTypeIds: null,
+  jurisdictionKinds: null,
+  minPayCents: null,
+  fitsDayJob: false,
+  maxHours: null,
+  deadlineWithinDays: null,
+  q: null,
+};
+
 /** Whether a filter other than the search text narrows the list. */
 function narrows(filters: OfficeListFilters): boolean {
   return (
@@ -1749,6 +1761,130 @@ function orderedPageSql(input: RankedPageInput, key: SortKey, viewer: OfficeList
              order by ${order}`;
 }
 
+/** The offices of a list's own order that are walked on the sort's index before the whole list is read. */
+const LIST_WALK = 60_000;
+/** The same for a filter that needs the offices' rows, and the most of those rows that are read. */
+const LIST_WALK_BATCH = { offices: 20_000, rows: 2_500 } as const;
+
+/**
+ * The first `most.rows` listed offices in the order of a score sort, of the filters' issues when they name
+ * any: every state's part of the sort's index, merged. The issue is looked up for one office after
+ * another, so the walk ends with the last office it needs and reads no offices row.
+ */
+function walkSql(
+  input: RankedPageInput,
+  key: SortKey,
+  bound: SQL,
+  most: { offices: number; rows: number },
+): SQL {
+  const { after, filters } = input;
+  const where = sql.join(
+    [
+      ...listedSql(input),
+      ...officeListFilterSql(
+        {
+          ...NO_LIST_FILTERS,
+          excludeDistrictsOf: filters.excludeDistrictsOf ?? null,
+          excludeDistrictIds: filters.excludeDistrictIds ?? null,
+          excludeStates: filters.excludeStates ?? null,
+        },
+        input.todayPagoPago,
+        sql`null`,
+      ),
+      // The index starts at the cursor's key, which is a rounded copy of the stored one.
+      ...(after === null || after.k === null
+        ? []
+        : [sql`${bound} <= ${key.bind(after.k)}::numeric + 0.000001`]),
+      ...afterPredicate(key, after, false),
+    ],
+    sql` and `,
+  );
+  const branches = [...new Set(input.states)].map(
+    (state) => sql`(select o.id, ${bound} as sk, ${key.cmp ?? sql`null`}::text as k
+                    from offices o
+                    where o.state = ${state}::char(2) and ${where}
+                    order by ${keyOrder(bound, 'desc')}, o.id
+                    limit ${most.offices})`,
+  );
+  const issue =
+    filters.issueIds === null
+      ? sql``
+      : sql`cross join lateral (select 1 from office_issues oi
+                                where oi.office_id = x.id
+                                  and oi.issue_id = any(${sql.param(filters.issueIds)}::text[])
+                                limit 1) i`;
+  // index: offices_state_rank, offices_state_overall, offices_state_spt, office_issues_list
+  return sql`select x.id, x.sk, x.k
+             from (select x.* from (${sql.join(branches, sql` union all `)}) x
+                   order by x.sk desc nulls last, x.id limit ${most.offices}) x
+             ${issue}
+             order by x.sk desc nulls last, x.id
+             limit ${most.rows}`;
+}
+
+/**
+ * The page of a narrowed list by a score sort when its first offices hold a full one, else null. A page
+ * that is full here is the page: every office before its last one was tested.
+ */
+async function walkedPage(
+  db: Db | Tx,
+  input: RankedPageInput,
+  key: SortKey,
+  viewer: OfficeListViewer,
+): Promise<OfficeListDbRow[] | null> {
+  const { filters, sort, limit } = input;
+  if (!isScoreSort(sort) || (input.after !== null && input.after.k === null)) {
+    return null;
+  }
+  const bound = boundExpr(sort);
+  const columns = sql`false as p, o.next_filing_deadline::text as "nextFilingDeadline", j.timezone,
+                      null::int as total`;
+  if (filters.q === null && !narrows({ ...filters, issueIds: null })) {
+    // index: offices_pkey, jurisdictions_pkey
+    const rows = await db.execute<OfficeListDbRow>(
+      sql`select x.id, x.k, ${columns}
+          from (${walkSql(input, key, bound, { offices: LIST_WALK, rows: limit + 1 })}) x
+          join offices o on o.id = x.id
+          join jurisdictions j on j.id = o.jurisdiction_id
+          order by x.sk desc nulls last, x.id`,
+      'objects',
+    );
+    return rows.length > limit ? rows : null;
+  }
+  const first = await db.execute<{ id: string }>(
+    walkSql(input, key, bound, LIST_WALK_BATCH),
+    'objects',
+  );
+  if (first.length <= limit) {
+    return null;
+  }
+  const ids = sql.param(first.map((row) => row.id));
+  const tests = officeListFilterSql(
+    { ...filters, issueIds: null },
+    input.todayPagoPago,
+    impactOf(viewer),
+  );
+  // index: offices_pkey, office_types_pkey, office_issues_pkey, jurisdictions_pkey
+  // The fence keeps the filters' own indexes out of a read of rows already named by id.
+  const rows = await withBoundedReads(db, (tx) =>
+    tx.execute<OfficeListDbRow>(
+      sql`select o.id, o.k, ${columns}
+          from (select o.id, o.jurisdiction_id, o.next_filing_deadline, ${bound} as sk,
+                       ${key.cmp ?? sql`null`}::text as k
+                from (select o.* from offices o where o.id = any(${ids}::uuid[]) offset 0) o
+                ${filterJoins(filters)}
+                ${impactJoin(viewer, filters)}
+                where ${sql.join(tests, sql` and `)}
+                order by ${keyOrder(bound, 'desc')}, o.id
+                limit ${limit + 1}) o
+          join jurisdictions j on j.id = o.jurisdiction_id
+          order by o.sk desc nulls last, o.id`,
+      'objects',
+    ),
+  );
+  return rows.length > limit ? rows : null;
+}
+
 /**
  * One page of the ranked path (steps 3 to 5) over one state or many, placeholders excluded:
  * `limit + 1` rows after `after` in the order of the sort; `total` is null (D-518). Serves `ease`,
@@ -1771,16 +1907,21 @@ export async function officeListRankedPage(
   const key = sortKeyOf(input.sort, input.todayPagoPago, 'ranked', viewer);
   // A page that continues among the offices with no key starts after every office that has one.
   const pastKeys = input.after !== null && input.after.k === null;
+  if (narrows(input.filters) || input.filters.q !== null) {
+    const walked = await walkedPage(db, input, key, viewer);
+    if (walked !== null) {
+      return toOfficeListRows(walked, key);
+    }
+  }
   if (input.filters.q !== null) {
     // A full page of the first offices is the page. Otherwise the matches are few, or sort late.
-    const first = await db.execute<OfficeListDbRow>(
-      narrowedPageSql(input, key, viewer, 'first'),
-      'objects',
-    );
+    const first = isScoreSort(input.sort)
+      ? []
+      : await db.execute<OfficeListDbRow>(narrowedPageSql(input, key, viewer, 'first'), 'objects');
     const rows =
       first.length > input.limit
         ? first
-        : await withoutSeqScan(db, (tx) =>
+        : await withBoundedReads(db, (tx) =>
             tx.execute<OfficeListDbRow>(narrowedPageSql(input, key, viewer, 'matches'), 'objects'),
           );
     return toOfficeListRows(rows, key);

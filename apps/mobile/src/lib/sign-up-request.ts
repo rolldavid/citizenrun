@@ -48,11 +48,17 @@ export function rememberSignUpMethod(next: SignUpMethod | null): void {
   method = next;
 }
 
-/** The way in chosen in the prompt, once: null when sign-in was opened in another way. */
-export function takeSignUpMethod(): SignUpMethod | null {
-  const taken = method;
+/**
+ * The way in chosen in the prompt, or null when sign-in was opened in another way. Reading it changes
+ * nothing: React may throw a screen's first render away and draw it again.
+ */
+export function chosenSignUpMethod(): SignUpMethod | null {
+  return method;
+}
+
+/** Forgets it once the screen that read it is drawn, so the next sign-in starts without one. */
+export function forgetSignUpMethod(): void {
   method = null;
-  return taken;
 }
 
 /** Restores every module default. Called by tests. */

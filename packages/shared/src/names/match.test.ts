@@ -3,7 +3,7 @@ import type { LinearModelFile } from '../model-file.ts';
 import { NAME_PAIR_NICKNAMES, NAME_PAIRS } from './__fixtures__/name-pairs.fixtures.ts';
 import type { NamePairFixture } from './__fixtures__/name-pairs.fixtures.ts';
 import { middleConflict, suffixConflict } from './conflicts.ts';
-import { decideFilingMatch, matchFeatures } from './match.ts';
+import { decideFilingMatch, matchFeatures, QUEUE_MIN } from './match.ts';
 import type { MatchCandidate, MatchDecision, QueueReason } from './match.ts';
 import { nameKey } from './name-key.ts';
 import { nicknameHit } from './nickname.ts';
@@ -358,6 +358,21 @@ describe('decideFilingMatch with a matcher', () => {
       [SIMILAR, 'nickname_same_last'],
       0.9820137900379085,
     );
+  });
+
+  it('an exact name in the same place is queued however low its p', () => {
+    const elsewhere = { ...BASE, nameSim: 1, sameOffice: false };
+    const decision = decideFilingMatch([elsewhere], LOW_MATCHER);
+    expect(outcomeOf(decision)).toMatchObject({ decision: 'queue' });
+    expect(scoresOf(decision)[0]?.score).toBeLessThan(QUEUE_MIN);
+    // Any other name still goes by p alone.
+    expect(decideFilingMatch([{ ...elsewhere, nameSim: 0.99 }], LOW_MATCHER)).toEqual({
+      decision: 'new',
+    });
+    // A person ruled out by hand stays out.
+    expect(decideFilingMatch([{ ...elsewhere, notSamePerson: true }], LOW_MATCHER)).toEqual({
+      decision: 'new',
+    });
   });
 
   it('an alias hit can carry a pair past 0.92', () => {

@@ -5,7 +5,7 @@ import { BackHandler, View } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setViewport } from '@/test/render';
-import { ReducedMotionOverride } from '@/ui/motion';
+import { motion, ReducedMotionOverride } from '@/ui/motion';
 
 import { HeroContext, HeroTransitionProvider } from './provider';
 import type { HeroRuntime } from './provider';
@@ -433,6 +433,76 @@ describe('HeroPage', () => {
         <Page />
       </Provider>,
     );
+    expect(pageOpacity()).toBe('1');
+  });
+
+  /** Opens the page by a crossfade; `blocks` is how many blocks it draws. */
+  function openByCrossfade(): { redraw: (blocks: number) => void } {
+    const page = (blocks: number): JSX.Element => (
+      <Provider reducedMotion pathname={OFFICE}>
+        <HeroPage heroKey={OFFICE}>
+          <View testID="fixture.section" />
+          {Array.from({ length: blocks }, (_, block) => (
+            <View key={block} />
+          ))}
+        </HeroPage>
+      </Provider>
+    );
+    const view = render(<Provider reducedMotion />);
+    pressCard();
+    view.rerender(page(0));
+    return {
+      redraw: (blocks) => {
+        view.rerender(page(blocks));
+      },
+    };
+  }
+
+  it('a page drawn again while it fades in keeps its opacity', () => {
+    const { redraw } = openByCrossfade();
+    // Before the first frame of the fade.
+    redraw(1);
+    expect(pageOpacity()).toBe('0');
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.fade / 2);
+    });
+    const halfway = pageOpacity();
+    expect(Number(halfway)).toBeGreaterThan(0);
+    expect(Number(halfway)).toBeLessThan(1);
+    redraw(2);
+    expect(pageOpacity()).toBe(halfway);
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.fade);
+    });
+    expect(pageOpacity()).toBe('1');
+    redraw(3);
+    expect(pageOpacity()).toBe('1');
+  });
+
+  it('a page that takes longer to draw than its fade lasts still fades in', () => {
+    // No frame comes while the page is drawn: each waits until the page is there.
+    const waiting: FrameRequestCallback[] = [];
+    const frames = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((frame) => {
+      waiting.push(frame);
+      return 0;
+    });
+    openByCrossfade();
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.fade * 2);
+    });
+    frames.mockRestore();
+    act(() => {
+      for (const frame of waiting.splice(0)) frame(performance.now());
+    });
+    expect(Number(pageOpacity())).toBeLessThan(0.5);
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.fade / 2);
+    });
+    expect(Number(pageOpacity())).toBeGreaterThan(0);
+    expect(Number(pageOpacity())).toBeLessThan(1);
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.fade);
+    });
     expect(pageOpacity()).toBe('1');
   });
 });

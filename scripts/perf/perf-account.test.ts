@@ -297,6 +297,42 @@ describe('ensureOnboarded', () => {
     expect(api.writes()).toHaveLength(1);
   });
 
+  it('a held or taken handle gives way to the next numbered one', async () => {
+    const refusals = ['handle_reserved', 'handle_taken'];
+    const tried: unknown[] = [];
+    let done = false;
+    const fake = fakeCall((call) => {
+      if (call.path === '/v1/me') {
+        return ok({ email: 'load_41@example.test', onboardingStep: done ? 'done' : 'handle' });
+      }
+      tried.push(call.body);
+      const code = refusals.shift();
+      if (code !== undefined) return fail(409, code);
+      done = true;
+      return ok({ onboardingStep: 'done' });
+    });
+    expect(await ensureOnboarded(fake.call, { point: null })).toEqual({
+      stepsTaken: ['set-handle'],
+      locationOutcome: null,
+    });
+    expect(tried).toEqual([
+      { handle: 'load_41' },
+      { handle: 'load_41_2' },
+      { handle: 'load_41_3' },
+    ]);
+  });
+
+  it('another refusal of the handle stops at the first try', async () => {
+    const fake = fakeCall((call) =>
+      call.path === '/v1/me'
+        ? ok({ email: 'load_41@example.test', onboardingStep: 'handle' })
+        : fail(422, 'handle_change_too_soon'),
+    );
+    const error = await rejectionOf(ensureOnboarded(fake.call, { point: null }));
+    expect(error.message).toBe('PUT /v1/me/handle answered 422 handle_change_too_soon');
+    expect(fake.calls.filter((c) => c.method === 'PUT')).toHaveLength(1);
+  });
+
   it('a location that does not match stops without the coordinates', async () => {
     const api = onboardingApi(['location', 'done'], { outcome: 'outside_us' });
     const error = await rejectionOf(ensureOnboarded(api.call, { point: PERF_POINTS[0] ?? null }));
@@ -312,6 +348,7 @@ describe('ensureOnboarded', () => {
     );
     const error = await rejectionOf(ensureOnboarded(fake.call, { point: null }));
     expect(error.message).toBe('PUT /v1/me/handle answered 409 handle_taken');
+    expect(fake.calls.filter((c) => c.method === 'PUT')).toHaveLength(6);
   });
 });
 

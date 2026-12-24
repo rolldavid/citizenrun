@@ -1,0 +1,60 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "236ebe5f-dd0a-4140-a4ed-9f346410bfb8",
+  "prevIds": [
+    "d4bc3ce9-d06f-4083-9c1a-b9cab0e7129f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "jurisdictions",
+        "jurisdictions_name_near"
+      ],
+      "writes": [
+        "s|idx|public.jurisdictions_name_near",
+        "n|idx|public.jurisdictions_name_near",
+        "e|idx|public.jurisdictions_name_near",
+        "n|rel|public.jurisdictions_name_near"
+      ],
+      "reads": [
+        "n|tbl|public.jurisdictions",
+        "n|sch|public",
+        "n|col|public.jurisdictions.name"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jurisdictions",
+        "name": "jurisdictions_name_near",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "name",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": {
+              "name": "gist_trgm_ops",
+              "default": false
+            }
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gist",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

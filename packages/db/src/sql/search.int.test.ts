@@ -27,7 +27,7 @@ import {
   scorePowers,
   searchPeopleSql,
   viewerSearchState,
-  withoutSeqScan,
+  withBoundedReads,
 } from './search.ts';
 
 // L-search-power-sql, L-search-office-sql and L-search-name-sql on factory rows. The powers are
@@ -658,7 +658,7 @@ describe('nameOffices', () => {
   });
 
   it('ranks the titles near a text from one index', async () => {
-    const rows = await withoutSeqScan(getTestDb(), async (tx) => {
+    const rows = await withBoundedReads(getTestDb(), async (tx) => {
       await tx.execute(sql`set local enable_bitmapscan = off`);
       return tx.execute<{ 'QUERY PLAN': string }>(
         sql`explain (costs off) select o.id from offices o
@@ -669,6 +669,20 @@ describe('nameOffices', () => {
     });
     expect(rows.map((row) => row['QUERY PLAN']).join('\n')).toContain(
       'Index Only Scan using offices_title_near on offices',
+    );
+  });
+
+  it('finds the places near a text from one index', async () => {
+    const rows = await withBoundedReads(getTestDb(), async (tx) => {
+      await tx.execute(sql`set local enable_bitmapscan = off`);
+      return tx.execute<{ 'QUERY PLAN': string }>(
+        sql`explain (costs off) select j.id, j.retired_at, similarity(j.name, 'harbor')
+            from jurisdictions j where j.name % 'harbor'`,
+        'objects',
+      );
+    });
+    expect(rows.map((row) => row['QUERY PLAN']).join('\n')).toContain(
+      'Index Only Scan using jurisdictions_name_near on jurisdictions',
     );
   });
 
