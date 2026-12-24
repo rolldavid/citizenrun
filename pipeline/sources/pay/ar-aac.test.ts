@@ -182,7 +182,7 @@ describe('Arkansas county survey', () => {
     });
   });
 
-  it('loads only the correct state, keeps proof on failure, and expires pay without losing history', async () => {
+  it('loads only the correct state, keeps proof on failure, and carries 2026 pay forward into 2027', async () => {
     const read = vi.fn(() => Promise.resolve(report()));
     const register = arkansasRegister(read);
     expect(SOURCE_IDS).toEqual([register.id]);
@@ -287,11 +287,18 @@ describe('Arkansas county survey', () => {
       expect(perDay.meta['pay_period']?.quote).toContain(
         'Arkansas County, Quorum Court, Justice of Peace per diem (9 members): $450 per calendar day',
       );
-      expect(cachedPayInForce(perDay.meta['pay_period'], '2027-01-01', null)).toBe(false);
+      expect(cachedPayInForce(perDay.meta['pay_period'], '2025-12-31', null)).toBe(false);
+      expect(cachedPayInForce(perDay.meta['pay_period'], '2027-01-01', null)).toBe(true);
     }
-    const expired = join('2027-01-01', jp);
-    expect(expired.columns.pay_amount_cents).toBeNull();
-    expect(expired.years).toMatchObject([
+    const carriedJp = join('2027-01-01', jp);
+    expect(carriedJp.columns).toMatchObject({
+      pay_kind: 'stipend',
+      pay_period: 'day',
+      pay_amount_cents: 45000,
+      pay_annual_cents: null,
+    });
+    expect(carriedJp.meta['pay_period']?.quote).toContain('2026 County Government Salary Survey');
+    expect(carriedJp.years).toMatchObject([
       { year: 2026, period: 'day', amount_cents: 45000, basis: 'register' },
     ]);
     for (const change of [
@@ -317,11 +324,17 @@ describe('Arkansas county survey', () => {
       '2026 County Government Salary Survey, Arkansas County, Sheriff',
     );
     expect(payForRules(8_000_000, proof?.source_url)).toBeNull();
-    expect(cachedPayInForce(proof, '2027-01-01', 8_000_000)).toBe(false);
-    expect(join('2027-01-01').columns.pay_annual_cents).toBeNull();
-    expect(join('2027-01-01').years).toMatchObject([
+    expect(cachedPayInForce(proof, '2025-12-31', 8_000_000)).toBe(false);
+    expect(cachedPayInForce(proof, '2027-01-01', 8_000_000)).toBe(true);
+    const carriedAnnual = join('2027-01-01');
+    expect(carriedAnnual.columns.pay_annual_cents).toBe(8_000_000);
+    expect(carriedAnnual.meta['pay_annual_cents']?.quote).toContain(
+      '2026 County Government Salary Survey, Arkansas County, Sheriff',
+    );
+    expect(carriedAnnual.years).toMatchObject([
       { year: 2026, period: 'year', amount_cents: 8_000_000, basis: 'register' },
     ]);
+    expect(join('2025-12-31').columns.pay_annual_cents).toBeNull();
     for (const change of [
       { template_key: 'other' },
       { placeholder: true },

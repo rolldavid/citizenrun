@@ -410,7 +410,7 @@ describe('OR statewide family', () => {
     // The window runs from 2025-11-04 to 2029-12-08. The Governor is elected in 2022 and every four
     // years, so 2026: the two major parties' primaries on the third Tuesday in May and the general
     // of 3 November (ORS 254.056); the other executives in 2024 and every four, so 2028.
-    expect(dates(stateOffice('Governor of Oregon').slug)).toEqual(Y2026);
+    expect(dates(stateOffice('Governor of Oregon').slug)).toEqual([...Y2026, '2030-11-05 general']);
     for (const [, , title, schedule] of EXECUTIVES) {
       if (schedule === 'or_executive') {
         expect(dates(stateOffice(title).slug), title).toEqual(Y2028);
@@ -421,10 +421,14 @@ describe('OR statewide family', () => {
     expect(dates(stateOffice(COMMISSIONER).slug)).toEqual([
       '2026-05-19 primary',
       '2026-11-03 general',
+      '2030-05-21 primary',
     ]);
     // Senate district 13 is of the 2026 class; House district 25 and congressional district 1 are
     // elected every even year.
-    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:41013').slug)).toEqual(Y2026);
+    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:41013').slug)).toEqual([
+      ...Y2026,
+      '2030-11-05 general',
+    ]);
     for (const key of ['tiger:sldl:41025', 'tiger:cd:4101']) {
       expect(dates(refOf((r) => r.district_key === key).slug), key).toEqual([...Y2026, ...Y2028]);
     }

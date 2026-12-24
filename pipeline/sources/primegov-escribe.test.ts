@@ -14,7 +14,11 @@ import {
   escribeMeetingList,
   escribeMeetingUrl,
   eventContent,
+  isGoverningMeetingBody,
+  isStaffOrNonVotingLabel,
+  loadPlatformClients,
   meetingEvent,
+  normalizeRosterHolderName,
   parseEscribeMeeting,
   parseEscribeMeetingList,
   parsePrimegovDocument,
@@ -27,10 +31,12 @@ import {
   primegovHost,
   primegovMeetings,
   readEscribeMeeting,
+  readPlatformRoster,
   readPrimegovMeeting,
   rosterLine,
   rosterRows,
   scanUnitWebsites,
+  selectNewestRosterMeeting,
 } from './primegov-escribe.ts';
 import type { DocumentMeeting, PlatformDocumentRead, PlatformMeeting } from './primegov-escribe.ts';
 
@@ -848,6 +854,137 @@ describe('members as directory rows', () => {
       readOn: '2026-12-16',
     });
     expect(out).toEqual({ rows: [], droppedContact: 1 });
+  });
+
+  it('normalizes honorifics/credentials, rejects staff/non-voting/appointed labels, and skips non-governing bodies', () => {
+    const read = parsePrimegovDocument(PRIMEGOV_MINUTES, PG_MEETING, 'https://x.example/m');
+    const augmented: Pick<PlatformDocumentRead, 'platform' | 'roster'> = {
+      platform: 'primegov',
+      roster: [
+        ...read.roster,
+        {
+          name: {
+            full: 'Dana Holloway',
+            first: 'Dana',
+            middle: null,
+            last: 'Holloway',
+            suffix: null,
+            nickname: null,
+          },
+          title: 'City Manager',
+          role: null,
+          seat: null,
+          quote: 'Dana Holloway, City Manager',
+          sourceUrl: 'https://x.example/m',
+        },
+        {
+          name: {
+            full: 'Samira Chen',
+            first: 'Samira',
+            middle: null,
+            last: 'Chen',
+            suffix: null,
+            nickname: null,
+          },
+          title: 'Ex-Officio Member',
+          role: 'Non-Voting',
+          seat: null,
+          quote: 'Samira Chen, Ex-Officio Member',
+          sourceUrl: 'https://x.example/m',
+        },
+        {
+          name: {
+            full: 'Owen Miller',
+            first: 'Owen',
+            middle: null,
+            last: 'Miller',
+            suffix: null,
+            nickname: null,
+          },
+          title: 'Appointed Alternate',
+          role: null,
+          seat: 'Seat 5',
+          quote: 'Owen Miller, Appointed Alternate',
+          sourceUrl: 'https://x.example/m',
+        },
+      ],
+    };
+
+    const out = rosterRows(augmented, {
+      unit: { state: 'CA', name: 'Fixtureville', kind: 'city', county: null },
+      bodyName: 'City Council',
+      readOn: '2026-12-24',
+      asOf: '2025-03-04',
+    });
+    expect(out.droppedContact).toBe(0);
+    // Dr. Elias Brandt-Suarez is normalized to Elias Brandt-Suarez; staff/ex-officio/appointed are rejected.
+    expect(out.rows.map((r) => [r.officeTitle, r.bodyName, r.holder?.full, r.asOf])).toEqual([
+      ['Mayor', null, 'Rowan Fairweather', '2025-03-04'],
+      [null, 'City Council', 'Imogen Castellanos', '2025-03-04'],
+      [null, 'City Council', 'Theo Okonkwo', '2025-03-04'],
+      [null, 'City Council', 'Priya Ramaswamy', '2025-03-04'],
+      [null, 'City Council', 'Elias Brandt-Suarez', '2025-03-04'],
+    ]);
+
+    // Non-governing bodies (e.g. Code Enforcement Board, Review Board) emit zero rows.
+    expect(
+      rosterRows(read, {
+        unit: { state: 'CA', name: 'Fixtureville', kind: 'city', county: null },
+        bodyName: 'Code Enforcement Board',
+        readOn: '2026-12-24',
+      }),
+    ).toEqual({ rows: [], droppedContact: 0 });
+    expect(isGoverningMeetingBody('City Council')).toBe(true);
+    expect(isGoverningMeetingBody('Code Enforcement Board')).toBe(false);
+    expect(isGoverningMeetingBody('Design Review Board')).toBe(false);
+    expect(isStaffOrNonVotingLabel('Non-Voting Student Member')).toBe(true);
+    expect(
+      normalizeRosterHolderName({
+        full: 'Hon. Jordan Patel, Esq.',
+        first: 'Hon.',
+        middle: 'Jordan',
+        last: 'Patel',
+        suffix: null,
+        nickname: null,
+      })?.full,
+    ).toBe('Jordan Patel');
+  });
+
+  it('selects the newest governing-body minutes and reads a stage-ready DirectoryRead', async () => {
+    const meetings = parsePrimegovMeetings(PRIMEGOV_LIST, 'fixtureville');
+    const chosen = selectNewestRosterMeeting(meetings, { readOn: '2025-06-01' });
+    expect(chosen?.id).toBe('5101');
+    expect(
+      selectNewestRosterMeeting(meetings, { readOn: '2026-12-24', maxAgeDays: 180 }),
+    ).toBeNull();
+
+    const { ctx } = harness((url) => {
+      if (url.pathname === '/api/v2/PublicPortal/ListArchivedMeetings') {
+        return { body: JSON.stringify(PRIMEGOV_LIST), contentType: JSON_TYPE };
+      }
+      if (url.searchParams.get('meetingTemplateId') === '40002') {
+        return html(PRIMEGOV_MINUTES);
+      }
+      return undefined;
+    });
+
+    const read = await readPlatformRoster(ctx, {
+      platform: 'primegov',
+      client: 'fixtureville',
+      unit: { state: 'OK', name: 'Fixtureville', kind: 'city', county: null },
+      year: 2025,
+      maxAgeDays: 800,
+    });
+    expect(read.kind).toBe('ok');
+    if (read.kind === 'ok') {
+      expect(read.directory).toBe('primegov');
+      expect(read.rows).toHaveLength(5);
+      expectNoPersonalData(read.rows);
+    }
+
+    const clients = await loadPlatformClients();
+    expect(clients.primegov.length).toBeGreaterThanOrEqual(250);
+    expect(clients.escribe.length).toBeGreaterThanOrEqual(180);
   });
 });
 

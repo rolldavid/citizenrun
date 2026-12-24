@@ -10,9 +10,12 @@ import { storeBudget, storeLocalSave } from '../../owner-saves/store.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
+  KS_CONSERVATION_REPORT_URL,
   currentKsConservation,
+  fetchKsConservation,
   ksConservation,
   ksConservationPageLines,
+  ksConservationRowsDigest,
   parseKsConservation,
   parseKsConservationLines,
   projectKsConservation,
@@ -215,5 +218,48 @@ describe('Kansas Conservation Districts hand-saved projection', () => {
     );
     expect(budget.used).toBe(0);
     expect(await savedKsConservation(ctx)).toBeNull();
+  });
+
+  it('fetches live PDF from the open csims.kda.ks.gov mirror and uses stable row-based digests', async () => {
+    expect(ksConservation.url).toBe(
+      'https://csims.kda.ks.gov/CRReports/KansasConservationDistrictDirectoryforUpload',
+    );
+    const pdf1 = Buffer.from('%PDF-1.4 generated-2026-12-24-run-1');
+    const pdf2 = Buffer.from('%PDF-1.4 generated-2026-12-24-run-2');
+
+    const bucket1 = createMemoryBucket();
+    const ctx1 = fixtureContext({
+      bucket: bucket1,
+      fetcher: fakeFetcher(bucket1, {
+        [KS_CONSERVATION_REPORT_URL]: { body: pdf1, contentType: 'application/pdf' },
+      }),
+      now,
+    });
+
+    const bucket2 = createMemoryBucket();
+    const ctx2 = fixtureContext({
+      bucket: bucket2,
+      fetcher: fakeFetcher(bucket2, {
+        [KS_CONSERVATION_REPORT_URL]: { body: pdf2, contentType: 'application/pdf' },
+      }),
+      now,
+    });
+
+    const live1 = await fetchKsConservation(ctx1, {
+      pdfItems: () => Promise.resolve([syntheticPage]),
+    });
+    const live2 = await savedKsConservation(ctx2, {
+      pdfItems: () => Promise.resolve([syntheticPage]),
+    });
+
+    expect(live1).not.toBeNull();
+    expect(live2).not.toBeNull();
+    if (live1 === null || live2 === null) return;
+    expect(live1.source_url).toBe(KS_CONSERVATION_REPORT_URL);
+    expect(live1.rows).toHaveLength(7);
+    // Rebuilt PDFs with different bytes still produce the same deterministic row digest.
+    expect(live1.source_sha256).toBe(ksConservationRowsDigest(live1.rows));
+    expect(live2.source_sha256).toBe(live1.source_sha256);
+    expect(JSON.stringify(live1)).not.toMatch(/Oakridge|Pat Admin|100 Main Street|785-555-0142/);
   });
 });

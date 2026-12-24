@@ -249,14 +249,9 @@ describe('the register files', () => {
   it('records ci_status unknown everywhere and the state results exports as results hosts', async () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
-    // The five hosts whose terms forbid reuse, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC
-    // and LegiScan (D-331), and the Colorado, Nebraska and Florida election offices, whose terms
-    // forbid automated collection and whose lists (the candidate lists and TRACER's candidate
-    // registrations) are read only from owner-saved copies (D-989, D-1005), and the Senate's eFD
-    // search, behind a terms gate (D-331 rule 2, D-942), and BoardDocs, CivicWeb, the CivicClerk
-    // portals and Municode Meetings, the meeting platforms that refuse collection (12b 1.8);
-    // robots.txt alone forbids none (D-982).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(19);
+    // Commercial/competitor directories, LDA hosts, Senate eFD search behind a terms gate,
+    // and meeting platforms that answer challenge pages (BoardDocs, CivicClerk portals).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(13);
     expect(
       sources
         .filter((entry) => entry.results_host)
@@ -283,6 +278,7 @@ describe('the register files', () => {
       'ia-clarity-results',
       'ia-sos-results',
       'id-results',
+      'il-regional-enr',
       'il-sbe-results',
       'in-results',
       'ks-sos-results',
@@ -301,6 +297,7 @@ describe('the register files', () => {
       'nc-enrs',
       'nd-enr-results',
       'nd-results',
+      'ne-county-results',
       'ne-sos-results',
       'nh-sos-results',
       'nj-dos-results',
@@ -316,6 +313,7 @@ describe('the register files', () => {
       'sc-results',
       'sd-sos-results',
       'sd-sos-results-leg',
+      'smartresults',
       'tn-sos-results',
       'tx-sos-results',
       'tx-tlc-results',
@@ -702,12 +700,14 @@ describe('sourceHostRules', () => {
     expect(rules.forbiddenHosts).not.toContain('www2.census.gov');
     // The hosts of the state results exports, refused on election night (7.1 rule 6).
     expect([...rules.resultsHosts].sort()).toEqual([
+      'accessliberty.com',
       'acvote.alamedacountyca.gov',
       'alamedacountyca.gov',
       'api.resultsnd.sos.nd.gov',
       'app.enhancedvoting.com',
       'archive.sos.idaho.gov',
       'arkansas.tally-enr.com',
+      'countyelectionresults.nebraska.gov',
       'ct.elstats.civera.com',
       'ct.elstats3.civera.com',
       'data.capitol.texas.gov',
@@ -731,12 +731,15 @@ describe('sourceHostRules', () => {
       'enr.indianavoters.in.gov',
       'files.hawaii.gov',
       'historical.elections.virginia.gov',
+      'livevoterturnout.com',
       'miboecfr.nictusa.com',
       'nm.elstats.civera.com',
       'nm.elstats3.civera.com',
+      'platinumelectionresults.com',
       'records.sos.state.or.us',
       'results.elections.myflorida.com',
       'results.enr.clarityelections.com',
+      'results.gbsvote.com',
       'results.okelections.gov',
       'results.okelections.us',
       'results.saccounty.gov',
@@ -770,6 +773,7 @@ describe('sourceHostRules', () => {
       'www.elections.alaska.gov',
       'www.elections.il.gov',
       'www.enr-scvotes.org',
+      'www.livevoterturnout.com',
       'www.maine.gov',
       'www.michigan.gov',
       'www.nj.gov',

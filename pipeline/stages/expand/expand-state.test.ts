@@ -431,14 +431,17 @@ describe('expandState', () => {
         );
       }
     }
-    add('zz-state-senator-district-1', PARTISAN_EVEN.slice(0, 3));
+    add('zz-state-senator-district-1', [
+      ...PARTISAN_EVEN.slice(0, 3),
+      ['2030-11-05', 'general', null, 'midterm_general'],
+    ]);
     add('zz-state-senator-district-2', PARTISAN_EVEN.slice(3));
     // The associate judge's two-year term matches its retention schedule.
     add('zz-fixture-state-associate-trial-judge-fixture-east-counties', [
       ['2026-11-03', 'retention', null, 'midterm_general'],
       ['2028-11-07', 'retention', null, 'presidential_general'],
     ]);
-    expect(elections).toHaveLength(32);
+    expect(elections).toHaveLength(33);
     expect(out.elections.map((e) => [e.source_key, e.kind, e.party, e.turnout_class])).toEqual(
       elections.sort((a, b) => Buffer.compare(Buffer.from(a[0]), Buffer.from(b[0]))),
     );
@@ -452,12 +455,12 @@ describe('expandState', () => {
       seats_vs_body: 0,
       stagger_by_district_unmapped: 0,
       rules_missing: 0,
-      elections: 32,
+      elections: 33,
       union_population_unknown: 0,
       election_years_unknown: 9,
     });
     expect(check(out, 'expand')?.detail).toBe(
-      'offices=19 placeholder=1 inactive_unit_skipped=0 unit_without_district=0 seats_vs_body=0 stagger_by_district_unmapped=0 rules_missing=0 elections=32 union_population_unknown=0 election_years_unknown=9',
+      'offices=19 placeholder=1 inactive_unit_skipped=0 unit_without_district=0 seats_vs_body=0 stagger_by_district_unmapped=0 rules_missing=0 elections=33 union_population_unknown=0 election_years_unknown=9',
     );
   });
 
@@ -996,9 +999,12 @@ describe('expandState', () => {
       ['2028-05-02', 'primary', 'republican'],
       ['2028-11-07', 'general', null],
     ]);
-    expect(of('zz-state-senator-district-1').every(([date]) => String(date) < '2027-01-01')).toBe(
-      true,
-    );
+    expect(of('zz-state-senator-district-1')).toEqual([
+      ['2026-05-05', 'primary', 'democratic'],
+      ['2026-05-05', 'primary', 'republican'],
+      ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
+    ]);
     expect(out.offices.some((o) => o.slug.startsWith('zz-state-senator'))).toBe(false);
     const general = out.elections.find(
       (e) => e.source_key === 'zz-state-senator-district-2|2028-11-07|general|',

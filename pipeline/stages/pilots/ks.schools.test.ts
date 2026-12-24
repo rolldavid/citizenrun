@@ -281,6 +281,7 @@ describe('KS school and education boards', () => {
       ['2026-08-04', 'primary', 'democratic'],
       ['2026-08-04', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     // Even positions in 2028 (1972 + 4k): August 1 (a Tuesday) and November 7 (Monday the 6th).
     expect(elections('State Board of Education, District 10')).toEqual([

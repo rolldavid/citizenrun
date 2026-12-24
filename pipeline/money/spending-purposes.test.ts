@@ -71,6 +71,19 @@ describe('the purpose map data file', () => {
     const map = loadSpendingPurposes(dataDir());
     expect(map.size).toBeGreaterThan(0);
     for (const purpose of map.values()) expect(purpose).not.toBe('not_categorised');
+    expect(map.get('MEDIA ADVERTISING')).toBe('advertising');
+    expect(map.get('DIRECT MAIL')).toBe('advertising');
+    expect(map.get('MEDIA PLACEMENT')).toBe('advertising');
+    expect(map.get('MEDIA CONSULTING')).toBe('advertising');
+    expect(map.get('DIRECT MAIL PRODUCTION')).toBe('advertising');
+    expect(map.get('PHONE BANKS')).toBe('advertising');
+    expect(map.get('ONLINE FUNDRAISING')).toBe('fundraising');
+    expect(map.get('DIGITAL FUNDRAISING')).toBe('fundraising');
+    expect(map.get('CANVASSING SERVICES')).toBe('administrative');
+    expect(map.get('PRINTING POSTAGE')).toBe('administrative');
+    expect(map.get('EVENT CATERING')).toBe('events');
+    expect(map.get('LOAN REPAYMENT')).toBe('loan_repayments');
+    expect(map.get('CONTRIBUTION REFUND')).toBe('refunds');
   });
 
   it('refuses a text that is not normalised, holds personal data or repeats, and not_categorised', () => {

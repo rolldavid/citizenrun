@@ -357,15 +357,16 @@ describe('Michigan municipal family', () => {
     expect(datesOf(GRAND_RAPIDS, 'Grand Rapids city Mayor')).toEqual(
       NONPARTISAN('2028-08-08', '2028-11-07'),
     );
-    expect(datesOf(GRAND_RAPIDS, 'Grand Rapids city Comptroller')).toEqual(
-      NONPARTISAN('2026-08-04', '2026-11-03'),
-    );
+    expect(datesOf(GRAND_RAPIDS, 'Grand Rapids city Comptroller')).toEqual([
+      ...NONPARTISAN('2026-08-04', '2026-11-03'),
+      '2030-11-05 general null',
+    ]);
     expect(
       datesOf(
         GRAND_RAPIDS,
         'Grand Rapids city City Commissioner, Ward 2 (gubernatorial-year seat)',
       ),
-    ).toEqual(NONPARTISAN('2026-08-04', '2026-11-03'));
+    ).toEqual([...NONPARTISAN('2026-08-04', '2026-11-03'), '2030-11-05 general null']);
     expect(datesOf(GRAND_RAPIDS, 'Grand Rapids city Public Library Commissioner')).toEqual([
       ...NONPARTISAN('2026-08-04', '2026-11-03'),
       ...NONPARTISAN('2028-08-08', '2028-11-07'),

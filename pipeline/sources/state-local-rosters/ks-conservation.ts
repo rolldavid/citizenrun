@@ -15,10 +15,15 @@ import type { PdfItem, PdfItemsReader } from './va.ts';
 
 export const SOURCE_IDS = ['ks-conservation-districts'] as const;
 
+export const KS_CONSERVATION_REPORT_URL =
+  'https://csims.kda.ks.gov/CRReports/KansasConservationDistrictDirectoryforUpload';
+export const KS_CONSERVATION_LEGACY_URL =
+  'https://www.agriculture.ks.gov/divisions-programs/division-of-conservation/conservation-districts';
+
 export const ksConservation = {
   key: SOURCE_IDS[0],
   folder: 'ks-conservation',
-  url: 'https://www.agriculture.ks.gov/divisions-programs/division-of-conservation/conservation-districts',
+  url: KS_CONSERVATION_REPORT_URL,
   title: 'Kansas Department of Agriculture Conservation Districts Directory',
   statute: 'K.S.A. 2-1907',
 } as const;
@@ -65,7 +70,7 @@ export type KsConservationLine = z.infer<typeof KsConservationLineSchema>;
 
 const ProjectedSchema = z.strictObject({
   version: z.literal(1),
-  source_url: z.literal(ksConservation.url),
+  source_url: z.enum([KS_CONSERVATION_REPORT_URL, KS_CONSERVATION_LEGACY_URL]),
   source_sha256: z.string().regex(/^[a-f0-9]{64}$/u),
   captured_at: z.iso.datetime(),
   rows: z
@@ -426,34 +431,99 @@ export function parseKsConservation(bytes: Uint8Array, name: string): KsConserva
   return parsed.data;
 }
 
-/** Reads the newest verified Kansas conservation district projection from the owner-saves bucket. */
-export async function savedKsConservation(ctx: RunContext): Promise<KsConservationReport | null> {
-  const index = await readOwnerSavesIndex(ctx);
-  if (!index || Date.parse(index.generated_at) > ctx.now.getTime()) return null;
-  const saves = index.saves
-    .filter((s) => s.item_id === ksConservation.key && s.folder === ksConservation.folder)
-    .sort((a, b) => Date.parse(b.saved_at) - Date.parse(a.saved_at));
-  const first = saves[0];
-  if (
-    !first ||
-    first.saved_at === saves[1]?.saved_at ||
-    first.via !== 'folder' ||
-    first.content_type !== 'application/json' ||
-    first.bytes > ksConservationLimit ||
-    first.save_id !== saveIdOf(first.sha256) ||
-    Date.parse(first.saved_at) > Date.parse(index.generated_at) ||
-    !currentKsConservation(first.saved_at, ctx.today, ctx.now)
-  ) {
+/**
+ * Canonical SHA-256 digest of the parsed supervisor rows. Because the live KDA report host
+ * regenerates the PDF on each request, callers compare parsed row digests rather than PDF hashes.
+ */
+export function ksConservationRowsDigest(rows: readonly KsConservationLine[]): string {
+  return sha(JSON.stringify(rows));
+}
+
+/**
+ * Fetches the live Kansas Conservation Districts Directory PDF from the open KDA report host
+ * (`csims.kda.ks.gov`), strips all staff, cities, addresses, phones, and emails in memory, and
+ * returns a validated contact-free report.
+ */
+export async function fetchKsConservation(
+  ctx: RunContext,
+  deps: { readonly pdfItems?: PdfItemsReader; readonly url?: string } = {},
+): Promise<KsConservationReport | null> {
+  const url = deps.url ?? ksConservation.url;
+  const fetched = await ctx.fetcher.fetch({
+    url,
+    class: 'adapter',
+    maxBytes: ksConservationPdfLimit,
+    state: 'KS',
+    transientStream: true,
+  });
+  if (fetched.kind !== 'ok') return null;
+  const bytes = await ctx.bucket.getBytes(fetched.cacheKey);
+  if (bytes === null || bytes.length === 0 || bytes.length > ksConservationPdfLimit) return null;
+
+  let pages: PdfItem[][];
+  try {
+    pages = await (deps.pdfItems ?? pdfItems)(bytes);
+  } catch {
     return null;
   }
-  const key = bucketKeys.ownerSave(ksConservation.folder, first.save_id, 'json');
-  if ((await ctx.bucket.head(key))?.size !== first.bytes) return null;
-  const bytes = await ctx.bucket.getBytes(key);
-  if (!bytes || bytes.length !== first.bytes || sha(bytes) !== first.sha256) return null;
-  const report = parseKsConservation(bytes, first.name);
-  return report &&
-    Date.parse(report.captured_at) <= Date.parse(first.saved_at) &&
-    currentKsConservation(report.captured_at, ctx.today, ctx.now)
-    ? report
-    : null;
+  if (pages.length === 0) return null;
+
+  const lines = pages.flatMap((page) => ksConservationPageLines(page));
+  const rows = parseKsConservationLines(lines);
+  if (rows.length === 0 || !validRows(rows)) return null;
+
+  const stamp = ctx.now.toISOString();
+  if (!currentKsConservation(stamp, ctx.today, ctx.now)) return null;
+
+  const parsed = ProjectedSchema.safeParse({
+    version: 1,
+    source_url: ksConservation.url,
+    source_sha256: ksConservationRowsDigest(rows),
+    captured_at: stamp,
+    rows,
+  });
+  return parsed.success ? parsed.data : null;
+}
+
+/**
+ * Reads the newest verified Kansas conservation district projection from the owner-saves bucket,
+ * or falls back to fetching the live open KDA report host (`csims.kda.ks.gov`) automatically.
+ */
+export async function savedKsConservation(
+  ctx: RunContext,
+  deps: { readonly pdfItems?: PdfItemsReader; readonly url?: string } = {},
+): Promise<KsConservationReport | null> {
+  const index = await readOwnerSavesIndex(ctx);
+  if (index && Date.parse(index.generated_at) <= ctx.now.getTime()) {
+    const saves = index.saves
+      .filter((s) => s.item_id === ksConservation.key && s.folder === ksConservation.folder)
+      .sort((a, b) => Date.parse(b.saved_at) - Date.parse(a.saved_at));
+    const first = saves[0];
+    if (
+      first &&
+      first.saved_at !== saves[1]?.saved_at &&
+      first.via === 'folder' &&
+      first.content_type === 'application/json' &&
+      first.bytes <= ksConservationLimit &&
+      first.save_id === saveIdOf(first.sha256) &&
+      Date.parse(first.saved_at) <= Date.parse(index.generated_at) &&
+      currentKsConservation(first.saved_at, ctx.today, ctx.now)
+    ) {
+      const key = bucketKeys.ownerSave(ksConservation.folder, first.save_id, 'json');
+      if ((await ctx.bucket.head(key))?.size === first.bytes) {
+        const bytes = await ctx.bucket.getBytes(key);
+        if (bytes && bytes.length === first.bytes && sha(bytes) === first.sha256) {
+          const report = parseKsConservation(bytes, first.name);
+          if (
+            report &&
+            Date.parse(report.captured_at) <= Date.parse(first.saved_at) &&
+            currentKsConservation(report.captured_at, ctx.today, ctx.now)
+          ) {
+            return report;
+          }
+        }
+      }
+    }
+  }
+  return fetchKsConservation(ctx, deps);
 }

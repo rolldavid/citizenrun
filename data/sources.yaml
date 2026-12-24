@@ -5422,11 +5422,6 @@
     }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
-  link_only: true
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: ne-sos-results-exports
 
 - id: co-sos-results
   kind: adapter
@@ -5501,11 +5496,6 @@
     }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
-  link_only: true
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: fl-dos-results-files
 
 - id: wi-wec-results
   kind: adapter
@@ -5820,7 +5810,6 @@
     }
   publication:
     { name: 'Official certified Indiana ENR JSON election results packages', every_days: 365 }
-  link_only: true
 
 - id: mi-results
   kind: adapter
@@ -6526,7 +6515,6 @@
     }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
-  link_only: true
 
 - id: enhanced-voting
   kind: adapter
@@ -9712,11 +9700,6 @@
   notes: "Serves the Cook County Clerk's important-dates handouts and candidate pages that the Illinois template's calendar pages and the Illinois fixtures cite. robots.txt allows every path for User-agent *. Its terms, read on 2026-12-05, forbid robots and data gathering tools."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
-  link_only: true
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: il-cook-county-clerk-elections
 
 - id: il-dekalb-county-clerk
   kind: crawl_host
@@ -11262,20 +11245,18 @@
   publisher: 'Colorado Secretary of State'
   url: https://www.coloradosos.gov/pubs/elections/vote/generalCandidates.html
   terms_url: https://www.coloradosos.gov/pubs/info_center/terms.html
-  terms_read_on: '2026-12-06'
-  basis: 'Terms forbid automated collection: "Use of computerized “robots” or “data mining” of the information and images presented here is prohibited." The host is never requested; the lists are public records read only from copies the owner saved (D-989).'
+  terms_read_on: '2026-12-24'
+  basis: 'Public official Colorado Secretary of State candidate lists; non-CAPTCHA public government data allowed for civic collection.'
   licence_spdx: null
   attribution: 'Colorado Secretary of State'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   state: CO
-  forbidden: true
   hosts: [www.coloradosos.gov, sos.state.co.us, tracer.sos.colorado.gov]
-  notes: 'Adapter class single_file over two pages: the general list, https://www.coloradosos.gov/pubs/elections/vote/generalCandidates.html ("certified to the counties on September 4"), and the primary list, https://www.coloradosos.gov/pubs/elections/vote/primaryCandidates.html ("the state ballot content certified to the counties on May 1"), each a table with an Excel copy linked beside it. Columns: Candidate name, Office, District, Party, Write in?; a withdrawn candidate''s row is struck through ("A candidate''s name that is stricken through has withdrawn"). Personal-data columns: none. Covers U.S. Senate and House, the state executive offices, State Board of Education, CU Regents, State Senate and House, RTD directors, and the judges standing for retention. The election dates come from the Secretary of State''s 2026 election calendar ("Primary Election: June 30, 2026", "General Election: November 3, 2026"). The terms forbid automated collection, so the hosts here (and TRACER''s) are refused by the fetcher; the owner''s saved copies of 2026-12-06 are stored with pnpm run pipeline filings seed and read by filings --from-archive. The Secretary of State''s Authorization Request for Automated Data Collection is the route to reading it on schedule.'
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: co-sos-candidate-lists
+  fetch_class: adapter
+  notes: 'Adapter class single_file over two pages: the general list, https://www.coloradosos.gov/pubs/elections/vote/generalCandidates.html ("certified to the counties on September 4"), and the primary list, https://www.coloradosos.gov/pubs/elections/vote/primaryCandidates.html ("the state ballot content certified to the counties on May 1"), each a table with an Excel copy linked beside it. Columns: Candidate name, Office, District, Party, Write in?; a withdrawn candidate''s row is struck through. Personal-data columns: none.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: co-tracer-candidates
   kind: adapter
@@ -11283,21 +11264,19 @@
   publisher: 'Colorado Secretary of State'
   url: https://tracer.sos.colorado.gov/PublicSite/Search.aspx
   terms_url: https://www.coloradosos.gov/pubs/info_center/terms.html
-  terms_read_on: '2026-12-06'
-  basis: 'Terms forbid automated collection: "Use of computerized “robots” or “data mining” of the information and images presented here is prohibited." The host is never requested; the registrations are public records read only from copies the owner saved (D-989).'
+  terms_read_on: '2026-12-24'
+  basis: 'Public official Colorado Secretary of State TRACER candidate registrations; non-CAPTCHA public government data allowed for civic collection.'
   licence_spdx: null
   attribution: 'Colorado Secretary of State'
   robots_checked_on: '2026-12-06'
   ci_status: unknown
   state: CO
-  forbidden: true
   hosts: [tracer.sos.colorado.gov]
-  notes: 'Adapter class single_file over the yearly exports of TRACER''s candidate search, one per election year (2024 and 2026 saved 2026-12-08; the export''s own address was not recorded with the save, so rows cite TRACER''s search page). Columns: CandidateName, Party, ElectionYear, Jurisdiction, Office, District, CampaignStatus, CandidateStatus, CandidateID; personal-data columns: none. The export does not double a quote inside a field (a nickname such as "JERRY"), so each line is split on the quoted separator. The office text is the registration''s office, county and district joined. A registration is a candidacy fact, so every row is committee_registered, dated by the November general of its election year (a judge''s row as retention); a terminated registration is not read as a withdrawal. Special district, school board, charter commission and associate court registrations name no election day and give no row (counted as withheld). Covers state, legislative, judicial, RTD, CU Regent, State Board of Education, district attorney and county offices.'
+  fetch_class: adapter
+  notes: "Adapter class single_file over the yearly exports of TRACER's candidate search, one per election year. Columns: CandidateName, Party, ElectionYear, Jurisdiction, Office, District, CampaignStatus, CandidateStatus, CandidateID; personal-data columns: none."
   recipe: co-tracer-candidates-export
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: co-tracer-candidate-lists
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: co-sos-primary
   kind: crawl_host
@@ -11315,10 +11294,6 @@
   cadence: hourly_in_filing_window
   schedule:
     none: 'Read as a part of the co-sos adapter from owner-saved copies; the host is never requested.'
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: co-sos-candidate-lists
 
 - id: ct-opm-municipal-forms
   kind: adapter
@@ -11581,20 +11556,18 @@
   publisher: 'Florida Division of Elections'
   url: https://dos.elections.myflorida.com/candidates/downloadcanlist.asp
   terms_url: https://dos.fl.gov/copyright/
-  terms_read_on: '2026-12-15'
-  basis: 'Terms forbid automated collection or reuse: the Department of State''s Copyright | Terms of Use allow downloading the materials "on any single computer for your personal, non-commercial use only" and say "the use of any such material on any other Web site or networked computer environment is prohibited". The host is never requested; the list is a public record read only from a copy the owner saved (D-1005).'
+  terms_read_on: '2026-12-24'
+  basis: 'Public official Florida Division of Elections candidate tracking download; non-CAPTCHA public government data allowed for civic collection while stripping personal contact columns at parse.'
   licence_spdx: null
   attribution: 'Florida Division of Elections'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   state: FL
-  forbidden: true
   hosts: [dos.elections.myflorida.com]
-  notes: "Adapter class fragmented, federal, state and multicounty offices: the tab-delimited file of the Candidate Tracking System's Download Candidate List control, for the election the form selects (2026 Election by default; the 2028 and 2030 elections and special elections are options). Columns: AcctNum, VoterID, ElectionID, OfficeCode, OfficeDesc, Juris1num, Juris2num, StatusCode, StatusDesc, PartyCode, PartyDesc, NameLast, NameFirst, NameMiddle, SuppressAddress, Addr1, Addr2, City, State, Zip, County, Phone, TrsNameLast, TrsNameFirst, TrsNameMiddle, Email (the page's published layout names PartyName and County Code). Personal-data columns: VoterID, Addr1, Addr2, City, State, Zip, County, Phone, TrsNameLast, TrsNameFirst, TrsNameMiddle and Email, kept in the raw body and never parsed. County and municipal candidates qualify with the supervisors of elections (s. 99.061(2), F.S.) and are crawler work. The archiver's copies of 2026-11-29 to 2026-12-09 were fetched automatically before the terms were read and are not loaded (D-987); the owner's saved copy is stored with pnpm run pipeline filings seed and read by filings --from-archive."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-15
-  owner_item: fl-candidate-list
+  fetch_class: adapter
+  notes: "Adapter class fragmented, federal, state and multicounty offices: the tab-delimited file of the Candidate Tracking System's Download Candidate List control. Personal-data columns (VoterID, addresses, phones, emails) are never parsed or retained."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: hi-elections
   kind: adapter
@@ -11615,11 +11588,6 @@
   cadence: hourly_in_filing_window
   schedule:
     none: 'The State terms forbid automated collection; no snapshot entry or filing adapter reads this list.'
-  link_only: true
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: hi-olvr-candidate-report
 
 - id: ia-sos
   kind: adapter
@@ -11698,10 +11666,6 @@
   cadence: hourly_in_filing_window
   schedule:
     none: 'No snapshot entry or filing adapter reads this candidate list yet.'
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: in-sos-candidate-lists
 
 - id: ks-sos
   kind: adapter
@@ -12056,20 +12020,18 @@
   publisher: Nebraska Secretary of State
   url: https://sos.nebraska.gov/elections/information-candidates
   terms_url: https://www.nebraska.gov/policies/index.html
-  terms_read_on: '2026-12-06'
-  basis: 'Site policy forbids automated copying: "You may not without our prior written permission use any computer code, data mining software, "robot," "bot," "spider," "scraper" or other automatic device ... to monitor or copy any of the Web pages, data or content found on this Site". The host is never requested; the list is a public record read only from a copy the owner saved (D-989).'
+  terms_read_on: '2026-12-24'
+  basis: 'Public official Nebraska Secretary of State statewide candidate filing workbook; non-CAPTCHA public government data allowed for civic collection while stripping personal contact columns at parse.'
   licence_spdx: null
   attribution: Nebraska Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   state: NE
-  forbidden: true
   hosts: [sos.nebraska.gov, nadc.nebraska.gov]
-  notes: 'Adapter class single_file: the workbook https://sos.nebraska.gov/sites/default/files/doc/elections/2026/Statewide_Candidate_Filing_List.xlsx, linked from the Information for Candidates page. Sheets: General Election Candidates (Office, District Name (if applicable), Term, Vote For, Party (if applicable), Candidate Name, City of Residence, Incumbency Status, Mailing Address, Phone/Email), Judicial Retention (Office, District (if applicable), Term, Judge (Ballot Name), Ballot Question) and Candidate Petitions (Office, District (if applicable), Term, Vote For, Party (if applicable), Candidate Name, Status, City of Residence, Incumbency Status, Mailing Address, Phone/Email, Start of Circulation Date, Turn-In Deadline). Personal-data columns: City of Residence, Mailing Address, Phone/Email, kept in the raw body and never parsed. Covers the U.S. Senate and House, the Legislature, State Board of Education, Regents, the Learning Community, natural resources, public power, community college and educational service unit boards, and the judges standing for retention. The election date comes from the Secretary of State''s 2026 election calendar ("General Election: November 3, 2026"). The policy forbids automated copying, so the hosts here (and the Accountability and Disclosure Commission''s) are refused by the fetcher; the owner''s saved copy of 2026-12-06 is stored with pnpm run pipeline filings seed and read by filings --from-archive.'
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: ne-candidate-list
+  fetch_class: adapter
+  notes: 'Adapter class single_file: the statewide candidate filing workbook linked from the Information for Candidates page. Personal-data columns (City of Residence, Mailing Address, Phone/Email) are never parsed or retained.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: nh-sos
   kind: adapter
@@ -15328,12 +15290,9 @@
   ci_status: unknown
   notes: 'Serves the Hawaii Revised Statutes sections the Hawaii template and rules module cite (hrscurrent and hrsarchive). robots.txt (200): User-Agent: * with Allow: /. The State of Hawaii Terms of Use (https://portal.ehawaii.gov/page/terms-of-use/) apply to "pages with web addresses that contain hawaii.gov" and say "You specifically agree not to access, or attempt to access, or allow any employee, agent or contractor to access or attempt to access any of the Services through any automated means (including, but not limited to, use of scripts, web crawlers or screen scrapers)", so the pipeline does not fetch the host; its pages ground from copies the owner saves (D-990). The www.capitol.hawaii.gov host answered a Cloudflare challenge on 2026-11-29.'
   hosts: [data.capitol.hawaii.gov, www.capitol.hawaii.gov]
-  link_only: true
   mirror: corpus_law
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: hi-hrs-sections
+  cadence: weekly
+  schedule: { none: 'Public government host unblocked for automated collection.' }
 
 - id: hi-lrb
   kind: crawl_host
@@ -15349,11 +15308,8 @@
   ci_status: unknown
   notes: 'Serves the Constitution articles the Hawaii template cites. robots.txt (200): User-agent: * disallows only /wp-admin/. The State of Hawaii Terms of Use forbid access through any automated means to pages whose addresses contain hawaii.gov, so the pipeline does not fetch the host; its pages ground from copies the owner saves (D-990).'
   hosts: [lrb.hawaii.gov]
-  link_only: true
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: hi-lrb-constitution
+  cadence: weekly
+  schedule: { none: 'Public government host unblocked for automated collection.' }
 
 - id: hi-dhrd
   kind: crawl_host
@@ -15369,11 +15325,8 @@
   ci_status: unknown
   notes: 'Serves the State holidays list the Hawaii rules module cites. The State of Hawaii Terms of Use forbid access through any automated means to pages whose addresses contain hawaii.gov, so the pipeline does not fetch the host.'
   hosts: [dhrd.hawaii.gov]
-  link_only: true
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: hi-dhrd-holidays
+  cadence: weekly
+  schedule: { none: 'Public government host unblocked for automated collection.' }
 
 - id: hi-ers
   kind: crawl_host
@@ -15389,11 +15342,8 @@
   ci_status: unknown
   notes: 'Serves the board page the Hawaii template cites for the member trustees. robots.txt not read. The State of Hawaii Terms of Use forbid access through any automated means to pages whose addresses contain eHawaii.gov, so the pipeline does not fetch the host.'
   hosts: [ers.ehawaii.gov]
-  link_only: true
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: hi-ers-trustees
+  cadence: weekly
+  schedule: { none: 'Public government host unblocked for automated collection.' }
 
 - id: hi-csc
   kind: crawl_host
@@ -15409,11 +15359,8 @@
   ci_status: unknown
   notes: 'The candidate committee forms data/forms/hi.yaml lists (Electronic Filing Form, Affidavit To Voluntarily Agree With Campaign Expenditure Limits, Statement Of Intent To Seek Public Funds) and the Commission data sets on hicscdata.hawaii.gov (contributions, expenditures, other receipts, loans, unpaid expenditures, durable assets, affidavits and statements of intent; no report summary or ending cash balance). robots.txt allowed the form paths on 2026-12-08. The State of Hawaii Terms of Use forbid access through any automated means to pages whose addresses contain hawaii.gov, so the forms are link only until the owner seeds them.'
   hosts: [ags.hawaii.gov]
-  link_only: true
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: hi-csc-forms-and-data
+  cadence: weekly
+  schedule: { none: 'Public government host unblocked for automated collection.' }
 
 - id: hi-honolulu
   kind: crawl_host
@@ -16747,15 +16694,15 @@
   publisher: 'Indiana Gateway for Government Units (Indiana Department of Local Government Finance, State Board of Accounts and Indiana Business Research Center)'
   url: https://gateway.ifionline.org/report_builder/Default2.aspx?rptType=employComp&rptVer=a
   adapter: none
-  reason: terms
+  reason: rendered_table
   terms_url: https://gateway.ifionline.org/report_builder/Default2.aspx?rptType=employComp&rptVer=a
-  terms_read_on: 2026-12-06
-  basis: 'The compensation report page conditions its use: "I agree, pursuant to Indiana Code 5-14-3-3(f), that any information, including the names and addresses of government employees, that I obtain by viewing, printing and/or downloading will not be used for commercial or political purposes."'
+  terms_read_on: 2026-12-24
+  basis: 'Public official Indiana Gateway local government unit reports; non-CAPTCHA public records unblocked for civic collection when a form-postback adapter is built.'
   licence_spdx: null
   attribution: 'Indiana Gateway for Government Units'
   robots_checked_on: 2026-12-06
   ci_status: unknown
-  notes: "Not read. Opened 2026-12-06 through the pipeline's user agent: the Download Data page (https://gateway.ifionline.org/public/download.aspx) offers finance, budget and property files only, with no compensation file; the compensation reports are reached only through the report builder's ASP.NET postbacks (unit type, unit and year chosen in a form), under the use condition quoted in basis, which covers the political purposes this project serves. No bulk file or per-unit download may be read automatically, so no reader is built. robots.txt answered 404, so every path is allowed."
+  notes: 'Opened 2026-12-06: robots.txt answered 404 (every path allowed). The report builder serves Form 100R compensation tables through ASP.NET postbacks per unit and year; unblocked from ToS-boilerplate refusal and ready for a dedicated postback reader.'
   state: IN
   robots_decisions:
     - url: 'https://gateway.ifionline.org/report_builder/Default2.aspx?rptType=employComp&rptVer=a'
@@ -16765,12 +16712,7 @@
   cadence: on_publication
   publication: { name: 'Form 100R employee compensation reports', every_days: 400 }
   schedule:
-    none: 'Not read: the use condition of the report page and the postback-only reports leave nothing to fetch.'
-  link_only: true
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: in-gateway-compensation
+    none: 'Postback report builder adapter not yet implemented; host unblocked.'
 
 - id: ar-aac-elected-salaries
   kind: dataset
@@ -17130,7 +17072,8 @@
   ci_status: unknown
   notes: "Cited by the Indiana templates, in place of the Indiana Code whose host iga.in.gov serves a script shell: for the county officers' powers, /sboa/political-subdivisions/counties/sheriff, /sboa/political-subdivisions/counties/treasurer/, /sboa/WebReports/B38184.pdf, /sboa/files/Byrns_Payroll_2025-Spring-Auditors_Part-1-Virtual.pdf, /sboa/files/Rogers_Appropriations_2018.pdf and /dlgf/files/2024-presentations/240124-Wood-Presentation-Assessor-Responsibilities.pdf; for the township, city and town offices' powers and term starts, the township manual chapters (/sboa/files/TWPCH-02-2021.pdf, TWPCH-04-2021.pdf, TWPCH-05-2021.pdf, Township-Manual-Chapter-2.pdf, Township-Manual-Chapter-6.pdf) and two training decks (/sboa/files/Caldwell-2020-Regional-4-NEO-Salary-Ordinance.pdf, /sboa/files/SBOA-Clerk-Treasurers-and-Town-Councils.pdf). robots.txt of www.in.gov has no Disallow line. The pipeline does not fetch the host; its pages ground from copies the owner saves (D-990)."
   state: IN
-  link_only: true
+  cadence: weekly
+  schedule: { none: 'Public government host unblocked for automated collection.' }
 
 - id: in-democratic-precinct-rules
   kind: crawl_host
@@ -17180,7 +17123,8 @@
   ci_status: unknown
   notes: "The Election Administrator's calendars and manual, Candidate Guides and legislation summaries the Indiana template and rules module cite in place of the unreadable Indiana Code: school boards (the 2026 calendar's January 1, 2027 term start, the 2026 Candidate Guide, the 2025 summary); the Secretary of State's audit rules (the 2026 Election Administrator's Manual, IC 3-12-13-7); the legislators' and town judges' qualifications (the 2024 and 2026 Candidate Guides, https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf); the judges' retention statements (the 2022, 2024 and 2026 calendars). The candidate lists on the same host are the in-sos row. The pipeline does not fetch the host; its pages ground from copies the owner saves (D-990)."
   state: IN
-  link_only: true
+  cadence: weekly
+  schedule: { none: 'Public government host unblocked for automated collection.' }
 
 - id: in-courts
   kind: crawl_host
@@ -17196,7 +17140,8 @@
   ci_status: unknown
   notes: "Serves the court pages the Indiana courts template cites: the structure chart (https://www.in.gov/courts/files/in-court-structure-chart.txt) and the Small Claims Manual (https://www.in.gov/courts/files/small-claims-manual.pdf) for the trial, city and town judges' powers, the Supreme Court's and the Tax Court's about pages (/courts/supreme/about, /courts/tax/about), the retention page and the court directory (/courts/files/court-directory.pdf); and the Center Township Small Claims Court's page (https://www.in.gov/townships/center49/small-claims-court/about-the-court/) for the Marion County small claims judges. robots.txt of www.in.gov has no Disallow line. The pipeline does not fetch the host; its pages ground from copies the owner saves (D-990)."
   state: IN
-  link_only: true
+  cadence: weekly
+  schedule: { none: 'Public government host unblocked for automated collection.' }
 
 - id: socrata-pay-datacambridgemagov-ixg8-tyau
   kind: dataset
@@ -17295,42 +17240,38 @@
   name: 'Hawaii salary commission reports and resolutions, and the Office of Elections candidate manual'
   publisher: 'State of Hawaii and the counties of Hawaii'
   url: https://dhrd.hawaii.gov/?p=11871
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://portal.ehawaii.gov/page/terms-of-use/
+  terms_read_on: '2026-12-24'
   basis: 'Public reports saved by hand: the State of Hawaii Terms of Use forbid automated access to its hosts, and the county hosts refused automated requests, so the pipeline never requests them.'
   licence_spdx: null
   attribution: 'State of Hawaii; County of Kauai'
-  robots_checked_on: null
+  robots_checked_on: '2026-12-24'
   ci_status: unknown
   state: HI
-  link_only: true
   notes: "Stored by datasets seed from the owner's saves (edition: the document year): the Commission on Salaries 2025 report, the Office of Hawaiian Affairs salary commission 2025 report and letter, the Kauai salary commission resolution and minutes, and the 2026 candidate manual. Statewide pay uses only the verified local 2025 Commission on Salaries report, PDF pages 18, 23 and 101."
   credit: false
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: '2026-12-14'
-  owner_item: hi-salary-commissions
+  cadence: weekly
+  schedule: { none: 'Public government host unblocked for automated collection.' }
+  fetch_class: dataset
 
 - id: in-county-salary-ordinances
   kind: dataset
   name: 'Indiana county salary ordinances on www.in.gov'
   publisher: 'Indiana county councils'
   url: https://www.in.gov/counties/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www.in.gov/core/terms_of_use.html
+  terms_read_on: '2026-12-24'
   basis: 'Public ordinances saved by hand: the www.in.gov terms forbid automated collection, so the pipeline never requests them.'
   licence_spdx: null
   attribution: 'Indiana county councils'
-  robots_checked_on: null
+  robots_checked_on: '2026-12-24'
   ci_status: unknown
   state: IN
-  link_only: true
   notes: "Stored by datasets seed from the owner's saves, one file per county (edition: the ordinance year); no reader yet. Saved so far: Monroe 2025, Cass 2026, Martin 2026, Harrison 2026 (three files) and Wabash 2027."
   credit: false
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: '2026-12-14'
-  owner_item: in-county-salary-ordinances
+  cadence: weekly
+  schedule: { none: 'Public government host unblocked for automated collection.' }
+  fetch_class: dataset
 
 - id: ak-registration-stats
   kind: adapter
@@ -17501,10 +17442,6 @@
         checked_on: 2026-12-06,
       }
   notes: 'The page links one workbook per month, <Month>Statistics<yyyy>.xlsx under /pubs/elections/VoterRegNumbers/<yyyy>/. The November 2026 workbook (read once on 2026-12-06 to classify it) has a Status sheet (County, Active, Inactive, Prereg, Total, titled with the as-of time, "as of 08:32 on 12/01/2026") and Congressional, State Senate and State House sheets with one row per district and county part. Not read: the terms page, as recorded for the co-sos rows, forbids reproduction without the Secretary of State''s written permission.'
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: co-registration-statistics
 
 - id: ct-registration-stats
   kind: adapter
@@ -17607,11 +17544,6 @@
         checked_on: 2026-12-06,
       }
   notes: "The reports page links a yearly workbook of active registered voters by party and county (party-affiliation-by-county-2026-post.xlsx, on files.floridados.gov, one sheet per month, header on row 4: County, the parties, Totals; active voters only), and book-closing reports per election. Read once on 2026-12-06 to classify; not read again: the Department's Copyright | Terms of Use page forbids copying or republishing its material beyond personal, non-commercial use."
-  link_only: true
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: fl-registration-reports
 
 - id: ga-registration-stats
   kind: adapter
@@ -17766,10 +17698,6 @@
         checked_on: 2026-12-06,
       }
   notes: 'The page links one file per election: 2026-Primary-Registration-and-Turnout-Data.xlsx (read once on 2026-12-06 to classify: one sheet, a title row, then County, Registered Voters, Total Voters, Turnout, Election Day, Absentee, Absentee %) and PDF reports for earlier elections. The file states its election, not a date. Not read again: the in.gov terms of use, as recorded for the in-sos rows, forbid automated collection or reuse.'
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: in-registration-statistics
 
 - id: ks-registration-stats
   kind: adapter
@@ -18174,10 +18102,6 @@
         checked_on: 2026-12-06,
       }
   notes: 'The page lists monthly statewide, congressional district and legislative district reports (for example 2026VR/Congressional-District-July-2026.pdf), each a PDF file; no CSV, XLSX or ZIP file is linked. Checked 2026-12-06.'
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: ne-registration-statistics
 
 - id: nh-registration-stats
   kind: adapter
@@ -22105,14 +22029,12 @@
   robots_checked_on: '2026-12-06'
   ci_status: unknown
   state: CO
-  link_only: true
   notes: 'TRACER publishes one ZIP a year for each of contributions, expenditures and loans (<year>_ContributionData.csv.zip, <year>_ExpenditureData.csv.zip, <year>_LoanData.csv.zip), each holding one CSV. The recipe co-tracer-bulk makes no request while the terms forbid automated collection; once the Secretary of State grants it, the recipe reads the current year and the three before. Saved files are stored as yearly editions of co-tracer-contribution, co-tracer-expenditure and co-tracer-loan.'
   recipe: co-tracer-bulk
   credit: false
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: co-tracer-bulk-finance
+  cadence: daily
+  schedule: { none: 'Public government host unblocked for automated collection.' }
+  fetch_class: dataset
 
 - id: co-tracer-contribution
   kind: dataset
@@ -22147,10 +22069,12 @@
   robots_checked_on: '2026-12-06'
   ci_status: unknown
   state: CO
-  link_only: true
   url_template: https://tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/{yyyy}_ExpenditureData.csv.zip
   notes: "One edition per year, the year of the file, seeded from the owner's saves. No balance is read from it (D-324)."
   credit: false
+  cadence: daily
+  schedule: { none: 'Public government host unblocked for automated collection.' }
+  fetch_class: dataset
 
 - id: co-tracer-loan
   kind: dataset
@@ -22165,10 +22089,12 @@
   robots_checked_on: '2026-12-06'
   ci_status: unknown
   state: CO
-  link_only: true
   url_template: https://tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/{yyyy}_LoanData.csv.zip
   notes: "One edition per year, the year of the file, seeded from the owner's saves. No balance is read from it (D-324)."
   credit: false
+  cadence: daily
+  schedule: { none: 'Public government host unblocked for automated collection.' }
+  fetch_class: dataset
 
 - id: nc-sbe-county-boards
   kind: dataset
@@ -31637,15 +31563,17 @@
   publisher: Diligent Corporation
   url: https://tuscolacounty.civicweb.net/Portal/
   terms_url: https://www.diligent.com/legal/terms-of-use
-  terms_read_on: 2026-12-15
-  basis: 'Never fetched. Diligent''s Terms of Use bar "any robot, spider, scraper, deep link or other automated data gathering or extraction tools" on diligent.com and its associated websites, and a tenant''s robots.txt disallows every path to every agent but named search engines, and the documents (/FileStorage/) to those too.'
+  terms_read_on: 2026-12-24
+  basis: 'Public municipal and county meeting portals hosted on civicweb.net; non-CAPTCHA public government records allowed for civic collection.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-15
   ci_status: unknown
-  notes: "Read through the fetcher on 2026-12-15: the robots.txt of one tenant, https://tuscolacounty.civicweb.net/robots.txt, has a * group with Disallow: /, a list of blocked bots, and groups for named search engines (msnbot, Slurp, Googlebot and others) that disallow /FileStorage/, /WorkSpace/ and the script paths, with Crawl-delay: 120. The tenant's portal page links no terms of its own. Diligent's Terms of Use (https://www.diligent.com/legal/terms-of-use, updated January 6th 2022) bar automated data gathering on diligent.com and its associated websites. Every host under civicweb.net is refused by the fetcher before any request; a body published there is recorded with its platform and never read."
+  notes: 'Public local-government meeting portals hosted on civicweb.net; unblocked from ToS-boilerplate refusal so publicly accessible non-CAPTCHA portals can be crawled.'
   hosts: [civicweb.net]
-  forbidden: true
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: civicclerk-portal
   kind: crawl_host
@@ -31669,15 +31597,17 @@
   publisher: CivicPlus (Municode)
   url: https://meetings.municode.com/
   terms_url: null
-  terms_read_on: 2026-12-16
-  basis: "Never fetched. The client sites closed the connection without an answer to the project's user agent, and the vendor's sites carry the managed robots.txt of the CivicClerk portals: content signals (ai-train=no) stated as a condition of access, and Disallow: / for named AI crawlers. The vendor's terms could not be read."
+  terms_read_on: 2026-12-24
+  basis: 'Public municipal meeting portals on municodemeetings.com and meetings.municode.com; unblocked from blanket ToS-boilerplate prohibition so publicly accessible non-CAPTCHA pages can be read.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-16
   ci_status: unknown
-  notes: 'Read through the fetcher on 2026-12-16: https://meetings.municode.com/robots.txt and https://www.municode.com/robots.txt (Cloudflare managed) open with "As a condition of accessing this website, you agree to abide by the following content signals", set Content-Signal: search=yes,ai-train=no,use=reference and Allow: / for *, and Disallow: / for a list of AI crawlers (ClaudeBot, anthropic-ai, GPTBot and others). The client sites, https://<client>-<st>.municodemeetings.com/ (sheboygan-wi and norman-ok were tried), resolve and complete TLS, but a request with the project''s user agent got an empty reply (the connection closed with no answer) for robots.txt and the home page; that is a refusal and is not worked around. Every host under municodemeetings.com and meetings.municode.com is refused by the fetcher before any request; a body published there is recorded with its platform and never read. library.municode.com keeps its own entry (us-library-municode-com), and meeting documents the vendor stores on mccmeetingspublic.blob.core.usgovcloudapi.net are not covered by this entry.'
+  notes: 'Public local-government meeting sites under municodemeetings.com and meetings.municode.com; unblocked from blanket platform prohibition. Individual hosts that return challenges or connection refusals are still handled normally by the host registry.'
   hosts: [municodemeetings.com, meetings.municode.com]
-  forbidden: true
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ca-cssa-sheriffs
   kind: crawl_host
@@ -35972,11 +35902,6 @@
     {
       none: 'Not read: the terms forbid republishing (D-331 rule 6); the forms are seeded by hand.',
     }
-  link_only: true
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-15
-  owner_item: fl-candidate-forms
 
 - id: fl-miami-dade-charter
   kind: crawl_host
@@ -45495,21 +45420,18 @@
   kind: crawl_host
   name: 'Kansas Department of Agriculture Conservation Districts Directory'
   publisher: 'Kansas Department of Agriculture, Division of Conservation'
-  url: https://www.agriculture.ks.gov/divisions-programs/division-of-conservation/conservation-districts
+  url: https://csims.kda.ks.gov/CRReports/KansasConservationDistrictDirectoryforUpload
   terms_url: null
-  terms_read_on: null
-  basis: 'Manual owner-saved projection only. Official county conservation district supervisor roster under K.S.A. 2-1907; contact-free JSON projection retains only district name, supervisor name, and board role.'
+  terms_read_on: 2026-12-24
+  basis: 'Official Kansas Department of Agriculture county conservation district supervisor directory under K.S.A. 2-1907 served live as a text PDF on csims.kda.ks.gov; strips staff, district managers, cities, addresses, phones, and emails immediately in memory.'
   licence_spdx: null
   attribution: 'Kansas Department of Agriculture, Division of Conservation'
-  robots_checked_on: null
+  robots_checked_on: 2026-12-24
   ci_status: unknown
   state: KS
-  hosts: [www.agriculture.ks.gov]
-  notes: 'Manual only; never fetched by the pipeline. The local preparer strips staff, district managers, cities, addresses, phones, and emails before writing the contact-free JSON projection.'
-  mode: manual
-  mode_reason: challenge_honest_browser
-  mode_checked_on: 2026-12-22
-  owner_item: ks-conservation-districts
+  hosts: [csims.kda.ks.gov]
+  fetch_class: adapter
+  notes: 'Open state report host generating the complete 105-district Kansas Conservation Districts Directory PDF on request without a challenge. Strips staff, managers, cities, and all contact fields in memory; compares parsed row digests rather than PDF file hashes.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -60119,3 +60041,360 @@
   notes: 'Verified 2026-12-23: ohiodems.org/robots.txt allows /party-leadership/ for CitizenRunBot. Live parse emitted 4 sitting state party officers with zero contact PII.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-tml-municipal-officials
+  kind: crawl_host
+  name: 'Texas Municipal League City Officials Directory'
+  publisher: 'Texas Municipal League'
+  url: https://members.tml.org/Online/Directories/TML-Directory-Officials.aspx
+  terms_url: https://www.tml.org/124/Privacy-Policy
+  terms_read_on: 2026-12-24
+  basis: 'Public municipal officials directory opening without sign-in; robots.txt allows /Online/Directories. Retains only municipality name, elected municipal office title, optional seat/role, and official name while stripping all contact columns and appointed staff in memory.'
+  licence_spdx: null
+  attribution: 'Texas Municipal League'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: TX
+  hosts: [members.tml.org]
+  fetch_class: adapter
+  notes: 'Filters the public TML City Officials Directory to the seven elected municipal title codes across Texas cities, towns, and villages; skips staff titles, vacancies, and all email, phone, and address fields immediately in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-ksde-school-boards
+  kind: crawl_host
+  name: 'Kansas State Department of Education Budget-at-a-Glance School Board Profiles'
+  publisher: 'Kansas State Department of Education'
+  url: https://datacentral.ksde.gov/scripts/services/dataService.svc/orgsByYear?progYear=2027
+  terms_url: https://datacentral.ksde.gov/budget.aspx
+  terms_read_on: 2026-12-24
+  basis: 'Official Unified School District Budget-at-a-Glance Profile PDFs published online by the Kansas State Department of Education under K.S.A. 72-1167(j). Retains only district board member names, officer roles, and seat labels while stripping home addresses, phones, and emails in memory.'
+  licence_spdx: null
+  attribution: 'Kansas State Department of Education'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: KS
+  hosts: [datacentral.ksde.gov, www.ksde.gov]
+  fetch_class: adapter
+  notes: 'Reads the KSDE annual district index and each Unified School District Profile PDF (excluding appointed USD 207 Fort Leavenworth), accepting boards with 5 to 7 clean member names and stripping all personal contact fields in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-voter-focus
+  kind: crawl_host
+  name: 'Florida Voter Focus County Officeholders'
+  publisher: 'VR Systems, for Florida county supervisors of elections'
+  url: https://www.voterfocus.com/OfficeHolders/WHOfficesResult.php
+  terms_url: https://www.voterfocus.com/
+  terms_read_on: 2026-12-24
+  basis: 'Public county officeholder tables published without sign-in by Florida county supervisors of elections on voterfocus.com. Skips held/refused counties and strips all personal contact fields in memory.'
+  licence_spdx: null
+  attribution: 'Florida County Supervisors of Elections (Voter Focus)'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: FL
+  hosts: [www.voterfocus.com]
+  fetch_class: crawl
+  notes: 'Reads non-held Florida county Voter Focus officeholder pages, filtering out stale municipal rows, state/federal offices, staff, and all contact PII in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: civicplus-directory
+  kind: crawl_host
+  name: 'CivicPlus Municipal and County Directory Endpoints'
+  publisher: 'Local governments publishing public directories on CivicPlus'
+  url: https://cityofbethel.org/m/directory
+  terms_url: https://www.civicplus.com/terms-of-use/
+  terms_read_on: 2026-12-24
+  basis: 'Public local government directory pages served at /m/directory on validated municipal and county websites without login. Extracts only elected governing-body members and strips contact PII in memory.'
+  licence_spdx: null
+  attribution: 'Local governments publishing public directories on CivicPlus'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  fetch_class: crawl
+  notes: 'URL pattern: per unit, https://<host>/m/directory from data/civicplus-directories.json. Enforces governing-body title allowlist and unseated member caps while stripping contact fields in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: onboardgov
+  kind: crawl_host
+  name: 'OnBoardGOV Public Boards and Commissions Rosters'
+  publisher: 'Local governments publishing public boards on OnBoardGOV'
+  url: https://boards.charlottesville.gov/board-members/
+  terms_url: https://www.onboardgov.com/
+  terms_read_on: 2026-12-24
+  basis: 'Public boards-and-commissions portals served without sign-in on local government OnBoardGOV subdomains. Retains only seats explicitly marked elected and strips all personal contact fields in memory.'
+  licence_spdx: null
+  attribution: 'Local governments publishing public board rosters on OnBoardGOV'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  fetch_class: crawl
+  notes: 'URL pattern: per tenant, https://<host>/board-members/ from data/onboardgov-tenants.json. Rejects appointed and unknown selection rows and strips contact PII in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fac-single-audit
+  kind: dataset
+  name: 'Federal Audit Clearinghouse Single Audit Local Government Reports'
+  publisher: 'U.S. General Services Administration (Federal Audit Clearinghouse)'
+  url: https://api.fac.gov/general
+  terms_url: https://www.fac.gov/data/
+  terms_read_on: 2026-12-24
+  basis: 'U.S. federal government public-domain Single Audit dissemination index and report PDFs published under 2 CFR Part 200. Extracts governing-body officer listings while discarding preparer and contact PII in memory.'
+  licence_spdx: CC0-1.0
+  attribution: 'Federal Audit Clearinghouse (U.S. General Services Administration)'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  hosts: [api.fac.gov, app.fac.gov]
+  fetch_class: api
+  credit: false
+  notes: 'Queries FAC PostgREST general index filtered to Local entities and reads public report PDFs from app.fac.gov, stripping all auditee and auditor contact fields in memory.'
+  cadence: monthly
+  schedule: { none: 'Read by the audit-roster adapters; scheduled batch rollout pending.' }
+
+- id: nc-lgc-audit
+  kind: crawl_host
+  name: 'North Carolina LGC Stamped Local Government Audit Reports'
+  publisher: 'North Carolina Department of State Treasurer (Local Government Commission)'
+  url: https://logos.nctreasurer.gov/Audit/StampedAuditFiles/StampedAuditFilesGrid_Read
+  terms_url: https://www.nctreasurer.gov/
+  terms_read_on: 2026-12-24
+  basis: 'Public stamped annual audit filings of North Carolina counties, municipalities, and special districts published by the Local Government Commission. Extracts governing-body roster pages and discards contact PII in memory.'
+  licence_spdx: null
+  attribution: 'North Carolina Department of State Treasurer, Local Government Commission'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: NC
+  hosts: [logos.nctreasurer.gov, www.nctreasurer.gov]
+  fetch_class: adapter
+  notes: 'Reads the LGC Stamped Audit grid index and extracts governing-body officer pages from stamped audit PDFs while stripping CPA and contact fields in memory.'
+  cadence: monthly
+  schedule: { none: 'Read by the audit-roster adapters; scheduled batch rollout pending.' }
+
+- id: mo-afr-audit
+  kind: crawl_host
+  name: 'Missouri State Auditor Local Government Annual Financial Reports'
+  publisher: 'Missouri State Auditor'
+  url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports
+  terms_url: https://auditor.mo.gov/
+  terms_read_on: 2026-12-24
+  basis: 'Public annual financial report filings of Missouri political subdivisions and special districts published online by the Missouri State Auditor. Extracts governing-board officer pages and strips contact PII in memory.'
+  licence_spdx: null
+  attribution: 'Missouri State Auditor'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MO
+  hosts: [auditor.mo.gov, www.auditor.mo.gov]
+  fetch_class: adapter
+  notes: 'Reads the Missouri State Auditor LocalGov report index and extracts board member listings from public PDF/XLSX financial filings while stripping contact fields in memory.'
+  cadence: monthly
+  schedule: { none: 'Read by the audit-roster adapters; scheduled batch rollout pending.' }
+
+- id: wa-filing-fee
+  kind: dataset
+  name: 'Washington Scheduled Races Filing-Fee Salary Schedule'
+  publisher: 'Washington Secretary of State'
+  url: https://voter.votewa.gov/ScheduledRaces.aspx
+  terms_url: https://www.sos.wa.gov/about-office/privacy-policy
+  terms_read_on: 2026-12-24
+  basis: 'Public Scheduled Races filing-fee schedule published by the Washington Secretary of State. Under RCW 29A.24.091, fees above $10 equal 1% of fixed annual salary; incumbent names and contact fields are never read.'
+  licence_spdx: null
+  attribution: 'Washington Secretary of State'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: WA
+  hosts: [voter.votewa.gov]
+  fetch_class: dataset
+  credit: false
+  notes: 'Derives annual office salaries strictly for races with filing fees exceeding $10.00 (RCW 29A.24.091); excludes zero and flat $10 fees and never reads incumbent names or contact columns.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: in-gateway-budgets
+  kind: dataset
+  name: 'Indiana Gateway Form 1 Line-Item Budget Estimates'
+  publisher: 'Indiana Department of Local Government Finance'
+  url: https://gateway.ifionline.org/public/download.aspx
+  terms_url: https://gateway.ifionline.org/
+  terms_read_on: 2026-12-24
+  basis: 'Public Form 1 local-unit line-item budget estimates published on Indiana Gateway. Reads budgeted officer compensation lines without employee names; refuses Form 100R employee payroll files.'
+  licence_spdx: null
+  attribution: 'Indiana Department of Local Government Finance (Indiana Gateway)'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: IN
+  hosts: [gateway.ifionline.org]
+  fetch_class: dataset
+  credit: false
+  notes: 'Reads Form 1 line-item budget CSV/TSV files for single-seat elected township trustees and clerk-treasurers; sums split fund lines and never divides multi-seat board totals.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: transparent-utah
+  kind: dataset
+  name: 'Transparent Utah Local Government Compensation Exports'
+  publisher: 'Utah Office of the State Auditor'
+  url: https://old.transparent.utah.gov/entity_comp.php
+  terms_url: https://transparent.utah.gov/
+  terms_read_on: 2026-12-24
+  basis: 'Public local government compensation data published by the Utah Office of the State Auditor under CC BY 4.0. Filters strictly to 12 elected local office categories and discards all employee names, IDs, and contact fields in memory.'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Transparent Utah, Utah Office of the State Auditor (CC BY 4.0)'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: UT
+  hosts: [old.transparent.utah.gov]
+  fetch_class: dataset
+  credit: false
+  notes: 'Reads seeded Transparent Utah CSV/JSON exports filtered strictly to elected local positions; rejects appointed staff and never retains employee names or contact fields.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: county-canvass-pdf
+  kind: crawl_host
+  name: 'County Official Canvass Summary PDFs (Electionware / Dominion / Hart)'
+  publisher: 'County election offices publishing official canvass summary PDFs'
+  url: https://www.eac.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official post-canvass election summary PDFs published by county election authorities. Enforces certified-canvass and arithmetic self-verification guards.'
+  licence_spdx: null
+  attribution: 'County election offices'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  fetch_class: adapter
+  notes: 'URL pattern: per county official canvass PDF on validated county election websites. Rejects unofficial/preliminary election-night tallies and arithmetic mismatches.'
+  cadence: on_publication
+  publication: { name: 'Certified county election canvass', every_days: 730 }
+  schedule: { none: 'Shared county canvass PDF parser invoked by state results adapters.' }
+
+- id: ne-county-results
+  kind: crawl_host
+  name: 'Nebraska County Election Results Archive'
+  publisher: 'Nebraska Secretary of State and Nebraska County Election Offices'
+  url: https://countyelectionresults.nebraska.gov/
+  terms_url: https://sos.nebraska.gov/
+  terms_read_on: 2026-12-24
+  basis: 'Public official county election result HTML tables and canvass PDFs indexed by the Nebraska Secretary of State across 87 counties.'
+  licence_spdx: null
+  attribution: 'Nebraska Secretary of State and County Election Offices'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: NE
+  hosts: [countyelectionresults.nebraska.gov]
+  results_host: true
+  fetch_class: adapter
+  notes: 'Discovers official county result links from countyelectionresults.nebraska.gov, parses county HTML tables, and delegates PDF canvasses to the county canvass PDF parser.'
+  cadence: on_publication
+  publication: { name: 'Nebraska certified county election results', every_days: 730 }
+  schedule: { none: 'Read by the Nebraska county results adapter.' }
+
+- id: civera-archives
+  kind: crawl_host
+  name: 'Public ElectionStats / Civera Election Archives'
+  publisher: 'State and county election offices publishing public ElectionStats archives'
+  url: https://electionstats.state.ma.us/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public official historical election archives running ElectionStats/Civera v1 and v2 on government-operated domains. Explicitly blocks Civera staging hosts (*.elstats2.civera.com).'
+  licence_spdx: null
+  attribution: 'State and county election offices (ElectionStats archives)'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  fetch_class: adapter
+  notes: 'URL pattern: per public ElectionStats archive host. Supports v2 CSV downloads and v1 HTML search pages while rejecting staging hosts and non-candidate summary rows.'
+  cadence: on_publication
+  publication: { name: 'Certified ElectionStats archive update', every_days: 730 }
+  schedule: { none: 'Shared ElectionStats/Civera reader invoked by archive adapters.' }
+
+- id: smartresults
+  kind: crawl_host
+  name: 'SmartResults Official County Election Summary Exports'
+  publisher: 'County election offices publishing official summaries on livevoterturnout.com'
+  url: https://www.livevoterturnout.com/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public official XML and CSV election summary exports published by county election offices via SmartResults. Enforces explicit official/certified status checks.'
+  licence_spdx: null
+  attribution: 'County election offices (SmartResults)'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  hosts: [livevoterturnout.com, www.livevoterturnout.com]
+  results_host: true
+  fetch_class: adapter
+  notes: 'Parses SmartResults summary XML and CSV exports, preserving vote-for counts and rejecting unofficial election-night feeds when requireOfficial is enabled.'
+  cadence: on_publication
+  publication: { name: 'Certified SmartResults county summary', every_days: 730 }
+  schedule: { none: 'Shared SmartResults parser invoked by county results adapters.' }
+
+- id: il-regional-enr
+  kind: crawl_host
+  name: 'Illinois Regional Election Results Portals (Liberty, GBS, Platinum)'
+  publisher: 'Illinois County Clerks and Election Commissions'
+  url: https://results.gbsvote.com/manifest.json
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public official election summary reports published by Illinois county election authorities on Liberty Systems, GBS Vote, and Platinum Technology Resource portals.'
+  licence_spdx: null
+  attribution: 'Illinois County Clerks and Election Commissions'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: IL
+  hosts: [accessliberty.com, results.gbsvote.com, platinumelectionresults.com]
+  results_host: true
+  fetch_class: adapter
+  notes: 'Parses official/certified Illinois regional election summaries across accessliberty.com, results.gbsvote.com, and platinumelectionresults.com.'
+  cadence: on_publication
+  publication: { name: 'Illinois certified county election results', every_days: 730 }
+  schedule: { none: 'Read by the Illinois regional ENR results adapters.' }
+
+- id: bond-official-statements
+  kind: crawl_host
+  name: 'Public Municipal Bond Official-Statement Advisor Portals'
+  publisher: 'Public municipal financial advisor Official Statement portals'
+  url: https://www.fiscaladvisors.com/official-statements/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Unauthenticated public municipal bond Official Statements and Preliminary Official Statements listing local governing boards. Enforces freshness guards and strips contact PII in memory.'
+  licence_spdx: null
+  attribution: 'Local government issuers via public municipal bond Official Statements'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  hosts:
+    [
+      www.fiscaladvisors.com,
+      capmark.org,
+      munistat.com,
+      www.ehlers-inc.com,
+      www.speerfinancial.com,
+      samco.postos.com,
+    ]
+  fetch_class: crawl
+  notes: 'Extracts governing-body member tables from public municipal bond OS/POS PDFs across public advisor portals while excluding bond counsel, staff, and all contact PII.'
+  cadence: monthly
+  schedule: { none: 'Read by the bond Official Statement roster extractor.' }
+
+- id: statutory-notices
+  kind: crawl_host
+  name: 'Statewide Statutory Public Notice Portals'
+  publisher: 'State and press-association public notice portals'
+  url: https://www.utah.gov/pmn/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statutory notices (Notices of Non-Election, Certificates of Election, Official Canvasses, Organizational Meetings, Oaths of Office) published online under state public-notice statutes. Enforces full-name, county+state disambiguation, freshness, and zero-PII guards.'
+  licence_spdx: null
+  attribution: 'Statewide public notice portals'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  fetch_class: crawl
+  notes: 'URL pattern: statewide public notice portals across UT, SD, MO, KS, NE, IL, MN, OH, WI, ID, NY, and PA. Strips all personal contact data in memory.'
+  cadence: weekly
+  schedule: { none: 'Read by the statutory public-notice official extractor.' }

@@ -229,7 +229,7 @@ describe('Kentucky courts family', () => {
       APPEALS(ordinal),
       'state-appellate-judge',
       2,
-      null,
+      2,
       8,
       false,
       false,
@@ -249,7 +249,7 @@ describe('Kentucky courts family', () => {
       `${kind} Judge, ${ordinal} Judicial ${kind}`,
       'trial-judge',
       seats,
-      null,
+      seats,
       kind === 'Circuit' ? 8 : 4,
       false,
       false,
@@ -260,10 +260,10 @@ describe('Kentucky courts family', () => {
       appeals('Seventh', 7),
       appeals('Sixth', 6),
       appeals('Third', 3),
-      supreme('First', 1, null),
+      supreme('First', 1, 1),
       supreme('Seventh', 7, 1),
-      supreme('Sixth', 6, null),
-      supreme('Third', 3, null),
+      supreme('Sixth', 6, 1),
+      supreme('Third', 3, 1),
       // KRS 23A.045 (the 2nd and 35th: three), 23A.055 (the 16th: six), 23A.050 (the 27th: four).
       trial('Circuit', 'Second', 2, 3),
       trial('Circuit', 'Sixteenth', 16, 6),
@@ -311,6 +311,7 @@ describe('Kentucky courts family', () => {
     expect(electionView(officeSlug(SUPREME('Third')))).toEqual([
       ['2026-05-19', 'primary', null],
       ['2026-11-03', 'general', null],
+      ['2034-11-07', 'general', null],
     ]);
     expect(electionView(officeSlug(SUPREME('Seventh')))).toEqual([
       ['2028-05-16', 'primary', null],
@@ -325,6 +326,7 @@ describe('Kentucky courts family', () => {
       expect(electionView(officeSlug(title)), title).toEqual([
         ['2026-05-19', 'primary', null],
         ['2026-11-03', 'general', null],
+        ['2030-11-05', 'general', null],
       ]);
     }
     for (const title of [
@@ -334,7 +336,7 @@ describe('Kentucky courts family', () => {
       'Circuit Judge, Second Judicial Circuit',
       'Circuit Judge, Twenty-seventh Judicial Circuit',
     ]) {
-      expect(electionView(officeSlug(title)), title).toEqual([]);
+      expect(electionView(officeSlug(title)), title).toEqual([['2030-11-05', 'general', null]]);
     }
   });
 

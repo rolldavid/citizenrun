@@ -73,6 +73,18 @@ function identity(state: string, val: Proof): string | null {
     .digest('hex');
 }
 
+/** Florida compiles its annual Florida Statutes after session, so the prior year's edition remains current into the new year. */
+const FL_STATUTE_PATH =
+  /^\/Laws\/Statutes\/((?:19|20)\d{2})\/(?:Chapter)?[0-9]+(?:\.[0-9A-Za-z]+)?$/u;
+
+function isCurrentFloridaStatute(state: string, url: URL, year: number): boolean {
+  if (state !== 'FL' || url.origin !== 'https://www.flsenate.gov' || url.search || url.hash) {
+    return false;
+  }
+  const match = FL_STATUTE_PATH.exec(url.pathname);
+  return match !== null && Number(match[1]) >= year - 1;
+}
+
 function currentUrl(state: string, raw: string, year: number): URL | null {
   let url: URL;
   try {
@@ -91,6 +103,7 @@ function currentUrl(state: string, raw: string, year: number): URL | null {
   if (isCurrentAct(state, raw)) return url;
   // The final segment on this 2027 calendar is its December 2026 publication date.
   if (state === 'MS' && year === 2027 && raw === MS_2027_CALENDAR) return url;
+  if (isCurrentFloridaStatute(state, url, year)) return url;
   // Re-reading a dated past edition cannot establish that the law remains in force.
   for (const match of (url.pathname + url.search).matchAll(
     /(?:^|[/=_\-.])((?:19|20)\d{2})(?=[/_.&-]|$)/gu,

@@ -292,14 +292,18 @@ describe('North Dakota special districts', () => {
       null,
     ];
     const expected = [
-      ...SWA_COUNTIES.map((c) =>
+      ...SWA_COUNTIES.flatMap((c) =>
         SWA_2002_CYCLE.has(c)
-          ? director(`${c} County`, '2026-06-09', 'primary')
-          : director(`${c} County`, '2028-06-13', 'primary'),
+          ? [
+              director(`${c} County`, '2026-06-09', 'primary'),
+              director(`${c} County`, '2030-06-11', 'primary'),
+            ]
+          : [director(`${c} County`, '2028-06-13', 'primary')],
       ),
       director('City of Dickinson', '2026-06-09', 'general'),
       director('City of Dickinson', '2028-06-13', 'general'),
       director('City of Mandan', '2026-06-09', 'general'),
+      director('City of Mandan', '2030-06-11', 'general'),
     ].sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1));
     expect(elections(SOUTHWEST_WATER)).toEqual(expected);
   });

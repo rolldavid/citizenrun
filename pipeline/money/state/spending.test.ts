@@ -4,6 +4,11 @@ import { join } from 'node:path';
 import { BMoneySpendingLineSchema, BMoneySpendingPayeeSchema } from '@citizenrun/shared/kinds';
 import { describe, expect, it } from 'vitest';
 import { normalisePurposeText, spendingPurposeMap } from '../../lib/data-files-spending.ts';
+import { maOcpfProfile } from '../../sources/states/ma-ocpf.ts';
+import { mnCfbProfile } from '../../sources/states/mn-cfb.ts';
+import { nyBoeProfile } from '../../sources/states/ny-boe.ts';
+import { paDosProfile } from '../../sources/states/pa-dos.ts';
+import { utLtgovProfile } from '../../sources/states/ut-ltgov.ts';
 import { fakeAdapterData, fakeProfile } from './__fixtures__/fake/zz-fake-adapter.ts';
 import {
   NO_PURPOSE_MAP,
@@ -558,5 +563,25 @@ describe('the state spending lines', () => {
       'ZX:2026:ZX-F-1:spend:not_categorised',
     ]);
     expect(out.report.rows.repeated_window).toBe(2);
+  });
+
+  it('states whose expenditure filings carry no payee entity code leave vendors unclassified instead of individual', () => {
+    const vendorRow = {
+      payeeName: 'Acme Media LLC',
+      payeeEntityCode: null,
+      payeeZip: '02108',
+    };
+    for (const profile of [
+      maOcpfProfile,
+      mnCfbProfile,
+      nyBoeProfile,
+      paDosProfile,
+      utLtgovProfile,
+    ]) {
+      expect(profile.payeeEntityClasses).toBeUndefined();
+      expect(statePayeeOf(vendorRow, profile.payeeEntityClasses)).toEqual({
+        kind: 'unclassified',
+      });
+    }
   });
 });

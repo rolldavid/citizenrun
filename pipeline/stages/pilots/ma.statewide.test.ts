@@ -448,6 +448,7 @@ describe('MA statewide family', () => {
         '2026-09-01 primary democratic',
         '2026-09-01 primary republican',
         '2026-11-03 general',
+        '2030-11-05 general',
       ]);
     }
     // The councillors are elected biennially: 2026, and 2028 on section 28's seventh Tuesday

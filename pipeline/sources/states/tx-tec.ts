@@ -84,8 +84,8 @@ export const TX_STATEWIDE_OFFICES: Readonly<Record<string, string>> = {
   CHIEFJUSTICE_COA: 'state-appellate-judge',
   JUSTICE_COA: 'state-appellate-judge',
 };
-/** Officeholder and speaker accounts (PIPE-money-state step 2). */
-export const TX_JOIN_FILER_TYPES: readonly string[] = ['COH', 'SPK'];
+/** Officeholder, judicial candidate/officeholder, and speaker accounts. */
+export const TX_JOIN_FILER_TYPES: readonly string[] = ['COH', 'JCOH', 'SPK'];
 /** Specific-purpose committees (PIPE-money-state step 2). */
 export const TX_SPAC_FILER_TYPE = 'SPAC';
 /** The zip measured about 1.09 GB. */
@@ -407,8 +407,8 @@ function joinOffice(office: string): boolean {
 }
 
 /**
- * The join role of a COH or SPK row: a House, Senate or statewide office held first, then one
- * sought; null for any other office.
+ * The join role of a COH, JCOH, or SPK row: a House, Senate or statewide office held first, then
+ * one sought; null for any other office.
  */
 function joinRole(
   row: Readonly<Record<string, string>>,

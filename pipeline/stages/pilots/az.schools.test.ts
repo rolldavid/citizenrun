@@ -571,6 +571,13 @@ describe('AZ school and education boards', () => {
         ['independent', '2026-02-23', '2026-03-23', '17:00', '2026-03-23'],
         ['write_in', '2026-06-08', '2026-09-04', '17:00', null],
       ],
+      [
+        '2030-11-05',
+        'general',
+        null,
+        ['independent', '2030-02-25', '2030-03-25', '17:00', '2030-03-25'],
+        ['write_in', '2030-06-10', '2030-09-06', '17:00', null],
+      ],
     ]);
     // A dependent district's placeholder has no elections.
     expect(elections(MARICOPA_REGIONAL)).toEqual([]);

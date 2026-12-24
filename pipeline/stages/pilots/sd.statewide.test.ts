@@ -283,12 +283,16 @@ describe('SD statewide family', () => {
       '2026-07-28 primary_runoff libertarian',
       '2026-07-28 primary_runoff republican',
       '2026-11-03 general',
+      '2030-11-05 general',
     ]);
     // The lieutenant governor with the Governor (art. IV, § 2), the convention officers at the
     // general (12-5-21; art. IV, § 7).
-    expect(dates('Lieutenant Governor of South Dakota')).toEqual(['2026-11-03 general']);
+    expect(dates('Lieutenant Governor of South Dakota')).toEqual([
+      '2026-11-03 general',
+      '2030-11-05 general',
+    ]);
     for (const title of CONVENTION_OFFICES) {
-      expect(dates(title), title).toEqual(['2026-11-03 general']);
+      expect(dates(title), title).toEqual(['2026-11-03 general', '2030-11-05 general']);
     }
     // 49-1-2: one commissioner at each general election (2026 and 2028 in the window).
     const commissioner = dates('South Dakota Public Utilities Commissioner');
@@ -327,7 +331,7 @@ describe('SD statewide family', () => {
     const attorney = office('South Dakota Attorney General');
     const keys = new Set(electionsOf(run, attorney.slug).map((e) => e.source_key));
     const tracks = run.deadlines.tracks.filter((t) => keys.has(t.election_key));
-    expect(tracks.map((t) => t.track)).toEqual(['independent']);
+    expect(tracks.map((t) => t.track)).toEqual(['independent', 'independent']);
   });
 
   it('the running mate files nothing', () => {

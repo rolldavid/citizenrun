@@ -2,7 +2,7 @@
 // Pennsylvania (ruling R3, D-923, D-942 O-A). Every module but Tennessee's dates the retention
 // question at every regular election, so a seat's own year comes from a cited source or from the
 // certified result of its last retention; with neither the seat has none and reads "not known yet".
-import { rulesFor } from '@citizenrun/rules';
+import { novemberElectionDay, rulesFor } from '@citizenrun/rules';
 import { BResultSchema } from '@citizenrun/shared';
 import type { BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
@@ -282,13 +282,28 @@ describe('retention elections from the seat’s last retention', () => {
       const out = elect(state, ref, [result]);
       expect(out.yearsUnknown).toBe(0);
       const kept = out.elections.filter((e) => e.kind === 'retention');
-      expect(kept.map((e) => [e.election_date, e.kind, e.party])).toEqual([
-        [expected, 'retention', null],
+      // When the in-window retention (e.g., Nov 2026) is already before today, the next cycle
+      // retention beyond the 1,095-day window is appended as well.
+      expect(kept[0] && [kept[0].election_date, kept[0].kind, kept[0].party]).toEqual([
+        expected,
+        'retention',
+        null,
       ]);
-      // Every election of the seat is in its cycle's year, marked derived with the result as source.
-      expect(out.elections.every((e) => e.election_date.startsWith(expected.slice(0, 4)))).toBe(
-        true,
-      );
+      if (expected > TODAY) {
+        expect(kept).toHaveLength(1);
+        expect(out.elections.every((e) => e.election_date.startsWith(expected.slice(0, 4)))).toBe(
+          true,
+        );
+      } else {
+        expect(kept.map((e) => [e.election_date, e.kind, e.party])).toEqual([
+          [expected, 'retention', null],
+          [
+            novemberElectionDay(Number(expected.slice(0, 4)) + (ref.term_years ?? 0)),
+            'retention',
+            null,
+          ],
+        ]);
+      }
       expect(out.derivedElections).toBe(out.elections.length);
       expect(kept[0]?.source_key).toBe(`${ref.slug}|${expected}|retention|`);
       expect(kept[0]?.field_meta['election_date']).toMatchObject({
@@ -335,10 +350,11 @@ describe('Tennessee appellate retention', () => {
     template_seats: 12,
   });
 
-  it('the statute anchors every seat in 2030: none in the window of today, one once it is in', () => {
+  it('the statute anchors every seat in 2030, including beyond the 1,095-day window', () => {
     const now = elect('TN', ref, []);
-    expect(now.elections).toEqual([]);
+    expect(rows(now)).toEqual([['2030-08-01', 'retention', null]]);
     expect(now.yearsUnknown).toBe(0);
+    expect(now.derivedElections).toBe(0);
 
     const later = elect('TN', ref, [], '2028-06-01');
     expect(rows(later)).toEqual([['2030-08-01', 'retention', null]]);

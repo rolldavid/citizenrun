@@ -266,7 +266,11 @@ describe('CA counties family', () => {
     // primary (Elections Code § 1300(b)); the sheriff and district attorney at the presidential
     // primary from 2028 (§ 1300(a), (d)); the County Executive at the 2028 presidential primary
     // (§ 8140) and general (Charter art. III-B, § 11.2).
-    expect(dates('Colusa County Assessor')).toEqual(['2026-06-02 primary', '2026-11-03 general']);
+    expect(dates('Colusa County Assessor')).toEqual([
+      '2026-06-02 primary',
+      '2026-11-03 general',
+      '2030-06-04 primary',
+    ]);
     expect(dates('Los Angeles County Sheriff')).toEqual([
       '2028-03-07 primary',
       '2028-11-07 general',

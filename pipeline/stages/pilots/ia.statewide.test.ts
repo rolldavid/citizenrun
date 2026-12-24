@@ -219,6 +219,7 @@ describe('IA statewide family', () => {
       '2026-06-02 primary democratic',
       '2026-06-02 primary republican',
       '2026-11-03 general',
+      '2030-11-05 general',
     ];
     for (const [title] of EXECUTIVES) {
       if (title === 'Lieutenant Governor of Iowa') {
@@ -226,8 +227,11 @@ describe('IA statewide family', () => {
       }
       expect([...dates(title)].sort(), title).toEqual([...stateYear].sort());
     }
-    // The Lieutenant Governor: no primary (Iowa Code 43.123), the 2026 general only.
-    expect(dates('Lieutenant Governor of Iowa')).toEqual(['2026-11-03 general']);
+    // The Lieutenant Governor: no primary (Iowa Code 43.123), the 2026 general and next 2030 general.
+    expect(dates('Lieutenant Governor of Iowa')).toEqual([
+      '2026-11-03 general',
+      '2030-11-05 general',
+    ]);
     // The system runs its members' ballot: no public contest.
     for (const title of TRUSTEES) {
       expect(dates(title), title).toEqual([]);

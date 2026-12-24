@@ -504,15 +504,28 @@ describe('South Carolina, the merged template', () => {
   });
 
   it('elections follow the schedules', () => {
+    const general2030: ElectionRow = [
+      '2030-11-05',
+      'general',
+      null,
+      [['independent', null, '2030-07-15']],
+    ];
     // The constitutional officers: 2026 (S.C. Const. art. IV, § 3). The Lieutenant Governor is
     // elected jointly with the Governor at the general and files no paper of its own.
-    expect(elections(capture('statewide'), STATE, 'Governor of South Carolina')).toEqual(Y2026);
+    expect(elections(capture('statewide'), STATE, 'Governor of South Carolina')).toEqual([
+      ...Y2026,
+      general2030,
+    ]);
     expect(elections(capture('statewide'), STATE, 'Lieutenant Governor of South Carolina')).toEqual(
-      [['2026-11-03', 'general', null, []]],
+      [
+        ['2026-11-03', 'general', null, []],
+        ['2030-11-05', 'general', null, []],
+      ],
     );
-    expect(elections(capture('statewide'), STATE, 'State Superintendent of Education')).toEqual(
-      Y2026,
-    );
+    expect(elections(capture('statewide'), STATE, 'State Superintendent of Education')).toEqual([
+      ...Y2026,
+      general2030,
+    ]);
     // Every Senate seat in 2028; every House district and congressional district in 2026 and 2028.
     expect(electionsOfSlug(capture('statewide'), refSlug('tiger:sldu:45001'))).toEqual(Y2028);
     expect(electionsOfSlug(capture('statewide'), refSlug('tiger:sldl:45001'))).toEqual([
@@ -526,11 +539,18 @@ describe('South Carolina, the merged template', () => {
     // Greenville's sheriff in 2028 (2024 and every fourth year); Horry's chairman, Berkeley's
     // supervisor and the judges of probate in 2026.
     expect(elections(capture('counties'), GREENVILLE, 'Greenville County Sheriff')).toEqual(Y2028);
-    expect(elections(capture('counties'), HORRY, 'Horry County Council Chairman')).toEqual(Y2026);
-    expect(elections(capture('counties'), BERKELEY, 'Berkeley County Supervisor')).toEqual(Y2026);
-    expect(elections(capture('courts'), GREENVILLE, 'Greenville County Probate Judge')).toEqual(
-      Y2026,
-    );
+    expect(elections(capture('counties'), HORRY, 'Horry County Council Chairman')).toEqual([
+      ...Y2026,
+      general2030,
+    ]);
+    expect(elections(capture('counties'), BERKELEY, 'Berkeley County Supervisor')).toEqual([
+      ...Y2026,
+      general2030,
+    ]);
+    expect(elections(capture('courts'), GREENVILLE, 'Greenville County Probate Judge')).toEqual([
+      ...Y2026,
+      general2030,
+    ]);
     // A council on the placeholder entry: the partisan elections of every even year.
     for (const [run, key, title] of [
       [capture('counties'), ALLENDALE, 'Allendale County Council'],

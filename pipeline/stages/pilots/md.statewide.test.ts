@@ -281,14 +281,20 @@ describe('MD statewide family', () => {
     // (Const. art. XVII, § 2), so 2026 only; the trustees' elections are the board's.
     for (const [, title] of EXECUTIVES) {
       const office = officesOf(run, STATE).find((o) => o.title === title);
-      expect(dates(office?.slug ?? ''), title).toEqual(Y2026);
+      expect(dates(office?.slug ?? ''), title).toEqual([...Y2026, '2030-11-05 general']);
     }
     for (const [, title] of TRUSTEES) {
       const office = officesOf(run, STATE).find((o) => o.title === title);
       expect(dates(office?.slug ?? ''), title).toEqual([]);
     }
-    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:24003').slug)).toEqual(Y2026);
-    expect(dates(refOf((r) => r.district_key === 'tiger:sldl:24003').slug)).toEqual(Y2026);
+    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:24003').slug)).toEqual([
+      ...Y2026,
+      '2030-11-05 general',
+    ]);
+    expect(dates(refOf((r) => r.district_key === 'tiger:sldl:24003').slug)).toEqual([
+      ...Y2026,
+      '2030-11-05 general',
+    ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:cd:2401').slug)).toEqual([
       ...Y2026,
       ...Y2028,

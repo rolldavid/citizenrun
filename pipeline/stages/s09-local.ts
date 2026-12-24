@@ -1668,6 +1668,22 @@ import {
   readTxOcaAttorneys,
   txOcaAttorneyTitle,
 } from '../sources/state-local-rosters/tx-oca-attorneys.ts';
+import { TX_JP, readTexasJusticesOfThePeace } from '../sources/state-local-rosters/tx-jp.ts';
+import {
+  TX_CONSTABLES,
+  readTexasConstables,
+} from '../sources/state-local-rosters/tx-constables.ts';
+import { TX_TML_MUNICIPAL, readTexasTmlMunicipal } from '../sources/state-local-rosters/tx-tml.ts';
+import {
+  KS_KSDE_SCHOOL_BOARDS,
+  readKansasKsdeSchoolBoards,
+} from '../sources/state-local-rosters/ks-ksde-schools.ts';
+import {
+  FL_VOTER_FOCUS_KEY,
+  readFlVoterFocus,
+} from '../sources/state-local-rosters/fl-voter-focus.ts';
+import { validateRosterRead } from '../sources/state-local-rosters/straighten.ts';
+import { readSharedSystemDirectories } from './local/shared-systems.ts';
 import {
   TX_HOUSTON_COUNCIL,
   readHoustonCouncil,
@@ -7733,8 +7749,33 @@ async function runRosters(
           counts['nyc_council_directory'] = read.rows.length;
           counts['nyc_council_terms'] = terms?.size ?? 0;
         }
+        const guard = validateRosterRead({ rows: read.rows });
+        const blockedIndices = new Set<number>();
+        if (!guard.ok) {
+          for (const violation of guard.violations) {
+            if (
+              (violation.guard === 'contact_pii' || violation.guard === 'office_word_as_name') &&
+              violation.rowIndex !== undefined
+            ) {
+              blockedIndices.add(violation.rowIndex);
+            }
+          }
+          if (blockedIndices.size > 0) {
+            counts['directory_guard_blocked'] =
+              (counts['directory_guard_blocked'] ?? 0) + blockedIndices.size;
+            ctx.log.warn('local.directory_guard_violation', {
+              state,
+              directory: key,
+              blockedRows: blockedIndices.size,
+            });
+          }
+        }
         const start = rows.length;
-        for (const row of read.rows) {
+        for (const [rowIndex, row] of read.rows.entries()) {
+          if (blockedIndices.has(rowIndex)) {
+            dropped += 1;
+            continue;
+          }
           const kept = directoryHolderOf(row);
           const term = row.seat ? terms?.get(row.seat) : undefined;
           if (kept === null) dropped += 1;
@@ -8863,6 +8904,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [FL_20CIR_JUDGES.key, readFl20CirJudges],
     [FL_1CIR_JUDGES.key, (ctx) => readFl1CirJudges(ctx)],
     [FL_2CIR_JUDGES.key, (ctx) => readFl2CirJudges(ctx)],
+    [FL_VOTER_FOCUS_KEY, (ctx) => readFlVoterFocus(ctx)],
   ],
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
@@ -9081,6 +9123,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ],
     [KS_CRAWFORD_PRECINCT_COMMITTEE.key, (ctx) => readKsCrawfordPrecinctCommittee(ctx)],
     [KS_FRANKLIN_PRECINCT_COMMITTEE.key, (ctx) => readKsFranklinPrecinctCommittee(ctx)],
+    [KS_KSDE_SCHOOL_BOARDS.key, (ctx) => readKansasKsdeSchoolBoards(ctx)],
   ],
   ND: [
     ...ndTownships.map((s): DirectoryReader => [s.key, (ctx) => readNdTownships(ctx, s)]),
@@ -9561,6 +9604,9 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_SAT_SHERIFFS.key, readTxSatSheriffs],
     [TX_ASKTED_SCHOOL_WEBSITES.key, readTxSchoolWebsites],
     [TX_CTAT_TREASURERS.key, readTxCtatTreasurers],
+    [TX_JP.key, (ctx) => readTexasJusticesOfThePeace(ctx)],
+    [TX_CONSTABLES.key, (ctx) => readTexasConstables(ctx)],
+    [TX_TML_MUNICIPAL.key, (ctx) => readTexasTmlMunicipal(ctx)],
   ],
   UT: [
     [UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)],
@@ -9804,6 +9850,8 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     }
     const registered = await readRegistryRosters(ctx, { states: [state], skip });
     appendAll(reads, registered.reads);
+    const shared = await readSharedSystemDirectories(ctx, state, units, skip);
+    appendAll(reads, shared);
     return reads;
   },
   async specialDistricts(ctx, state) {

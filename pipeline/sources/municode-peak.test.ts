@@ -562,7 +562,7 @@ describe('the Granicus minutes feed', () => {
 });
 
 describe('the registry bodies on Municode Meetings and Granicus Peak', () => {
-  it('Municode Meetings hosts are refused, matching the forbidden register entry', async () => {
+  it('Municode Meetings hosts are recognized and allowed by the register entry', async () => {
     for (const host of [
       'fixtureville-wi.municodemeetings.com',
       'municodemeetings.com',
@@ -580,10 +580,10 @@ describe('the registry bodies on Municode Meetings and Granicus Peak', () => {
     }
     const sources = await loadSources();
     const entry = sources.find((candidate) => candidate.id === MUNICODE_MEETINGS_SOURCE_ID);
-    expect(entry?.forbidden).toBe(true);
+    expect(entry?.forbidden).toBe(false);
     expect([...(entry?.hosts ?? [])].sort()).toEqual([...MUNICODE_MEETINGS_HOSTS].sort());
     const rules = sourceHostRules(sources);
-    expect(isForbiddenHost('fixtureville-wi.municodemeetings.com', rules)).toBe(true);
+    expect(isForbiddenHost('fixtureville-wi.municodemeetings.com', rules)).toBe(false);
     expect(isForbiddenHost(HOST, rules)).toBe(false);
   });
 

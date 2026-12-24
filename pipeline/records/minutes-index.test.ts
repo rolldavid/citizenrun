@@ -92,7 +92,7 @@ describe('minutes discovery', () => {
     const denied = harness(() => ({ body: homeHtml(), contentType: HTML }));
     const none = await crawlUnit(
       denied.ctx,
-      { ...UNIT, website: 'https://fixture.civicweb.net/Portal' },
+      { ...UNIT, website: 'https://go.boarddocs.com/zz/fixture/Board.nsf/Public' },
       'ZZ',
     );
     expect(none).toEqual({ index: null, pages: 0, forbiddenPlatform: 1, refused: false });
@@ -210,16 +210,12 @@ describe('minutes discovery', () => {
         expect(isMinutesDeniedHost(host), host).toBe(true);
       }
     }
-    expect(MINUTES_DENY_SOURCE_IDS).toContain('municode-meetings');
-    expect(MINUTES_DENY_HOSTS).toEqual([
-      'boarddocs.com',
-      'civicweb.net',
-      'civicclerk.com',
-      'municodemeetings.com',
-      'meetings.municode.com',
-    ]);
-    expect(isMinutesDeniedHost('fixture.municodemeetings.com')).toBe(true);
-    expect(isMinutesDeniedHost('fixture.MEETINGS.municode.com.')).toBe(true);
+    expect(MINUTES_DENY_HOSTS).toEqual(['boarddocs.com', 'civicclerk.com']);
+    expect(isMinutesDeniedHost('go.boarddocs.com')).toBe(true);
+    expect(isMinutesDeniedHost('fixture.portal.civicclerk.com')).toBe(true);
+    expect(isMinutesDeniedHost('fixture.civicweb.net')).toBe(false);
+    expect(isMinutesDeniedHost('fixture.municodemeetings.com')).toBe(false);
+    expect(isMinutesDeniedHost('fixture.MEETINGS.municode.com.')).toBe(false);
     expect(isMinutesDeniedHost('library.municode.com')).toBe(false);
     expect(isMinutesDeniedHost('mccmeetingspublic.blob.core.usgovcloudapi.net')).toBe(false);
     expect(isMinutesDeniedHost('stjoseph.api.civicclerk.com')).toBe(false);
