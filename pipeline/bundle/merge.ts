@@ -293,6 +293,7 @@ export function mergeFacts(
           today,
           office.pay_annual_cents,
           office.office_type_id,
+          { allowCarryForward: true },
         ),
     );
     // S04 emits the three ceiling fields as one composite proof. Do not

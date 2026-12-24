@@ -204,7 +204,7 @@ const COLORADO: readonly [string, number, number, readonly string[]][] = [
 describe('the statute pay files of FL, CA, OH and CO', () => {
   it('each file parses with its state and the entry count the record lists', () => {
     expect(file('FL').entries).toHaveLength(9);
-    expect(file('OH').entries).toHaveLength(13);
+    expect(file('OH').entries).toHaveLength(15);
     expect(file('CO').entries).toHaveLength(38);
     // Only the five Superior Court scopes documented in the Legislative Analyst's schedule.
     expect(file('CA').entries.map((row) => row.key)).toEqual([
@@ -574,7 +574,8 @@ describe('the statute pay files of FL, CA, OH and CO', () => {
     expect(rate('2026-08-11')).toBeNull();
     expect(rate('2026-08-12')).toBe(9_033_000);
     expect(rate('2027-12-31')).toBe(9_033_000);
-    expect(rate('2028-01-01')).toBeNull();
+    expect(rate('2028-01-01')).toBe(9_033_000);
+    expect(rate('2029-01-01')).toBeNull();
     expect(rate('2026-12-20', { ...row, grounded: {} })).toBeNull();
     expect(rate('2026-12-20', row, { ...draft, template_key: 'county-coroner' })).toBeNull();
     if (!row.pay) throw new Error('Missing rate');

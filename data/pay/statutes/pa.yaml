@@ -236,3 +236,46 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+
+  - key: pa-second-class-township-auditors
+    office_types: ['township-officer']
+    applies_to:
+      jurisdiction_kind: township
+      template_key_pattern: '^township-auditors$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    service_schedule:
+      source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+      effective_from: '2024-01-01'
+      review_through: '2029-12-31'
+      base:
+        kind: entitlement
+        amount_cents: 1000
+        period: hour
+        condition: 'Statutory minimum of $10 per hour necessarily employed in the duties of the office.'
+        quote: 'Each auditor shall receive ten dollars ($10) for each hour necessarily employed in the duties of the office'
+        citation: '53 P.S. § 65902(a) (Second Class Township Code § 902(a))'
+      alternate:
+        kind: up_to
+        amount_cents: 1800
+        period: hour
+        condition: 'Board of supervisors may increase the hourly rate up to $18 per hour by resolution.'
+        quote: 'The board of supervisors may, by adoption of a resolution, increase the rate of compensation for each auditor under this subsection to an amount not greater than eighteen dollars ($18) for each hour necessarily employed in the duties of the office.'
+        citation: '53 P.S. § 65902(a) (Second Class Township Code § 902(a))'
+      effective:
+        quote: 'Each auditor shall receive ten dollars ($10) for each hour necessarily employed in the duties of the office'
+        citation: '53 P.S. § 65902(a) (as amended through 2024)'
+      eligibility:
+        quote: 'Each auditor shall receive ten dollars ($10) for each hour necessarily employed in the duties of the office'
+        citation: '53 P.S. § 65902(a)'
+      limits:
+        quote: 'No auditor in a township having a population of ten thousand or less is entitled to receive more than one thousand eight hundred dollars ($1,800) for completing the annual audit, settlement and adjustment. No auditor in a township having a population in excess of ten thousand is entitled to receive more than three thousand five hundred dollars ($3,500) for completing the annual audit, settlement and adjustment.'
+        citation: '53 P.S. § 65902(a); up to 50 additional hours may be allowed under § 65902(b) when an officer handling funds leaves office.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Hourly rate and annual audit cap for elected second-class township auditors.'

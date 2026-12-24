@@ -185,7 +185,7 @@ function entryPayEvidence(
   if ('rule' in pay) {
     return 'county_pay';
   }
-  if (!payInForce(pay.source_url, ctx.today)) return null;
+  if (!payInForce(pay.source_url, ctx.today, undefined, { allowCarryForward: true })) return null;
   const stated: StatedPay = { kind: pay.kind, amount_cents: pay.amount_cents, period: pay.period };
   const payPath = path + (useNext ? '.next_pay' : '.pay');
   if (

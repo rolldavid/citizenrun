@@ -217,4 +217,77 @@ describe('conditional service rates', () => {
         .unmarkedParts,
     ).toBe(8);
   });
+
+  it('verifies Pennsylvania second-class township auditor and Ohio township service schedules', async () => {
+    const { loadStatutePayFile } = await import('./data-files.ts');
+    const paFile = await loadStatutePayFile('PA');
+    const paEntry = paFile?.entries.find((e) => e.key === 'pa-second-class-township-auditors');
+    expect(paEntry?.service_schedule?.base.amount_cents).toBe(1000);
+    expect(paEntry?.service_schedule?.base.period).toBe('hour');
+    const paAt = new Date('2027-01-15T12:00:00Z');
+    const paGrounded: StatutePayRow = StatutePayRowSchema.parse({
+      ...paEntry,
+      state: 'PA',
+      grounded: Object.fromEntries(
+        citedParts(paEntry!).map(([part]) => [
+          part,
+          { grounded: true, reason: 'grounded', checked_at: paAt.toISOString() },
+        ]),
+      ),
+    });
+    const paOut = officePay({
+      office: {
+        ...office,
+        state: 'PA',
+        jurisdiction_kind: 'township',
+        office_type_id: 'township-officer',
+        template_key: 'township-auditors',
+        title: 'Fixture township Auditor',
+        unit_name: 'Fixture township',
+      },
+      now: paAt,
+      template: [],
+      county: null,
+      inputs: { register: [], statute: [paGrounded] },
+    });
+    expect(paOut.serviceSchedule?.schedule.base.amount_cents).toBe(1000);
+    expect(paOut.serviceSchedule?.schedule.alternate.amount_cents).toBe(1800);
+
+    const ohFile = await loadStatutePayFile('OH');
+    const ohFiscal = ohFile?.entries.find((e) => e.key === 'oh-township-fiscal-officer');
+    const ohTrustees = ohFile?.entries.find((e) => e.key === 'oh-township-trustees');
+    expect(ohFiscal?.service_schedule?.base.amount_cents).toBe(1_276_300);
+    expect(ohTrustees?.service_schedule?.base.amount_cents).toBe(4_724);
+    for (const [e, tpl, type] of [
+      [ohFiscal!, 'township-fiscal-officer', 'township-officer'],
+      [ohTrustees!, 'township-trustee', 'township-board'],
+    ] as const) {
+      const row = StatutePayRowSchema.parse({
+        ...e,
+        state: 'OH',
+        grounded: Object.fromEntries(
+          citedParts(e).map(([part]) => [
+            part,
+            { grounded: true, reason: 'grounded', checked_at: paAt.toISOString() },
+          ]),
+        ),
+      });
+      const res = officePay({
+        office: {
+          ...office,
+          state: 'OH',
+          jurisdiction_kind: 'township',
+          office_type_id: type,
+          template_key: tpl,
+          title: 'Fixture township Officer',
+          unit_name: 'Fixture township',
+        },
+        now: paAt,
+        template: [],
+        county: null,
+        inputs: { register: [], statute: [row] },
+      });
+      expect(res.serviceSchedule?.schedule).toEqual(e.service_schedule);
+    }
+  });
 });

@@ -188,7 +188,7 @@ entries:
     service_schedule: &mo-township-meetings
       source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.230
       effective_from: '2005-08-28'
-      review_through: '2027-03-31'
+      review_through: '2029-12-31'
       base:
         kind: up_to
         amount_cents: 5000

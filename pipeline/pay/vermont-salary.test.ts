@@ -81,10 +81,11 @@ describe('Vermont annual rate columns', () => {
     expect(cachedPayInForce(second, '2027-07-11', 10_543_600)).toBe(false);
     expect(cachedPayInForce(third, '2027-07-11', 12_287_300)).toBe(true);
     expect(cachedPayInForce(executive, '2027-07-11', 11_060_200)).toBe(false);
-    for (const date of ['2026-07-11', '2028-01-01']) {
-      expect(cachedPayInForce(third, date, 12_287_300)).toBe(false);
-      expect(countyPayOn(vtRules, sheriff, date)).toBeNull();
-      expect(rate(date)).toBeNull();
-    }
+    expect(cachedPayInForce(third, '2026-07-11', 12_287_300)).toBe(false);
+    expect(countyPayOn(vtRules, sheriff, '2026-07-11')).toBeNull();
+    expect(rate('2026-07-11')).toBeNull();
+    // The final July 11, 2027 column has no statutory end date.
+    expect(cachedPayInForce(third, '2028-01-01', 12_287_300)).toBe(true);
+    expect(countyPayOn(vtRules, sheriff, '2028-01-01')?.value.amountCents).toBe(12_287_300);
   });
 });
