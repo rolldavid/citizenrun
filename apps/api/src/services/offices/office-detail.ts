@@ -23,6 +23,7 @@ import type {
   PublicDeclarationView,
   ResultView,
 } from '@citizenrun/shared';
+import { mayLinkContact, provenLink } from './official-links.ts';
 import { buildWinPath } from './win-path.ts';
 import type { WinPathInput, WinPathRow } from './win-path.ts';
 
@@ -48,6 +49,8 @@ export type OfficeDetailRow = {
   meetingTimes: OfficeDetail['meetingTimes'];
   payChangeNote: string | null;
   whereToFile: string | null;
+  bodyPageUrl: string | null;
+  contactUrl: string | null;
   partySelection: OfficeDetail['partySelection'];
   eligibility: StoredEligibility[] | null;
   entrenched: boolean | null;
@@ -334,6 +337,14 @@ export function buildOfficeDetail(
 ): OfficeDetail {
   const { summary, row } = input;
   const read = { now: input.now, windowOpen: summary.filingStatus === 'open' };
+  // Withheld before its proof is read, so neither is sent for a judge or a prosecutor.
+  const contactUrl = mayLinkContact({
+    officeTypeId: summary.officeTypeId,
+    title: summary.title,
+    jurisdictionName: summary.jurisdiction.name,
+  })
+    ? row.contactUrl
+    : null;
   const { entries, invalid } = fieldMetaEntries(
     row.fieldMeta,
     [
@@ -353,6 +364,8 @@ export function buildOfficeDetail(
       ['filingFeeCents', 'filing_fee_cents', summary.filingFeeCents],
       ['signaturesRequired', 'signatures_required', summary.signaturesRequired],
       ['whereToFile', 'where_to_file', row.whereToFile],
+      ['bodyPageUrl', 'body_page_url', row.bodyPageUrl],
+      ['contactUrl', 'contact_url', contactUrl],
       ['seats', 'seats', summary.seats],
       ['bodySize', 'body_size', summary.bodySize],
       ['seatsUpNext', 'seats_up_next', summary.seatsUpNext],
@@ -370,6 +383,9 @@ export function buildOfficeDetail(
   if (summary.fieldMeta.filingDeadline !== undefined) {
     fieldMeta.filingDeadline = summary.fieldMeta.filingDeadline;
   }
+
+  const bodyPageUrl = provenLink(row.bodyPageUrl, fieldMeta.bodyPageUrl);
+  const contactLink = provenLink(contactUrl, fieldMeta.contactUrl);
 
   let budgetMeta = null;
   if (row.budgetCents !== null && isRecord(row.jurisdictionFieldMeta)) {
@@ -398,6 +414,8 @@ export function buildOfficeDetail(
     termPayCents: termPayCents(summary.payAnnualCents, row.termYears),
     effectiveHourlyCents: effectiveHourlyCents(summary.payAnnualCents, summary.hoursPerWeek),
     whereToFile: row.whereToFile,
+    bodyPageUrl,
+    contactUrl: contactLink,
     partySelection: row.partySelection,
     eligibility:
       row.eligibility === null

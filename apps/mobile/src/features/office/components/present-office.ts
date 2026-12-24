@@ -3,6 +3,7 @@ import type { CardContext } from '@citizenrun/cards';
 import {
   FIELD_REPORT_FIELDS,
   assertNever,
+  contactLinkLabel,
   daysUntil,
   filingWindowState,
   formatCompact,
@@ -96,6 +97,7 @@ export type OfficeBlockId =
   | 'results'
   | 'lean'
   | 'holders'
+  | 'links'
   | 'board'
   | 'filing'
   | 'effort'
@@ -2099,6 +2101,52 @@ export function presentHolders(
             }),
     };
   });
+}
+
+/** One official page of the governing body: its words, the site it opens and where it was read. */
+export type OfficialLink = {
+  key: 'bodyPage' | 'contact';
+  label: string;
+  href: string;
+  host: string;
+  /** "wrencounty.gov. Checked Nov 9."; null where the page sends no proof. */
+  source: string | null;
+  testID: string;
+};
+
+/**
+ * The official pages of the office's governing body (D-1110): its own page, then its contact page
+ * under words that name the government, never the person who holds the office. The API sends each
+ * with its proof only, and no contact page for a judge or a prosecutor. [] where it sends neither.
+ */
+export function presentOfficialLinks(
+  office: OfficeDetail,
+  t: TFunction,
+  ctx: CardContext,
+): OfficialLink[] {
+  const links: OfficialLink[] = [];
+  const add = (
+    key: OfficialLink['key'],
+    href: string | null,
+    meta: FieldMeta | undefined,
+    label: string,
+  ): void => {
+    const host = sourceDomain(href);
+    if (href !== null && host !== null) {
+      links.push({
+        key,
+        label,
+        href,
+        host,
+        source: meta === undefined ? null : sourceLine(meta, t, ctx),
+        testID: `${OFFICE_TEST_IDS.officialLink}-${key}`,
+      });
+    }
+  };
+  const { bodyPageUrl, contactUrl, fieldMeta } = office;
+  add('bodyPage', bodyPageUrl, fieldMeta.bodyPageUrl, t('office:links.bodyPage'));
+  add('contact', contactUrl, fieldMeta.contactUrl, contactLinkLabel(office.jurisdiction, t));
+  return links;
 }
 
 /** What is known of the board's seats, its majority and its split by party; null for an office that is no board. */

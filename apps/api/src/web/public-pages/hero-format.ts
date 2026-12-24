@@ -2,6 +2,7 @@
 // escaped HTML fragments, or plain text the caller escapes.
 import {
   assertNever,
+  contactLinkLabel,
   dealLine,
   formatDate,
   formatLocalTime,
@@ -215,6 +216,23 @@ function candidateLine(name: string, status: CandidacyStatus, t: TFunction): str
     default:
       return assertNever(status);
   }
+}
+
+/**
+ * The official pages of the office's governing body as one line of links, written as every source
+ * link of a hero is; '' where the office has neither (D-1110).
+ */
+export function officialLinks(detail: OfficeDetail, t: TFunction): string {
+  const links: string[] = [];
+  if (detail.bodyPageUrl !== null) {
+    links.push(heroLink(detail.bodyPageUrl, t('office:links.bodyPage'), 'os-hero__source'));
+  }
+  if (detail.contactUrl !== null) {
+    links.push(
+      heroLink(detail.contactUrl, contactLinkLabel(detail.jurisdiction, t), 'os-hero__source'),
+    );
+  }
+  return links.length === 0 ? '' : `<p class="os-hero__note">${links.join(' · ')}</p>`;
 }
 
 /** The holders as one line: the names, then how many seats have a holder nobody can name (D-1111). */

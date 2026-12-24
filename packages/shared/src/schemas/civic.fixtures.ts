@@ -997,6 +997,8 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   payChangeNote: null,
   termPayCents: null,
   effectiveHourlyCents: null,
+  bodyPageUrl: null,
+  contactUrl: null,
   whereToFile: null,
   partySelection: null,
   eligibility: null,

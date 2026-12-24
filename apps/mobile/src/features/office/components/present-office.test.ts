@@ -36,6 +36,7 @@ import {
   presentStillCollecting,
   presentIssueChips,
   presentNotices,
+  presentOfficialLinks,
   presentPageSources,
   presentPay,
   roundEstimate,
@@ -1328,6 +1329,41 @@ describe('the office in depth', () => {
         tags: [{ text: 'Democratic', variant: 'neutral' }],
       },
     });
+  });
+
+  it('the official pages have the words of their government, the site and the day of the check', () => {
+    const proof = OFFICE.fieldMeta.termYears;
+    if (proof === undefined) {
+      throw new Error('The fixture has a proof.');
+    }
+    const meta = {
+      ...proof,
+      sourceUrl: 'https://www.wren.example.test/',
+      checkedAt: '2026-11-09T00:00:00.000Z',
+    };
+    const town = officeWith({
+      jurisdiction: { ...OFFICE.jurisdiction, kind: 'city', name: 'Wren town' },
+      bodyPageUrl: 'https://www.wren.example.test/council',
+      contactUrl: 'https://www.wren.example.test/contact',
+      fieldMeta: { ...OFFICE.fieldMeta, bodyPageUrl: meta, contactUrl: meta },
+    });
+    const links = presentOfficialLinks(town, t, ctx);
+    expect(links.map(({ label, href, source }) => ({ label, href, source }))).toEqual([
+      {
+        label: 'Official page',
+        href: 'https://www.wren.example.test/council',
+        source: 'wren.example.test. Checked Nov 9.',
+      },
+      {
+        label: 'Contact the town',
+        href: 'https://www.wren.example.test/contact',
+        source: 'wren.example.test. Checked Nov 9.',
+      },
+    ]);
+    expect(presentOfficialLinks({ ...town, contactUrl: null }, t, ctx)).toHaveLength(1);
+    expect(
+      presentOfficialLinks(officeWith({ bodyPageUrl: null, contactUrl: null }), t, ctx),
+    ).toEqual([]);
   });
 
   it('a holder whose term ended has the mark on the row, in the footing and in the hero', () => {

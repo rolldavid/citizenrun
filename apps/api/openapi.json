@@ -10693,6 +10693,12 @@
               "whereToFile": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
+              "bodyPageUrl": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "contactUrl": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
               "seats": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
@@ -10814,6 +10820,18 @@
             ]
           },
           "whereToFile": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bodyPageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contactUrl": {
             "type": [
               "string",
               "null"
@@ -11707,6 +11725,8 @@
           "termPayCents",
           "effectiveHourlyCents",
           "whereToFile",
+          "bodyPageUrl",
+          "contactUrl",
           "partySelection",
           "eligibility",
           "budget",

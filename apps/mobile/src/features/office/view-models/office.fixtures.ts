@@ -454,6 +454,8 @@ const OFFICE: OfficeDetail = {
   payChangeNote: null,
   termPayCents: 21160000,
   effectiveHourlyCents: 5087,
+  bodyPageUrl: null,
+  contactUrl: null,
   whereToFile: 'File in person at the county clerk.',
   partySelection: null,
   eligibility: null,

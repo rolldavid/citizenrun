@@ -201,6 +201,8 @@ export const fixtureRunOffice = {
   payChangeNote: null,
   termPayCents: null,
   effectiveHourlyCents: null,
+  bodyPageUrl: null,
+  contactUrl: null,
   whereToFile: WHERE_TO_FILE,
   partySelection: null,
   eligibility: ELIGIBILITY_CHECKS,

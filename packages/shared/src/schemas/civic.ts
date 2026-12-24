@@ -1219,6 +1219,13 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   termPayCents: nullableInt,
   effectiveHourlyCents: nullableInt,
   whereToFile: nullableText,
+  /** The official page of the governing body, with its proof in `fieldMeta`; null without one (D-1110). */
+  bodyPageUrl: nullableText,
+  /**
+   * The official contact page of the governing body, never a person's, with its proof in `fieldMeta`;
+   * null without one, and always null for a judge or a prosecutor (D-1110).
+   */
+  contactUrl: nullableText,
   partySelection: PartySelectionSchema.nullable(),
   eligibility: z
     .array(
@@ -1404,6 +1411,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
     filingFeeCents: FieldMetaSchema.optional(),
     signaturesRequired: FieldMetaSchema.optional(),
     whereToFile: FieldMetaSchema.optional(),
+    bodyPageUrl: FieldMetaSchema.optional(),
+    contactUrl: FieldMetaSchema.optional(),
     seats: FieldMetaSchema.optional(),
     bodySize: FieldMetaSchema.optional(),
     seatsUpNext: FieldMetaSchema.optional(),

@@ -169,6 +169,10 @@ export interface OfficeDetail {
   effectiveHourlyCents: number | null;
   /** @nullable */
   whereToFile: string | null;
+  /** @nullable */
+  bodyPageUrl: string | null;
+  /** @nullable */
+  contactUrl: string | null;
   partySelection: PartySelection | null;
   /** @nullable */
   eligibility: OfficeDetailEligibilityItem[] | null;

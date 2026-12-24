@@ -81,6 +81,8 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
                o.meeting_times as "meetingTimes",
                o.pay_change_note as "payChangeNote",
                o.where_to_file as "whereToFile",
+               o.body_page_url as "bodyPageUrl",
+               o.contact_url as "contactUrl",
                o.party_selection as "partySelection",
                o.eligibility,
                o.entrenched,

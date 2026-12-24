@@ -226,6 +226,8 @@ function row(overrides: Partial<OfficeDetailRow> = {}): OfficeDetailRow {
     meetingTimes: null,
     payChangeNote: null,
     whereToFile: null,
+    bodyPageUrl: null,
+    contactUrl: null,
     partySelection: null,
     eligibility: null,
     entrenched: null,
@@ -738,6 +740,41 @@ describe('buildOfficeDetail', () => {
         { now: NOW },
       ),
     ).toEqual({ entries: {}, invalid: [] });
+  });
+
+  it('an official link is sent with its proof only, and never a contact link for a judge', () => {
+    const linked = row({
+      bodyPageUrl: 'https://city.example.test/council',
+      contactUrl: 'https://city.example.test/contact',
+      fieldMeta: { body_page_url: PROOF, contact_url: PROOF },
+    });
+    const sent = buildOfficeDetail(input({ row: linked }));
+    expect(sent).toMatchObject({
+      bodyPageUrl: 'https://city.example.test/council',
+      contactUrl: 'https://city.example.test/contact',
+      fieldMeta: {
+        bodyPageUrl: { sourceUrl: PROOF.source_url },
+        contactUrl: { sourceUrl: PROOF.source_url },
+      },
+    });
+
+    // No proof, or one that does not parse: no link.
+    for (const fieldMeta of [{}, { body_page_url: { bad: 1 }, contact_url: { bad: 1 } }]) {
+      const unproven = buildOfficeDetail(input({ row: { ...linked, fieldMeta } }));
+      expect(unproven).toMatchObject({ bodyPageUrl: null, contactUrl: null });
+    }
+    // An address that is not a safe link is not one.
+    const unsafe = buildOfficeDetail(
+      input({ row: { ...linked, contactUrl: 'https://clerk@city.example.test/contact' } }),
+    );
+    expect(unsafe.contactUrl).toBeNull();
+
+    const judge = buildOfficeDetail(
+      input({ row: linked, summary: summary({ officeTypeId: 'trial-judge' }) }),
+    );
+    expect(judge.bodyPageUrl).toBe('https://city.example.test/council');
+    expect(judge.contactUrl).toBeNull();
+    expect(judge.fieldMeta.contactUrl).toBeUndefined();
   });
 
   it('later keys have their empty forms', () => {
