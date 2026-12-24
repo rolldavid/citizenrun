@@ -42,6 +42,8 @@ const CHIP: ViewStyle = {
 };
 const COUNTER: ViewStyle = { ...CHIP, top: size.mediaControlInset, right: size.mediaControlInset };
 const LENGTH: ViewStyle = { ...CHIP, bottom: size.mediaControlInset, left: size.mediaControlInset };
+// In the room a stage keeps under a slide, so the slide stands where it stood while it was made.
+const UNDER: ViewStyle = { position: 'absolute' };
 const COVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 const CENTRE: ViewStyle = { ...COVER, alignItems: 'center', justifyContent: 'center' };
 const PLAY: ViewStyle = {
@@ -215,7 +217,11 @@ function SlidesPreview({
           </View>
         ) : null}
       </View>
-      {many ? <PageDots count={total} index={index} testID="post.details-preview-dots" /> : null}
+      {many ? (
+        <View style={peek ? null : [UNDER, { top: height + (space.x6 - size.pageDot.row) / 2 }]}>
+          <PageDots count={total} index={index} testID="post.details-preview-dots" />
+        </View>
+      ) : null}
     </View>
   );
 }

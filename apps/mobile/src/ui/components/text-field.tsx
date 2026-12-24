@@ -93,8 +93,11 @@ const KIND_PROPS = {
   multiline: { multiline: true, autoCapitalize: 'sentences', textAlignVertical: 'top' },
 } as const;
 
-/** The fewest and the most lines a multiline field shows before its text scrolls inside it. */
-const LINES = { fewest: 3, most: 8 } as const;
+/**
+ * The fewest and the most lines a multiline field shows before its text scrolls inside it, and the
+ * fewest of one that grows, whose place says how tall it is.
+ */
+const LINES = { fewest: 3, most: 8, growing: 2 } as const;
 
 /** Ends the copy of the text, so a last line that is still empty has its height. */
 const ZERO_WIDTH_SPACE = '\u200B';
@@ -269,8 +272,9 @@ function Input({
         <View
           style={[
             LINES_ROW,
-            { minHeight: LINES.fewest * line },
-            grow ? LINES_GROW : { maxHeight: LINES.most * line },
+            grow
+              ? [LINES_GROW, { minHeight: LINES.growing * line }]
+              : { minHeight: LINES.fewest * line, maxHeight: LINES.most * line },
           ]}
         >
           <NativeText

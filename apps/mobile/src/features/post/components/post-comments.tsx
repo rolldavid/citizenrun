@@ -240,7 +240,14 @@ export function SignInLine({
  * that sends it and is dropped when the comment is accepted. A refusal is said above the field.
  * Under a removed post the bar says comments are closed, and a visitor is asked to sign in.
  */
-export function PostComposer({ data }: { data: PostData }): JSX.Element {
+export function PostComposer({
+  data,
+  ground = 'page',
+}: {
+  data: PostData;
+  /** What the post stands on. */
+  ground?: 'page' | 'surface';
+}): JSX.Element {
   const { t } = usePostT();
   const layout = useBreakpoint();
   const { composer } = data;
@@ -290,6 +297,7 @@ export function PostComposer({ data }: { data: PostData }): JSX.Element {
               }
         }
         closedText={closed ? t('post:comments.closed') : null}
+        ground={ground}
         testID="post.comment"
       />
     </View>

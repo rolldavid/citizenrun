@@ -178,6 +178,52 @@ describe('CreateScreenView', () => {
     ]);
   });
 
+  it('the words of a starter are never broken, and stay inside their tile', async () => {
+    await draw(fixture('createStart'), {}, COMPACT);
+    const whole = [
+      'Big news',
+      'Vote Tuesday',
+      'SHOW UP',
+      'A thought',
+      'note to self',
+      'thank you!',
+    ];
+    for (const [index, words] of whole.entries()) {
+      const tile = screen.getByTestId(`post.starter-${String(index + 1)}`);
+      const lines = [...tile.querySelectorAll('text')].map((line) => line.textContent.trim());
+      expect(lines.join(' ')).toBe(words);
+    }
+  });
+
+  it('the slide of the details stands where it stood while it was made, with its dots under it', async () => {
+    await draw(fixture('createDialogDetails'), {}, EXPANDED);
+    const dots = screen.getByTestId('post.details-preview-dots').parentElement;
+    const slide = dots?.previousElementSibling;
+    expect(dots?.style.position).toBe('absolute');
+    expect(Number.parseFloat(dots?.style.top ?? '')).toBe(
+      Number.parseFloat((slide as HTMLElement).style.height),
+    );
+  });
+
+  it('in the pane beside a slide the way out of a failure goes under its sentence', async () => {
+    const row = (): string | undefined =>
+      screen.getByTestId('post.failure-settings').closest<HTMLElement>('[role="alert"]')?.style
+        .flexDirection;
+    await draw({ ...fixture('createFailedPhotosBlocked'), presentation: 'dialog' }, {}, EXPANDED);
+    expect(row()).not.toBe('row');
+  });
+
+  it('on a phone the slide runs from edge to edge, under a title of the size of every bar', async () => {
+    await draw(fixture('createTextSelected'), {}, COMPACT);
+    let box: HTMLElement | null = screen.getByTestId('post.canvas');
+    while (box !== null && box.dataset['testid'] !== 'post.create') {
+      expect(box.style.paddingLeft).toBe('');
+      expect(box.style.paddingRight).toBe('');
+      box = box.parentElement;
+    }
+    expect(screen.getByRole('heading', { level: 1, name: 'New post' }).style.fontSize).toBe('16px');
+  });
+
   it.each(NAMES)('renders %s', async (name) => {
     const vm = FIXTURES[name];
     if (vm === undefined) throw new Error(`no fixture ${name}`);

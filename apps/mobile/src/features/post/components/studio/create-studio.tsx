@@ -19,7 +19,7 @@ import { radius, size, space, z } from '@/ui/tokens';
 import { CreateNotice, PausedBanner } from '../create-notice';
 import type { CaptureMode } from '../create-notice';
 import { DiscardDialog } from '../discard-dialog';
-import { presentPost } from '../present-create';
+import { pausedBannerText, presentPost } from '../present-create';
 import { TagSheet } from '../tag-sheet';
 import { usePostT } from '../use-post-t';
 import { StudioDetails } from './details-form';
@@ -104,7 +104,12 @@ const HEADER_TITLE: ViewStyle = {
   alignItems: 'center',
   justifyContent: 'center',
 };
-const HEADER_LEAD: ViewStyle = { flex: 1, flexDirection: 'row', alignItems: 'center' };
+const HEADER_LEAD: ViewStyle = {
+  flex: 1,
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x2,
+};
 const HEADER_ACTION: ViewStyle = { paddingRight: space.x3 };
 
 /** The bar of the studio: the way back, its title and the one thing the stage ends with. */
@@ -130,7 +135,7 @@ function StudioHeader({
       <IconButton icon="close" label={t('common:ui.close')} onPress={onClose} testID="post.close" />
     );
   const title = (
-    <Text role={phone ? 'title' : 'bodyStrong'} heading={phone ? 1 : 2} numberOfLines={1}>
+    <Text role="bodyStrong" heading={phone ? 1 : 2} numberOfLines={1}>
       {t('post:create.title')}
     </Text>
   );
@@ -220,6 +225,7 @@ function StartStage({
           <ScrollView
             style={FILL}
             contentContainerStyle={{
+              paddingTop: pausedBannerText(vm, t) === null ? 0 : space.x4,
               paddingHorizontal: space.x6,
               paddingBottom: space.x6,
               gap: space.x4,
@@ -608,7 +614,7 @@ export function CreateStudio({
         testID="post.empty-slide"
       />
     ) : failed ? (
-      <CreateNotice vm={vm} mode={mode} key={vm.failure} />
+      <CreateNotice vm={vm} mode={mode} inPane={layout.mode === 'expanded'} key={vm.failure} />
     ) : null;
 
   const shared: StageProps = {

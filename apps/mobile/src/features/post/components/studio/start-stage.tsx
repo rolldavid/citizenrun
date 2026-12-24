@@ -214,43 +214,43 @@ type Starter = {
 };
 
 /** Narrow enough that a sample of two parts stands on two lines. */
-const NARROW = 600;
+const NARROW = 640;
 
 const STARTERS: readonly Starter[] = [
   {
     background: 'daybreak',
     font: 'jakarta-bold',
-    look: { scale: 2.2 },
+    look: { scale: 1.8 },
     words: (t) => t('post:studio.starter.bigNews'),
   },
   {
     background: 'dawn',
     font: 'zilla-slab',
-    look: { scale: 2.4, wrap: NARROW },
+    look: { scale: 1.9, wrap: NARROW },
     words: (t) => t('post:studio.starter.vote'),
   },
   {
     background: 'ink',
     font: 'anton',
-    look: { scale: 2.6, tone: 'sun' },
+    look: { scale: 2.4, tone: 'sun' },
     words: (t) => t('post:studio.starter.showUp'),
   },
   {
     background: 'lilac',
     font: 'instrument-serif',
-    look: { scale: 2.4, tone: 'violet' },
+    look: { scale: 2.1, tone: 'violet' },
     words: (t) => t('post:studio.starter.thought'),
   },
   {
     background: 'sun',
     font: 'space-mono',
-    look: { scale: 2, wrap: NARROW },
+    look: { scale: 1.7, wrap: NARROW },
     words: (t) => t('post:studio.starter.note'),
   },
   {
     background: 'plum',
     font: 'caveat-brush',
-    look: { scale: 2.6 },
+    look: { scale: 2.2 },
     words: (t) => t('post:studio.starter.thanks'),
   },
 ];

@@ -620,7 +620,7 @@ export const size = {
   studioDockDetails: 384, // the caption and the tags under the preview at medium
   studioDockCompact: 188, // the least room kept under the canvas at compact
   studioStartCard: 420, // the least height of the start card in a stacked dialog
-  captionField: 148, // the least height of a caption that takes what its pane has to spare
+  captionField: 120, // the least height of a caption that takes what its pane has to spare
   studioHandle: 14, // a drawn corner handle; its target is `target`
   studioTurnHandle: 24, // the drawn turn handle
   studioTurnStem: 32, // from the frame to the turn handle

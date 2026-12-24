@@ -19,9 +19,12 @@ export type CaptureMode = 'photo' | 'video';
 export function CreateNotice({
   vm,
   mode,
+  inPane,
 }: {
   vm: CreateViewModel;
   mode: CaptureMode;
+  /** In the pane beside a slide, which is as narrow as a phone. */
+  inPane: boolean;
 }): JSX.Element | null {
   const { t } = usePostT();
   const failure = presentFailure(vm, t);
@@ -53,6 +56,7 @@ export function CreateNotice({
       kind={failure.kind}
       text={failure.text}
       {...(action === undefined ? {} : { action })}
+      stacked={inPane}
       testID="post.failure"
     />
   );

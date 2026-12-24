@@ -205,7 +205,7 @@ function Panes({
                 <ActionRow {...actions} />
               </View>
             )}
-            <PostComposer data={data} />
+            <PostComposer data={data} ground={form === 'dialog' ? 'surface' : 'page'} />
           </>
         }
       />

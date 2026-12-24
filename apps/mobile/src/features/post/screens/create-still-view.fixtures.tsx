@@ -2,6 +2,7 @@ import type { JSX } from 'react';
 
 import { CREATE_STILLS } from '@/features/post/components/studio/create-stills.fixtures';
 import type { PostStudioViewModel } from '@/features/post/view-models/create.types';
+import { useSlideFaces } from '@/features/post/view-models/use-slide-faces';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 
 import { CreateScreenView } from './create-screen';
@@ -12,6 +13,8 @@ import { CreateScreenView } from './create-screen';
  */
 export function CreateStillView({ vm }: { vm: PostStudioViewModel }): JSX.Element {
   const { breakpoint } = useBreakpoint();
+  // The view-model loads the faces in the app; a still has none.
+  useSlideFaces();
   const still = CREATE_STILLS.get(vm);
   const phone = breakpoint === 'compact';
   const drawn: PostStudioViewModel = phone

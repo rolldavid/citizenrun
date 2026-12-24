@@ -124,7 +124,7 @@ const MIXED = [photo(0, ON_PHOTO), photo(1), photo(2), words(3, 'dusk', TOWN_HAL
 const TEN_SLIDES = [
   ...FOUR_PHOTOS,
   ...[4, 5, 6, 7, 8].map((index) => photo(index)),
-  words(9, 'dawn', [{ text: 'Vote Tuesday', font: 'zilla-slab', scale: 2.4, wrap: 600 }]),
+  words(9, 'dawn', [{ text: 'Vote Tuesday', font: 'zilla-slab', scale: 2.4, wrap: 760 }]),
 ];
 
 /** A caption of 140 characters. */

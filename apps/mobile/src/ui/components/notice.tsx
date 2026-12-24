@@ -19,6 +19,8 @@ export type NoticeProps = {
   /** In place of the kind's own icon. */
   icon?: IconName;
   action?: { label: string; onPress: () => void; testID: string };
+  /** Puts the action under the sentence, for a pane that leaves it too narrow a column beside it. */
+  stacked?: boolean;
   testID?: string;
 };
 
@@ -54,7 +56,14 @@ function iconOf(kind: NoticeProps['kind']): IconName {
  * flat ground, with no border and no tint; an error sets its icon and its words in the danger
  * color. A screen reader hears a warning or an error at once, and information at its next pause.
  */
-export function Notice({ kind, text, icon, action, testID }: NoticeProps): JSX.Element {
+export function Notice({
+  kind,
+  text,
+  icon,
+  action,
+  stacked: asked = false,
+  testID,
+}: NoticeProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
   const tone = kind === 'error' ? 'danger' : 'primary';
@@ -63,7 +72,8 @@ export function Notice({ kind, text, icon, action, testID }: NoticeProps): JSX.E
   // Beside the sentence the action takes its own width first. On a narrow screen, and on any phone
   // with larger text, what it leaves is a column too narrow to read: the action goes under.
   const stacked =
-    action !== undefined && (layout.isNarrow || (layout.breakpoint === 'compact' && scale > 1));
+    action !== undefined &&
+    (asked || layout.isNarrow || (layout.breakpoint === 'compact' && scale > 1));
   // One line of the sentence at the text size in use: the icon is centered on it.
   const line = typeRoles.body.lineHeight * scale;
   return (

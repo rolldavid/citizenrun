@@ -1,5 +1,5 @@
 import { LIMITS } from '@citizenrun/shared';
-import { SLIDE_FONT_IDS, slideColorsFor, slidePlatesFor } from '@citizenrun/shared/slide';
+import { slideColorsFor, slidePlatesFor } from '@citizenrun/shared/slide';
 import type { SlideBackgroundId, SlideFontId } from '@citizenrun/shared/slide';
 import { useCallback, useEffect, useMemo } from 'react';
 import type { RefObject } from 'react';
@@ -14,6 +14,7 @@ import type { CreateMediaItem, PostStudio, StudioSlide } from './create.types';
 import { slideProblem, slideTextLength } from './slide-draft';
 import { slideInView, studioReducer } from './studio.machine';
 import type { StudioEvent, StudioUi } from './studio.machine';
+import { useSlideFaces } from './use-slide-faces';
 
 // SCR-create's studio: the editor's state for the screen, over the create machine's items.
 
@@ -73,11 +74,8 @@ export function usePostStudio(input: PostStudioInput): {
     [busy, live, liveUi, send, showUi],
   );
 
-  // The faces draw the starters, so they load with the studio. The layout loads with the editor, and
-  // fits what was written before it came.
-  useEffect(() => {
-    void slideImage.loadFonts(SLIDE_FONT_IDS);
-  }, []);
+  useSlideFaces();
+  // The layout loads with the editor, and fits what was written before it came.
   const editing = state.stage === 'crop';
   useEffect(() => {
     if (!editing) return undefined;

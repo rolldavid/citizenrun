@@ -47,7 +47,8 @@ export function CreateFrame({
       {children}
     </Dialog>
   ) : (
-    <Screen appBar={null} scroll={false} width="full" testID="post.create">
+    // On a phone the width of a feed is the window's own: the slide runs from edge to edge.
+    <Screen appBar={null} scroll={false} width="feed" testID="post.create">
       {children}
     </Screen>
   );
