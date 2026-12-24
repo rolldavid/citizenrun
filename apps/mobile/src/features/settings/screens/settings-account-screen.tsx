@@ -24,7 +24,7 @@ import { space } from '@/ui/tokens';
 
 type SignInMethod = Me['signInMethods'][number];
 
-const WARNING: ViewStyle = { marginTop: space.x3 };
+const WARNING: ViewStyle = { marginTop: space.x3, marginBottom: space.x2 };
 const GROUP: ViewStyle = { marginTop: space.x6 };
 const UNDER_HEAD: ViewStyle = { marginTop: space.x2, alignItems: 'flex-start' };
 
