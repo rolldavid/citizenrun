@@ -308,7 +308,8 @@ const FACES: readonly FaceRow[] = [
     faces: ['regular'],
     upper: false,
   },
-  { keys: ['cards:preview.termEnded'], faces: ['medium'], upper: false },
+  { keys: ['cards:preview.termEnded', 'cards:preview.ended'], faces: ['regular'], upper: false },
+  { keys: ['cards:preview.notConfirmed'], faces: ['medium'], upper: false },
   { keys: ['cards:preview.defaultTitle'], faces: ['title'], upper: false },
   {
     keys: [

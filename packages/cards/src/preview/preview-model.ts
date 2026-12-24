@@ -189,20 +189,19 @@ function partsOf(
       };
     }
     case 'person': {
-      // Said of the person before anything of the office: the term ended, and nobody is on file after it.
+      // The mark is wider than a line of the frame, so it takes two, each drawn whole as on the office
+      // canvas; the office held comes after it.
       const ended = input.status === 'term_ended' && input.officeTitle !== null;
       const canvas =
         input.officeCard === null ? null : canvasOf(input.officeCard, input.photoDataUri, t, ctx);
+      const line = statusLine(input.status, drawnOffice(input, canvas), t);
       return {
         kind: 'candidate',
         left: canvas === null ? { kind: 'chair' } : { kind: 'canvas', canvas },
         title: foldForCanvas(input.name, TITLE_FACE),
-        second: {
-          text: statusLine(input.status, drawnOffice(input, canvas), t),
-          face: 'regular',
-        },
+        second: { text: ended ? t('cards:preview.ended') : line, face: 'regular' },
         third: [
-          ...(ended ? [t('cards:preview.termEnded')] : []),
+          ...(ended ? [t('cards:preview.notConfirmed'), `${line}.`] : []),
           ...(input.officeCard === null ? [] : [dealText(input.officeCard, t, ctx)]),
         ].join(' '),
         caution: canvas !== null,
