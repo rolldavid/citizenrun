@@ -2150,6 +2150,41 @@ describe('loadBundle with an ended government', () => {
     expect(await cityOffice()).toMatchObject({ holders: 1, until: LAST_CITY_DAY });
   });
 
+  it('an office in no edition loses its holder, powers and pay years once the end of its government is taken back', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, cityBundle()), { now: NOW });
+    await loadFixture(db, input(1, withoutCityOffice(cityEnded(cityBundle()))), { now: LATER });
+    const closed = { retired: true, holders: 1, until: LAST_CITY_DAY, powers: 1, pay_years: 1 };
+    expect(await cityOffice()).toEqual(closed);
+
+    // The government is a live one again, so the office is one merely absent from the edition.
+    const gone = { retired: true, holders: 0, until: null, powers: 0, pay_years: 0 };
+    const withdrawn = await loadFixture(db, input(2, withoutCityOffice(cityBundle())), {
+      now: THIRD,
+    });
+    expect(withdrawn.result.status).toBe('loaded');
+    expect(await cityOffice()).toEqual(gone);
+    const again = await loadFixture(db, input(3, withoutCityOffice(cityBundle())), { now: THIRD });
+    expect(await changesOf(again.bundleId)).toEqual([]);
+
+    await revertBundle(db, withdrawn.bundleId, THIRD);
+    expect(await cityOffice()).toEqual(closed);
+  });
+
+  it('a listed office keeps the holder the file names once the end of its government is taken back', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, cityEnded(cityBundle())), { now: NOW });
+    expect(await cityOffice()).toMatchObject({ holders: 1, until: LAST_CITY_DAY });
+    await loadFixture(db, input(1, cityBundle()), { now: LATER });
+    expect(await cityOffice()).toEqual({
+      retired: false,
+      holders: 1,
+      until: null,
+      powers: 1,
+      pay_years: 1,
+    });
+  });
+
   it('a moved last day is a material change of a listed office whose holder the file does not name', async () => {
     const db = getTestDb();
     const silent = (day: string): FixtureRows => {

@@ -361,18 +361,27 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
-/** The offices whose children a full child file replaces: staged, retired by this load, or named by a staged child row. */
+/**
+ * The offices whose children a full child file replaces: staged, retired by this load, named by a
+ * staged child row, or retired earlier with a government whose passed last day this load took back.
+ * The last are offices merely absent from the edition again, so nothing kept for the end stays.
+ */
 function officeParents(
   bound: Bound,
   child: 'office_powers' | 'office_pay_years' | 'officeholders',
 ): SQL {
-  const { b } = bound;
-  // index: bundle_rows_key; bundle_changes_bundle; offices_source_key_key
+  const { b, today } = bound;
+  // index: bundle_rows_key; bundle_changes_bundle; offices_source_key_key; offices_jurisdiction
   return sql`select s.id from staging.bundle_rows s where s.bundle_id = ${b} and s.file = 'offices'
     union select (c.row_key ->> 'id')::uuid from bundle_changes c
           where c.bundle_id = ${b} and c.table_name = 'offices' and c.op = 'retire'
     union select o.id from staging.bundle_rows s join offices o on o.source_key = s.data ->> 'office_key'
-          where s.bundle_id = ${b} and s.file = ${nameLiteral(child)}`;
+          where s.bundle_id = ${b} and s.file = ${nameLiteral(child)}
+    union select o.id from bundle_changes c
+          join jurisdictions j on j.id = (c.row_key ->> 'id')::uuid and j.ended_on is null
+          join offices o on o.jurisdiction_id = j.id and o.retired_at is not null
+          where c.bundle_id = ${b} and c.table_name = 'jurisdictions' and c.op = 'update'
+            and (c.before ->> 'ended_on')::date <= ${today}`;
 }
 
 /**
