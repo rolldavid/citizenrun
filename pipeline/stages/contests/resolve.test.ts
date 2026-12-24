@@ -705,9 +705,10 @@ describe('resolveInventoryContest', () => {
     ).toMatchObject({ reason: 'no_rule' });
   });
 
-  it('normalises abbreviated, ordinal, compound, and whole-unit seat labels while refusing ambiguous or mixed-case ones', () => {
+  it('normalises abbreviated, ordinal, compound, mixed-case, and whole-unit seat labels while refusing ambiguous or malformed ones', () => {
     for (const [raw, expectedKey, expectedLabel] of [
       ['DIST. 3', 'ZZ|census:900010|city-council|district-3', 'DISTRICT 3'],
+      ['Dist. 3', 'ZZ|census:900010|city-council|district-3', 'DISTRICT 3'],
       ['POS. 2', 'ZZ|census:900010|city-council|position-2', 'POSITION 2'],
       ['DIV. 4', 'ZZ|census:900010|city-council|division-4', 'DIVISION 4'],
       ['PCT. 2', 'ZZ|census:900010|city-council|precinct-2', 'PRECINCT 2'],
@@ -716,6 +717,7 @@ describe('resolveInventoryContest', () => {
       ['SUBDISTRICT A', 'ZZ|census:900010|city-council|subdistrict-a', 'SUBDISTRICT A'],
       ['GROUP 1', 'ZZ|census:900010|city-council|group-1', 'GROUP 1'],
       ['TRUSTEE AREA 4', 'ZZ|census:900010|city-council|trustee-area-4', 'TRUSTEE AREA 4'],
+      ['Trustee Area 4', 'ZZ|census:900010|city-council|trustee-area-4', 'TRUSTEE AREA 4'],
       ['SECOND POSITION', 'ZZ|census:900010|city-council|position-2', 'POSITION 2'],
       ['THIRD DIVISION', 'ZZ|census:900010|city-council|division-3', 'DIVISION 3'],
       [
@@ -747,8 +749,8 @@ describe('resolveInventoryContest', () => {
     expect(
       inventoryOfficeSlug('ZZ|census:900010|city-council|trustee-area-4', [trusteeOffice]),
     ).toBe('zz-area-4');
-    // Mixed-case and malformed labels remain unreadable.
-    for (const bad of ['Dist. 3', 'Trustee Area 4', 'DISTRICT 12345', 'NORTH WARD']) {
+    // Malformed and ambiguous directional labels remain unreadable.
+    for (const bad of ['DISTRICT 12345', 'NORTH WARD']) {
       expect(placeGroup(group({ districtText: bad }), RULES, UNITS, 'ZZ'), bad).toMatchObject({
         reason: 'label_unreadable',
       });
@@ -811,7 +813,7 @@ describe('resolveInventoryContest', () => {
     // Unreadable label on a matched city stops immediately and does not fall through.
     expect(
       placeGroup(
-        group({ officeText: 'FIXTUREVILLE COUNCIL', districtText: 'Ward 3' }),
+        group({ officeText: 'FIXTUREVILLE COUNCIL', districtText: 'NORTH WARD' }),
         [cityRule, { ...townshipRule, unit_kind: 'city', district_from: 'none' }],
         UNITS,
         'ZZ',
