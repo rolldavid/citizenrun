@@ -1,0 +1,396 @@
+import { looksPersonal } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import type { RunContext } from '../lib/runner.ts';
+import {
+  ONBOARDGOV_KEY,
+  classifyOnBoardGovSelection,
+  loadOnBoardGovTenants,
+  onboardgovBoardUrl,
+  onboardgovMembersUrl,
+  parseOnBoardGovBoardHtml,
+  parseOnBoardGovMembersHtml,
+  readOnBoardGovBoard,
+  readOnBoardGovTenant,
+} from './onboardgov.ts';
+
+function mockContext(pages: Readonly<Record<string, string>>): {
+  ctx: RunContext;
+  requested: string[];
+} {
+  const requested: string[] = [];
+  const ctx = {
+    today: '2026-12-24',
+    now: new Date('2026-12-24T12:00:00.000Z'),
+    bucket: {
+      getBytes: (key: string) => {
+        const body = pages[key];
+        return Promise.resolve(body === undefined ? null : new TextEncoder().encode(body));
+      },
+    },
+    fetcher: {
+      fetch: (req: { url: string }) => {
+        requested.push(req.url);
+        if (pages[req.url] === undefined) {
+          return Promise.resolve({ kind: 'error', status: 404, reason: 'http_status' });
+        }
+        return Promise.resolve({
+          kind: 'ok',
+          finalUrl: req.url,
+          cacheKey: req.url,
+          contentType: 'text/html',
+        });
+      },
+    },
+  } as unknown as RunContext;
+  return { ctx, requested };
+}
+
+function allStrings(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (Array.isArray(value)) return value.flatMap(allStrings);
+  if (value !== null && typeof value === 'object') return Object.values(value).flatMap(allStrings);
+  return [];
+}
+
+function expectNoContactLeak(value: unknown): void {
+  for (const text of allStrings(value)) {
+    expect(looksPersonal(text), `leaked personal data: ${text}`).toBe(false);
+    expect(text).not.toContain('@');
+    expect(text).not.toMatch(/\b555-\d{4}\b/);
+    expect(text).not.toMatch(/Elm\s+Street/i);
+  }
+}
+
+const UNIT = { state: 'OH', name: 'Gahanna', kind: 'city' as const, county: null };
+
+const ELECTED_COUNCIL_HTML = `
+<!doctype html><html><body>
+  <h1>City Council</h1>
+  <table class="members-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Title</th>
+        <th>Party</th>
+        <th>Appointed By</th>
+        <th>Seat Name</th>
+        <th>Status</th>
+        <th>Calculated Term</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Address</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Maya Sterling</td>
+        <td>President</td>
+        <td>Nonpartisan</td>
+        <td>Elected</td>
+        <td>Ward 1</td>
+        <td>Active</td>
+        <td>01/02/2024 - 01/01/2028</td>
+        <td><a href="mailto:msterling@gahanna.example">msterling@gahanna.example</a></td>
+        <td><a href="tel:614-555-0121">614-555-0121</a></td>
+        <td>120 Elm Street</td>
+      </tr>
+      <tr>
+        <td>Gideon Park</td>
+        <td>Member</td>
+        <td>Nonpartisan</td>
+        <td>Elected Official</td>
+        <td>At-Large</td>
+        <td>Active</td>
+        <td>01/02/2026 - 01/01/2030</td>
+        <td>gpark@gahanna.example</td>
+        <td>614-555-0122</td>
+        <td>240 Elm Street</td>
+      </tr>
+      <tr>
+        <td>Audrey Castellano</td>
+        <td>Mayor</td>
+        <td>Nonpartisan</td>
+        <td>Elected by Voters</td>
+        <td>Mayor</td>
+        <td>Active</td>
+        <td>01/02/2024 - 01/01/2028</td>
+        <td>mayor@gahanna.example</td>
+        <td>614-555-0123</td>
+        <td>200 Elm Street</td>
+      </tr>
+      <tr>
+        <td>Victor Cho</td>
+        <td>Staff Liaison</td>
+        <td></td>
+        <td>Elected</td>
+        <td>Staff Liaison</td>
+        <td>Active</td>
+        <td>01/02/2024 - 01/01/2028</td>
+        <td>vcho@gahanna.example</td>
+        <td>614-555-0124</td>
+        <td>200 Elm Street</td>
+      </tr>
+      <tr>
+        <td>Eleanor Frost</td>
+        <td>Member</td>
+        <td>Nonpartisan</td>
+        <td>Elected</td>
+        <td>Ward 2</td>
+        <td>Expired</td>
+        <td>01/02/2022 - 01/01/2026</td>
+        <td>efrost@gahanna.example</td>
+        <td>614-555-0125</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>Future Member</td>
+        <td>Member</td>
+        <td>Nonpartisan</td>
+        <td>Elected</td>
+        <td>Ward 3</td>
+        <td>Active</td>
+        <td>01/01/2027 - 12/31/2030</td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>Vacant</td>
+        <td>Member</td>
+        <td></td>
+        <td>Elected</td>
+        <td>Ward 4</td>
+        <td>Active</td>
+        <td>01/02/2024 - 01/01/2028</td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>State Appointee</td>
+        <td>Commissioner</td>
+        <td></td>
+        <td>Board of Selectmen</td>
+        <td>Appointee Seat</td>
+        <td>Active</td>
+        <td>01/02/2024 - 01/01/2028</td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h2>Past Members</h2>
+  <table class="past-members">
+    <thead>
+      <tr><th>Name</th><th>Appointed By</th><th>Seat Name</th><th>Status</th><th>Calculated Term</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Former Member</td>
+        <td>Elected</td>
+        <td>Ward 1</td>
+        <td>Active</td>
+        <td>01/02/2020 - 01/01/2028</td>
+      </tr>
+    </tbody>
+  </table>
+</body></html>
+`;
+
+const APPOINTED_BOARD_HTML = `
+<!doctype html><html><body>
+  <h1>Planning Commission</h1>
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Title</th><th>Appointed By</th><th>Seat Name</th><th>Status</th><th>Calculated Term</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Riley Mercer</td>
+        <td>Chair</td>
+        <td>Mayor</td>
+        <td>Seat 1</td>
+        <td>Active</td>
+        <td>01/01/2024 - 12/31/2027</td>
+      </tr>
+      <tr>
+        <td>Sienna Patel</td>
+        <td>Member</td>
+        <td>Board of Selectmen</td>
+        <td>Seat 2</td>
+        <td>Active</td>
+        <td>01/01/2024 - 12/31/2027</td>
+      </tr>
+      <tr>
+        <td>Noah Gallagher</td>
+        <td>Member</td>
+        <td>City Council</td>
+        <td>Seat 3</td>
+        <td>Active</td>
+        <td>01/01/2024 - 12/31/2027</td>
+      </tr>
+      <tr>
+        <td>Unmarked Person</td>
+        <td>Member</td>
+        <td></td>
+        <td>Seat 4</td>
+        <td>Active</td>
+        <td>01/01/2024 - 12/31/2027</td>
+      </tr>
+    </tbody>
+  </table>
+</body></html>
+`;
+
+describe('OnBoardGOV URLs, selection classification, and tenant registry', () => {
+  it('builds canonical URLs and loads all 118 active tenants', async () => {
+    expect(onboardgovMembersUrl('onboard.gahanna.gov')).toBe(
+      'https://onboard.gahanna.gov/board-members/',
+    );
+    expect(onboardgovBoardUrl('onboard.gahanna.gov', '4508')).toBe(
+      'https://onboard.gahanna.gov/board/4508',
+    );
+    expect(() => onboardgovBoardUrl('onboard.gahanna.gov', '../bad')).toThrow();
+
+    const tenants = await loadOnBoardGovTenants();
+    expect(tenants).toHaveLength(118);
+    expect(tenants.every((t) => t.host.includes('.') && t.memberRows > 0)).toBe(true);
+  });
+
+  it('distinguishes explicit Elected marks from appointing authorities including Board of Selectmen', () => {
+    expect(classifyOnBoardGovSelection('Elected')).toBe('elected');
+    expect(classifyOnBoardGovSelection('Elected Official')).toBe('elected');
+    expect(classifyOnBoardGovSelection('Elected by Voters')).toBe('elected');
+    expect(classifyOnBoardGovSelection('Board of Selectmen')).toBe('appointed');
+    expect(classifyOnBoardGovSelection('Select Board')).toBe('appointed');
+    expect(classifyOnBoardGovSelection('Mayor')).toBe('appointed');
+    expect(classifyOnBoardGovSelection('City Council')).toBe('appointed');
+    expect(classifyOnBoardGovSelection('Governor')).toBe('appointed');
+    expect(classifyOnBoardGovSelection('')).toBe('unknown');
+  });
+});
+
+describe('OnBoardGOV board HTML parser', () => {
+  it('preserves seat, ISO term dates, and explicit elected flag while filtering expired/future/staff/past/contact data', () => {
+    const parsed = parseOnBoardGovBoardHtml(ELECTED_COUNCIL_HTML, {
+      sourceUrl: 'https://onboard.gahanna.gov/board/101',
+      readOn: '2026-12-24',
+      unit: UNIT,
+    });
+
+    expect(parsed.boardName).toBe('City Council');
+    expect(parsed.droppedContact).toBe(0);
+    expect(parsed.skippedStaff).toBe(1);
+    expect(parsed.skippedExpired).toBe(1);
+    expect(parsed.skippedFuture).toBe(1);
+    expect(parsed.skippedVacant).toBe(1);
+    expect(parsed.skippedAppointed).toBe(1);
+
+    expect(
+      parsed.rows.map((r) => [
+        r.officeTitle,
+        r.bodyName,
+        r.holder?.full,
+        r.role,
+        r.seat,
+        r.termStart,
+        r.termEnd,
+        r.selection,
+      ]),
+    ).toEqual([
+      [
+        null,
+        'City Council',
+        'Maya Sterling',
+        'President',
+        'Ward 1',
+        '2024-01-02',
+        '2028-01-01',
+        'elected',
+      ],
+      [
+        null,
+        'City Council',
+        'Gideon Park',
+        null,
+        'At-Large',
+        '2026-01-02',
+        '2030-01-01',
+        'elected',
+      ],
+      ['Mayor', null, 'Audrey Castellano', null, null, '2024-01-02', '2028-01-01', 'elected'],
+    ]);
+    expectNoContactLeak(parsed.rows);
+  });
+
+  it('never returns appointed boards or unmarked rows as elected', () => {
+    const parsed = parseOnBoardGovBoardHtml(APPOINTED_BOARD_HTML, {
+      sourceUrl: 'https://onboard.gahanna.gov/board/202',
+      readOn: '2026-12-24',
+      unit: UNIT,
+    });
+    expect(parsed.rows).toEqual([]);
+    expect(parsed.skippedAppointed).toBe(4);
+  });
+});
+
+describe('OnBoardGOV index discovery and tenant reader', () => {
+  const INDEX_HTML = `
+    <html><body>
+      <table>
+        <thead><tr><th>Member</th><th>Board</th><th>Seat</th><th>Term</th></tr></thead>
+        <tbody>
+          <tr><td>Maya Sterling</td><td><a href="/board/101">City Council</a></td><td>Ward 1</td><td>01/02/2024 - 01/01/2028</td></tr>
+          <tr><td>Riley Mercer</td><td><a href="/board/202">Planning Commission</a></td><td>Seat 1</td><td>01/01/2024 - 12/31/2027</td></tr>
+        </tbody>
+      </table>
+    </body></html>
+  `;
+
+  it('discovers board links from /board-members/ without treating unmarked index rows as elected', () => {
+    const parsed = parseOnBoardGovMembersHtml(INDEX_HTML, {
+      sourceUrl: 'https://onboard.gahanna.gov/board-members/',
+      readOn: '2026-12-24',
+      unit: UNIT,
+    });
+    expect(parsed.boardLinks).toEqual([
+      { id: '101', name: 'City Council', url: 'https://onboard.gahanna.gov/board/101' },
+      { id: '202', name: 'Planning Commission', url: 'https://onboard.gahanna.gov/board/202' },
+    ]);
+    expect(parsed.rows).toEqual([]);
+    expect(parsed.skippedAppointed).toBe(2);
+  });
+
+  it('reads elected rows across a tenant via readOnBoardGovTenant and skips appointed boards', async () => {
+    const { ctx, requested } = mockContext({
+      'https://onboard.gahanna.gov/board-members/': INDEX_HTML,
+      'https://onboard.gahanna.gov/board/101': ELECTED_COUNCIL_HTML,
+      'https://onboard.gahanna.gov/board/202': APPOINTED_BOARD_HTML,
+    });
+
+    const tenantRead = await readOnBoardGovTenant(ctx, {
+      host: 'onboard.gahanna.gov',
+      unit: UNIT,
+    });
+    expect(requested).toEqual([
+      'https://onboard.gahanna.gov/board-members/',
+      'https://onboard.gahanna.gov/board/101',
+      'https://onboard.gahanna.gov/board/202',
+    ]);
+    expect(tenantRead.kind).toBe('ok');
+    if (tenantRead.kind === 'ok') {
+      expect(tenantRead.directory).toBe(ONBOARDGOV_KEY);
+      expect(tenantRead.rows).toHaveLength(3);
+      expect(tenantRead.rows.every((r) => r.selection === 'elected')).toBe(true);
+      expectNoContactLeak(tenantRead.rows);
+    }
+
+    const boardRead = await readOnBoardGovBoard(ctx, {
+      host: 'onboard.gahanna.gov',
+      boardId: '202',
+      unit: UNIT,
+    });
+    expect(boardRead.kind).toBe('format');
+  });
+});
