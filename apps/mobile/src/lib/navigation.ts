@@ -100,11 +100,11 @@ export function visitorMayStay(cls: RouteClass): boolean {
     case 'public':
     case 'auth':
     case 'record_page':
+    case 'unknown': // the not-found page, never sign-in (D-1088)
       return true;
     case 'onboarding':
     case 'session':
     case 'dev':
-    case 'unknown':
       return false;
     default: {
       const unplaced: never = cls;
@@ -224,10 +224,13 @@ const SIGNED_IN_TARGETS: Readonly<Record<NavItemId, Href>> = {
   profile: '/profile',
 };
 
+// D-1088: a visitor opens these; every other item asks for an account.
+const VISITOR_ITEMS: ReadonlySet<NavItemId> = new Set(['home', 'explore']);
+
 // AppShellProps.onNavigate
 export function navTargetFor(item: NavItemId, signedIn: boolean): Href {
   const target = SIGNED_IN_TARGETS[item];
-  return signedIn || item === 'home' ? target : signInHref(target);
+  return signedIn || VISITOR_ITEMS.has(item) ? target : signInHref(target);
 }
 
 // AppShellProps.onReselect

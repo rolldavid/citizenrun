@@ -38,7 +38,10 @@ const EXPECTED_IDS = [
   'anchor-top',
 ];
 
-type MapStyleKey = keyof typeof mapStyle;
+/** The keys of the plain numbers: a size of two sides is no layer's dimension. */
+type MapStyleKey = {
+  [K in keyof typeof mapStyle]: (typeof mapStyle)[K] extends number ? K : never;
+}[keyof typeof mapStyle];
 
 /**
  * Tokens whose every color is its own key name and whose every dimension is a distinct number, so
@@ -265,6 +268,9 @@ describe('base-style', () => {
       'cr-districts-county',
       'cr-districts-local',
       'cr-mask',
+      'cr-districts-special',
+      'cr-precincts',
+      'cr-labels',
     ]);
     expect(OVERLAY_SOURCE_ID).toBe('cr-overlay');
     expect(MAP_ANCHORS).toEqual(['anchor-fill', 'anchor-line', 'anchor-top']);

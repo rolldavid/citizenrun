@@ -64,7 +64,7 @@ const CITYWIDE_OFFICES = new Map<string, string>([
 
 /** Maps Long Beach citywide elected roles to canonical California municipal template titles. */
 export function caLongBeachOfficeTitle(unitName: string, role: string): string | null {
-  if (unitName !== 'Long Beach') return null;
+  if (unitName !== 'Long Beach' && unitName !== 'Long Beach city') return null;
   return CITYWIDE_OFFICES.get(role) ?? null;
 }
 

@@ -28,6 +28,7 @@ import {
   safeInternalPath,
   searchParamOf,
   shellModeFor,
+  signInHref,
   clearExploreOfficeParam,
   exploreMapHref,
   mapOfficeSlug,
@@ -163,12 +164,18 @@ describe('resolveGuard', () => {
     }
   });
 
+  it('explore opens for a visitor on every platform', () => {
+    for (const landingPageSupported of [false, true]) {
+      expect(guard({ path: '/explore', landingPageSupported })).toEqual(STAY);
+    }
+  });
+
   it('row 6 is unchanged', () => {
     for (const landingPageSupported of [false, true]) {
       expect(
-        guard({ path: '/explore', landingPageSupported }),
+        guard({ path: '/activity', landingPageSupported }),
         String(landingPageSupported),
-      ).toEqual(to('/sign-in?next=%2Fexplore'));
+      ).toEqual(to('/sign-in?next=%2Factivity'));
     }
   });
 
@@ -282,7 +289,9 @@ describe('the shell', () => {
       expect(navTargetFor(item, true), item).toBe(target);
       expect(tabRootFor(item), item).toBe(target);
       expect(navTargetFor(item, false), item).toBe(
-        item === 'home' ? '/' : `/sign-in?next=${encodeURIComponent(target)}`,
+        item === 'home' || item === 'explore'
+          ? target
+          : `/sign-in?next=${encodeURIComponent(target)}`,
       );
     }
     expect(navTargetFor('profile', false)).toBe('/sign-in?next=%2Fprofile');
@@ -312,7 +321,7 @@ describe('the record pages', () => {
       onboarding: false,
       session: false,
       dev: false,
-      unknown: false,
+      unknown: true,
     };
     for (const [cls, stays] of Object.entries(expected) as [RouteClass, boolean][]) {
       expect(visitorMayStay(cls), cls).toBe(stays);
@@ -436,10 +445,8 @@ describe('district links', () => {
     expect(exploreMapHref('two words&more')).toBe('/explore?view=map&office=two%20words%26more');
   });
   it('preserves only a validated district through sign-in', () => {
-    expect(guard({ path: href })).toEqual({
-      kind: 'redirect',
-      to: '/sign-in?next=' + encodeURIComponent(href),
-    });
+    expect(guard({ path: href })).toEqual(STAY);
+    expect(signInHref(href)).toBe('/sign-in?next=' + encodeURIComponent(href));
     expect(nextPathOf(href)).toBe(href);
     expect(nextPathOf(href + '&other=123')).toBe('/explore');
     expect(mapOfficeSlug(['zz-first', 'zz-other'])).toBe('zz-first');

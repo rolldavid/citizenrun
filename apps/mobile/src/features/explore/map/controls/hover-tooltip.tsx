@@ -10,6 +10,7 @@ import { Text } from '@/ui/components/text';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
 
+import { useLevelWord } from '../level-words';
 import type { HoverTarget } from '../use-map-controller';
 
 export type HoverTooltipProps = {
@@ -18,6 +19,8 @@ export type HoverTooltipProps = {
   point: ScreenPoint;
   /** The map's width, so the bubble opens toward the middle of it. */
   mapWidth: number;
+  /** The map's height, so the bubble stands over a pointer near the map's foot. */
+  mapHeight: number;
 };
 
 const BUBBLE: ViewStyle = {
@@ -29,21 +32,43 @@ const BUBBLE: ViewStyle = {
   zIndex: z.popover,
 };
 
-export function HoverTooltip({ target, point, mapWidth }: HoverTooltipProps): JSX.Element | null {
+export function HoverTooltip({
+  target,
+  point,
+  mapWidth,
+  mapHeight,
+}: HoverTooltipProps): JSX.Element | null {
   const theme = useTheme();
   const { t } = useTranslation(['explore']);
 
+  const wordOf = useLevelWord();
+
+  // The level's word comes first: the level is never told by the color of what is under the pointer alone.
   const text = ((): string | null => {
     switch (target.kind) {
-      case 'district':
-        // A district with no name, or with no count, says nothing: no value is made up.
-        return target.name === null || target.count === null
-          ? null
-          : t('explore:map.tooltipDistrict', { name: target.name, count: target.count });
+      case 'district': {
+        // A district with no name says nothing: no value is made up. A name alone has no count.
+        if (target.name === null) return null;
+        const words =
+          target.count === null
+            ? null
+            : target.own
+              ? t('explore:map.tooltipOwn', { name: target.name, count: target.count })
+              : t('explore:map.tooltipDistrict', { name: target.name, count: target.count });
+        if (target.level === null) return words;
+        const level = wordOf(target.level);
+        return words === null
+          ? t('explore:map.tooltipName', { level, name: target.name })
+          : t('explore:map.tooltipLevel', { level, text: words });
+      }
       case 'place':
-        return target.count === 1 && target.title !== null
-          ? target.title
-          : t('explore:map.tooltipOffices', { count: target.count });
+        return t('explore:map.tooltipLevel', {
+          level: wordOf(target.level),
+          text:
+            target.count === 1 && target.title !== null
+              ? target.title
+              : t('explore:map.tooltipOffices', { count: target.count }),
+        });
       case 'bubble':
         return t('explore:map.tooltipOffices', { count: target.count });
     }
@@ -54,6 +79,10 @@ export function HoverTooltip({ target, point, mapWidth }: HoverTooltipProps): JS
     point.x > mapWidth / 2
       ? { right: mapWidth - point.x + space.x2 }
       : { left: point.x + space.x2 };
+  const rise: ViewStyle =
+    point.y > mapHeight / 2
+      ? { bottom: mapHeight - point.y + space.x2 }
+      : { top: point.y + space.x2 };
 
   return (
     <View
@@ -62,7 +91,7 @@ export function HoverTooltip({ target, point, mapWidth }: HoverTooltipProps): JS
       aria-hidden={true}
       accessibilityElementsHidden={true}
       importantForAccessibility="no-hide-descendants"
-      style={[BUBBLE, side, { top: point.y + space.x2, backgroundColor: theme.color.inverseBg }]}
+      style={[BUBBLE, side, rise, { backgroundColor: theme.color.inverseBg }]}
     >
       <Text role="caption" tone="inverse">
         {text}

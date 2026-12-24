@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { takePendingAction } from '@/lib/pending-action';
 import type * as PublicPageDataModule from '@/lib/public-page-data';
 import { setSessionPresence } from '@/lib/session-state';
 import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
@@ -727,6 +728,11 @@ describe('usePostViewModel on a public page', () => {
     expect(nextOf(data.publicPage?.signUpHref ?? '')).toBe(`/p/${FIXTURE_POST_ID}`);
     // The footer's own onReady removes the hero, not the hook.
     expect(heroRemovals()).toBe(0);
+    act(() => {
+      data.composer.onAskToComment();
+    });
+    expect(takePendingAction()?.action).toEqual({ kind: 'comment', postId: FIXTURE_POST_ID });
+    expect(nextOf(routerCalls.at(-1)?.path ?? '')).toBe(`/p/${FIXTURE_POST_ID}`);
   });
 
   it('publicPage is null when signed in and in the phone apps', async () => {

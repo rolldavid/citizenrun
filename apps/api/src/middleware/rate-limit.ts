@@ -1,7 +1,7 @@
 import { getConnInfo } from '@hono/node-server/conninfo';
 import type { Context, MiddlewareHandler } from 'hono';
 import { ApiError } from '@citizenrun/shared';
-import { keyedHash } from '@citizenrun/shared/crypto';
+import { ipv6NetworkOf, keyedHash } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { RATE_LIMIT_POLICIES } from '../config/rate-limits.ts';
 import type { RateLimitPolicyName, RateLimitRule } from '../config/rate-limits.ts';
@@ -101,6 +101,12 @@ export function addressHashOf(ring: KeyRing, addr: string, now: Date): string {
   return keyedHash(ring, { kind: 'addr', addr, now });
 }
 
+/** The daily-salted keyed hash of the /48 an IPv6 address is in; null for any other address (D-1093). */
+export function networkHashOf(ring: KeyRing, addr: string, now: Date): string | null {
+  const network = ipv6NetworkOf(addr);
+  return network === null ? null : keyedHash(ring, { kind: 'network', network, now });
+}
+
 /**
  * The client address: the last comma-separated element of the `headerName` header when it is set
  * and present, else the socket's remote address, else `unknown`. Read here and nowhere else; it
@@ -124,14 +130,16 @@ export function clientAddress(c: Context, headerName: string | null): string {
   }
 }
 
-/** Puts the address hash on the context as `addrHash` for every request (D-441). */
+/**
+ * Puts the address hash on the context as `addrHash` for every request (D-441), and the hash of its
+ * IPv6 network as `networkHash`.
+ */
 export function addressHash(deps: Deps): MiddlewareHandler<RouterEnv> {
   return async (c, next) => {
     const now = deps.clock.now();
-    c.set(
-      'addrHash',
-      addressHashOf(deps.keyRing, clientAddress(c, deps.env.CLIENT_IP_HEADER), now),
-    );
+    const address = clientAddress(c, deps.env.CLIENT_IP_HEADER);
+    c.set('addrHash', addressHashOf(deps.keyRing, address, now));
+    c.set('networkHash', networkHashOf(deps.keyRing, address, now));
     await next();
   };
 }

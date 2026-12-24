@@ -8,13 +8,15 @@ import type {
   SearchResult,
   UserSummary,
 } from '@citizenrun/shared';
-import type { ListExploreParams, ListOfficesParams } from '@citizenrun/shared/api';
+import type { ListExploreParams } from '@citizenrun/shared/api';
 
 import type { OfficeToggles, RunOffice } from '@/features/office';
+import type { PendingAction } from '@/lib/pending-action';
 import type { OfficeEntry, Paged, PersonEntry, UserEntry } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
 import { buildUserEntry } from '@/lib/view-models/user-href';
 
+import type { ExploreListParams } from '../data/use-zip-explore';
 import type { MapLevel } from '../map/layers';
 import type { MapCameraRequest, MapSelection, OfficeMapProps } from '../map/office-map.types';
 
@@ -69,8 +71,8 @@ export function officeListParams(
   selectedIssueId: string | null,
   viewerIssueIds: readonly string[],
   limit: number,
-): ListOfficesParams {
-  const params: ListOfficesParams = { sort: filters.sort };
+): ExploreListParams {
+  const params: ExploreListParams = { sort: filters.sort };
   if (filters.scope !== null) params.scope = filters.scope;
   // A chosen issue, else "My issues": the viewer's own.
   const issues = selectedIssueId === null ? viewerIssueIds : [selectedIssueId];
@@ -271,30 +273,76 @@ export function highlightOf(office: OfficeSummary | null): OfficeMapProps['highl
     case 'county':
     case 'state':
     case 'federal':
-      return { tileId, level };
     case 'special':
-      return null;
+      return { tileId, level };
   }
 }
 
 /** The sheet's head: the selection's name and the numbers the screen words. */
 export function sheetPlaceOf(
   selection: MapSelection,
-  issueMode: boolean,
   listTotal: number | null,
   loadedCount: number,
   hoveredIndex: number | null,
+  filtered = false,
 ): ExploreMapSheet['place'] {
-  const issueCount = issueMode && selection.kind === 'place' ? selection.issueOfficeCount : null;
+  // A pin under a filter counts the offices that pass it.
+  const matching = selection.kind === 'place' ? selection.matchCount : null;
+  // Under a filter the tile's own count is of every office: the list's total is the one that holds.
+  const whole = filtered ? null : selection.officeCount;
   return {
     name: selection.kind === 'district' ? selection.name : null,
     officeCount: selection.officeCount,
     position: hoveredIndex === null ? 1 : hoveredIndex + 1,
-    of: issueCount ?? selection.officeCount ?? listTotal ?? loadedCount,
+    of: matching ?? whole ?? listTotal ?? loadedCount,
   };
 }
 
 /** One office with its link and its action row. */
+/**
+ * An office for a visitor: each action asks for an account, and is finished on Explore after it
+ * (D-1088).
+ */
+export function visitorEntryOf(
+  office: OfficeSummary,
+  ask: (action: PendingAction) => void,
+): OfficeEntry {
+  const target = { officeId: office.id, slug: office.slug };
+  return {
+    office,
+    href: `/office/${office.slug}`,
+    itemKey: `office:${office.id}`,
+    actions: {
+      ...runStateFor(office, true),
+      following: false,
+      bookmarked: false,
+      onRun: () => {
+        ask({ kind: 'run', ...target });
+      },
+      onToggleFollow: () => {
+        ask({ kind: 'follow_office', ...target });
+      },
+      onToggleBookmark: () => {
+        ask({ kind: 'bookmark_office', ...target });
+      },
+    },
+  };
+}
+
+/** A visitor with no ZIP code has no districts and no state, so those two scopes fall back to the nation. */
+export function filtersForVisitor(filters: ExploreFilters, hasZip: boolean): ExploreFilters {
+  return hasZip || filters.scope === null || filters.scope === 'nation'
+    ? filters
+    : { ...filters, scope: null };
+}
+
+const ZIP_IN_PROGRESS = /^[0-9]{1,5}(-[0-9]{0,4})?$/;
+
+/** Whether a typed text is a ZIP code or the start of one, which never goes into a search (D-1088). */
+export function isZipText(text: string): boolean {
+  return ZIP_IN_PROGRESS.test(text);
+}
+
 export function officeEntryOf(
   office: OfficeSummary,
   toggles: OfficeToggles,

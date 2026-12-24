@@ -100,6 +100,8 @@ const SET = [
   'near',
   'pin',
   'globe',
+  'expand',
+  'collapse',
   'calendar',
   'clock',
   'coins',
@@ -182,8 +184,8 @@ describe('Icon', () => {
     expect(GROUND).toEqual({ inverse: 'inverseBg' });
   });
 
-  it("the set is exactly C-Icon's 69 names", () => {
-    expect(SET).toHaveLength(69);
+  it("the set is exactly C-Icon's 71 names", () => {
+    expect(SET).toHaveLength(71);
     expect(Object.keys(ICONS)).toEqual([...SET]);
     expect(ICON_NAMES).toEqual([...SET]);
   });

@@ -105,13 +105,19 @@ test('sign in returns a visitor to the district', async ({ page, context }, test
   const officeSlug = seedFacts().officeWithDeadline;
   await page.goto(`/office/${officeSlug}`);
   await page.getByTestId(office.miniMap).click();
-  await expect
-    .poll(() => new URL(page.url()).searchParams.get('next'))
-    .toBe(`/explore?view=map&office=${officeSlug}`);
+  // D-1088: a visitor sees the district; no account is asked for.
+  await selected(page, officeSlug);
+  const district = `/explore?view=map&office=${officeSlug}`;
+  expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(district);
+  // The link Explore gives a visitor there, which names the district to come back to.
+  await page.goto(`/sign-in?next=${encodeURIComponent(district)}`);
   await page.getByTestId(auth.emailOption).click();
   await page.getByTestId(auth.emailField).fill(email);
   await page.getByTestId(auth.emailContinue).click();
   await expect(page.getByTestId(auth.codeField)).toBeVisible();
   await page.getByTestId(auth.codeField).fill(await readCode(page.request, email));
   await selected(page, officeSlug);
+  expect((await page.request.get('/v1/me', { headers: { 'X-OS-Client': 'web' } })).status()).toBe(
+    200,
+  );
 });

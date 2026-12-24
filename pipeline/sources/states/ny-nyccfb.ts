@@ -30,6 +30,7 @@ import { parse } from 'csv-parse';
 import { IsoDateSchema, looksLikePersonName, looksPersonal } from '@citizenrun/shared';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
+import { readStageMeta } from '../../lib/runner.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { AmountFormatError, parseCents } from '../../money/amounts.ts';
 import type { CategoryResult, ContributorHash } from '../../money/categories/classify.ts';
@@ -45,6 +46,7 @@ import {
 import { STATE_MONEY_FIRST_YEAR } from '../../money/state/scope.ts';
 import type {
   AdapterReport,
+  CategoryCents,
   ContributorCategory,
   StateAdapterEntry,
   StateAdapterProfile,
@@ -742,18 +744,26 @@ export function nycFilerOf(seen: NycFilerSeen): StateFiler | null {
 // ---------------------------------------------------------------------------------------------
 // The adapter
 
+export type NycFileValidator = {
+  readonly etag?: string | null;
+  readonly lastModified?: string | null;
+};
+
 export type NycAdapterDeps = {
   readonly sources?: () => Promise<readonly SourceEntry[]>;
   /** The run's classifier pass; one that classifies nothing when absent. */
   readonly classifier?: StateClassifier;
+  /** Optional HTTP validators keyed by file URL for conditional requests. */
+  readonly previous?: Readonly<Record<string, NycFileValidator>>;
 };
 
 type NycCfbAdapter = StateMoneyAdapter & { report(): AdapterReport };
 
-/** Per election, the rows a window yields and the second sources offered. */
+/** Per election, the rows a window yields, per-filer individual cents and the second sources offered. */
 type ElectionRows = {
   readonly named: StateContributionRow[];
   readonly individuals: StateContributionRow[];
+  readonly filerCategoryCents: ReadonlyMap<string, CategoryCents>;
   readonly summaries: StateSummaryRow[];
 };
 
@@ -789,6 +799,7 @@ export function makeNyNyccfbAdapter(deps: NycAdapterDeps = {}): NycCfbAdapter {
   const loadRegister = deps.sources ?? (() => loadSources());
   const classifier = deps.classifier ?? unclassifiedStateClassifier();
   const tally = new CategoryCentsTally();
+  const talliedFilers = new Set<string>();
   const dropped: Record<string, number> = {};
   const editions = new Map<string, Edition>();
   let rowsRead = 0;
@@ -812,17 +823,33 @@ export function makeNyNyccfbAdapter(deps: NycAdapterDeps = {}): NycCfbAdapter {
     };
   };
 
-  /** Streams one answer through the fetcher; any answer but a stream ends the run's read. */
+  /** Streams one answer through the fetcher; returns 'not_modified' when conditional validators match. */
   const stream = async (
     ctx: RunContext,
     datasetId: string,
     url: string,
     maxBytes: number,
     consume: (body: Readable) => Promise<void>,
-  ): Promise<void> => {
+    conditional?: NycFileValidator | null,
+  ): Promise<'streamed' | 'not_modified'> => {
     requests += 1;
     const result = await ctx.fetcher.stream(
-      { url, class: 'dataset', state: NYC_STATE_CODE, maxBytes },
+      {
+        url,
+        class: 'dataset',
+        state: NYC_STATE_CODE,
+        maxBytes,
+        ...(conditional !== undefined &&
+        conditional !== null &&
+        ((conditional.etag ?? null) !== null || (conditional.lastModified ?? null) !== null)
+          ? {
+              conditional: {
+                etag: conditional.etag ?? null,
+                lastModified: conditional.lastModified ?? null,
+              },
+            }
+          : {}),
+      },
       async (body, meta) => {
         // The files are read by election, ascending: the latest election's file is the edition.
         editions.set(datasetId, { edition: headerDate(meta.lastModified) ?? ctx.today, url });
@@ -832,13 +859,14 @@ export function makeNyNyccfbAdapter(deps: NycAdapterDeps = {}): NycCfbAdapter {
     );
     switch (result.kind) {
       case 'streamed':
-        return;
+        return 'streamed';
+      case 'not_modified':
+        ctx.log.info('ny_nyccfb.unchanged', { dataset: datasetId, reason: 'not_modified' });
+        return 'not_modified';
       case 'challenge':
         throw new NycSourceRefused(datasetId, 'challenge');
       case 'disallowed':
         throw new NycSourceRefused(datasetId, result.reason);
-      case 'not_modified':
-        throw new NycFetchFailed('not_modified');
       case 'error':
         throw new NycFetchFailed(result.reason);
     }
@@ -888,10 +916,30 @@ export function makeNyNyccfbAdapter(deps: NycAdapterDeps = {}): NycCfbAdapter {
           'the library page links no contributions file',
         );
       }
+      const priorMeta =
+        deps.previous === undefined
+          ? await readStageMeta(ctx.bucket, 's07-money-state', NYC_SCOPE)
+          : null;
+      const validatorFor = (datasetId: string, url: string): NycFileValidator | null => {
+        const explicit = deps.previous?.[url];
+        if (explicit !== undefined) {
+          return explicit;
+        }
+        const stored = priorMeta?.datasets[datasetId];
+        if (
+          stored !== undefined &&
+          stored.source_url === url &&
+          IsoDateSchema.safeParse(stored.edition).success
+        ) {
+          return { lastModified: new Date(`${stored.edition}T00:00:00.000Z`).toUTCString() };
+        }
+        return null;
+      };
       const seen = new Map<string, NycFilerSeen>();
       const filerTallies = new Map<string, FilerTally>();
       const named = new Map<number, StateContributionRow[]>();
       const sums = new Map<number, IndividualSums>();
+      const filerTallyByElection = new Map<number, Map<string, CategoryCentsTally>>();
       const unattributed = new Set<number>();
       const counts: CsvCounts = { malformed: 0, csvErrors: 0 };
       const filerSeen = (filerId: string, election: number): NycFilerSeen => {
@@ -916,128 +964,155 @@ export function makeNyNyccfbAdapter(deps: NycAdapterDeps = {}): NycCfbAdapter {
         let rows = 0;
         if (file.summary !== null && cleared.summary) {
           const summaryUrl = file.summary;
-          await stream(ctx, NYC_SUMMARY_ID, summaryUrl, NYC_SUMMARY_MAX_BYTES, async (body) => {
+          await stream(
+            ctx,
+            NYC_SUMMARY_ID,
+            summaryUrl,
+            NYC_SUMMARY_MAX_BYTES,
+            async (body) => {
+              let cols: Columns | null = null;
+              const missing = await readNycCsv(
+                body,
+                counts,
+                (header) => {
+                  cols = columnsOf(header, NYC_SUMMARY_COLUMNS);
+                  return cols.missing;
+                },
+                (record) => {
+                  if (cols === null) return;
+                  const analysis = parseNycAnalysis(record, cols);
+                  if (analysis === null || analysis.election !== file.year) {
+                    bump(dropped, 'summary_invalid');
+                    return;
+                  }
+                  filerSeen(analysis.filerId, analysis.election).analysis = analysis;
+                },
+              );
+              if (missing !== null) {
+                throw new NycFieldsChanged(NYC_SUMMARY_ID, missing);
+              }
+            },
+            validatorFor(NYC_SUMMARY_ID, summaryUrl),
+          );
+        }
+        await stream(
+          ctx,
+          NYC_CONTRIBUTIONS_ID,
+          file.contributions,
+          NYC_MAX_BYTES,
+          async (body) => {
             let cols: Columns | null = null;
+            let reader: NycReader | null = null;
             const missing = await readNycCsv(
               body,
               counts,
               (header) => {
-                cols = columnsOf(header, NYC_SUMMARY_COLUMNS);
+                cols = columnsOf(header, NYC_CONTRIBUTION_COLUMNS);
+                const present = new Set(header);
+                reader = {
+                  classifier,
+                  count:
+                    countColumnReadable(NYC_COUNT_COLUMNS.name, present, recorded) &&
+                    countColumnReadable(NYC_COUNT_COLUMNS.zip, present, recorded),
+                  text:
+                    textColumnReadable(NYC_TEXT_COLUMNS.employer, present, recorded) &&
+                    textColumnReadable(NYC_TEXT_COLUMNS.occupation, present, recorded),
+                };
                 return cols.missing;
               },
               (record) => {
-                if (cols === null) return;
-                const analysis = parseNycAnalysis(record, cols);
-                if (analysis === null || analysis.election !== file.year) {
-                  bump(dropped, 'summary_invalid');
+                if (cols === null || reader === null) {
                   return;
                 }
-                filerSeen(analysis.filerId, analysis.election).analysis = analysis;
-              },
-            );
-            if (missing !== null) {
-              throw new NycFieldsChanged(NYC_SUMMARY_ID, missing);
-            }
-          });
-        }
-        await stream(ctx, NYC_CONTRIBUTIONS_ID, file.contributions, NYC_MAX_BYTES, async (body) => {
-          let cols: Columns | null = null;
-          let reader: NycReader | null = null;
-          const missing = await readNycCsv(
-            body,
-            counts,
-            (header) => {
-              cols = columnsOf(header, NYC_CONTRIBUTION_COLUMNS);
-              const present = new Set(header);
-              reader = {
-                classifier,
-                count:
-                  countColumnReadable(NYC_COUNT_COLUMNS.name, present, recorded) &&
-                  countColumnReadable(NYC_COUNT_COLUMNS.zip, present, recorded),
-                text:
-                  textColumnReadable(NYC_TEXT_COLUMNS.employer, present, recorded) &&
-                  textColumnReadable(NYC_TEXT_COLUMNS.occupation, present, recorded),
-              };
-              return cols.missing;
-            },
-            (record) => {
-              if (cols === null || reader === null) {
-                return;
-              }
-              rows += 1;
-              const outcome = parseNycRow(record, cols, reader);
-              if (outcome.kind === 'drop') {
-                bump(dropped, outcome.reason);
-                if (outcome.withholds) {
-                  if (outcome.filerId === null) unattributed.add(file.year);
-                  else tallyOf(outcome.filerId).withheld = true;
+                rows += 1;
+                const outcome = parseNycRow(record, cols, reader);
+                if (outcome.kind === 'drop') {
+                  bump(dropped, outcome.reason);
+                  if (outcome.withholds) {
+                    if (outcome.filerId === null) unattributed.add(file.year);
+                    else tallyOf(outcome.filerId).withheld = true;
+                  }
+                  return;
                 }
-                return;
-              }
-              const { filer } = outcome;
-              if (filer.election !== file.year) {
-                // A row of another election than the file's is no row of this election.
-                bump(dropped, 'election_mismatch');
-                tallyOf(filer.filerId).withheld = true;
-                return;
-              }
-              const filerRecord = filerSeen(filer.filerId, filer.election);
-              filerRecord.names.set(
-                filer.candidateName,
-                (filerRecord.names.get(filer.candidateName) ?? 0) + 1,
-              );
-              filerRecord.offices.set(
-                filer.officeCode,
-                (filerRecord.offices.get(filer.officeCode) ?? 0) + 1,
-              );
-              const filerTally = tallyOf(filer.filerId);
-              filerTally.statements.add(filer.statement);
-              if (filerTally.first === null || outcome.date < filerTally.first) {
-                filerTally.first = outcome.date;
-              }
-              if (filerTally.last === null || outcome.date > filerTally.last) {
-                filerTally.last = outcome.date;
-              }
-              if (outcome.kind === 'named') {
-                if (outcome.organisationName === null) {
-                  bump(dropped, 'entity_unnamed');
+                const { filer } = outcome;
+                if (filer.election !== file.year) {
+                  // A row of another election than the file's is no row of this election.
+                  bump(dropped, 'election_mismatch');
+                  tallyOf(filer.filerId).withheld = true;
+                  return;
                 }
-                const listed = named.get(filer.election) ?? [];
-                listed.push({
+                const filerRecord = filerSeen(filer.filerId, filer.election);
+                filerRecord.names.set(
+                  filer.candidateName,
+                  (filerRecord.names.get(filer.candidateName) ?? 0) + 1,
+                );
+                filerRecord.offices.set(
+                  filer.officeCode,
+                  (filerRecord.offices.get(filer.officeCode) ?? 0) + 1,
+                );
+                const filerTally = tallyOf(filer.filerId);
+                filerTally.statements.add(filer.statement);
+                if (filerTally.first === null || outcome.date < filerTally.first) {
+                  filerTally.first = outcome.date;
+                }
+                if (filerTally.last === null || outcome.date > filerTally.last) {
+                  filerTally.last = outcome.date;
+                }
+                if (outcome.kind === 'named') {
+                  if (outcome.organisationName === null) {
+                    bump(dropped, 'entity_unnamed');
+                  }
+                  const listed = named.get(filer.election) ?? [];
+                  listed.push({
+                    filerId: filer.filerId,
+                    reportId: outcome.reportId,
+                    date: outcome.date,
+                    amountCents: outcome.amountCents,
+                    contributorClass: outcome.contributorClass,
+                    organisationName: outcome.organisationName,
+                    industryKey: outcome.industryKey,
+                    contributorsCapped: null,
+                  });
+                  named.set(filer.election, listed);
+                  return;
+                }
+                let sum = sums.get(filer.election);
+                if (sum === undefined) {
+                  sum = new IndividualSums(new CategoryCentsTally(), byteOrder);
+                  sums.set(filer.election, sum);
+                }
+                sum.add({
                   filerId: filer.filerId,
+                  contributorClass: outcome.contributorClass,
                   reportId: outcome.reportId,
                   date: outcome.date,
                   amountCents: outcome.amountCents,
-                  contributorClass: outcome.contributorClass,
-                  organisationName: outcome.organisationName,
-                  industryKey: outcome.industryKey,
-                  contributorsCapped: null,
+                  category: outcome.category,
+                  classified: outcome.classified,
+                  contributor: outcome.contributor,
+                  counted: outcome.counted,
                 });
-                named.set(filer.election, listed);
-                return;
-              }
-              let sum = sums.get(filer.election);
-              if (sum === undefined) {
-                sum = new IndividualSums(tally, byteOrder);
-                sums.set(filer.election, sum);
-              }
-              sum.add({
-                filerId: filer.filerId,
-                contributorClass: outcome.contributorClass,
-                reportId: outcome.reportId,
-                date: outcome.date,
-                amountCents: outcome.amountCents,
-                category: outcome.category,
-                classified: outcome.classified,
-                contributor: outcome.contributor,
-                counted: outcome.counted,
-              });
-            },
-          );
-          if (missing !== null) {
-            throw new NycFieldsChanged(NYC_CONTRIBUTIONS_ID, missing);
-          }
-        });
+                if (outcome.classified) {
+                  let byFiler = filerTallyByElection.get(filer.election);
+                  if (byFiler === undefined) {
+                    byFiler = new Map();
+                    filerTallyByElection.set(filer.election, byFiler);
+                  }
+                  let filerCents = byFiler.get(filer.filerId);
+                  if (filerCents === undefined) {
+                    filerCents = new CategoryCentsTally();
+                    byFiler.set(filer.filerId, filerCents);
+                  }
+                  filerCents.add(outcome.category, outcome.amountCents);
+                }
+              },
+            );
+            if (missing !== null) {
+              throw new NycFieldsChanged(NYC_CONTRIBUTIONS_ID, missing);
+            }
+          },
+          validatorFor(NYC_CONTRIBUTIONS_ID, file.contributions),
+        );
         rowsRead += rows;
         ctx.log.info('ny_nyccfb.pass', {
           dataset: NYC_CONTRIBUTIONS_ID,
@@ -1069,9 +1144,16 @@ export function makeNyNyccfbAdapter(deps: NycAdapterDeps = {}): NycCfbAdapter {
           bump(dropped, 'office_not_covered');
           return false;
         };
+        const filerCategoryCents = new Map<string, CategoryCents>();
+        for (const [filerId, filerTally] of filerTallyByElection.get(year) ?? []) {
+          if (listed.has(filerId)) {
+            filerCategoryCents.set(filerId, filerTally.snapshot());
+          }
+        }
         elections.set(year, {
           named: (named.get(year) ?? []).filter(keep),
           individuals: (sums.get(year)?.rows() ?? []).filter(keep),
+          filerCategoryCents,
           summaries: [],
         });
       }
@@ -1145,6 +1227,16 @@ export function makeNyNyccfbAdapter(deps: NycAdapterDeps = {}): NycCfbAdapter {
         return;
       }
       const wanted = new Set(window.filerIds);
+      for (const filerId of wanted) {
+        const key = `${String(window.cycle)}|${filerId}`;
+        if (talliedFilers.has(key)) continue;
+        talliedFilers.add(key);
+        const cents = rows.filerCategoryCents.get(filerId);
+        if (cents === undefined) continue;
+        if (cents.rule !== 0) tally.add({ code: 'r', method: 'rule' }, cents.rule);
+        if (cents.model !== 0) tally.add({ code: 'm', method: 'model' }, cents.model);
+        if (cents.none !== 0) tally.add({ code: null, method: null }, cents.none);
+      }
       yield* rows.named.filter((row) => wanted.has(row.filerId));
       yield* rows.individuals.filter((row) => wanted.has(row.filerId));
     },

@@ -433,6 +433,10 @@ export function placeMember(
   }
   const wanted = placementKey(member.seat);
   if (wanted === null) return { listed: 'seat_unknown' };
+  const explicitAtLargeSeat = /\bat[- ]large\b/i.test(member.seat) && wanted.id !== 'at-large';
+  const explicitAtLargePosition =
+    explicitAtLargeSeat &&
+    (AT_LARGE_POSITION_KINDS.has(wanted.kind) || wanted.kind === '' || wanted.kind === wanted.id);
   let found =
     wanted.id === 'at-large'
       ? bodyOffices.filter((o) => {
@@ -441,8 +445,30 @@ export function placeMember(
         })
       : bodyOffices.filter((o) => {
           const lbl = effectiveOfficeLabel(o);
-          return lbl !== null && placementKey(lbl)?.id === wanted.id;
+          if (lbl === null) return false;
+          const parsed = placementKey(lbl);
+          if (parsed?.id !== wanted.id) return false;
+          // An explicit numbered/lettered at-large seat (`At-Large Group 1`, `At-Large 1`,
+          // `At-Large A`) must never collide with a numbered geographic subdivision (`District 1`, `Ward 2`).
+          if (
+            explicitAtLargePosition &&
+            !/\bat[- ]large\b/i.test(lbl) &&
+            !AT_LARGE_POSITION_KINDS.has(parsed.kind)
+          ) {
+            return false;
+          }
+          return true;
         });
+
+  if (explicitAtLargePosition && found.length === 0) {
+    const pooledAtLarge = bodyOffices.filter((o) => {
+      const lbl = effectiveOfficeLabel(o);
+      return o.seats > 1 && (lbl === null || seatKey(lbl) === 'at-large');
+    });
+    if (pooledAtLarge.length === 1 && pooledAtLarge[0] !== undefined) {
+      return { slug: pooledAtLarge[0].slug, seat: member.seat };
+    }
+  }
 
   // Single-letter Roman numerals (`I`, `V`, `X`) match numeric seats (`1`, `5`, `10`) ONLY when
   // the body has zero lettered offices (so lettered seats `District A..I` can never collide with

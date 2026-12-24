@@ -27,6 +27,7 @@ import {
   IndividualSums,
   NO_CATEGORY,
   organisationProposal,
+  safeOrganisationName,
   textColumnReadable,
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
@@ -962,7 +963,7 @@ export function parseContributionPage(
       continue;
     }
     if (isOrganisationClass(key.contributorClass)) {
-      const organisationName = text(row, 'flng_ent_name');
+      const organisationName = safeOrganisationName(text(row, 'flng_ent_name'));
       named.push({
         ...key,
         date,

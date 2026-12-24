@@ -83,4 +83,27 @@ describe('the home page names the unit', () => {
       namesUnit(page('Fixture School District #42', null), 'Fixture School District No. 4'),
     ).toBe(false);
   });
+
+  it('rejects parked and gambling-hijacked pages even when their title echoes the unit name', () => {
+    expect(
+      namesUnit(
+        page(
+          'Big Sandy Fire Protection District - This domain is for sale',
+          'Buy this domain today',
+          'Inquire about this domain at HugeDomains.com.',
+        ),
+        'Big Sandy Fire Protection District',
+      ),
+    ).toBe(false);
+    expect(
+      namesUnit(
+        page(
+          'Big Sandy Fire Protection District | Situs Slot Gacor',
+          'Link Alternatif',
+          'Daftar slot online bonus new member.',
+        ),
+        'Big Sandy Fire Protection District',
+      ),
+    ).toBe(false);
+  });
 });

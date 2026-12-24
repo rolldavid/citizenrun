@@ -1,4 +1,5 @@
-// MAP-selected-pin: the selected place, drawn one size up in place of its pin, with the cased ring.
+// MAP-selected-pin: the selected place, drawn one size up in place of its pin, in its level's color
+// and with the cased ring.
 // It has no target of its own: the place stays in the pins' hit layer.
 import { OfficeGlyphSvg, illustrationFor } from '@citizenrun/cards';
 import type { MapThemeTokens } from '@citizenrun/shared';
@@ -13,6 +14,7 @@ import { motion, useFade, useSpringScale } from '@/ui/motion';
 import type { AnimatedStyle } from '@/ui/motion';
 import { mapStyle, size } from '@/ui/tokens';
 
+import type { MapLevelTokens } from '../level-tokens';
 import type { MapSelection } from '../office-map.types';
 
 export type PlaceSelection = Extract<MapSelection, { kind: 'place' }>;
@@ -20,6 +22,7 @@ export type PlaceSelection = Extract<MapSelection, { kind: 'place' }>;
 export type SelectedPinMarkerProps = {
   selection: PlaceSelection;
   tokens: MapThemeTokens;
+  levels: MapLevelTokens;
   /** From useSelectedPinMotion, which the map calls whether or not a place is selected. */
   motionStyle: AnimatedStyle;
 };
@@ -33,8 +36,6 @@ export function selectedPinSizes(bucket: PlaceSelection['sizeBucket']): {
   replaced: number;
 } {
   switch (bucket) {
-    case 'small':
-      return { marker: size.pin.medium, replaced: size.pin.small };
     case 'medium':
       return { marker: size.pin.large, replaced: size.pin.medium };
     case 'large':
@@ -72,6 +73,7 @@ export function useSelectedPinMotion(
 export function SelectedPinMarker({
   selection,
   tokens,
+  levels,
   motionStyle,
 }: SelectedPinMarkerProps): JSX.Element {
   const { marker } = selectedPinSizes(selection.sizeBucket);
@@ -106,10 +108,10 @@ export function SelectedPinMarker({
             cy={centre}
             r={marker / 2 + dims.pinKeyline / 2}
             fill="none"
-            stroke={tokens.pinKeyline}
+            stroke={levels.pinKeyline}
             strokeWidth={dims.pinKeyline}
           />
-          <Circle cx={centre} cy={centre} r={marker / 2} fill={tokens.pinBg} />
+          <Circle cx={centre} cy={centre} r={marker / 2} fill={levels.color[selection.level]} />
         </Svg>
       </View>
       {/* In a view of its own: on the web a bare drawing paints under the positioned disc before it. */}
@@ -117,7 +119,7 @@ export function SelectedPinMarker({
         <OfficeGlyphSvg
           id={illustrationFor(selection.topType)}
           size={marker * tokens.pin.glyphShare}
-          fill={tokens.pinGlyph}
+          fill={levels.pinGlyph}
         />
       </View>
     </Animated.View>

@@ -281,7 +281,8 @@ describe('Popover', () => {
     draw({ ...STATES.belowStart, onClose });
     const backdrop = screen.getByTestId(`${STATES.belowStart.testID}-backdrop`);
     fireEvent.click(backdrop);
-    expect(onClose).toHaveBeenCalledTimes(1);
+    // The caller's function is given nothing: the press event stays with the backdrop.
+    expect(onClose.mock.calls).toEqual([[]]);
     // The window behind the surface: all of it, with no fill, and no stop for the keyboard.
     expect(backdrop.style.position).toBe('absolute');
     expect(backdrop.style.backgroundColor).toBe('');

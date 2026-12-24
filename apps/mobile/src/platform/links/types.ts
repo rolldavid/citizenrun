@@ -50,6 +50,13 @@ export type ViewTransitionRequest = {
   timing: { moveMs: number; fadeMs: number; easing: readonly [number, number, number, number] };
 };
 export type ViewTransitionOutcome = 'transitioned' | 'unsupported' | 'skipped';
+/** One step through the browser's history, offered before the router hears of it. */
+export type HistoryStep = {
+  /** The path the page's address shows now, after the step. */
+  pathname: string;
+  /** Lets the router hear of the step. A listener that held the step calls it, once. */
+  proceed: () => void;
+};
 
 export interface Links {
   // PM-links
@@ -106,4 +113,9 @@ export interface Links {
    *  View Transitions; 'skipped' when the browser skipped or aborted it (the update has still run). Phones: runs update
    *  and answers 'unsupported'. Never rejects. */
   readonly runViewTransition: (request: ViewTransitionRequest) => Promise<ViewTransitionOutcome>;
+  /** Web: `listener` hears each step through the browser's history (Back, Forward) before the router does, and
+   *  answers true to hold it: the router then hears of the step when the listener calls `proceed`. A step the
+   *  browser drew itself, as a swipe between pages, is not offered. The returned function removes the listener.
+   *  Phones: never calls the listener and returns a function that does nothing. */
+  readonly subscribeHistoryStep: (listener: (step: HistoryStep) => boolean) => Unsubscribe;
 }

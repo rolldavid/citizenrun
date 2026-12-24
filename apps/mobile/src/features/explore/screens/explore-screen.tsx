@@ -15,6 +15,7 @@ import { Text } from '@/ui/components/text';
 import { Screen } from '@/ui/components/screen';
 import { useFocusOnMount } from '@/ui/focus';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useShortcut } from '@/ui/shortcuts';
 import { radius, size, space, rule } from '@/ui/tokens';
 
 import { ExploreChipRow, ExploreSortChips } from '../components/explore-chip-row';
@@ -27,9 +28,14 @@ import { ExploreSearchResults } from '../components/explore-search-results';
 import { ExploreSearchField, ExploreSearchRow } from '../components/explore-search-row';
 import type { ExploreFieldState } from '../components/explore-search-row';
 import { EXPLORE_TEST_IDS } from '../components/explore-test-ids';
-import { errorSentence, presentFilterButtonLabel } from '../components/present-explore';
+import {
+  errorSentence,
+  presentFilterButtonLabel,
+  presentScopeSentence,
+} from '../components/present-explore';
 import { useExploreT } from '../components/use-explore-t';
 import { useSearchFieldFocus } from '../components/use-search-field-focus';
+import { useWideMap } from '../components/wide-map-session';
 import type { OfficeMapHandle } from '../map/office-map.types';
 import type { ExploreViewModel } from '../view-models/explore.types';
 import { useExploreViewModel } from '../view-models/use-explore-view-model';
@@ -49,6 +55,8 @@ type ReadyProps = {
 
 type LayoutProps = {
   vm: ReadyExplore;
+  /** Explore is the screen in front. */
+  screenFocused: boolean;
   mapRef: RefObject<OfficeMapHandle | null>;
   field: ExploreFieldState;
   headingRef: RefObject<TextInstance | null>;
@@ -81,6 +89,13 @@ const PANES: ViewStyle = {
   paddingVertical: space.x4,
 };
 const PANES_ALONE: ViewStyle = { justifyContent: 'center' };
+// What a screen reader reads and the eye does not: one point, cut.
+const UNSEEN: ViewStyle = {
+  position: 'absolute',
+  width: rule.hairline,
+  height: rule.hairline,
+  overflow: 'hidden',
+};
 const MIN_GRID = 2 * size.canvasMinCell + space.x2;
 const MIN_MAP = size.filterPanel;
 const RESULTS: ViewStyle = { width: size.exploreResults, flexShrink: 1, minWidth: MIN_GRID };
@@ -132,6 +147,7 @@ function NarrowLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.
             stale={vm.stale}
             ctx={ctx}
             sheet="over"
+            wide={null}
           />
         </View>
       </>
@@ -185,12 +201,43 @@ function NarrowLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.
 }
 
 /** A desktop: the top row, then the results column beside the map. */
-function WideLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.Element {
+function WideLayout({
+  vm,
+  screenFocused,
+  mapRef,
+  field,
+  headingRef,
+  ctx,
+}: LayoutProps): JSX.Element {
   const { t } = useExploreT();
   const layout = useBreakpoint();
   const { data } = vm;
   const { search, map } = data;
   const mapShown = map.status !== 'unsupported';
+  // The wide map (D-1087): the list is hidden and the map fills its place. Search still needs the
+  // column, so it comes back while search is open.
+  const [wideChosen, setWide] = useWideMap();
+  const wide = wideChosen && mapShown && !search.active;
+  const { sheet } = map;
+  // Escape closes what is open first (an overlay holds the key while it is open): then the
+  // selected place, then the wide map.
+  useShortcut(
+    {
+      key: 'Escape',
+      description: sheet !== null ? t('explore:map.showWholeMap') : t('explore:map.wideOff'),
+      handler: () => {
+        if (sheet === null) {
+          setWide(false);
+          return;
+        }
+        sheet.onClose();
+        // The panel over the wide map is gone: the keys go back to the map it lay on.
+        if (wide) mapRef.current?.focusCanvas?.();
+      },
+    },
+    // The filter panel beside the list is closed by the key first, on its own.
+    screenFocused && mapShown && !data.filtersOpen && (sheet !== null || wide),
+  );
   // Leave room for both grid cells and the map controls even at the first desktop width.
   const dialogFilters =
     mapShown &&
@@ -249,7 +296,16 @@ function WideLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.El
         </View>
         <View style={[PANES, mapShown ? null : PANES_ALONE]}>
           <ExploreFilters data={data} dialog={dialogFilters} />
-          <View style={mapShown ? RESULTS : RESULTS_ALONE}>{results}</View>
+          {wide ? (
+            // The list is hidden, and its heading with it: the screen keeps a heading to read.
+            <View style={UNSEEN} pointerEvents="none">
+              <Text role="heading" heading={1} ref={headingRef}>
+                {presentScopeSentence(data, t)}
+              </Text>
+            </View>
+          ) : (
+            <View style={mapShown ? RESULTS : RESULTS_ALONE}>{results}</View>
+          )}
           {mapShown ? (
             <View style={MAP_PANEL}>
               <ExploreMapPane
@@ -258,7 +314,13 @@ function WideLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.El
                 selectedIssueId={data.selectedIssueId}
                 stale={vm.stale}
                 ctx={ctx}
-                sheet="beside"
+                sheet={wide ? 'side' : 'beside'}
+                wide={{
+                  on: wide,
+                  onToggle: () => {
+                    setWide(!wide);
+                  },
+                }}
               />
             </View>
           ) : null}
@@ -314,18 +376,20 @@ function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyProps): JS
   const Layout = layout.breakpoint === 'expanded' ? WideLayout : NarrowLayout;
   return (
     <>
-      <Layout vm={vm} mapRef={mapRef} field={field} headingRef={headingRef} ctx={ctx} />
+      <Layout
+        vm={vm}
+        screenFocused={screenFocused}
+        mapRef={mapRef}
+        field={field}
+        headingRef={headingRef}
+        ctx={ctx}
+      />
       <View
         role="status"
         testID="explore.map-cleared"
         aria-live="polite"
         pointerEvents="none"
-        style={{
-          position: 'absolute',
-          width: rule.hairline,
-          height: rule.hairline,
-          overflow: 'hidden',
-        }}
+        style={UNSEEN}
       >
         {seq > 0 ? (
           <Text key={seq} role="caption">

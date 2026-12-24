@@ -36,6 +36,7 @@ const SAMPLES = {
   model_rejected: { name: 'feed_engage', version: '20270104-aaaaaaa', reason: 'parity_failed' },
   push_credentials: {},
   cost_projection: { line: 'storage', value: 700_000_000_000, projected: 1050, threshold: 1000 },
+  visitor_reading_high: { reading: 'list', value: 250_000, usual: 40_000, threshold: 200_000 },
   legal_hold_expiring: { holdId: '0190a3c4-0000-7000-8000-000000000001' },
   moderation_digest: {
     reports: 0,

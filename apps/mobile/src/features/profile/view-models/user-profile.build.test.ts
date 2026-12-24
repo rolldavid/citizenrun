@@ -21,7 +21,8 @@ const PROFILE: UserProfile = fixtureUserProfile();
 function handlers(overrides: Partial<UserProfileHandlers> = {}): UserProfileHandlers {
   return {
     toggleFollow: noop,
-    signIn: noop,
+    askToFollow: noop,
+    askToMessage: noop,
     onUnblock: noop,
     share: noop,
     shareMenu: fixtureShareMenu(),
@@ -114,15 +115,22 @@ describe('buildUserProfile', () => {
     expect(data.onToggleFollow).not.toBeNull();
   });
 
-  it('only share to a visitor, and Follow leads to sign-in', () => {
-    const signIn = vi.fn();
+  it('only share to a visitor, and Follow and Message ask for an account', () => {
+    const askToFollow = vi.fn();
+    const askToMessage = vi.fn();
     const toggleFollow = vi.fn<UserProfileHandlers['toggleFollow']>();
-    const data = build({ viewerId: null, handlers: handlers({ signIn, toggleFollow }) });
+    const data = build({
+      viewerId: null,
+      handlers: handlers({ askToFollow, askToMessage, toggleFollow }),
+    });
     expect(data.menu.onShare).not.toBeNull();
     expect(data.menu.onReport).toBeNull();
     expect(data.menu.onBlock).toBeNull();
     data.onToggleFollow?.();
-    expect(signIn).toHaveBeenCalledTimes(1);
+    expect(askToFollow).toHaveBeenCalledTimes(1);
+    data.onAskToMessage?.();
+    expect(askToMessage).toHaveBeenCalledTimes(1);
+    expect(build({ viewerId: VIEWER_ID }).onAskToMessage).toBeNull();
     expect(toggleFollow).not.toHaveBeenCalled();
   });
 

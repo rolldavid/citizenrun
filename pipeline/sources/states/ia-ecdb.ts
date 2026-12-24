@@ -39,6 +39,7 @@ import {
   NO_CATEGORY,
   countColumnReadable,
   organisationProposal,
+  safeOrganisationName,
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
 import type {
@@ -728,7 +729,9 @@ export function parseIaRow(
       counted: reader.count,
     };
   }
-  const organisationName = organisation === null ? null : oneSpace(organisation);
+  const organisationName = safeOrganisationName(
+    organisation === null ? null : oneSpace(organisation),
+  );
   return {
     kind: 'named',
     row: {

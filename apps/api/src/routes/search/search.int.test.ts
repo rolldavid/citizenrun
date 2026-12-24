@@ -146,7 +146,7 @@ describe('GET /v1/search', () => {
 
   it('envelope on every error', async () => {
     await expectEnvelope(await get({ q: '' }), 'invalid_request');
-    await expectEnvelope(await get({ q: 'rates' }, null), 'unauthenticated');
+    await expectEnvelope(await get({ q: 'rates', type: 'user' }, null), 'unauthenticated');
     // A second viewer whose minute is already spent.
     const spent = await insertUser(testApp.deps.db);
     const windowStart = new Date(Math.floor(T0.getTime() / MINUTE_MS) * MINUTE_MS);
@@ -161,8 +161,8 @@ describe('GET /v1/search', () => {
     await expectEnvelope(await get({ q: 'rates' }, spentAuth), 'rate_limited');
   });
 
-  it('requires a session', async () => {
-    await expectEnvelope(await get({ q: 'rates' }, null), 'unauthenticated');
+  it('a session that is not valid, and a visitor searching accounts, are 401', async () => {
+    await expectEnvelope(await get({ q: 'rates', type: 'user' }, null), 'unauthenticated');
     await expectEnvelope(
       await get({ q: 'rates' }, { kind: 'bearer', token: 'A'.repeat(43) }),
       'unauthenticated',
@@ -199,8 +199,14 @@ describe('GET /v1/search', () => {
     expect(testApp.statementCount()).toBe(forOne);
   });
 
-  it('logged out is refused', async () => {
-    await expectEnvelope(await get({ q: 'Who sets my electric rates?' }, null), 'unauthenticated');
+  it('a visitor finds the offices, and the search is not logged (D-1088)', async () => {
+    const response = await get({ q: 'Who sets my electric rates?' }, null);
+    expect(response.status).toBe(200);
+    const result = SearchResultSchema.parse(await response.json());
+    expect(result.intent).toBe('power');
+    expect(result.items.length).toBeGreaterThan(0);
+    expect(result.items.every((item) => item.kind !== 'user')).toBe(true);
+    expect(result.searchId).toBeNull();
     expect(await searchLogCount()).toBe(0);
   });
 

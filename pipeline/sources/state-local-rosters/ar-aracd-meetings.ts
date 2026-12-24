@@ -40,7 +40,7 @@ function normalizeDistrictName(raw: string): {
   readonly name: string;
   readonly county: string | null;
 } {
-  const cleaned = words(raw);
+  const cleaned = words(raw).replace(/\bMisissippi\b/giu, 'Mississippi');
   const withoutSuffix = cleaned.replace(/\s+Conservation\s+District$/iu, '');
   const countyMatch = /^(.+?)\s+County$/iu.exec(withoutSuffix);
   const name = /\bConservation\s+District$/iu.test(cleaned)

@@ -222,6 +222,7 @@ describe('the queue registry', () => {
       'field-reports.export': ['stately', 300, 3600, 600, null],
       'score.offices': ['stately', 300, 3600, 7200, 60],
       'tiles.prewarm': ['stately', 300, 3600, 7200, 60],
+      'places.overlaps': ['stately', 300, 3600, 7200, 60],
       'notify.event': ['standard', 10, 600, 600, 60],
       'notify.push': ['standard', 30, 900, 300, null],
       'notify.push-receipts': ['standard', 300, 1800, 300, null],

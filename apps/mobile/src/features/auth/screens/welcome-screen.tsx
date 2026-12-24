@@ -10,9 +10,9 @@ import { useWelcomeViewModel } from '@/features/auth/view-models/use-welcome-vie
 import type { WelcomeViewModel } from '@/features/auth/view-models/welcome.types';
 import { head } from '@/platform/head';
 import { Hero } from '@/ui/components/hero';
+import { Lockup } from '@/ui/components/lockup';
 import { Screen } from '@/ui/components/screen';
 import { StickyFooter } from '@/ui/components/sticky-footer';
-import { Wordmark } from '@/ui/components/wordmark';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
@@ -53,7 +53,7 @@ export function WelcomeScreenView({ vm }: { vm: WelcomeViewModel }): JSX.Element
     >
       <View style={bleed}>
         <Hero
-          mark={<Wordmark variant="wordmark" capHeight={size.wordmarkCap.splash} tone="onHero" />}
+          mark={<Lockup form="full" capHeight={size.wordmarkCap.splash} />}
           title={t('auth:welcome.title')}
           // On a tight layout the heading steps down a size (PC6B-14); the hero grows with it.
           titleRole={tight ? 'title' : 'display'}

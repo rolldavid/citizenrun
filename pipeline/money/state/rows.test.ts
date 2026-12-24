@@ -30,7 +30,13 @@ import {
   withReviewedCategories,
 } from './rows.ts';
 import type { ClassifiedRow } from './rows.ts';
-import { CategoryCentsTally, IndividualSums, contributorHasher } from './rows-individuals.ts';
+import {
+  CategoryCentsTally,
+  IndividualSums,
+  contributorHasher,
+  organisationProposal,
+  safeOrganisationName,
+} from './rows-individuals.ts';
 import type { IndividualPart } from './rows-individuals.ts';
 import type {
   StateAdapterProfile,
@@ -860,5 +866,36 @@ describe('the totals check sums (D-944)', () => {
       totals_agreement: 'no_second_source',
     });
     expect(totalsCheckFields(null, { cents: 1, url }).totals_agreement).toBe('no_second_source');
+  });
+});
+
+describe('safeOrganisationName and organisationProposal', () => {
+  it('withholds person-shaped names and personal contact strings without calling the classifier', () => {
+    const seen: string[] = [];
+    const classifier = {
+      classify: (input: { kind: string; name?: string }) => {
+        if (input.name !== undefined) seen.push(input.name);
+        return { code: 'naics-52', method: 'rule' as const };
+      },
+      hash: contributorHasher(),
+    };
+    for (const withheld of [
+      null,
+      '',
+      '   ',
+      'SMITH, JANE',
+      'O’NEIL, J. R.',
+      '123 Main St',
+      'P.O. Box 42',
+      '555-234-5678',
+      'person@fixture.example',
+    ]) {
+      expect(safeOrganisationName(withheld)).toBeNull();
+      expect(organisationProposal(classifier, withheld, 50_000)).toBeNull();
+    }
+    expect(seen).toEqual([]);
+    expect(safeOrganisationName('SMITH, JANE PAC')).toBe('SMITH, JANE PAC');
+    expect(organisationProposal(classifier, 'SMITH, JANE PAC', 50_000)).toBe('naics-52');
+    expect(seen).toEqual(['SMITH, JANE PAC']);
   });
 });

@@ -5,20 +5,36 @@ import {
   PREWARM_ZOOMS,
   districtBandForZoom,
   districtTileSql,
+  dropGoneSpecialShapes,
+  labelTileSql,
   maskBandForZoom,
   maskTileSql,
   maskUnionFillSql,
   officeTileSql,
+  refreshDistrictLabels,
+  refreshDistrictOfficeCounts,
+  refreshPlaceLabels,
+  refreshSpecialShapes,
   selectCoveredDistrictTiles,
+  selectCoveredLabelTiles,
   selectCoveredOfficeTiles,
+  selectCoveredSpecialTiles,
   selectCoveredStates,
+  selectTileFilterKeys,
   selectTileIssueIds,
+  specialTileSql,
   tileObjectKey,
   tileVersionFromId,
   tileVersionPrefix,
 } from '@citizenrun/db';
-import type { DistrictLevel, TileLayer } from '@citizenrun/db';
-import { MAP_LEGEND, coverageAreas, maskStatesFor, newId } from '@citizenrun/shared';
+import type { CensusPlace, DistrictLevel, TileLayer } from '@citizenrun/db';
+import {
+  MAP_LEGEND,
+  coverageAreas,
+  localDateTimeIn,
+  maskStatesFor,
+  newId,
+} from '@citizenrun/shared';
 import type { MapArea, MapLegend } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -31,6 +47,7 @@ import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { createBuildStats } from './build-stats.ts';
 import type { BuildStats } from './build-stats.ts';
+import { censusPlaces } from './census-places.ts';
 import { coveredMaskTiles, layersAtZoom } from './prewarm-plan.ts';
 
 // J-tiles.prewarm (D-055, D-204 rules 6 to 8, D-480, D-548): builds every covered tile of the
@@ -46,10 +63,14 @@ export type TilesPrewarmOptions = {
   zooms?: readonly number[];
   /** Replaces a tile's build statement (tests); by default the builder its tile route uses. */
   buildSql?: (layer: TileLayer, z: number, tile: { x: number; y: number }) => SQL;
+  /** Replaces the places with no government of their own (tests). */
+  places?: readonly CensusPlace[];
 };
 
 // Tiles between two heartbeats (J-tiles.prewarm step 2).
 const TOUCH_EVERY_TILES = 100;
+// Special districts' shapes stored per statement.
+const SHAPES_PER_STATEMENT = 2000;
 
 const gzip = promisify(gzipCallback);
 
@@ -107,8 +128,14 @@ async function coveredTiles(
   if (layer === 'mask') {
     return coveredMaskTiles(inputs.areas, z);
   }
+  if (layer === 'labels') {
+    return selectCoveredLabelTiles(ctx.db, { z });
+  }
+  if (layer === 'districts-special' || layer === 'precincts') {
+    return selectCoveredSpecialTiles(ctx.db, { z, precinct: layer === 'precincts' });
+  }
   const level = DISTRICT_LEVEL_OF[layer];
-  const band = districtBandForZoom(z);
+  const band = districtBandForZoom(z, level);
   if (level === undefined || band === null) {
     throw new RangeError('A district layer needs a level and a band.');
   }
@@ -128,8 +155,14 @@ function tileStatement(layer: TileLayer, z: number, tile: TileAt, inputs: RunInp
     }
     return maskTileSql({ z, x, y, band, version: inputs.version, states: inputs.maskStates });
   }
+  if (layer === 'labels') {
+    return labelTileSql({ z, x, y });
+  }
+  if (layer === 'districts-special' || layer === 'precincts') {
+    return specialTileSql({ z, x, y, precinct: layer === 'precincts', issues: inputs.issues });
+  }
   const level = DISTRICT_LEVEL_OF[layer];
-  const band = districtBandForZoom(z);
+  const band = districtBandForZoom(z, level);
   if (level === undefined || band === null) {
     throw new RangeError('A district layer needs a level and a band.');
   }
@@ -204,6 +237,38 @@ async function walkTiles(
   }
 }
 
+/** Brings the labels, the special shapes and the filter counts up to the data, then keeps the version's filter keys (D-1087). */
+async function refreshDerived(
+  ctx: JobContext,
+  version: string,
+  issues: readonly string[],
+  states: readonly string[],
+  places: readonly CensusPlace[],
+): Promise<void> {
+  await refreshDistrictLabels(ctx.db);
+  await ctx.touch();
+  await refreshPlaceLabels(ctx.db, places);
+  await ctx.touch();
+  await dropGoneSpecialShapes(ctx.db);
+  while ((await refreshSpecialShapes(ctx.db, SHAPES_PER_STATEMENT)) > 0) {
+    if (ctx.signal.aborted) {
+      throw new RetryableJobError('shutdown');
+    }
+    await ctx.touch();
+  }
+  // The earliest date anywhere in the country, so no open deadline is left out.
+  const today = localDateTimeIn('Pacific/Pago_Pago', ctx.now()).date;
+  for (const state of states) {
+    await refreshDistrictOfficeCounts(ctx.db, { state, issues, today });
+    await ctx.touch();
+  }
+  const keys = await selectTileFilterKeys(ctx.db, issues);
+  // index: tile_versions_version_key
+  await ctx.db.execute(
+    sql`update tile_versions set filter_keys = ${JSON.stringify(keys)}::jsonb where version = ${version}`,
+  );
+}
+
 /** Deletes a version's stored mask unions, with its prefix (D-929). */
 async function deleteMaskUnions(ctx: JobContext, version: string): Promise<void> {
   // index: tile_mask_unions_pkey (version prefix)
@@ -270,7 +335,9 @@ export function createTilesPrewarmJob(
       const started = performance.now();
       const { id, version } = await startVersion(ctx);
       const issues = await selectTileIssueIds(ctx.db);
-      const areas = coverageAreas(await selectCoveredStates(ctx.db));
+      const states = await selectCoveredStates(ctx.db);
+      await refreshDerived(ctx, version, issues, states, options.places ?? censusPlaces());
+      const areas = coverageAreas(states);
       const inputs: RunInputs = {
         version,
         issues,
@@ -288,6 +355,8 @@ export function createTilesPrewarmJob(
         await retireTiles(ctx, tileVersionPrefix(old));
         await deleteMaskUnions(ctx, old);
       }
+      // The offices of a place follow the same data; a null id is a run already queued.
+      await ctx.enqueue('places.overlaps', {});
       ctx.log.info('tiles.prewarm.done', {
         version,
         reason: payload.reason,
