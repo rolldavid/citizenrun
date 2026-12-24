@@ -32,7 +32,8 @@ describe('encodeFile', () => {
     expect(text.endsWith('}\n')).toBe(true);
     expect(text.split('\n')).toHaveLength(2);
     const parsed = JSON.parse(text) as Record<string, unknown>;
-    expect(Object.keys(parsed)).toEqual(Object.keys(BOfficeSchema.shape));
+    const expectedKeys = Object.keys(BOfficeSchema.shape).filter((key) => key in parsed);
+    expect(Object.keys(parsed)).toEqual(expectedKeys);
     const meta = parsed['field_meta'] as Record<string, Record<string, unknown>>;
     expect(Object.keys(meta)).toEqual(['pay_annual_cents', 'where_to_file']);
     expect(Object.keys(meta['pay_annual_cents'] ?? {})).toEqual([

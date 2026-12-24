@@ -10,6 +10,8 @@ import {
   RefIdSchema,
   SourceKeySchema,
   SlugSchema,
+  isSeatCountKnown,
+  openingKnown,
 } from '@citizenrun/shared';
 import type { BundleFileName } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -158,6 +160,7 @@ const officeSchema = z.object({
   electorate: z.number().nullish(),
   meeting_times: z.array(z.string()).nullish(),
   placeholder: z.boolean(),
+  seat_count_known: z.boolean().optional(),
   seats: z.int().positive(),
   body_page_url: z.string().nullable().optional(),
   pay_kind: z.string().nullable(),
@@ -208,6 +211,7 @@ type Office = {
   type: string;
   unit: string;
   placeholder: boolean;
+  seatCountKnown: boolean;
   seats: number;
   page: boolean;
   paid: boolean;
@@ -363,6 +367,7 @@ export async function scanOffices(
         (o.electorate != null ? bit('electorate') : 0) |
         (o.meeting_times?.length ? bit('meetings') : 0),
       placeholder: o.placeholder,
+      seatCountKnown: isSeatCountKnown(o),
       seats: o.seats,
       page: Boolean(o.body_page_url),
       paid:
@@ -463,8 +468,7 @@ export async function scanOffices(
     office.attributes |= bit('track');
     if (!close || close < today || close > date) continue;
     // Never join fees, deadlines, or destinations across alternative filing paths.
-    const timelyCited =
-      t.opens_on && t.opens_on <= close && (t.source_url?.trim() || t.rule_citation?.trim());
+    const timelyCited = openingKnown(t) && (t.source_url?.trim() || t.rule_citation?.trim());
     const destination = timelyCited && t.where_to_file?.trim();
     const basics = Boolean(destination && !office.placeholder && office.eligibility);
     const threshold = t.fee_cents !== null || t.signatures !== null;
@@ -505,10 +509,10 @@ export async function scanOffices(
       ? 0
       : o.attributes |
         bit('nonPlaceholder') |
-        bit('sized') |
+        (o.seatCountKnown ? bit('sized') : 0) |
         (headcount > 0 ? bit('withHolder') : 0) |
         (independent.has(slug) ? bit('nonResultHolder') : 0) |
-        (headcount === o.seats ? bit('headcountAgrees') : 0) |
+        (o.seatCountKnown && headcount === o.seats ? bit('headcountAgrees') : 0) |
         (headcount > 0 && o.paid ? bit('holderAndPay') : 0) |
         (o.closing && headcount > 0 ? bit('nearHolder') : 0) |
         (supported ? bit('sourcedRoster') : 0) |

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { eachZone } from '../testing/zones.ts';
-import { filingWindowState } from './filing-window.ts';
+import {
+  NOT_SET_POLLING_LOOKBACK_DAYS,
+  effectiveOpeningDate,
+  filingWindowState,
+  openingKnown,
+} from './filing-window.ts';
 import type { FilingWindowInput, FilingWindowState } from './filing-window.ts';
 
 const NEW_YORK_TRACK: FilingWindowInput = {
@@ -133,5 +138,53 @@ describe('filingWindowState', () => {
         closedDaysAgo: 0,
       });
     });
+  });
+});
+
+describe('openingKnown and effectiveOpeningDate', () => {
+  it('treats opening_basis not_set_by_law as known without inventing an opening date', () => {
+    expect(openingKnown({ opens_on: null, closes_on: '2027-01-22' })).toBe(false);
+    expect(
+      openingKnown({
+        opens_on: null,
+        closes_on: '2027-01-22',
+        opening_basis: 'not_set_by_law',
+      }),
+    ).toBe(true);
+    expect(openingKnown({ opens_on: '2027-01-01', closes_on: '2027-01-22' })).toBe(true);
+    expect(openingKnown({ opens_on: '2027-01-25', closes_on: '2027-01-22' })).toBe(false);
+  });
+
+  it('computes internal polling opening date from opens_on, petition_opens, or lookback fallback', () => {
+    expect(
+      effectiveOpeningDate({
+        opens_on: '2027-01-05',
+        closes_on: '2027-01-22',
+        opening_basis: 'date',
+      }),
+    ).toBe('2027-01-05');
+    expect(
+      effectiveOpeningDate({
+        opens_on: null,
+        closes_on: '2027-01-22',
+        petition_opens: '2026-11-15',
+        opening_basis: 'not_set_by_law',
+      }),
+    ).toBe('2026-11-15');
+    expect(NOT_SET_POLLING_LOOKBACK_DAYS).toBe(120);
+    expect(
+      effectiveOpeningDate({
+        opens_on: null,
+        closes_on: '2027-01-22',
+        petition_opens: null,
+        opening_basis: 'not_set_by_law',
+      }),
+    ).toBe('2026-09-24');
+    expect(
+      effectiveOpeningDate({
+        opens_on: null,
+        closes_on: '2027-01-22',
+      }),
+    ).toBeNull();
   });
 });

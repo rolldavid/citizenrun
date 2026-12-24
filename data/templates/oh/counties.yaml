@@ -49,6 +49,31 @@ government_types:
           quote: 'Thereafter such officers shall hold office for the term of four years and until their successors are elected and qualified.'
           citation: 'R.C. 305.01'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'per_seat'
+            seats:
+              - seat_label: 'Seat 1'
+                start:
+                  month: 1
+                  day: 1
+                  nth_weekday: null
+                  year_offset: 1
+              - seat_label: 'Seat 2'
+                start:
+                  month: 1
+                  day: 2
+                  nth_weekday: null
+                  year_offset: 1
+              - seat_label: 'Seat 3'
+                start:
+                  month: 1
+                  day: 3
+                  nth_weekday: null
+                  year_offset: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-305.01'
+          quote: 'to take office on the first day of January following'
+          citation: 'R.C. 305.01'
         schedule: 'oh_general'
         track_set: 'oh_partisan'
         partisan:

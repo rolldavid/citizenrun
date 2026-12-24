@@ -6,7 +6,7 @@
 import { gunzipSync } from 'node:zlib';
 import { CONTEST_FIELDS, EXTRACTION_FIELDS } from '@citizenrun/ai';
 import type { ExtractionField } from '@citizenrun/ai';
-import { BFilingTrackSchema } from '@citizenrun/shared';
+import { BFilingTrackSchema, effectiveOpeningDate } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { recentFailures, registeredRotation, saveFailures } from '../crawlers/body-rotation.ts';
 import { discoverSite, fetchPage, refusalOf, refusalReason } from '../crawlers/discover.ts';
@@ -99,13 +99,15 @@ export async function openWindowStates(ctx: RunContext): Promise<ReadonlySet<str
     const tracks =
       (await loadStageRows(ctx, 's05-deadlines', state, 'filing_tracks', BFilingTrackSchema)) ?? [];
     if (
-      tracks.some(
-        (track) =>
-          track.opens_on !== null &&
+      tracks.some((track) => {
+        const opensOn = effectiveOpeningDate(track);
+        return (
+          opensOn !== null &&
           track.closes_on !== null &&
-          track.opens_on <= ctx.today &&
-          ctx.today <= track.closes_on,
-      )
+          opensOn <= ctx.today &&
+          ctx.today <= track.closes_on
+        );
+      })
     ) {
       open.add(state);
     }

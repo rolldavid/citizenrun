@@ -275,7 +275,9 @@ describe('Nevada counties fragment', () => {
     expect(
       offices.every(
         (o) =>
-          o.term_start?.value.month === 1 &&
+          o.term_start !== null &&
+          !('kind' in o.term_start.value) &&
+          o.term_start.value.month === 1 &&
           o.term_start.value.nth_weekday?.n === 1 &&
           o.term_start.value.nth_weekday.weekday === 'mon' &&
           o.term_start.value.year_offset === 1,

@@ -695,11 +695,11 @@ describe('Florida statute pass, county', () => {
   });
 
   it('terms start as the law says', () => {
-    // Constitutional county row officers take office on the first Tuesday after the first Monday
-    // in January (s. 100.041(4)); first Tuesday of January is exact through 2037. Non-charter
-    // county commissioners (47 counties) start on the second Tuesday following the November
+    // Non-charter county commissioners (47 counties) start on the second Tuesday following the
     // general election (s. 100.041(2)(a), F.S.); the 19 non-Miami-Dade charter counties remain
     // null because s. 100.041(2)(b) permits a charter ordinance to set another date.
+    // Constitutional row officers start on the first Tuesday after the first Monday in January
+    // (s. 100.041(4) and s. 98.015(1)), which is Jan 8 in 2041 (not Jan 1) and Jan 2 in 2029.
     const rowOfficers = new Set([
       'clerk-of-the-circuit-court',
       'sheriff',
@@ -708,12 +708,6 @@ describe('Florida statute pass, county', () => {
       'property-appraiser',
       'miami-dade-property-appraiser',
     ]);
-    const firstTuesdayJan = {
-      month: 1,
-      day: null,
-      nth_weekday: { n: 1, weekday: 'tue' as const },
-      year_offset: 1,
-    };
     const nonCharterCommissioners = new Set([
       'county-commissioner-district-1',
       'county-commissioner-district-2',
@@ -721,34 +715,46 @@ describe('Florida statute pass, county', () => {
       'county-commissioner-district-4',
       'county-commissioner-district-5',
     ]);
-    const thirdTuesdayNov = {
-      month: 11,
-      day: null,
-      nth_weekday: { n: 3, weekday: 'tue' as const },
-      year_offset: 0,
+    const secondTuesdayAfter = {
+      kind: 'days_after_election' as const,
+      days: null,
+      nth_weekday: { n: 2, weekday: 'tue' as const },
+    };
+    const firstTueAfterFirstMonJan = {
+      kind: 'on_or_after' as const,
+      month: 1,
+      from_day: 2,
+      weekday: 'tue' as const,
+      year_offset: 1,
     };
     expect(own).toHaveLength(70);
     for (const entry of own) {
-      if (rowOfficers.has(entry.key)) {
-        expect(entry.term_start?.value, entry.key).toEqual(firstTuesdayJan);
-        expect(entry.term_start?.citation, entry.key).toBe('s. 100.041(4), F.S.');
-      } else if (nonCharterCommissioners.has(entry.key)) {
-        expect(entry.term_start?.value, entry.key).toEqual(thirdTuesdayNov);
+      if (nonCharterCommissioners.has(entry.key)) {
+        expect(entry.term_start?.value, entry.key).toEqual(secondTuesdayAfter);
         expect(entry.term_start?.citation, entry.key).toBe('s. 100.041(2)(a), F.S.');
+        if (entry.term_start) {
+          expect(
+            termStartDate(entry.term_start.value, 2026, { electionDate: '2026-11-03' }),
+            entry.key,
+          ).toBe('2026-11-17');
+        }
+      } else if (rowOfficers.has(entry.key)) {
+        expect(entry.term_start?.value, entry.key).toEqual(firstTueAfterFirstMonJan);
+        expect(entry.term_start?.citation, entry.key).toBe(
+          entry.key === 'supervisor-of-elections' ? 's. 98.015(1), F.S.' : 's. 100.041(4), F.S.',
+        );
+        if (entry.term_start) {
+          expect(termStartDate(entry.term_start.value, 2040), entry.key).toBe('2041-01-08');
+          expect(termStartDate(entry.term_start.value, 2028), entry.key).toBe('2029-01-02');
+        }
       } else {
         expect(entry.term_start, entry.key).toBeNull();
       }
     }
     expect(mergedEntry('county-commissioner-district-2').term_start?.value).toEqual(
-      thirdTuesdayNov,
+      secondTuesdayAfter,
     );
     expect(mergedEntry('county-commissioner-charter-district-2').term_start).toBeNull();
-    expect(termStartDate(thirdTuesdayNov, 2026)).toBe('2026-11-17');
     expect(mergedEntry('miami-dade-mayor').term_start).toBeNull();
-    expect(mergedEntry('sheriff').term_start?.value).toEqual(firstTuesdayJan);
-    // The nearest rule the shape holds matches 2029 (January 2) and diverges after the 2040
-    // election (January 1 vs January 8, 2041).
-    expect(termStartDate(firstTuesdayJan, 2028)).toBe('2029-01-02');
-    expect(termStartDate(firstTuesdayJan, 2040)).toBe('2041-01-01');
   });
 });

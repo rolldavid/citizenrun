@@ -243,6 +243,60 @@ describe('officePay', () => {
     expect(out.counts['pay_conflict']).toBe(1);
   });
 
+  it('a statutory floor (pay_min) is never pay, and pay below the floor is dropped with a conflict', () => {
+    const floorRow = statuteRow({
+      key: 'zz-council-floor',
+      pay_min: {
+        amount_cents: 1_000_000,
+        period: 'year',
+        annual_floor_cents: 1_000_000,
+        source_url: STATUTE_URL,
+        quote: 'Fixture text: minimum annual salary is $10,000.',
+        citation: 'ZZ Code § 201',
+      },
+      grounded: { pay_min: GROUNDED },
+    });
+    const floorOnly = run({ register: [], statute: [floorRow] });
+    expect(floorOnly.columns).toMatchObject({
+      pay_kind: null,
+      pay_amount_cents: null,
+      pay_period: null,
+      pay_annual_cents: null,
+      pay_min_cents: 1_000_000,
+      pay_min_period: 'year',
+      pay_min_annual_cents: 1_000_000,
+    });
+    expect(floorOnly.meta['pay_min_cents']).toMatchObject({
+      source_url: STATUTE_URL,
+      confidence: 'medium',
+    });
+    expect(floorOnly.counts['pay_min_known']).toBe(1);
+
+    // Register pay ($7,200/yr) below the $10,000/yr statutory floor is dropped with a conflict row.
+    const belowFloor = run({ register: [registerRow()], statute: [floorRow] });
+    expect(belowFloor.columns).toMatchObject({
+      pay_kind: null,
+      pay_amount_cents: null,
+      pay_annual_cents: null,
+      pay_min_cents: 1_000_000,
+    });
+    expect(belowFloor.counts['pay_below_min']).toBe(1);
+    expect(belowFloor.conflicts).toHaveLength(1);
+    expect(belowFloor.conflicts[0]?.field).toBe('pay_min_cents');
+
+    // Register pay ($12,000/yr) at or above the floor is kept alongside pay_min.
+    const aboveFloor = run({
+      register: [registerRow({ pay: { kind: 'salary', amount_cents: 100_000, period: 'month' } })],
+      statute: [floorRow],
+    });
+    expect(aboveFloor.columns).toMatchObject({
+      pay_amount_cents: 100_000,
+      pay_annual_cents: 1_200_000,
+      pay_min_cents: 1_000_000,
+    });
+    expect(aboveFloor.conflicts).toEqual([]);
+  });
+
   it('monthly against yearly', () => {
     const out = run({
       register: [registerRow({ pay: { kind: 'salary', amount_cents: 50_000, period: 'month' } })],

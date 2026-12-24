@@ -54,6 +54,12 @@ const ROWS: readonly {
     expected: 'opens_not_known',
   },
   {
+    name: 'a track whose opening is not set by law is open before closing',
+    window: { ...CHICAGO_TRACK, openingBasis: 'not_set_by_law' },
+    now: '2027-08-03T12:00:00Z',
+    expected: 'open',
+  },
+  {
     name: 'an open window with a known opening date (fixture row 7 with opensOn) is open',
     window: { ...CHICAGO_TRACK, opensOn: '2027-07-20' },
     now: '2027-08-03T12:00:00Z',

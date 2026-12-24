@@ -115,6 +115,7 @@ export function reviewedTerm(template: TemplateOutput | null, now: Date): Eviden
     statement.checked_at > now.toISOString() ||
     years?.value !== 4 ||
     !start ||
+    'kind' in start.value ||
     start.value.month !== 1 ||
     start.value.day !== 1 ||
     start.value.nth_weekday !== null ||

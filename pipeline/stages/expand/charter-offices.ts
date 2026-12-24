@@ -371,7 +371,8 @@ export function applyBodyPagePlaceholders(input: {
   let replaced = 0;
 
   const offices = input.offices.map((office) => {
-    if (!office.placeholder || !BODY_PAGE_GRADUATABLE_TYPES.has(office.office_type_id)) {
+    const unsized = office.placeholder || office.seat_count_known === false;
+    if (!unsized || !BODY_PAGE_GRADUATABLE_TYPES.has(office.office_type_id)) {
       return office;
     }
     const officeFacts = byOffice.get(office.slug);
@@ -402,8 +403,10 @@ export function applyBodyPagePlaceholders(input: {
       ...(term === null ? {} : { term_years: term.meta }),
     };
 
+    const restOffice = { ...office };
+    delete restOffice.seat_count_known;
     const next = BOfficeSchema.parse({
-      ...office,
+      ...restOffice,
       placeholder: false,
       seats: size.value,
       body_size: size.value,
@@ -422,8 +425,10 @@ export function applyBodyPagePlaceholders(input: {
   const officeRefs = input.officeRefs.map((ref) => {
     const updated = updatedBySlug.get(ref.slug);
     if (updated === undefined) return ref;
+    const restRef = { ...ref };
+    delete restRef.seat_count_known;
     return OfficeRefRowSchema.parse({
-      ...ref,
+      ...restRef,
       seats: updated.seats,
       body_size: updated.body_size,
       term_years: updated.term_years,

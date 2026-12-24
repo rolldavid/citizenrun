@@ -122,11 +122,11 @@ function unitOffices(key: string): Row[] {
     .sort(byTitle);
 }
 
-/** The offices every county gets: the placeholder commission, sheriff, circuit clerk and coroner. */
+/** The offices every county gets: the unsized statutory commission, sheriff, circuit clerk and coroner. */
 function everyCounty(county: string): Row[] {
   return [
     [`${county} Circuit Clerk`, 'county-row-other', 1, false],
-    [`${county} Commission`, 'county-commission', 1, true],
+    [`${county} Commission`, 'county-commission', 1, false],
     [`${county} Coroner`, 'county-row-other', 1, false],
     [`${county} Sheriff`, 'sheriff', 1, false],
   ];
@@ -209,27 +209,27 @@ describe('Alabama counties fragment', () => {
     }
   });
 
-  it('the placeholder commission entry carries no count', () => {
-    const entries = countyEntries().filter((o) => o.placeholder === true);
+  it('the unsized commission entry carries no count', () => {
+    const entries = countyEntries().filter((o) => o.seat_count_known === false);
     expect(entries.map((o) => o.key)).toEqual(['county-commission']);
-    const [placeholder] = entries;
-    expect(placeholder?.office_type).toBe('county-commission');
-    expect(placeholder?.applies_to).toBeNull();
-    expect(placeholder?.title).toBe('{jurisdiction} Commission');
-    expect(placeholder?.seats).toEqual({
+    const [commission] = entries;
+    expect(commission?.office_type).toBe('county-commission');
+    expect(commission?.applies_to).toBeNull();
+    expect(commission?.title).toBe('{jurisdiction} Commission');
+    expect(commission?.seats).toEqual({
       arrangement: 'at_large',
       count: null,
       district_count: null,
       label_pattern: null,
     });
     expect([
-      placeholder?.body_size,
-      placeholder?.term_years,
-      placeholder?.pay,
-      placeholder?.district,
+      commission?.body_size,
+      commission?.term_years,
+      commission?.pay,
+      commission?.district,
     ]).toEqual([null, null, { local: true }, null]);
-    expect(placeholder?.stagger).toEqual([]);
-    expect(placeholder?.schedule).toBe(AL_COUNTY_PARTISAN);
+    expect(commission?.stagger).toEqual([]);
+    expect(commission?.schedule).toBe(AL_COUNTY_PARTISAN);
   });
 
   it('expands every county to its offices', () => {
@@ -277,22 +277,22 @@ describe('Alabama counties fragment', () => {
     ).toHaveLength(1);
   });
 
-  it('a county without a sourced commission size gets the placeholder commission', () => {
+  it('a county without a sourced commission size gets the unsized statutory commission', () => {
     for (const [key, name] of [
       [BARBOUR, 'Barbour County'],
       [MOBILE, 'Mobile County'],
     ] as const) {
       const commission = officeByTitle(key, `${name} Commission`);
       expect(commission).toMatchObject({
-        placeholder: true,
+        placeholder: false,
+        seat_count_known: false,
         seats: 1,
         body_size: null,
         pay_annual_cents: null,
-        filing_fee_cents: null,
-        signatures_required: null,
-        where_to_file: null,
       });
-      expect(run.expand.officePowers.filter((p) => p.office_key === commission.slug)).toEqual([]);
+      expect(
+        run.expand.officePowers.filter((p) => p.office_key === commission.slug).length,
+      ).toBeGreaterThan(0);
       // With no term and no group, each election year of the schedule is the body's.
       expect(electionDates(key, `${name} Commission`)).toEqual([...ELECTED_2026, ...ELECTED_2028]);
     }
@@ -566,10 +566,12 @@ describe('Alabama statute pass, county', () => {
       expect(commissionDefaults, dropped).toContain(dropped);
       expect(written, dropped).not.toContain(dropped);
     }
-    // The commission entry is the placeholder: its offices have no powers until each county's size
-    // is read (PIPE-expand step 2).
-    expect(mergedOffice(BARBOUR, 'Barbour County Commission').placeholder).toBe(true);
-    expect(powersOf(BARBOUR, 'Barbour County Commission')).toEqual([]);
+    // The commission entry has `seat_count_known: false` and carries its statutory powers.
+    expect(mergedOffice(BARBOUR, 'Barbour County Commission').placeholder).toBe(false);
+    expect(mergedOffice(BARBOUR, 'Barbour County Commission').seat_count_known).toBe(false);
+    expect(powersOf(BARBOUR, 'Barbour County Commission').map((r) => r.power_id)).toEqual(
+      [...written].sort(),
+    );
     // A default the statute grants keeps its id and relevance, now with its quote.
     for (const [type, unit, title] of [
       ['sheriff', BARBOUR, 'Barbour County Sheriff'],

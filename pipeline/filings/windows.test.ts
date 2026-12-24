@@ -279,4 +279,45 @@ describe('stateWindows', () => {
     const open = await openWindows(filingsRunContext({ bucket, now }), now);
     expect(open.states).toEqual(new Set(['WA']));
   });
+
+  it('includes tracks with opening_basis not_set_by_law using petition_opens or lookback fallback', () => {
+    const offices = [
+      { slug: 'o1', jurisdictionKey: 'state:NJ' },
+      { slug: 'o2', jurisdictionKey: 'census:50001' },
+    ];
+    const tracks = [
+      {
+        officeSlug: 'o1',
+        opensOn: null,
+        closesOn: '2027-01-22',
+        petitionOpens: '2026-11-10',
+        openingBasis: 'not_set_by_law' as const,
+        electionDate: '2027-02-20',
+      },
+      {
+        officeSlug: 'o2',
+        opensOn: null,
+        closesOn: '2027-01-25',
+        petitionOpens: null,
+        openingBasis: 'not_set_by_law' as const,
+        electionDate: '2027-03-02',
+      },
+    ];
+    expect(windowsFromTracks('NJ', tracks, offices)).toEqual([
+      {
+        state: 'NJ',
+        jurisdictionKey: null,
+        opensOn: '2026-11-10',
+        closesOn: '2027-01-22',
+        electionDate: '2027-02-20',
+      },
+      {
+        state: 'NJ',
+        jurisdictionKey: 'census:50001',
+        opensOn: '2026-09-27',
+        closesOn: '2027-01-25',
+        electionDate: '2027-03-02',
+      },
+    ]);
+  });
 });

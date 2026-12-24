@@ -570,7 +570,11 @@ describe('Nebraska statute pass, school', () => {
     const omaha = merged.template.template.government_types
       .flatMap((g) => g.offices)
       .find((o) => o.key === 'omaha-board-district-2');
-    expect(omaha?.term_start?.value.nth_weekday).toEqual({ n: 1, weekday: 'mon' });
+    expect(
+      omaha?.term_start && !('kind' in omaha.term_start.value)
+        ? omaha.term_start.value.nth_weekday
+        : undefined,
+    ).toEqual({ n: 1, weekday: 'mon' });
     if (omaha?.term_start) {
       expect(termStartDate(omaha.term_start.value, 2026)).toBe('2027-01-04');
       expect(termStartDate(omaha.term_start.value, 2028)).toBe('2029-01-01');

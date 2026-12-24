@@ -3,7 +3,7 @@
 // the elector contests of each election (51 State units and the district units of Maine and
 // Nebraska), each State's presidential ballot access where its rules module defines it, and the
 // current holders from `executive.yaml` with their dates checked against Amendment XX. Pure.
-import { novemberElectionDay } from '@citizenrun/rules';
+import { isOpeningDate, isOpeningNotSet, novemberElectionDay } from '@citizenrun/rules';
 import type { FeeRule, SignatureRule, StateRules, TrackOut } from '@citizenrun/rules';
 import {
   BElectionSchema,
@@ -301,7 +301,8 @@ export function ballotTracksOf(
     );
     return BallotTrackSchema.parse({
       track: out.track,
-      opens_on: out.opensOn?.value ?? null,
+      opens_on: isOpeningDate(out.opensOn) ? out.opensOn.value : null,
+      ...(isOpeningNotSet(out.opensOn) ? { opening_basis: 'not_set_by_law' as const } : {}),
       closes_on: out.closesOn.value,
       closes_time: out.closesTime?.value ?? null,
       petition_opens: out.petitionOpens?.value ?? null,

@@ -74,4 +74,22 @@ describe('office and seat coverage', () => {
     expect(lines[0]).toContain('type-21 |');
     expect(lines[0]).toMatch(/ 20 \|$/);
   });
+
+  it('treats seat_count_known false as unsized so multi-member rosters are not falsely disputed', () => {
+    const c = seatCoverage();
+    const roster = new Map<string, HolderEvidence>([
+      ['a', 'sourced'],
+      ['b', 'sourced'],
+      ['c', 'sourced'],
+    ]);
+    const res = c.add(
+      'WI',
+      { type: 'school-board', placeholder: false, seatCountKnown: false, seats: 1 },
+      roster,
+    );
+    expect(res).toEqual({ complete: false, missingEvidence: 0 });
+    expect(c.overall.disputed).toBe(0);
+    expect(c.overall.complete).toBe(0);
+    expect(c.overall.linked).toBe(1);
+  });
 });

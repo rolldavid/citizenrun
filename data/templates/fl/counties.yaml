@@ -233,7 +233,12 @@ government_types:
           citation: 's. 100.041(2)(a), F.S.'
         term_limit_terms: null
         term_start:
-          value: { month: 11, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          value:
+            kind: 'days_after_election'
+            days: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
           quote: 'each county commissioner from an odd-numbered district shall be elected at the general election in each year the number of which is a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
           citation: 's. 100.041(2)(a), F.S.'
@@ -363,7 +368,12 @@ government_types:
           citation: 's. 100.041(2)(a), F.S.'
         term_limit_terms: null
         term_start:
-          value: { month: 11, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          value:
+            kind: 'days_after_election'
+            days: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
           quote: 'each county commissioner from an even-numbered district shall be elected at the general election in each even-numbered year the number of which is not a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
           citation: 's. 100.041(2)(a), F.S.'
@@ -493,7 +503,12 @@ government_types:
           citation: 's. 100.041(2)(a), F.S.'
         term_limit_terms: null
         term_start:
-          value: { month: 11, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          value:
+            kind: 'days_after_election'
+            days: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
           quote: 'each county commissioner from an odd-numbered district shall be elected at the general election in each year the number of which is a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
           citation: 's. 100.041(2)(a), F.S.'
@@ -623,7 +638,12 @@ government_types:
           citation: 's. 100.041(2)(a), F.S.'
         term_limit_terms: null
         term_start:
-          value: { month: 11, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          value:
+            kind: 'days_after_election'
+            days: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
           quote: 'each county commissioner from an even-numbered district shall be elected at the general election in each even-numbered year the number of which is not a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
           citation: 's. 100.041(2)(a), F.S.'
@@ -753,7 +773,12 @@ government_types:
           citation: 's. 100.041(2)(a), F.S.'
         term_limit_terms: null
         term_start:
-          value: { month: 11, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          value:
+            kind: 'days_after_election'
+            days: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
           quote: 'each county commissioner from an odd-numbered district shall be elected at the general election in each year the number of which is a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
           citation: 's. 100.041(2)(a), F.S.'
@@ -882,6 +907,7 @@ government_types:
           quote: 'each county commissioner from an odd-numbered district shall be elected at the general election in each year the number of which is a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
           citation: 's. 100.041(2)(a), F.S.'
         term_limit_terms: null
+        term_start: null
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -1007,6 +1033,7 @@ government_types:
           quote: 'each county commissioner from an even-numbered district shall be elected at the general election in each even-numbered year the number of which is not a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
           citation: 's. 100.041(2)(a), F.S.'
         term_limit_terms: null
+        term_start: null
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -1132,6 +1159,7 @@ government_types:
           quote: 'each county commissioner from an odd-numbered district shall be elected at the general election in each year the number of which is a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
           citation: 's. 100.041(2)(a), F.S.'
         term_limit_terms: null
+        term_start: null
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -1257,6 +1285,7 @@ government_types:
           quote: 'each county commissioner from an even-numbered district shall be elected at the general election in each even-numbered year the number of which is not a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
           citation: 's. 100.041(2)(a), F.S.'
         term_limit_terms: null
+        term_start: null
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -1382,6 +1411,7 @@ government_types:
           quote: 'each county commissioner from an odd-numbered district shall be elected at the general election in each year the number of which is a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
           citation: 's. 100.041(2)(a), F.S.'
         term_limit_terms: null
+        term_start: null
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -1509,7 +1539,12 @@ government_types:
           citation: 's. 100.041(1), F.S.'
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 2
+            weekday: 'tue'
+            year_offset: 1
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
           quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
           citation: 's. 100.041(4), F.S.'
@@ -1593,7 +1628,12 @@ government_types:
           citation: 's. 100.041(1), F.S.'
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 2
+            weekday: 'tue'
+            year_offset: 1
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
           quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
           citation: 's. 100.041(4), F.S.'
@@ -1669,7 +1709,12 @@ government_types:
           citation: 's. 100.041(1), F.S.'
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 2
+            weekday: 'tue'
+            year_offset: 1
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
           quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
           citation: 's. 100.041(4), F.S.'
@@ -1745,10 +1790,15 @@ government_types:
           citation: 's. 98.015(1), F.S.'
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
-          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
-          quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
-          citation: 's. 100.041(4), F.S.'
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 2
+            weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/98.015'
+          quote: 'commencing on the first Tuesday after the first Monday in January succeeding his or her election.'
+          citation: 's. 98.015(1), F.S.'
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -1826,7 +1876,12 @@ government_types:
           citation: 's. 100.041(1), F.S.'
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 2
+            weekday: 'tue'
+            year_offset: 1
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
           quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
           citation: 's. 100.041(4), F.S.'
@@ -3520,7 +3575,12 @@ government_types:
           citation: 'Art. VIII, s. 1(d), Fla. Const.'
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 2
+            weekday: 'tue'
+            year_offset: 1
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
           quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
           citation: 's. 100.041(4), F.S.'

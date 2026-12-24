@@ -29,7 +29,12 @@ function emptyCounts() {
 }
 
 export type SeatCounts = ReturnType<typeof emptyCounts>;
-type Office = { type: string; placeholder: boolean; seats: number };
+type Office = {
+  type: string;
+  placeholder: boolean;
+  seatCountKnown?: boolean;
+  seats: number;
+};
 
 export function seatCoverage() {
   const overall = emptyCounts();
@@ -42,7 +47,8 @@ export function seatCoverage() {
     office: Office,
     people: ReadonlyMap<string, HolderEvidence> | undefined,
   ) {
-    const { type, placeholder, seats } = office;
+    const { type, placeholder, seatCountKnown, seats } = office;
+    const sized = !placeholder && seatCountKnown !== false;
     const key = state + ' / ' + type;
     const group = groups.get(key) ?? emptyCounts();
     groups.set(key, group);
@@ -57,8 +63,8 @@ export function seatCoverage() {
     }
     // A surplus is a conflict, never evidence that the first N names are correct.
     // An open term with an old expiry remains a review item in the office scan.
-    const conflict = linked > seats;
-    const complete = !placeholder && people?.size === seats && sourced === seats;
+    const conflict = sized && linked > seats;
+    const complete = sized && people?.size === seats && sourced === seats;
     for (const counts of [
       overall,
       party ? partyOffices : publicOffices,
@@ -69,7 +75,7 @@ export function seatCoverage() {
       counts.linked += Number(linked > 0);
       counts.complete += Number(complete);
       counts.seats += seats;
-      if (placeholder) counts.unresolvedDistricts += seats;
+      if (!sized) counts.unresolvedDistricts += seats;
       if (conflict) {
         counts.disputed++;
         counts.disputedSeats += seats;
@@ -80,7 +86,7 @@ export function seatCoverage() {
     }
     // Prioritize direct collection only when this office has a usable capacity.
     // Placeholder districts and collisions have their own resolution paths.
-    return { complete, missingEvidence: placeholder || conflict ? 0 : seats - sourced };
+    return { complete, missingEvidence: !sized || conflict ? 0 : seats - sourced };
   }
   return { overall, named, publicOffices, partyOffices, groups, add };
 }

@@ -284,6 +284,16 @@ government_types:
           quote: 'At the general election to be held in November 1990, and each four (4) years thereafter, there shall be elected in each county of the state two county commissioners, one from the first county commissioner district and one from the third county commissioner district, who shall hold office for a term of four (4) years.'
           citation: '19 O.S. § 131(C)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'roll'
+            month: 1
+            day: 1
+            skip: 'weekend_or_holiday'
+            year_offset: 1
+          source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2025-terms-of-office.pdf'
+          quote: 'on the first business day in January'
+          citation: '19 O.S. § 131(C)'
         schedule: 'ok_county_partisan'
         track_set: 'ok_county_partisan'
         partisan:
@@ -381,6 +391,16 @@ government_types:
           quote: 'At the general election to be held in November 1996, and each four (4) years thereafter, there shall be elected in each county of the state, one county commissioner from the second county commissioner district, who shall hold office for a term of four (4) years.'
           citation: '19 O.S. § 131(C)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'roll'
+            month: 1
+            day: 1
+            skip: 'weekend_or_holiday'
+            year_offset: 1
+          source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2025-terms-of-office.pdf'
+          quote: 'on the first business day in January'
+          citation: '19 O.S. § 131(C)'
         schedule: 'ok_county_partisan'
         track_set: 'ok_county_partisan'
         partisan:
@@ -478,6 +498,16 @@ government_types:
           quote: 'At the general election to be held in November 1990, and each four (4) years thereafter, there shall be elected in each county of the state two county commissioners, one from the first county commissioner district and one from the third county commissioner district, who shall hold office for a term of four (4) years.'
           citation: '19 O.S. § 131(C)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'roll'
+            month: 1
+            day: 1
+            skip: 'weekend_or_holiday'
+            year_offset: 1
+          source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2025-terms-of-office.pdf'
+          quote: 'on the first business day in January'
+          citation: '19 O.S. § 131(C)'
         schedule: 'ok_county_partisan'
         track_set: 'ok_county_partisan'
         partisan:
@@ -579,6 +609,16 @@ government_types:
           quote: 'At the general election to be held in November 1976, and each four (4) years thereafter, there shall be elected in each county of the state, a court clerk, a county sheriff, and a county clerk who shall hold office for a term of four (4) years'
           citation: '19 O.S. § 131(A)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'roll'
+            month: 1
+            day: 1
+            skip: 'weekend_or_holiday'
+            year_offset: 1
+          source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2025-terms-of-office.pdf'
+          quote: 'on the first business day in January'
+          citation: '19 O.S. § 131(A)'
         schedule: 'ok_county_partisan'
         track_set: 'ok_county_partisan'
         partisan:
@@ -665,6 +705,16 @@ government_types:
           quote: 'At the general election to be held in November 1976, and each four (4) years thereafter, there shall be elected in each county of the state, a court clerk, a county sheriff, and a county clerk who shall hold office for a term of four (4) years'
           citation: '19 O.S. § 131(A)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'roll'
+            month: 1
+            day: 1
+            skip: 'weekend_or_holiday'
+            year_offset: 1
+          source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2025-terms-of-office.pdf'
+          quote: 'on the first business day in January'
+          citation: '19 O.S. § 131(A)'
         schedule: 'ok_county_partisan'
         track_set: 'ok_county_partisan'
         partisan:
@@ -736,6 +786,16 @@ government_types:
           quote: 'At the general election to be held in November 1976, and each four (4) years thereafter, there shall be elected in each county of the state, a court clerk, a county sheriff, and a county clerk who shall hold office for a term of four (4) years'
           citation: '19 O.S. § 131(A)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'roll'
+            month: 1
+            day: 1
+            skip: 'weekend_or_holiday'
+            year_offset: 1
+          source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2025-terms-of-office.pdf'
+          quote: 'on the first business day in January'
+          citation: '19 O.S. § 131(A)'
         schedule: 'ok_county_partisan'
         track_set: 'ok_county_partisan'
         partisan:
@@ -894,6 +954,16 @@ government_types:
           quote: 'At the general election to be held in November 1974, and each four (4) years thereafter, there shall be elected in each county of the state, a county assessor and a county treasurer, who shall hold office for a term of four (4) years.'
           citation: '19 O.S. § 131(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'roll'
+            month: 1
+            day: 1
+            skip: 'weekend_or_holiday'
+            year_offset: 1
+          source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2025-terms-of-office.pdf'
+          quote: 'on the first business day in January'
+          citation: '19 O.S. § 131(B)'
         schedule: 'ok_county_partisan'
         track_set: 'ok_county_partisan'
         partisan:

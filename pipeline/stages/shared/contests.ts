@@ -263,9 +263,10 @@ export function officeContests(
   const inGroups = (date: string) =>
     groups.filter((g) => mod(yearOf(date) - g.first, g.every) === 0);
 
-  // D-993 item 1: a body the law elects in part at each regular election, with no stated split,
-  // is elected at each of them; which seats are up is not known.
-  const inPart = ref.elected_in_part === true && groups.length === 0;
+  // A body elected in part at each regular election with no stated split, or an unsized statutory
+  // board (`seat_count_known: false`), keeps each regular election of its schedule with seatsUp null.
+  const inPart =
+    (ref.elected_in_part === true || ref.seat_count_known === false) && groups.length === 0;
   // D-942 O-A: the years of the office's result-derived cycle, when the rules elect it more often
   // than its term and cite no years of their own; null when the rules' years stand.
   let cycleYear: ((year: number) => boolean) | null = null;
