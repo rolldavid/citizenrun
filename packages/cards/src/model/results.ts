@@ -13,12 +13,15 @@ import { titleAltSentence } from './run-against.ts';
 // CARD-results: an office's newest result as a poster. The total of votes cast is never printed.
 
 function statementOf(data: ResultsData, t: TFunction): string {
-  const { result } = data;
+  const { office, result } = data;
   if (result.contested === false) {
     return t('cards:results.noOpponent');
   }
   if (result.marginVotes !== null) {
-    return t('cards:results.wonBy', { count: result.marginVotes });
+    // With the number of seats not known, nobody is said to have won alone (D-1111).
+    return office.seatsKnown
+      ? t('cards:results.wonBy', { count: result.marginVotes })
+      : t('cards:results.decidedBy', { count: result.marginVotes });
   }
   return t('cards:results.in');
 }

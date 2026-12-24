@@ -38,9 +38,10 @@ export type FactTileProps = {
   daysLeft?: { count: string | null; words: string } | null;
   /**
    * 'about' reads as an estimate does. 'upTo' says "up to" before a figure that is the most the law
-   * allows, on the figure's baseline and never as a tag.
+   * allows and 'atLeast' "at least" before one that is the least, on the figure's baseline and never
+   * as a tag.
    */
-  qualifier?: 'about' | 'upTo' | null;
+  qualifier?: 'about' | 'upTo' | 'atLeast' | null;
   /**
    * One caption under the value, in the line's place: how the value was worked out, that its
    * sources differ, or when it was last checked (D-945).
@@ -122,8 +123,8 @@ export function DaysLeftBlock({
  * C-FactTile: one fact as a tile: term, pay, seats up. A label in capitals with its icon, the value
  * and one line with its date or reason. The tile itself says "about" before an estimate, at full
  * contrast, and draws the unknown tag where the value is not known; it never fades a value and
- * never leaves a dash. "About", and "up to" before a legal maximum, are a small word on the figure's
- * baseline. Under a value that is worked out, disputed or past its freshness target one caption
+ * never leaves a dash. "About", and "up to" or "at least" before a legal limit, are small words on
+ * the figure's baseline. Under a value that is worked out, disputed or past its freshness target one caption
  * says so, in the line's place; a disputed tile keeps its value. Two stand in a row inside
  * `FactTiles`; at large text they stack, but for a page's two lead tiles, whose words wrap instead.
  * With `onPress` or a `proof` the tile is one target that opens the value's footing: it gives under a
@@ -159,22 +160,31 @@ export function FactTile({
   const lead = form === 'lead';
   const whole = (stacked && !lead) || form === 'wide' || form === 'split';
   const upTo = qualifier === 'upTo';
+  const atLeast = qualifier === 'atLeast';
   const about = value.about || qualifier === 'about';
   const drawn =
     value.text === null
       ? null
       : upTo
         ? t('qualifier.upToValue', { value: value.text })
-        : about
-          ? t('aboutValue', { value: value.text })
-          : value.text;
+        : atLeast
+          ? t('qualifier.atLeastValue', { value: value.text })
+          : about
+            ? t('aboutValue', { value: value.text })
+            : value.text;
   // The mark stands where the line does: a tile has one caption.
   const caption = mark === null ? line : mark.text;
   // Half a row holds a sum at a lead tile's size, but not once the text is large: it steps down one.
   const numeral = lead && stacked ? 'numeralHeading' : 'numeralTitle';
   const role = valueRole === 'numeral' || lead ? numeral : 'heading';
-  // The small word before a figure: that it is an estimate, or the most the law allows.
-  const before = upTo ? t('qualifier.upTo') : about ? t('about') : null;
+  // The small words before a figure: that it is an estimate, or the most or the least the law allows.
+  const before = upTo
+    ? t('qualifier.upTo')
+    : atLeast
+      ? t('qualifier.atLeast')
+      : about
+        ? t('about')
+        : null;
 
   const facts = (
     <>

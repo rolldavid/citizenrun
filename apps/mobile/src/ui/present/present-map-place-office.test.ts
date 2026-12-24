@@ -100,6 +100,31 @@ describe('presentMapPlaceOffice', () => {
     expect(row(capped).line).toBe('Pays up to $12,000 a year');
   });
 
+  it('the least the law allows is said as the law’s', () => {
+    const base: OfficeSummary = {
+      ...known,
+      payAnnualCents: null,
+      payKind: null,
+      payAmountCents: null,
+      payPeriod: null,
+      payMinCents: 3000000,
+      payMinPeriod: 'year',
+    };
+    expect(row(base).line).toBe('Pay by law at least $30,000 a year');
+    expect(row({ ...base, payMinPeriod: 'month' }).line).toBe(
+      'Pay by law at least $30,000 a month',
+    );
+    expect(row({ ...base, payMinPeriod: 'meeting' }).line).toBe(
+      'Pay by law at least $30,000 per meeting',
+    );
+    expect(row({ ...base, payMinPeriod: 'day' }).line).toBe(
+      'Pay by law at least $30,000 per day of service',
+    );
+    expect(row({ ...base, payMaxCents: 6000000, payMaxPeriod: 'year' }).line).toBe(
+      'Pays up to $60,000 a year',
+    );
+  });
+
   it('an approximate place is said last', () => {
     const office: OfficeSummary = {
       ...known,

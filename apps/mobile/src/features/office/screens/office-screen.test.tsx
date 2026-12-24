@@ -2374,6 +2374,37 @@ describe('the office in depth', () => {
     expect(screen.getByTestId('office.first-facts').textContent).toContain('up to');
   });
 
+  it('a pay known only as its minimum shows the law’s words, and the deal still does not know it', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officePayAtLeast);
+    const figure = screen.getByTestId('office.field-payMinCents');
+    expect(figure.getAttribute('role')).toBe('button');
+    expect(figure.textContent).toContain('at least');
+    expect(figure.textContent).toContain('$30,000');
+    expect(figure.textContent).toContain('a year, the least the law allows');
+    expect(screen.getByTestId('office.pay-law').textContent).toBe(
+      'What the law says“The salary of the treasurer shall be not less than $30,000 a year.”',
+    );
+    expect(screen.queryByTestId('office.field-payAmountCents')).toBeNull();
+    expect(screen.getByTestId('office.deal-line').textContent).not.toContain('30,000');
+    expect(screen.getByTestId('office.first-facts').textContent).not.toContain('30,000');
+  });
+
+  it('an office whose number of seats is not known says so with its holders', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeSeatsNotKnown);
+    expect(screen.getByTestId('office.seats-not-known').textContent).toBe(
+      'Number of seats not known yet.',
+    );
+    // What is known of the body is still said, and the office can be run for.
+    expect(screen.getByTestId('office.field-seatsUpNext').textContent).toContain(
+      '3 of 7 seats are up',
+    );
+    expect(screen.getAllByTestId(/^office\.run/u).length).toBeGreaterThan(0);
+    draw(fixtures.officeReady);
+    expect(screen.queryByTestId('office.seats-not-known')).toBeNull();
+  });
+
   it('a judge kept by retention votes reads as one', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeRetention);

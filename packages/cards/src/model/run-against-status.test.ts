@@ -78,6 +78,14 @@ describe('run-against status', () => {
     expect(sentences[3]).toBe('Pays $52,900 a year.');
   });
 
+  it('a race whose number of seats is not known was decided, not won', () => {
+    const data = dataWith({ seatsKnown: false }, { marginVotes: 61, totalVotes: 4210 });
+    expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker).toBe('Margin 61 votes');
+    expect(altTextSentences(data, t, FIXTURE_CTX)[2]).toBe(
+      'The last election was decided by 61 votes.',
+    );
+  });
+
   it('won by a close margin', () => {
     const data = dataWith({}, { marginVotes: 61, totalVotes: 4210 });
     expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker).toBe('Won by 61 votes');

@@ -86,6 +86,24 @@ describe('presentLastResult', () => {
     );
   });
 
+  it('where the number of seats is not known, the race was decided and nobody won alone', () => {
+    const says = (office: OfficeSummary): string | null =>
+      presentLastResult({ ...office, seatsKnown: false }, t, ctx);
+    expect(says(wonBy)).toBe('Decided by 10.4 points (5,400 votes) in 2024.');
+    expect(says(wonByWith({ certified: false }))).toBe(
+      'Decided by 10.4 points (5,400 votes) in 2024, unofficial.',
+    );
+    const noPoints = { totalVotes: null, marginPoints: null };
+    expect(says(wonByWith(noPoints))).toBe('Decided by 5,400 votes in 2024.');
+    expect(says(wonByWith({ ...noPoints, certified: false }))).toBe(
+      'Decided by 5,400 votes in 2024, unofficial.',
+    );
+    expect(says(unopposed)).toBe('The race was uncontested in 2024.');
+    expect(says(unopposedWith({ certified: false }))).toBe(
+      'The race was uncontested in 2024, unofficial.',
+    );
+  });
+
   it('nothing known', () => {
     expect(presentLastResult(OFFICE_FIXTURES.known, t, ctx)).toBeNull();
     expect(

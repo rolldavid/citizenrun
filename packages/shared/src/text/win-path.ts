@@ -5,6 +5,7 @@ import { formatNumber } from '../i18n/format/number.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
 import { roundHalfAwayFromZero } from '../num/rounding.ts';
 import type {
+  OfficeSummary,
   OfficeWinLine,
   WinBallotPart,
   WinBenchmark,
@@ -164,10 +165,16 @@ function committeeKindText(code: string, t: TFunction): string {
 // ---------------------------------------------------------------------------------------------
 // (a) The last result
 
-/** The result's own sentence (W1 to W5), or null when the stored result says neither. */
+/** The seats an office fills; `seats` says nothing when `seatsKnown` is false (D-1111). */
+type Seats = Pick<OfficeSummary, 'seats' | 'seatsKnown'>;
+
+/**
+ * The result's own sentence (W1 to W5), or null when the stored result says neither. Where the
+ * number of seats is not known, the race is said to be decided, never won by one person (D-1111).
+ */
 function resultClause(
   part: WinResultPart,
-  seats: number,
+  { seats, seatsKnown }: Seats,
   t: TFunction,
   locale: string,
 ): string | null {
@@ -196,6 +203,11 @@ function resultClause(
   }
   const year = yearOf(general.electionDate);
   if (general.contested === false) {
+    if (!seatsKnown) {
+      return general.certified
+        ? t('office:winPath.result.uncontested', { year })
+        : t('office:winPath.result.uncontestedUnofficial', { year });
+    }
     return general.certified
       ? t('office:winPath.result.unopposed', { year })
       : t('office:winPath.result.unopposedUnofficial', { year });
@@ -205,11 +217,21 @@ function resultClause(
   }
   const count = general.marginVotes;
   if (general.marginPoints === null) {
+    if (!seatsKnown) {
+      return general.certified
+        ? t('office:winPath.result.decidedByVotes', { count, year })
+        : t('office:winPath.result.decidedByVotesUnofficial', { count, year });
+    }
     return general.certified
       ? t('office:winPath.result.wonByVotes', { count, year })
       : t('office:winPath.result.wonByVotesUnofficial', { count, year });
   }
   const vars = { count, points: points(general.marginPoints, locale), year };
+  if (!seatsKnown) {
+    return general.certified
+      ? t('office:winPath.result.decidedBy', vars)
+      : t('office:winPath.result.decidedByUnofficial', vars);
+  }
   if (seats > 1) {
     return general.certified
       ? t('office:winPath.result.closestSeat', vars)
@@ -222,7 +244,7 @@ function resultClause(
 
 function resultSentences(
   part: WinResultPart,
-  seats: number,
+  seats: Seats,
   t: TFunction,
   locale: string,
 ): string[] {
@@ -722,7 +744,7 @@ function headlineRecord(part: WinRecordPart, t: TFunction): string | null {
   return t('office:winPath.headline.recordSponsored', { ...vars, identifier: row.identifier });
 }
 
-function headlineSentences(path: WinPath, seats: number, t: TFunction, locale: string): string[] {
+function headlineSentences(path: WinPath, seats: Seats, t: TFunction, locale: string): string[] {
   const lines: string[] = [];
   if (path.result.status === 'known') {
     const clause = resultClause(path.result, seats, t, locale);
@@ -755,14 +777,14 @@ function headlineSentences(path: WinPath, seats: number, t: TFunction, locale: s
  */
 export function winPathSentences(
   path: WinPath,
-  office: { seats: number; title: string },
+  office: Seats & { title: string },
   t: TFunction,
   locale: string,
   industryNames: ReadonlyMap<string, string> = new Map(),
 ): WinPathText {
   return {
-    headline: headlineSentences(path, office.seats, t, locale),
-    result: resultSentences(path.result, office.seats, t, locale),
+    headline: headlineSentences(path, office, t, locale),
+    result: resultSentences(path.result, office, t, locale),
     votes: votesSentences(path.votes, t, locale),
     money: moneySentences(path.money, industryNames, t, locale),
     record: recordSentences(path.record, t, locale),
@@ -778,7 +800,9 @@ function lineResult(result: NonNullable<OfficeWinLine['result']>, t: TFunction):
     case 'unopposed':
       return t('office:winPath.line.unopposed', { year: result.year });
     case 'margin':
-      return t('office:winPath.line.wonBy', { count: result.marginVotes, year: result.year });
+      return result.seats === null
+        ? t('office:winPath.line.decidedBy', { count: result.marginVotes, year: result.year })
+        : t('office:winPath.line.wonBy', { count: result.marginVotes, year: result.year });
     case 'retained':
       return t('office:winPath.line.retained', {
         points: pointsBp(result.yesPoints),

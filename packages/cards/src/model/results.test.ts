@@ -80,6 +80,10 @@ describe('buildResultsModel', () => {
     expect(model({ contested: false, marginVotes: null }).statement).toBe('Won with no opponent.');
     expect(model({ marginVotes: 1 }).statement).toBe('Won by 1 vote.');
     expect(model({ marginVotes: null }).statement).toBe('The results are in.');
+    // With the number of seats not known, nobody is said to have won alone (D-1111).
+    expect(model({ marginVotes: 12 }, { seatsKnown: false }).statement).toBe(
+      'Decided by 12 votes.',
+    );
     expect(model({ contested: null, marginVotes: null }).statement).toBe('The results are in.');
   });
 
