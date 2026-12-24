@@ -1754,6 +1754,23 @@ import {
   readJacksonvilleCouncil,
 } from '../sources/state-local-rosters/fl-jacksonville-council.ts';
 import {
+  NJ_DOE_SCHOOL_ETHICS,
+  readNjDoeSchoolEthics,
+} from '../sources/state-local-rosters/nj-doe-school-ethics.ts';
+import { NJ_DCA_FDS, readNjDcaFds } from '../sources/state-local-rosters/nj-dca-fds.ts';
+import {
+  AL_ALM_MUNICIPAL,
+  readAlAlmMunicipal,
+} from '../sources/state-local-rosters/al-alm-municipal.ts';
+import {
+  OR_OGEC_OFFICIALS,
+  readOrOgecOfficials,
+} from '../sources/state-local-rosters/or-ogec-officials.ts';
+import {
+  MT_OPI_TRUSTEES,
+  readMtOpiTrustees,
+} from '../sources/state-local-rosters/mt-opi-trustees.ts';
+import {
   CO_DENVER_COUNCIL,
   readDenverCouncil,
 } from '../sources/state-local-rosters/co-denver-council.ts';
@@ -9106,6 +9123,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [AL_DEMOCRATIC_COUNTY_CHAIRS.key, readAlDemocraticCountyChairs],
     [AL_HUNTSVILLE_COUNCIL.key, readAlHuntsvilleCouncil],
     [AL_ALACOURT_JUDGES.key, (ctx) => readAlAlacourtJudges(ctx)],
+    [AL_ALM_MUNICIPAL.key, (ctx) => readAlAlmMunicipal(ctx)],
   ],
   AZ: [
     [AZ_MARICOPA_SUPERVISORS.key, readMaricopaSupervisors],
@@ -9480,6 +9498,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MT_CONSERVATION_SUPERVISORS.key, readMtConservationSupervisors],
     [MT_MACO_COUNTY_WEBSITES.key, readMtMacoCountyWebsites],
     [MT_DEMOCRATIC_COUNTY_OFFICERS.key, readMtDemocraticCountyOfficers],
+    [MT_OPI_TRUSTEES.key, (ctx) => readMtOpiTrustees(ctx)],
   ],
   KS: [
     ...ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
@@ -9638,6 +9657,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NJ_COANJ_OFFICERS.key, readNjCoanjOfficers],
     [NJ_OCEAN_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjOceanDemocraticCommittee(ctx)],
     [NJ_OCEAN_REPUBLICAN_COMMITTEE.key, (ctx) => readNjOceanRepublicanCommittee(ctx)],
+    [NJ_DOE_SCHOOL_ETHICS.key, (ctx) => readNjDoeSchoolEthics(ctx)],
+    [NJ_DCA_FDS.key, (ctx) => readNjDcaFds(ctx)],
   ],
   KY: [
     ...kySources.map((s): DirectoryReader => [s.key, (ctx) => readKentucky(ctx, s)]),
@@ -9757,6 +9778,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [OR_TILLAMOOK_DEMOCRATIC_PCP.key, (ctx) => readOrTillamookDemocraticPcp(ctx)],
     [OR_TILLAMOOK_REPUBLICAN_PCP.key, (ctx) => readOrTillamookRepublicanPcp(ctx)],
     [OR_CLATSOP_PCP.key, (ctx) => readOrClatsopPcp(ctx)],
+    [OR_OGEC_OFFICIALS.key, (ctx) => readOrOgecOfficials(ctx)],
   ],
   PA: [
     [PA_PLEAS.key, readPaPleas],
