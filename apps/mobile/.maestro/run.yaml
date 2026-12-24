@@ -10,6 +10,7 @@
 appId: ${APP_ID}
 tags:
   - m04
+  - m09
   - run
 # Android ends a stopped app's task a second later, and with it an app started again by then.
 onFlowComplete:
@@ -61,6 +62,9 @@ onFlowComplete:
       id: 'run.push-enable'
     direction: DOWN
     timeout: 120000
+# On the web the prompt to get the app stands in this block; the app has none.
+- assertNotVisible:
+    id: 'nudge.after_run'
 - tapOn:
     id: 'run.push-enable'
 # The system's own dialog. A text match is whole, so "Don't Allow" is never pressed.
@@ -78,6 +82,19 @@ onFlowComplete:
     timeout: 15000
 - assertNotVisible:
     id: 'run.push-enable'
+# The steps stand under the rules for running; no prompt to get the app and no bar comes with them.
+# A step is the landmark, not its date: an iPhone reads the date as part of the step.
+- scrollUntilVisible:
+    element:
+      id: 'run.step-.*'
+    direction: DOWN
+    timeout: 120000
+- assertVisible:
+    id: 'run.step-.*'
+- assertNotVisible:
+    id: 'nudge.after_run'
+- assertNotVisible:
+    id: 'appbar.close'
 # The dates stand under the office's forms, a long way down a small screen.
 - scrollUntilVisible:
     element:

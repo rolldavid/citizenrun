@@ -6,6 +6,7 @@ tags:
   - m02
   - m03
   - m06
+  - m09
   - signup
 # Android ends a stopped app's task a second later, and with it an app started again by then.
 onFlowComplete:
@@ -121,3 +122,18 @@ onFlowComplete:
     visible:
       id: 'feed.item'
     timeout: 20000
+# The prompts to get the app, the landing page and the public footer are the web's alone.
+- assertVisible:
+    id: 'feed.list'
+- assertNotVisible:
+    id: 'appbar.close'
+- assertNotVisible:
+    id: 'appbar.get-app'
+- assertNotVisible:
+    id: 'nudge.after_post'
+- assertNotVisible:
+    id: 'nudge.right_rail'
+- assertNotVisible:
+    id: 'landing.sign-up'
+- assertNotVisible:
+    id: 'public.footer'

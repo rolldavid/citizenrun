@@ -8,6 +8,7 @@ appId: ${APP_ID}
 tags:
   - m02
   - m04
+  - m09
   - office
 # Android ends a stopped app's task a second later, and with it an app started again by then.
 onFlowComplete:
@@ -64,6 +65,17 @@ onFlowComplete:
 - assertVisible:
     id: 'office.follow-button'
     text: 'Following'
+# A follow in the app brings no prompt to get it, and the page has no public footer.
+- assertVisible:
+    id: 'office.follow-button'
+- assertNotVisible:
+    id: 'nudge.after_follow_office'
+- assertNotVisible:
+    id: 'office.public-footer'
+- assertNotVisible:
+    id: 'public.open-in-app'
+- assertNotVisible:
+    id: 'appbar.close'
 - tapOn:
     id: 'office.bookmark-button'
 - assertVisible:

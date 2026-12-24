@@ -6,6 +6,7 @@
 appId: ${APP_ID}
 tags:
   - m07
+  - m09
   - message
 # Android ends a stopped app's task a second later, and with it an app started again by then.
 onFlowComplete:
@@ -30,6 +31,13 @@ onFlowComplete:
     visible:
       id: 'messages.inbox'
     timeout: 20000
+# The inbox in the app has no prompt to get it.
+- assertVisible:
+    id: 'messages.inbox'
+- assertNotVisible:
+    id: 'nudge.messages_inbox'
+- assertNotVisible:
+    id: 'appbar.close'
 - openLink: ${APP_SCHEME}://messages/${output.msg.conversationId}
 # The iOS simulator asks before it opens a link in the app.
 - tapOn:
