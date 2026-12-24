@@ -20,6 +20,7 @@ import {
   insertFeedHide,
   insertFeedSnapshot,
   insertJurisdiction,
+  insertOfficeholder,
   insertOffice,
   insertPerson,
   insertPost,
@@ -161,6 +162,7 @@ async function readPage(
   offset: number,
   limit: number,
   featuresOn = true,
+  now = new Date(),
 ): Promise<FeedPage> {
   const page = await db.transaction((tx) =>
     readFeedPage(
@@ -169,7 +171,7 @@ async function readPage(
       snapshot,
       offset,
       limit,
-      new Date(),
+      now,
       { modelCache: app.deps.modelCache, isFlagOn: () => Promise.resolve(featuresOn) },
       civicReadContextOf(app.deps),
     ),
@@ -407,6 +409,58 @@ describe('readFeedPage', () => {
     },
     LONG_TIMEOUT_MS,
   );
+
+  it("a stored item's holder is read again: the mark, then the successor, never a stale name", async () => {
+    const viewer = await insertUser(db);
+    const place = await insertJurisdiction(db, { timezone: 'America/New_York' });
+    // One seat of a larger body: the summary features nobody, so the item's person is a stand-in.
+    const standIn = await insertOffice(db, { jurisdictionId: place.id, seats: 1, bodySize: 7 });
+    const single = await insertOffice(db, { jurisdictionId: place.id, seats: 1 });
+    const gone = await insertPerson(db);
+    for (const office of [standIn, single]) {
+      await insertOfficeholder(db, {
+        officeId: office.id,
+        personId: gone.id,
+        since: '2010-01-04',
+        termEndedOn: '2027-01-04',
+      });
+    }
+    const snapshot = await storeSnapshot(viewer.id, [
+      runAgainstItem(standIn.id, gone.id),
+      runAgainstItem(single.id, gone.id),
+    ]);
+    const at = async (day: string) => {
+      const page = await readPage(snapshot, 0, 12, true, new Date(`${day}T17:00:00.000Z`));
+      return [standIn, single].map((office) => {
+        const item = itemOf(page, officeItemKey(office.id), 'run_against');
+        return [item.featuredPerson?.id ?? null, item.office.featuredHolderTermEndedOn];
+      });
+    };
+    expect(await at('2027-01-04')).toEqual([
+      [gone.id, null],
+      [gone.id, null],
+    ]);
+    expect(await at('2027-01-05')).toEqual([
+      [gone.id, '2027-01-04'],
+      [gone.id, '2027-01-04'],
+    ]);
+    expect(await at('2027-04-05')).toEqual([
+      [null, null],
+      [null, null],
+    ]);
+    const next = await insertPerson(db);
+    for (const office of [standIn, single]) {
+      await insertOfficeholder(db, {
+        officeId: office.id,
+        personId: next.id,
+        since: '2027-01-05',
+      });
+    }
+    expect(await at('2027-01-06')).toEqual([
+      [next.id, null],
+      [next.id, null],
+    ]);
+  });
 
   it(
     'story counts',
