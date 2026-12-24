@@ -809,6 +809,22 @@ describe('loadBundle', () => {
     ]);
   });
 
+  it('a share-alike and a released photo load with their licence', async () => {
+    const db = getTestDb();
+    const photo = await zzPhotoJpeg();
+    const assets: FixtureBundleInput['assets'] = [{ kind: 'photo', bytes: photo }];
+    for (const [index, license] of ['CC-BY-SA-4.0', 'LicenseRef-Released'].entries()) {
+      const files = zzBundle({ today: TODAY, photoSha: sha256(photo) });
+      const [person] = rowsOf(files, 'people');
+      Object.assign(person?.photo as Record<string, unknown>, { license });
+      const { result } = await loadFixture(db, { ...input(index, files), assets }, { now: NOW });
+      expect(result.status, license).toBe('loaded');
+      expect(
+        await query(sql`select photo_license from people where slug = 'fixture-holder-001'`),
+      ).toEqual([{ photo_license: license }]);
+    }
+  });
+
   it('a failure inside the upsert changes nothing', async () => {
     const db = getTestDb();
     const before = await snapshotCivic(db);

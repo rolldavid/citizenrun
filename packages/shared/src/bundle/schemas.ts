@@ -589,8 +589,15 @@ export const PhotoRecordSchema = z.strictObject({
     'CC-BY-2.5',
     'CC-BY-3.0',
     'CC-BY-4.0',
+    // D-1111: share-alike, shown whole on the person's own page only (isProfileOnlyLicense).
+    'CC-BY-SA-1.0',
+    'CC-BY-SA-2.0',
+    'CC-BY-SA-2.5',
+    'CC-BY-SA-3.0',
+    'CC-BY-SA-4.0',
     'LicenseRef-PD',
     'LicenseRef-PD-USGov',
+    'LicenseRef-Released', // a portrait a legislature released; license_url is the page of its terms
   ]),
   license_url: SafeUrlSchema,
   credit_text: text(400),
