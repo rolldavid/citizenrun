@@ -278,13 +278,14 @@ describe('Alabama, the merged template', () => {
       ].sort(byFirst),
     );
 
-    // Counties: the general-law offices of the counties family (the commission on its placeholder
-    // entry, size by local act), Mobile's license commissioner by its local act, and the courts
-    // family's judge of probate and district judges (six in Mobile, as the courts fragment counts them).
+    // Counties: the general-law offices of the counties family (the commission graduated with
+    // seat_count_known: false, size by local act), Mobile's license commissioner by its local act,
+    // and the courts family's judge of probate and district judges (six in Mobile, as the courts
+    // fragment counts them).
     const mobile = 'tiger:county:01097';
     expect(rows(capture('counties'), MOBILE)).toEqual([
       ['Mobile County Circuit Clerk', 'county-row-other', 1, false, mobile],
-      ['Mobile County Commission', 'county-commission', 1, true, mobile],
+      ['Mobile County Commission', 'county-commission', 1, false, mobile],
       ['Mobile County Coroner', 'county-row-other', 1, false, mobile],
       ['Mobile County District Judge', 'trial-judge', 6, false, mobile],
       ['Mobile County License Commissioner', 'county-row-other', 1, false, mobile],
@@ -295,7 +296,7 @@ describe('Alabama, the merged template', () => {
     const barbour = 'tiger:county:01005';
     expect(rows(capture('counties'), BARBOUR)).toEqual([
       ['Barbour County Circuit Clerk', 'county-row-other', 1, false, barbour],
-      ['Barbour County Commission', 'county-commission', 1, true, barbour],
+      ['Barbour County Commission', 'county-commission', 1, false, barbour],
       ['Barbour County Coroner', 'county-row-other', 1, false, barbour],
       ['Barbour County District Judge', 'trial-judge', 1, false, barbour],
       ['Barbour County Probate Judge', 'trial-judge', 1, false, barbour],
@@ -306,7 +307,7 @@ describe('Alabama, the merged template', () => {
     const jefferson = 'tiger:county:01073';
     expect(rows(capture('courts'), JEFFERSON)).toEqual([
       ['Jefferson County Circuit Clerk', 'county-row-other', 1, false, jefferson],
-      ['Jefferson County Commission', 'county-commission', 1, true, jefferson],
+      ['Jefferson County Commission', 'county-commission', 1, false, jefferson],
       ['Jefferson County Coroner', 'county-row-other', 1, false, jefferson],
       ['Jefferson County District Judge, Bessemer Division', 'trial-judge', 3, false, jefferson],
       ['Jefferson County District Judge, Birmingham Division', 'trial-judge', 9, false, jefferson],

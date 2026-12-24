@@ -242,9 +242,9 @@ describe('Minnesota, the merged template', () => {
     expect(
       officeByTitle(r, MINNEAPOLIS_CITY, 'Minneapolis city Council Member, Ward 7').district_key,
     ).toBe('parent_fallback:census:193551:ward-7');
-    // A statutory city: its mayor (412.02) and the council each city sizes (a placeholder).
+    // A statutory city: its mayor (412.02) and the council each city sizes (seat_count_known: false).
     expect(rows(r, FALCON_HEIGHTS_CITY).map((row) => [row[0], row[1], row[3]])).toEqual([
-      ['Falcon Heights city Council', 'city-council', true],
+      ['Falcon Heights city Council', 'city-council', false],
       ['Falcon Heights city Mayor', 'mayor', false],
     ]);
     // 205.07 and 205.13, subd. 1a: a November general in every even year, filing from the 112th to
@@ -465,7 +465,14 @@ describe('Minnesota statute pass, merged', () => {
     // 366.01, subd. 4(b); the township-officer type has no national default.
     const rows = powers(r, WHITE_BEAR_TOWNSHIP, 'White Bear township Treasurer');
     expect(ids(rows)).toEqual([['public-fund-investment', 2, `${STATUTE}366.01`]]);
-    expect(entry(r, 'town-treasurer').pay).toEqual({ local: true });
+    expect(entry(r, 'town-treasurer').pay).toEqual({
+      local: true,
+      set_by: 'town_board',
+      source_url: `${STATUTE}367.05`,
+      quote:
+        'The town board shall set the compensation of supervisors, town assessors, the treasurer, clerk, deputy clerk, if one is employed, deputy treasurer, if one is employed, and other employees of the town.',
+      citation: 'Minn. Stat. 367.05',
+    });
     // The city's government-structure page names one executive mayor.
     const seats = entry(r, 'minneapolis-mayor').seats.count;
     expect([seats?.value, seats?.quote]).toEqual([
