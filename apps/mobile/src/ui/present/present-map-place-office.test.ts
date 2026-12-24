@@ -28,7 +28,7 @@ describe('presentMapPlaceOffice', () => {
       title: 'County Treasurer',
       line: 'Pays $52,900 a year',
       win: null,
-      deadline: { flagLabel: null, text: 'closes Nov 27', inline: true },
+      deadline: { flagLabel: null, text: 'closes Nov\u00a027', inline: true },
       href: '/office/fixture-county-treasurer',
     });
   });
@@ -87,12 +87,12 @@ describe('presentMapPlaceOffice', () => {
     const close = OFFICE_FIXTURES.estimate;
     expect(row(close, close.jurisdiction.name).deadline).toMatchObject({
       flagLabel: '5 days to file',
-      text: 'closes Nov 20',
+      text: 'closes Nov\u00a020',
     });
     const later: OfficeSummary = {
       ...known,
       filingDeadline: { date: '2027-01-08', time: null, timezone: 'America/New_York' },
     };
-    expect(row(later).deadline?.text).toBe('closes Jan 8, 2027');
+    expect(row(later).deadline?.text).toBe('closes Jan\u00a08,\u00a02027');
   });
 });

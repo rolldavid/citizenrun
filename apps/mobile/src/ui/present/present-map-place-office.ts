@@ -18,6 +18,7 @@ import type { MapSheetOffice } from './present-map-sheet-office';
 type PayPeriod = NonNullable<OfficeSummary['payPeriod']>;
 
 const BETWEEN = ' · ';
+const NO_BREAK = '\u00a0';
 
 /** One literal call per key, so the catalog check can read every one. */
 function payWords(period: PayPeriod, amount: string, about: boolean, t: TFunction): string {
@@ -72,7 +73,8 @@ function closingOf(office: OfficeSummary, t: TFunction, ctx: CardContext): strin
   return closingRowText(
     {
       state,
-      date: formatDate(deadline.date, ctx.locale, style),
+      // The line may wrap, and a date is never split over two lines.
+      date: formatDate(deadline.date, ctx.locale, style).replaceAll(' ', NO_BREAK),
       time: deadline.time === null ? null : formatLocalTime(deadline.time, zone, t),
     },
     t,
