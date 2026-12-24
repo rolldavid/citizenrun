@@ -74,7 +74,7 @@ function ZipCovers({
   return beside ? (
     <View style={BESIDE}>
       {words}
-      {button}
+      <View>{button}</View>
       {clear}
     </View>
   ) : (

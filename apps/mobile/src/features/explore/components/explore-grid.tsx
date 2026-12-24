@@ -109,8 +109,9 @@ function GridHeader({ data, edge }: { data: ExploreReadyData; edge: boolean }): 
     return null;
   }
   return (
-    // An edge to edge grid runs to the screen's edges; what stands above it keeps to the gutter.
-    <View style={[UNDER_NOTICE, edge ? { paddingHorizontal: gutter } : null]}>
+    // An edge to edge grid runs to the screen's edges; what stands above it keeps to the gutter. Else
+    // it is as wide as the row of tiles, whose list reaches half a gap past them at both sides.
+    <View style={[UNDER_NOTICE, { paddingHorizontal: edge ? gutter : space.x1 }]}>
       {limited ? <LimitNotice data={data} /> : null}
       {noMap ? (
         <Notice

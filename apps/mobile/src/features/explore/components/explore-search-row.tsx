@@ -104,12 +104,14 @@ export function ExploreSearchRow({ data, field }: RowProps): JSX.Element {
         <ExploreSearchField data={data} field={field} />
       </View>
       {data.search.active ? (
-        <Button
-          variant="quiet"
-          label={t('common:cancel')}
-          onPress={field.onCancel}
-          testID={EXPLORE_TEST_IDS.searchCancel}
-        />
+        <View>
+          <Button
+            variant="quiet"
+            label={t('common:cancel')}
+            onPress={field.onCancel}
+            testID={EXPLORE_TEST_IDS.searchCancel}
+          />
+        </View>
       ) : (
         <>
           <ExploreSort data={data} form="icon" />

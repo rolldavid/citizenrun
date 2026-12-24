@@ -16,13 +16,13 @@ import { Text } from '@/ui/components/text';
 import { Screen } from '@/ui/components/screen';
 import { useFocusOnMount } from '@/ui/focus';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import type { Layout } from '@/ui/shells/use-breakpoint';
 import { useShortcut } from '@/ui/shortcuts';
 import { radius, size, space, rule } from '@/ui/tokens';
 
 import { ExploreChipRow } from '../components/explore-chip-row';
 import { ExploreGrid } from '../components/explore-grid';
 import { ExploreLoading } from '../components/explore-loading';
+import { phoneGrid } from '../components/phone-grid';
 import { ExploreMapPane, ExploreSheet, mapIssueOf } from '../components/explore-map-pane';
 import { ExploreResultsBar, ExploreResultsHeading } from '../components/explore-results-bar';
 import { ExploreSearchResults } from '../components/explore-search-results';
@@ -97,11 +97,6 @@ function columnsIn(width: number, tile: number): 2 | 3 | 4 | 5 {
   return fit >= 5 ? 5 : fit === 4 ? 4 : fit === 3 ? 3 : 2;
 }
 
-/** Whether a phone's two tiles fit with room at their sides; a narrower one's run edge to edge. */
-function hasSideRoom(layout: Layout): boolean {
-  return (layout.mainWidth - 2 * space.x3 - space.x2) / 2 >= size.canvasMinCell;
-}
-
 /** Moves focus to the screen's heading as the screen mounts, so a screen reader announces it. */
 function HeadingFocus({ target }: { target: RefObject<TextInstance | null> }): null {
   useFocusOnMount(target);
@@ -116,7 +111,7 @@ function PhoneLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.E
   // What runs to the screen's edges leaves the gutters the screen holds its rows in.
   const bleed: ViewStyle = { marginHorizontal: -layout.gutter };
   const showMap = data.mode === 'map' && map.status !== 'unsupported';
-  const roomy = hasSideRoom(layout);
+  const tiles = phoneGrid(layout);
 
   let body: JSX.Element;
   if (search.active) {
@@ -147,13 +142,13 @@ function PhoneLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.E
     );
   } else {
     body = (
-      <View style={[FILL, roomy ? { marginHorizontal: space.x3 - layout.gutter } : bleed]}>
+      <View style={[FILL, tiles.box]}>
         <ExploreGrid
           data={data}
           refreshing={vm.refreshing}
           ctx={ctx}
           columns={2}
-          form={roomy ? 'column' : 'edge'}
+          form={tiles.form}
         />
       </View>
     );

@@ -11,6 +11,7 @@ import { radius, size, space } from '@/ui/tokens';
 import { MapLoading } from '../map/controls/map-loading';
 
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
+import { phoneGrid } from './phone-grid';
 
 /** The chips the loading row stands in for. */
 const CHIPS = [0, 1, 2] as const;
@@ -27,6 +28,8 @@ const CHIPS_OVER_MAP: ViewStyle = { ...CHIP_ROW, paddingBottom: space.x3 };
 // As high as the results' own line, with its words at the middle.
 const BAR: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 const SENTENCE: ViewStyle = { width: '60%' };
+// A phone's line keeps clear of the chips over it, as the ready screen's does.
+const UNDER_CHIPS: ViewStyle = { paddingTop: space.x3, paddingBottom: space.x2 };
 const CONTROL_ROW: ViewStyle = { ...ROW, gap: space.x3, paddingVertical: space.x3 };
 const PANES: ViewStyle = { flex: 1, flexDirection: 'row' };
 const MAP_BESIDE: ViewStyle = {
@@ -48,22 +51,35 @@ function Chips(): JSX.Element {
   );
 }
 
-/** The results line, then cell skeletons in the grid's own layout. */
-function Results({ columns, gap }: { columns: 2 | 3 | 4; gap: 'pip' | 'x2' }): JSX.Element {
+function ResultsLine(): JSX.Element {
+  return (
+    <View style={BAR}>
+      <View style={SENTENCE}>
+        <Skeleton shape="line" />
+      </View>
+    </View>
+  );
+}
+
+/** Cell skeletons in the grid's own layout. */
+function Tiles({ columns, gap }: { columns: 2 | 3 | 4; gap: 'pip' | 'x2' }): JSX.Element {
+  return (
+    <MediaGrid
+      columns={columns}
+      gap={gap}
+      cells={[]}
+      status="loading"
+      testID={EXPLORE_TEST_IDS.grid}
+    />
+  );
+}
+
+/** The results line, then its tiles. */
+function Results({ columns }: { columns: 2 | 3 | 4 }): JSX.Element {
   return (
     <>
-      <View style={BAR}>
-        <View style={SENTENCE}>
-          <Skeleton shape="line" />
-        </View>
-      </View>
-      <MediaGrid
-        columns={columns}
-        gap={gap}
-        cells={[]}
-        status="loading"
-        testID={EXPLORE_TEST_IDS.grid}
-      />
+      <ResultsLine />
+      <Tiles columns={columns} gap="x2" />
     </>
   );
 }
@@ -95,7 +111,7 @@ export function ExploreLoading(): JSX.Element {
                 paddingRight: space.x4,
               }}
             >
-              <Results columns={layout.gridColumns} gap="x2" />
+              <Results columns={layout.gridColumns} />
             </View>
             <View style={MAP_BESIDE}>
               <MapLoading pulsing={true} />
@@ -107,6 +123,7 @@ export function ExploreLoading(): JSX.Element {
   }
 
   const compact = layout.breakpoint === 'compact';
+  const tiles = phoneGrid(layout);
   return (
     <Screen width="full" appBar={null} scroll={false} testID={EXPLORE_TEST_IDS.screen}>
       <View style={SEARCH_ROW}>
@@ -134,9 +151,20 @@ export function ExploreLoading(): JSX.Element {
           <MapLoading pulsing={true} />
         </View>
       )}
-      <View style={FILL}>
-        <Results columns={compact ? 2 : 3} gap="x2" />
-      </View>
+      {compact ? (
+        <>
+          <View style={UNDER_CHIPS}>
+            <ResultsLine />
+          </View>
+          <View style={[FILL, tiles.box]}>
+            <Tiles columns={2} gap={tiles.form === 'edge' ? 'pip' : 'x2'} />
+          </View>
+        </>
+      ) : (
+        <View style={FILL}>
+          <Results columns={3} />
+        </View>
+      )}
     </Screen>
   );
 }
