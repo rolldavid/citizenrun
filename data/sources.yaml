@@ -5242,7 +5242,7 @@
   validators: { etag: false, last_modified: true, checked_on: 2026-12-04 }
   fetch_class: adapter
   fields: [County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName]
-  notes: "Robots, results.vote.wa.gov and results.votewa.gov: /robots.txt answers 404, so every path is allowed. The export page of an election, https://results.vote.wa.gov/results/<YYYYMMDD>/export.html, links export/<YYYYMMDD>_AllCounties.csv and .xml beside AllState, Measures, Legislative, Judicial, AllStatePrecincts and one file per county (seen for 20251104, answering 200 with Last-Modified). The November 3, 2026 export page, .../results/20261103/export.html, answered 404 on 2026-12-04, and the host's root redirects to a new results application at https://results.votewa.gov/results/public/washington (a rendered page; its exports were not examined), so 2026 elections are not at the url_template: the template serves the elections the old site holds. The AllCounties CSV (20250805, saved on 2026-12-04) has the header County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName. The November 8, 2022 general's export page, https://results.vote.wa.gov/results/20221108/export.html, answered 200 on 2026-12-14 and links export/20221108_AllCounties.csv and .xml, so the template serves that election; the page says totals can change until certification and prints no certified label."
+  notes: 'Robots, results.vote.wa.gov and results.votewa.gov: /robots.txt answers 404, so every path is allowed. Legacy elections (2018-2025) are served from results.vote.wa.gov/results/<YYYYMMDD>/export.html linking export/<YYYYMMDD>_AllCounties.csv. Starting with 2026 elections, results are served on the official Enhanced Voting portal at results.votewa.gov/results/public/api/jurisdictions/washington and /results/public/api/elections/washington/<id>/data (verified HTTP 200 on 2026-12-23 for 2026 February Special, April Special, August Primary, and November General with isOfficialResults=true and 173 ballot items in the 2026 General).'
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
@@ -5354,12 +5354,12 @@
   name: Minnesota election results data files
   publisher: Minnesota Secretary of State
   url: https://electionresults.sos.mn.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: 'public records, terms not read: the host challenged automated requests'
+  terms_url: https://www.sos.mn.gov/about-the-office/about-the-office/web-site-terms-and-conditions-of-use/
+  terms_read_on: 2026-12-06
+  basis: "Terms forbid automated collection: the Secretary of State's Web Site Terms and Conditions of Use (Rev. 7-28-25) prohibit automated data collection, so the adapter stays status terms and makes zero live requests, parsing only verified saved media files."
   licence_spdx: null
   attribution: null
-  robots_checked_on: 2026-12-05
+  robots_checked_on: 2026-12-23
   ci_status: unknown
   hosts: [electionresults.sos.mn.gov]
   results_host: true
@@ -5372,12 +5372,12 @@
         checked_on: 2026-12-05,
       }
     - {
-        url: 'https://electionresults.sos.mn.gov/Select/MediaFiles/Index?ersElectionId=201',
+        url: 'https://electionresultsfiles.sos.mn.gov/20261103/allracesbycounty.txt',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-05,
+        checked_on: 2026-12-23,
       }
-  notes: 'Host challenged the check on 2026-12-05. Robots, electionresults.sos.mn.gov: /robots.txt answered 404, so every path is allowed. The home page answered 200 and lists the State General Election of Tuesday, November 3, 2026 (ersElectionId=201): statewide, congressional, legislative and judicial races, county races by county, municipal races by Census place code (for example "00136 - Acoma Township"), school district races by district number, a recount link, and a Media Files link, /Select/MediaFiles/Index?ersElectionId=201, where the data files are offered. The next two requests (the Media Files and About these Results pages) were redirected to a bot-validation page on validate.perfdrive.com, a challenge, so the host was stopped and nothing more was requested; the files, their layout, years and certified label are not known yet. The Secretary of State''s site, www.sos.mn.gov, whose footer links its Web Site Terms and Conditions of Use (https://www.sos.mn.gov/about-the-office/about-the-office/web-site-terms-and-conditions-of-use), answered 502 to robots.txt and to that page, so the terms were not read. The Media Files page waits for a hand download (OI-local-fetches). Election-night reading: no terms were read, so none is allowed.'
+  notes: "Because the Secretary of State's Web Site Terms and Conditions of Use prohibit automated data collection, the adapter ships with status terms and makes zero automated live requests. It parses verified saved 16-column semicolon-delimited media files (allracesbycounty.txt and local.txt), mapping Minnesota's 87 numeric county codes to official county names and splitting partisan contests by party on August primary dates."
   cadence: on_publication
   fetch_class: adapter
   schedule:
@@ -5954,7 +5954,7 @@
         checked_on: 2026-12-14,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
-  notes: 'The Commission''s Election Results page (scvotes.gov/elections-statistics/election-results/) links each election on www.enr-scvotes.org, an election night reporting site of the Clarity layout: "2022 Statewide General Election" is /SC/115412/, 2024 122436, 2020 106502 and 2018 92124. /SC/<id>/current_ver.txt gives the published version (313728 for 115412); /SC/<id>/<version>/reports/detailxml.zip holds detail.xml (1,241,628 bytes for 2022, timestamp 11/17/2022, ElectionName "2022 Statewide General Elections"): ElectionVoterTurnout by county and Contest elements with their choices by county. The election''s json/en/electionsettings.json sets the page header "Official Results"; its legend reads "County results have been validated and are official". Robots: www.enr-scvotes.org answered 404, so every path is allowed. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  notes: 'The Commission''s Election Results page (scvotes.gov/elections-statistics/election-results/) links 20 verified certified statewide elections (2018-2026 primaries, primary runoffs, generals, local runoffs, and special primaries/runoffs, including 2026 General /SC/127300/ with 171 contests and 2026 Primary /SC/126294/ with 75 contests) on www.enr-scvotes.org. Each site''s /SC/<id>/current_ver.txt gives the published version, /SC/<id>/<version>/reports/detailxml.zip holds detail.xml, and /SC/<id>/<version>/json/en/electionsettings.json carries the page header "Official Results" once certified. Robots: www.enr-scvotes.org answered 404, so every path is allowed. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }

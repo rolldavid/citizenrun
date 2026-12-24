@@ -16,6 +16,7 @@ export const SOURCE_IDS = ['va-results'] as const;
 const SOURCE_ID = 'va-results';
 export const VA_SEARCH_URL = 'https://historical.elections.virginia.gov/search';
 const VA_DOWNLOAD_URL = 'https://va2.elstats.civera.com/api/download_search.csv';
+export const VA_HISTORY_FROM = '2018-01-01';
 
 /** The header of the database's search download, from the saved file. */
 export const VA_RESULTS_COLUMNS: readonly string[] = [
@@ -248,9 +249,12 @@ export const vaResults: StateResultsSource = {
   resolver: 'inventory',
   parserVersion: 2,
 
-  listDates(): Promise<readonly string[] | null> {
-    // The dates come from the state's elections; the search page is read only to find a date's events.
-    return Promise.resolve(null);
+  async listDates(ctx: RunContext): Promise<readonly string[] | null> {
+    const events = await runEvents(ctx);
+    if (events === null) return null;
+    return [...new Set(events.map((event) => event.date))]
+      .filter((date) => date >= VA_HISTORY_FROM)
+      .sort();
   },
 
   async fetchDate(

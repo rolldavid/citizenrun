@@ -108,11 +108,11 @@ export function canReadStored(source: StateResultsSource): boolean {
     (source.status === 'terms' &&
       ((source.state === 'HI' && source.id === 'hi-oe-results') ||
         (source.state === 'FL' && source.id === 'fl-dos-results') ||
+        (source.state === 'MN' && source.id === 'mn-sos-results') ||
         (source.state === 'NE' && source.id === 'ne-sos-results'))) ||
     (source.status === 'robots' &&
       ((source.state === 'OK' && source.id === 'ok-sos-results') ||
-        (source.state === 'MI' && source.id === 'mi-sos-results') ||
-        (source.state === 'MN' && source.id === 'mn-sos-results')))
+        (source.state === 'MI' && source.id === 'mi-sos-results')))
   );
 }
 
