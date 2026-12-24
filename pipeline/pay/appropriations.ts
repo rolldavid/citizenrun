@@ -134,12 +134,17 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // IL P.A. 104-464 Art. 29 §§ 25 and 35 cover a fiscal year. Ohio LSC's
   // member column is calendar 2026 and R.C. 101.27(B)(2)(h) changes it in 2027.
+  // R.C. 141.011(A) also steps Ohio statewide executive salaries each calendar year through 2028.
   [
     'https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm',
     { from: '2026-07-01', through: '2027-06-30' },
   ],
   [
     'https://lsc.ohio.gov/assets/organizations/legislative-service-commission/files/a-guidebook-for-ohio-legislators-2025.pdf',
+    { from: '2026-01-01', through: '2026-12-31' },
+  ],
+  [
+    'https://codes.ohio.gov/ohio-revised-code/section-141.011',
     { from: '2026-01-01', through: '2026-12-31' },
   ],
   // The term changes for Maryland's executives and legislators happen a week apart.

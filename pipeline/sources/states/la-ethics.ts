@@ -34,6 +34,7 @@ import {
   NO_CATEGORY,
   countColumnReadable,
   organisationProposal,
+  safeOrganisationName,
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
 import type {
@@ -771,7 +772,7 @@ export function makeLaEthicsAdapter(
       filer.years.add(yearOf(date));
       return;
     }
-    const organisationName = named && contributorName !== '' ? contributorName : null;
+    const organisationName = named ? safeOrganisationName(contributorName) : null;
     kept.push({
       filerId,
       reportId,

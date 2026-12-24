@@ -52,7 +52,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-2929.05
         quote: the supreme court shall review upon appeal the sentence of death at the same time that they review the other issues in the case.
         citation: R.C. 2929.05(A)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 21375400
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(1), Supreme Court of Ohio Judicial Salary Chart, Chief Justice (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -125,7 +131,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-2929.05
         quote: the supreme court shall review upon appeal the sentence of death at the same time that they review the other issues in the case.
         citation: R.C. 2929.05(A)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20064700
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(2), Supreme Court of Ohio Judicial Salary Chart, Justice (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -198,7 +210,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-2953.08
         quote: The appellate court may increase, reduce, or otherwise modify a sentence that is appealed under this section or may vacate the sentence and remand the matter to the sentencing court for resentencing.
         citation: R.C. 2953.08(G)(2)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18701300
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(3), Supreme Court of Ohio Judicial Salary Chart, Court of Appeals (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -272,7 +290,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-2953.08
         quote: The appellate court may increase, reduce, or otherwise modify a sentence that is appealed under this section or may vacate the sentence and remand the matter to the sentencing court for resentencing.
         citation: R.C. 2953.08(G)(2)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18701300
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(3), Supreme Court of Ohio Judicial Salary Chart, Court of Appeals (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -346,7 +370,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-2953.08
         quote: The appellate court may increase, reduce, or otherwise modify a sentence that is appealed under this section or may vacate the sentence and remand the matter to the sentencing court for resentencing.
         citation: R.C. 2953.08(G)(2)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18701300
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(3), Supreme Court of Ohio Judicial Salary Chart, Court of Appeals (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -420,7 +450,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-2953.08
         quote: The appellate court may increase, reduce, or otherwise modify a sentence that is appealed under this section or may vacate the sentence and remand the matter to the sentencing court for resentencing.
         citation: R.C. 2953.08(G)(2)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18701300
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(3), Supreme Court of Ohio Judicial Salary Chart, Court of Appeals (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -494,7 +530,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-2953.08
         quote: The appellate court may increase, reduce, or otherwise modify a sentence that is appealed under this section or may vacate the sentence and remand the matter to the sentencing court for resentencing.
         citation: R.C. 2953.08(G)(2)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18701300
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(3), Supreme Court of Ohio Judicial Salary Chart, Court of Appeals (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -568,7 +610,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-2953.08
         quote: The appellate court may increase, reduce, or otherwise modify a sentence that is appealed under this section or may vacate the sentence and remand the matter to the sentencing court for resentencing.
         citation: R.C. 2953.08(G)(2)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18701300
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(3), Supreme Court of Ohio Judicial Salary Chart, Court of Appeals (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -642,7 +690,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-2953.08
         quote: The appellate court may increase, reduce, or otherwise modify a sentence that is appealed under this section or may vacate the sentence and remand the matter to the sentencing court for resentencing.
         citation: R.C. 2953.08(G)(2)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18701300
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(3), Supreme Court of Ohio Judicial Salary Chart, Court of Appeals (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -716,7 +770,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-2953.08
         quote: The appellate court may increase, reduce, or otherwise modify a sentence that is appealed under this section or may vacate the sentence and remand the matter to the sentencing court for resentencing.
         citation: R.C. 2953.08(G)(2)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18701300
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(3), Supreme Court of Ohio Judicial Salary Chart, Court of Appeals (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -790,7 +850,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-2953.08
         quote: The appellate court may increase, reduce, or otherwise modify a sentence that is appealed under this section or may vacate the sentence and remand the matter to the sentencing court for resentencing.
         citation: R.C. 2953.08(G)(2)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18701300
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(3), Supreme Court of Ohio Judicial Salary Chart, Court of Appeals (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -864,7 +930,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-2953.08
         quote: The appellate court may increase, reduce, or otherwise modify a sentence that is appealed under this section or may vacate the sentence and remand the matter to the sentencing court for resentencing.
         citation: R.C. 2953.08(G)(2)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18701300
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(3), Supreme Court of Ohio Judicial Salary Chart, Court of Appeals (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -938,7 +1010,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-2953.08
         quote: The appellate court may increase, reduce, or otherwise modify a sentence that is appealed under this section or may vacate the sentence and remand the matter to the sentencing court for resentencing.
         citation: R.C. 2953.08(G)(2)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18701300
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(3), Supreme Court of Ohio Judicial Salary Chart, Court of Appeals (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1012,7 +1090,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-2953.08
         quote: The appellate court may increase, reduce, or otherwise modify a sentence that is appealed under this section or may vacate the sentence and remand the matter to the sentencing court for resentencing.
         citation: R.C. 2953.08(G)(2)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18701300
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(3), Supreme Court of Ohio Judicial Salary Chart, Court of Appeals (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1092,7 +1176,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
         quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
         citation: R.C. 1923.01(A)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16172900
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1278,7 +1368,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
         quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
         citation: R.C. 1923.01(A)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16172900
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1464,7 +1560,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
         quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
         citation: R.C. 1923.01(A)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 9309900
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(6) and 1907.11, Supreme Court of Ohio Judicial Salary Chart, Part-time Municipal Court and County Court Judges (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1549,7 +1651,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
         quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
         citation: R.C. 1923.01(A)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 9309900
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(6) and 1907.11, Supreme Court of Ohio Judicial Salary Chart, Part-time Municipal Court and County Court Judges (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1643,7 +1751,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
         quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
         citation: R.C. 1923.01(A)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 9309900
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(6) and 1907.11, Supreme Court of Ohio Judicial Salary Chart, Part-time Municipal Court and County Court Judges (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1733,7 +1847,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
         quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
         citation: R.C. 1923.01(A)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 9309900
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(6) and 1907.11, Supreme Court of Ohio Judicial Salary Chart, Part-time Municipal Court and County Court Judges (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1823,7 +1943,13 @@ statewide:
         source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
         quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
         citation: R.C. 1923.01(A)
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16172900
+      period: 'year'
+      source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2307,7 +2433,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2381,7 +2513,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2455,7 +2593,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2529,7 +2673,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2603,7 +2753,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2677,7 +2833,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2751,7 +2913,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2825,7 +2993,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2899,7 +3073,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2973,7 +3153,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3047,7 +3233,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3121,7 +3313,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3195,7 +3393,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3269,7 +3473,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3343,7 +3553,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3417,7 +3633,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3491,7 +3713,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3565,7 +3793,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3639,7 +3873,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3713,7 +3953,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3787,7 +4033,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3850,8 +4102,19 @@ government_types:
           source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
           quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
           citation: R.C. 3505.04
-        powers: []
-        pay: null
+        powers:
+          - power: 'housing-court'
+            relevance: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-1923.01'
+            quote: "any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them"
+            citation: 'R.C. 1923.01(A); domestic relations division judges exercise common pleas powers under R.C. 2301.03'
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3914,8 +4177,19 @@ government_types:
           source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
           quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
           citation: R.C. 3505.04
-        powers: []
-        pay: null
+        powers:
+          - power: 'housing-court'
+            relevance: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-1923.01'
+            quote: "any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them"
+            citation: 'R.C. 1923.01(A); domestic relations division judges exercise common pleas powers under R.C. 2301.03'
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3978,8 +4252,19 @@ government_types:
           source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
           quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
           citation: R.C. 3505.04
-        powers: []
-        pay: null
+        powers:
+          - power: 'housing-court'
+            relevance: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-1923.01'
+            quote: "any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them"
+            citation: 'R.C. 1923.01(A); domestic relations division judges exercise common pleas powers under R.C. 2301.03'
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4042,8 +4327,19 @@ government_types:
           source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
           quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
           citation: R.C. 3505.04
-        powers: []
-        pay: null
+        powers:
+          - power: 'housing-court'
+            relevance: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-1923.01'
+            quote: "any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them"
+            citation: 'R.C. 1923.01(A); domestic relations division judges exercise common pleas powers under R.C. 2301.03'
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4106,8 +4402,19 @@ government_types:
           source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
           quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
           citation: R.C. 3505.04
-        powers: []
-        pay: null
+        powers:
+          - power: 'housing-court'
+            relevance: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-1923.01'
+            quote: "any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them"
+            citation: 'R.C. 1923.01(A); domestic relations division judges exercise common pleas powers under R.C. 2301.03'
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4176,7 +4483,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2151.23
             quote: 'the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child'
             citation: R.C. 2151.23(B)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4245,7 +4558,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2151.23
             quote: 'the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child'
             citation: R.C. 2151.23(B)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4314,7 +4633,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2151.23
             quote: 'the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child'
             citation: R.C. 2151.23(B)(1); the division has the juvenile court's powers, R.C. 2153.16
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4383,7 +4708,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2151.23
             quote: 'the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child'
             citation: R.C. 2151.23(B)(1); the division has the juvenile court's powers, R.C. 2301.03(H)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4461,7 +4792,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2151.23
             quote: 'the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child'
             citation: R.C. 2151.23(B)(1); the division has the juvenile court's powers, R.C. 2301.03(CC)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4539,7 +4876,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2151.23
             quote: 'the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child'
             citation: R.C. 2151.23(B)(1); the division has the juvenile court's powers, R.C. 2301.03(Z)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4608,7 +4951,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2151.23
             quote: 'the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child'
             citation: R.C. 2151.23(B)(1); the division has the juvenile court's powers, R.C. 2301.03(DD)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4677,7 +5026,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2931.03
             quote: The court of common pleas has original jurisdiction of all crimes and offenses, except in cases of minor offenses the exclusive jurisdiction of which is vested in courts inferior to the court of common pleas.
             citation: R.C. 2931.03
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4749,8 +5104,19 @@ government_types:
           source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
           quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
           citation: R.C. 3505.04
-        powers: []
-        pay: null
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-2101.23'
+            quote: "The probate judge may keep order in the judge's court and has authority throughout the state to compel performance of any duty incumbent upon any fiduciary appointed by or accounting to the judge. The probate judge may punish any contempt of the judge's authority as that contempt might be punished in the court of common pleas."
+            citation: 'R.C. 2101.23'
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4813,8 +5179,19 @@ government_types:
           source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
           quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
           citation: R.C. 3505.04
-        powers: []
-        pay: null
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-2101.23'
+            quote: "The probate judge may keep order in the judge's court and has authority throughout the state to compel performance of any duty incumbent upon any fiduciary appointed by or accounting to the judge. The probate judge may punish any contempt of the judge's authority as that contempt might be punished in the court of common pleas."
+            citation: 'R.C. 2101.23'
+        pay:
+          kind: 'salary'
+          amount_cents: 17198200
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(4), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4901,7 +5278,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4993,7 +5376,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5085,7 +5474,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5181,7 +5576,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5268,7 +5669,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5355,7 +5762,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5438,7 +5851,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5529,7 +5948,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5625,7 +6050,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5712,7 +6143,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5804,7 +6241,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5896,7 +6339,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5988,7 +6437,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6080,7 +6535,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6172,7 +6633,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6264,7 +6731,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6360,7 +6833,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6452,7 +6931,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6544,7 +7029,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6636,7 +7127,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6719,7 +7216,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6811,7 +7314,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6903,7 +7412,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6999,7 +7514,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7091,7 +7612,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7183,7 +7710,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7275,7 +7808,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7367,7 +7906,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7459,7 +8004,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7555,7 +8106,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7647,7 +8204,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7739,7 +8302,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7831,7 +8400,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7923,7 +8498,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8019,7 +8600,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8111,7 +8698,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8203,7 +8796,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 9309900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(6) and 1907.11, Supreme Court of Ohio Judicial Salary Chart, Part-time Municipal Court and County Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8290,7 +8889,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 9309900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(6) and 1907.11, Supreme Court of Ohio Judicial Salary Chart, Part-time Municipal Court and County Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8384,7 +8989,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8471,7 +9082,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8563,7 +9180,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8655,7 +9278,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8747,7 +9376,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8839,7 +9474,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9029,7 +9670,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9121,7 +9768,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9217,7 +9870,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9309,7 +9968,13 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
             quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
             citation: R.C. 1923.01(A)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16172900
+          period: 'year'
+          source_url: 'https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/'
+          quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+          citation: 'R.C. 141.04(A)(5) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges (2026)'
         pay_range: null
         benefits: null
         eligibility:

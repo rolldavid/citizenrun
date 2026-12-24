@@ -20,7 +20,7 @@ import { seedUser, signedInState } from './helpers/session.ts';
 // as the live pages (ENABLE_DEV_ROUTES on the end-to-end stack). Only the web build writes the
 // attribute, so the case runs here, in all four projects. It takes no screenshot.
 
-const { funding, person, office, record } = SELECTORS;
+const { explore, funding, person, office, record } = SELECTORS;
 
 /** The fixture routes of the person's page and the office's page. */
 const ROUTES = {
@@ -130,6 +130,25 @@ const MOBILE_DIR = resolve(import.meta.dirname, '../..');
 const REPO_ROOT = resolve(import.meta.dirname, '../../../..');
 /** The seeded stack's facts (TC-33), written at each start of the stack. */
 const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
+/** The routes that need an account, each sent to the landing page with itself as `next`. */
+const ACCOUNT_ROUTES = [
+  '/create',
+  '/activity',
+  '/profile',
+  '/messages',
+  '/messages/requests',
+  '/messages/01890000-0000-7000-8000-000000000001',
+  '/office/zz-any-office/run',
+  '/settings',
+  '/settings/location',
+] as const;
+/** The steps of a new account, each sent to the welcome page. */
+const ONBOARDING_ROUTES = [
+  '/onboarding/photo',
+  '/onboarding/handle',
+  '/onboarding/issues',
+  '/onboarding/location',
+] as const;
 /** The one client address of a visitor with no session. */
 const VISITOR_ADDRESS = '198.51.100.200';
 /** The seed's fixed synthetic accounts: a poster, and an account with a public declaration. */
@@ -150,6 +169,8 @@ const D165_THROTTLING = {
 /** The runner's three attempts at a run, each stopped after 180 seconds, and its own start. */
 const LIGHTHOUSE_SPAWN_TIMEOUT_MS = 3 * 180_000 + 30_000;
 const LIGHTHOUSE_TEST_TIMEOUT_MS = LIGHTHOUSE_SPAWN_TIMEOUT_MS + 30_000;
+/** How late the image of the hero comes in the test of what is painted first. */
+const SLOW_IMAGE_MS = 600;
 const NO_CANDIDACY = {
   type: 'owner-check',
   description:
@@ -170,6 +191,9 @@ const ProfileRunningSchema = z
     running: z.array(z.object({ office: z.object({ slug: z.string().min(1) }).loose() }).loose()),
   })
   .loose();
+
+/** When a page painted the image of its hero and when it added the first script of the app, in ms. */
+const HeroOrderSchema = z.object({ painted: z.number(), started: z.number() });
 
 const LighthouseRecordSchema = z
   .object({
@@ -621,16 +645,57 @@ test.describe('the public pages are taken over from the server', () => {
     }
   });
 
-  test('every other route goes to the landing page', async ({ browser }) => {
+  // D-1088: the public pages, Explore, the record pages, welcome and sign-in stay open.
+  test('Explore and the other open routes stay where they are', async ({ browser }, testInfo) => {
     const context = await visitorContext(browser);
     const page = await context.newPage();
     try {
       await page.goto('/explore');
-      await expect(page).toHaveURL(
-        (url) => url.pathname === '/' && url.search === '?next=%2Fexplore',
-      );
-      await expect(page.getByTestId(landing.signUp)).toBeVisible();
+      const cells = page.locator(`[data-testid^="${explore.gridList}-"]`);
+      await expect(cells.first()).toBeVisible();
+      await expect(page.getByTestId(explore.searchField)).toBeVisible();
+      await expect(page).toHaveURL((url) => url.pathname === '/explore' && url.search === '');
+      await expect(page.getByTestId(landing.signUp)).toHaveCount(0);
       await expectNoA11yViolations(page);
+
+      const { claimedPerson } = seedFacts();
+      const open = [
+        '/',
+        ...(await publicPages(context, testInfo)).map((target) => target.path),
+        ...(claimedPerson === null
+          ? []
+          : [`/c/${claimedPerson}/funding`, `/c/${claimedPerson}/record`]),
+        '/how-we-count',
+        '/corrections',
+        '/welcome',
+        '/sign-in',
+      ];
+      // A record page whose switch is off answers 404; none of them asks for an account.
+      for (const path of open) {
+        const answer = await context.request.get(path, { maxRedirects: 0 });
+        expect([200, 404], path).toContain(answer.status());
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('every other route goes to the landing page', async ({ browser }) => {
+    const context = await visitorContext(browser);
+    const page = await context.newPage();
+    try {
+      for (const path of ACCOUNT_ROUTES) {
+        await page.goto(path);
+        await expect(page, path).toHaveURL(
+          (url) => url.pathname === '/' && url.search === `?next=${encodeURIComponent(path)}`,
+        );
+        await expect(page.getByTestId(landing.signUp), path).toBeVisible();
+      }
+      await expectNoA11yViolations(page);
+      for (const path of ONBOARDING_ROUTES) {
+        await page.goto(path);
+        await expect(page, path).toHaveURL((url) => url.pathname === '/welcome');
+      }
     } finally {
       await context.close();
     }
@@ -695,6 +760,56 @@ test.describe('the public pages are taken over from the server', () => {
         await expect(page).toHaveTitle(serverTitle);
         await expectNoA11yViolations(page);
       }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('the app starts once the image of the hero is painted', async ({ browser }) => {
+    const context = await visitorContext(browser);
+    const page = await context.newPage();
+    const path = `/office/${seedFacts().officeWithDeadline}`;
+    try {
+      // The image comes late, so an app that ran as soon as its scripts arrive would run before it.
+      await page.route('**/og/office/**', async (route) => {
+        await new Promise((resolveWait) => setTimeout(resolveWait, SLOW_IMAGE_MS));
+        await route.continue();
+      });
+      await page.addInitScript(() => {
+        const seen = { painted: 0, started: 0 };
+        Object.assign(window, { heroOrder: seen });
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            if (seen.painted === 0 && 'url' in entry && String(entry.url).includes('/og/office/')) {
+              seen.painted = entry.startTime;
+            }
+          }
+        }).observe({ type: 'largest-contentful-paint', buffered: true });
+        new MutationObserver(() => {
+          if (
+            seen.started === 0 &&
+            document.querySelector('script[src*="/_expo/static/"]') !== null
+          ) {
+            seen.started = performance.now();
+          }
+        }).observe(document, { childList: true, subtree: true });
+      });
+      await page.goto(path);
+      await expect(page.locator('#os-hero')).toHaveCount(0);
+      await expect(page.getByTestId(office.dealLine).first()).toBeVisible();
+      const order = HeroOrderSchema.parse(
+        await page.evaluate(() => Reflect.get(window, 'heroOrder')),
+      );
+      expect(order.painted, 'the image of the hero is painted').toBeGreaterThan(SLOW_IMAGE_MS);
+      expect(order.started, 'the app starts after that paint').toBeGreaterThan(order.painted);
+      await expectNoA11yViolations(page);
+
+      // A hero whose image never comes does not hold the app back.
+      await page.unroute('**/og/office/**');
+      await page.route('**/og/office/**', (route) => route.abort());
+      await page.goto(path);
+      await expect(page.locator('#os-hero')).toHaveCount(0);
+      await expect(page.getByTestId(office.dealLine).first()).toBeVisible();
     } finally {
       await context.close();
     }

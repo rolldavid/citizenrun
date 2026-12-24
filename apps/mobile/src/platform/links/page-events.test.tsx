@@ -107,4 +107,72 @@ describe('page events', () => {
     });
     expect(await phone.fontsReady(faces)).toBe(true);
   });
+
+  it('history steps', () => {
+    // The router's own listener, added first, as it is in the app.
+    const router = vi.fn<(event: Event) => void>();
+    window.addEventListener('popstate', router);
+    const step = (init: PopStateEventInit = {}): PopStateEvent => {
+      const event = new PopStateEvent('popstate', init);
+      window.dispatchEvent(event);
+      return event;
+    };
+    try {
+      // Nobody listens: the router hears every step.
+      step();
+      expect(router).toHaveBeenCalledTimes(1);
+
+      const seen: string[] = [];
+      let hold = false;
+      let proceed: () => void = () => undefined;
+      const unsubscribe = web.subscribeHistoryStep((offered) => {
+        seen.push(offered.pathname);
+        proceed = offered.proceed;
+        return hold;
+      });
+      // A step that is not held goes on to the router as it came.
+      step();
+      expect(seen).toEqual([window.location.pathname]);
+      expect(router).toHaveBeenCalledTimes(2);
+
+      // A held step reaches the router only when the listener lets it, once, with its state, and
+      // the listener is not asked about its own hand-on.
+      hold = true;
+      step({ state: { id: 'entry' } });
+      expect(seen).toHaveLength(2);
+      expect(router).toHaveBeenCalledTimes(2);
+      proceed();
+      expect(router).toHaveBeenCalledTimes(3);
+      const handedOn = router.mock.calls[2]?.[0];
+      expect(handedOn).toBeInstanceOf(PopStateEvent);
+      expect((handedOn as PopStateEvent).state).toEqual({ id: 'entry' });
+      expect(seen).toHaveLength(2);
+      proceed();
+      expect(router).toHaveBeenCalledTimes(3);
+
+      // A step the browser drew itself is not offered.
+      const drawn = new PopStateEvent('popstate');
+      Object.defineProperty(drawn, 'hasUAVisualTransition', { value: true });
+      window.dispatchEvent(drawn);
+      expect(seen).toHaveLength(2);
+      expect(router).toHaveBeenCalledTimes(4);
+
+      // Once the listener has gone, the router hears every step again.
+      unsubscribe();
+      unsubscribe();
+      hold = true;
+      step();
+      expect(seen).toHaveLength(2);
+      expect(router).toHaveBeenCalledTimes(5);
+
+      const phoneListener = vi.fn<() => boolean>(() => true);
+      const phoneUnsubscribe = phone.subscribeHistoryStep(phoneListener);
+      step();
+      expect(phoneListener).not.toHaveBeenCalled();
+      expect(router).toHaveBeenCalledTimes(6);
+      phoneUnsubscribe();
+    } finally {
+      window.removeEventListener('popstate', router);
+    }
+  });
 });

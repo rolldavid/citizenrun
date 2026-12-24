@@ -51,6 +51,8 @@ export * from './schemas/civic.ts';
 export type {
   ExploreItem,
   ExploreItemPage,
+  LandingHighlights,
+  LandingStripItem,
   OfficeExploreItem,
   PostExploreItem,
 } from './schemas/explore.ts';
@@ -68,6 +70,7 @@ export * from './schemas/admin-actions.ts';
 export * from './http/mutator.ts';
 export * from './design/tokens.ts';
 export * from './design/issues.ts';
+export * from './design/levels.ts';
 export * from './design/type.ts';
 export * from './design/motion.ts';
 export * from './design/contrast.ts';
@@ -93,6 +96,7 @@ export type * from './schemas/funding.ts';
 export type * from './schemas/record.ts';
 // The post, comment and profile shapes, as types only: the social screens read them.
 export type * from './schemas/posts.ts';
+export type * from './schemas/create-post.ts';
 export type * from './schemas/comments.ts';
 export type * from './schemas/user-profile.ts';
 // The message shapes, as types only: the messages screens read them.

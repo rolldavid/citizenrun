@@ -318,9 +318,9 @@ describe('Arkansas statute pass, special-district', () => {
   });
 
   it('school and district pay and ceilings', () => {
-    // No statute read fixes or caps a conservation director's pay: the entry has no pay and no
+    // Conservation district director pay is set locally: the entry marks pay as local with no
     // range, and no pay column of the office or of a placeholder is set.
-    expect([directorsEntry().pay, directorsEntry().pay_range]).toEqual([null, null]);
+    expect([directorsEntry().pay, directorsEntry().pay_range]).toEqual([{ local: true }, null]);
     for (const key of [CARROLL_CONSERVATION, CONWAY_REGIONAL_WATER, CONWAY_LEVEE]) {
       const office = onlyOffice(key);
       expect(

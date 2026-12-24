@@ -450,19 +450,35 @@ describe('Rhode Island statute pass, statewide', () => {
     }
     expect(withPowers.map((e) => e.key)).toEqual([
       'governor',
+      'lieutenant-governor',
       'secretary-of-state',
       'attorney-general',
       'general-treasurer',
+      'retirement-board-active-state-employee-members',
+      'retirement-board-active-teacher-members',
+      'retirement-board-active-municipal-employee-member',
+      'retirement-board-retired-members',
     ]);
-    // One body's quote is never another body's.
+    // One body's quote is never another body's (the four retirement-board seat entries share the
+    // same board's § 36-8-4(a) quote).
     const quoteOwners = new Map<string, Set<string>>();
     for (const entry of fragment.template.statewide) {
       for (const power of entry.powers) {
         quoteOwners.set(power.quote, (quoteOwners.get(power.quote) ?? new Set()).add(entry.key));
       }
     }
+    const retirementKeys = new Set([
+      'retirement-board-active-state-employee-members',
+      'retirement-board-active-teacher-members',
+      'retirement-board-active-municipal-employee-member',
+      'retirement-board-retired-members',
+    ]);
     for (const [quote, owners] of quoteOwners) {
-      expect([...owners], quote).toHaveLength(1);
+      if ([...owners].every((key) => retirementKeys.has(key))) {
+        expect(owners, quote).toEqual(retirementKeys);
+      } else {
+        expect([...owners], quote).toHaveLength(1);
+      }
     }
   });
 
@@ -476,21 +492,38 @@ describe('Rhode Island statute pass, statewide', () => {
       ['election-rules-enforcement', 3],
     ]);
     expect(summary('secretary-of-state').map((r) => r[0])).toEqual(['election-administration']);
-    // The Lieutenant Governor's type has no default and the entry writes no power: no rows.
+    // The Lieutenant Governor's type has no national default; the entry carries R.I. Const.
+    // art. IX, § 9 succession authority (state-legislation, relevance 1).
     expect(defaults.get('statewide-executive-other')).toBeUndefined();
-    expect(mergedEntry('lieutenant-governor').powers).toEqual([]);
-    expect(powerRows('lieutenant-governor')).toEqual([]);
-    // The retirement board's member-elected seats write no powers, so they keep their type's
-    // default with no quote.
+    const ltGovPower = {
+      power: 'state-legislation',
+      relevance: 1,
+      citation: 'R.I. Const. art. IX, § 9',
+      source_url: CONST('C09'),
+      quote:
+        'If the office of the governor shall be vacant by reason of death, resignation, impeachment or inability to serve, the lieutenant governor shall fill the office of governor, and exercise the powers and authority appertaining thereto, until a governor is qualified to act, or until the office is filled at the next election.',
+    };
+    expect(mergedEntry('lieutenant-governor').powers).toEqual([ltGovPower]);
+    expect(powerRows('lieutenant-governor')).toEqual(asRows([ltGovPower]));
+    // The retirement board's member-elected seats carry R.I. Gen. Laws § 36-8-4(a) (quoted
+    // pension-investment, relevance 3, replacing the unquoted national default).
     expect([...(defaults.get('pension-board') ?? [])]).toEqual([['pension-investment', 3]]);
+    const retirementPower = {
+      power: 'pension-investment',
+      relevance: 3,
+      citation: 'R.I. Gen. Laws § 36-8-4(a)',
+      source_url: LAW('36-8-4'),
+      quote:
+        'There is hereby authorized, created and established in the office of the general treasurer an independent retirement board which shall hold and administer, in trust, the funds of the retirement system in accordance with the provisions of chapters 8 — 10 of this title and shall perform such functions as authorized by law.',
+    };
     for (const key of [
       'retirement-board-active-state-employee-members',
       'retirement-board-active-teacher-members',
       'retirement-board-active-municipal-employee-member',
       'retirement-board-retired-members',
     ]) {
-      expect(mergedEntry(key).powers, key).toEqual([]);
-      expect(powerRows(key), key).toEqual([['pension-investment', 3, null, null]]);
+      expect(mergedEntry(key).powers, key).toEqual([retirementPower]);
+      expect(powerRows(key), key).toEqual(asRows([retirementPower]));
     }
     // The chambers carry both national defaults, quoted from the vesting clause (art. VI, § 2).
     for (const type of ['state-senate', 'state-house'] as const) {

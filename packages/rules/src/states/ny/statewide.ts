@@ -441,7 +441,7 @@ function designating(office: OfficeRef, contest: ContestRef, holidays: StateHoli
     closesTime: closingHour(office),
     petitionOpens: signed,
     petitionDue: closes,
-    fee: null,
+    fee: computed({ kind: 'none' }, due.citation),
     signatures: signersOf(DESIGNATING_SIGNERS, office),
     alternatives: [],
     whereToFile: whereToFile(office, contest),
@@ -467,7 +467,7 @@ function opportunityToBallot(
     closesTime: closingHour(office),
     petitionOpens: computed(daysBefore(designationClosed.value, 16), OTB_SIGNED),
     petitionDue: closes,
-    fee: null,
+    fee: computed({ kind: 'none' }, OTB_FILED),
     signatures:
       signers === null
         ? null
@@ -494,7 +494,7 @@ function independent(office: OfficeRef, contest: ContestRef, holidays: StateHoli
     closesTime: closingHour(office),
     petitionOpens: computed(daysBefore(closes.value, 6 * 7), INDEPENDENT_SIGNED),
     petitionDue: closes,
-    fee: null,
+    fee: computed({ kind: 'none' }, INDEPENDENT_FILED),
     signatures: signersOf(INDEPENDENT_SIGNERS, office),
     alternatives: [],
     whereToFile: whereToFile(office, contest),

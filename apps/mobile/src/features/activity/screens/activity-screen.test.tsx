@@ -937,20 +937,32 @@ describe('ActivityScreenView', () => {
     for (const textScale of [1, 1.3]) {
       draw(fixtures.activityLongText, COMPACT, { textScale });
       const all = rows();
-      expect(all).toHaveLength(2);
-      // At the default size each row's sentence is cut at three lines; with larger text it is
-      // drawn whole (06a section 9 rule 6). The one other limit is the app bar's title.
+      const { pinned, days } = fixtures.activityLongText.data;
+      const listed = days.flatMap((day) => day.rows);
+      const given = [...pinned, ...listed].map((row) => row.notification);
+      expect(all).toHaveLength(given.length);
+      // At the default size each row's sentence under a day is cut at three lines; with larger text
+      // it is drawn whole (06a section 9 rule 6). The two other limits are the app bar's title and
+      // the label of the claim prompt's button.
       const limits = texts.props
         .map((props) => props['numberOfLines'])
         .filter((lines) => lines !== undefined);
-      expect(limits).toEqual(textScale === 1 ? [1, 3, 3] : [1]);
+      expect(limits).toEqual(textScale === 1 ? [1, 2, ...listed.map(() => 3)] : [1, 2]);
       for (const sentence of texts.props.filter((props) => props['numberOfLines'] === 3)) {
         expect(sentence['style']).not.toHaveProperty('height');
         expect(sentence['style']).not.toHaveProperty('maxHeight');
       }
-      for (const row of all) {
+      for (const [index, row] of all.entries()) {
         // The whole sentence is in the name, whatever the lines show.
-        expect(nameOf(row)).toContain('Fixture Commissioner of the Consolidated Regional Water');
+        const n = given[index];
+        if (n === undefined) throw new Error('a row with no notification');
+        const said = [
+          ...('office' in n ? [n.office.title] : []),
+          ...(n.type === 'claim_decision' ? [n.person.name] : []),
+          ...(n.type === 'comment' ? [n.comment.excerpt] : []),
+          ...(n.actors[0] === undefined ? [] : [`@${n.actors[0].handle}`]),
+        ];
+        for (const words of said) expect(nameOf(row)).toContain(words);
         // Nothing that holds text has a height of its own to clip it.
         for (const part of [row, ...row.querySelectorAll<HTMLElement>('*')]) {
           if (part.textContent === '' || part.closest('[aria-hidden="true"]') !== null) continue;

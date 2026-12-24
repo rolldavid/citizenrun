@@ -586,9 +586,12 @@ describe('Oregon statute pass, county', () => {
         title,
       ).toEqual([...(defaults.get(type) ?? [])]);
     }
-    // The charter or ordinance boards: no charter was read, so the entry writes no powers, and its
-    // placeholder office takes none (PIPE-expand step 2).
-    expect(entry('board-of-commissioners-local').powers).toEqual([]);
+    // The charter or ordinance boards carry the same statutory county-governing-body powers on the
+    // placeholder template entry, while the expanded placeholder office takes none (PIPE-expand
+    // step 2).
+    expect(entry('board-of-commissioners-local').powers).toEqual(
+      entry('board-of-commissioners').powers,
+    );
     expect(
       powersOf(mergedOffice(MULTNOMAH, 'Multnomah County Board of Commissioners').slug),
     ).toEqual([]);

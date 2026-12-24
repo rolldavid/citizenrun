@@ -70,7 +70,8 @@ party_committee:
           source_url: 'https://sdlegislature.gov/api/Statutes/12-5-14.html'
           quote: 'A county central committee of a political party shall form the party organization by electing a county chairperson'
           citation: 'SDCL 12-5-14, county central committee officers'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:
@@ -125,7 +126,8 @@ party_committee:
           source_url: 'https://sdlegislature.gov/api/Statutes/12-5-22.html'
           quote: 'Nominations by a state convention shall be made by a majority vote of the votes cast and shall be certified to the secretary of state by the officers of the convention, within three days of the close of the convention.'
           citation: 'SDCL § 12-5-22'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

@@ -30,6 +30,7 @@ import {
   ND_DOWNLOAD_KEYS,
   ND_DOWNLOAD_LIST_URL,
   ND_FILE_HOST,
+  ND_FIRST_YEAR,
   ND_HOME_PAGE,
   ND_NOT_CONTRIBUTION_CATEGORIES,
   ND_OFFICES,
@@ -47,6 +48,7 @@ import {
   ndFilerOf,
   ndSosEntry,
   ndSosProfile,
+  ndYears,
   parseNdDate,
   zipOf,
 } from '../../sources/states/nd-sos.ts';
@@ -201,6 +203,7 @@ const FILE_PREFIX = `https://${ND_FILE_HOST}/fixture/`;
 function fakeFetcher(
   answers: {
     contributions?: Answer;
+    contributionsById?: Readonly<Record<string, Answer>>;
     candidates?: Answer;
     downloads?: Answer;
     address?: (id: string) => Answer;
@@ -236,10 +239,13 @@ function fakeFetcher(
           json({ isSuccess: true, responseData: { fileUrl: `${FILE_PREFIX}${id}.csv` } });
       } else if (req.url.startsWith(FILE_PREFIX)) {
         const id = req.url.slice(FILE_PREFIX.length).replace(/\.csv$/u, '');
+        const byId = answers.contributionsById?.[id];
         answer =
-          id === String(CODES.fixture.downloadId)
-            ? (answers.contributions ?? encode(CONTRIBUTIONS))
-            : encode({ header: HEADER, rows: [] });
+          byId !== undefined
+            ? byId
+            : id === String(CODES.fixture.downloadId)
+              ? (answers.contributions ?? encode(CONTRIBUTIONS))
+              : encode({ header: HEADER, rows: [] });
       } else {
         throw new Error(`the fake fetcher has no answer for ${req.url}`);
       }
@@ -584,17 +590,60 @@ describe('the nd-sos parsers', () => {
     ).toBeNull();
   });
 
-  it("the run reads the contributions files from the floor's first year to today's year only", () => {
+  it("the run reads the contributions files from the system's 2025 floor to today's year only", () => {
+    expect(ND_FIRST_YEAR).toBe(2025);
+    expect(ndYears(TODAY)).toEqual({ first: 2025, last: 2026 });
     const listed: NdDownload[] = [
       { id: 1, dataType: 'Contributions', year: 2016 },
       { id: 2, dataType: 'Contributions', year: 2017 },
+      { id: 7, dataType: 'Contributions', year: 2024 },
       { id: 3, dataType: 'Contributions', year: 2026 },
       { id: 4, dataType: 'Contributions', year: 2027 },
       { id: 5, dataType: 'Expenditures', year: 2026 },
       { id: 6, dataType: 'Contributions', year: 2025 },
     ];
-    expect(ndContributionFiles(listed, TODAY).map((file) => file.id)).toEqual([2, 6, 3]);
-    expect(ndContributionFiles(listed, '2027-01-02').map((file) => file.id)).toEqual([2, 6, 3, 4]);
+    expect(ndContributionFiles(listed, TODAY).map((file) => file.id)).toEqual([6, 3]);
+    expect(ndContributionFiles(listed, '2027-01-02').map((file) => file.id)).toEqual([6, 3, 4]);
+    expect(ndContributionFiles(listed, '2024-12-31')).toEqual([]);
+  });
+
+  it('cycles before the 2025 system floor yield no rows even if a newer file holds an earlier transaction date', async () => {
+    const row = rowWhere((r) => kept(r) && categoryOf(r) === 'organisation', 'organisation row');
+    const backdated = { ...row, TransactionDate: '2024-12-28', FiledDate: '2025-01-15' };
+    const { rows } = await run({
+      fetcher: fakeFetcher({
+        contributionsById: {
+          '1018': only([backdated]),
+          '1019': encode({ header: HEADER, rows: [] }),
+        },
+      }),
+    });
+    expect(rows).toEqual([]);
+  });
+
+  it('each report id combines the export year, registrant id and filed date so different registrants on one day stay distinct', async () => {
+    const first = rowWhere((r) => kept(r) && categoryOf(r) === 'organisation', 'first org row');
+    const second = rowWhere(
+      (r) =>
+        kept(r) && categoryOf(r) === 'organisation' && r['RegistrantID'] !== first['RegistrantID'],
+      'second registrant org row',
+    );
+    const sameFiledDate = '2026-10-06';
+    const { rows } = await run({
+      fetcher: fakeFetcher({
+        contributions: only([
+          { ...first, FiledDate: sameFiledDate },
+          { ...second, FiledDate: sameFiledDate },
+        ]),
+      }),
+    });
+    expect(rows).toHaveLength(2);
+    expect(rows.map((r) => r.reportId).sort()).toEqual(
+      [
+        `2026:${first['RegistrantID'] ?? ''}:${sameFiledDate}`,
+        `2026:${second['RegistrantID'] ?? ''}:${sameFiledDate}`,
+      ].sort(),
+    );
   });
 });
 
@@ -697,6 +746,24 @@ describe('the nd-sos repeats and the totals check', () => {
     expect(sums.rows.map((r) => r.amountCents)).toEqual([centsOf(individual)]);
   });
 
+  it('a contribution repeated across yearly export files is kept once', async () => {
+    const row = rowWhere((r) => kept(r) && categoryOf(r) === 'organisation', 'organisation row');
+    const in2025 = { ...row, TransactionDate: '2025-12-28', FiledDate: '2025-12-30' };
+    const in2026 = { ...row, TransactionDate: '2025-12-28', FiledDate: '2026-01-15' };
+    const { rows, report } = await run({
+      fetcher: fakeFetcher({
+        contributionsById: {
+          '1018': only([in2025]),
+          '1019': only([in2026]),
+        },
+      }),
+    });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.amountCents).toBe(centsOf(row));
+    expect(rows[0]?.reportId).toBe(`2025:${row['RegistrantID'] ?? ''}:2025-12-30`);
+    expect(report.duplicatesRemoved).toBe(1);
+  });
+
   it("two other candidates' equal gifts on one day stay two when one is listed again on a later report", async () => {
     const row = rowWhere(
       (r) => kept(r) && r['ContributorPayeeType'] === 'Candidate',
@@ -783,6 +850,12 @@ describe('the nd-sos requests and the source', () => {
     });
     await expect(run({ fetcher: elsewhere })).rejects.toBeInstanceOf(NdFieldsChanged);
     expect(elsewhere.asked.some((a) => a.url.startsWith('https://fixture.example'))).toBe(false);
+  });
+
+  it('a header-less empty file fails with NdFieldsChanged rather than reading as zero rows', async () => {
+    await expect(
+      run({ fetcher: fakeFetcher({ contributions: Buffer.from('', 'utf8') }) }),
+    ).rejects.toBeInstanceOf(NdFieldsChanged);
   });
 
   it('a challenge or a refusal throws NdSourceRefused', async () => {

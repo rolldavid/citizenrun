@@ -1,0 +1,158 @@
+import { QueryClient } from '@tanstack/react-query';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { markNavigationReady, resetNavigationState, trackCurrentPath } from '@/lib/navigation';
+import {
+  askForAccount,
+  pendingActionResult,
+  resetPendingAction,
+  takeCommentFocus,
+  takePendingAction,
+} from '@/lib/pending-action';
+import type { PendingAction } from '@/lib/pending-action';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { recipientFor, resetShareHandoff } from '@/lib/share-handoff';
+import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { fixtureUserProfile } from '@/lib/view-models/__fixtures__/social';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub, StubRoute } from '@/test/api-stub';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
+
+import { resetPendingActionRunner, runPendingAction } from './pending-action-runner';
+
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+
+const ID = '01890000-0000-7000-8000-000000009901';
+const OFFICE = { officeId: ID, slug: 'wren-county-clerk' };
+const ME = fixtureMe();
+
+let stub: ApiStub;
+let client: QueryClient;
+
+beforeEach(() => {
+  stub = installApiStub([]);
+  configureTestApiClient();
+  markNavigationReady();
+  client = new QueryClient();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  takePendingAction();
+  resetPendingAction();
+  resetPendingActionRunner();
+  resetSessionPresence();
+  resetNavigationState();
+  resetShareHandoff();
+  resetRouterMock();
+});
+
+function answer(path: string, reply: StubRoute['reply'], method: StubRoute['method'] = 'POST') {
+  stub.use([{ method, path, reply }]);
+}
+
+/** The press, then the sign-in that lands on `path`. */
+async function press(action: PendingAction, path: string): Promise<void> {
+  askForAccount(action);
+  setSessionPresence('present');
+  trackCurrentPath(path);
+  resetRouterMock();
+  await runPendingAction(ME, client);
+}
+
+describe('runPendingAction', () => {
+  const writes: [PendingAction, string][] = [
+    [{ kind: 'follow_office', ...OFFICE }, `/v1/offices/${ID}/follow`],
+    [{ kind: 'bookmark_office', ...OFFICE }, `/v1/offices/${ID}/bookmark`],
+    [{ kind: 'follow_person', personId: ID, slug: 'dana-example' }, `/v1/people/${ID}/follow`],
+    [{ kind: 'follow_user', userId: ID, handle: 'test_bell' }, `/v1/users/${ID}/follow`],
+    [{ kind: 'like_post', postId: ID }, `/v1/posts/${ID}/like`],
+  ];
+  it.each(writes)('sends %o once', async (action, path) => {
+    answer(path, json(200, {}));
+    await press(action, '/');
+    await runPendingAction(ME, client);
+    expect(stub.requests.map((request) => `${request.method} ${request.path}`)).toEqual([
+      `POST ${path}`,
+    ]);
+    expect(pendingActionResult()).toMatchObject({ action, status: 'done', errorCode: null });
+    pendingActionResult()?.onDismiss();
+    expect(pendingActionResult()).toBeNull();
+  });
+
+  it('a Run opens its plan, on the page it was pressed on', async () => {
+    answer(`/v1/offices/${ID}/run`, json(201, {}));
+    await press({ kind: 'run', ...OFFICE }, '/office/wren-county-clerk');
+    expect(stub.requests[0]?.body).toEqual({});
+    expect(routerCalls).toEqual([{ op: 'push', path: '/office/wren-county-clerk/run' }]);
+  });
+
+  it('a refusal is kept with its code and can be tried again', async () => {
+    const path = `/v1/offices/${ID}/run`;
+    answer(path, apiError(422, 'office_not_runnable'));
+    await press({ kind: 'run', ...OFFICE }, '/office/wren-county-clerk');
+    expect(pendingActionResult()).toMatchObject({
+      status: 'failed',
+      errorCode: 'office_not_runnable',
+    });
+    expect(routerCalls).toEqual([]);
+    answer(path, json(201, {}));
+    pendingActionResult()?.onRetry();
+    await vi.waitFor(() => {
+      expect(pendingActionResult()?.status).toBe('done');
+    });
+    expect(stub.requests).toHaveLength(2);
+  });
+
+  it('a session that ended while it ran shows nothing', async () => {
+    answer(`/v1/posts/${ID}/like`, () => {
+      setSessionPresence('absent');
+      return apiError(401, 'unauthenticated');
+    });
+    await press({ kind: 'like_post', postId: ID }, `/p/${ID}`);
+    expect(pendingActionResult()).toBeNull();
+  });
+
+  it('a comment opens its post with the field in focus and sends nothing', async () => {
+    await press({ kind: 'comment', postId: ID }, '/');
+    expect(stub.requests).toEqual([]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: `/p/${ID}` }]);
+    expect(takeCommentFocus(ID)).toBe(true);
+    expect(pendingActionResult()).toBeNull();
+  });
+
+  it('a message opens the thread of a person who takes messages', async () => {
+    const profile = fixtureUserProfile({ canMessage: true });
+    const action = { kind: 'message', userId: profile.id, handle: profile.handle } as const;
+    answer(`/v1/users/${profile.handle}`, json(200, profile), 'GET');
+    await press(action, `/u/${profile.handle}`);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/messages/to-${profile.id}` }]);
+    expect(recipientFor(profile.id)?.handle).toBe(profile.handle);
+
+    answer(`/v1/users/${profile.handle}`, json(200, { ...profile, canMessage: false }), 'GET');
+    await press(action, `/u/${profile.handle}`);
+    expect(routerCalls).toEqual([]);
+    expect(pendingActionResult()).toMatchObject({ status: 'failed', errorCode: 'forbidden' });
+  });
+
+  it('a handle that has passed to someone else opens nothing', async () => {
+    const profile = fixtureUserProfile({ canMessage: true });
+    answer(`/v1/users/${profile.handle}`, json(200, profile), 'GET');
+    await press({ kind: 'message', userId: ID, handle: profile.handle }, `/u/${profile.handle}`);
+    expect(routerCalls).toEqual([]);
+    expect(pendingActionResult()?.errorCode).toBe('not_found');
+  });
+
+  it("the person's own account is neither followed nor messaged", async () => {
+    await press({ kind: 'follow_user', userId: ME.id, handle: 'test_ames' }, '/');
+    expect(stub.requests).toEqual([]);
+    expect(pendingActionResult()).toBeNull();
+  });
+
+  it('does nothing when nothing was pressed', async () => {
+    await runPendingAction(ME, client);
+    expect(stub.requests).toEqual([]);
+    expect(routerCalls).toEqual([]);
+  });
+});

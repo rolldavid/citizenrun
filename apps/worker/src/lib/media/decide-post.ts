@@ -3,6 +3,7 @@ import type { Enqueue, FlagReader, Tx } from '@citizenrun/db';
 import type { Logger } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
 import { movePost, postStatusOf } from './post-status.ts';
+import { wordsOfPost } from './post-words.ts';
 
 // The post decision of J-media.process (step 12): after a medium or the caption's screen settles,
 // the post goes live, is held, or waits. Every job that settles a part of a post calls it inside
@@ -29,16 +30,16 @@ export async function applyRepostCounter(tx: Tx, repostId: string, delta: 1 | -1
 }
 
 /**
- * True when the caption waits for a verdict: the author was under 7 days old at posts.created_at
- * and ai_screening_on is on (D-288, D-076; no consent check, Changed 2026-11-28 by D-900). A post
- * with no caption waits for nothing.
+ * True when the post's words, its caption and those of its slides, wait for a verdict: the author
+ * was under 7 days old at posts.created_at and ai_screening_on is on (D-288, D-076; no consent
+ * check, Changed 2026-11-28 by D-900). A post with no words waits for nothing.
  */
 export async function captionWaits(
   tx: Tx,
-  post: { authorId: string; createdAt: Date; caption: string | null },
+  post: { id: string; authorId: string; createdAt: Date; caption: string | null },
   flags: Pick<FlagReader, 'isOn'>,
 ): Promise<boolean> {
-  if (post.caption === null) {
+  if ((await wordsOfPost(tx, post)) === null) {
     return false;
   }
   const [row] = await tx.execute<{ young: boolean }>(
@@ -117,10 +118,7 @@ export async function decidePost(
     }
     return 'held';
   }
-  const gateOpen =
-    post.caption === null ||
-    post.aiScreenStatus !== null ||
-    !(await captionWaits(tx, post, ctx.flags));
+  const gateOpen = post.aiScreenStatus !== null || !(await captionWaits(tx, post, ctx.flags));
   // CTL-61: content goes live only while its author is active.
   const [author] = await tx
     .select({ status: users.status })

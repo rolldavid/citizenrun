@@ -394,6 +394,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'fargo-mayor': COMMISSION,
   'fargo-city-commissioners': COMMISSION,
   'bismarck-city-commissioners': COMMISSION,
+  'city-governing-body': COMMISSION,
   // 40-04.1-06: the mayor "continues to have all the rights and privileges as a member of the
   // council".
   'minot-mayor': MODERN_COUNCIL,
@@ -562,9 +563,12 @@ describe('North Dakota statute pass, municipal', () => {
     expect(powerRows(MENOKEN_TOWNSHIP, 'Menoken township Clerk')).toEqual(
       entryRows('township-clerk'),
     );
-    // The governing body of a city no source sizes is a placeholder, and a placeholder office has
-    // no power rows (PIPE-expand step 2).
-    expect(entry('city-governing-body').powers).toEqual([]);
+    // The governing body of a city no source sizes carries the statutory city governing-body
+    // powers in the template, while its expanded placeholder office takes no power rows
+    // (PIPE-expand step 2).
+    expect(
+      byPower(entry('city-governing-body').powers.map((p): PowerRow => [p.power, p.relevance])),
+    ).toEqual(byPower([...COMMISSION]));
     expect(powerRows(MAPLETON, 'Mapleton city Governing Body')).toEqual([]);
   });
 
@@ -625,12 +629,16 @@ describe('North Dakota statute pass, municipal', () => {
       ['Menoken township Clerk', 1, false],
       ['Menoken township Treasurer', 1, false],
     ]);
-    // 58-06-02, 58-07-01, 58-08-01: the electors set the daily rate within a cap, so no amount
-    // is stored; no section read states the assessor's pay.
-    for (const key of ['township-supervisors', 'township-clerk', 'township-treasurer']) {
+    // 58-06-02, 58-07-01, 58-08-01 and assessor pay: compensation is set locally, so no amount
+    // is stored.
+    for (const key of [
+      'township-supervisors',
+      'township-clerk',
+      'township-treasurer',
+      'township-assessor',
+    ]) {
       expect([entry(key).pay, entry(key).pay_range], key).toEqual([{ local: true }, null]);
     }
-    expect(entry('township-assessor').pay).toBeNull();
     for (const title of ['Clerk', 'Treasurer', 'Assessor', 'Board of Supervisors']) {
       const o = mergedOffice(MENOKEN_TOWNSHIP, `Menoken township ${title}`);
       expect([o.pay_kind, o.pay_amount_cents, o.pay_max_cents], title).toEqual([null, null, null]);

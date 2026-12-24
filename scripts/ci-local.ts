@@ -1034,6 +1034,10 @@ export function migrationCompatArgs(base: string): string[] {
 export const ANDROID_API_ORIGIN = 'http://10.0.2.2:8080';
 export const ANDROID_APK = 'apps/mobile/android/app/build/outputs/apk/release/app-release.apk';
 const MAESTRO_FLOWS = 'apps/mobile/.maestro';
+/** Where the text-scale run leaves its screenshots; git ignores the folder above it. */
+const TEXT_SCALE_SCREENSHOTS = 'apps/mobile/test-results/maestro-text-scale';
+/** The tag of the flow that runs only at the raised font scale, after the other flows. */
+const TEXT_SCALE_TAG = 'text-scale';
 const SEED_FACTS = 'apps/mobile/e2e/.stack/seed-facts.json';
 const EMULATOR_AVD = 'api34';
 const STACK_ORIGIN = 'http://localhost:8080';
@@ -1123,17 +1127,16 @@ export function candidateTagArgs(facts: Readonly<Record<string, unknown>>): stri
 /** The seed account the candidate flow signs in as on the emulator; the simulator's is another. */
 const ANDROID_HELPER_EMAIL = 'seed_user_17@example.test';
 
-/** `maestro test` with the candidate tag filter, the development identifiers, the push flag and the seed facts. */
-export function maestroTestArgs(options: {
+type MaestroInputs = {
   env: Env;
   projectId: string | null;
   facts: Readonly<Record<string, unknown>>;
-}): string[] {
+};
+
+/** The `-e` arguments every flow reads: the development identifiers, the push flag and the seed facts. */
+export function maestroVariableArgs(options: MaestroInputs): string[] {
   const development = BRAND.variants.development;
   return [
-    'test',
-    ...candidateTagArgs(options.facts),
-    MAESTRO_FLOWS,
     '-e',
     `APP_ID=${development.androidPackage}`,
     '-e',
@@ -1145,6 +1148,76 @@ export function maestroTestArgs(options: {
     ...durhamPointArgs(options.facts),
     ...seedFactArgs(options.facts),
   ];
+}
+
+/** `maestro test` over every flow that runs at the default font scale, with the candidate tag filter. */
+export function maestroTestArgs(options: MaestroInputs): string[] {
+  return [
+    'test',
+    '--exclude-tags',
+    TEXT_SCALE_TAG,
+    ...candidateTagArgs(options.facts),
+    MAESTRO_FLOWS,
+    ...maestroVariableArgs(options),
+  ];
+}
+
+export type LocalCommand = { argv: readonly string[]; cwd: string | null; always: boolean };
+
+/** The text-scale run of the maestro-android job, after the other flows: raise the font scale, run the tagged flow, put the scale back. */
+export function textScaleSteps(input: {
+  maestroArgs: readonly string[];
+  flowsDir: string;
+  outDir: string;
+}): readonly LocalCommand[] {
+  return [
+    {
+      argv: ['adb', 'shell', 'settings', 'put', 'system', 'font_scale', '1.3'],
+      cwd: null,
+      always: false,
+    },
+    {
+      argv: [
+        'maestro',
+        'test',
+        '--include-tags',
+        TEXT_SCALE_TAG,
+        ...input.maestroArgs,
+        input.flowsDir,
+      ],
+      cwd: input.outDir,
+      always: false,
+    },
+    {
+      argv: ['adb', 'shell', 'settings', 'put', 'system', 'font_scale', '1.0'],
+      cwd: null,
+      always: true,
+    },
+  ];
+}
+
+/**
+ * Runs the commands in order. After a failure only the ones marked `always` still run, and the
+ * first failure is thrown once they have. `exec` runs one command and rejects when it fails.
+ */
+export async function runLocalCommands(
+  commands: readonly LocalCommand[],
+  exec: (command: LocalCommand) => Promise<void>,
+): Promise<void> {
+  const failures: unknown[] = [];
+  for (const command of commands) {
+    if (failures.length > 0 && !command.always) {
+      continue;
+    }
+    try {
+      await exec(command);
+    } catch (error) {
+      failures.push(error);
+    }
+  }
+  if (failures.length > 0) {
+    throw failures[0];
+  }
 }
 
 /**
@@ -1401,16 +1474,31 @@ async function maestroAndroidJob(ctx: JobContext): Promise<void> {
     if (candidateTagArgs(facts).length > 0) {
       console.log(CANDIDATE_FLOWS_LEFT_OUT);
     }
-    const commands = maestroDeviceCommands(
-      adb,
-      maestroTestArgs({ env: ctx.env, projectId: BRAND.expo.projectId, facts }),
-    );
+    const inputs = { env: ctx.env, projectId: BRAND.expo.projectId, facts };
+    const commands = maestroDeviceCommands(adb, maestroTestArgs(inputs));
     for (const { command, args } of commands) {
       if (args[0] === 'reverse') {
         console.log(`ci-local: adb ${args.join(' ')}`);
       }
       await step(ctx, command, args);
     }
+    const outDir = join(ctx.root, TEXT_SCALE_SCREENSHOTS);
+    rmSync(outDir, { recursive: true, force: true });
+    mkdirSync(outDir, { recursive: true });
+    const textScale = textScaleSteps({
+      maestroArgs: maestroVariableArgs(inputs),
+      flowsDir: join(ctx.root, MAESTRO_FLOWS),
+      outDir,
+    });
+    await runLocalCommands(textScale, async ({ argv, cwd }) => {
+      const [name = '', ...args] = argv;
+      const command = name === 'adb' ? adb : name;
+      if (command === adb) {
+        console.log(`ci-local: adb ${args.join(' ')}`);
+      }
+      await stepIn(ctx, cwd ?? ctx.root, command, args);
+    });
+    console.log(`maestro-text-scale screenshots: ${outDir}`);
   } finally {
     if (emulator !== null) {
       await stopChild(emulator);

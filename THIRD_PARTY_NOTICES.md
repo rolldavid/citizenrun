@@ -13,6 +13,16 @@ The font files in `packages/cards/assets/fonts/` are instanced and subset copies
 - Licence: SIL Open Font License 1.1, text in `packages/cards/assets/fonts/OFL-PlusJakartaSans.txt`
 - Files: `PlusJakartaSans-Regular.ttf`, `PlusJakartaSans-SemiBold.ttf`, `PlusJakartaSans-Bold.ttf`, `PlusJakartaSans-ExtraBold.ttf` and their `.woff2` copies
 
+### Slide fonts
+
+The font files in `packages/cards/assets/slide-fonts/` are subset copies of five faces, used for the text a person puts on a slide of a post. Each is licensed under the SIL Open Font License 1.1 with no Reserved Font Name, so the modified files keep their names. They come from https://github.com/google/fonts at commit `ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9`.
+
+- Instrument Serif: The Instrument Serif Project Authors; `ofl/instrumentserif`; text in `packages/cards/assets/slide-fonts/OFL-InstrumentSerif.txt`
+- Anton: The Anton Project Authors; `ofl/anton`; text in `packages/cards/assets/slide-fonts/OFL-Anton.txt`
+- Space Mono: The Space Mono Project Authors; `ofl/spacemono`; text in `packages/cards/assets/slide-fonts/OFL-SpaceMono.txt`
+- Caveat Brush: Google Inc.; `ofl/caveatbrush`; text in `packages/cards/assets/slide-fonts/OFL-CaveatBrush.txt`
+- Zilla Slab: The Mozilla Foundation; `ofl/zillaslab`; text in `packages/cards/assets/slide-fonts/OFL-ZillaSlab.txt`
+
 ### Noto Sans Regular
 
 - Author: The Noto Project Authors

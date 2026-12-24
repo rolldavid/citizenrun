@@ -116,7 +116,9 @@ function Boxes({ value, onChangeText, onComplete, status, testID }: BoxesProps):
       target.removeAttribute('aria-disabled');
     }
   }, [checking, locked]);
-  const focused = takesInput && (isFocused || preview.focused === true);
+  // A field that waits keeps the focus (D-971), so it keeps the ring that shows it; a locked field
+  // is switched off and holds none.
+  const focused = !locked && (isFocused || preview.focused === true);
   // The box the next digit goes to; the last one once the code is whole.
   const next = Math.min(value.length, EMAIL_CODE_DIGITS - 1);
   const hint = t('ui.code.hint');

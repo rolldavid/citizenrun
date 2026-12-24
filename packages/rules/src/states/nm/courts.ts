@@ -731,7 +731,7 @@ function retentionTrack(office: OfficeRef, election: IsoDate, holidays: StateHol
     ...oneDay(day, RETENTION_FILING),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: { value: { kind: 'none' }, citation: RETENTION_FILING },
     signatures: { value: { kind: 'none' }, citation: RETENTION_FILING },
     alternatives: [],
     whereToFile: where(office),

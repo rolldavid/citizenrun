@@ -584,7 +584,8 @@ government_types:
             source_url: 'https://legislature.vermont.gov/statutes/fullchapter/16/057'
             quote: 'The school board, through its negotiations council, shall, upon request, negotiate with representatives of the teachers’ or administrators’ organization negotiations council on matters of salary, related economic conditions of employment'
             citation: '16 V.S.A. § 2004(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -699,8 +700,19 @@ government_types:
         schedule: 'vt_school_local'
         track_set: 'vt_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://legislature.vermont.gov/statutes/fullchapter/16/009'
+            quote: 'The school board of a school district, in addition to other duties and authority specifically assigned by law: (1) Shall determine the educational policies of the school district.'
+            citation: '16 V.S.A. § 563(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.vermont.gov/statutes/fullchapter/16/057'
+            quote: 'The school board, through its negotiations council, shall, upon request, negotiate with representatives of the teachers’ or administrators’ organization negotiations council on matters of salary, related economic conditions of employment'
+            citation: '16 V.S.A. § 2004(a)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -730,8 +742,19 @@ government_types:
         schedule: 'vt_school_local'
         track_set: 'vt_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://legislature.vermont.gov/statutes/fullchapter/16/009'
+            quote: 'The school board of a school district, in addition to other duties and authority specifically assigned by law: (1) Shall determine the educational policies of the school district.'
+            citation: '16 V.S.A. § 563(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.vermont.gov/statutes/fullchapter/16/057'
+            quote: 'The school board, through its negotiations council, shall, upon request, negotiate with representatives of the teachers’ or administrators’ organization negotiations council on matters of salary, related economic conditions of employment'
+            citation: '16 V.S.A. § 2004(a)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

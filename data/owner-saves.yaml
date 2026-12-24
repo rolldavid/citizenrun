@@ -912,7 +912,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: wv-berkeley-commission-terms
   state: WV
   title: 'Berkeley County, West Virginia: the County Commission and its terms'
@@ -1028,7 +1028,7 @@
   folder: nh
   save_as: 'nh-sos-checklist-history-page.html'
   also_named: []
-  name_pattern: '^nh-sos-checklist-history-page(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  name_pattern: '^(nh-sos-checklist-history-page(-[a-z0-9._-]+)?|([0-9]{4}-[a-z]{2}-)?names?-on-checklist[a-z0-9._-]*)\.(html|pdf|csv|xlsx|xls|zip|txt)$'
   seed:
     kind: none
   consumer: null
@@ -1219,12 +1219,14 @@
   url: https://www.sos.mn.gov/
   folder: mn
   save_as: 'affidavit-of-candidacy-for-federal.pdf'
-  also_named: []
+  also_named:
+    - 'mn-sos-become-a-candidate.html'
+    - 'combined-nominating-petition-and-petition-in-place-of-filing-fee.pdf'
   name_pattern: '^(affidavit-of-candidacy|petition)-[a-z0-9-]+\.pdf$'
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: hi-hrs-sections
   state: HI
   title: 'Hawaii Revised Statutes: the sections the Hawaii offices cite'
@@ -1572,7 +1574,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: ne-nadc-forms
   state: NE
   title: 'Nebraska Accountability and Disclosure Commission: the campaign finance forms page'

@@ -25,9 +25,9 @@ const TAGS = {
 type Takes<C> = C extends JSXElementConstructor<infer P> ? P : C;
 
 describe('primitives', () => {
-  it('dom.ts exports the fourteen primitives and the two helpers, and nothing else', () => {
+  it('dom.ts exports the fourteen primitives and the three helpers, and nothing else', () => {
     expect(Object.keys(dom).sort()).toEqual(
-      [...Object.keys(TAGS), 'fontAttrs', 'svgRootProps'].sort(),
+      [...Object.keys(TAGS), 'faceAttrs', 'fontAttrs', 'svgRootProps'].sort(),
     );
     expect(Object.keys(TAGS)).toHaveLength(14);
   });

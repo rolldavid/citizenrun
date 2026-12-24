@@ -19,6 +19,7 @@ import {
 import type { OfficeRow, PersonRow, UserRow } from '@citizenrun/db';
 import { PUBLIC_HERO_CSS, PublicPageDataSchema, formatDate } from '@citizenrun/shared';
 import type { PublicPageData } from '@citizenrun/shared';
+import { slideDesign } from '@citizenrun/shared/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { signIn } from '../testing/auth.ts';
 import { createTestApp } from '../testing/app.ts';
@@ -743,6 +744,17 @@ describe('the post page', () => {
     expect(unescapeAttribute(shown)).toBe(caption.trim());
     expect(hero).toContain(
       `<p class="os-hero__author">${escapeHtml(`${author.name ?? ''} · @${author.handle ?? ''}`)}</p>`,
+    );
+  });
+
+  it('a slide says its words in the image and the description', async () => {
+    const { post } = await livePost();
+    const slide = slideDesign('Vote "yes"\non <Tuesday>');
+    await insertPostMedia(testApp.deps.db, { postId: post.id, slide });
+    const { html } = await page(`/p/${post.id}`);
+    expect(heroOf(html)).toContain('alt="Vote &quot;yes&quot;\non &lt;Tuesday&gt;"');
+    expect(unescapeAttribute(metaContent(html, 'name', 'description') ?? '')).toBe(
+      'Vote "yes" on <Tuesday>',
     );
   });
 

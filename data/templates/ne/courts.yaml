@@ -227,7 +227,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-1106'
         quote: 'In cases which were appealable to the Supreme Court before September 6, 1991, the appeal, if taken, shall be to the Court of Appeals except in capital cases, cases in which life imprisonment has been imposed, and cases involving the constitutionality of a statute.'
         citation: 'Neb. Rev. Stat. § 24-1106(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22026477
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/laws-index/chap24-full.html'
+      quote: 'Judges of the Court of Appeals shall be paid an amount equal to ninety-five percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-1101(3), 95% of the § 24-201.01 base of $231,857.65 effective July 1, 2026. Statutory annual rate rounded to the nearest cent, half up.'
     pay_range: null
     benefits: null
     eligibility:

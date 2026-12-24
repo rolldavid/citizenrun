@@ -720,7 +720,10 @@ function inLieu(office: OfficeRef, contestDate: IsoDate): TrackOut['alternatives
   ];
 }
 
-function emptyTrack(track: TrackOut['track'], closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  track: TrackOut['track'],
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track,
     opensOn: null,
@@ -728,10 +731,7 @@ function emptyTrack(track: TrackOut['track'], closesOn: Computed<IsoDate>): Trac
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -907,6 +907,9 @@ function districtWindow(contest: ContestRef): TrackOut {
     ...emptyTrack('nonpartisan', computed(closesOn, DISTRICT_DECLARATION)),
     opensOn: computed(daysBefore(contest.date, 113), DISTRICT_DECLARATION),
     closesTime: computed('17:00', DISTRICT_DECLARATION),
+    // Uniform District Election Law (§ 10510) declarations carry no filing fee or signatures.
+    fee: computed({ kind: 'none' }, DISTRICT_DECLARATION),
+    signatures: computed({ kind: 'none' }, DISTRICT_DECLARATION),
     whereToFile: computed('the county elections official', DISTRICT_DECLARATION),
     withdrawalDeadline: computed(closesOn, DISTRICT_WITHDRAWAL),
   };

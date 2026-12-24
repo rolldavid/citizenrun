@@ -559,12 +559,12 @@ describe('Wisconsin statute pass, county', () => {
       ['poll-worker-appointments', 2],
     ]);
     expect(summary('county-treasurer')).toEqual([['public-fund-investment', 2]]);
+    expect(summary('comptroller')).toEqual([['public-fund-investment', 2]]);
     expect(summary('district-attorney')).toEqual([['charging-decisions', 3]]);
     expect(mergedEntry('district-attorney-shawano-menominee').powers).toEqual(
       mergedEntry('district-attorney').powers,
     );
     for (const key of [
-      'comptroller',
       'clerk-of-circuit-court',
       'coroner-ashland-to-kewaunee',
       'coroner-lafayette-to-wood',
@@ -578,6 +578,7 @@ describe('Wisconsin statute pass, county', () => {
   it('statute powers carry their quotes', () => {
     const cases: [unit: string, title: string, key: string][] = [
       [MILWAUKEE, 'Milwaukee County Executive', 'county-executive'],
+      [MILWAUKEE, 'Milwaukee County Comptroller', 'comptroller'],
       [VILAS, 'Vilas County Sheriff', 'sheriff'],
       [VILAS, 'Vilas County Clerk', 'county-clerk'],
       [VILAS, 'Vilas County Treasurer', 'county-treasurer'],
@@ -649,10 +650,25 @@ describe('Wisconsin statute pass, county', () => {
     expect(treasurer.map((r) => [r.power_id, r.relevance, r.quote === null])).toEqual([
       ['public-fund-investment', 2, false],
     ]);
-    // The row offices: no national default and no power of the list in their sections.
+    // The row offices have no national default; the comptroller carries 59.255(2)(a)'s county CFO
+    // and debt-oversight grant at relevance 2, while the remaining row offices hold no listed power.
     expect(defaults.get('county-row-other')).toBeUndefined();
+    expect(
+      powersOf(MILWAUKEE, 'Milwaukee County Comptroller').map((r) => [
+        r.power_id,
+        r.relevance,
+        r.quote,
+        r.source_url,
+      ]),
+    ).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        'The comptroller is the chief financial officer of the county, and the administrator of the county’s financial affairs. The comptroller shall oversee all of the county’s debt.',
+        `${STAT}59.255`,
+      ],
+    ]);
     for (const [unit, title] of [
-      [MILWAUKEE, 'Milwaukee County Comptroller'],
       [VILAS, 'Vilas County Register of Deeds'],
       [VILAS, 'Vilas County Surveyor'],
       [VILAS, 'Vilas County Clerk of Circuit Court'],

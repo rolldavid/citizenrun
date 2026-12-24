@@ -6,7 +6,6 @@ import { OFFICE_ART_IDS } from '@citizenrun/cards';
 import {
   MAP_WEB_CSS,
   REGIONS,
-  countKey,
   mapThemeTokens,
   mapWebCssVariables,
   mercatorBoundsToLngLat,
@@ -37,11 +36,12 @@ import type {
 } from '@/platform/map';
 import { Button } from '@/ui/components/button';
 import { Text } from '@/ui/components/text';
+import { elevationStyle } from '@/ui/elevation';
 import { playHaptic } from '@/ui/haptic';
 import { motion } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { mapStyle, radius, rule, space } from '@/ui/tokens';
+import { mapStyle, radius, rule, size as sizes, space, z } from '@/ui/tokens';
 
 import {
   boundsCentre,
@@ -58,29 +58,36 @@ import { AttributionButton } from './controls/attribution-button';
 import { CentreMark } from './controls/centre-mark';
 import { HoverTooltip } from './controls/hover-tooltip';
 import { JumpControl } from './controls/jump-control';
-import { Legend } from './controls/legend';
-import { LevelSwitch } from './controls/level-switch';
+import { LevelControl } from './controls/level-control';
+import { LevelKey } from './controls/level-key';
 import { MapLoading } from './controls/map-loading';
 import { MapNotice, noticeKindFor } from './controls/map-notice';
 import { NearMeButton } from './controls/near-me-button';
 import { SelectedPinMarker, useSelectedPinMotion } from './controls/selected-pin-marker';
+import { WideButton } from './controls/wide-button';
 import { ZoomButtons } from './controls/zoom-buttons';
 import { firstOpenFlight, openingView } from './home-bounds';
 import type { OpeningView } from './home-bounds';
-import { SOURCE_ORDER, buildLayers, interactiveLayerIds } from './layers';
-import type { MapColorMode, MapLayerDeps, MapLevel } from './layers';
+import { isLabelLayer } from './layer-ids';
+import { LEVEL_ORDER, SOURCE_ORDER, buildLayers, interactiveLayerIds } from './layers';
+import type { MapLayerDeps, MapLevel } from './layers';
+import { mapLevelTokens } from './level-tokens';
 import { ATTRIBUTION_FULL_FROM, MAX_ZOOM, MIN_ZOOM } from './map-constants';
 import type { MapSelection, MapViewport, OfficeMapProps } from './office-map.types';
+import { matchCountOf } from './match-count';
 import {
+  PLACE_KINDS,
   buildNeighbourRing,
   districtSelectionFrom,
   featureCentre,
+  labelSelectionFrom,
   placeSelectionFrom,
   resolvePress,
   stepRing,
 } from './selection';
-import type { NeighbourRing } from './selection';
-import { colorModeFor, firstOpenShows, useMapController } from './use-map-controller';
+import type { NeighbourRing, PinContext } from './selection';
+import { pinLevelOf } from './expressions';
+import { firstOpenShows, useMapController } from './use-map-controller';
 import type { HoverTarget } from './use-map-controller';
 
 type Status =
@@ -97,8 +104,8 @@ const BUBBLE_HIT_LAYER = 'cr-bubbles-hit';
 const DISTRICTS_SOURCE_LAYER = 'districts';
 const HOVER_STATE = 'hover';
 const MAP_RENDER_MODE: MapSurfaceProps['renderMode'] = 'default'; // D-203
-/** The sprite's names: one per pin glyph, plus the dot and the You tag's box. */
-const SPRITE_NAMES: readonly string[] = [...OFFICE_ART_IDS, 'map-dot', 'map-box'];
+/** The sprite's names: one per pin glyph, plus the dot. */
+const SPRITE_NAMES: readonly string[] = [...OFFICE_ART_IDS, 'map-dot'];
 
 const ROOT: ViewStyle = { flex: 1, overflow: 'hidden' };
 const COVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
@@ -132,17 +139,35 @@ const TOP_RIGHT: ViewStyle = {
   alignItems: 'flex-end',
   gap: space.x2,
 };
-// Below this much free height the scale moves into the metric menu.
-const INLINE_SCALE_HEIGHT = 440;
 const LEGEND_STACK: ViewStyle = { maxWidth: '100%', alignItems: 'flex-start', gap: space.x2 };
 const LEGEND_CORNER: ViewStyle = {
   position: 'absolute',
-  left: mapStyle.controlInset,
   right: mapStyle.controlInset,
   alignItems: 'flex-start',
 };
+// The wide-map button is the first stop inside the map, so it stands before the canvas in the
+// page and is raised over it.
+const WIDE_CORNER: ViewStyle = {
+  position: 'absolute',
+  right: mapStyle.controlInset,
+  zIndex: z.sticky,
+};
+// On a desktop the locate and zoom buttons stand at the bottom right, over the credit.
+const BOTTOM_RIGHT: ViewStyle = {
+  position: 'absolute',
+  right: mapStyle.controlInset,
+  alignItems: 'flex-end',
+  gap: space.x2,
+};
 // MAP-attribution: the credit keeps the corner the library's own control has on the web.
 const CREDIT_CORNER: ViewStyle = { position: 'absolute', right: mapStyle.controlInset };
+// What the map says about itself in its corner: how to use it, and what it leaves out.
+const NOTES: ViewStyle = {
+  gap: space.x1,
+  paddingVertical: space.x2,
+  paddingHorizontal: space.x3,
+  borderRadius: radius.control,
+};
 const STATUS_LINE: ViewStyle = {
   paddingVertical: space.pip,
   paddingHorizontal: space.x2,
@@ -153,8 +178,8 @@ function districtTarget(level: MapLevel, id: number): FeatureTarget {
   return { sourceId: `cr-districts-${level}`, sourceLayer: DISTRICTS_SOURCE_LAYER, id };
 }
 
-function fillLayerOf(level: MapLevel, slot: 'a' | 'b'): string {
-  return `cr-${level}-fill-${slot}`;
+function fillLayerOf(level: MapLevel): string {
+  return `cr-${level}-fill`;
 }
 
 function numberOf(feature: MapFeature, key: string): number | null {
@@ -167,23 +192,52 @@ function stringOf(feature: MapFeature, key: string): string | null {
   return typeof value === 'string' ? value : null;
 }
 
-/** MAP-hover: what the tooltip names. A pin or a bubble under the pointer wins over the district it stands in. */
-function hoverTargetOf(hit: MapHit, fillLayer: string, mode: MapColorMode): HoverTarget | null {
+/**
+ * MAP-hover: what the tooltip names. A pin or a bubble under the pointer wins over a name, and a
+ * name over the district it stands in. Counts are the offices that pass the filters.
+ */
+function hoverTargetOf(hit: MapHit, level: MapLevel, context: PinContext): HoverTarget | null {
   for (const feature of hit.features) {
     if (feature.layerId === BUBBLE_HIT_LAYER) {
-      // The number the bubble shows: the issue's offices in issue mode, every office otherwise.
-      const count = numberOf(feature, mode.kind === 'issue' ? countKey(mode.issueId) : 'count');
+      const count = context.matchOf(feature.properties) ?? numberOf(feature, 'count');
       return count === null ? null : { kind: 'bubble', count };
     }
     if (feature.layerId === PIN_HIT_LAYER) {
-      const count = numberOf(feature, 'count');
-      return count === null ? null : { kind: 'place', title: stringOf(feature, 'title'), count };
+      const count = context.matchOf(feature.properties) ?? numberOf(feature, 'count');
+      return count === null
+        ? null
+        : {
+            kind: 'place',
+            title: stringOf(feature, 'title'),
+            count,
+            level: pinLevelOf(feature.properties, context.officeTypes),
+          };
     }
   }
+  // Only a name that a press would open: the name of a place with no government says nothing more.
+  const named = hit.features.find(
+    (feature) => isLabelLayer(feature.layerId) && labelSelectionFrom(feature) !== null,
+  );
+  if (named !== undefined) {
+    return {
+      kind: 'district',
+      name: stringOf(named, 'name'),
+      count: null,
+      level: LEVEL_ORDER.find((each) => each === named.properties.level) ?? null,
+      own: false,
+    };
+  }
+  const fillLayer = fillLayerOf(level);
   const district = hit.features.find((feature) => feature.layerId === fillLayer);
   return district === undefined
     ? null
-    : { kind: 'district', name: stringOf(district, 'name'), count: numberOf(district, 'n') };
+    : {
+        kind: 'district',
+        name: stringOf(district, 'name'),
+        count: context.matchOf(district.properties) ?? numberOf(district, 'n'),
+        level,
+        own: PLACE_KINDS.includes(stringOf(district, 'kind') ?? ''),
+      };
 }
 
 function clampZoom(zoom: number): number {
@@ -195,14 +249,14 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     ref,
     meta,
     coverage,
-    issues,
     officeTypes,
-    viewerIssueIds,
-    viewerDistricts,
     homeBounds: home,
     sessionViewport,
     level,
-    colorBy,
+    filter,
+    impactFilterSet,
+    myIssuesSet,
+    wide,
     selection,
     highlight,
     cameraRequest,
@@ -211,7 +265,6 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     firstOpenSequence,
     testID,
     onLevelChange,
-    onMetricChange,
     onSelectionChange,
     onNearMe,
     onViewportChange,
@@ -234,7 +287,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   // The camera request in flight: acted on, and no camera move has ended since.
   const openRequest = useRef<number | null>(null);
   const pendingJump = useRef<{ area: MapArea; target: RegionTarget } | null>(null);
-  const seen = useRef({ level, selection });
+  const seen = useRef(level);
   // How many camera moves have ended: a view read before a move ended is not put over that move's.
   const moves = useRef(0);
   // MAP-states: the view-model hears of every mount, once.
@@ -258,11 +311,10 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const [retries, setRetries] = useState(0);
   // MAP-selection: the centre the camera move used, which is where a district's name is set.
   const [labelPoint, setLabelPoint] = useState<{ districtId: string; point: LngLat } | null>(null);
+  // Whether a place has been chosen on this map: what a press does need not be said again.
+  const [taught, setTaught] = useState(selection !== null);
+  if (!taught && selection !== null) setTaught(true);
 
-  const slot = useMemo(
-    () => ({ mode: colorModeFor(colorBy, viewerIssueIds), metric: colorBy.metric }),
-    [colorBy, viewerIssueIds],
-  );
   const selectionLabel = useMemo(() => {
     if (selection?.kind !== 'district' || selection.name === null) return null;
     const recorded =
@@ -279,23 +331,31 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
 
   const { core, firstOpen, ...snapshot } = useMapController({
     level,
-    slot,
+    filter,
+    filterKeys: meta.filterKeys,
     selection,
     selectionLabel,
-    viewerDistricts,
     area,
     zoom: camera?.zoom ?? null,
     focused: screenFocused && appFocused,
     clusterBelowZoom: meta.clusterBelowZoom,
-    youLabel: t('explore:map.youTag'),
     firstOpenSequence,
     homeBounds: home,
   });
   // MAP-first-open-sequence: false until the sequence draws the districts; always true without it.
   const levelDrawn = firstOpenShows(firstOpen.phase).level;
   const reduced = snapshot.layerState.reducedMotion;
-  const activeSlot = snapshot.layerState.slots.active;
-  const mode = snapshot.activeSlot.mode;
+  const { match, today } = snapshot.layerState;
+  // What a pin, a bubble or a district is read with: its level, and how many of its offices pass the filters.
+  const pinContext = useMemo<PinContext>(
+    () => ({
+      officeTypes,
+      level,
+      matchOf: (properties) =>
+        match.active ? matchCountOf(properties, filter, meta.filterKeys, today) : null,
+    }),
+    [officeTypes, level, match.active, filter, meta.filterKeys, today],
+  );
   const surfaceKey = `${snapshot.surfaceKey}-${String(retries)}`;
   const live = liveKey === surfaceKey;
 
@@ -311,18 +371,21 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     [insets, topRowHeight, legendHeight, zoomButtonsShown],
   );
   const tokens = useMemo(() => mapThemeTokens(theme.name), [theme.name]);
+  const levelTokens = useMemo(() => mapLevelTokens(theme.name), [theme.name]);
+  const sourceIds = useMemo(() => meta.sources.map((source) => source.id), [meta.sources]);
   const thousandSuffix = t('explore:map.thousandSuffix');
   const deps = useMemo<MapLayerDeps>(
     () => ({
       tokens,
-      legend: meta.legend,
+      levels: levelTokens,
+      sources: sourceIds,
       clusterBelowZoom: meta.clusterBelowZoom,
       officeTypes,
       spriteNames: SPRITE_NAMES,
       strings: { thousandSuffix },
       hover: map.hoverSupported,
     }),
-    [tokens, meta.legend, meta.clusterBelowZoom, officeTypes, thousandSuffix],
+    [tokens, levelTokens, sourceIds, meta.clusterBelowZoom, officeTypes, thousandSuffix],
   );
   const layers = useMemo(() => buildLayers(snapshot.layerState, deps), [snapshot.layerState, deps]);
   const sources = useMemo(
@@ -435,13 +498,16 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     onSelectionChange(next, cause);
     if (!rebuildRing) return;
     // PC7B-23: the ring is the features of the same kind in view, one layer per query.
-    const layer = next.kind === 'place' ? PIN_HIT_LAYER : fillLayerOf(level, activeSlot);
-    const inView = await handle.queryRenderedFeatures('viewport', [layer]);
+    // A district chosen by its name has no neighbours of its kind on the chosen level's layer.
+    const layer = next.kind === 'place' ? PIN_HIT_LAYER : fillLayerOf(level);
+    const inView = isLabelLayer(feature.layerId)
+      ? []
+      : await handle.queryRenderedFeatures('viewport', [layer]);
     ring.current = buildNeighbourRing(feature, inView, next.kind);
   };
 
   const press = (hit: MapHit, cause: SelectionCause): void => {
-    const outcome = resolvePress(hit, { level, activeSlot, selection, mode });
+    const outcome = resolvePress(hit, { ...pinContext, selection });
     switch (outcome.kind) {
       case 'none':
         return;
@@ -478,11 +544,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const onHover = (hit: MapHit | null): void => {
     // MAP-first-open-sequence: hover waits for the districts and resumes with the next pointer move.
     if (!map.hoverSupported || !levelDrawn) return;
-    const fillLayer = fillLayerOf(level, activeSlot);
+    const fillLayer = fillLayerOf(level);
     const district = hit?.features.find((feature) => feature.layerId === fillLayer) ?? null;
     hovered.current = district?.id ?? null;
     syncFeatureStates(level, false);
-    const target = hit === null ? null : hoverTargetOf(hit, fillLayer, mode);
+    const target = hit === null ? null : hoverTargetOf(hit, level, pinContext);
     core.hover(target, hit !== null && target !== null ? hit.point : null);
   };
 
@@ -646,8 +712,10 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       if (current === null || step === null) return false;
       const next =
         current.kind === 'place'
-          ? placeSelectionFrom(step.feature, mode)
-          : districtSelectionFrom(step.feature, level);
+          ? placeSelectionFrom(step.feature, pinContext)
+          : isLabelLayer(step.feature.layerId)
+            ? labelSelectionFrom(step.feature)
+            : districtSelectionFrom(step.feature, level);
       const centre = featureCentre(step.feature);
       if (next === null || centre === null) return false;
       ring.current = step.ring;
@@ -679,17 +747,15 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     },
   }));
 
-  // MAP-level-switch: a new level drops the hover, the ring and the selection. A selection
-  // that arrives with the level (the map opened on an office's district) belongs to it and stays.
+  // MAP-level-switch: a new level drops the hover and the ring. The selected place stays: it is
+  // drawn whatever level is chosen, so a person can look at a county's cities with the county chosen.
   useEffect(() => {
-    const before = seen.current;
-    seen.current = { level, selection };
-    if (before.level === level) return;
+    if (seen.current === level) return;
+    seen.current = level;
     ring.current = null;
     hovered.current = null;
     core.hover(null, null);
-    if (selection !== null && selection === before.selection) onSelectionChange(null, 'clear');
-  }, [level, selection, core, onSelectionChange]);
+  }, [level, core]);
 
   // The highlight of a hovered list row, and the hover a level change dropped.
   useEffect(() => {
@@ -732,9 +798,31 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   if (status.kind === 'unsupported') return <></>;
 
   const loading = status.kind !== 'ready';
-  const firstZoom =
-    meta.sources.find((source) => source.layer === 'districts' && source.level === level)
-      ?.minzoom ?? null;
+  const firstZoomOf = (each: MapLevel): number | null =>
+    meta.sources.find((source) => source.layer === 'districts' && source.level === each)?.minzoom ??
+    null;
+  const firstZoom = firstZoomOf(level);
+  // The levels this tile version draws, and those whose districts start closer than the map stands.
+  // A map told of no source yet (its resources are still on their way) offers every level.
+  const known = LEVEL_ORDER.filter((each) => firstZoomOf(each) !== null);
+  const drawnLevels = known.length === 0 ? LEVEL_ORDER : known;
+  const zoomNow = camera?.zoom ?? null;
+  const waiting = drawnLevels.filter((each) => {
+    const first = firstZoomOf(each);
+    return zoomNow !== null && first !== null && zoomNow < first;
+  });
+  const words = size === null || size.width >= mapStyle.levelWordsFrom;
+  const wideBeside = size === null || size.width >= mapStyle.wideButtonBesideFrom;
+  // On a desktop, where the map can be made wide, the locate and zoom buttons stand at the bottom right.
+  const controlsBelow = wide !== null;
+  // Beside the list a map can be too narrow for a whole note and the zoom buttons at its right.
+  const notesWidth =
+    controlsBelow && size !== null
+      ? Math.min(
+          mapStyle.noticeMaxWidth,
+          size.width - 2 * mapStyle.controlInset - sizes.target - space.x2,
+        )
+      : mapStyle.noticeMaxWidth;
   const notice = noticeKindFor({
     isOffline,
     status: status.kind,
@@ -742,6 +830,23 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     zoom: levelDrawn ? (camera?.zoom ?? null) : null,
     firstZoom,
   });
+  // Until a place is chosen the map says what choosing one gives. It waits for the districts it speaks of.
+  const prompted =
+    !taught && !loading && notice === null && levelDrawn && snapshot.layerState.pinsShown;
+  // One literal call per level, so the catalog check reads every key.
+  const promptFor = (chosen: MapLevel): string => {
+    switch (chosen) {
+      case 'state':
+        return t('explore:map.promptState');
+      case 'county':
+        return t('explore:map.promptCounty');
+      case 'local':
+        return t('explore:map.promptLocal');
+      case 'federal':
+      case 'special':
+        return t('explore:map.promptDistrict');
+    }
+  };
   const keyboardShown = focus.focused && focus.keyboard;
   const hint = map.keyboardSupported ? t('explore:map.keyboardHint') : t('explore:map.touchHint');
   const covered = coverage.areas;
@@ -774,11 +879,22 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       }}
     >
       {obscured ? <head.CoveredView target={root} /> : null}
+      {wide === null ? null : (
+        <View
+          style={[
+            WIDE_CORNER,
+            // At the right edge either way, which the wider map does not move: the way back is where the way in was.
+            { top: mapStyle.controlInset + (wideBeside ? 0 : topRowHeight + space.x2) },
+          ]}
+        >
+          <WideButton on={wide.on} words={words} onToggle={wide.onToggle} />
+        </View>
+      )}
       <View style={COVER} accessibilityHint={hint}>
         {size === null || opened === null ? null : (
           <map.Surface
             key={surfaceKey}
-            styleUrl={`${meta.styles[theme.name]}?v=${meta.tileVersion}`}
+            styleUrl={`${(meta.baseStyles ?? meta.styles)[theme.name]}?v=${meta.tileVersion}`}
             sources={sources}
             geojsonSources={geojsonSources}
             layers={layers}
@@ -814,7 +930,12 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
                 anchor="center"
                 testID="explore.map-selected-pin"
               >
-                <SelectedPinMarker selection={place} tokens={tokens} motionStyle={pinMotion} />
+                <SelectedPinMarker
+                  selection={place}
+                  tokens={tokens}
+                  levels={levelTokens}
+                  motionStyle={pinMotion}
+                />
               </map.Marker>
             )}
           </map.Surface>
@@ -854,7 +975,13 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
               setTopRowHeight(event.nativeEvent.layout.height);
             }}
           >
-            <LevelSwitch level={level} onLevelChange={onLevelChange} />
+            <LevelControl
+              level={level}
+              levels={drawnLevels}
+              words={words}
+              waiting={waiting}
+              onLevelChange={onLevelChange}
+            />
           </View>
           {appVariant() === 'development' ? (
             <View style={[STATUS_LINE, { backgroundColor: theme.color.surface }]}>
@@ -864,7 +991,102 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             </View>
           ) : null}
         </View>
-        <View style={TOP_RIGHT} pointerEvents="box-none">
+        {controlsBelow ? null : (
+          <View style={TOP_RIGHT} pointerEvents="box-none">
+            <NearMeButton compact={compact} disabled={loading} onPress={onNearMe} />
+            {covered.length < 2 ? null : (
+              <JumpControl
+                area={area}
+                covered={covered}
+                disabled={loading}
+                onJump={(next) => {
+                  runDecision(
+                    decideCameraRequest({ seq: 0, kind: 'region', area: next }, area, covered),
+                  );
+                }}
+              />
+            )}
+            {zoomButtonsShown ? (
+              <ZoomButtons
+                disabled={loading}
+                onZoom={(step) => {
+                  void zoomMap(step);
+                }}
+              />
+            ) : null}
+          </View>
+        )}
+      </View>
+      <View
+        style={[
+          LEGEND_CORNER,
+          {
+            left: insets.left + mapStyle.controlInset,
+            bottom: insets.bottom + mapStyle.controlInset + lift,
+          },
+        ]}
+        pointerEvents="box-none"
+      >
+        <View
+          style={LEGEND_STACK}
+          pointerEvents="box-none"
+          onLayout={(event) => {
+            const { width, height } = event.nativeEvent.layout;
+            setLegend((before) =>
+              before.width === width && before.height === height ? before : { width, height },
+            );
+          }}
+        >
+          {prompted || impactFilterSet || myIssuesSet ? (
+            <View
+              // A drag that starts on the note moves the map under it.
+              pointerEvents="none"
+              style={[
+                NOTES,
+                { maxWidth: notesWidth, backgroundColor: theme.color.surface },
+                elevationStyle(theme.name, 'card'),
+              ]}
+              testID="explore.map-notes"
+            >
+              {prompted ? (
+                <Text role="captionStrong" testID="explore.map-prompt">
+                  {promptFor(level)}
+                </Text>
+              ) : null}
+              {impactFilterSet || myIssuesSet ? (
+                <Text role="caption" tone="secondary" testID="explore.map-filter-note">
+                  {impactFilterSet && myIssuesSet
+                    ? t('explore:map.myIssuesImpactNotOnMap')
+                    : impactFilterSet
+                      ? t('explore:map.impactNotOnMap')
+                      : t('explore:map.myIssuesNotOnMap')}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
+          {notice === 'zoomIn' && firstZoom !== null && selection === null ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon="plus"
+              label={t('explore:map.zoomToOffices')}
+              testID="explore.map-notice"
+              onPress={() => {
+                void zoomMap({ minimum: firstZoom });
+              }}
+            />
+          ) : null}
+          {words ? null : <LevelKey levels={drawnLevels} waiting={waiting} disabled={loading} />}
+        </View>
+      </View>
+      {controlsBelow ? (
+        <View
+          style={[
+            BOTTOM_RIGHT,
+            { bottom: insets.bottom + mapStyle.controlInset + sizes.target + space.x2 },
+          ]}
+          pointerEvents="box-none"
+        >
           <NearMeButton compact={compact} disabled={loading} onPress={onNearMe} />
           {covered.length < 2 ? null : (
             <JumpControl
@@ -887,44 +1109,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             />
           ) : null}
         </View>
-      </View>
-      <View
-        style={[LEGEND_CORNER, { bottom: insets.bottom + mapStyle.controlInset + lift }]}
-        pointerEvents="box-none"
-      >
-        <View
-          style={LEGEND_STACK}
-          pointerEvents="box-none"
-          onLayout={(event) => {
-            const { width, height } = event.nativeEvent.layout;
-            setLegend((before) =>
-              before.width === width && before.height === height ? before : { width, height },
-            );
-          }}
-        >
-          {notice === 'zoomIn' && firstZoom !== null && selection === null ? (
-            <Button
-              variant="secondary"
-              size="sm"
-              icon="plus"
-              label={t('explore:map.zoomToOffices')}
-              testID="explore.map-notice"
-              onPress={() => {
-                void zoomMap({ minimum: firstZoom });
-              }}
-            />
-          ) : null}
-          <Legend
-            compact={size !== null && size.height - insets.bottom < INLINE_SCALE_HEIGHT}
-            slot={snapshot.activeSlot}
-            issues={issues}
-            legend={meta.legend}
-            tokens={tokens}
-            disabled={loading}
-            onMetricChange={onMetricChange}
-          />
-        </View>
-      </View>
+      ) : null}
       {map.ownAttribution ? (
         <View style={[CREDIT_CORNER, { bottom: insets.bottom + mapStyle.controlInset }]}>
           <AttributionButton />
@@ -935,6 +1120,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
           target={snapshot.tooltip.target}
           point={snapshot.tooltip.point}
           mapWidth={size.width}
+          mapHeight={size.height}
         />
       )}
     </View>

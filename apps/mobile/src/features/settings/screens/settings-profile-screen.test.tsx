@@ -74,7 +74,7 @@ function valueOf(testID: string): string {
 
 describe('SettingsProfileScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(14);
+    expect(Object.keys(FIXTURES)).toHaveLength(15);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');

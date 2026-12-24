@@ -28,13 +28,15 @@ import {
 import type { HeroTimeline } from '@/ui/motion';
 import { z } from '@/ui/tokens';
 
-import { HERO_VIEW_TRANSITION_NAME } from './constants';
+import { HERO_STALL_WAITS, HERO_VIEW_TRANSITION_NAME } from './constants';
 import { intersectsWindow } from './geometry';
 import { HeroOverlayView } from './overlay';
 import { createHeroStore, sourceToReturnTo } from './store';
 import type { HeroEffect, HeroEvent, HeroRecord, HeroState, WindowSize } from './store';
 import type {
   Frame,
+  HeroHistoryStep,
+  HeroKind,
   HeroTransitionProviderProps,
   HeroViewTransitionOutcome,
   HeroViewTransitionRequest,
@@ -48,7 +50,10 @@ export type HeroEnv = {
   window: WindowSize;
 };
 
-type HeroHandlers = Pick<HeroTransitionProviderProps, 'push' | 'release' | 'runViewTransition'>;
+type HeroHandlers = Pick<HeroTransitionProviderProps, 'push' | 'release' | 'runViewTransition'> & {
+  /** Undefined where the root layout loads no code ahead. */
+  preload: HeroTransitionProviderProps['preload'] | undefined;
+};
 
 /** The content of the record the overlay shows, kept while the overlay fades after its record is gone. */
 type OverlayContent = { recordId: number; content: ReactElement };
@@ -66,6 +71,14 @@ export type HeroRuntime = {
   setTargetNode: (heroKey: string, node: HostInstance) => void;
   /** Forgets the node only while it is still the one registered under the key. */
   forgetTargetNode: (heroKey: string, node: HostInstance) => void;
+  /** Asks the root layout for the code of the page a kind opens: each source does as it is drawn. */
+  preload: (kind: HeroKind) => void;
+  /**
+   * A step through the browser's history, before the router hears of it. True when it is a Back
+   * from the page in front to where its source was pressed, and the way home of the transition
+   * takes it: the step's `proceed` is then called when the page is to leave.
+   */
+  takeHistoryStep: (step: HeroHistoryStep) => boolean;
   /** Registers a page's opacity under its key; the returned function removes it. */
   registerPage: (heroKey: string, opacity: SharedValue<number>) => () => void;
   /** Keeps the caller's own back for the record, to run once when the reducer asks for it. */
@@ -110,6 +123,10 @@ function createHeroRuntime(
   const sourceFrames = new Map<number, ReturnType<typeof requestAnimationFrame>>();
   /** Where the source of each way back said it stood when it was last asked, by record id. */
   const sourceAnswers = new Map<number, Frame>();
+  /** The timer that ends each watched record's turn, by record id. */
+  const stalls = new Map<number, ReturnType<typeof setTimeout>>();
+  /** The navigation of each web transition under way, to run if the transition never does, by record id. */
+  const navigations = new Map<number, () => void>();
   const pathnameWatchers = new Set<(pathname: string) => void>();
   const hosts: object[] = [];
   const hostListeners = new Set<() => void>();
@@ -157,6 +174,34 @@ function createHeroRuntime(
     }
   }
 
+  /**
+   * A record is watched while it stands in a turn that something else must end: a measurement, a
+   * path, a web transition. It is given HERO_STALL_WAITS waits; a record still there after them
+   * is told so, and gives way.
+   */
+  function watchStalls(): void {
+    const { records } = store.getState();
+    for (const [recordId, timer] of stalls) {
+      if (!records.some((record) => record.id === recordId && isStalling(record))) {
+        clearTimeout(timer);
+        stalls.delete(recordId);
+      }
+    }
+    for (const record of records) {
+      const { id } = record;
+      if (!isStalling(record) || stalls.has(id)) continue;
+      stalls.set(
+        id,
+        setTimeout(() => {
+          stalls.delete(id);
+          // The navigation is never lost with the transition.
+          navigations.get(id)?.();
+          dispatch({ type: 'stalled', recordId: id });
+        }, HERO_STALL_WAITS * motion.duration[record.kind]),
+      );
+    }
+  }
+
   function dispatch(event: HeroEvent): void {
     // A view that is measured at once answers inside the effect that asked: its event takes its turn.
     queue.push(event);
@@ -167,6 +212,7 @@ function createHeroRuntime(
         runEffects(store.dispatch(next));
         clearStaleWaits();
       }
+      watchStalls();
     } finally {
       queue.length = 0;
       draining = false;
@@ -406,9 +452,14 @@ function createHeroRuntime(
         easing: motion.easeOut,
       },
     };
-    const settle = (): void => {
+    const ensureNavigated = (): void => {
       // The navigation is never lost with the transition.
       if (!navigated) navigate();
+    };
+    navigations.set(recordId, ensureNavigated);
+    const settle = (): void => {
+      if (navigations.get(recordId) === ensureNavigated) navigations.delete(recordId);
+      ensureNavigated();
       dispatch({ type: 'viewTransitionDone', recordId, direction, nodeReturned });
     };
     let outcome: Promise<HeroViewTransitionOutcome>;
@@ -514,6 +565,28 @@ function createHeroRuntime(
     forgetTargetNode: (heroKey, node) => {
       if (targetNodes.get(heroKey) === node) targetNodes.delete(heroKey);
     },
+    preload: (kind) => {
+      handlers.preload?.(kind);
+    },
+    takeHistoryStep: (step) => {
+      // Only the browser's Back from the page in front to where its source was pressed, and only
+      // where the browser draws the way home: every other step is the router's alone.
+      const record = store
+        .getState()
+        .records.findLast(
+          (each) =>
+            each.phase === 'landed' &&
+            each.mode === 'viewTransition' &&
+            each.reversible &&
+            each.heroKey === env.pathname &&
+            each.fromPathname === step.pathname,
+        );
+      if (record === undefined || env.reducedMotion) return false;
+      // Such a record always takes its way back: the step is let on inside the transition.
+      backs.set(record.id, step.proceed);
+      dispatch({ type: 'back', recordId: record.id, reducedMotion: false, window: env.window });
+      return true;
+    },
     registerPage: (heroKey, opacity) => {
       pages.set(heroKey, opacity);
       return () => {
@@ -574,10 +647,20 @@ function createHeroRuntime(
       for (const recordId of [...sourceFrames.keys()]) {
         clearSourceFrame(recordId);
       }
+      for (const timer of stalls.values()) {
+        clearTimeout(timer);
+      }
+      stalls.clear();
+      navigations.clear();
     },
     timeline,
     overlayOpacity,
   };
+}
+
+/** True in a turn that something else has to end. */
+function isStalling({ phase }: HeroRecord): boolean {
+  return phase === 'measuring' || phase === 'waiting' || phase === 'returning';
 }
 
 const FILL: ViewStyle = { flex: 1 };
@@ -599,7 +682,7 @@ type HeroKeeperProps = HeroEnv['window'] &
  */
 function HeroKeeper(props: HeroKeeperProps): null {
   const { runtime, pathname, reducedMotion, viewTransitionsSupported, width, height } = props;
-  const { push, release, runViewTransition } = props;
+  const { push, release, preload, runViewTransition } = props;
   const overlayKey = useSyncExternalStore(
     runtime.subscribe,
     () => overlayKeyOf(runtime.getState()),
@@ -616,8 +699,8 @@ function HeroKeeper(props: HeroKeeperProps): null {
   }, [runtime, pathname, reducedMotion, viewTransitionsSupported, width, height]);
 
   useLayoutEffect(() => {
-    runtime.setHandlers({ push, release, runViewTransition });
-  }, [runtime, push, release, runViewTransition]);
+    runtime.setHandlers({ push, release, preload, runViewTransition });
+  }, [runtime, push, release, preload, runViewTransition]);
 
   // A waiting overlay is drawn at its source (forward) or on its target (reverse), whatever the
   // last flight left behind.
@@ -716,7 +799,16 @@ export function HeroOverlayHost(): JSX.Element {
  * reduced-motion setting. It plays no haptic.
  */
 export function HeroTransitionProvider(props: HeroTransitionProviderProps): JSX.Element {
-  const { push, release, pathname, viewTransitionsSupported, runViewTransition, children } = props;
+  const {
+    push,
+    release,
+    preload,
+    pathname,
+    viewTransitionsSupported,
+    runViewTransition,
+    subscribeHistoryStep,
+    children,
+  } = props;
   const reducedMotion = useReducedMotion();
   const { width, height } = useWindowDimensions();
   // Made here, so a flight goes on when the overlay moves from one host to another.
@@ -728,7 +820,7 @@ export function HeroTransitionProvider(props: HeroTransitionProviderProps): JSX.
       { progress, rest },
       overlayOpacity,
       { pathname, reducedMotion, viewTransitionsSupported, window: { width, height } },
-      { push, release, runViewTransition },
+      { push, release, preload, runViewTransition },
     ),
   );
 
@@ -743,6 +835,7 @@ export function HeroTransitionProvider(props: HeroTransitionProviderProps): JSX.
     },
     [runtime],
   );
+  useEffect(() => subscribeHistoryStep?.(runtime.takeHistoryStep), [runtime, subscribeHistoryStep]);
 
   return (
     <HeroContext.Provider value={runtime}>
@@ -755,6 +848,7 @@ export function HeroTransitionProvider(props: HeroTransitionProviderProps): JSX.
         height={height}
         push={push}
         release={release}
+        preload={preload}
         runViewTransition={runViewTransition}
       />
       <View style={FILL} onStartShouldSetResponderCapture={runtime.onCaptureTouch}>

@@ -57,7 +57,8 @@ party_committee:
           source_url: 'https://le.utah.gov/xcode/Title20A/Chapter8/C20A-8-S401_2025050720250507.html'
           quote: 'a procedure for selecting party officers that allows active participation by party members; (c) a procedure for selecting party candidates at the federal, state, and county levels that allows active participation by party members;'
           citation: 'Utah Code § 20A-8-401(2)(b)-(c)'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:
@@ -99,7 +100,8 @@ party_committee:
           source_url: 'https://le.utah.gov/xcode/Title20A/Chapter8/C20A-8-S401_2025050720250507.html'
           quote: 'a procedure for selecting party officers that allows active participation by party members; (c) a procedure for selecting party candidates at the federal, state, and county levels that allows active participation by party members;'
           citation: 'Utah Code § 20A-8-401(2)(b)-(c)'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

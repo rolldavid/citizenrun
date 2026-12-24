@@ -6,7 +6,9 @@ import {
   PersonRecordSchema,
 } from '@citizenrun/shared';
 import type { PersonRecordParams } from '@citizenrun/shared';
+import { PAGE_READ_UNITS } from '../../config/rate-limits.ts';
 import type { Deps } from '../../deps.ts';
+import { countReadUnits } from '../../middleware/daily-reads.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
@@ -42,6 +44,7 @@ export const getPersonRecordRoute = defineRoute({
     'not_found',
     'upgrade_required',
     'rate_limited',
+    'daily_limit_reached',
   ],
 });
 
@@ -71,6 +74,7 @@ export function getPersonRecordHandler(
     if (body === 'not_found') {
       throw new ApiError('not_found');
     }
+    countReadUnits(c, PAGE_READ_UNITS);
     return respond(c, PersonRecordSchema, body);
   };
 }

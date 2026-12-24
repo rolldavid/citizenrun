@@ -209,7 +209,7 @@ describe('CO special-district rules', () => {
       opensOn: null,
       closesOn: { value: '2027-03-01' },
       closesTime: null,
-      fee: null,
+      fee: { value: { kind: 'none' } },
       signatures: { value: { kind: 'none' } },
       whereToFile: {
         value: 'the designated election official',

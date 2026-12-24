@@ -149,7 +149,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA4S6/'
         quote: 'The lieutenant-governor shall be the president of the senate but shall have only a casting vote therein.'
         citation: 'N.Y. Const. art. IV, § 6'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22000000
+      period: 'year'
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA4S6/'
+      quote: 'The lieutenant-governor shall receive for his or her services an annual salary to be fixed by joint resolution of the senate and assembly.'
+      citation: 'N.Y. Const. art. IV, § 6; fixed at $220,000 by concurrent resolution effective 2021'
     pay_range: null
     benefits: null
     eligibility:
@@ -221,7 +227,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/LAB214/'
         quote: 'The attorney-general may prosecute every person charged with the commission of a criminal offense in violation of this chapter'
         citation: 'N.Y. Labor Law § 214'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22000000
+      period: 'year'
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/EXC60/'
+      quote: 'The head of the department of law shall be the attorney-general who shall receive an annual salary of one hundred fifty-one thousand five hundred dollars.'
+      citation: 'N.Y. Executive Law § 60, as superseded to $220,000 under L. 2018, ch. 59, Part HHH (Committee on Legislative and Executive Compensation, Dec. 10, 2018)'
     pay_range: null
     benefits: null
     eligibility:
@@ -291,7 +303,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/RSS13/'
         quote: 'The comptroller shall be trustee of the several funds of the retirement system. Such funds shall be invested by the comptroller in securities in which he is authorized by law to invest the funds of the state'
         citation: 'N.Y. Retirement and Social Security Law § 13(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22000000
+      period: 'year'
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/EXC40/'
+      quote: 'The head of the department of audit and control shall be the comptroller. He shall be paid an annual salary of one hundred fifty-one thousand five hundred dollars.'
+      citation: 'N.Y. Executive Law § 40(1), as superseded to $220,000 under L. 2018, ch. 59, Part HHH (Committee on Legislative and Executive Compensation, Dec. 10, 2018)'
     pay_range: null
     benefits: null
     eligibility:

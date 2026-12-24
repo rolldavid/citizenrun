@@ -47,7 +47,17 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html'
+            quote: 'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.'
+            citation: '4 M.R.S. § 201'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html'
+            quote: 'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.'
+            citation: '4 M.R.S. § 252'
         pay:
           local: true
         pay_range: null
@@ -121,7 +131,17 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html'
+            quote: 'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.'
+            citation: '4 M.R.S. § 201'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html'
+            quote: 'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.'
+            citation: '4 M.R.S. § 252'
         pay:
           local: true
         pay_range: null
@@ -195,7 +215,17 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html'
+            quote: 'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.'
+            citation: '4 M.R.S. § 201'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html'
+            quote: 'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.'
+            citation: '4 M.R.S. § 252'
         pay:
           local: true
         pay_range: null
@@ -269,7 +299,17 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html'
+            quote: 'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.'
+            citation: '4 M.R.S. § 201'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html'
+            quote: 'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.'
+            citation: '4 M.R.S. § 252'
         pay:
           local: true
         pay_range: null
@@ -343,7 +383,17 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html'
+            quote: 'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.'
+            citation: '4 M.R.S. § 201'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html'
+            quote: 'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.'
+            citation: '4 M.R.S. § 252'
         pay:
           local: true
         pay_range: null
@@ -417,7 +467,17 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html'
+            quote: 'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.'
+            citation: '4 M.R.S. § 201'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html'
+            quote: 'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.'
+            citation: '4 M.R.S. § 252'
         pay:
           local: true
         pay_range: null
@@ -491,7 +551,17 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html'
+            quote: 'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.'
+            citation: '4 M.R.S. § 201'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html'
+            quote: 'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.'
+            citation: '4 M.R.S. § 252'
         pay:
           local: true
         pay_range: null
@@ -565,7 +635,17 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html'
+            quote: 'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.'
+            citation: '4 M.R.S. § 201'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html'
+            quote: 'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.'
+            citation: '4 M.R.S. § 252'
         pay:
           local: true
         pay_range: null
@@ -639,7 +719,17 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html'
+            quote: 'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.'
+            citation: '4 M.R.S. § 201'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html'
+            quote: 'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.'
+            citation: '4 M.R.S. § 252'
         pay:
           local: true
         pay_range: null
@@ -713,7 +803,17 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html'
+            quote: 'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.'
+            citation: '4 M.R.S. § 201'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html'
+            quote: 'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.'
+            citation: '4 M.R.S. § 252'
         pay:
           local: true
         pay_range: null
@@ -787,7 +887,17 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html'
+            quote: 'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.'
+            citation: '4 M.R.S. § 201'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html'
+            quote: 'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.'
+            citation: '4 M.R.S. § 252'
         pay:
           local: true
         pay_range: null
@@ -861,7 +971,17 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html'
+            quote: 'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.'
+            citation: '4 M.R.S. § 201'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html'
+            quote: 'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.'
+            citation: '4 M.R.S. § 252'
         pay:
           local: true
         pay_range: null
@@ -935,7 +1055,17 @@ government_types:
           source_url: 'https://www1.maine.gov/sos/sites/maine.gov.sos/files/inline-files/2026%20County%20Offices%20Appearing%20on%20Ballot%20By%20Election%20Cycle%202%2012%2026.pdf'
           quote: 'Pursuant to County Charter, Somerset County elects all county offices – except District Attorney – as non-partisan offices.'
           citation: 'Secretary of State, County Offices Appearing on the Ballot By Election Cycle (Year), note 7'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html'
+            quote: 'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.'
+            citation: '4 M.R.S. § 201'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html'
+            quote: 'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.'
+            citation: '4 M.R.S. § 252'
         pay:
           local: true
         pay_range: null
@@ -1009,7 +1139,17 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html'
+            quote: 'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.'
+            citation: '4 M.R.S. § 201'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html'
+            quote: 'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.'
+            citation: '4 M.R.S. § 252'
         pay:
           local: true
         pay_range: null
@@ -1083,7 +1223,17 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html'
+            quote: 'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.'
+            citation: '4 M.R.S. § 201'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html'
+            quote: 'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.'
+            citation: '4 M.R.S. § 252'
         pay:
           local: true
         pay_range: null
@@ -1157,7 +1307,17 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html'
+            quote: 'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.'
+            citation: '4 M.R.S. § 201'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html'
+            quote: 'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.'
+            citation: '4 M.R.S. § 252'
         pay:
           local: true
         pay_range: null

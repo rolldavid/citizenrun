@@ -148,7 +148,7 @@ function PagerPage({
     hover: 'none',
     radius: radius.none,
     focusable: exposed,
-    onPress: press,
+    onPressEvent: press,
     onFocusChange,
     testID,
   } as const;

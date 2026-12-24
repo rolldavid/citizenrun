@@ -877,7 +877,7 @@ describe('IL deadline rules: the cases of the state', () => {
         expect(primary.petitionOpens?.citation.quote).toContain('more than 90 days');
         expect(primary.petitionDue?.value).toBe(due);
         expect(primary.petitionDue).toEqual(primary.closesOn);
-        expect(primary.fee).toBeNull();
+        expect(primary.fee?.value).toEqual({ kind: 'none' });
         expect(trackOf(lines, 'write_in')).toMatchObject({
           whereToFile: {
             value: 'the proper election authority or authorities',
@@ -889,7 +889,7 @@ describe('IL deadline rules: the cases of the state', () => {
           },
           petitionDue: null,
           petitionOpens: null,
-          fee: null,
+          fee: { value: { kind: 'none' } },
         });
       }
     }
@@ -918,7 +918,7 @@ describe('IL deadline rules: the cases of the state', () => {
         signatures: null,
         petitionDue: null,
         petitionOpens: null,
-        fee: null,
+        fee: { value: { kind: 'none' } },
       });
     }
   });

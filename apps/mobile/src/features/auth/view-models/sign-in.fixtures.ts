@@ -1,6 +1,7 @@
 import { STATE_CODES } from '@citizenrun/shared';
 
 import { noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 
 import { FIXTURE_APPLE_BUTTON, FIXTURE_GOOGLE_BUTTON } from './__fixtures__/provider-buttons';
 import type { SignInViewModel } from './sign-in.types';
@@ -88,6 +89,12 @@ export const signInCode = {
   ...signInMethods,
   stage: 'code',
   code: CODE,
+} satisfies SignInViewModel;
+
+/** The code stage: the one stage that draws an address, here a long one. */
+export const signInLongText = {
+  ...signInCode,
+  code: { ...CODE, sentTo: LONG_TEXT.email },
 } satisfies SignInViewModel;
 
 export const signInCodeChecking = {

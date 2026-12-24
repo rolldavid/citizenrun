@@ -11,6 +11,7 @@ import { linksFake } from '@/test/platform/links';
 import { videoFake } from '@/test/platform/video';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { ScreenFocusScope } from '@/ui/motion';
 import { ShellLayout } from '@/ui/shells/app-shell';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { STATES as SHELL_STATES } from '@/ui/shells/app-shell.fixtures';
@@ -52,6 +53,8 @@ const flash = vi.hoisted(() => ({
   scrollToOffset: vi.fn(),
   scrollToEnd: vi.fn(),
   scrollToIndex: vi.fn(),
+  /** The library's own layout call, as it hands it to what is drawn inside its list. */
+  layout: vi.fn(),
 }));
 
 // jsdom lays nothing out, so the library draws a header and a footer and no item there. The cases
@@ -110,6 +113,13 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
     ...actual,
     FlashList: (props: Handed): ReactElement =>
       flash.standIn ? createElement(StandIn, props) : createElement(actual.FlashList, props),
+    // Read once per render, as the library's own is: the stand-in provides no context of its own.
+    useFlashListContext: (): ReturnType<typeof actual.useFlashListContext> => {
+      const own = actual.useFlashListContext();
+      return flash.standIn
+        ? ({ layout: flash.layout } as unknown as typeof own) // the one member the list calls
+        : own;
+    },
   };
 });
 
@@ -203,6 +213,7 @@ function draw(element: ReactElement, options: RenderWithProvidersOptions = {}): 
   flash.scrollToOffset.mockClear();
   flash.scrollToEnd.mockClear();
   flash.scrollToIndex.mockClear();
+  flash.layout.mockClear();
   return renderWithProviders(element, options).container;
 }
 
@@ -259,9 +270,12 @@ function see<T>(items: readonly T[], all: readonly T[]): void {
   });
 }
 
-/** The items in view as the video pair hears them. */
-function seeVideos<T>(items: readonly T[], all: readonly T[]): void {
-  const pair = handed<T>().viewabilityConfigCallbackPairs?.[0];
+/**
+ * The items in view as a video pair hears them: the pair that asks how much of an item shows, or
+ * with `filling` the pair that asks how much of the list an item fills.
+ */
+function seeVideos<T>(items: readonly T[], all: readonly T[], filling = false): void {
+  const pair = handed<T>().viewabilityConfigCallbackPairs?.[filling ? 1 : 0];
   if (pair === undefined) {
     throw new Error('the list handed the library no video pair');
   }
@@ -710,9 +724,11 @@ describe('List', () => {
       [744, 1133, 600, 36],
       // The column fills the room beside the rail: none.
       [640, 900, 568, 0],
-      [1440, 900, 600, size.columnGap],
       // Beside the right column the feed column keeps one column gap on each side.
-      [1024, 768, 388, size.columnGap],
+      [1440, 900, 630, size.columnGap],
+      [1236, 800, 588, size.columnGap],
+      // Alone at expanded it has more than that beside it, and takes no more than was asked.
+      [1024, 768, 630, size.columnGap],
     ] as const) {
       const at = String(width);
       setViewport(width, height);
@@ -778,11 +794,13 @@ describe('List', () => {
       within(screen.getByTestId(STATES.loading.testID))
         .getAllByRole('progressbar')
         .map((skeleton) => skeleton.parentElement?.style.width ?? '');
-    // [window, whether a short window makes the canvas narrower than the feed column]
-    for (const [viewport, narrower] of [
-      [[820, 1180], false],
-      [[1440, 900], true],
-      [[1024, 768], true],
+    // [window, the feed column there: a card is as wide, however short the window]
+    for (const [viewport, column] of [
+      [[820, 1180], 600],
+      [[1440, 900], 630],
+      [[1440, 720], 630],
+      [[1236, 800], 588],
+      [[1024, 768], 630],
     ] as const) {
       setViewport(viewport[0], viewport[1]);
       draw(
@@ -791,7 +809,7 @@ describe('List', () => {
           <List<Row> {...STATES.loading} />
         </>,
       );
-      expect(canvasWidth() < size.feedColumn, String(viewport[0])).toBe(narrower);
+      expect(canvasWidth(), String(viewport[0])).toBe(column);
       // As wide as the card that takes its place, and never wider than the column.
       expect(widths(), String(viewport[0])).toHaveLength(3);
       for (const width of widths()) {
@@ -1242,6 +1260,74 @@ describe('List', () => {
     expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 200, animated: false });
   });
 
+  it('is back at its offset in the commit that puts its screen in front again', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const key = '/offices#in-front';
+    const under = (focused: boolean): JSX.Element => (
+      <ScreenFocusScope focused={focused}>
+        <List<Row> {...STATES.ready} restoreKey={key} />
+      </ScreenFocusScope>
+    );
+    cleanup();
+    flash.props = [];
+    views.props = [];
+    flash.scrollToOffset.mockClear();
+    flash.layout.mockClear();
+    const view = renderWithProviders(under(true));
+    layOut(STATES.ready.testID, COMPACT[1]);
+    scrollTo(480);
+
+    // Another screen covers it: it is not displayed, and its scroll element is back at the top.
+    view.rerender(under(false));
+    layOut(STATES.ready.testID, 0);
+    scrollTo(0, 0);
+    expect(flash.scrollToOffset).not.toHaveBeenCalled();
+    expect(flash.layout).not.toHaveBeenCalled();
+
+    // In front again: within that commit, before the page reports any resize, the library is
+    // asked to lay its items out and the list goes back where it was.
+    view.rerender(under(true));
+    expect(flash.layout).toHaveBeenCalledTimes(1);
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(1);
+    expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 480, animated: false });
+    // The layout it asked for ends with its items measured: it goes back once more, there.
+    act(() => {
+      handed().onCommitLayoutEffect?.();
+    });
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(2);
+    expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 480, animated: false });
+
+    // The resize the page reports a frame later moves nothing again, and nothing stays pending:
+    // the next scroll is kept.
+    layOut(STATES.ready.testID, COMPACT[1]);
+    act(() => {
+      handed().onCommitLayoutEffect?.();
+    });
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(2);
+    expect(flash.layout).toHaveBeenCalledTimes(1);
+    scrollTo(480);
+    scrollTo(520);
+    expect(recallOffset(key)).toBe(520);
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(2);
+
+    // A screen that was covered and never hidden, as on a phone, is left as it is.
+    view.rerender(under(false));
+    view.rerender(under(true));
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(2);
+    expect(flash.layout).toHaveBeenCalledTimes(1);
+
+    // Hidden at its top, it has nothing to take back.
+    scrollTo(0);
+    view.rerender(under(false));
+    layOut(STATES.ready.testID, 0);
+    view.rerender(under(true));
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(2);
+    expect(flash.layout).toHaveBeenCalledTimes(1);
+    layOut(STATES.ready.testID, COMPACT[1]);
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(2);
+  });
+
   it('scrolls to the top on a reselect of its tab', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
@@ -1348,9 +1434,13 @@ describe('List', () => {
     flash.standIn = true;
     draw(clipList({ videoOf }));
     const pairs = handed<Clip>().viewabilityConfigCallbackPairs;
-    expect(pairs).toHaveLength(1);
+    expect(pairs).toHaveLength(2);
     expect(pairs?.[0]?.viewabilityConfig).toEqual({
       itemVisiblePercentThreshold: videoFake.visibleThreshold,
+    });
+    // An item taller than the list is in view once it fills as much of the list.
+    expect(pairs?.[1]?.viewabilityConfig).toEqual({
+      viewAreaCoveragePercentThreshold: videoFake.visibleThreshold,
     });
     expect(videoFake.visibleThreshold).toBe(60);
     // Without videoOf there is no video pair.
@@ -1371,6 +1461,26 @@ describe('List', () => {
     // Outside any list nothing is active.
     draw(<Playing id="b" />);
     expect(playing('b')).toBe('false');
+  });
+
+  it('a video taller than the list plays once it fills the list', () => {
+    setViewport(1280, 600);
+    flash.standIn = true;
+    draw(clipList({ videoOf }));
+    // A card taller than a short window never shows six tenths of itself: nothing by that measure.
+    seeVideos([], CLIPS);
+    expect(CLIPS.map((clip) => playing(clip.id))).toEqual(['false', 'false', 'false', 'false']);
+    // It fills six tenths of the list, and plays.
+    seeVideos([B], CLIPS, true);
+    expect(CLIPS.map((clip) => playing(clip.id))).toEqual(['false', 'true', 'false', 'false']);
+    // In view by both measures, it is one item, and the first in the list's order is the active one.
+    seeVideos([D, B], CLIPS);
+    expect(CLIPS.map((clip) => playing(clip.id))).toEqual(['false', 'true', 'false', 'false']);
+    // It stays while either measure holds it, and gives way when neither does.
+    seeVideos([D], CLIPS);
+    expect(playing('b')).toBe('true');
+    seeVideos([], CLIPS, true);
+    expect(CLIPS.map((clip) => playing(clip.id))).toEqual(['false', 'false', 'false', 'true']);
   });
 
   it('the next video is preloaded', () => {

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { APPLE_APP_LINK_COMPONENTS, color, FONT_FILES, fixed, goHost } from '@citizenrun/shared';
+import { SLIDE_FONT_FILES } from '@citizenrun/shared/slide';
 import { getConfig } from 'expo/config';
 import type { ExpoConfig } from 'expo/config';
 import { describe, expect, it, vi } from 'vitest';
@@ -581,15 +582,25 @@ describe('buildConfig', () => {
       monochromeImage: './assets/images/adaptive-icon-monochrome.png',
       backgroundImage: './assets/images/adaptive-icon-background.png',
     });
-    // The three layers are files of the app: the letters, the letters alone, and the gradient under them.
+    // The three layers are files of the app: the mark, the mark alone, and the gradient under it.
     for (const layer of Object.values(config.android?.adaptiveIcon ?? {})) {
       expect(existsSync(resolve(MOBILE_DIR, layer)), layer).toBe(true);
+    }
+    // iOS takes the same icon in its light appearance, and the mark alone in the other two.
+    expect(config.icon).toBe('./assets/images/icon.png');
+    expect(config.ios?.icon).toEqual({
+      light: './assets/images/icon.png',
+      dark: './assets/images/ios-icon-dark.png',
+      tinted: './assets/images/ios-icon-tinted.png',
+    });
+    for (const icon of Object.values(config.ios?.icon ?? {})) {
+      expect(existsSync(resolve(MOBILE_DIR, icon)), icon).toBe(true);
     }
     expect(plugin(config, 'expo-splash-screen')).toEqual([
       'expo-splash-screen',
       {
         image: './assets/images/splash-icon.png',
-        imageWidth: 176,
+        imageWidth: 177,
         resizeMode: 'contain',
         backgroundColor: color.light.bg,
         dark: { image: './assets/images/splash-icon-dark.png', backgroundColor: color.dark.bg },
@@ -604,6 +615,32 @@ describe('buildConfig', () => {
         enableBackgroundRemoteNotifications: false,
       },
     ]);
+  });
+
+  it('the three variants have icons of their own', () => {
+    const [development, staging, production] = (
+      ['development', 'staging', 'production'] as const
+    ).map((variant) => build(variant));
+    expect(development?.icon).toBe('./assets/images/icon-development.png');
+    expect(development?.ios?.icon).toBe(development?.icon);
+    expect(development?.android?.adaptiveIcon).toEqual({
+      foregroundImage: './assets/images/adaptive-icon.png',
+      monochromeImage: './assets/images/adaptive-icon-monochrome.png',
+      backgroundColor: fixed.ink,
+    });
+    expect(staging?.icon).toBe('./assets/images/icon-staging.png');
+    expect(staging?.ios?.icon).toBe(staging?.icon);
+    expect(staging?.android?.adaptiveIcon).toEqual({
+      foregroundImage: './assets/images/adaptive-icon-staging.png',
+      monochromeImage: './assets/images/adaptive-icon-monochrome.png',
+      backgroundColor: fixed.white,
+    });
+    const icons = [development, staging, production].map((config) => config?.icon ?? '');
+    expect(new Set(icons).size).toBe(3);
+    const files = [...icons, staging?.android?.adaptiveIcon?.foregroundImage ?? ''];
+    for (const file of files) {
+      expect(existsSync(resolve(MOBILE_DIR, file)), file).toBe(true);
+    }
   });
 
   it('plugin and permission texts come from the native catalog', () => {
@@ -646,10 +683,11 @@ describe('buildConfig', () => {
     ).toThrow('native-strings.en.json has no ios.NSCameraUsageDescription');
   });
 
-  it('the four fonts are embedded', () => {
-    const fonts = Object.values(FONT_FILES).map(
-      (name) => `../../packages/cards/assets/fonts/${name}.ttf`,
-    );
+  it('the four fonts and the slide fonts are embedded', () => {
+    const fonts = [
+      ...Object.values(FONT_FILES).map((name) => `../../packages/cards/assets/fonts/${name}.ttf`),
+      ...SLIDE_FONT_FILES.map((name) => `../../packages/cards/assets/slide-fonts/${name}.ttf`),
+    ];
     expect(plugin(build('development'), 'expo-font')).toEqual(['expo-font', { fonts }]);
     for (const path of fonts) {
       expect(existsSync(resolve(MOBILE_DIR, path))).toBe(true);

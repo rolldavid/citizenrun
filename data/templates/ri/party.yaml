@@ -63,7 +63,8 @@ party_committee:
         quote: 'The party voters of each political party in each ward of each of the cities of the state shall, biennially, in every even year, at the primary election held to nominate party candidates, elect a ward committee for each ward'
         citation: 'R.I. Gen. Laws § 17-12-6'
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       # Chapters 12 and 14 state no other qualification for a ward or town committee member: no age,

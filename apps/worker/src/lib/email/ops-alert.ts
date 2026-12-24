@@ -70,6 +70,7 @@ type DataDigestKey =
 type OpsAlertKey =
   | `${OpsAlertSection}.${OpsAlertName}.${'subject' | 'body'}`
   | `${OpsAlertSection}.costProjection.${CostLineBody}`
+  | `${OpsAlertSection}.visitorReadingHigh.${'subject' | 'bodyList' | 'bodyPage'}`
   | `${OpsAlertSection}.dataDigest.${DataDigestKey}`
   | 'notifications:email.footerOps'
   | 'common:notKnownYet';
@@ -158,6 +159,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.legalHoldExpiring.subject', options),
         body: t('notifications:opsAlert.legalHoldExpiring.body', options),
+      };
+    case 'visitor_reading_high':
+      return {
+        subject: t('notifications:opsAlert.visitorReadingHigh.subject', options),
+        body: visitorReadingBody(options.replace, t),
       };
     case 'moderation_digest':
       return {
@@ -285,6 +291,21 @@ function costLineBody(replace: AlertReplace, t: Translate): string {
     default:
       return t('notifications:opsAlert.costProjection.body', alertOptions(replace));
   }
+}
+
+// The visitor totals' body, by what was counted, with grouped digits.
+function visitorReadingBody(replace: AlertReplace, t: Translate): string {
+  const converted: Record<string, string | number | boolean> = { ...replace };
+  for (const name of ['value', 'usual', 'threshold'] as const) {
+    const number = replace[name];
+    if (typeof number === 'number') {
+      converted[name] = count(number);
+    }
+  }
+  const options = alertOptions(converted);
+  return replace['reading'] === 'page'
+    ? t('notifications:opsAlert.visitorReadingHigh.bodyPage', options)
+    : t('notifications:opsAlert.visitorReadingHigh.bodyList', options);
 }
 
 /** The most lines one section of the data digest lists (J-data-ops.digest). */

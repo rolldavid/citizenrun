@@ -13,7 +13,7 @@ import {
   insertRepost,
   insertUser,
 } from '@citizenrun/db/testing';
-import { FakeClock } from '@citizenrun/shared/testing';
+import { FakeClock, slideDesign } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { peekQueue, runJob } from '../../testing/job.ts';
@@ -137,6 +137,20 @@ describe('J-moderate.sweep', () => {
       { event: 'post_live', postId: stale.id },
     ]);
     expect(sweepCounts()).toEqual([{ comments: 0, posts: 1, failedPosts: 0, bios: 0 }]);
+  });
+
+  it('a slide with no caption and no verdict is settled as a caption is', async () => {
+    const clock = new FakeClock();
+    const author = await insertUser(getTestDb(), { newAccount: true });
+    const post = await insertPost(getTestDb(), {
+      authorId: author.id,
+      status: 'processing',
+      caption: null,
+      createdAt: ago(clock, 121 * SECOND_MS),
+    });
+    await insertPostMedia(getTestDb(), { postId: post.id, slide: slideDesign('Words') });
+    await sweep(clock);
+    expect(await postRow(post.id)).toMatchObject({ status: 'live', aiScreenStatus: 'error' });
   });
 
   it('a keyword repost stuck in processing ends held with no counter moved', async () => {

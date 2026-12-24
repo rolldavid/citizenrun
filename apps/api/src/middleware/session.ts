@@ -149,9 +149,10 @@ export async function resolveSession(db: Db, token: string, now: Date): Promise<
 /**
  * L-session-middleware for `/v1`: resolves the viewer from a bearer token (a failing one is 401,
  * never a fallback to the cookie) or else from the session cookie (a failing one gives no viewer
- * and is cleared), then extends the session at most once a day and its last-seen time at most once
- * an hour in one statement. A route of level `none`, and a request no route's metadata matches,
- * reads no session.
+ * and is cleared; on a route whose `staleSession` is `refuse` it is 401, so a person whose session
+ * ended is not shown what a block hides from them as if they were a visitor, D-1088), then extends
+ * the session at most once a day and its last-seen time at most once an hour in one statement. A
+ * route of level `none`, and a request no route's metadata matches, reads no session.
  */
 export function sessionMiddleware(
   deps: Deps,
@@ -190,6 +191,9 @@ export function sessionMiddleware(
         resolved = await lookupSession(deps.db, cookie, now);
         if (resolved === null) {
           clearSessionCookie(c, sessionOptions);
+          if (meta.staleSession === 'refuse') {
+            throw new ApiError('unauthenticated');
+          }
         }
       }
     }

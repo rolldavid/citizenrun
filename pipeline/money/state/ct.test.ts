@@ -352,14 +352,14 @@ describe('ct-seec adapter 9-rule contract', () => {
         officeText: 'State Representative',
         district: '42',
         candidateName: 'Alpha Candidate',
-        electionYear: null,
+        electionYear: 2026,
       },
       {
         filerId: '14002',
         officeText: 'Governor',
         district: null,
         candidateName: 'Beta Exec',
-        electionYear: null,
+        electionYear: 2025,
       },
     ]);
 

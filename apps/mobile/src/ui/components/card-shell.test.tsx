@@ -839,11 +839,12 @@ describe('CardShell', () => {
     expect(metaOf(small).style.paddingLeft).toBe(inside);
     expect(draw(STATES.canvas, {}, { width: 430, height: 932 }).style.width).toBe('406px');
 
-    // Expanded: the same padding, no margin, and the box is the canvas width of the layout.
+    // Expanded: the same padding, no margin, and the box is as wide as the feed column, whatever
+    // the window's height.
     const desktop = draw(STATES.canvas, {}, DESKTOP);
-    const canvasWidth = Math.min(
-      size.feedColumn,
-      0.8 * (DESKTOP.height - size.desktopCanvasReserve),
+    const canvasWidth = size.feedColumnWide;
+    expect(draw(STATES.canvas, {}, { width: 1440, height: 720 }).style.width).toBe(
+      `${String(canvasWidth)}px`,
     );
     expect(headerOf(desktop).style.paddingLeft).toBe(inside);
     expect(headerOf(desktop).style.paddingRight).toBe(inside);

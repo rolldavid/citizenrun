@@ -59,7 +59,11 @@ export function PostGrid({
   const none = posts.items.length === 0 && posts.status === 'end';
   if (posts.status === 'loading') {
     return (
-      <ScrollView style={FILL} contentContainerStyle={EMPTY_END}>
+      <ScrollView
+        style={FILL}
+        contentContainerStyle={EMPTY_END}
+        showsVerticalScrollIndicator={false}
+      >
         {top}
         <PostGridLoading testID={testID} />
       </ScrollView>
@@ -82,7 +86,11 @@ export function PostGrid({
         status={none ? 'ready' : posts.status}
         header={measured ? <View style={OVER_GRID}>{top}</View> : null}
         empty={
-          <ScrollView style={FILL} contentContainerStyle={[OVER_GRID, EMPTY_END]}>
+          <ScrollView
+            style={FILL}
+            contentContainerStyle={[OVER_GRID, EMPTY_END]}
+            showsVerticalScrollIndicator={false}
+          >
             {measured ? top : null}
             {empty}
           </ScrollView>

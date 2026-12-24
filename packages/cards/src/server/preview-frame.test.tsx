@@ -9,6 +9,8 @@ import { FIXTURE_CTX } from '../__fixtures__/office.fixtures.ts';
 import { PREVIEW_FIXTURE_NAMES, previewFixtures } from '../__fixtures__/preview.fixtures.ts';
 import type { PreviewFixtureName } from '../__fixtures__/preview.fixtures.ts';
 import { SHARE_FIXTURES } from '../__fixtures__/share.fixtures.ts';
+import { MARK, MARK_SMALL } from '../brand/mark.ts';
+import { WORDMARK } from '../brand/wordmark.ts';
 import { CANVAS } from '../canvas.ts';
 import type { CardTheme } from '../colors.ts';
 import { measureText, setStrictGlyphs } from '../layout-text.ts';
@@ -100,11 +102,14 @@ function transformsOf(markup: string): string[] {
     .map((tag) => tag.attributes.get('transform') ?? '');
 }
 
-/** What the frame draws after its own wordmark's group opens: the right column, and nothing of the left box. */
+/** Where the right column opens: the group of the mark that stands beside the frame's wordmark. */
+const COLUMN_OPENS = '<g transform="translate(560 48.5)';
+
+/** What the frame draws after its own mark's group opens: the right column, and nothing of the left box. */
 function rightColumnOf(markup: string): string {
-  const parts = markup.split('<g transform="translate(560 56)');
+  const parts = markup.split(COLUMN_OPENS);
   if (parts.length !== 2) {
-    throw new Error('the frame has no wordmark of its own, or more than one');
+    throw new Error('the frame has no mark of its own, or more than one');
   }
   return parts[1] ?? '';
 }
@@ -200,8 +205,11 @@ describe('preview frame checks', () => {
   });
 
   it('the frame sits where its contract places it', () => {
-    const wordmark = `translate(560 56) scale(${String(Math.round((30 / 745) * 100_000) / 100_000)})`;
-    expect(wordmark).toBe('translate(560 56) scale(0.04027)');
+    // The mark is one and a half cap heights, and the wordmark 0.4 of a cap height to its right.
+    const mark = `translate(560 48.5) scale(${String(Math.round((45 / 64) * 100_000) / 100_000)})`;
+    expect(mark).toBe('translate(560 48.5) scale(0.70313)');
+    const wordmark = `translate(617 56) scale(${String(Math.round((30 / 745) * 100_000) / 100_000)})`;
+    expect(wordmark).toBe('translate(617 56) scale(0.04027)');
     for (const fixture of PREVIEW_FIXTURE_NAMES) {
       const markup = markupOf(FIXTURES[fixture]);
       const tags = scanTags(markup);
@@ -209,8 +217,17 @@ describe('preview frame checks', () => {
       const [, ground] = tags;
       expect(ground !== undefined && isRectAt(ground, 0, 0, 1200, 630), fixture).toBe(true);
       expect(ground?.attributes.get('fill'), fixture).toBe(light.bg);
-      // The wordmark: one outline in the text color, its capitals 30 high from y 56.
+      // The mark, centred on the capitals, then the wordmark: its capitals 30 high from y 56.
+      expect(transformsOf(markup), fixture).toContain(mark);
       expect(transformsOf(markup), fixture).toContain(wordmark);
+      const [markPath, namePath] = scanTags(rightColumnOf(markup)).filter(
+        (tag) => tag.name === 'path',
+      );
+      expect(markPath?.attributes.get('d'), fixture).toBe(MARK_SMALL.d);
+      expect(markPath?.attributes.get('fill-rule'), fixture).toBe('evenodd');
+      expect(markPath?.attributes.get('fill'), fixture).toBe(light.text);
+      expect(namePath?.attributes.get('d'), fixture).toBe(WORDMARK.d);
+      expect(namePath?.attributes.get('fill'), fixture).toBe(light.text);
       // The rule, in the soft rule color.
       const rules = tags.filter((tag) => isRectAt(tag, 560, 498, 584, 2));
       expect(
@@ -349,7 +366,7 @@ describe('preview frame checks', () => {
     ]);
     // Nothing is drawn over the photo: the image is the left box, and all that follows it stands
     // in the right column.
-    const [beforeColumn = ''] = markupOf(FIXTURES.post).split('<g transform="translate(560 56)');
+    const [beforeColumn = ''] = markupOf(FIXTURES.post).split(COLUMN_OPENS);
     expect(scanTags(beforeColumn).map((tag) => tag.name)).toEqual(['svg', 'rect', 'image']);
     for (const tag of scanTags(rightColumnOf(markupOf(FIXTURES.post)))) {
       if (tag.name === 'rect' || tag.name === 'text') {
@@ -399,7 +416,7 @@ describe('preview frame checks', () => {
     }
   });
 
-  it("the default preview stands on the brand's ground, with the wordmark over it", () => {
+  it("the default preview stands on the brand's ground, with the mark over it", () => {
     const markup = markupOf(FIXTURES.default);
     const tags = scanTags(markup);
     expect(markup).not.toContain('<image');
@@ -411,12 +428,19 @@ describe('preview frame checks', () => {
     expect(glow?.attributes.get('cx')).toBe('1080');
     expect(glow?.attributes.get('cy')).toBe('0');
     expect(glow?.attributes.get('r')).toBe(String(CANVAS.glow.radius));
-    // Two wordmarks: white and centred on the ground, and the frame's own in the text color.
-    expect(transformsOf(markup)).toContain('translate(101.4 293) scale(0.05906)');
-    const marks = tags
-      .filter((tag) => tag.name === 'path')
-      .map((tag) => tag.attributes.get('fill'));
-    expect(marks).toEqual([light.onHero, light.text]);
+    // The mark alone, white, its disc half the box's width and centred in the box; then the
+    // frame's own mark and wordmark in the text color.
+    expect(transformsOf(markup)).toContain('translate(117.6 180.6) scale(4.2)');
+    expect((504 - 4.2 * MARK.size) / 2).toBeCloseTo(117.6, 5);
+    expect((630 - 4.2 * MARK.size) / 2).toBeCloseTo(180.6, 5);
+    expect(4.2 * MARK.disc).toBeCloseTo(504 / 2, 5);
+    const paths = tags.filter((tag) => tag.name === 'path');
+    expect(paths.map((tag) => tag.attributes.get('fill'))).toEqual([
+      light.onHero,
+      light.text,
+      light.text,
+    ]);
+    expect(paths.map((tag) => tag.attributes.get('d'))).toEqual([MARK.d, MARK_SMALL.d, WORDMARK.d]);
     expect(light.onHero).not.toBe(light.accent);
     // The title and the link, and nothing else to read.
     expect(textsOf(markup).map((line) => line.text)).toEqual([

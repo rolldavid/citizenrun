@@ -1,10 +1,11 @@
 import { STATE_CODES, StartEmailSignInBodySchema } from '@citizenrun/shared';
 import type { SessionInfo, SignupDetails } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { useReducer, useRef } from 'react';
+import { useEffect, useReducer, useRef } from 'react';
 
 import { buildVariants, hidesAppleSignIn } from '@/lib/env';
 import { publicPageUrl, rememberNext, replaceWith, welcomeHref } from '@/lib/navigation';
+import { dropPendingAction } from '@/lib/pending-action';
 import { failureCode, useIsOnline } from '@/lib/view-models/query';
 import type { ApiFailure, Outcome } from '@/lib/view-models/query';
 import { ageAssurance } from '@/platform/age-assurance';
@@ -109,6 +110,11 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
   const inFlight = useRef(false);
   const resending = useRef(false);
   const { emailCode } = state;
+  // A person who may not have an account finishes nothing (D-1088).
+  const isBlocked = state.blocked !== null;
+  useEffect(() => {
+    if (isBlocked) dropPendingAction();
+  }, [isBlocked]);
   const challenge = emailCode.challenge;
 
   const finishSignIn = async (info: SessionInfo): Promise<void> => {

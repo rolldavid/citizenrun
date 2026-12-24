@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { RATE_LIMIT_POLICIES } from './rate-limits.ts';
+import {
+  DAILY_READ_LIMITS,
+  HIGH_DAY_READ_LIMITS,
+  RATE_LIMIT_POLICIES,
+  dailyReadsOf,
+} from './rate-limits.ts';
+
+const VISITOR_HOUR = {
+  subject: 'ip',
+  action: 'visitor_hour',
+  limit: 6000,
+  window: '1h',
+  store: 'memory',
+  when: 'logged_out',
+};
 
 // The records and funding rows, written out by hand.
 const RECORD_ROWS = {
@@ -13,6 +27,7 @@ const RECORD_ROWS = {
       store: 'memory',
       when: 'logged_out',
     },
+    VISITOR_HOUR,
   ],
   'record.read': [
     { subject: 'user', action: 'record_read', limit: 600, window: '1m', store: 'db' },
@@ -24,6 +39,7 @@ const RECORD_ROWS = {
       store: 'memory',
       when: 'logged_out',
     },
+    VISITOR_HOUR,
   ],
   'record.report': [
     { subject: 'user', action: 'record_report', limit: 5, window: '1m', store: 'db' },
@@ -84,6 +100,18 @@ describe('rate-limit policies', () => {
         { subject: 'user', action: 'geo_suggest', limit: 30, window: '1m', store: 'db' },
         { subject: 'user', action: 'geo_suggest_day', limit: 150, window: '1d', store: 'db' },
       ],
+      'geo.zip': [
+        { subject: 'user', action: 'geo_zip', limit: 30, window: '1m', store: 'db' },
+        {
+          subject: 'ip',
+          action: 'geo_zip',
+          limit: 60,
+          window: '1m',
+          store: 'memory',
+          when: 'logged_out',
+        },
+        VISITOR_HOUR,
+      ],
       'uploads.create': [
         { subject: 'user', action: 'uploads', limit: 30, window: '1m', store: 'db' },
       ],
@@ -122,9 +150,32 @@ describe('rate-limit policies', () => {
           store: 'memory',
           when: 'logged_out',
         },
+        VISITOR_HOUR,
       ],
-      explore_list: [{ subject: 'user', action: 'explore', limit: 120, window: '1m', store: 'db' }],
-      search: [{ subject: 'user', action: 'search', limit: 60, window: '1m', store: 'db' }],
+      explore_list: [
+        { subject: 'user', action: 'explore', limit: 120, window: '1m', store: 'db' },
+        {
+          subject: 'ip',
+          action: 'explore',
+          limit: 240,
+          window: '1m',
+          store: 'memory',
+          when: 'logged_out',
+        },
+        VISITOR_HOUR,
+      ],
+      search: [
+        { subject: 'user', action: 'search', limit: 60, window: '1m', store: 'db' },
+        {
+          subject: 'ip',
+          action: 'search',
+          limit: 120,
+          window: '1m',
+          store: 'memory',
+          when: 'logged_out',
+        },
+        VISITOR_HOUR,
+      ],
       search_click: [{ subject: 'user', action: 'sclick', limit: 60, window: '1m', store: 'db' }],
       office_toggle: [{ subject: 'user', action: 'toggle', limit: 120, window: '1m', store: 'db' }],
       field_report: [{ subject: 'user', action: 'freport', limit: 5, window: '1m', store: 'db' }],
@@ -162,6 +213,7 @@ describe('rate-limit policies', () => {
       'social.publicRead': [
         { subject: 'user', action: 'pub_read', limit: 300, window: '1m', store: 'db' },
         { subject: 'ip', action: 'pub_read', limit: 120, window: '1m', store: 'memory' },
+        VISITOR_HOUR,
       ],
       'social.list': [{ subject: 'user', action: 'list', limit: 60, window: '1m', store: 'db' }],
       'follow.write': [{ subject: 'user', action: 'follow', limit: 60, window: '1m', store: 'db' }],
@@ -285,5 +337,33 @@ describe('rate-limit policies', () => {
         }
       }
     }
+  });
+});
+
+describe('the daily limits on reading', () => {
+  it('hold their numbers, an account above a visitor', () => {
+    expect(DAILY_READ_LIMITS).toEqual({
+      list: { action: 'list_day', visitor: 20_000, network: 200_000, user: 40_000 },
+      page: { action: 'page_day', visitor: 15_000, network: 150_000, user: 30_000 },
+      zip: { action: 'zip_day', visitor: 1_000, network: 10_000, user: 2_000 },
+    });
+  });
+
+  it('fall for an address and in proportion for its network on a day of unusual reading', () => {
+    expect(HIGH_DAY_READ_LIMITS).toEqual({
+      list: { visitor: 1_000, network: 10_000 },
+      page: { visitor: 1_000, network: 10_000 },
+    });
+  });
+
+  it('cover every policy a visitor reads the civic data under, and no other', () => {
+    const visitorPolicies = Object.entries(RATE_LIMIT_POLICIES)
+      .filter(([, rules]) => rules.some((rule) => rule.action === 'visitor_hour'))
+      .map(([name]) => name);
+    expect(visitorPolicies.length).toBeGreaterThan(0);
+    for (const name of Object.keys(RATE_LIMIT_POLICIES)) {
+      expect(dailyReadsOf(name) !== null, name).toBe(visitorPolicies.includes(name));
+    }
+    expect(dailyReadsOf(null)).toBeNull();
   });
 });

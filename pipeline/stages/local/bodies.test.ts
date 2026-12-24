@@ -979,4 +979,50 @@ describe('the loaders', () => {
     await expect(readBodyPages(ctx, 'WA', [TOWN_BODY])).rejects.toBe(error);
     expect(reads).toBe(2);
   });
+
+  it('places numbered and lettered at-large seats onto a single pooled multi-seat office without colliding with geographic districts', () => {
+    const pooled = office(
+      'zz-council-at-large',
+      CITY,
+      'city-council',
+      'Fixture City Council, At-Large',
+      3,
+    );
+    const districtOne = office(
+      'zz-council-d1',
+      CITY,
+      'city-council',
+      'Fixture City Council, District 1',
+      1,
+    );
+    const body = [pooled, districtOne];
+
+    expect(placeMember({ role: 'member', seat: 'At-Large 1' }, body, body)).toEqual({
+      slug: pooled.slug,
+      seat: 'At-Large 1',
+    });
+    expect(placeMember({ role: 'member', seat: 'At Large 2' }, body, body)).toEqual({
+      slug: pooled.slug,
+      seat: 'At Large 2',
+    });
+    expect(placeMember({ role: 'member', seat: 'At-Large A' }, body, body)).toEqual({
+      slug: pooled.slug,
+      seat: 'At-Large A',
+    });
+    expect(placeMember({ role: 'member', seat: 'At-Large B' }, body, body)).toEqual({
+      slug: pooled.slug,
+      seat: 'At-Large B',
+    });
+    // Geographic districts still require an exact district office and never fall onto At-Large.
+    expect(placeMember({ role: 'member', seat: 'District 1' }, body, body)).toEqual({
+      slug: districtOne.slug,
+      seat: 'District 1',
+    });
+    expect(placeMember({ role: 'member', seat: 'District 2' }, body, body)).toEqual({
+      listed: 'seat_unknown',
+    });
+    expect(placeMember({ role: 'member', seat: 'Ward 2' }, body, body)).toEqual({
+      listed: 'seat_unknown',
+    });
+  });
 });

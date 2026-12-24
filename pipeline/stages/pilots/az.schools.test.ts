@@ -828,14 +828,15 @@ describe('Arizona statute pass, school', () => {
   });
 
   it('school and college board pay is not known yet', () => {
-    // Title 15 fixes no compensation and no ceiling for a board member: 15-342(5) and 15-1406(B)
-    // allow only the reimbursement of travel expenses.
+    // Title 15 fixes no compensation and no ceiling for a board member (15-342(5) and 15-1406(B)
+    // allow only travel reimbursement): each entry marks pay as local, and the expanded office pay
+    // columns stay null.
     for (const [type, key] of [
       ...BOARD_ENTRIES,
       CTE_ENTRY,
       ...COLLEGE_KEYS.map((k) => ['community-college-district', k] as const),
     ]) {
-      expect(mergedEntry(type, key).pay, key).toBeNull();
+      expect(mergedEntry(type, key).pay, key).toEqual({ local: true });
     }
     const offices = [
       ...mergedOffices(KYRENE, 'school-board'),

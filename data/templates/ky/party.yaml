@@ -57,7 +57,8 @@ party_committee:
         quote: If there are two (2) or more contending executive committees of the same party in any county, the one recognized by the written certificate of the chair of the state central committee of the party shall be the one authorized to submit the lists.
         citation: KRS 117.045(2)
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility: []

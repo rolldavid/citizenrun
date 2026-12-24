@@ -368,6 +368,7 @@ function PageScroll({ scrollRef, children }: PageScrollProps): JSX.Element {
       keyboardShouldPersistTaps="handled"
       testID={`${SCREEN_TEST_ID}-scroll`}
       {...(told ?? {})}
+      showsVerticalScrollIndicator={false}
     >
       {children}
     </ScrollView>

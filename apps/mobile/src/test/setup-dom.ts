@@ -19,6 +19,7 @@ import { setNavigators, setScreenFocused } from './router';
 vi.mock('@/platform/session', () => import('./platform/session'));
 vi.mock('@/platform/map', () => import('./platform/map'));
 vi.mock('@/platform/upload', () => import('./platform/upload'));
+vi.mock('@/platform/slide-image', () => import('./platform/slide-image'));
 vi.mock('@/platform/push', () => import('./platform/push'));
 vi.mock('@/platform/share', () => import('./platform/share'));
 vi.mock('@/platform/location', () => import('./platform/location'));

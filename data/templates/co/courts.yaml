@@ -47,7 +47,13 @@ statewide:
         source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-00.pdf'
         quote: 'Appellate review by the supreme court of every final judgment of the district courts, the probate court of the city and county of Denver, and the juvenile court of the city and county of Denver shall be allowed'
         citation: 'Colo. Const. art. VI, § 2(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22130200
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf'
+      quote: "In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001 Funding is also provided in the Long Bill to maintain the salary of the State Public Defender at the level of an associate judge of the Court of Appeals and to maintain the salaries of the Alternate Defense Counsel, the Executive Director of the Office of the Child's Representative, and the Executive Director of the Office of the Respondent Parents’ Counsel at the level of a district court judge. Comment: This footnote specifies salaries as defined in statute for FY 2026-27."
+      citation: 'C.R.S. 13-30-104(3). Associate supreme court justice. HB 26-1410, footnote 53. FY 2026-27 annual base rounded to whole dollars, July 1, 2026 through June 30, 2027. JBC staff, Dec 14, 2026, PDF page 58.'
     pay_range: null
     benefits: null
     eligibility:
@@ -126,7 +132,13 @@ statewide:
         source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
         quote: 'the court of appeals shall have initial jurisdiction over appeals from final judgments of, and interlocutory appeals of certified questions of law in civil cases pursuant to section 13-4-102.1 from, the district courts'
         citation: 'C.R.S. § 13-4-102(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 21253500
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf'
+      quote: "In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001 Funding is also provided in the Long Bill to maintain the salary of the State Public Defender at the level of an associate judge of the Court of Appeals and to maintain the salaries of the Alternate Defense Counsel, the Executive Director of the Office of the Child's Representative, and the Executive Director of the Office of the Respondent Parents’ Counsel at the level of a district court judge. Comment: This footnote specifies salaries as defined in statute for FY 2026-27."
+      citation: 'C.R.S. 13-30-104(3). Associate court of appeals judge. HB 26-1410, footnote 53. FY 2026-27 annual base rounded to whole dollars, July 1, 2026 through June 30, 2027. JBC staff, Dec 14, 2026, PDF page 58.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2758,7 +2770,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -2914,7 +2931,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -2989,7 +3011,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -3064,7 +3091,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -3301,7 +3333,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -3376,7 +3413,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -3451,7 +3493,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -3526,7 +3573,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -3601,7 +3653,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -3676,7 +3733,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -3751,7 +3813,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -3826,7 +3893,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -3901,7 +3973,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -4219,7 +4296,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -4456,7 +4538,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -4531,7 +4618,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -4606,7 +4698,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -4681,7 +4778,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -4756,7 +4858,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -4831,7 +4938,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -4987,7 +5099,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -5062,7 +5179,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -5218,7 +5340,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -5374,7 +5501,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -5449,7 +5581,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -5524,7 +5661,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -5680,7 +5822,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -5755,7 +5902,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -5992,7 +6144,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -6067,7 +6224,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -6142,7 +6304,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -6217,7 +6384,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -6292,7 +6464,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -6367,7 +6544,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -6442,7 +6624,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -6598,7 +6785,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -6673,7 +6865,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -6748,7 +6945,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -6823,7 +7025,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -6898,7 +7105,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -6973,7 +7185,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -7048,7 +7265,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -7204,7 +7426,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -7279,7 +7506,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'
@@ -7435,7 +7667,12 @@ statewide:
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 3900020
+      max_cents: 19500100
+      source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+      quote: "Salaries for part-time county judges shall begin at twenty percent of the amount of a full-time county judge salary, as specified in paragraph (j) of this subsection (1) and section 13-30-104, and increase by five percent increments commensurate with increases in the part-time county judge's workload, up to ninety percent of a full-time county judge workload."
+      citation: 'C.R.S. § 13-30-103(1)(l)(II)–(III); HB 26-1410, footnote 53 (20% to 100% full-time assignment of ,001 Class B County Court Judge salary, FY 2026-27)'
     benefits: null
     eligibility:
       - kind: 'registered_voter'

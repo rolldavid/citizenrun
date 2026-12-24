@@ -188,7 +188,8 @@ export const fixed = {
   notificationTint: '#3F5BFF', // the Android notification icon tint
   emailBg: WHITE, // the ground of an email: ink on white (D-525)
   appIconField: ['#1E44F0', '#6B3DF2', '#2A49F3'], // the stops of gradient.hero, at 0, 0.5 and 1, with no glow
-  appIconLetters: WHITE,
+  appIconMark: WHITE, // the mark on the app icon's field
+  appIconTintedField: ['#313131', '#141414'], // the gray ground of the icon iOS tints, top to bottom; iOS reads that icon's brightness alone
   deviceCalendar: '#2747F5', // the app-owned calendar on Android (PM-calendar); equals color.light.brand
 } as const;
 
@@ -534,6 +535,8 @@ export const size = {
   officeTile: { sm: 28, md: 36, lg: 48 },
   officeGlyph: { sm: 17, md: 22, lg: 29 }, // 60% of the tile, rounded
   issueTile: 28,
+  levelMark: { row: 20, heading: 28 }, // the tint tile of a level mark in a row and in a group heading
+  levelGlyph: { row: 14, heading: 20 },
   icon: { small: 16, medium: 20, standard: 24 },
   iconStroke: 1.8, // interface icons: round caps and joins
   postTabBlock: { width: 44, height: 36 }, // the Post item in the tab bar
@@ -541,7 +544,6 @@ export const size = {
   badgeRow: 20, // an unread count at the right end of an expanded rail row
   unreadDot: 8,
   wordmarkCap: { appBar: 17, rail: 20, splash: 20, minimum: 14 },
-  monogramRail: 20, // cap height of the letters CR at the top of the medium rail
   sheetGrabber: { width: 36, height: 4 },
   switchTrack: { width: 44, height: 26 },
   switchThumb: 17,
@@ -588,6 +590,8 @@ export const size = {
   rail: 220,
   railIcon: 72,
   feedColumn: 600,
+  feedColumnWide: 630, // the feed column at expanded, where the window has the room
+  feedCardMin: 500, // the right column leaves before a feed card is narrower than this
   rightColumn: 320,
   columnGap: 48,
   contentMax: 1280,
@@ -596,6 +600,7 @@ export const size = {
   actionCard: 320,
   exploreResults: 488,
   filterPanel: 280,
+  mapPanel: 360, // the place panel over the side of the wide map
   messagesList: 360,
   longForm: 640,
   dialogMax: 480,
@@ -603,7 +608,6 @@ export const size = {
   qrPopover: 240,
   toastMax: 480,
   tooltipMax: 240,
-  desktopCanvasReserve: 224, // the canvas is min(feedColumn, 0.8 x (viewport height - this)) wide at expanded
   // map marks
   pin: { large: 36, medium: 28, small: 20 },
   pinGlyphShare: 0.6,
@@ -651,16 +655,11 @@ export const mapStyle = {
   districtMapAspect: 2,
   districtLine: 1.5,
   levelLine: 1.5,
-  noDataLine: 1,
   faintLine: 1,
   hoverLine: 2,
   hoverCasing: 4.5,
   selectionLine: 3,
   selectionCasing: 7,
-  youLine: 2,
-  youCasing: 4.5,
-  youDash: 5,
-  youGap: 3,
   roadMinor: 1.2,
   roadHighway: 2.4,
   roadMinorFromZoom: 11,
@@ -680,12 +679,30 @@ export const mapStyle = {
   labelSize: 12,
   labelHalo: 2,
   labelMaxWidthEms: 8,
-  youTagPadding: 4,
+  labelPadding: 4, // the clear space a name keeps from the next one
+  labelSlideEms: 1, // how far above or below its point a county's name may stand to clear another name
   collisionPadding: 8,
   controlInset: 12,
   legendMinWidth: 184,
-  legendBar: 12,
   noticeMaxWidth: 280,
+  // A level's line stands on a casing this much wider than itself.
+  levelCasingExtra: 2.5,
+  // Local lines are solid at this width under the zoom where their dots can be read.
+  localLineFar: 1,
+  localDotsFromZoom: 11,
+  precinctLine: 1,
+  precinctDash: 2,
+  precinctGap: 2,
+  labelStateSize: 13,
+  labelStateTracking: 0.08,
+  labelSelectedSize: 14,
+  // Under this map width the level control shows the chosen level's word alone, and the key stands apart.
+  levelWordsFrom: 480,
+  // From this map width the wide-map button stands beside the level control; under it, below the control.
+  wideButtonBesideFrom: 700,
+  keySwatch: { width: 28, height: 10 },
+  keySampleHeight: 3,
+  panelTop: 64,
 } as const;
 
 /** The eleven glyph families of the office drawings. */

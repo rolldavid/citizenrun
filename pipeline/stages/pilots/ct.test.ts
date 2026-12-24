@@ -645,14 +645,22 @@ describe('Connecticut statute pass, merged', () => {
       ['pension-investment', 2, CHAP('032')],
       ['public-fund-investment', 3, CHAP('032')],
     ]);
-    // The Teachers' Retirement Board seats write no list: the type's default stands, unquoted.
+    // The Teachers' Retirement Board seats carry § 10-183l(a)(1), grounding the board's management
+    // of the retirement system.
     expect(
       powersOf(
         'statewide',
         STATE,
         "Teachers' Retirement Board, two active teachers elected by all the members of the system",
       ),
-    ).toEqual([['pension-investment', 3, null, null]]);
+    ).toEqual([
+      [
+        'pension-investment',
+        3,
+        "The management of the system shall continue to be vested in the Teachers' Retirement Board, whose members shall include the Treasurer, the Secretary of the Office of Policy and Management and the Commissioner of Education, or their designees, who shall be voting members of the board, ex officio.",
+        CHAP('167a'),
+      ],
+    ]);
     // § 10-183l(a)(2): the seats elected in 2029 begin on 1 July 2029.
     const rule = template.statewide.find(
       (o) => o.key === 'teachers-retirement-board-active-teachers',
@@ -676,11 +684,18 @@ describe('Connecticut statute pass, merged', () => {
         CHAP('146'),
       ],
     ]);
-    // § 9-232j; the collector's duty matches no id, and the type has no default.
+    // § 9-232j on the town clerk and § 12-130(a) on the collector of taxes.
     expect(cited('municipal', ANDOVER, 'Town clerk, Andover town')).toEqual([
       ['election-administration', 1, CHAP('146')],
     ]);
-    expect(powersOf('municipal', ANDOVER, 'Collector of taxes, Andover town')).toEqual([]);
+    expect(powersOf('municipal', ANDOVER, 'Collector of taxes, Andover town')).toEqual([
+      [
+        'property-tax-levy',
+        1,
+        'When any community, authorized to raise money by taxation, lays a tax, it shall appoint a collector thereof; and the selectmen of towns, and the committees of other communities, except as otherwise specially provided by law, shall make out and sign rate bills containing the proportion which each individual is to pay according to the assessment list; and any judge of the Superior Court or any justice of the peace, on their application or that of their successors in office, shall issue a warrant for the collection of any sums due on such rate bills.',
+        CHAP('204'),
+      ],
+    ]);
     // The Court of Common Council: six rows replace the twelve council defaults.
     expect(cited('municipal', HARTFORD, 'Court of Common Council member, Hartford city')).toEqual([
       ['police-jail-budget', 2, HARTFORD_CHARTER],

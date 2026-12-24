@@ -147,7 +147,7 @@ export function useHomeViewModel(): HomeViewModel {
   }, []);
   const block = useBlockFlow({ onBlocked });
   const mute = video.useMuted();
-  const { showsRightColumn } = useBreakpoint();
+  const { showsFeedAside } = useBreakpoint();
   const upload = usePostUpload();
   const own = useOwnRecentPosts();
   const onRefresh = useCallback(() => {
@@ -477,10 +477,10 @@ export function useHomeViewModel(): HomeViewModel {
   }, [muted, mute]);
 
   // 17. The right column, asked for only while it shows.
-  const deadlinesList = useDeadlinesNearYou(showsRightColumn);
-  const suggestionsList = useAsideSuggestions(showsRightColumn);
+  const deadlinesList = useDeadlinesNearYou(showsFeedAside);
+  const suggestionsList = useAsideSuggestions(showsFeedAside);
   const aside = useMemo<HomeData['aside']>(() => {
-    if (!showsRightColumn) return null;
+    if (!showsFeedAside) return null;
     const deadlines =
       deadlinesList.status === 'ready'
         ? deadlinesList.items.map((office) => ({ office, href: `/office/${office.slug}` }))
@@ -490,7 +490,7 @@ export function useHomeViewModel(): HomeViewModel {
         ? suggestionEntriesFor(suggestionsList.items, blockedUserIds, binders, null)
         : suggestionsList.status;
     return { deadlines, suggestions, showGetAppCard: getAppCard.show };
-  }, [showsRightColumn, deadlinesList, suggestionsList, blockedUserIds, binders, getAppCard.show]);
+  }, [showsFeedAside, deadlinesList, suggestionsList, blockedUserIds, binders, getAppCard.show]);
 
   // 18. The upload row and the viewer's new post until a loaded item holds it.
   const newest = own.posts[0];

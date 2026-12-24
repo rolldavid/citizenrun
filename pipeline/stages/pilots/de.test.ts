@@ -629,8 +629,15 @@ describe('Delaware statute pass, merged', () => {
       ['charging-decisions', 3, CODE('title29/c025/sc01')],
       ['labor-law-enforcement', 2, CODE('title19/c011')],
     ]);
-    // § 2906's audits match no id, and the type has no default.
-    expect(powersOf('statewide', STATE, 'Auditor of Accounts of Delaware')).toEqual([]);
+    // 29 Del. C. § 2906(a): biennial audits of state agency financial transactions.
+    expect(powersOf('statewide', STATE, 'Auditor of Accounts of Delaware')).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        'The Auditor shall conduct audits of all the financial transactions of all state agencies. To the extent possible, the Auditor shall conduct the audits at least once every 2 years.',
+        CODE('title29/c029'),
+      ],
+    ]);
     // Art. IV, § 3(a): the Senate confirms the judges; art. II, § 21 bars both chambers' members.
     const [senate, house] = template.legislature;
     expect(senate?.powers.map((p) => [p.power, p.relevance, p.citation])).toEqual([
@@ -653,7 +660,7 @@ describe('Delaware statute pass, merged', () => {
     }
   });
 
-  it("counties: Kent's Levy Court fixes the rate, the sheriff keeps the unquoted default", () => {
+  it("counties: Kent's Levy Court fixes the rate, the sheriff attends the courts under 10 Del. C. § 2104(a)", () => {
     // 9 Del. C. §§ 4901(a), 4110(b)(1), 4122, 4125(a) and 16 Del. C. § 7601: five rows in place of
     // the county-commission defaults.
     const kent = 'Kent County Levy Court Commissioner, At-Large';
@@ -667,10 +674,14 @@ describe('Delaware statute pass, merged', () => {
     expect(powersOf('counties', KENT, kent).find((r) => r[0] === 'property-tax-levy')?.[2]).toBe(
       'This grant of power includes the power to: (1) Fix a tax rate upon the assessed valuation of all real property in Kent County, subject to assessment by the County;',
     );
-    // The sheriff writes no list (10 Del. C. ch. 21 grants no power an id names), so the type's
-    // default stands, unquoted.
+    // 10 Del. C. § 2104(a): attending the courts of law and equity replaces the sheriff default.
     expect(powersOf('counties', KENT, 'Kent County Sheriff')).toEqual([
-      ['jail-and-patrol', 3, null, null],
+      [
+        'jail-and-patrol',
+        2,
+        'The sheriff of each county, in person or by a deputy, shall attend the several courts of law and equity during every term thereof in the sheriff’s county.',
+        CODE('title10/c021'),
+      ],
     ]);
     // Art. III, § 24: a sheriff elected on 3 November 2026 begins on Tuesday 5 January 2027.
     const county = template.government_types.find((t) => t.kind === 'county');

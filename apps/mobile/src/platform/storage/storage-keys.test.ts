@@ -20,6 +20,7 @@ const NOW = new Date('2027-03-10T12:00:00.000Z');
 describe('storage keys', () => {
   it('the key union equals the allowed list', () => {
     expect([...STORAGE_KEY_PATTERNS].sort()).toEqual([
+      'action.pending',
       'appBar.closedAt',
       'draft:message:<uuid>',
       'draft:post',
@@ -33,6 +34,7 @@ describe('storage keys', () => {
       | 'reload.chunkReloaded'
       | 'reload.upgradeReloaded'
       | 'draft:post'
+      | 'action.pending'
       | `draft:message:${string}`
       | `nudge:dismissed:${NudgeId}`
       | 'appBar.closedAt'
@@ -125,7 +127,7 @@ describe('storage keys', () => {
     expect(rule?.isValid({ text: 'fixture draft' })).toBe(false);
   });
 
-  it('each key has its scope, and only the draft is user data', () => {
+  it('each key has its scope, and the draft and the press of a visitor are user data', () => {
     expect(STORAGE_KEY_RULES.theme.scope).toBe('persistent');
     expect(STORAGE_KEY_RULES['reload.chunkReloaded'].scope).toBe('visit');
     expect(STORAGE_KEY_RULES['reload.upgradeReloaded'].scope).toBe('visit');
@@ -133,7 +135,7 @@ describe('storage keys', () => {
     const userData = Object.entries(STORAGE_KEY_RULES)
       .filter(([, rule]) => rule.userData)
       .map(([key]) => key);
-    expect(userData).toEqual(['draft:post']);
+    expect(userData).toEqual(['draft:post', 'action.pending']);
   });
 
   it('a draft is an object with a text and a UTC instant', () => {

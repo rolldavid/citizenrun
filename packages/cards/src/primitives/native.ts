@@ -23,6 +23,7 @@ import type {
   ClipPathProps,
   DefsProps,
   FontAttrs,
+  NamedFace,
   FontFace,
   GProps,
   ImageProps,
@@ -71,6 +72,11 @@ export const TSpan: JSXElementConstructor<TSpanProps> = NativeTSpan;
 export function fontAttrs(face: FontFace): FontAttrs {
   const file = canvasFaceFile(face);
   return { fontFamily: FONT_FILES[file], fontWeight: String(FONT_CSS[file].weight) };
+}
+
+/** A slide's face by its per-file name, as `fontAttrs` names one; the system draws what it lacks. */
+export function faceAttrs({ file, weight }: NamedFace): FontAttrs {
+  return { fontFamily: file, fontWeight: String(weight) };
 }
 
 /** What every root `Svg` spreads: the props that hide a canvas from screen readers (D-277). */

@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import { describe, expect, it } from 'vitest';
+import { CreatePostBodySchema } from './create-post.ts';
 import {
-  CreatePostBodySchema,
   LikePostResponseSchema,
   PostMediaSchema,
   PostViewSchema,
@@ -134,8 +134,8 @@ describe('PostView', () => {
     expect(PostViewSchema.safeParse({ ...POST, mediaCount: 11 }).success).toBe(false);
   });
 
-  it('post media is id, kind and display', () => {
-    expect(Object.keys(PostMediaSchema.shape)).toEqual(['id', 'kind', 'display']);
+  it('post media is id, kind, display and the words it carries', () => {
+    expect(Object.keys(PostMediaSchema.shape)).toEqual(['id', 'kind', 'display', 'description']);
   });
 
   it('no ranked counter is a key', () => {

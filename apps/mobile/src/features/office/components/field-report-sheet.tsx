@@ -140,6 +140,7 @@ export function FieldReportSheet({
           contentContainerStyle={SHEET_SCROLL_CONTENT}
           keyboardShouldPersistTaps="handled"
           onFocus={passFocusOn}
+          showsVerticalScrollIndicator={false}
         >
           <View style={FORM}>
             <RadioGroup

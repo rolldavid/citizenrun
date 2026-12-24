@@ -100,10 +100,29 @@ export const TILE_PROPERTY_FIXTURES: readonly TilePropertyFixture[] = [
   },
 ];
 
-/** Every office type draws its own illustration (E-REF-02 in its fixture form). */
-export const FIXTURE_OFFICE_TYPES: readonly { id: string; illustration: string }[] = OFFICE_ART_IDS.map(
-  (id) => ({ id, illustration: id }),
-);
+const FIXTURE_LEVELS = ['federal', 'state', 'county', 'local', 'special'] as const;
 
-/** The sprite's names: one per illustration value (the pin glyph files), plus the two shapes. */
-export const FIXTURE_SPRITE_NAMES: readonly string[] = [...OFFICE_ART_IDS, 'map-dot', 'map-box'];
+/**
+ * Every office type draws its own illustration (E-REF-02 in its fixture form). The levels step
+ * through the five in the list's order, but the place fixture's own type, which is local.
+ */
+export const FIXTURE_OFFICE_TYPES: readonly {
+  id: string;
+  illustration: string;
+  level: (typeof FIXTURE_LEVELS)[number];
+}[] = OFFICE_ART_IDS.map((id, index) => ({
+  id,
+  illustration: id,
+  level: id === 'city-council' ? 'local' : (FIXTURE_LEVELS[index % FIXTURE_LEVELS.length] ?? 'local'),
+}));
+
+/** The sprite's names: one per illustration value (the pin glyph files), plus the dot. */
+export const FIXTURE_SPRITE_NAMES: readonly string[] = [...OFFICE_ART_IDS, 'map-dot'];
+
+/** The filter keys of the fixture tile version: two issues, and profiles of three levels. */
+export const FIXTURE_FILTER_KEYS = {
+  issues: ['rent-housing', 'climate'],
+  // <level><pay><day job><hours><ease>.<issue bits>
+  profiles: ['l0000.1', 'l2112.1', 'c1101.2', 's3000.3'],
+  days: [`${String(FIXTURE_TODAY + 10)}.l2112.1`, `${String(FIXTURE_TODAY + 60)}.c1101.2`],
+};

@@ -365,6 +365,9 @@ export const ExportFileSocialSectionsSchema = z.object({
       sharedOfficeId: z.uuid().nullable(),
       tags: z.array(z.object({ targetType: z.string(), targetId: z.uuid() })),
       mediaUrls: z.array(z.string()),
+      // The design of each slide as stored, by its place in the post from 0. Read as written, so a
+      // file never fails on a design an older version made.
+      slides: z.array(z.object({ position: z.int(), design: z.record(z.string(), z.unknown()) })),
     }),
   ),
   comments: z.array(

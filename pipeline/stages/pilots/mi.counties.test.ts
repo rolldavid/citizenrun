@@ -620,18 +620,43 @@ describe('Michigan statute pass, county', () => {
         title,
       ).toBe(true);
     }
-    // The executive has no national default; the register of deeds, the drain commissioner and
-    // the surveyor (`county-row-other`) have none and no power of the list, so no row.
+    // The executive has no national default; the register of deeds and the surveyor
+    // (`county-row-other`) have none and no power of the list, so no row. The drain commissioner
+    // holds statutory jurisdiction over county drains (MCL 280.23).
     expect(defaults.get('county-executive')).toBeUndefined();
     expect(defaults.get('county-row-other')).toBeUndefined();
     for (const [key, title] of [
       ['register-of-deeds', 'Oakland County Register of Deeds'],
-      ['drain-commissioner', 'Oakland County Drain Commissioner'],
       ['surveyor', 'Oakland County Surveyor'],
     ] as const) {
       expect(mergedEntry(key).powers, key).toEqual([]);
       expect(powersOf(OAKLAND, title), title).toEqual([]);
     }
+    expect(mergedEntry('drain-commissioner').powers).toEqual([
+      {
+        power: 'soil-water-conservation',
+        relevance: 2,
+        source_url: `${MCL}280-23`,
+        quote:
+          'The commissioner shall have jurisdiction over all drains within his county, including those heretofore established and now in process of construction.',
+        citation: 'MCL 280.23',
+      },
+    ]);
+    expect(
+      powersOf(OAKLAND, 'Oakland County Drain Commissioner').map((r) => [
+        r.power_id,
+        r.relevance,
+        r.source_url,
+        r.quote,
+      ]),
+    ).toEqual([
+      [
+        'soil-water-conservation',
+        2,
+        `${MCL}280-23`,
+        'The commissioner shall have jurisdiction over all drains within his county, including those heretofore established and now in process of construction.',
+      ],
+    ]);
   });
 
   it('terms start as the law says', () => {

@@ -57,6 +57,8 @@ import { SOURCE as gaSosResults } from './ga.ts';
 import { SOURCE as hiOeResults } from './hi.ts';
 import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia.ts';
 import { SOURCE as idResults } from './id.ts';
+import { SOURCE as ilSbeResults } from './il.ts';
+import { SOURCE as inResults } from './in.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
 import { SOURCE as kySbeResults } from './ky.ts';
 import { laResults } from './la.ts';
@@ -79,6 +81,7 @@ import { SOURCE as nySboeResults } from './ny.ts';
 import { nycSource } from './nyc.ts';
 import { SOURCE as ohSosResults } from './oh.ts';
 import { SOURCE as okSosResults } from './ok.ts';
+import { SOURCE as orSosResults } from './or.ts';
 import { SOURCE as paDosResults } from './pa.ts';
 import { SOURCE as riBoeResults } from './ri.ts';
 import { scResults } from './sc.ts';
@@ -150,6 +153,8 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   HI: [hiOeResults],
   IA: [iaSosResults, iaClarityResults],
   ID: [idResults],
+  IL: [ilSbeResults],
+  IN: [inResults],
   KS: [ksSosResults],
   KY: [kySbeResults],
   LA: [laResults],
@@ -170,6 +175,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   NY: [nySboeResults, nycSource],
   OH: [ohSosResults],
   OK: [okSosResults],
+  OR: [orSosResults],
   PA: [paDosResults],
   RI: [riBoeResults],
   SC: [scResults],

@@ -655,8 +655,15 @@ describe('Wisconsin statute pass, merged', () => {
         CONSTITUTION_PDF,
       ],
     ]);
-    // Its type has no default and no section read grants an id's power.
-    expect(powersOf('statewide', STATE, 'Lieutenant Governor of Wisconsin')).toEqual([]);
+    // Wis. Const. art. V, § 7(1): succeeds to the governorship on vacancy (relevance 1).
+    expect(powersOf('statewide', STATE, 'Lieutenant Governor of Wisconsin')).toEqual([
+      [
+        'state-legislation',
+        1,
+        'Upon the governor’s death, resignation or removal from office, the lieutenant governor shall become governor for the balance of the unexpired term.',
+        CONSTITUTION_PDF,
+      ],
+    ]);
   });
 
   it('counties: the executive submits the budget, the sheriff keeps the jail, the DA prosecutes', () => {
@@ -819,9 +826,16 @@ describe('Wisconsin statute pass, merged', () => {
       ['bail-and-sentencing', 3],
       ['housing-court', 3],
     ]);
-    // `state-appellate-judge` has no default and no id-covered grant was found.
+    // Wis. Stat. § 752.01(1): the Court of Appeals exercises appellate jurisdiction (relevance 2).
     expect(
       powersOf('courts', STATE, 'Judge of the Wisconsin Court of Appeals, District I'),
-    ).toEqual([]);
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        2,
+        'The court of appeals has appellate jurisdiction as provided by law.',
+        'https://docs.legis.wisconsin.gov/statutes/statutes/752/01',
+      ],
+    ]);
   });
 });

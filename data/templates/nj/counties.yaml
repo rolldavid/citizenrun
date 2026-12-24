@@ -118,7 +118,12 @@ government_types:
           source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
           quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
           citation: 'N.J.S.A. 19:23-6'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://pub.njleg.gov/Bills/2000/PL01/370_.HTM'
+            quote: 'Fees for services of the surrogate and deputy clerk of the Superior Court enumerated below shall be as follows and shall be for the use of the county in which the fees are collected:'
+            citation: 'N.J.S.A. 22A:2-30 (P.L.2001, c.370)'
         pay:
           local: true
         pay_range: null

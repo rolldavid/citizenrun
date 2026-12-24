@@ -203,9 +203,10 @@ describe('WinPath', () => {
           label.compareDocumentPosition(sentence) & Node.DOCUMENT_POSITION_FOLLOWING,
           name,
         ).toBeTruthy();
-        // Closed, the row holds its label and its sentence and none of its detail.
-        expect(row.textContent, name).toBe(`${part.label}${summary}`);
-        expect(rows[index]?.textContent, name).toBe(`${part.label}${summary}`);
+        // Closed, the row holds its label and its sentence and none of its detail. A space stands
+        // between the two, so the row's text reads as its name does.
+        expect(row.textContent, name).toBe(`${part.label} ${summary}`);
+        expect(rows[index]?.textContent, name).toBe(`${part.label} ${summary}`);
         expect(row.getAttribute('aria-expanded'), name).toBe('false');
         expect(row.querySelectorAll('svg'), name).toHaveLength(1);
       });
@@ -430,6 +431,14 @@ describe('WinPath', () => {
       expect(row.getAttribute('aria-label'), part.key).toBe(
         `${part.label}: ${known(props, part.key).summary}`,
       );
+      // Every word the row prints is a word of its name, in the order it is printed: the label
+      // and the sentence stand in two boxes, and read as two runs of words (WCAG 2.5.3).
+      const wordsOf = (text: string | null): string[] =>
+        (text ?? '')
+          .toLowerCase()
+          .split(/[^a-z0-9]+/)
+          .filter(Boolean);
+      expect(wordsOf(row.getAttribute('aria-label')), part.key).toEqual(wordsOf(row.textContent));
       expect(row.getAttribute('aria-expanded'), part.key).toBe(String(part.open));
       const inside = row.firstElementChild;
       expect(inside instanceof HTMLElement && inside.style.minHeight, part.key).toBe(

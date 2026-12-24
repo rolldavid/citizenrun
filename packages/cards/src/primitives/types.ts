@@ -59,6 +59,9 @@ export type ImageProps = {
   preserveAspectRatio: 'xMidYMid slice' | 'xMidYMid meet';
 };
 export type FontFace = 'regular' | 'medium' | 'title' | 'label' | 'bold'; // 400, 600, 700, 700 (capital labels), 800
+/** A face outside the cards' own, by its file name (a phone's family) and its CSS name. */
+export type NamedFace = { file: string; family: string; weight: number };
+
 export type FontAttrs = { fontFamily: string; fontWeight?: string };
 
 // A canvas declares its gradients in its own `Defs`, each with an id of its own. A gradient takes

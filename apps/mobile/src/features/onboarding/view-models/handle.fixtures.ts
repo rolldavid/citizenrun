@@ -1,4 +1,5 @@
 import { noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 
 import type { OnboardingHandleViewModel } from './handle.types';
 
@@ -21,6 +22,12 @@ export const handleChecking = {
 export const handleFree = {
   ...handleEmpty,
   check: 'free',
+} satisfies OnboardingHandleViewModel;
+
+/** The step come back to with the longest handle there can be. */
+export const handleLongText = {
+  ...handleFree,
+  initialHandle: LONG_TEXT.handle,
 } satisfies OnboardingHandleViewModel;
 
 export const handleTaken = {

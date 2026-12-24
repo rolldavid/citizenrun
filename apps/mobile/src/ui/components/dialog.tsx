@@ -7,6 +7,7 @@ import Animated from 'react-native-reanimated';
 
 import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
+import { focusRingStyle } from '@/ui/focus';
 import { motion, useDialogEnter, useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
@@ -172,6 +173,8 @@ export function DialogFrame({
   const enter = useDialogEnter(shown);
   const layer = useShortcutLayer(open);
   const [holdWindow, onScrimFocus] = useDialogFocus();
+  // A frame that holds no control holds the focus itself, and shows it as any stop does (DS-focus).
+  const [holdsFocus, setHoldsFocus] = useState(false);
 
   if (__DEV__ && actions.length > 3) {
     throw new Error('A dialog has at most three actions');
@@ -213,10 +216,17 @@ export function DialogFrame({
             aria-label={large && title !== null ? title : undefined}
             accessibilityViewIsModal={true}
             testID={testID}
+            onFocus={(event) => {
+              if (event.target === event.currentTarget) setHoldsFocus(true);
+            }}
+            onBlur={(event) => {
+              if (event.target === event.currentTarget) setHoldsFocus(false);
+            }}
             style={[
               large ? FRAME_LG : FRAME_SM,
               elevationStyle(theme.name, 'overlay'),
               { backgroundColor: theme.color.surface },
+              holdsFocus ? focusRingStyle(theme, radius.card) : null,
               enter,
             ]}
           >

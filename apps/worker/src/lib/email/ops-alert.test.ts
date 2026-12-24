@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { env } from 'node:process';
-import { BRAND, EMAIL_STYLES, createI18n } from '@citizenrun/shared';
+import { BRAND, EMAIL_MARK_STYLES, EMAIL_STYLES, createI18n } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { BYTES_PER_GB, COST_LINES } from '../../jobs/ops/cost-lines.ts';
 import { testWorkerEnv } from '../../testing/env.ts';
@@ -92,12 +92,13 @@ describe('renderOpsAlert', () => {
     for (const value of styles) {
       expect(members).toContain(value);
     }
-    // Every element the layout draws carries its style: body, container, heading, paragraph,
-    // rule and footer.
+    // Every element the layout draws carries its style: body, container, the lockup's, heading,
+    // paragraph, rule and footer.
     expect(new Set(styles)).toEqual(
       new Set([
         EMAIL_STYLES.body,
         EMAIL_STYLES.container,
+        ...Object.values(EMAIL_MARK_STYLES),
         EMAIL_STYLES.heading,
         EMAIL_STYLES.paragraph,
         EMAIL_STYLES.rule,
@@ -157,6 +158,24 @@ describe('renderOpsAlert', () => {
     );
     expect(rendered.subject).toBe(`[${BRAND.displayName} ci] Items need attention: moderation`);
     expect(rendered.text.startsWith('21 items of moderation were stuck or overdue.')).toBe(true);
+  });
+
+  it('the visitor reading alert says what was counted, with counts only', () => {
+    const values = { value: 250_000, usual: 40_000, threshold: 200_000 };
+    const email = (reading: 'list' | 'page') =>
+      renderOpsAlert(
+        { kind: 'visitor_reading_high', values: { ...values, reading }, env: 'ci' },
+        t,
+      );
+    expect(email('list').subject).toBe(
+      `[${BRAND.displayName} ci] Visitors are reading far more than usual`,
+    );
+    expect(email('list').text).toContain('250,000 rows of lists and search results');
+    expect(email('page').text).toContain('250,000 units of office, candidate and record pages');
+    for (const reading of ['list', 'page'] as const) {
+      expect(email(reading).text).toContain('A usual day is 40,000');
+      expect(email(reading).text).toContain('past 200,000');
+    }
   });
 
   it('a null value reads not known yet', () => {

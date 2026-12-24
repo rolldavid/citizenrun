@@ -7,6 +7,11 @@ import { choiceRole } from './aggregate.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsSourceId, ResultsState } from './types.ts';
 
+/** Strips one or more leading UTF-8 byte order marks (`U+FEFF`) from decoded text, XML, or JSON. */
+export function stripBom(text: string): string {
+  return text.replace(/^\uFEFF+/u, '');
+}
+
 /** UTF-8 when the bytes are valid UTF-8, else Latin-1 (older exports); a leading byte order mark is dropped. */
 export function decodeText(raw: Uint8Array): string {
   let text: string;
@@ -15,7 +20,86 @@ export function decodeText(raw: Uint8Array): string {
   } catch {
     text = new TextDecoder('latin1').decode(raw);
   }
-  return text.startsWith('\uFEFF') ? text.slice(1) : text;
+  return stripBom(text);
+}
+
+/**
+ * Decodes a string or byte payload, strips any leading UTF-8 BOM, and parses it as JSON.
+ * Throws `ResultsFormatError` when the payload is not valid JSON.
+ */
+export function parseJsonPayload(source: string, raw: string | Uint8Array): unknown {
+  const text = typeof raw === 'string' ? stripBom(raw) : decodeText(raw);
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new ResultsFormatError(source, 'the payload is not valid JSON');
+  }
+}
+
+/**
+ * Decodes a string or byte payload, strips any leading UTF-8 BOM, and validates that it begins
+ * with an XML tag (`<`). Accepts BOM-prefixed XML declarations (`\uFEFF<?xml ...?>`).
+ */
+export function prepareXmlPayload(source: string, raw: string | Uint8Array): string {
+  const text = (typeof raw === 'string' ? stripBom(raw) : decodeText(raw)).trimStart();
+  if (text === '' || !text.startsWith('<')) {
+    throw new ResultsFormatError(source, 'the payload is not valid XML');
+  }
+  return text;
+}
+
+/** Strict default flag values accepted as explicitly certified/official by results feeds. */
+export const CERTIFIED_FLAG_VALUES = ['T', 'true', 'Yes', 'Official', 'Certified'] as const;
+
+/**
+ * Returns true only when `value` is an explicit certified/official marker (never guesses from
+ * missing, empty, or unofficial flags). When `accepted` is supplied, matches those exact trimmed
+ * tokens only (for example `['T']` for Indiana ENR `Certified === 'T'`).
+ */
+export function isStrictCertifiedFlag(
+  value: unknown,
+  accepted: readonly string[] = CERTIFIED_FLAG_VALUES,
+): boolean {
+  if (typeof value === 'boolean') {
+    return value && accepted.includes('true');
+  }
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (trimmed === '') return false;
+  return accepted.includes(trimmed);
+}
+
+/**
+ * Enforces that a results payload carries an explicit certified flag (and matching election date
+ * when supplied). Throws `ResultsFormatError` on any uncertified, missing, or mismatched payload.
+ */
+export function assertCertifiedElection(
+  source: string,
+  input: {
+    readonly flag: unknown;
+    readonly accepted?: readonly string[] | undefined;
+    readonly expectedDate?: string | undefined;
+    readonly actualDate?: string | null | undefined;
+    readonly label?: string | undefined;
+  },
+): void {
+  const field = input.label ?? 'certification flag';
+  if (!isStrictCertifiedFlag(input.flag, input.accepted)) {
+    throw new ResultsFormatError(
+      source,
+      `election payload rejected: ${field} is not explicitly certified`,
+    );
+  }
+  if (
+    input.expectedDate !== undefined &&
+    input.actualDate !== undefined &&
+    input.actualDate !== input.expectedDate
+  ) {
+    throw new ResultsFormatError(
+      source,
+      `election payload date ${input.actualDate ?? 'missing'} does not match expected ${input.expectedDate}`,
+    );
+  }
 }
 
 /** One page or listing through the fetch layer (`adapter` class), its bytes read back from the cache. Null on a 404. */

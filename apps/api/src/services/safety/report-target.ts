@@ -21,7 +21,14 @@ import { alias } from 'drizzle-orm/pg-core';
 // (03c section 4.6). A target the reporter may not see is answered as missing.
 
 export type ResolvedTarget =
-  | { type: 'post'; id: string; caption: string | null; hasMedia: boolean; isLive: true }
+  | {
+      type: 'post';
+      id: string;
+      caption: string | null;
+      hasSlides: boolean;
+      hasMedia: boolean;
+      isLive: true;
+    }
   | { type: 'comment'; id: string }
   | { type: 'user'; id: string; hasScreenableBio: boolean }
   | { type: 'person'; id: string }
@@ -60,6 +67,7 @@ async function resolvePost(
       authorId: p.authorId,
       caption: p.caption,
       hasMedia: sql<boolean>`exists (select 1 from ${postMedia} ${m} where ${m.postId} = ${p.id})`,
+      hasSlides: sql<boolean>`exists (select 1 from ${postMedia} ${m} where ${m.postId} = ${p.id} and ${m.slide} is not null)`,
     })
     .from(p)
     .innerJoin(au, eq(au.id, p.authorId))
@@ -68,7 +76,8 @@ async function resolvePost(
     return notFound();
   }
   refuseSelf(row.authorId, reporterId);
-  return { type: 'post', id: row.id, caption: row.caption, hasMedia: row.hasMedia, isLive: true };
+  const { id, caption, hasSlides, hasMedia } = row;
+  return { type: 'post', id, caption, hasSlides, hasMedia, isLive: true };
 }
 
 async function resolveComment(

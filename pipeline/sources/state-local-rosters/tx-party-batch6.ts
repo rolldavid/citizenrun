@@ -11,6 +11,7 @@ import { parse } from 'csv-parse/sync';
 import { extractText } from 'unpdf';
 import type { RunContext } from '../../lib/runner.ts';
 import type { DirectoryHolder } from '../../stages/local/state.ts';
+import type { OfficeRefRow } from '../../stages/shared/office-ref.ts';
 import { texasKey } from '../tx-precincts.ts';
 import { cleanChairIdentity, hasUnexpectedTermsLink } from './tx-county-party.ts';
 import {
@@ -215,6 +216,36 @@ export function txBatch6District(row: DirectoryHolder): string | null {
   const cfg = txBatch6Config(row.directory);
   if (!cfg || !cfg.usesTx26Map || !row.seat) return null;
   return texasKey(cfg.fips, row.seat);
+}
+
+export function txBatch6Offices(
+  refs: readonly OfficeRefRow[] | undefined,
+): Map<string, string | null> {
+  const found = new Map<string, string | null>();
+  for (const r of refs ?? []) {
+    const cfg = TX_PARTY_BATCH6_CONFIGS.find(
+      (c) => c.usesTx26Map && r.jurisdiction_key === txBatch6UnitKey(c),
+    );
+    if (!cfg || !r.district_key.startsWith('precinct:TX:')) continue;
+    const k = r.jurisdiction_key + '|' + r.district_key;
+    const ok =
+      !found.has(k) &&
+      r.ramp === 'precinct' &&
+      r.origin === 's04-expand' &&
+      r.office_type_id === 'party-precinct-committee' &&
+      r.jurisdiction_kind === 'party' &&
+      r.county_geoid === cfg.fips &&
+      r.party === cfg.party &&
+      r.template_key === 'precinct-chair' &&
+      r.seats === 1 &&
+      r.template_seats === 1 &&
+      r.partisan === true &&
+      r.party_selection === 'primary_ballot' &&
+      r.schedule === 'tx_party_primary' &&
+      r.track_set === 'tx_party_office';
+    found.set(k, ok ? r.slug : null);
+  }
+  return found;
 }
 
 export function txBatch6Unit(

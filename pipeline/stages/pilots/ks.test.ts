@@ -731,7 +731,7 @@ describe('Kansas statute pass, merged', () => {
     return powersOf(name, key, title).map((r) => [r[0], r[1], r[3]]);
   }
 
-  it('statewide: the Commissioner of Insurance approves rates, the Lieutenant Governor has none', () => {
+  it('statewide: the Commissioner of Insurance approves rates, the Lieutenant Governor assists the Governor', () => {
     // K.S.A. 40-955(c) at 3: the Commissioner alone approves the filings it names.
     expect(powersOf('statewide', STATE, 'Commissioner of Insurance of Kansas')).toEqual([
       [
@@ -746,8 +746,15 @@ describe('Kansas statute pass, merged', () => {
       ['pension-investment', 2, KSA('ch74/074_049_0005')],
       ['public-fund-investment', 2, KSA('ch75/075_042_0021a')],
     ]);
-    // Art. 1, § 12 grants only the duties the law prescribes; the type has no default.
-    expect(powersOf('statewide', STATE, 'Lieutenant Governor of Kansas')).toEqual([]);
+    // Art. 1, § 12: assists the governor and exercises duties prescribed by law (state-legislation at 1).
+    expect(powersOf('statewide', STATE, 'Lieutenant Governor of Kansas')).toEqual([
+      [
+        'state-legislation',
+        1,
+        'The lieutenant governor shall assist the governor and have such other powers and duties as are prescribed by law.',
+        CONSTITUTION(1, 12),
+      ],
+    ]);
   });
 
   it("counties: the sheriff keeps the jail, the board's nine rows, the register has none", () => {

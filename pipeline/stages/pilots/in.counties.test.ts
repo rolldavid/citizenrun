@@ -223,9 +223,38 @@ describe('Indiana counties fragment', () => {
         .filter((o) => o.office_type !== 'district-attorney')
         .every((o) => o.pay !== null && 'local' in o.pay && o.pay.local),
     ).toBe(true);
-    expect(
-      all.filter((o) => o.office_type === 'district-attorney').every((o) => o.pay === null),
-    ).toBe(true);
+    const prosecutors = new Map(
+      all.filter((o) => o.office_type === 'district-attorney').map((o) => [o.key, o]),
+    );
+    expect([...prosecutors.keys()].sort()).toEqual([
+      'dearborn-ohio-prosecuting-attorney',
+      'marion-prosecuting-attorney',
+      'prosecuting-attorney',
+    ]);
+    for (const key of ['prosecuting-attorney', 'dearborn-ohio-prosecuting-attorney']) {
+      expect(prosecutors.get(key)?.pay, key).toBeNull();
+      expect(prosecutors.get(key)?.pay_range, key).toEqual({
+        min_cents: 11010800,
+        max_cents: 18351300,
+        source_url:
+          'https://www.in.gov/dA/d6aeeba643/CJ-letter-to-SBA-MAR-2024-03.05.24-FINAL.pdf?language_id=1',
+        quote:
+          'Prosecutor - Full-time ,168 ,513 Prosecutor - Part-time @ .66 ,591 ,119 Prosecutor - Part-time @ .6 ,901 ,108',
+        citation:
+          'Chief Justice of Indiana letter to State Budget Agency (March 5, 2024), IC 33-39-6-5, prosecuting attorney salary range (60% part-time to full-time)',
+      });
+    }
+    expect(prosecutors.get('marion-prosecuting-attorney')?.pay).toEqual({
+      kind: 'salary',
+      amount_cents: 18351300,
+      period: 'year',
+      source_url:
+        'https://www.in.gov/dA/d6aeeba643/CJ-letter-to-SBA-MAR-2024-03.05.24-FINAL.pdf?language_id=1',
+      quote: 'Prosecutor - Full-time ,168 ,513',
+      citation:
+        'Chief Justice of Indiana letter to State Budget Agency (March 5, 2024), IC 33-39-6-5, full-time prosecuting attorney annual salary',
+    });
+    expect(prosecutors.get('marion-prosecuting-attorney')?.pay_range).toBeNull();
   });
 
   it('the placeholder entries carry no count', async () => {
@@ -414,6 +443,8 @@ const SBOA_SHERIFF = 'https://www.in.gov/sboa/political-subdivisions/counties/sh
 const SBOA_AUDITOR = 'https://www.in.gov/sboa/political-subdivisions/counties/auditors';
 const SBOA_SURVEYOR = 'https://www.in.gov/sboa/political-subdivisions/counties/drainage-funds';
 const SBOA_TREASURER = 'https://www.in.gov/sboa/political-subdivisions/counties/treasurer/';
+const SBOA_RECORDER = 'https://www.in.gov/sboa/political-subdivisions/counties/recorder/';
+const CTB_CORONER = 'https://www.in.gov/ctb/guidebook';
 const SBOA_PROSECUTOR_AUDIT = 'https://www.in.gov/sboa/WebReports/B38184.pdf';
 const DLGF_ASSESSOR =
   'https://www.in.gov/dlgf/files/2024-presentations/240124-Wood-Presentation-Assessor-Responsibilities.pdf';
@@ -460,6 +491,22 @@ const CIRCUIT_CLERK: PowerRow[] = [
   ['election-administration', 2, ELECTION_MANUAL, 'IC 3-6-5'],
   ['poll-worker-appointments', 1, ELECTION_MANUAL, 'IC 3-6-5-5'],
 ];
+const RECORDER: PowerRow[] = [
+  [
+    'zoning-land-use',
+    1,
+    SBOA_RECORDER,
+    'Indiana State Board of Accounts, County Recorder (IC 36-2-11)',
+  ],
+];
+const CORONER: PowerRow[] = [
+  [
+    'public-health-programs',
+    1,
+    CTB_CORONER,
+    'Indiana State Coroners Training Board, Guidebook for Indiana Coroners (IC 36-2-14)',
+  ],
+];
 
 /** The family's entries of the merged template (the county type and its extension), by key. */
 function familyEntries(template: StateTemplate): Map<string, OfficeEntry> {
@@ -503,6 +550,8 @@ describe('Indiana statute pass, county', () => {
       treasurer: TREASURER,
       sheriff: SHERIFF,
       surveyor: SURVEYOR,
+      recorder: RECORDER,
+      coroner: CORONER,
       'clerk-of-the-circuit-court': CIRCUIT_CLERK,
       assessor: ASSESSOR,
       'prosecuting-attorney': PROSECUTOR,
@@ -511,6 +560,8 @@ describe('Indiana statute pass, county', () => {
       'marion-treasurer': TREASURER,
       'marion-sheriff': SHERIFF,
       'marion-surveyor': SURVEYOR,
+      'marion-recorder': RECORDER,
+      'marion-coroner': CORONER,
       'marion-clerk-of-the-circuit-court': CIRCUIT_CLERK,
       'marion-assessor': ASSESSOR,
       'marion-prosecuting-attorney': PROSECUTOR,
@@ -528,7 +579,7 @@ describe('Indiana statute pass, county', () => {
       }
     }
     // The placeholder bodies carry their statewide fiscal and board-of-finance powers on the
-    // template entry; offices whose functions no power id names keep none.
+    // template entry.
     expect(entries.get('board-of-commissioners')?.powers.map((p) => p.power)).toEqual([
       'police-jail-budget',
       'public-fund-investment',
@@ -538,9 +589,6 @@ describe('Indiana statute pass, county', () => {
       'police-jail-budget',
       'public-employee-bargaining',
     ]);
-    for (const key of ['recorder', 'coroner', 'marion-recorder', 'marion-coroner']) {
-      expect(entries.get(key)?.powers, key).toEqual([]);
-    }
 
     // The expansion writes each entry's powers with the template's quote and source.
     const cases: [string, string, string][] = [
@@ -626,8 +674,25 @@ describe('Indiana statute pass, county', () => {
         (p) => p.power_id,
       ),
     ).toEqual(['police-jail-budget', 'public-employee-bargaining']);
-    // The recorder's type has no defaults and its entry no powers: no rows.
-    expect(powersOf(officeByTitle(HARRISON_COUNTY, 'Harrison County Recorder').slug)).toEqual([]);
+    // The recorder's type has no national defaults; its entry carries SBOA-sourced recording
+    // duties under IC 36-2-11.
+    expect(
+      powersOf(officeByTitle(HARRISON_COUNTY, 'Harrison County Recorder').slug).map((p) => [
+        p.power_id,
+        p.relevance,
+        p.quote,
+        p.source_url,
+        p.confidence,
+      ]),
+    ).toEqual([
+      [
+        'zoning-land-use',
+        1,
+        'The primary duty of the county recorder is to record instruments submitted for recording after ensuring that each instrument presented meets essential requirements. Each instrument must be entered into the Entry Book and properly indexed for future retrieval.',
+        SBOA_RECORDER,
+        'low',
+      ],
+    ]);
   });
 
   // `terms start as the law says` is not written: no county office's term start was read on a

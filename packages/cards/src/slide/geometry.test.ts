@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { LIMITS } from '@citizenrun/shared';
+import { SLIDE_FONT_IDS, SLIDE_RATIOS } from '@citizenrun/shared/slide';
+import { fitBox, oneTurn, slideBoxSize, snapMove, snapTurn } from './geometry.ts';
+import { slideLines, slideSize } from './layout.ts';
+
+const BOX = { text: 'Vote', font: 'jakarta-bold', scale: 1, wrap: 948, rotation: 0 } as const;
+
+describe('fitBox', () => {
+  it('shrinks a box taller than 94% of its canvas, and leaves one that fits', () => {
+    expect(fitBox(BOX, 'square')).toBe(BOX);
+    const tall = { ...BOX, text: 'one\ntwo\nthree\nfour', scale: 4 };
+    const fitted = fitBox(tall, 'square');
+    expect(fitted.scale).toBeLessThan(4);
+    expect(slideBoxSize(fitted).height).toBeLessThanOrEqual(1080 * 0.94);
+    expect(fitBox(tall, 'portrait').scale).toBeGreaterThan(fitted.scale);
+  });
+
+  it('the longest ordinary text fits at the smallest size in every face and shape', () => {
+    const text = 'Registration closes soon at your county office. '
+      .repeat(9)
+      .slice(0, LIMITS.slideBoxChars);
+    for (const font of SLIDE_FONT_IDS) {
+      for (const ratio of SLIDE_RATIOS) {
+        const fitted = fitBox({ text, font, scale: 4, wrap: 948 }, ratio);
+        expect(fitted.scale).toBeGreaterThanOrEqual(0.6);
+        const { height } = slideBoxSize(fitted);
+        expect(height, font).toBeLessThanOrEqual(slideSize(ratio).height * 0.94);
+        expect(slideLines(fitted).join(' ')).toBe(text.trim());
+      }
+    }
+  });
+});
+
+describe('snapMove', () => {
+  it('takes the centre lines, and moves freely away from them', () => {
+    expect(snapMove(BOX, 0.51, 0.49, 'portrait')).toEqual({
+      x: 0.5,
+      y: 0.5,
+      guides: { x: 540, y: 675 },
+    });
+    expect(snapMove(BOX, 0.4, 0.3, 'portrait')).toEqual({
+      x: 0.4,
+      y: 0.3,
+      guides: { x: null, y: null },
+    });
+  });
+
+  it('sets an edge of an upright box on the margin, and not of a turned one', () => {
+    const { width } = slideBoxSize(BOX);
+    const x = (60 + width / 2 + 8) / 1080;
+    const upright = snapMove(BOX, x, 0.3, 'portrait');
+    expect(upright.guides.x).toBe(60);
+    expect(upright.x * 1080 - width / 2).toBeCloseTo(60);
+    expect(snapMove({ ...BOX, rotation: 20 }, x, 0.3, 'portrait').guides.x).toBeNull();
+  });
+
+  it('keeps the centre on the canvas', () => {
+    expect(snapMove({ ...BOX, rotation: 20 }, -1, 2, 'square')).toMatchObject({ x: 0.04, y: 0.96 });
+  });
+});
+
+describe('snapTurn', () => {
+  it('takes each 45 degrees, and stays within one turn', () => {
+    expect(snapTurn(43)).toEqual({ rotation: 45, snapped: true });
+    expect(snapTurn(30)).toEqual({ rotation: 30, snapped: false });
+    expect(snapTurn(-181)).toEqual({ rotation: 180, snapped: true });
+    expect(oneTurn(190)).toBe(-170);
+    expect(oneTurn(-180)).toBe(180);
+    expect(oneTurn(720)).toBe(0);
+  });
+});

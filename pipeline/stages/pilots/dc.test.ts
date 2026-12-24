@@ -357,17 +357,17 @@ describe('District of Columbia statute pass, merged', () => {
     expect(entry?.term_start && termStartDate(entry.term_start.value, 2026)).toBe('2027-01-02');
   });
 
-  it("schools: the Ward 4 member approves the State Superintendent's standards, with no pay written", () => {
-    // § 38-2652(a)(2), shared with the State Superintendent (2); § 1-611.10's 2024 salary is not
-    // today's, so every pay column stays empty.
+  it("schools: the Ward 4 member approves the State Superintendent's standards and draws the statutory salary", () => {
+    // § 38-2652(a)(2), shared with the State Superintendent (2); § 1-611.10(a) sets the 2024
+    // statutory base salary of $20,000/yr (adjusted annually by CPI-U), with no maximum.
     const title = 'State Board of Education, Ward 4';
     expect(powerRows('schools', CITY, title)).toEqual([
       ['state-education-policy', 2, `${CODE}38-2652`],
     ]);
     const [office] = officesOf(family('schools'), CITY).filter((o) => o.title === title);
     expect([office?.pay_kind, office?.pay_amount_cents, office?.pay_max_cents]).toEqual([
-      null,
-      null,
+      'salary',
+      2_000_000,
       null,
     ]);
   });

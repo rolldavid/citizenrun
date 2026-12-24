@@ -9,7 +9,13 @@ import type {
   UseMutationResult,
 } from '@tanstack/react-query';
 
-import type { ErrorEnvelope, GeoSuggestionsPage, SuggestPlacesBody } from '../model';
+import type {
+  ErrorEnvelope,
+  GeoSuggestionsPage,
+  LookupZipBody,
+  SuggestPlacesBody,
+  ZipPlace,
+} from '../model';
 
 import { apiFetch } from '../../http/mutator.ts';
 import type { ErrorType } from '../../http/mutator.ts';
@@ -126,4 +132,82 @@ export const useSuggestPlaces = <TError = ErrorType<ErrorEnvelope>, TContext = u
   TContext
 > => {
   return useMutation(getSuggestPlacesMutationOptions(options), queryClient);
+};
+export const getLookupZipUrl = () => {
+  return `/v1/geo/zip`;
+};
+
+export const lookupZip = async (
+  lookupZipBody: LookupZipBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ZipPlace> => {
+  return apiFetch<ZipPlace>(getLookupZipUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(lookupZipBody),
+  });
+};
+
+export const getLookupZipMutationKey = () => ['lookupZip'] as const;
+
+export const getLookupZipMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof lookupZip>>,
+    TError,
+    LookupZipMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof lookupZip>>,
+  TError,
+  LookupZipMutationVariables,
+  TContext
+> => {
+  const mutationKey = getLookupZipMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof lookupZip>>,
+    LookupZipMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return lookupZip(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LookupZipMutationResult = NonNullable<Awaited<ReturnType<typeof lookupZip>>>;
+export type LookupZipMutationBody = LookupZipBody;
+export type LookupZipMutationError = ErrorType<ErrorEnvelope>;
+export type LookupZipMutationVariables = { data: LookupZipBody };
+
+export const useLookupZip = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof lookupZip>>,
+      TError,
+      LookupZipMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof lookupZip>>,
+  TError,
+  LookupZipMutationVariables,
+  TContext
+> => {
+  return useMutation(getLookupZipMutationOptions(options), queryClient);
 };

@@ -1,0 +1,164 @@
+// The offices of a chosen place by level of government (D-1087): the counts of every level, and
+// the rows of each group that is open. A state, a county, a city or a township is such a place;
+// any other selection keeps the flat list of its own district.
+import type { Level, OfficeSummary, OfficeType } from '@citizenrun/shared';
+import { useMemo, useState } from 'react';
+
+import type { OfficeEntry } from '@/lib/view-models/common.types';
+import { failureCode, readApiFailure } from '@/lib/view-models/query';
+
+import { useMapPlace, usePlaceGroup } from '../data/use-map-place';
+import { LEVEL_ORDER } from '../map/layer-ids';
+import type { MapSelection } from '../map/office-map.types';
+import { PLACE_KINDS } from '../map/selection';
+
+import type { ExploreFilters, ExplorePlace, ExplorePlaceGroup } from './explore.types';
+import {
+  PLACE_PREVIEW_ROWS,
+  buildPlaceOffices,
+  placeFilterParams,
+  placeGroupListParams,
+} from './place-offices.build';
+
+/** The rows one request of a group reads. */
+export const PLACE_GROUP_PAGE = 20;
+
+/** The district of a selection whose offices are listed by level; null for a pin and any other district. */
+export function groupedPlaceOf(selection: MapSelection | null): string | null {
+  if (selection?.kind !== 'district' || selection.districtKind === null) return null;
+  return PLACE_KINDS.includes(selection.districtKind) ? selection.districtId : null;
+}
+
+/**
+ * The order of a place's groups: its own level first, then the levels inside it, then the levels
+ * it lies in, nearest first. A county reads County, Local, Special, State, Federal.
+ */
+export function placeGroupOrder(own: Level): readonly Level[] {
+  const at = LEVEL_ORDER.indexOf(own);
+  if (at < 0) return LEVEL_ORDER;
+  return [own, ...LEVEL_ORDER.slice(at + 1), ...LEVEL_ORDER.slice(0, at).reverse()];
+}
+
+type Choices = { districtId: string | null; closed: readonly Level[]; all: readonly Level[] };
+
+function uniqueOffices(pages: readonly { items: readonly OfficeSummary[] }[]): OfficeSummary[] {
+  const seen = new Set<string>();
+  const out: OfficeSummary[] = [];
+  for (const page of pages) {
+    for (const office of page.items) {
+      if (seen.has(office.id)) continue;
+      seen.add(office.id);
+      out.push(office);
+    }
+  }
+  return out;
+}
+
+export function usePlaceGroups(input: {
+  /** groupedPlaceOf(selection). */
+  districtId: string | null;
+  filters: ExploreFilters;
+  selectedIssueId: string | null;
+  officeTypes: readonly OfficeType[];
+  toEntry: (office: OfficeSummary) => OfficeEntry;
+}): ExplorePlace | null {
+  const { districtId, filters, selectedIssueId, officeTypes, toEntry } = input;
+  // What the person opened and closed belongs to one place: another place starts as it is drawn.
+  const [stored, setChoices] = useState<Choices>({ districtId, closed: [], all: [] });
+  const choices: Choices =
+    stored.districtId === districtId ? stored : { districtId, closed: [], all: [] };
+
+  const params = useMemo(
+    () => placeFilterParams(filters, selectedIssueId),
+    [filters, selectedIssueId],
+  );
+  const counts = useMapPlace(districtId, params);
+  const place = useMemo(
+    () => (counts.data === undefined ? null : buildPlaceOffices(counts.data, officeTypes)),
+    [counts.data, officeTypes],
+  );
+
+  const rowsParams = (level: Level): Parameters<typeof usePlaceGroup>[0] => {
+    if (districtId === null || place === null || choices.closed.includes(level)) return null;
+    if (!place.groups.some((group) => group.level === level)) return null;
+    return placeGroupListParams(districtId, level, filters, selectedIssueId, PLACE_GROUP_PAGE);
+  };
+  // One query per level, always five, so the hooks keep their order.
+  const rows: Readonly<Record<Level, ReturnType<typeof usePlaceGroup>>> = {
+    federal: usePlaceGroup(rowsParams('federal')),
+    state: usePlaceGroup(rowsParams('state')),
+    county: usePlaceGroup(rowsParams('county')),
+    local: usePlaceGroup(rowsParams('local')),
+    special: usePlaceGroup(rowsParams('special')),
+  };
+
+  if (districtId === null) return null;
+  const onRetry = (): void => {
+    void counts.refetch();
+  };
+  const unread = { level: null, total: 0, complete: false, groups: [], onRetry } as const;
+  if (place === null) {
+    // A second try shows the loading rows again, not the failure it is trying to leave.
+    return counts.isError && !counts.isFetching
+      ? { ...unread, status: 'error', errorCode: failureCode(readApiFailure(counts.error)) }
+      : { ...unread, status: 'loading', errorCode: null };
+  }
+
+  const toggle = (list: 'closed' | 'all', level: Level): void => {
+    setChoices((before) => {
+      const base: Choices =
+        before.districtId === districtId ? before : { districtId, closed: [], all: [] };
+      const has = base[list].includes(level);
+      return {
+        ...base,
+        [list]: has ? base[list].filter((each) => each !== level) : [...base[list], level],
+      };
+    });
+  };
+
+  const groups = placeGroupOrder(place.level).flatMap((level): ExplorePlaceGroup[] => {
+    const group = place.groups.find((each) => each.level === level);
+    if (group === undefined) return [];
+    const query = rows[level];
+    const read = query.data === undefined ? [] : uniqueOffices(query.data.pages);
+    const open = !choices.closed.includes(level);
+    const showsAll = choices.all.includes(level);
+    const shown = showsAll ? read : read.slice(0, PLACE_PREVIEW_ROWS);
+    // More to show: rows read and held back, or rows the server has not sent yet.
+    const heldBack = !showsAll && group.count > shown.length;
+    const furtherPages = showsAll && query.hasNextPage;
+    const failed = query.data === undefined && query.isError && !query.isFetching;
+    return [
+      {
+        level,
+        count: group.count,
+        approximate: group.approximate,
+        open,
+        offices: shown.map(toEntry),
+        loading: open && !failed && (query.data === undefined || query.isFetchingNextPage),
+        failed,
+        more: query.data === undefined ? null : heldBack ? 'all' : furtherPages ? 'next' : null,
+        onToggle: () => {
+          toggle('closed', level);
+        },
+        onMore: () => {
+          if (!showsAll) toggle('all', level);
+          else if (query.hasNextPage && !query.isFetching) void query.fetchNextPage();
+        },
+        onRetry: () => {
+          void query.refetch();
+        },
+      },
+    ];
+  });
+
+  return {
+    status: 'ready',
+    errorCode: null,
+    onRetry,
+    level: place.level,
+    total: place.total,
+    complete: place.complete,
+    groups,
+  };
+}

@@ -132,6 +132,7 @@ export function QuoteHistorySheet({
         onScroll={onScroll}
         scrollEventThrottle={16}
         testID={`${QUOTE_HISTORY_TEST_ID}-list`}
+        showsVerticalScrollIndicator={false}
       >
         {status === 'loading' ? (
           <View aria-busy={true}>

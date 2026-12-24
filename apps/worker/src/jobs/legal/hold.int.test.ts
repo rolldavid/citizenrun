@@ -26,9 +26,9 @@ import {
   resetStorage,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
-import type { JobPayload, OsEvent } from '@citizenrun/shared';
+import type { JobPayload, OsEvent, SlideDesign } from '@citizenrun/shared';
 import { avatarKeys } from '@citizenrun/shared/storage';
-import { FakeClock, marker } from '@citizenrun/shared/testing';
+import { FakeClock, marker, slideDesign } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { deleteKeys } from '../../lib/bucket-ops.ts';
@@ -53,9 +53,11 @@ type Item = { mediaId: string; uploadId: string; keys: string[]; originalKey: st
 async function photoPost(
   authorId: string,
   count: number,
-): Promise<{ postId: string; caption: string; items: Item[] }> {
+): Promise<{ postId: string; caption: string; slides: SlideDesign[]; items: Item[] }> {
   const db = getTestDb();
   const post = await insertPost(db, { authorId, status: 'live' });
+  // The first item is a slide, so its words are held with the post.
+  const slides = [slideDesign(`Fixture slide ${marker()}`)];
   const items: Item[] = [];
   for (let position = 0; position < count; position += 1) {
     const original = await solidJpeg(64 + position, 48);
@@ -73,6 +75,7 @@ async function photoPost(
       uploadId: upload.id,
       position,
       withObject: true,
+      slide: slides[position] ?? null,
     });
     items.push({
       mediaId: media.id,
@@ -81,7 +84,7 @@ async function photoPost(
       originalKey: upload.key,
     });
   }
-  return { postId: post.id, caption: post.caption ?? '', items };
+  return { postId: post.id, caption: post.caption ?? '', slides, items };
 }
 
 function hold(
@@ -280,7 +283,7 @@ describe('J-legal.hold', () => {
       email: author.email,
       created_at: author.createdAt.toISOString(),
     });
-    expect(snapshot['content']).toEqual({ caption: post.caption });
+    expect(snapshot['content']).toEqual({ caption: post.caption, slides: post.slides });
     expect((snapshot['uploads'] as { id: string }[]).map((upload) => upload.id).sort()).toEqual(
       post.items.map((item) => item.uploadId).sort(),
     );

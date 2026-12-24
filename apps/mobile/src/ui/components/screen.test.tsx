@@ -524,6 +524,75 @@ describe('Screen', () => {
     expect(scrollOf(STATES.homeAppBar.testID).contains(screen.getByRole('img'))).toBe(true);
   });
 
+  it('gives a feed with no bar room above its first item from medium up, in what scrolls', () => {
+    /** What the list of a feed is handed to draw above its first item. */
+    const topOf = (props: Partial<ScreenProps>): Element | null => {
+      draw(
+        <Screen appBar={null} width="feed" scroll={false} testID="probe.screen" {...props}>
+          <ListProbe />
+        </Screen>,
+      );
+      const first = screen.getByTestId('probe.list').firstElementChild;
+      return first === screen.getByText('First office') ? null : first;
+    };
+    for (const viewport of [MEDIUM, EXPANDED, [1440, 720], [1024, 768]] as const) {
+      setViewport(viewport[0], viewport[1]);
+      // As much as the right column keeps above its first module, so the two start on one line.
+      const top = topOf({});
+      expect(top instanceof HTMLElement ? top.style.height : '', String(viewport[0])).toBe(
+        `${String(space.x6)}px`,
+      );
+      // A bar that stays, or the offline line, is the feed's top: no more room is added.
+      expect(topOf({ appBar: { variant: 'screen', title: 'Post', onBack: null } })).toBeNull();
+      expect(topOf({ offline: true })).toBeNull();
+      // Only a feed, and only one a list scrolls.
+      expect(topOf({ width: 'column' })).toBeNull();
+    }
+    // A phone's feed starts under the bar of Home, or at its own top.
+    setViewport(...COMPACT);
+    expect(topOf({})).toBeNull();
+  });
+
+  it('draws the aside of a feed only while a card beside it is wide enough', () => {
+    const aside = <View testID="probe.card" />;
+    /** [window width, whether the feed has the right column beside it, the feed column there] */
+    for (const [width, beside, column] of [
+      [1024, false, 630],
+      [1147, false, 630],
+      [1148, true, 500],
+      [1236, true, 588],
+      [1280, true, 630],
+      [1440, true, 630],
+      [2560, true, 630],
+    ] as const) {
+      setViewport(width, 800);
+      draw(
+        <Screen appBar={null} width="feed" testID="probe.screen" aside={aside}>
+          <View testID={PROBE} />
+        </Screen>,
+      );
+      expect(screen.queryByTestId('probe.card') !== null, String(width)).toBe(beside);
+      const area = scrollOf('probe.screen');
+      if (beside) {
+        // One column gap from the rail, the column, then the right column a column gap on.
+        expect(area.style.width, String(width)).toBe(`${String(column)}px`);
+        expect(area.parentElement?.style.paddingLeft).toBe(`${String(size.columnGap)}px`);
+      } else {
+        // Alone, the column stands in the middle of what is right of the rail.
+        const box = boxOf(screen.getByTestId(PROBE), true);
+        expect(box.style.width, String(width)).toBe(`${String(column)}px`);
+        expect(box.style.alignSelf, String(width)).toBe('center');
+      }
+      // A page keeps its action card at every expanded width.
+      draw(
+        <Screen appBar={null} width="page" testID="probe.screen" aside={aside}>
+          <View testID={PROBE} />
+        </Screen>,
+      );
+      expect(screen.queryByTestId('probe.card'), String(width)).not.toBeNull();
+    }
+  });
+
   it("keeps the feed's gap between the shell's banner and the first item of Home's list", () => {
     setViewport(...COMPACT);
     const banner = <Text role="body">Suspended</Text>;
@@ -762,6 +831,16 @@ describe('Screen', () => {
       expect(window.getComputedStyle(area).overflowY, theme).toBe('auto');
       expect(area.style.flexGrow, theme).toBe('1');
     }
+  });
+
+  it('the scroll area has the name common:ui.screen.scroll and the role group', () => {
+    setViewport(...COMPACT);
+    drawState('screenAppBar');
+    const area = scrollOf(STATES.screenAppBar.testID);
+    // A Tab stop says what it is: a screen reader would announce nothing for a bare stop.
+    expect(area.getAttribute('tabindex')).toBe('0');
+    expect(area.getAttribute('role')).toBe('group');
+    expect(area.getAttribute('aria-label')).toBe('Scrolling page');
   });
 
   it('scrolls in one direction, in one container, and lets a child that scrolls fill it', () => {

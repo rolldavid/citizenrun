@@ -1,4 +1,4 @@
-import { EMAIL_CODE_TTL_MS, EMAIL_STYLES, createI18n } from '@citizenrun/shared';
+import { EMAIL_CODE_TTL_MS, EMAIL_STYLES, createI18n, emailLockup } from '@citizenrun/shared';
 import type { Mailer } from '@citizenrun/shared';
 import { escapeHtml } from '../../web/escape.ts';
 
@@ -20,8 +20,8 @@ function style(name: keyof typeof EMAIL_STYLES): string {
 
 /**
  * The sign-in code email (L-email-code): the subject and body of the `auth` catalog in `locale`,
- * and the one email layout with inline EMAIL_STYLES values only. No link, image, footer or
- * unsubscribe line.
+ * and the one email layout, under the lockup, with inline EMAIL_STYLES values only. No link, image,
+ * footer or unsubscribe line.
  */
 export function renderCodeEmail(input: { code: string; locale: string; appName: string }): {
   subject: string;
@@ -38,6 +38,7 @@ export function renderCodeEmail(input: { code: string; locale: string; appName: 
     `<!doctype html><html lang="${escapeHtml(input.locale)}"><head><meta charset="utf-8">` +
     `<title>${escapeHtml(subject)}</title></head>` +
     `<body ${style('body')}><div ${style('container')}>` +
+    emailLockup(escapeHtml(input.appName)) +
     `<h1 ${style('heading')}>${escapeHtml(subject)}</h1>` +
     `<p ${style('code')}>${escapeHtml(input.code)}</p>` +
     `<p ${style('paragraph')}>${escapeHtml(body)}</p>` +

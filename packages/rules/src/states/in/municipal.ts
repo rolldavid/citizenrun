@@ -374,7 +374,11 @@ function whereFor(office: OfficeRef): Citation {
   return office.schedule === IN_MUNI_TOWN ? WHERE_TOWN : WHERE_CITY;
 }
 
-function track(kind: TrackKind, closesOn: Computed<IsoDate>, closesTime: Citation): TrackOut {
+function track(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+  closesTime: Citation,
+): Omit<TrackOut, 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -383,9 +387,7 @@ function track(kind: TrackKind, closesOn: Computed<IsoDate>, closesTime: Citatio
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'none' }, IN_NO_FEE),
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -432,6 +434,8 @@ function petitionTrack(office: OfficeRef, general: IsoDate, holidays: StateHolid
         ? computed(daysBefore(primaryDate(year), DECLARATION_OPENS), PETITION_FIRST_DAY_2026)
         : null,
     petitionDue: computed(onDay(year, PETITION_DUE, holidays), PETITION_TO_REGISTRATION),
+    // IC 3-8-6-3: 2% of total votes cast for Secretary of State in the district (not representable).
+    signatures: null,
     whereToFile: computed('the county election board', PETITION_WHERE),
     withdrawalDeadline:
       general >= PETITION_WITHDRAWAL_FROM

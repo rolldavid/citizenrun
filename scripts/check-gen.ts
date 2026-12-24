@@ -11,6 +11,7 @@ export const GENERATED_PATHS: readonly string[] = [
   'apps/api/openapi.json',
   'packages/cards/src/generated/',
   'packages/cards/src/font-metrics.json',
+  'packages/cards/src/slide/font-metrics.json',
   'packages/shared/src/legal/source-credits.ts',
   'apps/api/assets/map/',
 ];

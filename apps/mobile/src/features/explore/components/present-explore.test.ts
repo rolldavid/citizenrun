@@ -15,6 +15,8 @@ import {
   exploreGrid,
   exploreGridFiltered,
   exploreMapSelected,
+  exploreMapSheetEmpty,
+  exploreMapSheetLoading,
   exploreMapSheetTooLarge,
 } from '../view-models/explore.fixtures';
 import type { ExploreMapSheet, ExploreReadyData } from '../view-models/explore.types';
@@ -233,17 +235,21 @@ describe('the filter labels', () => {
 });
 
 describe('presentSheet', () => {
+  /** The sheet of one district's own offices: what a pin, a ward or a school district opens. */
+  const flat: ExploreMapSheet = { ...sheetOf(exploreMapSelected), byLevel: null };
+
   it("the sheet's words", () => {
-    const sheet = sheetOf(exploreMapSelected);
-    const mine = presentSheet(sheet, { issueId: null }, t, ctx);
+    const mine = presentSheet(flat, { issueId: null }, t, ctx);
     expect(mine.place).toEqual({ title: 'Fixture County', countLabel: '1 of 6 offices' });
     expect(mine.status).toBe('ready');
     expect(mine.offices).toHaveLength(6);
+    expect(mine.groups).toBeUndefined();
     expect(mine.caution).toBe('Confirm with your election office.');
     expect(mine.emptyText).toBe('No offices here yet.');
+    expect(mine.focusHeading).toBe(false);
     // "My issues" gives each row its lead issue; a chosen issue gives none.
     expect(mine.offices.some((office) => office.issueId !== null)).toBe(true);
-    const chosen = presentSheet(sheet, { issueId: 'climate' }, t, ctx);
+    const chosen = presentSheet(flat, { issueId: 'climate' }, t, ctx);
     expect(chosen.offices.every((office) => office.issueId === null)).toBe(true);
     expect(chosen.offices.every((office) => office.issueName === null)).toBe(true);
     expect(chosen.offices.map((office) => office.id)).toEqual(
@@ -251,10 +257,26 @@ describe('presentSheet', () => {
     );
   });
 
+  it("each row of one district's offices says its level in words, with its mark", () => {
+    const rows = presentSheet(flat, { issueId: null }, t, ctx).offices;
+    const words = {
+      federal: 'Federal',
+      state: 'State',
+      county: 'County',
+      local: 'Local',
+      special: 'Special',
+    };
+    flat.offices.items.forEach((entry, index) => {
+      expect(rows[index]?.level).toEqual({
+        id: entry.office.level,
+        label: words[entry.office.level],
+      });
+    });
+  });
+
   it('a place of one office is counted in the singular', () => {
-    const sheet = sheetOf(exploreMapSelected);
     const one = presentSheet(
-      { ...sheet, place: { name: null, officeCount: 1, position: 1, of: 1 } },
+      { ...flat, place: { name: null, officeCount: 1, position: 1, of: 1 } },
       { issueId: null },
       t,
       ctx,
@@ -270,21 +292,137 @@ describe('presentSheet', () => {
   });
 
   it('follows the page of offices', () => {
-    const sheet = sheetOf(exploreMapSelected);
-    const none = { ...sheet.offices, items: [] };
+    const none = { ...flat.offices, items: [] };
     const statusOf = (offices: ExploreMapSheet['offices']): string =>
-      presentSheet({ ...sheet, offices }, { issueId: null }, t, ctx).status;
+      presentSheet({ ...flat, offices }, { issueId: null }, t, ctx).status;
     expect(statusOf({ ...none, status: 'loading' })).toBe('loading');
     expect(statusOf({ ...none, status: 'end' })).toBe('empty');
-    expect(statusOf({ ...sheet.offices, status: 'loadingMore' })).toBe('ready');
+    expect(statusOf({ ...flat.offices, status: 'loadingMore' })).toBe('ready');
     const failed = presentSheet(
-      { ...sheet, offices: { ...none, status: 'end' }, errorCode: 'internal' },
+      { ...flat, offices: { ...none, status: 'end' }, errorCode: 'internal' },
       { issueId: null },
       t,
       ctx,
     );
     expect(failed.status).toBe('empty');
     expect(failed.emptyText).toBe(t('errors:internal'));
+  });
+
+  it('a county lists its offices by level of government, its own level first', () => {
+    const sheet = sheetOf(exploreMapSelected);
+    const place = presentSheet(sheet, { issueId: null }, t, ctx, true);
+    expect(place.place).toEqual({
+      title: 'Fixture County',
+      countLabel: '19 offices a resident can vote for or run for',
+    });
+    expect(place.status).toBe('ready');
+    expect(place.focusHeading).toBe(true);
+    expect(place.offices).toEqual([]);
+    expect(place.caution).toBe('Confirm with your election office.');
+    expect(place.groups?.map((group) => [group.level, group.heading, group.open])).toEqual([
+      ['county', 'County · 6 offices', true],
+      ['local', 'Local · 2 offices', true],
+      ['special', 'Special · 4 offices', false],
+      ['state', 'State · 5 offices', false],
+      ['federal', 'Federal · 2 offices', false],
+    ]);
+    // Three rows of six are shown, and the rest are one press away.
+    const [county, local, special] = place.groups ?? [];
+    expect(county?.offices).toHaveLength(3);
+    expect(county?.more?.label).toBe('Show all 6');
+    expect(local?.offices).toHaveLength(2);
+    expect(local?.more).toBeNull();
+    expect(special?.offices).toEqual([]);
+    // The group's head says the level: its rows carry no mark, no issue tile and no win line.
+    for (const row of [...(county?.offices ?? []), ...(local?.offices ?? [])]) {
+      expect(row.level).toBeUndefined();
+      expect(row.issueId).toBeNull();
+      expect(row.issueName).toBeNull();
+      expect(row.win).toBeNull();
+    }
+  });
+
+  it('a group of one office is counted in the singular, and a group with more to read says so', () => {
+    const sheet = sheetOf(exploreMapSelected);
+    const [first] = sheet.byLevel?.groups ?? [];
+    if (sheet.byLevel === null || first === undefined) throw new Error('no grouped fixture');
+    const one = presentSheet(
+      {
+        ...sheet,
+        byLevel: {
+          ...sheet.byLevel,
+          total: 1,
+          groups: [{ ...first, count: 1, offices: first.offices.slice(0, 1), more: 'next' }],
+        },
+      },
+      { issueId: null },
+      t,
+      ctx,
+    );
+    expect(one.place?.countLabel).toBe('1 office a resident can vote for or run for');
+    expect(one.groups?.[0]?.heading).toBe('County · 1 office');
+    expect(one.groups?.[0]?.more?.label).toBe('Show more');
+  });
+
+  it('an office whose district has no boundary of its own says it is placed approximately', () => {
+    const sheet = sheetOf(exploreMapSelected);
+    const place = sheet.byLevel;
+    const [first] = place?.groups ?? [];
+    const [entry] = first?.offices ?? [];
+    if (place === null || first === undefined || entry === undefined) {
+      throw new Error('no grouped fixture');
+    }
+    const rowsOf = (quality: 'exact' | 'county_approx'): readonly { line: string }[] =>
+      presentSheet(
+        {
+          ...sheet,
+          byLevel: {
+            ...place,
+            groups: [
+              {
+                ...first,
+                offices: [
+                  {
+                    ...entry,
+                    office: {
+                      ...entry.office,
+                      district: { ...entry.office.district, geometryQuality: quality },
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        { issueId: null },
+        t,
+        ctx,
+      ).groups?.[0]?.offices ?? [];
+    const exact = rowsOf('exact')[0]?.line ?? '';
+    expect(exact).not.toContain('Placed approximately');
+    expect(rowsOf('county_approx')[0]?.line).toBe(`${exact} · Placed approximately`);
+  });
+
+  it('the counts of a place still being worked out are said to be so', () => {
+    const sheet = sheetOf(exploreMapSelected);
+    if (sheet.byLevel === null) throw new Error('no grouped fixture');
+    const partial = presentSheet(
+      { ...sheet, byLevel: { ...sheet.byLevel, complete: false } },
+      { issueId: null },
+      t,
+      ctx,
+    );
+    expect(partial.place?.countLabel).toBe(t('explore:map.placeCountPartial', { count: 19 }));
+    expect(partial.place?.countLabel).not.toBe('19 offices a resident can vote for or run for');
+  });
+
+  it('a place whose levels are being read is loading, and one the filters empty says so', () => {
+    const loading = presentSheet(sheetOf(exploreMapSheetLoading), { issueId: null }, t, ctx);
+    expect(loading.status).toBe('loading');
+    expect(loading.groups).toEqual([]);
+    const empty = presentSheet(sheetOf(exploreMapSheetEmpty), { issueId: null }, t, ctx);
+    expect(empty.status).toBe('empty');
+    expect(empty.emptyText).toBe('No offices here match your filters.');
   });
 });
 

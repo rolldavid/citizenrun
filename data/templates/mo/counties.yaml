@@ -1044,7 +1044,12 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
           quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
           citation: 'RSMo 115.349.3'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=445.030'
+            quote: 'Such map or plat shall be acknowledged by the proprietor before some official authorized by law to take acknowledgments of conveyances of real estate, and recorded in the office of the recorder of deeds of the county in which the land platted is situated'
+            citation: 'RSMo 445.030'
         pay:
           local: true
         pay_range: null
@@ -1097,7 +1102,12 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
           quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
           citation: 'RSMo 115.349.3'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=473.743'
+            quote: 'Upon appointment by the probate court, it shall be the duty of the public administrator to take into his or her charge and custody the estates of all deceased persons, and the estates of all minors, and the estates or person and estate of all incapacitated persons in his or her county'
+            citation: 'RSMo 473.743'
         pay:
           local: true
         pay_range: null
@@ -1263,7 +1273,12 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
           quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
           citation: 'RSMo 115.349.3'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=60.120'
+            quote: 'The county surveyor shall, within thirty days, when called upon, survey any tract of land or town lot lying in his county, at the expense of the person demanding the same'
+            citation: 'RSMo 60.120'
         pay:
           local: true
         pay_range: null

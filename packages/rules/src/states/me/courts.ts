@@ -294,8 +294,8 @@ function track(fields: TrackFields): TrackOut {
   return {
     ...fields,
     opensOn: null,
-    // No section read sets a filing fee for a county candidate.
-    fee: null,
+    // Petition/declaration filing; Maine Title 21-A charges no filing fee.
+    fee: computed({ kind: 'none' }, fields.closesOn.citation),
     alternatives: [],
   };
 }

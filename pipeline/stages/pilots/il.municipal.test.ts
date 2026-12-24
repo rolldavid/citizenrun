@@ -143,7 +143,7 @@ describe('Illinois municipal family', () => {
       mayor: ['applies_to', 'term_years', 'eligibility', 'pay'],
       'city-clerk': ['applies_to', 'eligibility', 'pay'],
       'city-treasurer': ['applies_to', 'eligibility', 'pay', 'seats'],
-      'city-council': [],
+      'city-council': ['pay'],
       // The statute pass: the clerk is a township officer (O-K); the township board sets each
       // township officer's pay (60 ILCS 1/65-20(a)).
       'township-supervisor': ['eligibility', 'pay'],

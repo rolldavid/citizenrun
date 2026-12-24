@@ -10,12 +10,29 @@ export type DraftText = {
   savedAt: string; // ISO 8601 UTC instant of the write
 };
 
+/**
+ * What a visitor pressed before they had an account (D-1088): the kind and the public id of the item,
+ * with the slug or the handle its page is reached by. It never holds a text or a path.
+ */
+export type PendingAction =
+  | { kind: 'run' | 'follow_office' | 'bookmark_office'; officeId: string; slug: string }
+  | { kind: 'follow_person'; personId: string; slug: string }
+  | { kind: 'follow_user' | 'message'; userId: string; handle: string }
+  | { kind: 'like_post' | 'comment'; postId: string };
+
+export type PendingActionRecord = {
+  action: PendingAction;
+  from: 'page' | 'explore'; // where the press was made, which is where the person returns
+  savedAt: string; // ISO 8601 UTC instant of the press
+};
+
 /** Every key the device may hold, with its value (INV-12). */
 export type StorageEntries = {
   theme: ThemeChoice;
   'reload.chunkReloaded': true; // visit scope (D-163)
   'reload.upgradeReloaded': true; // visit scope
   'draft:post': DraftText; // user data
+  'action.pending': PendingActionRecord; // visit scope; user data (D-1088)
   [key: `draft:message:${string}`]: DraftText; // PM-storage; user data; the suffix is a conversation id
   'appBar.closedAt': string; // ISO instant
 } & {

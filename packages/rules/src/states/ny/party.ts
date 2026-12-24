@@ -332,8 +332,8 @@ function designatingTrack(office: OfficeRef, primary: IsoDate): TrackOut {
     closesTime: designatingHour(office),
     petitionOpens: computed(firstSignature, window.signing),
     petitionDue: computed(closes, window.period),
-    // No section read sets a filing fee for a designating petition.
-    fee: null,
+    // Petition-only filing; New York Election Law charges no filing fee.
+    fee: computed({ kind: 'none' }, window.period),
     signatures: signatures(SIGNATURES),
     alternatives: [],
     whereToFile: whereToFile(office),
@@ -354,7 +354,7 @@ function writeInTrack(office: OfficeRef, primary: IsoDate): TrackOut {
     closesTime: computed(FIVE_PM, FILING_HOURS),
     petitionOpens: computed(firstSignature, OTB_SIGNING_WINDOW),
     petitionDue: computed(closes, OTB_DEADLINE),
-    fee: null,
+    fee: computed({ kind: 'none' }, OTB_DEADLINE),
     signatures: signatures(OTB_SIGNATURES),
     alternatives: [],
     whereToFile: whereToFile(office),

@@ -9,6 +9,7 @@ import {
 } from './user-profile.ts';
 import * as users from './users.ts';
 import * as profile from './user-profile.ts';
+import * as createPost from './create-post.ts';
 import * as posts from './posts.ts';
 import * as comments from './comments.ts';
 import * as safety from './safety.ts';
@@ -157,7 +158,7 @@ describe('UserProfile', () => {
       PostMedia: posts.PostMediaSchema,
       PostView: posts.PostViewSchema,
       PostViewPage: posts.PostViewPageSchema,
-      CreatePostBody: posts.CreatePostBodySchema,
+      CreatePostBody: createPost.CreatePostBodySchema,
       GetPostParams: posts.GetPostParamsSchema,
       DeletePostParams: posts.DeletePostParamsSchema,
       LikePostParams: posts.LikePostParamsSchema,

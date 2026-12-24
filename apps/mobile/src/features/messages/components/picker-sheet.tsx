@@ -166,6 +166,7 @@ export function PickerSheet({ picker }: { picker: InboxReady['picker'] }): JSX.E
           style={ACCOUNTS}
           contentContainerStyle={ROWS}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
           {accounts()}
         </ScrollView>

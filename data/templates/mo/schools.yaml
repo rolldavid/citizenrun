@@ -557,7 +557,8 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=178.860'
             quote: 'The board of trustees shall appoint the employees of the community college, define and assign their powers and duties and fix their compensation.'
             citation: 'RSMo 178.860'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -611,7 +612,8 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=178.860'
             quote: 'The board of trustees shall appoint the employees of the community college, define and assign their powers and duties and fix their compensation.'
             citation: 'RSMo 178.860'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -680,7 +682,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.875'
             quote: 'may sue and be sued, levy and collect taxes within the limitations of the Constitution of Missouri'
             citation: 'RSMo 162.875'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.013'
+          quote: 'Notwithstanding other sections of the school laws which provide that members of school boards shall serve without compensation, the school board of any school district in the state'
+          citation: 'RSMo § 162.013'
         pay_range: null
         benefits: null
         eligibility:

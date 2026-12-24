@@ -393,6 +393,8 @@ describe('runStateResults', () => {
       'ia-clarity-results',
       'ia-sos-results',
       'id-results',
+      'il-sbe-results',
+      'in-results',
       'ks-sos-results',
       'ky-sbe-results',
       'la-results',
@@ -418,6 +420,7 @@ describe('runStateResults', () => {
       'ny-sboe-results',
       'oh-sos-results',
       'ok-sos-results',
+      'or-sos-results',
       'pa-dos-results',
       'ri-boe-results',
       'sc-results',
@@ -631,9 +634,11 @@ describe('runStateResults', () => {
       parseContext: parse,
       certificationByElectionKey: new Map(),
     });
-    // The statewide host refused the fetcher (robots): no request goes to it.
-    const hosts = new Set(fetcher.requests.map((recorded) => new URL(recorded.req.url).hostname));
-    expect([...hosts]).toEqual(['results.enr.clarityelections.com']);
+    // Both the statewide election-data index and the county Clarity sites are requested.
+    const hosts = [
+      ...new Set(fetcher.requests.map((recorded) => new URL(recorded.req.url).hostname)),
+    ].sort();
+    expect(hosts).toEqual(['results.enr.clarityelections.com', 'www.pa.gov']);
     const checks = (outcome.checks ?? []).map((check) => ({
       name: check.name,
       detail: JSON.parse(check.detail) as Record<string, unknown>,
@@ -644,7 +649,7 @@ describe('runStateResults', () => {
     ]);
     expect(checks[0]?.detail).toMatchObject({
       source: 'pa-dos-results',
-      status: 'robots',
+      status: 'none',
       dates: 0,
     });
     // The saved export's four contests are read; with no inventory context none reaches an office.

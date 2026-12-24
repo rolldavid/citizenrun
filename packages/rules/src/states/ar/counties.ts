@@ -418,7 +418,6 @@ const PROSECUTOR_FEE: Citation = {
 const NO_TRACK_FIELDS = {
   petitionOpens: null,
   petitionDue: null,
-  signatures: null,
   alternatives: [],
   withdrawalDeadline: null,
 } as const;
@@ -460,7 +459,11 @@ function independentTrack(year: number, period: FilingPeriod, holidays: StateHol
     ),
     petitionDue: computed(roll(statutoryDue, 'next_business_day', holidays(year)), PETITION_DUE),
     fee: computed({ kind: 'none' }, INDEPENDENT_NOTICE),
-    signatures: null,
+    // Ark. Code § 7-7-103(b): 3% of qualified electors based on last gubernatorial vote (capped at 2,000).
+    signatures: computed(
+      { kind: 'percent_of_votes', percent: 3, base: 'last_governor' },
+      PETITION_DUE,
+    ),
     alternatives: [],
     whereToFile: computed('The county clerk', PETITION_WHERE),
     withdrawalDeadline: null,
