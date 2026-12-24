@@ -1,6 +1,6 @@
 import type { PublicPageData } from '@citizenrun/shared';
 import { act, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AppEnv } from '@/lib/env';
 import { getI18n } from '@/lib/i18n';
@@ -68,6 +68,11 @@ const NOTHING = {
 const PLACE = { zip: '00501', state: 'ZZ' };
 
 let stub: ApiStub;
+
+beforeAll(async () => {
+  // It loads on demand: loaded late, a request of one test would reach the stub of the next.
+  await import('@/lib/method-pages-request');
+});
 
 beforeEach(() => {
   getI18n(); // the prompt's words are the catalog's
