@@ -211,7 +211,12 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
     // A row offers the follow only to a signed-in viewer (buildCandidates).
     onToggleFollowPerson: toggleFollowPerson,
     onShowAll: () => {
-      choose({ showAll: true });
+      // The control stays while a page has not come: pressing it again asks for the pages again.
+      if (showAll) {
+        candidates.refetch();
+      } else {
+        choose({ showAll: true });
+      }
     },
     onSelectIssue: (id: string) => {
       choose({ issueId: id });
