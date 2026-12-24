@@ -4,6 +4,7 @@ import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
 import { harness } from '../../crawlers/discover.fixtures.ts';
 import {
   OH_COURTS,
+  ohCourtPeriod,
   ohCourtRows,
   readOhCourts,
 } from '../../sources/state-local-rosters/oh-courts.ts';
@@ -216,7 +217,7 @@ describe('Ohio Judicial Conference directory', () => {
     for (const row of stale.read.payload.rows) row.quote = 'Changed';
     expect(ohSeats(stale)).toHaveLength(0);
   });
-  it('does not age forward an old, interrupted or pre-turnover read', () => {
+  it('does not age forward an old, interrupted or pre-turnover read and respects per-court cycles', () => {
     const input = fixture();
     expect(ohSeats({ ...input, now: new Date('2026-12-29') })).toHaveLength(0);
     expect(ohSeats({ ...input, now: new Date('2026-12-20') })).toHaveLength(0);
@@ -224,8 +225,36 @@ describe('Ohio Judicial Conference directory', () => {
     input.read.payload.attempted_at = { [key]: input.read.read_at };
     for (const row of input.read.payload.rows) row.read_on = '2026-12-30';
     expect(ohSeats({ ...input, now: new Date('2026-12-31') })).toHaveLength(3);
-    expect(ohSeats({ ...input, now: new Date('2027-01-01') })).toHaveLength(0);
-    input.read.payload.retained_checks = { [key]: at };
-    expect(ohSeats({ ...input, now: new Date('2026-12-31') })).toHaveLength(0);
+    // Common Pleas (CP1) stops on 2027-01-01, while Court of Appeals (CA) stays current until Feb 9.
+    expect(ohSeats({ ...input, now: new Date('2027-01-02') }).map((h) => h.officeKey)).toEqual([
+      appeal.slug,
+    ]);
+    input.read.read_at = '2027-02-08T10:00:00.000Z';
+    input.read.payload.attempted_at = { [key]: input.read.read_at };
+    for (const row of input.read.payload.rows) row.read_on = '2027-02-08';
+    expect(
+      ohSeats({ ...input, now: new Date('2027-02-08T12:00:00.000Z') }).map((h) => h.officeKey),
+    ).toEqual([appeal.slug]);
+    expect(ohSeats({ ...input, now: new Date('2027-02-09T12:00:00.000Z') })).toHaveLength(0);
+    // Municipal (MC), County (CC), and Probate (P1) follow their own statutory schedules.
+    expect(ohCourtPeriod('2027-01-02', 'CP1')).toBe(false);
+    expect(ohCourtPeriod('2027-01-02', 'DR1')).toBe(false);
+    expect(ohCourtPeriod('2027-01-02', 'J1')).toBe(false);
+    expect(ohCourtPeriod('2027-01-02', 'CA')).toBe(true);
+    expect(ohCourtPeriod('2027-01-02', 'P1')).toBe(true);
+    expect(ohCourtPeriod('2027-02-09', 'P1')).toBe(false);
+    expect(ohCourtPeriod('2027-01-02', 'MC')).toBe(true);
+    expect(ohCourtPeriod('2027-12-31', 'MC')).toBe(true);
+    expect(ohCourtPeriod('2028-01-01', 'MC')).toBe(false);
+    expect(ohCourtPeriod('2028-12-31', 'CC')).toBe(true);
+    expect(ohCourtPeriod('2029-01-01', 'CC')).toBe(false);
+    expect(ohCourtPeriod('2029-01-01')).toBe(false);
+    // Re-check retained_checks rejection before turnover.
+    const held = fixture();
+    held.read.read_at = '2026-12-30T10:00:00.000Z';
+    held.read.payload.attempted_at = { [key]: held.read.read_at };
+    for (const row of held.read.payload.rows) row.read_on = '2026-12-30';
+    held.read.payload.retained_checks = { [key]: at };
+    expect(ohSeats({ ...held, now: new Date('2026-12-31') })).toHaveLength(0);
   });
 });

@@ -2604,6 +2604,7 @@ import {
 } from '../sources/state-local-rosters/in-iaswcd-swcd-websites.ts';
 import {
   FL_FAC_COMMISSIONERS,
+  flFacSeatCurrent,
   readFlFacCommissioners,
 } from '../sources/state-local-rosters/fl-fac-commissioners.ts';
 import {
@@ -4876,8 +4877,8 @@ export function placeDirectoryRows(input: {
       manual &&
       (unit?.state !== 'MO' ||
         unit.kind !== 'county' ||
-        !inManualPeriod(input.today) ||
-        !inManualPeriod(row.read_on) ||
+        !inManualPeriod(input.today, row.office_title ?? '', row.unit_name) ||
+        !inManualPeriod(row.read_on, row.office_title ?? '', row.unit_name) ||
         row.read_on > input.today ||
         (row.saved_at !== undefined &&
           (row.saved_at.slice(0, 10) !== row.read_on ||
@@ -4885,6 +4886,14 @@ export function placeDirectoryRows(input: {
         !row.source_url.startsWith(MO_MANUAL.url + '#page='))
     ) {
       noteDrop(row, 'manual_out_of_scope');
+      continue;
+    }
+    if (
+      row.directory === FL_FAC_COMMISSIONERS.key &&
+      row.name !== null &&
+      !flFacSeatCurrent(row.unit_name, row.office_title, row.seat, input.today)
+    ) {
+      noteDrop(row, 'directory_out_of_scope');
       continue;
     }
     const tennessee = row.directory === TN_COMPTROLLER.key || row.directory === TN_SHERIFFS.key;
