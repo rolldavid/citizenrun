@@ -1,0 +1,2299 @@
+# DATA-funding-state-donors
+state: NY
+reviewed_on: 2026-12-23
+donors:
+  - key: state:NY:1199-seiu-nys-paf
+    name: 1199 Seiu Nys Paf
+    spellings:
+      - 1199 Seiu Nys Paf
+      - 1199 Seiu - Nys Paf
+      - 1199 Seiu Paf
+      - 1199 SEIU-NYS PAF
+    decided_on: 2026-12-23
+  - key: state:NY:1199-seiu-nys-political-action-fund
+    name: 1199 Seiu - Nys Political Action Fund
+    spellings:
+      - 1199 Seiu - Nys Political Action Fund
+      - 1199 Seiu
+      - 1199 Seiu Nys Political Action Fund
+      - 1199 Seiu Nys Pac
+      - 1199 SEIU-NYS Political Action Fund
+      - 1199 SEIU - NYS PAC
+      - 1199 Seiu Pac
+      - 1199 Seiu- Nys Political Action Fund
+      - 1199 Seiu Nys
+      - 1199 SEIU Political Action Fund
+      - 1199 SEIU-NYS PAC
+      - 1199 Seiu Nys Political Action Fund Pac
+      - 1199 Seiu New York State Political Action Fund
+      - 1199 SEIU-NYS Political Action
+      - 1199 Seiu -  Political Action Fund
+      - 1199 SEIU NY Political Fund PAC
+      - 1199 SEIU Political Action
+    decided_on: 2026-12-23
+  - key: state:NY:3-s-gateway-llc
+    name: 3 S Gateway Llc
+    spellings:
+      - 3 S Gateway Llc
+    decided_on: 2026-12-23
+  - key: state:NY:32bj-united-adf
+    name: 32bj United Adf
+    spellings:
+      - 32bj United Adf
+      - 32BJ United ADF PAC
+    decided_on: 2026-12-23
+  - key: state:NY:abli-libi-pac
+    name: ABLI LIBI PAC
+    spellings:
+      - ABLI LIBI PAC
+      - ABLI LIBI
+    decided_on: 2026-12-23
+  - key: state:NY:academy-of-trial-lawyers-pac
+    name: Academy Of Trial Lawyers Pac
+    spellings:
+      - Academy Of Trial Lawyers Pac
+      - Academy of Trial Lawyers
+      - Academy Trial Lawyers PAC
+      - Academy of Trial Lawyers Political
+      - Academy of Trial Lawyers Political PAC
+    decided_on: 2026-12-23
+  - key: state:NY:acecny-pac
+    name: Acecny Pac
+    spellings:
+      - Acecny Pac
+      - Acecny
+      - ACECNY Political Action Committee
+    decided_on: 2026-12-23
+  - key: state:NY:acrepacny
+    name: Acrepacny
+    spellings:
+      - Acrepacny
+    decided_on: 2026-12-23
+  - key: state:NY:actblue
+    name: Actblue
+    spellings:
+      - Actblue
+      - Actblue New York
+    decided_on: 2026-12-23
+  - key: state:NY:afscme
+    name: Afscme
+    spellings:
+      - Afscme
+      - AFSCME NY
+      - AFSCME New York
+    decided_on: 2026-12-23
+  - key: state:NY:afscme-council-66
+    name: Afscme Council 66
+    spellings:
+      - Afscme Council 66
+      - Afscme Council 66 Pac
+    decided_on: 2026-12-23
+  - key: state:NY:agents-advocacy-coalition
+    name: Agents Advocacy Coalition
+    spellings:
+      - Agents Advocacy Coalition
+      - Agents Advocacy Coalition PAC
+    decided_on: 2026-12-23
+  - key: state:NY:aia-nysapac
+    name: Aia Nysapac
+    spellings:
+      - Aia Nysapac
+    decided_on: 2026-12-23
+  - key: state:NY:altice-usa-new-york-pac
+    name: Altice USA New York PAC
+    spellings:
+      - Altice USA New York PAC
+      - Altice Usa Ny Pac
+      - Altice Usa New York
+    decided_on: 2026-12-23
+  - key: state:NY:andrew-cuomo-2018
+    name: Andrew Cuomo 2018
+    spellings:
+      - Andrew Cuomo 2018
+      - Andrew Cuomo 2018 Inc.
+    decided_on: 2026-12-23
+  - key: state:NY:anthem-health-pac
+    name: Anthem Health PAC
+    spellings:
+      - Anthem Health PAC
+      - Anthem Health
+    decided_on: 2026-12-23
+  - key: state:NY:asc-pac
+    name: ASC PAC
+    spellings:
+      - ASC PAC
+    decided_on: 2026-12-23
+  - key: state:NY:associated-general-contractors-of-nys-pac
+    name: Associated General Contractors Of Nys Pac
+    spellings:
+      - Associated General Contractors Of Nys Pac
+      - Associated General Contractors New York
+      - Associated General Contractors Of Nys
+      - Associated General Contractors Nys Pac
+      - Associated General Contractors Of Ny Pac
+      - Associated General Contractors New York State Pac
+      - Associated General Contractors
+    decided_on: 2026-12-23
+  - key: state:NY:association-of-municipal-employees-pac-inc
+    name: Association Of Municipal Employees Pac Inc
+    spellings:
+      - Association Of Municipal Employees Pac Inc
+      - Association Of Municipal Employees Pac
+      - Assoc. Of Municipal Employees Pac Inc.
+      - Assoc. Of Municipal Employees Pac
+      - Assoc Of Municipal Employees Pac
+      - Assn of Municipal Employees PAC Inc.
+      - Association Of Municipal Employees
+      - Assn Of Municipal Employees Pac
+      - Association Of Municipal Employees Pac Inc.
+      - Assoc of Municipal Employees PAC Inc
+      - Assoc Municipal Employees Pac Inc
+      - Assoc Of Municipal Employees Pac Inc.
+      - Association Of Municipal Employees Inc
+    decided_on: 2026-12-23
+  - key: state:NY:atandt-pac-new-york
+    name: At&T Pac - New York
+    spellings:
+      - At&T Pac - New York
+      - At&T Pac
+      - At&T Pac-New York
+      - AT&T PAC NEW YORK
+      - AT&T PAC- NEW YORK
+      - At&T Pac Ny
+      - At & T Pac - New York
+      - At & T Pac New York
+      - At&T Pac - Ny
+    decided_on: 2026-12-23
+  - key: state:NY:atu-new-york-cope-fund
+    name: Atu New York Cope Fund
+    spellings:
+      - Atu New York Cope Fund
+      - Atu Ny Cope Fund
+      - Atu Ny Cope Fund Pac
+      - ATU NY COPE
+      - Atu Cope Fund
+      - ATU COPE
+    decided_on: 2026-12-23
+  - key: state:NY:automobile-dealers-of-ny-pac
+    name: Automobile Dealers Of Ny Pac
+    spellings:
+      - Automobile Dealers Of Ny Pac
+      - Automobile Dealers of New York Political
+      - Automobile Dealers Of Ny
+      - Automobile Dealers of New York
+      - Automobile Dealers Of New York Pac
+      - Automobile Dealers PAC
+      - Automobile Dealers PAC NY
+    decided_on: 2026-12-23
+  - key: state:NY:avangrid-new-york-pac
+    name: Avangrid New York PAC
+    spellings:
+      - Avangrid New York PAC
+      - Avangrid NY PAC
+      - Avangrid PAC
+    decided_on: 2026-12-23
+  - key: state:NY:barclay-damon-llp
+    name: Barclay Damon Llp
+    spellings:
+      - Barclay Damon Llp
+      - Barclay Damon
+      - Barclay & Damon Llp
+      - Barclay And Damon Llp
+    decided_on: 2026-12-23
+  - key: state:NY:bieca-inc
+    name: BIECA INC
+    spellings:
+      - BIECA INC
+      - BIECA PAC INC
+      - bieca pac
+      - Bieca PAC INC.
+      - BIECA
+    decided_on: 2026-12-23
+  - key: state:NY:boilermakers-local-no-5-pac
+    name: Boilermakers Local No 5 - Pac
+    spellings:
+      - Boilermakers Local No 5 - Pac
+      - Boilermakers Local No 5 Pac
+      - Boilermakers Local No. 5
+      - Boilermakers Local No. 5 Pac
+      - Boilermakers Local No 5-Pac
+    decided_on: 2026-12-23
+  - key: state:NY:bricklayers-and-allied-craftworkers
+    name: Bricklayers & Allied Craftworkers
+    spellings:
+      - Bricklayers & Allied Craftworkers
+      - Bricklayers and Allied Craftworkers PAC
+      - Bricklayers & Allied Craftworkers Pac
+      - Bricklayers And Allied Craftworkers
+      - Bricklayers % Allied Craftworkers
+    decided_on: 2026-12-23
+  - key: state:NY:btea-pac
+    name: BTEA PAC
+    spellings:
+      - BTEA PAC
+      - Btea Political Action Committee Inc.
+      - Btea Political Action Committee Inc
+      - BTEA
+      - BTEA PAC INC
+    decided_on: 2026-12-23
+  - key: state:NY:bw-pac
+    name: Bw Pac
+    spellings:
+      - Bw Pac
+      - Bw
+    decided_on: 2026-12-23
+  - key: state:NY:caipa-pac
+    name: CAIPA PAC
+    spellings:
+      - CAIPA PAC
+      - CAIPA
+    decided_on: 2026-12-23
+  - key: state:NY:capital-region-business-pac
+    name: Capital Region Business Pac
+    spellings:
+      - Capital Region Business Pac
+    decided_on: 2026-12-23
+  - key: state:NY:chain-pharmacy-association-pac
+    name: Chain Pharmacy Association Pac
+    spellings:
+      - Chain Pharmacy Association Pac
+      - Chain Pharmacy Assoc PAC
+      - Chain Pharmacy Assn Pac
+      - CHAIN PHARMACY ASSOCIATION
+      - Chain Pharmacy Assoc. PAC
+      - Chain Pharmacy Assn.
+    decided_on: 2026-12-23
+  - key: state:NY:charter-communications-pac
+    name: Charter Communications Pac
+    spellings:
+      - Charter Communications Pac
+      - Charter Communications Political Action Committee
+      - Charter Communications
+      - Charter Communications Political Action
+    decided_on: 2026-12-23
+  - key: state:NY:cigna-pac
+    name: Cigna PAC
+    spellings:
+      - Cigna PAC
+      - CIGNA CORP PAC
+      - Cigna Corporation PAC
+      - CIGNA Corp PAC NY
+    decided_on: 2026-12-23
+  - key: state:NY:committee-for-action-for-a-responsible-e
+    name: Committee for Action for a Responsible E
+    spellings:
+      - Committee for Action for a Responsible E
+    decided_on: 2026-12-23
+  - key: state:NY:committee-for-medical-eye-care
+    name: Committee For Medical Eye Care
+    spellings:
+      - Committee For Medical Eye Care
+      - Committee For Medical Eye Care Pac
+    decided_on: 2026-12-23
+  - key: state:NY:common-ground-hudson-valley-pac
+    name: Common Ground Hudson Valley PAC
+    spellings:
+      - Common Ground Hudson Valley PAC
+      - COMMON GROUND OF THE HUDSON VALLEY
+    decided_on: 2026-12-23
+  - key: state:NY:construction-industry-council-nys-pac
+    name: Construction Industry Council NYS PAC
+    spellings:
+      - Construction Industry Council NYS PAC
+      - Construction Industry Council PAC
+      - Construction Industry Council of NYS PAC
+      - Construction Industry Council
+    decided_on: 2026-12-23
+  - key: state:NY:cordo-and-company-llc-pac
+    name: Cordo & Company Llc Pac
+    spellings:
+      - Cordo & Company Llc Pac
+      - Cordo & Company Pac
+      - Cordo & Co. LLC
+      - Cordo & Company LLC
+      - Cordo and Company LLC PAC
+      - Cordo and Co LLC  PAC
+      - Cordo & Co LLC PAC
+      - Cordo & Company
+      - Cordo & Co. Llc Pac
+      - Cordo and Company PAC
+      - CORDO & CO PAC
+    decided_on: 2026-12-23
+  - key: state:NY:correction-officers-benevolent-assoc
+    name: Correction Officers Benevolent Assoc
+    spellings:
+      - Correction Officers Benevolent Assoc
+      - Correction Officers Benevolent Assoc. Pac
+      - Correction Officers Benevolent Assoc Pac
+      - Correction Officers' Benevolent Assn Pac
+      - Correction Officers Benevolent Assn Pac
+      - Correction Officers Benevolent Assn. PAC
+      - Correction Officers Benevolent Assn
+      - Correction Officers' Benevolent Assoc
+      - Correction Officers' Benevolent Assn
+      - Correction Officers Benevolent Assoc.
+      - Correction Officers Benevolent Association
+      - Correction Officers' Benevolent Assn.
+      - Correction Officers' Benevolent Association
+      - Correction Officers Benevolent Assn.
+      - Correction Officers Benevolent Assoc - Pac
+      - Correction Officers Benevolent Association Pac
+      - Correction Officers' Benevolent Assoc. Pac
+      - Correction Officers? Benevolent Association Pac
+      - Correction Officers' Benevolent Assoc.
+    decided_on: 2026-12-23
+  - key: state:NY:council-of-school-supervisors-and-administrators
+    name: Council Of School Supervisors And Administrators
+    spellings:
+      - Council Of School Supervisors And Administrators
+      - Council Of School Supervisors & Administrators Pac
+      - Council Of School Supervisors And Administrators (
+      - Council Of School Supervisors & Administrators
+      - Council Of School Supervisors/Administrators Pac
+    decided_on: 2026-12-23
+  - key: state:NY:courage-to-change
+    name: Courage To Change
+    spellings:
+      - Courage To Change
+    decided_on: 2026-12-23
+  - key: state:NY:cozen-o-connor-pac
+    name: Cozen O'Connor Pac
+    spellings:
+      - Cozen O'Connor Pac
+      - Cozen O'Connor
+      - Cozen O'Connor Political Action Committee
+      - Cozen O'Connor Political Action Cmte
+      - Cozen O' Connor Pac
+    decided_on: 2026-12-23
+  - key: state:NY:csa-cope-pac-fund
+    name: CSA COPE PAC Fund
+    spellings:
+      - CSA COPE PAC Fund
+      - CSA COPE PAC
+      - CSA COPE
+    decided_on: 2026-12-23
+  - key: state:NY:cse-political-action-fund
+    name: Cse Political Action Fund
+    spellings:
+      - Cse Political Action Fund
+      - Cse Pac
+      - Cse Political Fund
+      - Cse Pac Fund
+      - cse action fund
+      - Cse Political Action Fund Pac
+    decided_on: 2026-12-23
+  - key: state:NY:cwa-district-1-pac
+    name: Cwa District 1 Pac
+    spellings:
+      - Cwa District 1 Pac
+      - Cwa District 1
+      - 'Cwa District #1 Pac'
+    decided_on: 2026-12-23
+  - key: state:NY:cwa-district-one-pac
+    name: Cwa District One Pac
+    spellings:
+      - Cwa District One Pac
+      - CWA District One
+      - Cwa District Pac One
+    decided_on: 2026-12-23
+  - key: state:NY:cwa-local-1180
+    name: Cwa Local 1180
+    spellings:
+      - Cwa Local 1180
+    decided_on: 2026-12-23
+  - key: state:NY:davidoff-hutcher-and-citron-llp
+    name: Davidoff Hutcher & Citron Llp
+    spellings:
+      - Davidoff Hutcher & Citron Llp
+      - Davidoff Hutcher And Citron Llp
+      - Davidoff Hutcher & Citron
+      - Davidoff Hutcher Citron LLP
+      - Davidoff Hutcher and Citron
+    decided_on: 2026-12-23
+  - key: state:NY:dc-37-pac
+    name: Dc 37 Pac
+    spellings:
+      - Dc 37 Pac
+      - DC 37
+      - DC 37 Political Action Committee
+    decided_on: 2026-12-23
+  - key: state:NY:deloitte-services-lp
+    name: Deloitte Services Lp
+    spellings:
+      - Deloitte Services Lp
+      - DELOITTE SERVICES
+      - Deloitte Services Llp
+    decided_on: 2026-12-23
+  - key: state:NY:democratic-legislative-campaign-committee
+    name: Democratic Legislative Campaign Committee
+    spellings:
+      - Democratic Legislative Campaign Committee
+    decided_on: 2026-12-23
+  - key: state:NY:democrats-for-education-reform
+    name: Democrats For Education Reform
+    spellings:
+      - Democrats For Education Reform
+      - Democrats for Education Reform-NYS
+      - Democrats for Education Reform NY PAC
+    decided_on: 2026-12-23
+  - key: state:NY:district-council-37-pac
+    name: District Council 37 PAC
+    spellings:
+      - District Council 37 PAC
+      - District Council 37
+      - District Council 37 Political Action Committee
+      - District Council 37 - Pac
+    decided_on: 2026-12-23
+  - key: state:NY:doctors-council-seiu-cope
+    name: Doctors Council Seiu Cope
+    spellings:
+      - Doctors Council Seiu Cope
+      - Doctors' Council SEIU Cope PAC
+    decided_on: 2026-12-23
+  - key: state:NY:drive-committee
+    name: Drive Committee
+    spellings:
+      - Drive Committee
+      - Drive Political Action Committee
+      - Drive Committee PAC
+    decided_on: 2026-12-23
+  - key: state:NY:eli-lilly-and-company-pac
+    name: Eli Lilly And Company Pac
+    spellings:
+      - Eli Lilly And Company Pac
+      - Eli Lilly & Co. PAC
+      - Eli Lilly And Company Political Action Committee
+      - Eli Lilly & Co PAC
+      - Eli Lilly and Company
+      - Eli Lilly & Company PAC
+      - Eli Lilly and Co PAC
+      - Eli Lilly And Co. Pac
+      - Eli Lilly Company PAC
+      - Eli Lilly Pac
+    decided_on: 2026-12-23
+  - key: state:NY:empire-dental-pac
+    name: Empire Dental Pac
+    spellings:
+      - Empire Dental Pac
+      - Empire Dental Political Action Committee
+      - Empire Dental
+    decided_on: 2026-12-23
+  - key: state:NY:empire-health-pac
+    name: Empire Health Pac
+    spellings:
+      - Empire Health Pac
+      - Empire Health
+    decided_on: 2026-12-23
+  - key: state:NY:empire-state-abc-pac
+    name: Empire State Abc Pac
+    spellings:
+      - Empire State Abc Pac
+      - Empire State Abc
+      - Empire State Abc Political Action Committee
+    decided_on: 2026-12-23
+  - key: state:NY:enterprise-holdings-inc-pac
+    name: Enterprise Holdings Inc Pac
+    spellings:
+      - Enterprise Holdings Inc Pac
+      - Enterprise Holdings Pac
+      - Enterprise Holdings Inc.New York Political Action
+      - Enterprise Holdings Inc. New York PAC
+      - Enterprise Holdings Inc Ny Pac
+      - Enterprise Holdings Ny Pac
+      - Enterprise Holdings
+      - Enterprise Holdings Inc
+      - Enterprise Holdings Inc.
+      - Enterprise Holdings Inc. Ny Pac
+    decided_on: 2026-12-23
+  - key: state:NY:fair-just-and-safe-ny-pac
+    name: Fair Just And Safe Ny Pac
+    spellings:
+      - Fair Just And Safe Ny Pac
+      - Fair Just And Safe Ny
+      - Fair Just And Safe Pac
+      - Fair Just & Safe Ny Pac
+      - Fair and Just Safe NY PAC
+      - Fair Just & Safe PAC
+      - Fair Just and Safe
+    decided_on: 2026-12-23
+  - key: state:NY:farrell-fritz-pac
+    name: Farrell Fritz Pac
+    spellings:
+      - Farrell Fritz Pac
+      - Farrell Fritz Political Action Committee
+    decided_on: 2026-12-23
+  - key: state:NY:featherstonhaugh-wiley-and-clyne-llp
+    name: Featherstonhaugh Wiley & Clyne Llp
+    spellings:
+      - Featherstonhaugh Wiley & Clyne Llp
+      - Featherstonhaugh Wiley & Clyne
+      - Featherstonhaugh Wiley & Clyne. Llp
+      - Featherstonhaugh Wiley And Clyne
+      - Featherstonhaugh Wiley Clyne LLP
+    decided_on: 2026-12-23
+  - key: state:NY:foster-care-champions-new-york
+    name: Foster Care Champions New York
+    spellings:
+      - Foster Care Champions New York
+      - Foster Care Champions NY
+      - Foster Care Champions of New York
+      - Foster Care Champions - New York
+    decided_on: 2026-12-23
+  - key: state:NY:friends-of-andrea-stewart-cousins
+    name: Friends Of Andrea Stewart-Cousins
+    spellings:
+      - Friends Of Andrea Stewart-Cousins
+      - Friends Of Andrea Stewart Cousins
+    decided_on: 2026-12-23
+  - key: state:NY:friends-of-del-lago-pac
+    name: Friends Of Del Lago Pac
+    spellings:
+      - Friends Of Del Lago Pac
+    decided_on: 2026-12-23
+  - key: state:NY:friends-of-joe-griffo
+    name: Friends Of Joe Griffo
+    spellings:
+      - Friends Of Joe Griffo
+    decided_on: 2026-12-23
+  - key: state:NY:friends-of-mike-gianaris
+    name: Friends Of Mike Gianaris
+    spellings:
+      - Friends Of Mike Gianaris
+    decided_on: 2026-12-23
+  - key: state:NY:future-ny
+    name: Future NY
+    spellings:
+      - Future NY
+      - Future Ny Pac
+      - Future New York
+      - Future New York PaC
+    decided_on: 2026-12-23
+  - key: state:NY:gai-pac
+    name: Gai Pac
+    spellings:
+      - Gai Pac
+      - GAI Political Action Committee
+    decided_on: 2026-12-23
+  - key: state:NY:general-motors-company-pac
+    name: General Motors Company Pac
+    spellings:
+      - General Motors Company Pac
+      - General Motors PAC
+      - GENERAL MOTORS CO PAC
+      - General Motors Company PAC New York
+      - General Motors Company Pac Ny
+      - General Motors PAC - NY
+      - General Motors Company
+      - General Motors Company Political Action
+      - General Motors Pac - New York
+      - General Motors Company Pac-New York
+    decided_on: 2026-12-23
+  - key: state:NY:great-public-schools-pac
+    name: Great Public Schools Pac
+    spellings:
+      - Great Public Schools Pac
+      - Great Public Schools Political
+    decided_on: 2026-12-23
+  - key: state:NY:greater-auto-dealers-assoc-pac
+    name: Greater Auto Dealers Assoc Pac
+    spellings:
+      - Greater Auto Dealers Assoc Pac
+      - Greater New York Auto Dealers Assoc. PAC
+      - Greater Ny Auto Dealers Assoc Inc Pac
+      - Greater Ny Auto Dealers Assoc. Inc. Pac
+      - Greater New York Auto Dealers Assoc Pac
+      - Greater Ny Auto Dealers Assoc. Inc.
+      - Greater Ny Auto Dealers Assn Political Action Fund
+      - Greater New York Auto Dealers Assoc. Inc.
+      - Greater Ny Auto Dealers Assoc Inc. Pac
+      - Greater Ny Auto Dealers Assoc Pac
+      - Greater Ny Auto Dealers Association
+      - Greater New York Auto Dealers Assoc Inc
+      - Greater Ny Auto Dealers Assoc. Inc
+      - Greater New York Auto Dealers Assoc.
+      - Greater Ny Auto Dealers Assoc
+      - Greater Ny Auto Dealers Assoc - Pac
+      - Greater New York Auto Dealers Assoc. Inc
+      - Greater Ny Auto Dealers Assoc Inc
+      - Greater Ny Auto Dealers Assoc. Pac
+      - Greater New York Auto Dealers Assoc. Inc. Pac
+      - Greater New York Auto Dealers Assoc
+      - Greater NY Auto Dealers Assn Inc.
+      - Greater NY Auto Dealers Assn.  Inc. Pac
+      - Greater New York Auto Dealers Assoc. Inc Pac
+      - Greater Ny Auto Dealers Assoc Inc.
+      - Greater Ny Auto Dealers Assoc. Inc Pac
+      - Greater Ny Auto Dealers Association Inc
+      - GREATER NY AUTO DEALERS ASSOC.
+      - Greater New York Auto Dealers Assn.  Inc. Pac
+      - Greater New York Auto Dealers Association Inc
+      - Greater New York Auto Dealers Association Pac
+      - Greater Ny Auto Dealers Assn Pac
+      - Greater New York Auto Dealers Association Inc.
+    decided_on: 2026-12-23
+  - key: state:NY:greenberg-traurig-p-a-pac
+    name: Greenberg Traurig P.A. Pac
+    spellings:
+      - Greenberg Traurig P.A. Pac
+      - Greenberg Traurig P.A Pac
+      - Greenberg Traurig P.A.
+      - Greenberg Traurig P.A. Political Action
+      - Greenberg Traurig P.A. Political Action Committee
+      - Greenberg Traurig P.A Political Action
+    decided_on: 2026-12-23
+  - key: state:NY:greenberg-traurig-pa-pac
+    name: Greenberg Traurig Pa Pac
+    spellings:
+      - Greenberg Traurig Pa Pac
+      - Greenberg Traurig PA
+    decided_on: 2026-12-23
+  - key: state:NY:greenberg-traurig-pac
+    name: Greenberg Traurig Pac
+    spellings:
+      - Greenberg Traurig Pac
+      - Greenberg Traurig LLP PAC
+      - Greenberg Traurig
+      - Greenberg Traurig LLP
+    decided_on: 2026-12-23
+  - key: state:NY:hanys-pac
+    name: Hanys Pac
+    spellings:
+      - Hanys Pac
+      - Hanys
+    decided_on: 2026-12-23
+  - key: state:NY:harter-secrest-and-emery-llp
+    name: Harter Secrest & Emery Llp
+    spellings:
+      - Harter Secrest & Emery Llp
+      - Harter Secrest & Emery
+      - Harter Secrest And Emery
+      - Harter Secrest and Emery LLP
+      - Harter Secrest Emery Llp
+      - Harter Secrest & Emery PAC
+      - Harter Secrest Emery
+      - Harter Secrest % Emery Llp
+    decided_on: 2026-12-23
+  - key: state:NY:hindu-american-pac-of-ny
+    name: Hindu American PAC of NY
+    spellings:
+      - Hindu American PAC of NY
+      - Hindu American Political Action of NY
+      - Hindu American PAC
+    decided_on: 2026-12-23
+  - key: state:NY:i-b-e-w-new-york-pac
+    name: I.B.E.W. New York Pac
+    spellings:
+      - I.B.E.W. New York Pac
+      - I.B.E.W New York Pac
+      - I.B.E.W. New York - Pac
+      - i.b.e.w. NY Pac
+      - I B E W New York
+      - I.B.E.W. NEW YORK
+      - I.B.E.W.
+      - I.B.E.W. Pac
+    decided_on: 2026-12-23
+  - key: state:NY:iaff-firepac-new-york
+    name: Iaff Firepac New York
+    spellings:
+      - Iaff Firepac New York
+      - Iaff Firepac
+      - Iaff Firepac Ny
+    decided_on: 2026-12-23
+  - key: state:NY:ibew-local-363-pac
+    name: Ibew Local 363 Pac
+    spellings:
+      - Ibew Local 363 Pac
+      - Ibew Local 363
+      - Ibew Local 363-Political Action
+      - Ibew Local 363 - Political Action
+      - Ibew Local 363 Political Action
+      - Ibew Local 363 Political Action Committee
+    decided_on: 2026-12-23
+  - key: state:NY:ibew-new-york-pac
+    name: Ibew New York Pac
+    spellings:
+      - Ibew New York Pac
+      - Ibew Ny Pac
+      - Ibew Ny
+      - Ibew New York
+      - IBEW NY-PAC
+      - IBEW New York (PAC)
+      - IBEW of NY PAC
+      - Ibew Pac
+      - Ibew - Pac
+      - Ibew
+      - Ibew New York - Pac
+    decided_on: 2026-12-23
+  - key: state:NY:ibt-joint-council-no-16-pac
+    name: Ibt Joint Council No 16 Pac
+    spellings:
+      - Ibt Joint Council No 16 Pac
+      - Ibt Joint Council No. 16 Pac
+      - IBT Joint Council NO 16 - PAC
+    decided_on: 2026-12-23
+  - key: state:NY:independent-agents-pac
+    name: Independent Agents Pac
+    spellings:
+      - Independent Agents Pac
+      - independent agents political action
+      - Independent Agents Political Action Committee
+      - Independent Agents
+      - Independent Agents Political Action Co
+    decided_on: 2026-12-23
+  - key: state:NY:independent-power-producers-of-ny
+    name: Independent Power Producers Of Ny
+    spellings:
+      - Independent Power Producers Of Ny
+      - Independent Power Producers of NY Inc.
+      - Independent Power Producers Of Ny Inc. Pac
+      - Independent Power Producers of New York
+      - Independent Power Producers Of New York Inc. Pac
+      - Independent Power Producers Of New York Pac
+      - Independent Power Producers of NY  Pac
+      - Independent Power Producers of NY (PAC)
+      - Independent Power Producers Of New York Inc.
+      - Independent Power Producers NY PAC
+      - Independent Power Producers of NY INC
+      - Independent Power Producers Of New York Inc
+    decided_on: 2026-12-23
+  - key: state:NY:international-brotherhood-of-teamsters-l
+    name: International Brotherhood of Teamsters L
+    spellings:
+      - International Brotherhood of Teamsters L
+    decided_on: 2026-12-23
+  - key: state:NY:international-brotherhood-of-teamsters-union-local
+    name: International Brotherhood Of Teamsters Union Local
+    spellings:
+      - International Brotherhood Of Teamsters Union Local
+    decided_on: 2026-12-23
+  - key: state:NY:international-union-operating-engineers
+    name: International Union Operating Engineers
+    spellings:
+      - International Union Operating Engineers
+      - International Union Of Operating Engineers
+      - International Union Of Operating Engineers - Pac
+      - International Union Of Operating Engineers Pac
+    decided_on: 2026-12-23
+  - key: state:NY:ippny-pac
+    name: IPPNY PAC
+    spellings:
+      - IPPNY PAC
+      - Ippny-Pac
+      - Ippny - Pac
+      - Ippny- Pac
+      - IPPNY
+    decided_on: 2026-12-23
+  - key: state:NY:iuoe-local-158-vpaf-state-and-local
+    name: Iuoe Local 158 Vpaf State & Local
+    spellings:
+      - Iuoe Local 158 Vpaf State & Local
+      - Iuoe Local 158 Vpaf State And Local
+    decided_on: 2026-12-23
+  - key: state:NY:iuoe-local-30-state-pac
+    name: IUOE Local 30 State PAC
+    spellings:
+      - IUOE Local 30 State PAC
+      - Iuoe Local 30
+      - IUOE Local 30 PAC
+    decided_on: 2026-12-23
+  - key: state:NY:iupat
+    name: Iupat
+    spellings:
+      - Iupat
+      - Iupat Pac
+      - Iupat Political Action Committee
+    decided_on: 2026-12-23
+  - key: state:NY:j-y-trans-pac
+    name: J.Y. Trans Pac
+    spellings:
+      - J.Y. Trans Pac
+      - J. Y. Trans Pac
+      - J.Y. Trans
+      - J Y Trans Pac
+      - J.Y.Trans Pac
+    decided_on: 2026-12-23
+  - key: state:NY:jeffries-for-congress
+    name: Jeffries for Congress
+    spellings:
+      - Jeffries for Congress
+    decided_on: 2026-12-23
+  - key: state:NY:jp-morgan-chase-and-co-pac
+    name: Jp Morgan Chase & Co Pac
+    spellings:
+      - Jp Morgan Chase & Co Pac
+      - Jp Morgan Chase & Co. Pac
+      - JP Morgan Chase
+      - Jp Morgan Chase Pac
+      - JP Morgan Chase and Co PAC
+      - JP Morgan Chase & Co.
+      - Jp Morgan Chase & Co
+      - JP Morgan Chase and Co. PAC
+    decided_on: 2026-12-23
+  - key: state:NY:jy-trans-pac
+    name: Jy Trans Pac
+    spellings:
+      - Jy Trans Pac
+      - JY Trans
+    decided_on: 2026-12-23
+  - key: state:NY:kennedy-for-senate
+    name: Kennedy For Senate
+    spellings:
+      - Kennedy For Senate
+    decided_on: 2026-12-23
+  - key: state:NY:kpmg-llp
+    name: Kpmg Llp
+    spellings:
+      - Kpmg Llp
+      - Kpmg
+      - KPMG LP
+    decided_on: 2026-12-23
+  - key: state:NY:laborers-local-17-pac
+    name: Laborers Local 17 Pac
+    spellings:
+      - Laborers Local 17 Pac
+      - LABORERS LOCAL 17
+      - Laborers Local 17 Political Action Committee
+      - Laborers Local 17 - PAC
+    decided_on: 2026-12-23
+  - key: state:NY:laborers-local-60-pac-fund
+    name: Laborers Local 60 Pac Fund
+    spellings:
+      - Laborers Local 60 Pac Fund
+      - Laborers Local 60 PAC
+    decided_on: 2026-12-23
+  - key: state:NY:laborers-local-no-754
+    name: Laborers Local No 754
+    spellings:
+      - Laborers Local No 754
+      - Laborers Local No. 754
+      - Laborers LOCAL NO 754 PAC
+    decided_on: 2026-12-23
+  - key: state:NY:latimer-for-westchester
+    name: Latimer For Westchester
+    spellings:
+      - Latimer For Westchester
+    decided_on: 2026-12-23
+  - key: state:NY:law-pac-of-new-york
+    name: Law Pac Of New York
+    spellings:
+      - Law Pac Of New York
+      - Law pac
+      - Law Pac Of Ny
+    decided_on: 2026-12-23
+  - key: state:NY:lawpac-of-new-york
+    name: Lawpac Of New York
+    spellings:
+      - Lawpac Of New York
+      - Lawpac Of Ny
+      - Lawpac
+      - Lawpac New York
+    decided_on: 2026-12-23
+  - key: state:NY:local-6-committee-on-political-education
+    name: Local 6 Committee On Political Education
+    spellings:
+      - Local 6 Committee On Political Education
+      - Local 6 Committee On Political Education Pac
+    decided_on: 2026-12-23
+  - key: state:NY:local-891-iuoe-state-epec
+    name: Local 891 Iuoe State Epec
+    spellings:
+      - Local 891 Iuoe State Epec
+      - Local 891 IUOE EPEC
+    decided_on: 2026-12-23
+  - key: state:NY:local-94-94a-94b-iuoe-pac
+    name: Local 94-94a-94b Iuoe Pac
+    spellings:
+      - Local 94-94a-94b Iuoe Pac
+      - Local 94-94a+94b Iuoe Pac
+      - Local 94 94A-94B IUOE PAC
+    decided_on: 2026-12-23
+  - key: state:NY:local-union-43-ibew
+    name: Local Union 43 Ibew
+    spellings:
+      - Local Union 43 Ibew
+    decided_on: 2026-12-23
+  - key: state:NY:local-union-no-373-u-a
+    name: Local Union No. 373 U.A.
+    spellings:
+      - Local Union No. 373 U.A.
+      - Local Union No. 373 U.A.Political Action
+      - Local Union No. 373 U.A. PAC
+      - Local Union No 373 U.A. Pac
+      - Local Union No 373 U.A - PAC
+    decided_on: 2026-12-23
+  - key: state:NY:long-island-builders-pac
+    name: Long Island Builders Pac
+    spellings:
+      - Long Island Builders Pac
+      - Long Island Builders
+    decided_on: 2026-12-23
+  - key: state:NY:malkin-and-ross-pac
+    name: Malkin & Ross Pac
+    spellings:
+      - Malkin & Ross Pac
+      - Malkin & Ross
+      - Malkin And Ross Pac
+      - Malkin And Ross
+    decided_on: 2026-12-23
+  - key: state:NY:manatt-phelps-and-phillips-llp
+    name: Manatt Phelps & Phillips Llp
+    spellings:
+      - Manatt Phelps & Phillips Llp
+      - Manatt Phelps and Phillips LLP
+      - Manatt Phelps & Phillips
+      - Manatt Phelps Phillips LLP
+      - Manatt Phelps And Phillips
+      - Manatt Phelps & Phillips LLP.
+      - Manatt Phelps & Phillips PAC
+    decided_on: 2026-12-23
+  - key: state:NY:manhattan-beer-distributors-llc-nys-pac
+    name: Manhattan Beer Distributors Llc Nys Pac
+    spellings:
+      - Manhattan Beer Distributors Llc Nys Pac
+      - Manhattan Beer Distributors Llc
+      - Manhattan Beer Distributors PAC
+      - Manhattan Beer Distributors Nys Pac
+      - Manhattan Beer Distributors
+      - Manhattan Beer Distributors LLC PAC
+    decided_on: 2026-12-23
+  - key: state:NY:mason-tenders-district-council
+    name: Mason Tenders District Council
+    spellings:
+      - Mason Tenders District Council
+      - Mason Tenders District Council Pac
+      - Mason Tenders District Council ..PAC
+      - Mason Tenders District Council Of Ny Pac
+      - Mason Tenders District Council - Pac
+      - Mason Tenders District Council NY
+      - Mason Tenders' District Council Pac
+      - Mason Tenders District Council Ny Pac
+      - Mason Tenders District Council Of New York Pac
+    decided_on: 2026-12-23
+  - key: state:NY:mason-tenders-district-council-of-greater-ny-pac
+    name: Mason Tenders District Council Of Greater Ny Pac
+    spellings:
+      - Mason Tenders District Council Of Greater Ny Pac
+      - Mason Tenders District Council Of Greater Ny
+      - Mason Tenders District Council Pac Of Greater Ny &
+      - Mason Tenders District Council Greater Ny Pac
+      - Mason Tenders District Council Of Greater Ny - Pac
+      - Mason Tenders District Council Of Greater New York
+    decided_on: 2026-12-23
+  - key: state:NY:medical-society-of-the-state-of-new-york
+    name: Medical Society of the State of New York
+    spellings:
+      - Medical Society of the State of New York
+      - Medical Society Of The State Of Ny Pac
+      - Medical Society Of The State Of Ny
+      - Medical Society Of New York Pac
+      - Medical Society Of The State Of New York Pac
+      - Medical Society of NY
+      - Medical Society Of Nys
+      - Medical Society Of Ny Pac
+      - Medical Society Of Nys Pac
+      - Medical Society For State Of Ny
+      - Medical Society Of State Ny Pac
+      - Medical Society Of The State New York Pac
+      - Medical Society Of State Of Ny
+      - Medical Society Of State Of Ny Pac
+      - NYS Medical Society
+    decided_on: 2026-12-23
+  - key: state:NY:merck-new-york-state-pac
+    name: Merck New York State Pac
+    spellings:
+      - Merck New York State Pac
+      - Merck Nys Pac
+      - Merck New York State Political Action Co
+      - Merck NYS
+      - Merck New York State Political Action Committee
+      - Merck & Co Inc-Pac
+      - Merck New York State
+      - Merck NY State PAC
+      - MERCK NY STATE POLITICAL ACTION
+      - Merck Ny Pac
+      - Merck Ny State Political Action Committee
+      - Merck Nys Political Action Committee
+    decided_on: 2026-12-23
+  - key: state:NY:metropolitan-package-store-association
+    name: Metropolitan Package Store Association
+    spellings:
+      - Metropolitan Package Store Association
+      - Metropolitan Package Store Assoc PAC
+      - Metropolitan Package Store Assn PAC
+      - Metropolitan Package Store Assoc. PAC
+      - Metropolitan Package Store Association Pac
+      - Metropolitan Package Store Assoc
+      - Metropolitan Package Store Assoc.
+    decided_on: 2026-12-23
+  - key: state:NY:miller-and-caggiano-llp
+    name: Miller & Caggiano Llp
+    spellings:
+      - Miller & Caggiano Llp
+      - Miller & Caggiano
+      - MILLER CAGGIANO
+      - Miller and Caggiano LLP
+    decided_on: 2026-12-23
+  - key: state:NY:molina-healthcare-of-ny
+    name: Molina Healthcare of NY
+    spellings:
+      - Molina Healthcare of NY
+      - MOLINA HEALTHCARE INC NEW YORK PAC
+      - Molina Healthcare Inc
+      - Molina Healthcare Inc.
+      - Molina Healthcare Inc. NY PAC
+      - Molina Healthcare PAC
+      - Molina Healthcare Inc NY PAC
+      - Molina Healthcare Inc. New York PAC
+      - Molina Healthcare
+      - Molina Healthcare Inc - New York PAC
+      - Molina Healthcare Inc PAC
+      - Molina Healthcare New York PAC
+      - Molina Healthcare of New York Inc.
+    decided_on: 2026-12-23
+  - key: state:NY:montefiore-pac
+    name: Montefiore PAC
+    spellings:
+      - Montefiore PAC
+      - Montefiore PAC Inc.
+      - Montefiore Inc.
+      - Montefiore PAC Inc
+    decided_on: 2026-12-23
+  - key: state:NY:nasrcc
+    name: NASRCC
+    spellings:
+      - NASRCC
+      - NASRCC NYS PAC
+      - nasrcc pac
+      - Nasrcc PAC NYS PAC
+      - NASRCC-NYS PAC
+    decided_on: 2026-12-23
+  - key: state:NY:nasrcc-political-education-committee
+    name: NASRCC Political Education Committee
+    spellings:
+      - NASRCC Political Education Committee
+      - NASRCC Political Education Committee-NYS
+      - NASRCC Political Education Committee NYS
+      - NASRCC Political Education Committee PAC
+      - NASRCC Political Education PAC
+      - NASRCC POLITICAL EDUCATION
+      - NASRCC Political Education Cmte
+    decided_on: 2026-12-23
+  - key: state:NY:nasrcc-political-education-committee-n
+    name: NASRCC Political Education Committee - N
+    spellings:
+      - NASRCC Political Education Committee - N
+      - NASRCC Political Education Committee  N
+    decided_on: 2026-12-23
+  - key: state:NY:nassau-county-correction-officers
+    name: Nassau County Correction Officers
+    spellings:
+      - Nassau County Correction Officers
+      - Nassau County Correction Officers Pac
+      - Nassau County Correction Officers Pac Inc
+      - Nassau County Correction OFFICERS PAC.
+    decided_on: 2026-12-23
+  - key: state:NY:nassau-county-detectives-association
+    name: Nassau County Detectives Association
+    spellings:
+      - Nassau County Detectives Association
+      - Nassau County Detectives Assoc
+      - Nassau County Detectives Assoc.
+      - Nassau County Detectives Association Pac
+      - Nassau County Detectives Assoc. PAC
+      - Nassau County Detectives Assoc PAC
+      - Nassau County Detectives Assn
+    decided_on: 2026-12-23
+  - key: state:NY:nassau-county-pba-pac
+    name: Nassau County Pba Pac
+    spellings:
+      - Nassau County Pba Pac
+      - Nassau County Pba
+    decided_on: 2026-12-23
+  - key: state:NY:nassau-county-police-benevolent-assoc
+    name: Nassau County Police Benevolent Assoc
+    spellings:
+      - Nassau County Police Benevolent Assoc
+      - Nassau County Police Benevolent Assoc. Pac
+      - Nassau County Police Benevolent Assn Pac
+      - Nassau County Police Benevolent Assoc Pac
+      - Nassau County Police Benevolent Assoc.
+      - Nassau County Police Benevolent Assn
+      - Nassau County Police Benevolent Association Pac
+    decided_on: 2026-12-23
+  - key: state:NY:national-fuel-gas-new-york-pac
+    name: National Fuel Gas New York PAC
+    spellings:
+      - National Fuel Gas New York PAC
+      - National Fuel Gas Ny Pac
+      - National Fuel Gas Pac
+    decided_on: 2026-12-23
+  - key: state:NY:national-grid-voluntary-ny-pac
+    name: National Grid Voluntary NY PAC
+    spellings:
+      - National Grid Voluntary NY PAC
+      - National Grid Voluntary Nys Pac
+      - National Grid Voluntary New York PAC
+      - National Grid Voluntary New York State Pac
+      - National Grid Voluntary NY
+      - National Grid Voluntary New York
+      - National Grid Voluntary Ny State Pac
+    decided_on: 2026-12-23
+  - key: state:NY:neighborhood-preservation-pac
+    name: Neighborhood Preservation Pac
+    spellings:
+      - Neighborhood Preservation Pac
+      - Neighborhood Preservation
+      - The Neighborhood Preservation PAC
+      - Neighborhood Preservation Fund
+    decided_on: 2026-12-23
+  - key: state:NY:nercc-political-education-committee-nys-pac
+    name: Nercc Political Education Committee-Nys Pac
+    spellings:
+      - Nercc Political Education Committee-Nys Pac
+      - Nercc Political Education Committee Nys Pac
+      - NERCC Political Education Committee NYS
+      - Nercc Political Education Committee
+      - Nercc Political Education Committee - Nys Pac
+      - NERCC Political Education Committee-NYS
+    decided_on: 2026-12-23
+  - key: state:NY:new-york-apartment-association-pac
+    name: New York Apartment Association PAC
+    spellings:
+      - New York Apartment Association PAC
+      - NY Apartment Assoc PAC
+      - NY Apartment Association PAC
+      - New York Apartment Association
+      - NY Apartment Assoc. PAC
+      - New York Apartment Assoc. PAC
+    decided_on: 2026-12-23
+  - key: state:NY:new-york-bankers-pac
+    name: New York Bankers Pac
+    spellings:
+      - New York Bankers Pac
+      - Ny Bankers Pac
+      - New York Bankers Political Action Committee
+      - New York Bankers
+      - New York Bankers Pac State Fund
+      - Ny Bankers Political Action Committee
+      - Nys Bankers Pac
+    decided_on: 2026-12-23
+  - key: state:NY:new-york-gaming-association-pac
+    name: New York Gaming Association Pac
+    spellings:
+      - New York Gaming Association Pac
+      - Ny Gaming Association Pac
+      - New York Gaming Association
+      - Ny Gaming Association
+      - Ny Gaming Assoc. Pac
+      - New York Gaming Assoc. PAC
+    decided_on: 2026-12-23
+  - key: state:NY:new-york-hotel-trades-council-committee
+    name: New York Hotel Trades Council Committee
+    spellings:
+      - New York Hotel Trades Council Committee
+      - Ny Hotel Trades Council
+      - New York Hotel Trades Council
+      - New York Hotel Trades Council PAC
+      - Ny Hotel Trades Council Committee
+      - HOTEL TRADES COUNCIL
+      - NY Hotel Trades Council PAC
+      - NY Hotel Trades Council Committee..
+    decided_on: 2026-12-23
+  - key: state:NY:new-york-hotel-trades-council-non-federal-cope
+    name: New York Hotel Trades Council Non Federal Cope
+    spellings:
+      - New York Hotel Trades Council Non Federal Cope
+      - Ny Hotel Trades Council Non Federal Cope
+      - Ny Hotel Trades Council Non-Federal Cope
+    decided_on: 2026-12-23
+  - key: state:NY:new-york-insurance-association-pac
+    name: New York Insurance Association Pac
+    spellings:
+      - New York Insurance Association Pac
+      - New York Insurance Assoc Inc. Pac
+      - Ny Insurance Association Inc Pac
+      - New York Insurance Association Inc. PAC
+      - Ny Insurance Assoc Inc Pac
+      - Ny Insurance Assoc Pac
+      - New York Insurance Assoc Pac
+      - Ny Insurance Assoc. Inc. Pac
+      - New York Insurance Assoc Inc Pac
+      - New York Insurance Assoc. Inc. Pac
+      - Ny Insurance Assoc Inc. Pac
+      - New York Insurance Association Inc.
+      - Nys Insurance Assoc. Pac
+      - Insurance Assn. PAC of NYS
+      - New York Insurance Assoc
+      - New York Insurance Assoc. PAC
+      - Nys Insurance Assoc. Inc. Pac
+      - NYS Insurance Association Inc PAC
+      - New York Insurance Association
+      - New York Insurance Association Inc Pac
+      - Ny Insurance Assoc Inc
+      - Ny Insurance Association Inc. Pac
+    decided_on: 2026-12-23
+  - key: state:NY:new-york-republican-state-committee
+    name: New York Republican State Committee
+    spellings:
+      - New York Republican State Committee
+      - New York State Republican Committee
+    decided_on: 2026-12-23
+  - key: state:NY:new-york-state-afl-cio
+    name: New York State Afl-Cio
+    spellings:
+      - New York State Afl-Cio
+      - Nys Afl-Cio
+      - Nys Afl Cio
+      - AFL CIO
+      - AFL-CIO
+    decided_on: 2026-12-23
+  - key: state:NY:new-york-state-afl-cio-cope
+    name: New York State Afl-Cio Cope
+    spellings:
+      - New York State Afl-Cio Cope
+      - Nys Afl-Cio Cope
+      - Ny State Afl-Cio Cope
+      - NYS AFL- CIO COPE
+      - Nys Afl Cio Cope
+      - Afl-Cio Cope
+      - New York State Afl Cio Cope
+      - Nys Afl-Cio Cope Pac
+    decided_on: 2026-12-23
+  - key: state:NY:new-york-state-beer-wholesalers-associat
+    name: New York State Beer Wholesalers Associat
+    spellings:
+      - New York State Beer Wholesalers Associat
+    decided_on: 2026-12-23
+  - key: state:NY:new-york-state-conference-of-the-iuoe-pa
+    name: New York State Conference of the IUOE-PA
+    spellings:
+      - New York State Conference of the IUOE-PA
+      - NEW YORK STATE CONFERENCE OF THE IUOE PA
+    decided_on: 2026-12-23
+  - key: state:NY:new-york-state-farm-associates-pac
+    name: New York State Farm Associates Pac
+    spellings:
+      - New York State Farm Associates Pac
+      - Nys Farm Associates Pac
+      - NY State Farm Associates PAC
+      - NYS State Farm Associates PAC
+      - Nys Farm Associates
+      - NY State Farm Associates
+    decided_on: 2026-12-23
+  - key: state:NY:new-york-state-nurses-association
+    name: New York State Nurses Association
+    spellings:
+      - New York State Nurses Association
+      - New York State Nurses Association PAC
+      - Nys Nurses Assoc Pac
+      - NYS Nurses Association
+      - New York State Nurses Assoc Pac
+    decided_on: 2026-12-23
+  - key: state:NY:new-york-state-pipe-trades-pac
+    name: New York State Pipe Trades Pac
+    spellings:
+      - New York State Pipe Trades Pac
+      - NYS Pipe Trades PAC
+      - NYS Pipe Trades
+    decided_on: 2026-12-23
+  - key: state:NY:new-york-state-professional-fire-fighter
+    name: New York State Professional Fire Fighter
+    spellings:
+      - New York State Professional Fire Fighter
+    decided_on: 2026-12-23
+  - key: state:NY:new-yorkers-for-better-libraries-pac
+    name: New Yorkers For Better Libraries Pac
+    spellings:
+      - New Yorkers For Better Libraries Pac
+      - New Yorkers For Better Libraries
+      - New Yorkers For Better Libraries Inc.
+    decided_on: 2026-12-23
+  - key: state:NY:new-yorkers-for-local-businesses-pac
+    name: New Yorkers for Local Businesses PAC
+    spellings:
+      - New Yorkers for Local Businesses PAC
+      - New Yorkers for Local Businesses
+    decided_on: 2026-12-23
+  - key: state:NY:new-yorkers-for-putting-students-first
+    name: New Yorkers For Putting Students First
+    spellings:
+      - New Yorkers For Putting Students First
+      - New Yorkers Putting Students First
+    decided_on: 2026-12-23
+  - key: state:NY:nrcc-ny-non-partisan-pec
+    name: Nrcc Ny Non-Partisan Pec
+    spellings:
+      - Nrcc Ny Non-Partisan Pec
+      - Nrcc Ny Non Partisan Pec
+    decided_on: 2026-12-23
+  - key: state:NY:nurse-anesthesia-crna-pac-fund
+    name: Nurse Anesthesia CRNA PAC Fund
+    spellings:
+      - Nurse Anesthesia CRNA PAC Fund
+      - Nurse Anesthesia CRNA PAC
+      - Nurse Anesthesia CRNA
+    decided_on: 2026-12-23
+  - key: state:NY:nurse-practitioners-of-nys-pac
+    name: Nurse Practitioners Of Nys Pac
+    spellings:
+      - Nurse Practitioners Of Nys Pac
+    decided_on: 2026-12-23
+  - key: state:NY:ny-anesthesiologists-pac
+    name: Ny Anesthesiologists Pac
+    spellings:
+      - Ny Anesthesiologists Pac
+      - New York Anesthesiologists Pac
+      - New York Anesthesiologists
+      - NYS Anesthesiologists PAC
+      - NY Anesthesiologists
+      - NY Anesthesiologists Political Action Co
+      - Ny Anesthesiologists Political Action Committee
+      - New York State Anesthesiologists PAC
+      - NYS Anesthesiologists
+    decided_on: 2026-12-23
+  - key: state:NY:ny-chiropractic-pac
+    name: Ny Chiropractic Pac
+    spellings:
+      - Ny Chiropractic Pac
+      - New York Chiropractic Pac
+    decided_on: 2026-12-23
+  - key: state:NY:ny-electrical-contractors-pac
+    name: Ny Electrical Contractors Pac
+    spellings:
+      - Ny Electrical Contractors Pac
+      - New York Electrical Contractors Pac
+    decided_on: 2026-12-23
+  - key: state:NY:ny-hotel-trades-council-cope
+    name: Ny Hotel Trades Council Cope
+    spellings:
+      - Ny Hotel Trades Council Cope
+      - New York Hotel Trades Council COPE PAC
+      - New York Hotel Trades Council-Cope
+    decided_on: 2026-12-23
+  - key: state:NY:ny-podiatry-pac
+    name: Ny Podiatry Pac
+    spellings:
+      - Ny Podiatry Pac
+      - NY Podiatry Political Action Committee
+      - NYS PODIATRY PAC
+      - Ny Podiatry Political Pac
+    decided_on: 2026-12-23
+  - key: state:NY:ny-restaurant-pac
+    name: Ny Restaurant Pac
+    spellings:
+      - Ny Restaurant Pac
+    decided_on: 2026-12-23
+  - key: state:NY:ny-workers-compensation-alliance
+    name: Ny Workers Compensation Alliance
+    spellings:
+      - Ny Workers Compensation Alliance
+      - New York Workers Compensation Alliance
+      - Workers Compensation Alliance
+      - New York Workers' Compensation Alliance
+      - Workers' Compensation Alliance
+    decided_on: 2026-12-23
+  - key: state:NY:nyc-district-council-of-carpenters-pac
+    name: Nyc District Council Of Carpenters Pac
+    spellings:
+      - Nyc District Council Of Carpenters Pac
+      - NYC District Council of Carpenters
+    decided_on: 2026-12-23
+  - key: state:NY:nycamp
+    name: Nycamp
+    spellings:
+      - Nycamp
+      - NYCAMP PAC
+    decided_on: 2026-12-23
+  - key: state:NY:nylcv-gives-green
+    name: NYLCV Gives Green
+    spellings:
+      - NYLCV Gives Green
+      - NYLCV Gives Green PAC
+      - NYLCV Gives Green (PAC)
+      - NYLCV Gives Green - PAC
+    decided_on: 2026-12-23
+  - key: state:NY:nys-afl-cio-cope-account
+    name: Nys Afl-Cio Cope Account
+    spellings:
+      - Nys Afl-Cio Cope Account
+      - New York State Afl-Cio Cope Account
+      - Nys Afl Cio Cope Account
+      - New York State Afl -  Cio Cope Account
+      - New York State Afl Cio Cope Account
+      - Ny State Afl-Cio Cope Account
+    decided_on: 2026-12-23
+  - key: state:NY:nys-association-of-electrical-workers
+    name: Nys Association Of Electrical Workers
+    spellings:
+      - Nys Association Of Electrical Workers
+      - Nys Assoc. Of Electrical Workers
+      - Nys Assoc Of Electrical Workers
+      - NY ASSOCIATION OF ELECTRICAL WORKERS
+      - Ny State Assoc Of Electrical Workers
+      - NYS Assn of Electrical Workers
+    decided_on: 2026-12-23
+  - key: state:NY:nys-beer-wholesalers-assoc-pac
+    name: Nys Beer Wholesalers Assoc Pac
+    spellings:
+      - Nys Beer Wholesalers Assoc Pac
+      - NYS Beer Wholesalers Association PAC
+      - NYS Beer Wholesalers Assoc.
+      - Nys Beer Wholesalers Assoc Inc Pac
+      - Nys Beer Wholesalers Association
+      - NYS Beer Wholesalers Assoc. Inc. PAC
+      - New York State Beer Wholesalers Association  Pac
+      - NY State Beer Wholesalers Assoc PAC
+      - NYS Beer Wholesalers Assoc
+      - New York State Beer Wholesalers Assoc.
+      - Nys Beer Wholesalers Assn Pac
+      - Nys Beer Wholesalers Association Inc.
+      - NEW YORK STATE BEER WHOLESALERS ASSOC
+      - Nys Beer Wholesalers Assoc. Inc
+      - NYS Beer Wholesalers Assn. PAC
+      - NYS Beer Wholesalers Assoc. Inc PAC
+      - NYS Beer Wholesalers Assoc. PAC
+      - NEW YORK STATE BEER WHOLESALERS ASSN INC
+      - New York State Beer Wholesalers Assoc. Inc. Pac
+    decided_on: 2026-12-23
+  - key: state:NY:nys-building-and-construction-trades-inc-pac
+    name: Nys Building & Construction Trades Inc. Pac
+    spellings:
+      - Nys Building & Construction Trades Inc. Pac
+      - Nys Building & Construction Trades Inc.
+      - NYS Building & Construction Trades PAC
+      - NYS Building & Construction Trades
+      - Building & Construction Trades Pac
+      - Nys Building & Construction Trades Inc
+      - Nys Building &Construction Trades
+      - Nys Building And Construction Trades Pac
+      - Nys Building & Construction Trades Inc Pac
+      - NYS BUILDING AND CONSTRUCTION TRADES INC
+      - Building & Construction Trades
+      - NYS Building and Construction Trades
+      - Building And Construction Trades Co
+      - Building And Construction Trades Co Pac
+      - Building And Construction Trades
+    decided_on: 2026-12-23
+  - key: state:NY:nys-cemeteries-pac
+    name: Nys Cemeteries Pac
+    spellings:
+      - Nys Cemeteries Pac
+      - New York State Cemeteries Pac
+    decided_on: 2026-12-23
+  - key: state:NY:nys-comptroller
+    name: NYS COMPTROLLER
+    spellings:
+      - NYS COMPTROLLER
+    decided_on: 2026-12-23
+  - key: state:NY:nys-conference-of-the-iuoe-pac-fund
+    name: Nys Conference Of The Iuoe-Pac Fund
+    spellings:
+      - Nys Conference Of The Iuoe-Pac Fund
+      - Nys Conference Of The Iuoe-Pac
+      - New York State Conference Of The Iuoe-Pac Fund
+      - NYS Conference of the IUOE PAC
+      - Nys Conference Of The Iuoe
+      - New York State Conference Iuoe Pac
+      - New York State Conference of the IUOE
+      - Nys Conference Of Iuoe Pac
+      - Nys Conference Of The Iuoe Pac Fund
+      - NYS CONFERENCE IUOE PAC
+      - NYS Conference of IUOE PAC Fund
+      - New York State Conference IUOE Political
+      - New York State Conference Iuoe
+      - NYS Conference of the IUOE- PAC Fund
+      - NYS Conference - IUOE PAC Fund
+      - NYS Conference of IUOE-PAC Fund
+      - New York State Conference of IUOE PAC
+      - NYS Conference of IUOE
+      - NYS Conference of the IUOE PAC-Fund
+      - Nys Conference Of The Iuoe - Pac
+      - Nys Conference Of The Iuoe - Pac Fund
+    decided_on: 2026-12-23
+  - key: state:NY:nys-democratic-assembly-campaign-committee
+    name: Nys Democratic Assembly Campaign Committee
+    spellings:
+      - Nys Democratic Assembly Campaign Committee
+      - Democratic Assembly Campaign Committee
+    decided_on: 2026-12-23
+  - key: state:NY:nys-democratic-committee
+    name: Nys Democratic Committee
+    spellings:
+      - Nys Democratic Committee
+      - New York State Democratic Committee
+    decided_on: 2026-12-23
+  - key: state:NY:nys-dental-association-pac
+    name: NYS Dental Association PAC
+    spellings:
+      - NYS Dental Association PAC
+      - New York State Dental Association
+      - Nys Dental Association
+      - NYS Dental Assoc PAC
+      - NYS DENTAL ASSOC. PAC
+      - NYS DENTAL ASSN PAC
+      - NYS Dental Association Political Action
+    decided_on: 2026-12-23
+  - key: state:NY:nys-laborers-pac
+    name: Nys Laborers Pac
+    spellings:
+      - Nys Laborers Pac
+      - New York State Laborers Pac
+      - New York State Laborers PAC-State Fund
+      - New York State Laborers
+      - Nys Laborers Pac State Fund
+      - New York State Laborers Pac - State Fund
+      - Nys Laborers
+      - New York State Laborers' Pac - State Fund
+      - Ny State Laborers Pac State Fund
+      - Nys Laborers Pac - State Fund
+      - New York State Laborers' Pac
+      - Nys Laborers Pac-State Fund
+      - Ny State Laborers Pac
+      - Nys Laborers - Pac
+      - Nys Laborers' Pac
+      - New York State Laborers Pac State Fund
+      - New York State Laborers - Pac
+      - NY Laborers PAC
+      - New York State Laborers Political Action Committee
+      - Nys Laborers Pac- State Fund
+      - Nys Laborers Political Action Committee
+      - Ny State Laborers Pac State
+      - Nys Laborers Pac - State
+      - NY State Laborers
+      - New York State Laborers Political Action
+      - New York Laborers Pac
+      - New York State Laborers Pac -State Fund
+      - NYS STATE LABORERS PAC STATE FUND
+      - Nys Laborers Political Action Committee-State Fund
+      - NEW YORK LABORERS PAC STATE FUND
+      - New York State Laborers - Pac State Fund
+    decided_on: 2026-12-23
+  - key: state:NY:nys-office-of-the-state-comptroller
+    name: NYS OFFICE OF THE STATE COMPTROLLER
+    spellings:
+      - NYS OFFICE OF THE STATE COMPTROLLER
+    decided_on: 2026-12-23
+  - key: state:NY:nys-professional-fire-fighters
+    name: Nys Professional Fire Fighters
+    spellings:
+      - Nys Professional Fire Fighters
+      - NYS Professional Fire Fighters PAC
+      - New York State Professional Fire Fighters
+      - NYS PROFESSIONAL FIRE FIGHTERS PAC FUND
+      - Ny State Professional Fire Fighters
+      - New YorK Professional Fire Fighters PAC
+      - New York Professional Fire Fighters Fund
+    decided_on: 2026-12-23
+  - key: state:NY:nys-psychiatric-pac
+    name: Nys Psychiatric Pac
+    spellings:
+      - Nys Psychiatric Pac
+      - New York State Psychiatric PAC
+      - New York State Psychiatric
+      - New York Psychiatric Pac
+      - New York State Psychiatric Inc.
+      - New York State Psychiatric Political Action
+      - Nys Psychiatric Pac Inc
+      - Nys Psychiatric Pac Inc.
+      - New York State Psychiatric PAC Inc
+      - New York State Psychiatric PAC Inc.
+    decided_on: 2026-12-23
+  - key: state:NY:nys-radiologists-pac
+    name: Nys Radiologists Pac
+    spellings:
+      - Nys Radiologists Pac
+      - NYS Radiologists
+    decided_on: 2026-12-23
+  - key: state:NY:nys-telpac
+    name: Nys Telpac
+    spellings:
+      - Nys Telpac
+      - New York State Telpac
+      - Ny State Telpac
+    decided_on: 2026-12-23
+  - key: state:NY:nys-troopers-pac
+    name: Nys Troopers Pac
+    spellings:
+      - Nys Troopers Pac
+      - Nys Troopers Political Action Committee
+      - Nys Troopers
+      - New York State Troopers PAC
+      - Nys Troopers - Pac
+      - Ny State Troopers Pac
+      - Nys Troopers-Pac
+    decided_on: 2026-12-23
+  - key: state:NY:nysana-crna-pac
+    name: NYSANA-CRNA PAC
+    spellings:
+      - NYSANA-CRNA PAC
+      - NYSANA CRNA PAC
+    decided_on: 2026-12-23
+  - key: state:NY:nyscopba-pac
+    name: Nyscopba Pac
+    spellings:
+      - Nyscopba Pac
+      - Nyscopba
+    decided_on: 2026-12-23
+  - key: state:NY:nysfda-pac
+    name: Nysfda-Pac
+    spellings:
+      - Nysfda-Pac
+      - Nysfda Pac
+      - Nysfda - Pac
+      - Nysfda
+      - Nysfda- Pac
+    decided_on: 2026-12-23
+  - key: state:NY:nysna-pac
+    name: Nysna Pac
+    spellings:
+      - Nysna Pac
+      - Nysna
+      - Nysna Political Action Committee
+      - NYSNA - Political Action Committee
+      - Nysna - Pac
+      - NYSNA- PAC
+      - NYSNA -PAC
+      - Nysna-Pac
+      - NYSNA- Political Action Committee
+    decided_on: 2026-12-23
+  - key: state:NY:nyspt-pac
+    name: Nyspt Pac
+    spellings:
+      - Nyspt Pac
+      - Nyspt Political Action Committee
+      - Nyspt
+    decided_on: 2026-12-23
+  - key: state:NY:nysut
+    name: Nysut
+    spellings:
+      - Nysut
+    decided_on: 2026-12-23
+  - key: state:NY:nysut-vote-cope
+    name: Nysut Vote Cope
+    spellings:
+      - Nysut Vote Cope
+      - Nysut Vote-Cope
+      - Nysut Vote/Cope
+      - Nysut/Vote Cope
+    decided_on: 2026-12-23
+  - key: state:NY:oneida-indian-nation
+    name: Oneida Indian Nation
+    spellings:
+      - Oneida Indian Nation
+    decided_on: 2026-12-23
+  - key: state:NY:operating-engineers-local-825-pac
+    name: Operating Engineers Local 825 Pac
+    spellings:
+      - Operating Engineers Local 825 Pac
+      - Operating Engineers Local 825
+      - Operating Engineers Local 825 Political
+    decided_on: 2026-12-23
+  - key: state:NY:opportunity-ed-pac
+    name: Opportunity Ed Pac
+    spellings:
+      - Opportunity Ed Pac
+      - Opportunity Ed -Pac
+      - Opportunity ED
+    decided_on: 2026-12-23
+  - key: state:NY:pba-of-nyc-pac
+    name: Pba Of Nyc Pac
+    spellings:
+      - Pba Of Nyc Pac
+      - PBA of NYC
+      - Pba - Nyc Pac
+      - Pba Of Nyc Political Action Committee
+    decided_on: 2026-12-23
+  - key: state:NY:pba-of-nys
+    name: PBA of NYS
+    spellings:
+      - PBA of NYS
+      - Pba Of Nys Pac
+      - NYS PBA
+      - PBA NYS
+      - PBA of New York State
+      - PBA OF NY
+      - Pba Pac
+      - Pba Of Ny Pac
+    decided_on: 2026-12-23
+  - key: state:NY:peckham-industries-pac
+    name: Peckham Industries PAC
+    spellings:
+      - Peckham Industries PAC
+      - Peckham Industries Inc. PAC
+      - Peckham Industries inc  PAC
+    decided_on: 2026-12-23
+  - key: state:NY:pepsi-cola-bottler-s-pac
+    name: Pepsi Cola Bottler'S Pac
+    spellings:
+      - Pepsi Cola Bottler'S Pac
+      - Pepsi-Cola Bottler's PAC
+      - Pepsi Cola Bottler s PAC
+    decided_on: 2026-12-23
+  - key: state:NY:pfizer-pac
+    name: Pfizer Pac
+    spellings:
+      - Pfizer Pac
+      - Pfizer
+      - Pfizer Inc. New York PAC
+      - Pfizer Inc. PAC
+      - Pfizer Inc New York PAC
+      - Pfizer Inc. NY PAC
+    decided_on: 2026-12-23
+  - key: state:NY:pharmacy-pac-of-nys
+    name: Pharmacy Pac Of Nys
+    spellings:
+      - Pharmacy Pac Of Nys
+      - Pharmacy PAC NYS
+      - Pharmacy PAC of New York State
+      - Pharmacy PAC
+      - Pharmacy
+    decided_on: 2026-12-23
+  - key: state:NY:planned-parenthood-empire-state-votes-pac
+    name: Planned Parenthood Empire State Votes Pac
+    spellings:
+      - Planned Parenthood Empire State Votes Pac
+      - Planned Parenthood Empire State Votes
+      - Planned Parenthood Empire Votes PAC
+    decided_on: 2026-12-23
+  - key: state:NY:plumbers-and-steamfitters-local-21-pac
+    name: Plumbers And Steamfitters Local 21 Pac
+    spellings:
+      - Plumbers And Steamfitters Local 21 Pac
+      - Plumbers And Steamfitters Local 21
+      - Plumbers & Steamfitters Local 21 Pac
+      - Plumbers & Steamfitters Local 21
+    decided_on: 2026-12-23
+  - key: state:NY:plumbers-local-union-200
+    name: 'Plumbers Local Union #200'
+    spellings:
+      - 'Plumbers Local Union #200'
+      - 'Plumbers Local Union # 200 PAC'
+      - 'Plumbers Local Union #200 Pac'
+      - Plumbers Local Union 200 Pac
+      - PLUMBERS LOCAL UNION#200
+      - plumbers local union 200
+    decided_on: 2026-12-23
+  - key: state:NY:plumbers-local-union-no-1-nyc-pac
+    name: Plumbers Local Union No. 1 Nyc Pac
+    spellings:
+      - Plumbers Local Union No. 1 Nyc Pac
+      - Plumbers Local Union No. 1 Nyc
+      - Plumbers Local Union No 1 Nyc
+      - Plumbers Local Union No 1 Nyc Pac
+      - Plumbers Local Union No.1 Nyc Pac
+    decided_on: 2026-12-23
+  - key: state:NY:police-association-of-yonkers-pac
+    name: Police Association of Yonkers PAC
+    spellings:
+      - Police Association of Yonkers PAC
+      - Police Association Of Yonkers Inc Pac
+      - Police Association Of Yonkers Inc (Pac)
+      - Police Association Of Yonkers Inc. Pac
+      - Police Assoc Of Yonkers Pac
+      - Police Assoc. Of Yonkers Inc. Pac
+      - Police Assoc. Of Yonkers Inc Pac
+      - Police Assoc. Of Yonkers Inc.
+      - Police Association Of Yonkers Inc. (Pac)
+    decided_on: 2026-12-23
+  - key: state:NY:police-benevolent-association
+    name: Police Benevolent Association
+    spellings:
+      - Police Benevolent Association
+      - Police Benevolent Association Of Nys Pac
+      - Police Benevolent Association PAC
+      - Police Benevolent Assoc
+      - Police Benevolent Association Of Ny
+      - Police Benevolent Association of NYS
+      - Police Benevolent Assoc. Of Nys Pac
+      - Police Benevolent Assoc Of Nys Pac
+      - Police Benevolent Association Of New York State
+      - Police Benevolent Association Nys Pac
+      - Police Benevolent Association Of Ny State Pac
+      - NYS CO & Police Benevolent Assoc. PAC
+      - Nys Co & Police Benevolent Assn. Pac
+      - Police Benevolent Assn of NY PAC
+      - Police Benevolent Assoc. Pac
+      - Police Benevolent Association - Pac
+      - Police Benevolent Association Of New York
+      - Police Benevolent Association Of New York Pac
+      - POLICE BENEVOLENT ASSOC PAC
+      - Police Benevolent Assoc of NYS
+    decided_on: 2026-12-23
+  - key: state:NY:police-conference-of-ny-pac
+    name: Police Conference of NY PAC
+    spellings:
+      - Police Conference of NY PAC
+      - Police Conference Of New York Inc. Pac
+      - Police Conference Of New York Inc Pac
+      - Police Conference Of New York Inc
+      - Police Conference Of New York
+      - Police Conference Of Ny Inc Pac
+      - Police Conference Of New York Pac
+      - Police Conference of NY Inc
+      - Police Conference Of Ny
+      - Police Conference of New York Inc.
+      - POLICE CONFERENCE OF NY INC. PAC
+    decided_on: 2026-12-23
+  - key: state:NY:port-authority-pba-inc-state-of-ny-pac
+    name: Port Authority Pba Inc State Of Ny Pac
+    spellings:
+      - Port Authority Pba Inc State Of Ny Pac
+      - Port Authority Pba Inc Pac
+      - Port Authority PBA
+      - Port Authority Pba State Of New York Pac
+      - Port Authority PBA PAC
+      - Port Authority PBA Inc NY PAC
+      - Port Authority Pba Inc
+      - Port Authority Pba Inc. Pac
+      - Port Authority Pba Inc. Nys Pac
+      - Port Authority PBA of NYS
+      - Port Authority Pba Inc.
+      - Port Authority Pba Inc State Of New York Pac
+      - PORT AUTHORITY PBA NY PAC
+      - Port Authority PBA Inc. NY PAC
+      - Port Authority Pba Inc State Of NY
+      - Port Authority Pba Inc. State Of Ny Pac
+      - Port Authority Pba Inc. State Of New York Pac
+      - Port Authority Pba State Of  Ny Pac
+    decided_on: 2026-12-23
+  - key: state:NY:property-tax-fairness-pac
+    name: Property Tax Fairness Pac
+    spellings:
+      - Property Tax Fairness Pac
+      - Property Tax Fairness
+    decided_on: 2026-12-23
+  - key: state:NY:psc-pac
+    name: Psc Pac
+    spellings:
+      - Psc Pac
+    decided_on: 2026-12-23
+  - key: state:NY:public-employees-federation
+    name: Public Employees Federation
+    spellings:
+      - Public Employees Federation
+      - Public Employees Federation PAC
+      - Nys Public Employees Federation
+      - PUBLIC EMPLOYEES' FEDERATION
+    decided_on: 2026-12-23
+  - key: state:NY:real-estate-board-pac
+    name: Real Estate Board Pac
+    spellings:
+      - Real Estate Board Pac
+      - Real Estate Board Political Action Committee
+      - Real Estate Board
+      - Real Estate Board of NY - PAC
+    decided_on: 2026-12-23
+  - key: state:NY:retail-wholesale-and-dept-store-union
+    name: Retail Wholesale & Dept. Store Union
+    spellings:
+      - Retail Wholesale & Dept. Store Union
+      - Retail Wholesale & Dept Store Union
+      - Retail Wholesale And Dept Store Union
+      - Retail Wholesale Dept Store Union
+      - Retail Wholesale & Dept Store Union Pac
+    decided_on: 2026-12-23
+  - key: state:NY:rochester-building-trades-pac-fund
+    name: Rochester Building Trades Pac Fund
+    spellings:
+      - Rochester Building Trades Pac Fund
+      - Rochester Building Trades Pac
+    decided_on: 2026-12-23
+  - key: state:NY:rochester-fire-fighters-pac-fund
+    name: Rochester Fire Fighters Pac Fund
+    spellings:
+      - Rochester Fire Fighters Pac Fund
+      - Rochester Fire Fighters PAC
+    decided_on: 2026-12-23
+  - key: state:NY:rochester-regional-joint-board-state-pac
+    name: Rochester Regional Joint Board State Pac
+    spellings:
+      - Rochester Regional Joint Board State Pac
+      - Rochester Regional Joint Board
+      - Rochester Regional Joint Board Pac
+    decided_on: 2026-12-23
+  - key: state:NY:rpac-of-new-york-state
+    name: Rpac Of New York State
+    spellings:
+      - Rpac Of New York State
+      - Rpac Of Nys
+      - Rpac Of Ny State
+      - Rpac Of New York
+      - Rpac
+      - Rpac Of Ny
+    decided_on: 2026-12-23
+  - key: state:NY:rsa-pac
+    name: Rsa - Pac
+    spellings:
+      - Rsa - Pac
+      - Rsa Pac
+      - Rsa-Pac
+      - Rsa- Pac
+      - RSA
+    decided_on: 2026-12-23
+  - key: state:NY:saanyspac
+    name: Saanyspac
+    spellings:
+      - Saanyspac
+    decided_on: 2026-12-23
+  - key: state:NY:sch-pac
+    name: Sch Pac
+    spellings:
+      - Sch Pac
+      - Sch
+    decided_on: 2026-12-23
+  - key: state:NY:shenker-russo-and-clark-llp-pac
+    name: Shenker Russo & Clark Llp Pac
+    spellings:
+      - Shenker Russo & Clark Llp Pac
+      - Shenker Russo & Clark Pac
+      - Shenker Russo and Clark LLP PAC
+      - Shenker Russo & Clark Llp
+      - Shenker Russo and Clark PAC
+      - Shenker Russo & Clark
+      - Shenker Russo And Clark Llp
+      - Shenker Russo Clark LLP PAC
+      - Shenker Russo & Clark - Llp Pac
+      - Shenker Russo Clark Pac
+      - Shenker Russo & Clark LLC PAC
+      - Shenker Russo and Clark
+      - Shenker Russo &Clark Llp
+      - SHENKER RUSSO CLARK LLP
+      - Shenker Russo & Clark Llp- Pac
+    decided_on: 2026-12-23
+  - key: state:NY:speaker-heastie-pac
+    name: Speaker Heastie Pac
+    spellings:
+      - Speaker Heastie Pac
+      - SPEAKER HEASTIE
+    decided_on: 2026-12-23
+  - key: state:NY:stars-and-stripes-pac
+    name: Stars & Stripes PAC
+    spellings:
+      - Stars & Stripes PAC
+      - Stars and Stripes PAC
+    decided_on: 2026-12-23
+  - key: state:NY:state-street-associates-pac
+    name: State Street Associates Pac
+    spellings:
+      - State Street Associates Pac
+      - State Street Associates
+      - State Street Associates Political Action
+      - State Street Associates Political Action Committee
+      - State Street Associates (PAC)
+    decided_on: 2026-12-23
+  - key: state:NY:steamfitters-local-union-638
+    name: Steamfitters LOCAL Union 638
+    spellings:
+      - Steamfitters LOCAL Union 638
+      - Steamfitters Local Union 638 PAC
+    decided_on: 2026-12-23
+  - key: state:NY:striving-for-a-better-new-york
+    name: Striving for a Better New York
+    spellings:
+      - Striving for a Better New York
+      - STRIVING FOR A BETTER NY
+    decided_on: 2026-12-23
+  - key: state:NY:studio-mechanics-local-52-pac
+    name: Studio Mechanics Local 52 Pac
+    spellings:
+      - Studio Mechanics Local 52 Pac
+      - Studio Mechanics Local 52-Pac
+      - Studio Mechanics Local 52 - PAC
+      - Studio Mechanics Local 52
+      - Studio Mechanics Local 52- Pac
+    decided_on: 2026-12-23
+  - key: state:NY:subcontractors-trade-association-pac
+    name: Subcontractors Trade Association PAC
+    spellings:
+      - Subcontractors Trade Association PAC
+      - Subcontractors Trade Association - PAC
+      - Subcontractors Trade Assoc. PAC
+      - Subcontractors' Trade Association Inc.
+      - Subcontractors Trade Association
+      - Subcontractors Trade Assoc PAC
+      - Subcontractors Trade Assn Inc. State Pac
+      - SUBCONTRACTORS TRADE ASSN PAC
+      - SUBCONTRACTORS' TRADE ASSOC. INC.
+      - Subcontractors Trade Assoc. Inc.
+    decided_on: 2026-12-23
+  - key: state:NY:suffolk-county-detectives-assoc-inc-pac
+    name: Suffolk County Detectives Assoc Inc Pac
+    spellings:
+      - Suffolk County Detectives Assoc Inc Pac
+      - Suffolk County Detectives Association
+      - Suffolk County Detectives Assoc Inc
+      - Suffolk County Detectives Assoc Pac
+      - Suffolk County Detectives Association Inc Pac
+      - Suffolk County Detectives Assoc
+      - Suffolk County Detectives Assoc. Pac
+      - Suffolk County Detectives Association Inc. Pac
+      - Suffolk County Detectives Assn.  Pac
+      - Suffolk County Detectives Association Inc
+      - Suffolk County Detectives Assoc. Inc Pac
+      - Suffolk County Detectives Assoc. Inc
+      - Suffolk County Detectives Association Inc.
+      - Suffolk County Detectives Association Pac
+      - Suffolk County Detectives Assn. Inc.
+      - Suffolk County Detectives Assoc Inc - Pac
+      - Suffolk County Detectives Assoc Inc. PAC
+      - Suffolk County Detectives Assoc. Inc. Pac
+      - SUFFOLK COUNTY DETECTIVES ASSOC INC.
+      - Suffolk County Detectives Assoc.
+    decided_on: 2026-12-23
+  - key: state:NY:suffolk-county-pba-pac
+    name: Suffolk County Pba Pac
+    spellings:
+      - Suffolk County Pba Pac
+      - Suffolk County Pba
+      - Suffolk County Pba - Pac
+      - SUFFOLK COUNTY PBA-PAC
+      - Suffolk County Pba Inc
+      - Suffolk County Pba/Pac
+      - Suffolk County Pba -Pac
+    decided_on: 2026-12-23
+  - key: state:NY:superior-officers-association
+    name: Superior Officers Association
+    spellings:
+      - Superior Officers Association
+      - Superior Officers Assoc- Pac
+      - Superior Officers Assoc Pac
+      - Superior Officers Assoc
+      - Superior Officers Association Pac
+      - Superior Officers Assoc.
+      - Superior Officers Assoc Inc Pac
+    decided_on: 2026-12-23
+  - key: state:NY:syracuse-tomorrow-pac
+    name: Syracuse Tomorrow Pac
+    spellings:
+      - Syracuse Tomorrow Pac
+      - Syracuse Tomorrow
+    decided_on: 2026-12-23
+  - key: state:NY:teamsters-local-456
+    name: Teamsters Local 456
+    spellings:
+      - Teamsters Local 456
+    decided_on: 2026-12-23
+  - key: state:NY:tenants-pac
+    name: Tenants PAC
+    spellings:
+      - Tenants PAC
+      - Tenants Political Action Committee
+      - Tenants Pac Inc
+      - Tenants Political Action Committee Inc
+      - Tenants Political Action Committee Inc.
+      - Tenants Pac Inc.
+    decided_on: 2026-12-23
+  - key: state:NY:the-business-council-pac
+    name: The Business Council Pac
+    spellings:
+      - The Business Council Pac
+      - The Business Council Pac Inc.
+      - The Business Council Pac Inc
+      - The Business Council
+      - Business Council Pac
+      - Business Council
+      - The Business Council of NYS PAC
+      - Business Council Pac Inc
+    decided_on: 2026-12-23
+  - key: state:NY:the-committee-for-a-strong-economy
+    name: The Committee For A Strong Economy
+    spellings:
+      - The Committee For A Strong Economy
+      - Committee For A Strong Economy
+    decided_on: 2026-12-23
+  - key: state:NY:the-life-insurance-council-of-ny-pac
+    name: The Life Insurance Council Of Ny Pac
+    spellings:
+      - The Life Insurance Council Of Ny Pac
+      - Life Insurance Council Of New York
+      - The Life Insurance Council Of New York Pac
+      - The Life Insurance Council Of New York
+      - Life Insurance Council Of Ny Pac
+      - Life Insurance Council of New York PAC
+      - The Life Insurance Council Of Ny-Pac
+      - The Life Insurance Council Of Ny
+      - Life Insurance Council Of NY Inc. Pac
+      - Life Insurance Council Of Ny
+      - Life Insurance Council Of New York Inc.
+      - Life Insurance Council Of New York Inc. Pac
+      - Life Insurance Council of NYS PAC
+      - Life Insurance Council Of New York State
+      - Life Insurance Council of NY Inc
+      - Life Insurance Council Of Ny-Pac
+    decided_on: 2026-12-23
+  - key: state:NY:the-wine-pac
+    name: The Wine Pac
+    spellings:
+      - The Wine Pac
+    decided_on: 2026-12-23
+  - key: state:NY:theatrical-teamsters-local-817-pac
+    name: Theatrical Teamsters Local 817 Pac
+    spellings:
+      - Theatrical Teamsters Local 817 Pac
+      - Theatrical Teamsters Local 817
+      - Theatrical Teamsters Local 817 Pac Fund
+      - Theatrical Teamsters Local 817 Political
+    decided_on: 2026-12-23
+  - key: state:NY:transport-workers-union-local-100
+    name: Transport Workers Union Local 100
+    spellings:
+      - Transport Workers Union Local 100
+      - Transport Workers Union Local 100 PAC
+    decided_on: 2026-12-23
+  - key: state:NY:tuition-assistance-program-pac
+    name: Tuition Assistance Program Pac
+    spellings:
+      - Tuition Assistance Program Pac
+      - Tuition Assistance Program
+    decided_on: 2026-12-23
+  - key: state:NY:uniformed-fire-officers-association
+    name: Uniformed Fire Officers Association
+    spellings:
+      - Uniformed Fire Officers Association
+      - Uniformed Fire Officers Assoc
+      - Uniformed Fire Officers Association Pac
+      - Uniformed Fire Officers Assn
+      - Uniformed Fire Officers Assoc PAC
+    decided_on: 2026-12-23
+  - key: state:NY:uniformed-firefighters-assn-firepac
+    name: Uniformed Firefighters Assn. Firepac
+    spellings:
+      - Uniformed Firefighters Assn. Firepac
+      - Uniformed Firefighters Association Firepac
+      - Uniformed Firefighters Assn Firepac
+      - Uniformed Firefighters Assn - Firepac
+      - Uniformed Firefighters Assn Firepac- State
+      - Uniformed Firefighters Assoc. Firepac
+      - Uniformed Firefighters Assn Firepac - State
+      - Uniformed Firefighters Assn.Firepac - State
+      - Uniformed Firefighters Assoc Firepac
+      - Uniformed Firefighters Assn Firepac Ny State
+      - Uniformed Firefighters Assn.  Firepac State
+      - Uniformed Firefighters Assn. Firepac - State
+      - Uniformed Firefighters Assoc-Firepac State
+      - Uniformed Firefighters Association Firepac - State
+    decided_on: 2026-12-23
+  - key: state:NY:uniformed-firefighters-association
+    name: Uniformed Firefighters Association
+    spellings:
+      - Uniformed Firefighters Association
+      - Uniformed Firefighters Assn Pac
+      - Uniformed Firefighters Assn.
+      - Uniformed Firefighters Assn
+      - Uniformed Firefighters Assoc
+      - Uniformed Firefighters Association Pac
+      - Uniformed Firefighters Assn. Pac
+      - Uniformed Firefighters Assoc. Pac
+      - Uniformed Firefighters Association - State
+      - Uniformed Firefighters Assoc.
+    decided_on: 2026-12-23
+  - key: state:NY:unite-here-tip-state-and-local-fund
+    name: Unite Here Tip State & Local Fund
+    spellings:
+      - Unite Here Tip State & Local Fund
+      - Unite Here Tip State And Local Fund
+    decided_on: 2026-12-23
+  - key: state:NY:united-assoc-of-journeymen-and-apprentices
+    name: United Assoc Of Journeymen & Apprentices
+    spellings:
+      - United Assoc Of Journeymen & Apprentices
+      - United Assoc. Journeymen & Apprentices
+      - United Association Of Journeymen & Apprentices
+      - United Association Of Journeymen & Apprentices Of
+    decided_on: 2026-12-23
+  - key: state:NY:united-for-health-pac-of-ny
+    name: United For Health Pac Of Ny
+    spellings:
+      - United For Health Pac Of Ny
+      - United For Health Pac Of New York
+      - United for Health PAC
+    decided_on: 2026-12-23
+  - key: state:NY:upspac
+    name: Upspac
+    spellings:
+      - Upspac
+      - Upspac - New York
+      - UPSPAC-NY
+      - Upspac-New York
+      - Upspac- New York
+      - Upspac New York
+      - UPSPAC NY
+      - Upspac - Ny
+    decided_on: 2026-12-23
+  - key: state:NY:uup-higher-education-action-fund
+    name: UUP Higher Education Action Fund
+    spellings:
+      - UUP Higher Education Action Fund
+      - UUP Higher Education Fund
+      - UUP Higher Education
+    decided_on: 2026-12-23
+  - key: state:NY:voice-of-teachers-for-education
+    name: Voice Of Teachers For Education
+    spellings:
+      - Voice Of Teachers For Education
+      - Voice Of Teachers For Education Pac
+      - Voice Of Teachers For Education Committee
+      - Voice Of Teachers Education Committee
+      - Voice For Teachers For Education Pac
+      - Voice Of Teachers For Education Nys
+    decided_on: 2026-12-23
+  - key: state:NY:voice-of-teachers-for-education-cope
+    name: Voice Of Teachers For Education Cope
+    spellings:
+      - Voice Of Teachers For Education Cope
+      - Voice of Teachers for Education COPE of
+    decided_on: 2026-12-23
+  - key: state:NY:vote-cope
+    name: Vote Cope
+    spellings:
+      - Vote Cope
+      - Vote/Cope
+      - Vote-Cope
+      - Vote/Cope Committee
+      - VOTE COPE NYS
+      - Vote Cope Of The NYS
+      - Vote/Cope Pac
+      - Vote Cope Pac
+    decided_on: 2026-12-23
+  - key: state:NY:vote-cope-of-nysut
+    name: VOTE COPE of NYSUT
+    spellings:
+      - VOTE COPE of NYSUT
+      - Vote-Cope Of Nysut
+      - Vote/Cope Of Nysut
+      - VOTE COPE  NYSUT
+      - Vote Cope / Nysut
+    decided_on: 2026-12-23
+  - key: state:NY:vote-cope-of-the-new-york-state-united-teachers
+    name: Vote / Cope Of The New York State United Teachers
+    spellings:
+      - Vote / Cope Of The New York State United Teachers
+      - Vote Cope Of The New York State United Teachers
+      - VOTE-COPE of the NYS United Teachers
+      - Vote Cope Of NYS United Teachers
+      - Vote-Cope of NYS United Teachers
+      - Vote Cope Nys United Teachers
+      - Vote/Cope Of New York State United Teachers
+      - VOTE COPE OF NYS UNITED STATE TEACHERS
+      - Vote Cope Of The Nys United Teachers
+      - Vote/Cope Nys United Teachers
+      - Vote/Cope Of The New York State United Teachers
+      - Vote-Cope Nys United Teachers
+      - Vote/Cope Of The Nys United Teachers Pac
+      - Vote/Cope Of Ny United Teachers
+      - Vote/Cope Of Nys United Teachers
+    decided_on: 2026-12-23
+  - key: state:NY:whiteman-osterman-and-hanna-llp
+    name: Whiteman Osterman & Hanna Llp
+    spellings:
+      - Whiteman Osterman & Hanna Llp
+      - Whiteman Osterman And Hanna Llp
+      - Whiteman Osterman & Hanna
+      - Whiteman Osterman and Hanna
+      - Whiteman Osterman Hanna Llp
+    decided_on: 2026-12-23
+  - key: state:NY:zellner-for-ecdc-chair
+    name: Zellner For Ecdc Chair
+    spellings:
+      - Zellner For Ecdc Chair
+    decided_on: 2026-12-23

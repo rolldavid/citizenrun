@@ -32,6 +32,9 @@ describe('Washington WACO county officers adapter', () => {
     expect(waWacoOfficerTitle('King County', 'Prosecuting Attorney')).toBe(
       'King County Prosecuting Attorney',
     );
+    expect(waWacoOfficerTitle('Pierce County', 'Assessor-Treasurer')).toBe(
+      'Pierce County Assessor-Treasurer',
+    );
     expect(waWacoOfficerTitle('Unknown County', 'Treasurer')).toBeNull();
     expect(waWacoOfficerTitle('Douglas County', 'Executive Director')).toBeNull();
   });

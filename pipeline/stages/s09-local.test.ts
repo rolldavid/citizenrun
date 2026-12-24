@@ -4597,4 +4597,310 @@ describe('live cloud drop and matching leak fixes', () => {
       ['wa-kitsap-dem-422', 'democratic', 'Morgan Kitsap'],
     ]);
   });
+
+  it('holds 2020 VTD party matches without seating, keeps Rochester Borough/Township apart, restricts bare party titles to party units, and seats non-VTD committees and LA Election Sect.', () => {
+    const beaverDem = rowJurisdiction('party:PA:42007:democratic', {
+      state: 'PA',
+      kind: 'party',
+      name: 'Beaver County Democratic Party',
+    });
+    const bucksDem = rowJurisdiction('party:PA:42017:democratic', {
+      state: 'PA',
+      kind: 'party',
+      name: 'Bucks County Democratic Party',
+    });
+    const greeneDem = rowJurisdiction('party:MO:29077:democratic', {
+      state: 'MO',
+      kind: 'party',
+      name: 'Greene County Democratic Party',
+    });
+    const laParish = rowJurisdiction('census:220001', {
+      state: 'LA',
+      kind: 'county',
+      name: 'Acadia Parish',
+    });
+    const nonPartyTown = rowJurisdiction('census:420001', {
+      state: 'PA',
+      kind: 'city',
+      name: 'Bedminster borough',
+    });
+
+    const beaverRochD1 = rowOffice('pa-beaver-dem-rochester-d1', {
+      jurisdiction_key: beaverDem.source_key,
+      district_key: 'tiger:vtd:42007001430',
+      office_type_id: 'party-precinct-committee',
+      title:
+        'Beaver County Democratic Party County Committee Member, Precinct ROCHESTER DISTRICT 01',
+      seats: 1,
+      partisan: true,
+      placeholder: true,
+    });
+    const beaverRochW1 = rowOffice('pa-beaver-dem-rochester-w1', {
+      jurisdiction_key: beaverDem.source_key,
+      district_key: 'tiger:vtd:42007001460',
+      office_type_id: 'party-precinct-committee',
+      title: 'Beaver County Democratic Party County Committee Member, Precinct ROCHESTER WARD 01',
+      seats: 1,
+      partisan: true,
+      placeholder: true,
+    });
+    const bucksBedminster = rowOffice('pa-bucks-dem-bedminster-east', {
+      jurisdiction_key: bucksDem.source_key,
+      district_key: 'tiger:vtd:42017000010',
+      office_type_id: 'party-precinct-committee',
+      title:
+        'Bucks County Democratic Party County Committee Member, Precinct BEDMINSTER DISTRICT EAST',
+      seats: 1,
+      partisan: true,
+      placeholder: true,
+    });
+    const bucksStandIn = rowOffice('pa-bucks-dem-county', {
+      jurisdiction_key: bucksDem.source_key,
+      district_key: `county_approx:${bucksDem.source_key}`,
+      office_type_id: 'party-precinct-committee',
+      title: 'Bucks County Democratic Party County Committee Member',
+      seats: 1,
+      partisan: true,
+      placeholder: true,
+    });
+    const greeneCountyCommittee = rowOffice('mo-greene-dem-county', {
+      jurisdiction_key: greeneDem.source_key,
+      district_key: `county_approx:${greeneDem.source_key}`,
+      office_type_id: 'party-precinct-committee',
+      title: 'Greene County Democratic Party Committeeman or Committeewoman',
+      seats: 1,
+      partisan: true,
+      placeholder: true,
+    });
+    const laParishPlaceholder = rowOffice('la-acadia-police-jury', {
+      jurisdiction_key: laParish.source_key,
+      office_type_id: 'county-commission',
+      title: 'Acadia Parish Governing Authority',
+      seats: 1,
+      placeholder: true,
+    });
+    const nonPartyCouncil = rowOffice('pa-bedminster-council', {
+      jurisdiction_key: nonPartyTown.source_key,
+      office_type_id: 'city-council',
+      title: 'Bedminster borough Council',
+      seats: 5,
+      placeholder: false,
+    });
+
+    const officeRows = [
+      beaverRochD1,
+      beaverRochW1,
+      bucksBedminster,
+      bucksStandIn,
+      greeneCountyCommittee,
+      laParishPlaceholder,
+      nonPartyCouncil,
+    ];
+    const bodyOffices = officeRows.map(bodyOfficeOf);
+    const records = new Map(officeRows.map((o) => [o.slug, o]));
+
+    const mkPartyRow = (
+      directory: string,
+      state: string,
+      unitName: string,
+      officeTitle: string,
+      seat: string,
+      party: 'democratic' | 'republican',
+      first: string,
+      last: string,
+      url: string,
+    ) => {
+      const h = directoryHolderOf(
+        makeDirectoryRow({
+          directory,
+          unit: { state, kind: null, name: unitName, county: null },
+          officeTitle,
+          seat,
+          holder: {
+            full: `${first} ${last}`,
+            first,
+            middle: null,
+            last,
+            suffix: null,
+            nickname: null,
+          },
+          party,
+          sourceUrl: url,
+          quote: `${unitName} … ${seat} … ${first} ${last}`,
+          readOn: '2026-12-23',
+        }),
+      );
+      if (!h) throw new Error('expected holder');
+      return h;
+    };
+
+    const laRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'la-sos-local-officials',
+        unit: { state: 'LA', kind: 'county', name: 'Acadia Parish', county: null },
+        officeTitle: 'Police Juror',
+        bodyName: 'Police Jury',
+        seat: 'Election Sect. 2',
+        holder: {
+          full: 'Sam Cypress',
+          first: 'Sam',
+          middle: null,
+          last: 'Cypress',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=245_0',
+        quote: 'Acadia Parish … Police Juror … Election Sect. 2 … Sam Cypress',
+        readOn: '2026-12-23',
+      }),
+    );
+    const nonPartyCommitteeman = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'pa-test-nonparty',
+        unit: { state: 'PA', kind: 'city', name: 'Bedminster borough', county: null },
+        officeTitle: 'Committeeman',
+        bodyName: null,
+        seat: 'East',
+        holder: {
+          full: 'Pat Civic',
+          first: 'Pat',
+          middle: null,
+          last: 'Civic',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://example.gov/roster',
+        quote: 'Bedminster borough | Committeeman | Pat Civic',
+        readOn: '2026-12-23',
+      }),
+    );
+    if (!laRow || !nonPartyCommitteeman) throw new Error('expected directory holders');
+
+    const rows = [
+      mkPartyRow(
+        'pa-bucks-county-committee',
+        'PA',
+        'Bucks County Democratic Party',
+        'Committeeperson',
+        'Bedminster Township East',
+        'democratic',
+        'Avery',
+        'Birch',
+        'https://www.buckscounty.gov/primary.pdf',
+      ),
+      mkPartyRow(
+        'pa-bucks-county-committee',
+        'PA',
+        'Bucks County Democratic Party',
+        'Committeeperson',
+        'Bedminster Township East',
+        'democratic',
+        'Jordan',
+        'Cedar',
+        'https://www.buckscounty.gov/primary.pdf',
+      ),
+      mkPartyRow(
+        'pa-beaver-democratic-committee',
+        'PA',
+        'Beaver County Democratic Party',
+        'Committeeperson',
+        'Rochester Borough 1',
+        'democratic',
+        'Morgan',
+        'Elm',
+        'https://www.beavercountypa.gov/primary.pdf',
+      ),
+      mkPartyRow(
+        'pa-beaver-democratic-committee',
+        'PA',
+        'Beaver County Democratic Party',
+        'Committeeperson',
+        'Rochester Township 1',
+        'democratic',
+        'Taylor',
+        'Oak',
+        'https://www.beavercountypa.gov/primary.pdf',
+      ),
+      mkPartyRow(
+        'mo-greene-central-committee',
+        'MO',
+        'Greene County Democratic Party',
+        'Central Committeeman',
+        '1st Ward A',
+        'democratic',
+        'Casey',
+        'Pine',
+        'https://vote.greenecountymo.gov/primary.pdf',
+      ),
+      mkPartyRow(
+        'mo-greene-central-committee',
+        'MO',
+        'Greene County Democratic Party',
+        'Central Committeewoman',
+        '1st Ward A',
+        'democratic',
+        'Riley',
+        'Maple',
+        'https://vote.greenecountymo.gov/primary.pdf',
+      ),
+      laRow,
+      nonPartyCommitteeman,
+    ];
+
+    const placed = placeDirectoryRows({
+      rows,
+      units: [beaverDem, bucksDem, greeneDem, laParish, nonPartyTown],
+      offices: bodyOffices,
+      records,
+      outcomes: {
+        'pa-bucks-county-committee': 'ok',
+        'pa-beaver-democratic-committee': 'ok',
+        'mo-greene-central-committee': 'ok',
+        'la-sos-local-officials': 'ok',
+        'pa-test-nonparty': 'ok',
+      },
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+
+    expect(placed.counts['precinct_vtd_unverified']).toBe(2);
+    expect(placed.counts['seat_unknown']).toBe(2);
+    expect(placed.counts['office_not_body']).toBe(1);
+    expect(placed.holdings).toHaveLength(3);
+    expect(
+      placed.listed
+        .filter((l) => l.reason === 'precinct_vtd_unverified')
+        .map((l) => [l.office_key, l.name]),
+    ).toEqual([
+      ['pa-bucks-dem-bedminster-east', 'Avery Birch'],
+      ['pa-bucks-dem-bedminster-east', 'Jordan Cedar'],
+    ]);
+
+    const placeholderBodies = new Set([greeneCountyCommittee.slug, laParishPlaceholder.slug]);
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: placed.holdings,
+      seats: new Map(bodyOffices.map((o) => [o.slug, o.seats])),
+      placeholderBodies,
+      derived: [],
+    });
+
+    expect(merged.officeholders).toHaveLength(3);
+    const peopleByKey = new Map(merged.people.map((p) => [p.source_key, p]));
+    expect(
+      merged.officeholders.map((h) => [
+        h.office_key,
+        peopleByKey.get(h.person_key)?.name,
+        peopleByKey.get(h.person_key)?.party,
+        h.seat_label,
+      ]),
+    ).toEqual(
+      expect.arrayContaining([
+        ['mo-greene-dem-county', 'Casey Pine', 'democratic', '1st Ward A'],
+        ['mo-greene-dem-county', 'Riley Maple', 'democratic', '1st Ward A'],
+        ['la-acadia-police-jury', 'Sam Cypress', null, 'Election Sect. 2'],
+      ]),
+    );
+  });
 });

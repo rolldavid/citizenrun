@@ -352,6 +352,7 @@ export function parseWaJurisdiction(
 
 const WA_COUNTY_ROW_TITLES: Readonly<Record<string, string>> = Object.freeze({
   'County Assessor': 'Assessor',
+  'County Assessor-Treasurer': 'Assessor-Treasurer',
   'County Auditor': 'Auditor',
   'County Clerk': 'Clerk',
   'County Coroner': 'Coroner',
