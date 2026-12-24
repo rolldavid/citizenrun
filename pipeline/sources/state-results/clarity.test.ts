@@ -1180,4 +1180,31 @@ describe('a results source that serves several states', () => {
     ).toBeNull();
     expect(enhancedVotingAnswerSite('https://example.test/other')).toBeNull();
   });
+
+  it('extracts leading/trailing primary party prefixes and parenthesized party markers without mistagging generals', () => {
+    const primaryXml = zzCountyXml(
+      '<Contest text="DEM - Mayor Fixture" voteFor="1"><Choice text="Alex Fixture" party="" totalVotes="10" /></Contest>' +
+        '<Contest text="Republican - Supervisor Fixture" voteFor="1"><Choice text="Blair Fixture" party="" totalVotes="12" /></Contest>' +
+        '<Contest text="(D) Auditor Fixture" voteFor="1"><Choice text="Casey Fixture" party="" totalVotes="8" /></Contest>' +
+        '<Contest text="Sheriff (R)" voteFor="1"><Choice text="Drew Fixture" party="" totalVotes="15" /></Contest>' +
+        '<Contest text="Commissioner \u2013 Democratic" voteFor="1"><Choice text="Erin Fixture" party="" totalVotes="9" /></Contest>' +
+        '<Contest text="Nonpartisan School Director" voteFor="1"><Choice text="Fran Fixture" party="" totalVotes="7" /></Contest>',
+      '2025 Municipal Primary',
+    );
+    const primaryTallies = parseClarityDetailXml(primaryXml, 'county');
+    expect(contest(primaryTallies, 'DEM - Mayor Fixture').partyText).toBe('DEM');
+    expect(contest(primaryTallies, 'Republican - Supervisor Fixture').partyText).toBe('Republican');
+    expect(contest(primaryTallies, '(D) Auditor Fixture').partyText).toBe('D');
+    expect(contest(primaryTallies, 'Sheriff (R)').partyText).toBe('R');
+    expect(contest(primaryTallies, 'Commissioner \u2013 Democratic').partyText).toBe('Democratic');
+    expect(contest(primaryTallies, 'Nonpartisan School Director').partyText).toBeNull();
+
+    // A general election does not treat a leading party word as a primary ballot party.
+    const generalXml = zzCountyXml(
+      '<Contest text="Democratic Committee Member" voteFor="1"><Choice text="Pat Fixture" party="" totalVotes="10" /></Contest>',
+      '2024 General Election',
+    );
+    const generalTallies = parseClarityDetailXml(generalXml, 'county');
+    expect(contest(generalTallies, 'Democratic Committee Member').partyText).toBeNull();
+  });
 });

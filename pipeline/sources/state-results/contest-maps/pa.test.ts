@@ -296,6 +296,23 @@ describe('PA results contest map', () => {
     expect(resolveOffice(row('President of the United States'), PARSE)).toBeNull();
     expect(resolveOffice(row('Proposed Constitutional Amendment 1'), PARSE)).toBeNull();
     expect(resolveOffice(row('Inspector of Election'), PARSE)).toBeNull();
+    expect(resolveOffice(row('Constable'), PARSE)).toBeNull();
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'NJ' })).toBeNull();
+  });
+
+  it('handles Vote for N, Full Term, Twp/SD abbreviations, township commissioners, and post-office municipal names', () => {
+    expect(
+      resolveOffice(row('Township Commissioner Lower Merion Twp (Full Term) (Vote for 2)'), PARSE),
+    ).toBe('pa-lm-sup');
+    expect(resolveOffice(row('School Director Lower Merion SD (Vote for 4)'), PARSE)).toBe(
+      'pa-lm-sd',
+    );
+    expect(resolveOffice(row('District Attorney of Allegheny County (Vote for 1)'), PARSE)).toBe(
+      'pa-allegheny-da',
+    );
+    expect(resolveOffice(row('Member of Council Pittsburgh District 8 (4 Yr Term)'), PARSE)).toBe(
+      'pa-pgh-council-8',
+    );
+    expect(resolveOffice(row('Township Commissioner Unknown Twp'), PARSE)).toBeNull();
   });
 });

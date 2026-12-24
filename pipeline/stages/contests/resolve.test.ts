@@ -10,7 +10,7 @@ import {
   resolveInventoryContest,
   unitIndex,
 } from './resolve.ts';
-import type { InventoryOfficeRef } from './resolve.ts';
+import type { InventoryOfficeRef, UnitIndexEntry } from './resolve.ts';
 import type { LocalContestRule } from './rules.ts';
 
 /** A made-up unit of the fixture state ZZ. */
@@ -703,5 +703,119 @@ describe('resolveInventoryContest', () => {
         state: 'ZZ',
       }),
     ).toMatchObject({ reason: 'no_rule' });
+  });
+
+  it('normalises abbreviated, ordinal, compound, and whole-unit seat labels while refusing ambiguous or mixed-case ones', () => {
+    for (const [raw, expectedKey, expectedLabel] of [
+      ['DIST. 3', 'ZZ|census:900010|city-council|district-3', 'DISTRICT 3'],
+      ['POS. 2', 'ZZ|census:900010|city-council|position-2', 'POSITION 2'],
+      ['DIV. 4', 'ZZ|census:900010|city-council|division-4', 'DIVISION 4'],
+      ['PCT. 2', 'ZZ|census:900010|city-council|precinct-2', 'PRECINCT 2'],
+      ['DISTRICT NO. 3', 'ZZ|census:900010|city-council|district-3', 'DISTRICT 3'],
+      ['POSITION #2', 'ZZ|census:900010|city-council|position-2', 'POSITION 2'],
+      ['SUBDISTRICT A', 'ZZ|census:900010|city-council|subdistrict-a', 'SUBDISTRICT A'],
+      ['GROUP 1', 'ZZ|census:900010|city-council|group-1', 'GROUP 1'],
+      ['TRUSTEE AREA 4', 'ZZ|census:900010|city-council|trustee-area-4', 'TRUSTEE AREA 4'],
+      ['SECOND POSITION', 'ZZ|census:900010|city-council|position-2', 'POSITION 2'],
+      ['THIRD DIVISION', 'ZZ|census:900010|city-council|division-3', 'DIVISION 3'],
+      [
+        'WARD 2, POSITION 1',
+        'ZZ|census:900010|city-council|ward-2-position-1',
+        'WARD 2 POSITION 1',
+      ],
+      [
+        'DIST. 3, POS. 2',
+        'ZZ|census:900010|city-council|district-3-position-2',
+        'DISTRICT 3 POSITION 2',
+      ],
+      ['TOWNWIDE', 'ZZ|census:900010|city-council|all', null],
+      ['DISTRICT-WIDE', 'ZZ|census:900010|city-council|all', null],
+      ['BOROUGHWIDE', 'ZZ|census:900010|city-council|all', null],
+      ['VILLAGEWIDE', 'ZZ|census:900010|city-council|all', null],
+      ['PARISH-WIDE', 'ZZ|census:900010|city-council|all', null],
+    ] as const) {
+      expect(placeGroup(group({ districtText: raw }), RULES, UNITS, 'ZZ'), raw).toMatchObject({
+        key: expectedKey,
+        label: expectedLabel,
+      });
+    }
+    // Trustee Area seat tokens match by-district template offices cleanly.
+    const trusteeOffice = office({
+      slug: 'zz-area-4',
+      district_key: 'parent_fallback:census:900010:trustee-area-4',
+    });
+    expect(
+      inventoryOfficeSlug('ZZ|census:900010|city-council|trustee-area-4', [trusteeOffice]),
+    ).toBe('zz-area-4');
+    // Mixed-case and malformed labels remain unreadable.
+    for (const bad of ['Dist. 3', 'Trustee Area 4', 'DISTRICT 12345', 'NORTH WARD']) {
+      expect(placeGroup(group({ districtText: bad }), RULES, UNITS, 'ZZ'), bad).toMatchObject({
+        reason: 'label_unreadable',
+      });
+    }
+  });
+
+  it('falls through to a later rule only on unit_not_found, never on unit_ambiguous or label_unreadable', () => {
+    const townshipRule = rule({
+      office_pattern: '^(?<unit>.+?) COUNCIL$',
+      office_type_id: 'township-board',
+      unit_kind: 'township',
+      unit_from: 'unit',
+      strip_words: ['township'],
+      district_from: 'district',
+      title: 'Board',
+    });
+    const cityRule = rule({
+      office_pattern: '^(?<unit>.+?) COUNCIL$',
+      office_type_id: 'city-council',
+      unit_kind: 'city',
+      unit_from: 'unit',
+      strip_words: ['city of', 'city', 'town'],
+      district_from: 'district',
+      title: 'Council',
+    });
+    const twpUnit: UnitIndexEntry = {
+      key: 'census:900099',
+      kind: 'township',
+      name: 'Meadowbrook township',
+      folded: foldUnitName('Meadowbrook township', []),
+      countyGeoids: ['99001'],
+      active: true,
+    };
+    // City rule matches regex but finds no city; falls through to township rule.
+    expect(
+      placeGroup(
+        group({ officeText: 'MEADOWBROOK COUNCIL', districtText: null }),
+        [cityRule, townshipRule],
+        [...UNITS, twpUnit],
+        'ZZ',
+      ),
+    ).toMatchObject({ key: 'ZZ|census:900099|township-board|all' });
+    // Ambiguous city stops immediately and does not fall through to township rule.
+    expect(
+      placeGroup(
+        group({ officeText: 'TWINFORD COUNCIL', countyFips: null, districtText: null }),
+        [cityRule, townshipRule],
+        [
+          ...UNITS,
+          {
+            ...twpUnit,
+            key: 'census:900098',
+            name: 'Twinford township',
+            folded: 'twinford township',
+          },
+        ],
+        'ZZ',
+      ),
+    ).toMatchObject({ reason: 'unit_ambiguous' });
+    // Unreadable label on a matched city stops immediately and does not fall through.
+    expect(
+      placeGroup(
+        group({ officeText: 'FIXTUREVILLE COUNCIL', districtText: 'Ward 3' }),
+        [cityRule, { ...townshipRule, unit_kind: 'city', district_from: 'none' }],
+        UNITS,
+        'ZZ',
+      ),
+    ).toMatchObject({ reason: 'label_unreadable' });
   });
 });
