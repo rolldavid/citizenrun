@@ -268,7 +268,14 @@ describe('coverageStats', () => {
         field_meta: {
           party: proof({
             second_source_url: 'https://example.test/second',
-            conflict: [{ value: 'democratic', source_url: 'https://example.test/other', quote: 'D', checked_at: NOW.toISOString() }],
+            conflict: [
+              {
+                value: 'democratic',
+                source_url: 'https://example.test/other',
+                quote: 'D',
+                checked_at: NOW.toISOString(),
+              },
+            ],
           }),
         },
       }),

@@ -7848,8 +7848,7 @@ async function runRosters(
         if (readerPartyPrinted > 0) {
           counts['directory_party_printed'] =
             (counts['directory_party_printed'] ?? 0) + readerPartyPrinted;
-          counts['directory_party_kept'] =
-            (counts['directory_party_kept'] ?? 0) + readerPartyKept;
+          counts['directory_party_kept'] = (counts['directory_party_kept'] ?? 0) + readerPartyKept;
           if (readerPartyKept < readerPartyPrinted) {
             ctx.log.info('local.directory_party_telemetry', {
               state,

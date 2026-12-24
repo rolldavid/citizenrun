@@ -75,8 +75,7 @@ export function ctOfficer(
     )
   )
     return null;
-  const party =
-    partyCode === 'D' || partyCode === 'R' || partyCode === 'U' ? partyCode : null;
+  const party = partyCode === 'D' || partyCode === 'R' || partyCode === 'U' ? partyCode : null;
   const townLabel = party ? `${town} (${party})` : town;
   const row = directoryRow({
     directory: book.key,

@@ -70,7 +70,7 @@ function exact(r: OfficeRefRow, o: BOffice | undefined, unit: BJurisdiction) {
     /^tiger:place:02\d{5}$/.test(r.district_key) &&
     r.district_key === o.district_key &&
     r.party === null &&
-    (r.partisan === null || r.partisan === false) &&
+    r.partisan !== true &&
     o.partisan === r.partisan &&
     r.seats === seats &&
     r.body_size === seats &&

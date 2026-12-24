@@ -3,12 +3,7 @@
 // body, the change-detection instants and the dates of the last reads. No contact field is kept,
 // and no person's name beyond each record's `personName`, which the people file holds anyway.
 // Also the roster sources' stored reads of each state, at `pipeline-state/local-rosters/<ST>/`.
-import {
-  IsoDateSchema,
-  IsoInstantSchema,
-  PartySchema,
-  SafeUrlSchema,
-} from '@citizenrun/shared';
+import { IsoDateSchema, IsoInstantSchema, PartySchema, SafeUrlSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { BucketJsonError } from '../../lib/bucket.ts';
 import { LEGISTAR_CLIENT_NAME } from '../../lib/data-files-local.ts';

@@ -41,8 +41,7 @@ export const OK_SEB_COUNTY_OFFICERS: DirectorySource = {
   terms: {
     decision: 'allow',
     url: 'https://oklahoma.gov/about/policy-disclaimers.html',
-    sentence:
-      'Official Oklahoma State Election Board public roster of state and county officers.',
+    sentence: 'Official Oklahoma State Election Board public roster of state and county officers.',
     readOn: '2026-12-24',
   },
   fields: ['officeTitle', 'seat', 'holder', 'party', 'selection'],

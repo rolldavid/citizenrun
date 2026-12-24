@@ -71,7 +71,12 @@ describe('joinOfficialPartyTable', () => {
       ],
       [
         row(),
-        row({ office: 'Sheriff', fullName: 'Alex Example', partyPrinted: 'D', partyKey: 'democratic' }),
+        row({
+          office: 'Sheriff',
+          fullName: 'Alex Example',
+          partyPrinted: 'D',
+          partyKey: 'democratic',
+        }),
         row({
           office: 'Sheriff',
           fullName: 'Alex Example',
@@ -96,7 +101,12 @@ describe('joinOfficialPartyTable', () => {
       [
         target({ seat: 'District 2' }),
         target({ personKey: 'p-wrong-seat', seat: 'District 3' }),
-        target({ personKey: 'p-near-name', fullName: 'Scot McDonell', firstName: 'Scot', seat: 'District 2' }),
+        target({
+          personKey: 'p-near-name',
+          fullName: 'Scot McDonell',
+          firstName: 'Scot',
+          seat: 'District 2',
+        }),
       ],
       [
         row({ seat: '2' }),

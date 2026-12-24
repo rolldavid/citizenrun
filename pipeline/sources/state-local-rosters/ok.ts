@@ -93,12 +93,7 @@ export function okOfficer(value: string) {
   const person = holderName(value);
   return person?.first && person.last && person.full === value ? person : null;
 }
-export function okQuote(
-  county: string,
-  title: string,
-  name: string,
-  party?: string | null,
-) {
+export function okQuote(county: string, title: string, name: string, party?: string | null) {
   return [county, name, title, ...(party ? [`(${party})`] : [])].join(' … ');
 }
 const norm = (s: string) => words(s).replaceAll('’', "'").toLowerCase();

@@ -72,7 +72,7 @@ export function conservationSeats(input: {
       ) ||
       r.schedule !== 'ky_district_swcd' ||
       r.track_set !== 'ky_district_swcd' ||
-      (r.partisan !== null && r.partisan !== false) ||
+      r.partisan === true ||
       r.party !== null
     )
       continue;

@@ -541,7 +541,11 @@ export function resolveParty(
                 table: 'people',
                 row_key: personKey,
                 field: 'party',
-                chosen: { value: bestParty, source_url: meta.source_url, checked_at: meta.checked_at },
+                chosen: {
+                  value: bestParty,
+                  source_url: meta.source_url,
+                  checked_at: meta.checked_at,
+                },
                 others,
               };
         return { party: bestParty, meta, conflict };

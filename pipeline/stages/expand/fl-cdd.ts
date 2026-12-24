@@ -199,7 +199,7 @@ export function flCddPlan(input: Scope, cleared: ReadonlySet<string> = approved)
       base.ref.jurisdiction_kind !== 'special_district' ||
       base.ref.seats !== 1 ||
       base.ref.body_size !== null ||
-      (base.ref.partisan !== null && base.ref.partisan !== false) ||
+      base.ref.partisan === true ||
       base.ref.schedule !== null ||
       !base.office.placeholder ||
       base.office.office_type_id !== 'special-district-other' ||

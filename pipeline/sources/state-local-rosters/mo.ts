@@ -204,9 +204,7 @@ export function readManualPages(
         const sameLineParty = /^,\s*\(([DRIL])\)/iu.exec(afterName)?.[1] ?? null;
         const nextLine = lines[i + 1] ?? '';
         const wrappedParty =
-          sameLineParty === null
-            ? (/^\(([DRIL])\)(?:,|\s|$)/iu.exec(nextLine)?.[1] ?? null)
-            : null;
+          sameLineParty === null ? (/^\(([DRIL])\)(?:,|\s|$)/iu.exec(nextLine)?.[1] ?? null) : null;
         const partyCode = (sameLineParty ?? wrappedParty)?.toUpperCase() ?? null;
         const baseQuote = line.slice(0, officeTitle.length + 2 + name.length);
         all.set(

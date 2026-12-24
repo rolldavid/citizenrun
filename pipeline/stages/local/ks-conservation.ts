@@ -104,7 +104,7 @@ export function ksConservationSeats(input: {
       ref.term_years !== 3 ||
       ref.schedule !== 'ks_district_conservation_meeting' ||
       ref.track_set !== 'ks_district_meeting' ||
-      (ref.partisan !== null && ref.partisan !== false) ||
+      ref.partisan === true ||
       ref.party !== null
     ) {
       continue;

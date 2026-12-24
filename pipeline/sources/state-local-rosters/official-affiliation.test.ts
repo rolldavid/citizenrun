@@ -160,18 +160,15 @@ describe('party of a local official in a serving roster', () => {
     ).toBe('democratic');
 
     // Accepts "Name, (D)" and "Name, Esq. (R)" forms and year-only term ends during that year.
+    expect(place([{ ...row, quote: 'Alex Example, (D), Mayor, 2028' }])[0]?.rosterParty).toBe(
+      'democratic',
+    );
     expect(
-      place([{ ...row, quote: 'Alex Example, (D), Mayor, 2028' }])[0]?.rosterParty,
-    ).toBe('democratic');
-    expect(
-      place([
-        { ...sample('MD', 'R'), quote: 'Alex Example, Esq. (R), Mayor, 2028' },
-      ])[0]?.rosterParty,
+      place([{ ...sample('MD', 'R'), quote: 'Alex Example, Esq. (R), Mayor, 2028' }])[0]
+        ?.rosterParty,
     ).toBe('republican');
     expect(
-      place([
-        { ...row, term_end: '2026', quote: 'Alex Example (D), Mayor, 2026' },
-      ])[0]?.rosterParty,
+      place([{ ...row, term_end: '2026', quote: 'Alex Example (D), Mayor, 2026' }])[0]?.rosterParty,
     ).toBe('democratic');
   });
   it('checks both the dated DCED affiliation column and the row with the same unit and title', () => {
@@ -214,13 +211,14 @@ describe('party of a local official in a serving roster', () => {
       }),
     );
     expect(laRow?.roster_party).toBe('independent');
-    const keptNullLaw = place([laRow!], {
+    if (laRow === null) throw new Error('expected laRow');
+    const keptNullLaw = place([laRow], {
       state: 'LA',
       rec: { ...record, partisan: null },
     });
     expect(keptNullLaw[0]?.rosterParty).toBe('independent');
 
-    const blockedNonpartisan = place([laRow!], {
+    const blockedNonpartisan = place([laRow], {
       state: 'LA',
       rec: { ...record, partisan: false },
     });
