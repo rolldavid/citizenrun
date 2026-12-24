@@ -169,6 +169,11 @@ function withReport(vm: OfficeViewModel, over: Partial<OfficeFieldReport>): Offi
   return { ...vm, data: { ...data, fieldReport: { ...data.fieldReport, ...over } } };
 }
 
+/** The words of a text, each with a space before and after it; a text with none is one space. */
+function wordsOf(text: string): string {
+  return ` ${text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ')} `.replace(/ +/g, ' ');
+}
+
 /** What a screen reader calls an element: its label, or the words in it. */
 function nameOf(element: Element): string {
   return (element.getAttribute('aria-label') ?? element.textContent).trim();
@@ -279,6 +284,10 @@ describe('OfficeScreenView', () => {
         expect(nameOf(control), name).not.toBe('');
         expect(control.getAttribute('data-testid') ?? '', `${name}: ${nameOf(control)}`).not.toBe(
           '',
+        );
+        // WCAG 2.5.3: a control's name holds every word it shows, in the order it draws them.
+        expect(wordsOf(nameOf(control)), `${name}: ${nameOf(control)}`).toContain(
+          wordsOf(control.textContent),
         );
       }
       if (vm.status === 'ready') {
@@ -1121,9 +1130,11 @@ describe('OfficeScreenView', () => {
     const data = dataOf(fixtures.officeReady);
     draw(readyWith({ where: { ...data.where, onOpen } }));
     const map = screen.getByTestId('office.mini-map');
-    // One target: the place and its level, then what pressing it does.
+    // One target: the place and its level, then what pressing it does and what the map shows.
     expect(map.getAttribute('role')).toBe('button');
-    expect(nameOf(map)).toMatch(/Show Fixture Wren County on the map$/u);
+    expect(nameOf(map)).toMatch(
+      /Show Fixture Wren County on the map\. Map with Fixture Wren County highlighted$/u,
+    );
     fireEvent.click(map);
     expect(onOpen).toHaveBeenCalledTimes(1);
 
@@ -2178,10 +2189,10 @@ describe('the office in depth', () => {
       setViewport(...COMPACT);
       const onSubmit = vi.fn();
       draw(withReport(fixtures.officeDepthReady, { onSubmit }));
-      // The panel is the target, named with the whole sentence.
+      // The panel is the target, named by the words it shows.
       const panel = screen.getByTestId('office.proof-open-pay');
       expect(panel.getAttribute('role')).toBe('button');
-      expect(nameOf(panel)).toBe('Pays $52,900 a year.');
+      expect(nameOf(panel)).toBe('Pay: $52,900 a year');
       fireEvent.click(panel);
       const sheet = screen.getByTestId('office.proof-sheet');
       expect(within(sheet).getByRole('heading', { name: 'Pays $52,900 a year.' })).toBeTruthy();
@@ -2356,7 +2367,7 @@ describe('the office in depth', () => {
       expect(screen.queryByTestId('office.notice-party-seat')).toBeNull();
       // A stale value keeps its value; one caption says when it was last checked.
       const pay = screen.getByTestId('office.proof-open-pay');
-      expect(nameOf(pay)).toBe('Pays $52,900 a year. Last checked Mar 2.');
+      expect(nameOf(pay)).toBe('Pay a year: $52,900. Last checked Mar 2.');
       expect(pay.textContent).toContain('$52,900');
       expect(pay.textContent).toContain('Last checked Mar 2.');
       expect(nameOf(screen.getByTestId('office.source-link-pay-1'))).toContain(

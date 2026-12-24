@@ -293,6 +293,9 @@ export function DialogFrame({
         </View>
       </Modal>
       <head.ModalLayer target={modal} visible={mounted} />
+      {/* While it leaves, the focus belongs to what opened over it or under it: the modal, which keeps
+          the focus in its window for as long as it is mounted, can no longer take it back. */}
+      {mounted && !open ? <head.CoveredView target={modal} /> : null}
     </>
   );
 }
