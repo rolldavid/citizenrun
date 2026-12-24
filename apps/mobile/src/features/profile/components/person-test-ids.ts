@@ -8,20 +8,32 @@ export const PERSON_TEST_IDS = {
   retry: 'person.screen-retry',
   seat: 'person.seat',
   fundingEntry: 'person.funding-entry',
+  recordEntry: 'person.record-entry',
+  tab: 'person.tab',
+  /** What the page holds beside its tabs at expanded, and under them elsewhere. */
+  aside: 'person.aside',
+  nameAsFiled: 'person.name-as-filed',
+  postsRetry: 'person.posts-retry',
   more: 'person.more',
+  moreBar: 'person.more-bar',
   menu: 'person.menu',
   postGrid: 'person.post-grid',
   /** Around the posts that tag the person: their head and their grid. */
   posts: 'person.posts',
-  // The header's parts, named through C-ProfileHeader's part ids (D-522).
+  // The header's parts, named through C-CandidateHeader.
   badge: 'person.badge',
   unclaimedNote: 'person.unclaimed-note',
   website: 'person.website',
-  // The actions.
+  // The office the header names: a link in its line, and a row beside the page.
+  office: 'person.office',
+  officeRow: 'person.office-row',
+  // The actions. Donate and Volunteer open a small window each; the link in it leaves the app.
   follow: 'person.follow',
   helpButton: 'person.help-button',
+  donateOpen: 'person.donate-open',
   donate: 'person.donate',
   donateDomain: 'person.donate-domain',
+  volunteerOpen: 'person.volunteer-open',
   volunteer: 'person.volunteer',
   volunteerDomain: 'person.volunteer-domain',
   claim: 'person.claim',
@@ -31,6 +43,7 @@ export const PERSON_TEST_IDS = {
   // The notices under the header.
   claimNotice: 'person.claim-notice',
   helpNotice: 'person.help-notice',
+  photoPending: 'person.photo-pending',
   photoNotice: 'person.photo-notice',
   photoRetry: 'person.photo-retry',
   photoProgress: 'person.photo-progress',

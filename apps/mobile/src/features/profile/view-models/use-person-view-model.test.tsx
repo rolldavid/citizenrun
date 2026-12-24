@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { takePendingAction } from '@/lib/pending-action';
+import { resetSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import type * as PublicPageDataModule from '@/lib/public-page-data';
 import { resetSessionPresence } from '@/lib/session-state';
 import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
@@ -490,7 +491,7 @@ describe('usePersonViewModel on a public page', () => {
     expect(readyOf(hook.result.current).publicPage).toBeNull();
   });
 
-  it('Follow, claim and help lead to sign-in without a session', async () => {
+  it('without a session Follow and Message ask in place, and claim and help lead to sign-in', async () => {
     const carol = readyOf(personUnclaimed).person;
     const dana = readyOf(personClaimed).person;
     expect(dana.help).not.toBeNull();
@@ -508,11 +509,21 @@ describe('usePersonViewModel on a public page', () => {
     act(() => {
       onToggleFollow?.();
     });
-    expect(takePendingAction()?.action).toEqual({
-      kind: 'follow_person',
-      personId: carol.id,
-      slug: carol.slug,
+    // The prompt opens over the page, about this person and the office they run for.
+    const office = carol.candidacies[0]?.office;
+    expect(signUpRequest()).toMatchObject({
+      action: { kind: 'follow_person', personId: carol.id, slug: carol.slug },
+      subject: {
+        kind: 'person',
+        title: carol.name,
+        detail: `${office?.title ?? ''}, ${office?.jurisdictionName ?? ''}`,
+        image: null,
+      },
     });
+    expect(routerCalls).toEqual([]);
+    expect(takePendingAction()).toBeNull();
+    // Nobody has claimed the page: there is no one to write to.
+    expect(readyOf(unclaimed.result.current).onAskToMessage).toBeNull();
     act(() => {
       claim?.onOpen();
     });
@@ -522,15 +533,24 @@ describe('usePersonViewModel on a public page', () => {
     unclaimed.unmount();
 
     const claimed = await loaded(dana.slug);
-    const { help } = readyOf(claimed.result.current);
+    const { help, onAskToMessage } = readyOf(claimed.result.current);
+    act(() => {
+      onAskToMessage?.();
+    });
+    expect(signUpRequest()?.action).toEqual({
+      kind: 'message',
+      userId: dana.claimedBy?.id,
+      handle: dana.claimedBy?.handle,
+    });
+    expect(signUpRequest()?.subject?.title).toBe(dana.name);
+    resetSignUpRequest();
     expect(help).not.toBeNull();
     act(() => {
       help?.onToggle();
     });
 
-    expect(routerCalls.map((call) => call.op)).toEqual(['push', 'push', 'push', 'push']);
+    expect(routerCalls.map((call) => call.op)).toEqual(['push', 'push', 'push']);
     expect(routerCalls.map((call) => nextOf(call.path ?? ''))).toEqual([
-      `/c/${carol.slug}`,
       `/c/${carol.slug}`,
       `/c/${carol.slug}`,
       `/c/${dana.slug}`,

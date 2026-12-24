@@ -1,50 +1,114 @@
-import type { JSX } from 'react';
 import type { TFunction } from '@citizenrun/shared';
-import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import { useState } from 'react';
+import type { JSX } from 'react';
+
 import { useExploreMapParts } from '@/features/explore/map-entry';
 import { useScreenFocused } from '@/lib/navigation';
-import { DistrictCard } from '@/ui/components/district-card';
+import { MapCard } from '@/ui/components/map-card';
+import type { MapCardProps } from '@/ui/components/map-card';
 import { miniMapText } from '@/ui/components/mini-map-still';
 import { Skeleton } from '@/ui/components/skeleton';
-import { space, size } from '@/ui/tokens';
+import { useTheme } from '@/ui/theme';
+import { size } from '@/ui/tokens';
+
 import type { PersonReadyData } from '../view-models/person.types';
 
-// Clear of the last office held by what stands between two of its rows.
-const UNDER_SEATS: ViewStyle = { paddingTop: space.x2 };
-const LOADING: ViewStyle = { gap: space.x3 };
+/** The id of the map card, and of its parts after a hyphen. */
+const TEST_ID = 'person.mini-map';
 
-export function PersonWhere({
+type Ready = Extract<PersonReadyData['where'], { status: 'ready' }>;
+type MapStatus = 'loading' | 'ready' | 'unsupported' | 'error';
+
+/** The card with the live map over its shape, once the map has loaded and while the page is seen. */
+function WhereCard({
   where,
+  still,
+  styleUrl,
   t,
 }: {
+  where: Ready;
+  still: boolean;
+  /** The map's own style for the theme; null where there is no map to draw. */
+  styleUrl: string | null;
   t: TFunction;
-  where: PersonReadyData['where'];
-}): JSX.Element | null {
+}): JSX.Element {
   const focused = useScreenFocused();
-  const parts = useExploreMapParts(
-    focused && where?.status === 'ready' && where.map.style !== null && where.map.outline !== null,
-  );
-  if (where === null) return null;
-  if (where.status === 'loading')
-    return (
-      <View style={[UNDER_SEATS, LOADING]}>
-        <Skeleton shape="block" height={size.miniMap} />
-        <Skeleton shape="line" lines={2} />
-      </View>
-    );
   const { district, outline, style, onOpen } = where.map;
+  const parts = useExploreMapParts(focused && style !== null && outline !== null);
+  const [status, setStatus] = useState<MapStatus>('loading');
+  const { mapAlt, levelLabel, approximateText, openLabel } = miniMapText(district, t);
+  const card: MapCardProps = {
+    outline,
+    placeName: district.name,
+    level: district.level,
+    levelLabel,
+    approximateText,
+    openLabel,
+    onPress: onOpen,
+    testID: TEST_ID,
+  };
+  const failed = status === 'error' || status === 'unsupported';
+  if (
+    still ||
+    !focused ||
+    parts === null ||
+    style === null ||
+    styleUrl === null ||
+    outline === null ||
+    failed
+  ) {
+    return <MapCard {...card} />;
+  }
   return (
-    <View style={UNDER_SEATS}>
-      <DistrictCard
-        testID="person.mini-map"
-        {...miniMapText(district, t)}
-        placeName={district.name}
-        onPress={onOpen}
-        outline={outline}
-        style={style}
-        parts={parts}
-      />
-    </View>
+    <MapCard
+      {...card}
+      map={
+        <parts.DistrictMap
+          outline={outline}
+          level={district.level}
+          styleUrl={styleUrl}
+          sources={style.sources}
+          testID={`${TEST_ID}-map`}
+          accessibilityLabel={mapAlt ?? district.name}
+          onStateChange={setStatus}
+        />
+      }
+      mapReady={status === 'ready'}
+      credit={<parts.DistrictMapCredit testID={`${TEST_ID}-credit`} />}
+    />
+  );
+}
+
+/**
+ * Where the office the page is about is: its district on a map in the color of its level, which
+ * opens it in Explore. A block of the card's own height stands while the office is on its way.
+ */
+export function PersonWhere({
+  where,
+  still,
+  t,
+}: {
+  where: PersonReadyData['where'];
+  /** The page is about to be laid out again: the shape stands alone, so a live map starts once. */
+  still: boolean;
+  t: TFunction;
+}): JSX.Element | null {
+  const theme = useTheme();
+  if (where === null) return null;
+  if (where.status === 'loading') {
+    return <Skeleton shape="block" height={size.mapCard} />;
+  }
+  const { district, outline, style } = where.map;
+  const styleUrl =
+    style === null ? null : theme.name === 'dark' ? style.styleUrlDark : style.styleUrl;
+  // Another district, and another theme, starts with its own still.
+  return (
+    <WhereCard
+      key={`${styleUrl ?? ''}:${district.name}:${outline?.svg ?? ''}`}
+      where={where}
+      still={still}
+      styleUrl={styleUrl}
+      t={t}
+    />
   );
 }

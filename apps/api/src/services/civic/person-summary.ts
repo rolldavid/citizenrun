@@ -1,5 +1,5 @@
 import type { Db, Tx } from '@citizenrun/db';
-import { fieldFamily, toFieldMeta, toPartyLabel } from '@citizenrun/shared';
+import { displayPersonName, fieldFamily, toFieldMeta, toPartyLabel } from '@citizenrun/shared';
 import type { FieldMeta, PartyLabel, PartyProof, PersonSummary } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { toPersonPhoto } from '../../lib/media.ts';
@@ -132,7 +132,7 @@ export async function personSummaryRows(
     result.set(id, {
       id: row.id,
       slug: row.slug,
-      name: row.name,
+      name: displayPersonName(row.name),
       party: row.party,
       partyLabel: ownPartyLabel(row, input.now, input.ctx),
       photo: await toPersonPhoto(row, input.ctx.media, input.now),

@@ -411,6 +411,7 @@ const GRID_DATA: ExploreReadyData = {
     onEndReached: noop,
     onRetryMore: noop,
     source: 'mix',
+    run: 0,
     errorCode: null,
   },
   total: null,

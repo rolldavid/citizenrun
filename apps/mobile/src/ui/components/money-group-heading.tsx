@@ -4,7 +4,6 @@ import type { ViewStyle } from 'react-native';
 
 import { space } from '@/ui/tokens';
 
-import { Rule } from './rule';
 import { Text } from './text';
 
 export type MoneyGroupHeadingProps = {
@@ -19,7 +18,7 @@ const UNDER: ViewStyle = { paddingBottom: space.x2 };
 /**
  * C-MoneyGroupHeading: the heading of one group of money rows. A short label is an eyebrow with no
  * rule over it, quieter than the section's own. A heading sent as a sentence is drawn whole, in the
- * strong body weight over a soft rule: it wraps and is never shortened.
+ * strong body weight: it wraps and is never shortened.
  */
 export function MoneyGroupHeading({ text, sentence, level }: MoneyGroupHeadingProps): JSX.Element {
   if (!sentence) {
@@ -32,13 +31,10 @@ export function MoneyGroupHeading({ text, sentence, level }: MoneyGroupHeadingPr
     );
   }
   return (
-    <View>
-      <View style={UNDER}>
-        <Text role="bodyStrong" heading={level}>
-          {text}
-        </Text>
-      </View>
-      <Rule variant="soft" />
+    <View style={UNDER}>
+      <Text role="bodyStrong" heading={level}>
+        {text}
+      </Text>
     </View>
   );
 }

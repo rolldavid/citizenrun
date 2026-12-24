@@ -53,7 +53,7 @@ const PRESSABLE = '[role="button"], [role="link"], a, button';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 const OFFLINE = 'Needs a connection';
-const BODY_LINE = typography.body.style.lineHeight ?? 0;
+const CAPTION_LINE = typography.caption.style.lineHeight ?? 0;
 /** A sum of money, as a sentence would write one. */
 const CURRENCY = /[$€£]\s?\d|\d\s?(dollars|USD)\b/;
 /** The floor a "none" sentence states: the one sum any line holds, and it is no contribution. */
@@ -154,9 +154,9 @@ describe('TopicMoneyLine', () => {
           expect(footer.style.color, name).toBe(written(color[theme].textSecondary));
           if (!fixture.underReview) {
             const line = screen.getByText(fixture.line);
-            expect(parseFloat(line.style.fontSize), name).toBeCloseTo(16 * scale);
-            expect(line.style.fontFamily, name).toBe(typography.body.style.fontFamily);
-            expect(line.style.color, name).toBe(written(color[theme].text));
+            expect(parseFloat(line.style.fontSize), name).toBeCloseTo(13 * scale);
+            expect(line.style.fontFamily, name).toBe(typography.caption.style.fontFamily);
+            expect(line.style.color, name).toBe(written(color[theme].textSecondary));
             // A name inside the sentence is plain text: no part of the line is set apart.
             expect(line.children, name).toHaveLength(0);
           }
@@ -304,7 +304,7 @@ describe('TopicMoneyLine', () => {
         if (leads(fixture)) {
           // The line draws at least one line of text and is pressed past it, up to a target.
           expect(
-            targetHeight(screen.getByTestId(fixture.testID), BODY_LINE),
+            targetHeight(screen.getByTestId(fixture.testID), CAPTION_LINE),
             name,
           ).toBeGreaterThanOrEqual(size.target);
         }

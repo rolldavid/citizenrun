@@ -162,6 +162,8 @@ export type ExploreReadyData = {
   onSelectSort: (sort: ExploreSort) => void;
   grid: Paged<ExploreCell> & {
     source: 'mix' | 'offices';
+    /** A new number for each new choice or answered ZIP code: the grid starts from its top with it. */
+    run: number;
     /** Why the last read failed, while what was read before stays; null otherwise. */
     errorCode: ErrorCode | null;
   };

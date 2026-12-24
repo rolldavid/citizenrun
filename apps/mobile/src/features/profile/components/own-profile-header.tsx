@@ -9,17 +9,20 @@ import { ProfileHeader } from '@/ui/components/profile-header';
 import { Tag } from '@/ui/components/tag';
 import { Tabs } from '@/ui/components/tabs';
 import type { TabsProps } from '@/ui/components/tabs';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 
 import type { OwnProfileTab } from '../view-models/own-profile.types';
 
 import type { CandidacyTag } from './candidacy-status';
-import { presentUserHeader } from './present-user-header';
+import { presentUserStats, STAT_TEST_IDS, USER_HEADER_TEST_ID } from './present-user-header';
+import { CenteredTabs } from './profile-tabs';
+import { RunningChip } from './running-chip';
 
-/** The translate function of the header's parts, as a presenter takes it. */
-function useHeaderT(): TFunction {
-  const { t } = useTranslation('profile');
+/** The translate function of the header's parts, as a presenter takes it, and the language. */
+function useHeaderT(): { t: TFunction; locale: string } {
+  const { t, i18n } = useTranslation(['profile', 'common']);
   // The typed t accepts catalog keys only; each key here is written with its namespace.
-  return t as unknown as TFunction;
+  return { t: t as unknown as TFunction, locale: i18n.language };
 }
 
 export type OwnProfileHeaderProps = {
@@ -29,6 +32,7 @@ export type OwnProfileHeaderProps = {
   /** The status of the newest candidacy of the person the viewer owns; null draws no tag. */
   tag: CandidacyTag | null;
   editHref: Href;
+  settingsHref: Href;
   onOpenFollowers: () => void;
   onOpenFollowing: () => void;
 };
@@ -44,58 +48,71 @@ function ownerNote(me: Me, t: TFunction): string | null {
 }
 
 /**
- * The viewer's own header (SCR-profile): the photo or the initials, the name as the screen's first
- * heading with the status of the viewer's own candidacy beside it, the bio, the link by its domain,
- * the counts of the public profile, and the one way into editing them. The words are the viewer's own record, so a bio or a photo still being checked is
- * shown with its note; the counts are the public profile's, and two of them open their lists.
+ * The viewer's own header (SCR-profile): C-ProfileHeader with the name as the screen's first
+ * heading, the figures of the public profile, two of which open their lists, and what the viewer
+ * runs for in public, with "Edit profile" and "Settings" as its buttons. The words are the
+ * viewer's own record, so a bio or a photo still being checked is shown with its note. The status
+ * of the viewer's own candidacy stands beside the name where no run says it.
  */
 export function OwnProfileHeader({
   me,
   profile,
   tag,
   editHref,
+  settingsHref,
   onOpenFollowers,
   onOpenFollowing,
 }: OwnProfileHeaderProps): JSX.Element {
-  const t = useHeaderT();
+  const { t, locale } = useHeaderT();
+  const compact = useBreakpoint().breakpoint === 'compact';
   // A link that is no https address with a host is not offered as one.
   const link = me.link === null ? null : parseSafeUrl(me.link);
-  const counts =
-    profile === null
-      ? null
-      : presentUserHeader(profile, t, {
-          actions: [],
-          notice: null,
-          onOpenFollowers,
-          onOpenFollowing,
-        });
+  const running = profile?.running[0];
   return (
     <ProfileHeader
       image={me.avatar === null ? null : { key: me.avatar.key, url: me.avatar.url }}
       name={me.name}
-      handle={me.handle}
-      tag={tag === null ? null : <Tag label={tag.label} variant={tag.variant} />}
-      lines={[]}
+      handle={me.handle ?? ''}
+      tag={
+        tag === null || running !== undefined ? null : (
+          <Tag label={tag.label} variant={tag.variant} />
+        )
+      }
       bio={me.bio}
       link={me.link === null || link === null ? null : { href: me.link, domain: link.domain }}
-      photoCredit={null}
-      stats={counts?.stats ?? []}
-      {...(counts?.statPartTestIDs === undefined
-        ? {}
-        : { statPartTestIDs: counts.statPartTestIDs })}
+      stats={
+        profile === null
+          ? []
+          : presentUserStats(profile.counts, t, { locale, onOpenFollowers, onOpenFollowing })
+      }
+      statPartTestIDs={STAT_TEST_IDS}
       actions={[
         <Button
           key="edit"
           variant="secondary"
-          size="sm"
           label={t('profile:own.edit')}
           href={editHref}
+          fullWidth={compact}
           testID="profile.edit"
         />,
+        <Button
+          key="settings"
+          variant="secondary"
+          icon="settings"
+          label={t('profile:own.settings')}
+          href={settingsHref}
+          fullWidth={compact}
+          testID="profile.settings"
+        />,
       ]}
+      chip={
+        running === undefined ? null : (
+          <RunningChip entry={running} officeHref={`/office/${running.office.slug}`} t={t} />
+        )
+      }
       notice={null}
       note={ownerNote(me, t)}
-      testID="profile.header"
+      testID={USER_HEADER_TEST_ID}
     />
   );
 }
@@ -106,9 +123,9 @@ export type OwnProfileTabsProps = {
   onChange: (tab: OwnProfileTab) => void;
 };
 
-/** The profile's sections as C-Tabs: one word a tab, in the order the view-model gives them. */
+/** The profile's sections as C-Tabs in the middle of the page: one word a tab, in the view-model's order. */
 export function OwnProfileTabs({ tabs, active, onChange }: OwnProfileTabsProps): JSX.Element {
-  const t = useHeaderT();
+  const { t } = useHeaderT();
   const words = tabs.flatMap((id): TabsProps['tabs'][number][] => {
     switch (id) {
       case 'running':
@@ -122,15 +139,17 @@ export function OwnProfileTabs({ tabs, active, onChange }: OwnProfileTabsProps):
     }
   });
   return (
-    <Tabs
-      tabs={words}
-      active={active}
-      onChange={(id) => {
-        const next = tabs.find((tab) => tab === id);
-        if (next !== undefined) onChange(next);
-      }}
-      label={t('profile:tabs.label')}
-      testID="profile.tab"
-    />
+    <CenteredTabs>
+      <Tabs
+        tabs={words}
+        active={active}
+        onChange={(id) => {
+          const next = tabs.find((tab) => tab === id);
+          if (next !== undefined) onChange(next);
+        }}
+        label={t('profile:tabs.label')}
+        testID="profile.tab"
+      />
+    </CenteredTabs>
   );
 }

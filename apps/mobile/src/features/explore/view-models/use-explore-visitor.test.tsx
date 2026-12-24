@@ -1,3 +1,4 @@
+import { mercatorBoundsToLngLat } from '@citizenrun/shared';
 import type {
   ExploreItemPage,
   MapPlace,
@@ -372,6 +373,63 @@ describe('Explore for a visitor', () => {
     expect(storageFake.calls.filter((call) => call.op === 'set')).toEqual([]);
   });
 
+  it('the grid starts from its top with each new choice and each answered ZIP code', async () => {
+    const hook = await loaded();
+    const run = (): number => dataOf(hook).grid.run;
+    const first = run();
+    act(() => {
+      dataOf(hook).onSelectSort('opportunity');
+    });
+    expect(run()).toBe(first);
+    act(() => {
+      dataOf(hook).onSelectSort('ease');
+    });
+    expect(run()).toBe(first + 1);
+    act(() => {
+      dataOf(hook).onApplyFilters({ ...dataOf(hook).filters, level: 'state' });
+    });
+    act(() => {
+      dataOf(hook).onSelectIssue('climate');
+    });
+    expect(run()).toBe(first + 3);
+    // More of the same list is no new choice.
+    act(() => {
+      dataOf(hook).grid.onEndReached();
+    });
+    await tick(50);
+    expect(run()).toBe(first + 3);
+    // A code no one knows is answered above the first tile, so the grid shows its top for it too.
+    useRoutes({
+      'POST /v1/geo/zip': json(422, {
+        error: { code: 'location_not_found', message: '', fields: {} },
+      }),
+    });
+    act(() => {
+      dataOf(hook).search.onQueryChange('00000');
+    });
+    await until(() => !['none', 'looking'].includes(visitorOf(hook).zip.status));
+    expect(run()).toBe(first + 4);
+  });
+
+  it('the map moves to the exact local district of a ZIP code, not to all it lies in', async () => {
+    const [local] = PLACE.districts;
+    if (local === undefined) throw new Error('the place has no district');
+    const bbox: [number, number, number, number] = [-8_905_559, 4_226_661, -8_894_427, 4_240_335];
+    const place: ZipPlace = {
+      ...PLACE,
+      bbox: [-84.4, 33.8, -75.4, 36.6],
+      districts: [{ ...local, outline: { svg: 'M 0 0 L 1000 0 L 1000 1000 Z', bbox } }],
+    };
+    useRoutes({ 'POST /v1/geo/zip': json(200, place) });
+    const hook = await loaded('map');
+    act(() => {
+      dataOf(hook).search.onQueryChange(ZIP);
+    });
+    await until(() => dataOf(hook).map.props?.cameraRequest != null);
+    const request = dataOf(hook).map.props?.cameraRequest;
+    expect(request).toMatchObject({ kind: 'bounds', bounds: mercatorBoundsToLngLat(bbox) });
+  });
+
   it('a ZIP code kept from before opens Explore on it, and clearing it shows the nation', async () => {
     setVisitorZip(ZIP);
     const hook = await loaded();
@@ -494,6 +552,24 @@ describe('Explore for a visitor', () => {
     // Nothing was asked of the person for any of it.
     expect(signUpRequest()).toBeNull();
     expect(routerCalls).toEqual([]);
+  });
+
+  it('a new order reads one page, and the next only at the end of the grid', async () => {
+    const hook = await loaded();
+    useRoutes({ 'GET /v1/offices': json(200, { ...LIST, nextCursor: 'next' }) });
+    act(() => {
+      dataOf(hook).onSelectSort('ease');
+    });
+    await until(() => dataOf(hook).grid.status === 'ready' && officeIds(hook)[0] === WARD_3.id);
+    await tick(50);
+    expect(requests('GET', '/v1/offices').map((request) => request.query)).toEqual([
+      { sort: 'ease', limit: '20' },
+    ]);
+    act(() => {
+      dataOf(hook).grid.onEndReached();
+    });
+    await until(() => requests('GET', '/v1/offices').length === 2);
+    expect(requests('GET', '/v1/offices').at(-1)?.query.cursor).toBe('next');
   });
 
   it('a ZIP code typed in the search field closes search once it is answered', async () => {

@@ -42,9 +42,27 @@ function dataFor(office: OfficeSummary): RunAgainstData {
   };
 }
 
-/** The office thumbnail: one fixture per state of its figure and its last line. */
+/** Nothing on record of what an office pays. */
+const NO_PAY = {
+  payKind: null,
+  payAnnualCents: null,
+  payAmountCents: null,
+  payPeriod: null,
+  fieldMeta: {},
+} as const;
+
+/** The office thumbnail: one fixture per state of its picture, its date and its figure, over the five levels. */
 export const THUMBNAIL_FIXTURES: Readonly<
-  Record<'known' | 'noDeadline' | 'estimate', RunAgainstData>
+  Record<
+    | 'known'
+    | 'noDeadline'
+    | 'estimate'
+    | 'farDeadline'
+    | 'unpaid'
+    | 'nothingKnown'
+    | 'largeFigure',
+    RunAgainstData
+  >
 > = {
   // Every value known: the pay, and the day count with its date.
   known: dataFor({
@@ -58,7 +76,7 @@ export const THUMBNAIL_FIXTURES: Readonly<
     headlineIssueId: 'property-taxes',
     fieldMeta: { payAnnualCents: HIGH_PROOF },
   }),
-  // No deadline and no election on record: the last line is the place.
+  // No deadline and no election on record: no date over the picture.
   noDeadline: dataFor({
     ...FIXTURE_OFFICE,
     id: 'fixture-office-2',
@@ -86,7 +104,7 @@ export const THUMBNAIL_FIXTURES: Readonly<
     issues: [{ issueId: 'wages-workers', relevance: 3 }],
     fieldMeta: { payAnnualCents: HIGH_PROOF },
   }),
-  // Pay not known: the estimated votes to win take the figure, after the estimate word.
+  // Five days left, on the coral pill. Pay not known: the estimated votes to win take the figure.
   estimate: dataFor({
     ...FIXTURE_OFFICE,
     id: 'fixture-office-3',
@@ -111,6 +129,155 @@ export const THUMBNAIL_FIXTURES: Readonly<
     issues: [{ issueId: 'water-land', relevance: 3 }],
     fieldMeta: {},
   }),
+  // Filing closes in years: the month and the year. The type is lent its drawing, so the district stands.
+  farDeadline: dataFor({
+    ...FIXTURE_OFFICE,
+    id: 'fixture-office-4',
+    slug: 'fixture-state-house-41',
+    title: 'State House, District 41',
+    officeTypeId: 'state-house',
+    level: 'state',
+    jurisdiction: {
+      ...FIXTURE_OFFICE.jurisdiction,
+      id: 'fixture-jurisdiction-4',
+      name: 'Fixture State',
+      kind: 'state',
+    },
+    ...NO_PAY,
+    votesToWin: 548,
+    votesEstimated: true,
+    filingDeadline: { date: '2029-08-27', time: null, timezone: ZONE },
+    filingStatus: 'not_open_yet',
+    headlineIssueId: 'wages-workers',
+    issues: [{ issueId: 'wages-workers', relevance: 3 }],
+    outline: POSTER_FIXTURES.sleeperUncontested.data.office.outline,
+  }),
+  // An unpaid seat under a title and a place that are both too long for their lines.
+  unpaid: dataFor({
+    ...FIXTURE_OFFICE,
+    id: 'fixture-office-5',
+    slug: 'fixture-soil-water-board',
+    title: 'Fixture Regional Soil and Water Conservation District Board Supervisor, Seat 12',
+    officeTypeId: 'soil-water-conservation-board',
+    level: 'special',
+    jurisdiction: {
+      ...FIXTURE_OFFICE.jurisdiction,
+      id: 'fixture-jurisdiction-5',
+      name: 'Fixture Riverbend Soil and Water Conservation District',
+      kind: 'county',
+    },
+    ...NO_PAY,
+    payKind: 'none',
+    filingDeadline: { date: '2027-10-26', time: null, timezone: ZONE },
+    filingStatus: 'not_open_yet',
+    headlineIssueId: 'water-land',
+    issues: [{ issueId: 'water-land', relevance: 3 }],
+  }),
+  // No issue, no date and no figure: the picture, the title and the place alone.
+  nothingKnown: dataFor({
+    ...FIXTURE_OFFICE,
+    id: 'fixture-office-6',
+    slug: 'fixture-school-board-seat-4',
+    title: 'School Board, Seat 4',
+    officeTypeId: 'school-board',
+    level: 'local',
+    ...NO_PAY,
+    votesToWin: null,
+    votesEstimated: null,
+    nextElection: null,
+    filingDeadline: null,
+    filingStatus: 'dates_not_known',
+    headlineIssueId: null,
+    issues: [],
+  }),
+  // The largest figure an office has: compact, because it does not fit its line in full.
+  largeFigure: dataFor({
+    ...FIXTURE_OFFICE,
+    id: 'fixture-office-7',
+    slug: 'fixture-us-senate',
+    title: 'US Senate',
+    officeTypeId: 'us-senate',
+    level: 'federal',
+    jurisdiction: {
+      ...FIXTURE_OFFICE.jurisdiction,
+      id: 'fixture-jurisdiction-7',
+      name: 'Fixture State',
+      kind: 'state',
+    },
+    ...NO_PAY,
+    votesToWin: 1248300,
+    votesEstimated: true,
+    filingDeadline: { date: '2027-03-12', time: null, timezone: ZONE },
+    filingStatus: 'not_open_yet',
+    headlineIssueId: 'healthcare',
+    issues: [{ issueId: 'healthcare', relevance: 3 }],
+  }),
+};
+
+type CandidateData = { office: OfficeSummary; candidacy: CandidacyView };
+
+/** The filing fixture's candidacy under another name, status and photo. */
+function candidateOf(
+  office: OfficeSummary,
+  name: string,
+  status: CandidacyView['status'],
+  photoUrl: string | null,
+): CandidateData {
+  const { candidacy } = HEADLINE_FIXTURES.newFiling;
+  const { photo } = candidacy.person;
+  return {
+    office,
+    candidacy: {
+      ...candidacy,
+      status,
+      person: {
+        ...candidacy.person,
+        name,
+        photo:
+          photoUrl === null
+            ? null
+            : {
+                kind: 'image',
+                width: 480,
+                height: 600,
+                blurhash: null,
+                thumb: null,
+                poster: null,
+                durationMs: null,
+                ...photo,
+                key: 'fixture-photo',
+                url: photoUrl,
+              },
+      },
+    },
+  };
+}
+
+/** The address of a photo; a test that draws it puts the fixture photo's bytes in its place. */
+const FIXTURE_PHOTO = 'https://media.fixture.test/photo.jpg';
+
+/** The candidate thumbnail: a photo, initials in its place, and a status that is no filing. */
+export const CANDIDATE_THUMBNAIL_FIXTURES: Readonly<
+  Record<'candidatePhoto' | 'candidateInitials' | 'candidateLongName', CandidateData>
+> = {
+  candidatePhoto: candidateOf(
+    THUMBNAIL_FIXTURES.noDeadline.office,
+    'Fixture Dana Okafor',
+    'filed',
+    FIXTURE_PHOTO,
+  ),
+  candidateInitials: candidateOf(
+    THUMBNAIL_FIXTURES.noDeadline.office,
+    'Fixture Luis Marrero',
+    'on_ballot',
+    null,
+  ),
+  candidateLongName: candidateOf(
+    THUMBNAIL_FIXTURES.unpaid.office,
+    'Fixture Maria Alejandra de la Cruz Villanueva-Hernandez Junior',
+    'committee_registered',
+    null,
+  ),
 };
 
 /**

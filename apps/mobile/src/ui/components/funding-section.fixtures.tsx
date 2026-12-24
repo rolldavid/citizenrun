@@ -27,8 +27,20 @@ function partsOf(state: string): FundingSectionProps['partTestIDs'] {
 function periodOf(state: string, period: FundingPeriodProps): FundingPeriodProps {
   const renamed = (id: string): string =>
     id.replace('gallery.funding-period-', `gallery.funding-section-${state}-body-`);
+  const figure = <F extends { testID: string | null }>(each: F): F => ({
+    ...each,
+    testID: each.testID === null ? null : renamed(each.testID),
+  });
+  const { figures } = period;
   return {
     ...period,
+    figures:
+      figures == null
+        ? null
+        : {
+            total: figures.total === null ? null : figure(figures.total),
+            parts: figures.parts.map(figure),
+          },
     totals: period.totals.map((total) => ({
       ...total,
       testID: total.testID === null ? null : renamed(total.testID),
@@ -64,10 +76,18 @@ function lobbyingOf(state: string): NonNullable<FundingSectionProps['lobbying']>
     id: 'lobbying',
     heading: { text: 'Reported by lobbyists to the state', sentence: false },
     rows: [
-      'Fixture Growers Council reported spending $480 related to Dana Fixture in 2025.',
-      'Fixture Utility Company reported spending related to Dana Fixture in 2025.',
-    ].map((line, index) => ({
-      line,
+      {
+        name: 'Fixture Growers Council',
+        figure: { text: '$480', share: null },
+        line: 'Fixture Growers Council reported spending $480 related to Dana Fixture in 2025.',
+      },
+      {
+        name: 'Fixture Utility Company',
+        figure: null,
+        line: 'Fixture Utility Company reported spending related to Dana Fixture in 2025.',
+      },
+    ].map((lead, index) => ({
+      ...lead,
       sideLine: null,
       notes: [],
       receipt: { label: 'Filings', accessibilityLabel: 'Filings, for this row', onPress: press },

@@ -26,9 +26,10 @@ import {
 } from '../primitives/gradients.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
 import { IssueTile } from '../regions/kicker.tsx';
-import { Frame, OfficeThumb, tileIssue, TITLE, TOP } from './thumbnail.tsx';
+import { Frame, OfficeThumb, tileIssue } from './thumbnail.tsx';
 import type { KindProps } from './thumbnail.tsx';
-import { Lines, StatementThumb } from './thumbnail-statement.tsx';
+import { CandidateThumbnailCanvas } from './thumbnail-candidate.tsx';
+import { Lines, StatementThumb, TITLE, TOP } from './thumbnail-statement.tsx';
 import type { Line } from './thumbnail-statement.tsx';
 
 export { layoutStatementThumb } from './thumbnail-statement.tsx';
@@ -37,9 +38,9 @@ export type { StatementThumbLayout } from './thumbnail-statement.tsx';
 // CARD-thumbnail, the kinds the app does not draw (D-1052): a poster: the statement on the
 // poster's ground over the district and the office. A deadline: the count in a wash panel, then the
 // closing date and the office. A title page: its sentence over its tile. A filing and a story are
-// the statement kind, in thumbnail-statement.tsx, and the office kind is `ThumbnailCanvas`'s, in
-// thumbnail.tsx; both are the app's too. This file reaches the server only, through
-// `@citizenrun/cards/server`.
+// the statement kind, in thumbnail-statement.tsx. The office kind, in thumbnail.tsx, and the
+// candidate kind, in thumbnail-candidate.tsx, are the app's too. This file reaches the server only,
+// through `@citizenrun/cards/server`.
 
 export type KindThumbnailCanvasProps = { model: ThumbModel; colors: CanvasColors; width: number };
 
@@ -462,6 +463,8 @@ export function KindThumbnailCanvas(props: KindThumbnailCanvasProps): JSX.Elemen
   switch (model.kind) {
     case 'office':
       return OfficeThumb({ model, colors, width, id });
+    case 'candidate':
+      return CandidateThumbnailCanvas({ model, colors, width });
     case 'poster':
       return PosterThumb({ model, colors, width, id });
     case 'deadline':

@@ -406,6 +406,7 @@ export function personDetail(
     claimed: false,
     rosterOnly: false,
     retiredAt: null,
+    nameAsFiled: null,
     photoLicense: null,
     photoSourceUrl: null,
     photoSource: null,
