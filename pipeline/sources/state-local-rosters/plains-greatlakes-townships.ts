@@ -370,18 +370,23 @@ export function parseNyMonroeTownsPdf(
         else if (/^(?:Deputy\s+Mayor\s*\/\s*)?Trustee$/iu.test(roleCol)) {
           officeTitle = 'Trustee';
           bodyName = 'Village Board';
-        } else if (/^(?:Village\s+)?(?:Justice|Judge)$/iu.test(roleCol)) officeTitle = 'Village Justice';
+        } else if (/^(?:Village\s+)?(?:Justice|Judge)$/iu.test(roleCol))
+          officeTitle = 'Village Justice';
         else continue;
       } else if (/^(?:Town\s+)?Supervisor$/iu.test(roleCol)) {
         officeTitle = 'Supervisor';
-      } else if (/^(?:Deputy\s+Supervisor\s*\/\s*)?Council(?:member|man|woman|person)$/iu.test(roleCol)) {
+      } else if (
+        /^(?:Deputy\s+Supervisor\s*\/\s*)?Council(?:member|man|woman|person)$/iu.test(roleCol)
+      ) {
         officeTitle = 'Council Member';
         bodyName = 'Town Board';
       } else if (/^(?:Town\s+)?(?:Justice|Judge)$/iu.test(roleCol)) {
         officeTitle = 'Town Justice';
       } else if (/^(?:Town\s+)?Clerk(?:\/.+)?$/iu.test(roleCol)) {
         officeTitle = 'Town Clerk';
-      } else if (/^(?:(?:Town\s+)?Highway\s+Superintendent|Superintendent\s+of\s+Highways)$/iu.test(roleCol)) {
+      } else if (
+        /^(?:(?:Town\s+)?Highway\s+Superintendent|Superintendent\s+of\s+Highways)$/iu.test(roleCol)
+      ) {
         officeTitle = 'Highway Superintendent';
       } else {
         continue;
@@ -409,7 +414,9 @@ export function parseNyMonroeTownsPdf(
           holder,
           selection: 'elected',
           sourceUrl: source.sourceUrl,
-          quote: words(`${kind === 'village' ? 'Village' : 'Town'} of ${currentTown} | ${roleCol} | ${holder.full}`),
+          quote: words(
+            `${kind === 'village' ? 'Village' : 'Town'} of ${currentTown} | ${roleCol} | ${holder.full}`,
+          ),
           readOn: source.readOn,
         }),
       );
@@ -440,12 +447,20 @@ export function parseWiVilasTownsPdf(
   let member = '';
 
   for (const page of pages) {
-    const board = groupPdfLines(page, 2).some((l) => /^SUPERVISORS ELECTED TO THE/u.test(lineSlice(l, 0, 560)));
+    const board = groupPdfLines(page, 2).some((l) =>
+      /^SUPERVISORS ELECTED TO THE/u.test(lineSlice(l, 0, 560)),
+    );
     for (const line of board ? groupPdfLines(page, 2) : []) {
       const left = lineSlice(line, 100, 340);
       const district = /^District\s+(\d{1,2})$/iu.exec(left)?.[1];
       if (district === undefined) {
-        if (left !== '' && !/^(?:Town|City|Wards?|SUPERVISORS|COUNTY|(?:\d(?:st|nd)? )?(?:Vice )?Chair\w*)\b/iu.test(left)) member = left;
+        if (
+          left !== '' &&
+          !/^(?:Town|City|Wards?|SUPERVISORS|COUNTY|(?:\d(?:st|nd)? )?(?:Vice )?Chair\w*)\b/iu.test(
+            left,
+          )
+        )
+          member = left;
         continue;
       }
       const holder = parseRosterPerson(member.replace(/\s+([.,])\s*/gu, '$1 '));
@@ -548,7 +563,9 @@ export function parseWiVilasTownsPdf(
           role,
           selection: 'elected',
           sourceUrl: source.sourceUrl,
-          quote: words(`${kind === 'city' ? 'City' : 'Town'} of ${currentTown} | ${roleCol} | ${holder.full}`),
+          quote: words(
+            `${kind === 'city' ? 'City' : 'Town'} of ${currentTown} | ${roleCol} | ${holder.full}`,
+          ),
           readOn: source.readOn,
         }),
       );

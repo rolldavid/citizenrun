@@ -267,17 +267,34 @@ export function parseMiMacombTownshipsPdf(
         if (!/cont'd/iu.test(fullLine)) placeName = '';
       }
       if (place !== null && section === undefined) {
-        if (/\(\d{3}\)\s*\d{3}-\d{4}/u.test(lineSlice(line, 440, 560)) && lineSlice(line, 20, 40) !== '') {
-          placeName = words(lineSlice(line, 20, 250).replace(/^Village of |,? A Michigan City$/giu, ''));
+        if (
+          /\(\d{3}\)\s*\d{3}-\d{4}/u.test(lineSlice(line, 440, 560)) &&
+          lineSlice(line, 20, 40) !== ''
+        ) {
+          placeName = words(
+            lineSlice(line, 20, 250).replace(/^Village of |,? A Michigan City$/giu, ''),
+          );
           placeOffice = '';
           continue;
         }
         const label = lineSlice(line, 60, 147);
-        if (label !== '' && !/^(?:At[- ]Large|\d(?:st|nd|rd|th) District)/iu.test(label)) placeOffice = label;
-        const office = { Mayor: 'Mayor', President: 'President', Clerk: 'Clerk', Treasurer: 'Treasurer', Council: 'Council Member', Commission: 'Commissioner', Commissioners: 'Commissioner', Trustees: 'Trustee' }[placeOffice];
+        if (label !== '' && !/^(?:At[- ]Large|\d(?:st|nd|rd|th) District)/iu.test(label))
+          placeOffice = label;
+        const office = {
+          Mayor: 'Mayor',
+          President: 'President',
+          Clerk: 'Clerk',
+          Treasurer: 'Treasurer',
+          Council: 'Council Member',
+          Commission: 'Commissioner',
+          Commissioners: 'Commissioner',
+          Trustees: 'Trustee',
+        }[placeOffice];
         const term = /term\s+ending\s+(20\d\d)/iu.exec(lineSlice(line, 215, 560))?.[1];
         if (placeName === '' || office === undefined || term === undefined) continue;
-        const who = parseRosterPerson(words(lineSlice(line, 145, 254).replace(/\*|\s*Appt'd.*$/giu, '')));
+        const who = parseRosterPerson(
+          words(lineSlice(line, 145, 254).replace(/\*|\s*Appt'd.*$/giu, '')),
+        );
         if (who === null) unread.push(`${placeName} | ${office} | ${fullLine}`);
         else
           rows.push(

@@ -277,7 +277,9 @@ export function aimSeats(input: Input): RosterHolding[] {
       if (!item.fact.identity) continue;
       localCount.set(item.fact.identity, (localCount.get(item.fact.identity) ?? 0) + 1);
     }
-    const unique = group.filter((item) => item.fact.identity && localCount.get(item.fact.identity) === 1);
+    const unique = group.filter(
+      (item) => item.fact.identity && localCount.get(item.fact.identity) === 1,
+    );
     if (!unique.length) continue;
     if (!office.placeholder && unique.length > target.ref.seats) continue;
     for (const { row, fact } of unique) {
@@ -296,7 +298,12 @@ export function aimSeats(input: Input): RosterHolding[] {
         sinceProof: null,
         termEndProof: null,
         website: null,
-        proof: { source_url: row.source_url, quote: row.quote, confidence: 'medium', checked_at: at },
+        proof: {
+          source_url: row.source_url,
+          quote: row.quote,
+          confidence: 'medium',
+          checked_at: at,
+        },
       });
     }
   }

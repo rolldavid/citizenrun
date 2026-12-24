@@ -819,7 +819,11 @@ function extractGrandRiverHospitalMembers(html: string): RawMember[] {
     }
     if (!inBoardSection) return;
     const rawName =
-      $(el).find('p').map((__, p) => words($(p).text())).get().find((t) => t !== '') ?? '';
+      $(el)
+        .find('p')
+        .map((__, p) => words($(p).text()))
+        .get()
+        .find((t) => t !== '') ?? '';
     if (rawName === '' || rawName.length > 60) return;
     const paragraphs = $(el)
       .find('p')

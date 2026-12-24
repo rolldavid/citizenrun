@@ -149,8 +149,22 @@ describe('NJ DCA borough roster', () => {
   });
 
   it('keeps mayors with 2027-2029 term ends live on 2027-01-01 while expiring 2026-12-31 terms', () => {
-    const expired = ['209', 'Sample Borough', 'Bergen', 'Jamie Example', '2023-01-01', '2026-12-31'];
-    const continuing = ['209', 'Sample Borough', 'Bergen', 'Jamie Example', '2024-01-01', '2027-12-31'];
+    const expired = [
+      '209',
+      'Sample Borough',
+      'Bergen',
+      'Jamie Example',
+      '2023-01-01',
+      '2026-12-31',
+    ];
+    const continuing = [
+      '209',
+      'Sample Borough',
+      'Bergen',
+      'Jamie Example',
+      '2024-01-01',
+      '2027-12-31',
+    ];
     expect(boroughFact(expired, '2027-01-01')).toBeNull();
     expect(boroughFact(continuing, '2027-01-01')).toMatchObject({
       start: '2024-01-01',

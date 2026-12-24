@@ -57,7 +57,9 @@ describe('Texas Justices of the Peace OCA reader', () => {
       ['Loving County', 'Justice of the Peace', 'Countywide', 'Morgan Reyes', 'elected'],
     ]);
     // Zero municipal judges, zero associate judges, zero contact info.
-    expect(JSON.stringify(parsed?.rows)).not.toMatch(/Municipal|Taylor Brooks|Riley Ellis|555-|Main St/);
+    expect(JSON.stringify(parsed?.rows)).not.toMatch(
+      /Municipal|Taylor Brooks|Riley Ellis|555-|Main St/,
+    );
   });
 
   it('fails closed on conflicting names for the same county and seat', () => {
@@ -78,10 +80,7 @@ describe('Texas Justices of the Peace OCA reader', () => {
     const ctx = {
       today: '2026-12-24',
       fetcher: {
-        async stream(
-          req: { url: string },
-          consume: (body: Readable) => Promise<void>,
-        ) {
+        async stream(req: { url: string }, consume: (body: Readable) => Promise<void>) {
           await consume(Readable.from([Buffer.from(html)]));
           return { kind: 'streamed', status: 200, finalUrl: req.url, aborted: false };
         },
