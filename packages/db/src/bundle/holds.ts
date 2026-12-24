@@ -12,6 +12,8 @@ import { rowSuppressed, suppressedValue, suppressionFieldOf } from './suppressio
 export const FUTURE_DEADLINES_PERCENT = 2; // PIPE-loader-hold-revert
 export const FUTURE_DEADLINES_MIN = 10; // PIPE-loader-hold-revert
 export const OFFICES_CHANGED_PERCENT = 20; // PIPE-loader-hold-revert
+/** The zone whose calendar date is "today" for the holds: the last United States zone to change date. */
+export const HOLD_TODAY_ZONE = 'Pacific/Pago_Pago';
 
 /**
  * The officeholder columns whose change is material (T-offices): an inserted or removed
@@ -129,8 +131,10 @@ function stagedOfficeValue(name: string): SQL {
  * select office_id, state for every live office in the staged file with a material change
  * (T-offices). A suppression is never a material change: a suppressed column compares as the null
  * the load writes, and a '*'-suppressed staged officeholder is left out (PIPE-loader-suppressions).
+ * A holder of a government ended by `today` compares with the `until` the load writes, and one the
+ * file lacks is closed, not removed (D-1111).
  */
-export function materialChangeQuery(bundleId: string): SQL {
+export function materialChangeQuery(bundleId: string, today: string): SQL {
   const b = sql`${bundleId}::uuid`;
   const direct = sql.join(
     MATERIAL_OFFICE_COLUMNS.map(
@@ -146,6 +150,20 @@ export function materialChangeQuery(bundleId: string): SQL {
     so as (select s.source_key, s.data from staging.bundle_rows s
            where s.bundle_id = ${b} and s.file = 'offices'
              and not ${rowSuppressed('offices', sql`s.source_key`)}),
+    ended_units as (
+      select j.source_key, (j.data ->> 'ended_on')::date as ended_on
+      from staging.bundle_rows j
+      where j.bundle_id = ${b} and j.file = 'jurisdictions'
+        and (j.data ->> 'ended_on')::date <= ${today}::date
+      union all
+      select lj.source_key, lj.ended_on
+      from jurisdictions lj
+      where lj.ended_on <= ${today}::date
+        and not exists (select 1 from staging.bundle_rows j
+                        where j.bundle_id = ${b} and j.file = 'jurisdictions' and j.source_key = lj.source_key)),
+    ended_offices as (
+      select so.source_key as office_key, u.ended_on
+      from so join ended_units u on u.source_key = so.data ->> 'jurisdiction_key'),
     pchain(person_key, cur_id, depth) as (
       select distinct h.data ->> 'person_key', coalesce(p.id, sp.id), 0
       from staging.bundle_rows h
@@ -210,13 +228,17 @@ export function materialChangeQuery(bundleId: string): SQL {
       from staging.bundle_rows h
       left join officeholders l on l.source_key = h.source_key
       left join ptarget pt on pt.person_key = h.data ->> 'person_key'
+      left join ended_offices eo on eo.office_key = h.data ->> 'office_key'
       where h.bundle_id = ${b} and h.file = 'officeholders'
         and not ${rowSuppressed('officeholders', sql`h.source_key`)}
         and (l.id is null or ${recordedDiffers(
           'officeholders',
           'l',
           'h',
-          { person_id: sql`pt.person_id` },
+          {
+            person_id: sql`pt.person_id`,
+            until: sql`coalesce((h.data ->> 'until')::date, eo.ended_on)`,
+          },
           MATERIAL_HOLDER_COLUMNS,
         )})
       group by 1),
@@ -225,9 +247,11 @@ export function materialChangeQuery(bundleId: string): SQL {
       from so
       join offices lo on lo.source_key = so.source_key
       join officeholders l on l.office_id = lo.id
+      left join ended_offices eo on eo.office_key = so.source_key
       where exists (select 1 from staging.bundle_rows x where x.bundle_id = ${b} and x.file = 'officeholders')
-        and (not exists (select 1 from staging.bundle_rows h
-                         where h.bundle_id = ${b} and h.file = 'officeholders' and h.source_key = l.source_key)
+        and ((not exists (select 1 from staging.bundle_rows h
+                          where h.bundle_id = ${b} and h.file = 'officeholders' and h.source_key = l.source_key)
+              and (eo.office_key is null or l.until is null))
              or ${rowSuppressed('officeholders', sql`l.source_key`)})
       group by 1),
     new_results as (
@@ -284,10 +308,11 @@ async function futureDeadlines(
 async function officesChanged(
   db: Db | Tx,
   bundleId: string,
+  today: string,
 ): Promise<{ state: string; c: number; d: number }[]> {
   // index: offices_state_rank (state, live offices)
   return db.execute<{ state: string; c: number; d: number }>(
-    sql`with m as materialized (${materialChangeQuery(bundleId)})
+    sql`with m as materialized (${materialChangeQuery(bundleId, today)})
         select o.state::text as state,
                (count(*) filter (where o.id in (select m.office_id from m)))::int as c,
                count(*)::int as d
@@ -319,7 +344,7 @@ export async function evaluateHolds(
     holds.push('future_deadlines');
     detail.future_deadlines = `${String(deadlines.c)} of ${String(deadlines.d)}`;
   }
-  for (const { state, c, d } of await officesChanged(db, bundleId)) {
+  for (const { state, c, d } of await officesChanged(db, bundleId, today)) {
     // A state with no live offices is not counted: a first load of a state never holds.
     if (d > 0 && c * 100 > d * OFFICES_CHANGED_PERCENT) {
       const name = `offices_changed:${state}`;

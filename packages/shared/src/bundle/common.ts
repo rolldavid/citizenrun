@@ -25,7 +25,7 @@ export const BUNDLE_SCHEMA_VERSION = 1;
  *  r30 the money kind's person cycle totals check: second_source_cents, second_source_url and totals_agreement (D-944),
  *  r31 the money kind's money_spending_lines and money_spending_payees files (D-942 O-O),
  *  r32 the money kind's local scopes `<ST>-<LOCAL>` in its scope and state key fields (D-942),
- *  r33 the officeholder's term_ended_on (D-1111). */
+ *  r33 the officeholder's term_ended_on, the jurisdiction's ended_on and successor_key (D-1111). */
 export const STATE_LOBBYING_REVISION = 20;
 export const DONOR_CATEGORIES_REVISION = 26;
 export const WIN_BENCHMARKS_REVISION = 28;

@@ -66,6 +66,10 @@ const BJurisdictionObject = z.strictObject({
   // proof in field_meta. Optional so a row of an earlier revision, or one with neither, still parses.
   government_employees_fte: z.int().min(0).nullable().optional(),
   government_employees_year: z.int().min(1990).max(2100).nullable().optional(),
+  // D-1111: the last day of a government that ended, and the government that took its place, each
+  // with its proof in field_meta. A unit merely absent from an edition is not ended.
+  ended_on: IsoDateSchema.nullable().optional(),
+  successor_key: SourceKeySchema.nullable().optional(),
   field_meta: FieldMetaMapSchema,
 });
 export const BJurisdictionSchema = BJurisdictionObject.refine(
@@ -76,7 +80,19 @@ export const BJurisdictionSchema = BJurisdictionObject.refine(
       : (j.government_employees_year ?? null) !== null &&
         j.field_meta.government_employees_fte !== undefined,
   'a government_employees_fte needs its year and its proof in field_meta, and a null one neither',
-);
+)
+  .refine(
+    (j) =>
+      sourced(j.ended_on, j.field_meta.ended_on) &&
+      sourced(j.successor_key, j.field_meta.successor_key),
+    'an ended_on or successor_key needs its proof with a source URL in field_meta, and a null one no proof',
+  )
+  .refine(
+    (j) =>
+      (j.successor_key ?? null) === null ||
+      ((j.ended_on ?? null) !== null && j.successor_key !== j.source_key),
+    'a successor_key names another government, and only for one that ended',
+  );
 export type BJurisdiction = z.infer<typeof BJurisdictionSchema>;
 
 export const BDistrictSchema = z.strictObject({

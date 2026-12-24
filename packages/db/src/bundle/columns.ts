@@ -139,6 +139,8 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['government_employees_fte', 'int'],
     ['government_employees_year', 'int'],
     ['census_active', 'bool'],
+    ['ended_on', 'date'],
+    ['successor_id', 'uuid'],
     ['field_meta', 'jsonb'],
     ['retired_at', 'timestamptz'],
   ),

@@ -577,6 +577,62 @@ describe('bundle row schemas', () => {
     });
   });
 
+  describe('a government that ended', () => {
+    const proof = {
+      source_url: 'https://example.test/fixture-order',
+      quote: 'Fixture village is dissolved on December 31, 2026.',
+      confidence: 'high',
+      checked_at: '2027-01-15T03:00:00.000Z',
+    };
+    const base = ROW_FIXTURES.jurisdictions;
+    const ended = {
+      ...base,
+      ended_on: '2026-12-31',
+      successor_key: 'census:990009',
+      field_meta: { ...base.field_meta, ended_on: proof, successor_key: proof },
+    };
+
+    it('parses with its last day, its successor and their proofs, and with no known successor', () => {
+      const parsed = BJurisdictionSchema.parse(ended);
+      expect(parsed.ended_on).toBe('2026-12-31');
+      expect(parsed.successor_key).toBe('census:990009');
+      expect(parsed.field_meta.ended_on).toEqual(proof);
+      const alone = { ...base.field_meta, ended_on: proof };
+      expect(passes('jurisdictions', { ...ended, successor_key: null, field_meta: alone })).toBe(
+        true,
+      );
+    });
+
+    it('a row of an earlier revision parses with neither', () => {
+      expect('ended_on' in base || 'successor_key' in base).toBe(false);
+      const parsed = BJurisdictionSchema.parse(base);
+      expect(parsed.ended_on ?? null).toBeNull();
+      expect(parsed.successor_key ?? null).toBeNull();
+    });
+
+    it('each value needs its proof with a source URL, and a null one has none', () => {
+      const low = { ...proof, confidence: 'low', source_url: null, quote: null };
+      for (const column of ['ended_on', 'successor_key'] as const) {
+        const rest = Object.fromEntries(
+          Object.entries(ended.field_meta).filter(([key]) => key !== column),
+        );
+        expect(passes('jurisdictions', { ...ended, field_meta: rest }), column).toBe(false);
+        expect(
+          passes('jurisdictions', { ...ended, field_meta: { ...rest, [column]: low } }),
+          `${column} unsourced`,
+        ).toBe(false);
+        expect(passes('jurisdictions', { ...ended, [column]: null }), `${column} null`).toBe(false);
+      }
+    });
+
+    it('a successor is another government, of one that ended', () => {
+      const meta = { ...base.field_meta, successor_key: proof };
+      expect(passes('jurisdictions', { ...ended, ended_on: null, field_meta: meta })).toBe(false);
+      expect(passes('jurisdictions', { ...ended, successor_key: base.source_key })).toBe(false);
+      expect(passes('jurisdictions', { ...ended, ended_on: 'December 31, 2026' })).toBe(false);
+    });
+  });
+
   it('an election carries whether it elects outright, and a row of an earlier revision parses with null', () => {
     expect(passes('elections', rowWith('elections', ['elects_outright'], true))).toBe(true);
     expect(passes('elections', rowWith('elections', ['elects_outright'], null))).toBe(true);

@@ -209,6 +209,7 @@ type Reference = { file: FullFile | SideFile; field: string; target: FullFile; n
 
 const REFERENCES: readonly Reference[] = [
   { file: 'jurisdictions', field: 'parent_key', target: 'jurisdictions', nullable: true },
+  { file: 'jurisdictions', field: 'successor_key', target: 'jurisdictions', nullable: true },
   { file: 'districts', field: 'jurisdiction_key', target: 'jurisdictions', nullable: false },
   { file: 'district_registrations', field: 'district_key', target: 'districts', nullable: false },
   { file: 'district_fallbacks', field: 'district_key', target: 'districts', nullable: false },

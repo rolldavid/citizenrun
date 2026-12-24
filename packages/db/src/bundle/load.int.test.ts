@@ -1,6 +1,13 @@
 import { createHash } from 'node:crypto';
 import { HeadObjectCommand } from '@aws-sdk/client-s3';
-import { LOADER_SCHEMA_REVISION, civicId, electionKey, newId, zctaKey } from '@citizenrun/shared';
+import {
+  LOADER_SCHEMA_REVISION,
+  civicId,
+  electionKey,
+  newId,
+  officeholderKey,
+  zctaKey,
+} from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -12,6 +19,7 @@ import {
   getTestDb,
   getTestObject,
   insertFollow,
+  insertSuppression,
   insertUser,
   loadFixture,
   putTestObject,
@@ -1815,6 +1823,230 @@ describe('loadBundle with ended terms', () => {
     expect(result.status).toBe('rejected');
     expect(result.stats.gates.find((gate) => gate.name === 'schema_valid')?.passed).toBe(false);
     expect(await count('officeholders')).toBe(0);
+  });
+});
+
+// A government that ended (D-1111): fixture rows only; the order and its text are made up. Office 1
+// belongs to the fixture city, whose place the fixture county of Birch takes.
+const ENDED_PROOF = {
+  source_url: 'https://example.test/fixture-order',
+  quote: 'Fixture Cedar City is dissolved on January 10, 2027.',
+  confidence: 'high',
+  checked_at: '2027-01-15T00:00:00.000Z',
+};
+const LAST_CITY_DAY = '2027-01-10';
+
+function placeRow(files: FixtureRows, name: string): Record<string, unknown> {
+  return only(rowsOf(files, 'jurisdictions').filter((row) => row.name === name));
+}
+
+/** The ZZ bundle whose office 1 is the city's, with a pay year. */
+function cityBundle(): FixtureRows {
+  const files = zzBundle({ today: TODAY });
+  const slug = officeSlug(1);
+  const seat = only(rowsOf(files, 'offices').filter((row) => row.source_key === slug));
+  seat.jurisdiction_key = placeRow(files, 'Fixture Cedar City').source_key;
+  seat.district_key = ZZ_DISTRICTS.cedar;
+  files.office_pay_years = [
+    {
+      source_key: `${slug}|2026|year`,
+      office_key: slug,
+      year: 2026,
+      period: 'year',
+      amount_cents: 1_200_000,
+      basis: 'statute',
+      source_url: 'https://example.test/fixture-ordinance',
+      quote: 'Fixture salary of $12,000 a year.',
+      checked_at: '2027-01-15T00:00:00.000Z',
+    },
+  ];
+  return files;
+}
+
+/** `files` with the city ended on `day`. */
+function cityEnded(files: FixtureRows, day = LAST_CITY_DAY): FixtureRows {
+  const city = placeRow(files, 'Fixture Cedar City');
+  city.ended_on = day;
+  city.successor_key = placeRow(files, 'Fixture Birch County').source_key;
+  city.field_meta = {
+    ...(city.field_meta as Record<string, unknown>),
+    ended_on: ENDED_PROOF,
+    successor_key: ENDED_PROOF,
+  };
+  return files;
+}
+
+/** `files` without office 1 and everything of it; its person leaves the file too. */
+function withoutCityOffice(files: FixtureRows): FixtureRows {
+  const slug = officeSlug(1);
+  const elections = new Set(
+    rowsOf(files, 'elections')
+      .filter((row) => row.office_key === slug)
+      .map((row) => row.source_key),
+  );
+  const person = holderRow(files, 1).person_key;
+  files.offices = rowsOf(files, 'offices').filter((row) => row.source_key !== slug);
+  files.filing_tracks = rowsOf(files, 'filing_tracks').filter(
+    (row) => !elections.has(row.election_key),
+  );
+  files.people = rowsOf(files, 'people').filter((row) => row.source_key !== person);
+  files.person_aliases = rowsOf(files, 'person_aliases').filter((row) => row.person_key !== person);
+  for (const name of ['office_powers', 'office_pay_years', 'elections', 'officeholders'] as const) {
+    files[name] = rowsOf(files, name).filter((row) => row.office_key !== slug);
+  }
+  return files;
+}
+
+describe('loadBundle with an ended government', () => {
+  type Kept = {
+    retired: boolean;
+    holders: number;
+    until: string | null;
+    powers: number;
+    pay_years: number;
+  };
+
+  async function cityOffice(): Promise<Kept> {
+    return only(
+      await query<Kept>(
+        sql`select o.retired_at is not null as retired,
+                   (select count(*) from officeholders h where h.office_id = o.id)::int as holders,
+                   (select max(h.until)::text from officeholders h where h.office_id = o.id) as until,
+                   (select count(*) from office_powers p where p.office_id = o.id)::int as powers,
+                   (select count(*) from office_pay_years y where y.office_id = o.id)::int as pay_years
+            from offices o where o.slug = ${officeSlug(1)}`,
+      ),
+    );
+  }
+
+  it('its last day and successor load with their proofs', async () => {
+    const db = getTestDb();
+    const { result } = await loadFixture(db, input(0, cityEnded(cityBundle())), { now: NOW });
+    expect(result.status).toBe('loaded');
+    const places = await query<Record<string, unknown>>(
+      sql`select j.name, j.ended_on::text as ended_on, n.name as successor,
+                 j.field_meta -> 'ended_on' as proof
+          from jurisdictions j left join jurisdictions n on n.id = j.successor_id
+          where j.ended_on is not null or j.successor_id is not null`,
+    );
+    expect(places).toEqual([
+      {
+        name: 'Fixture Cedar City',
+        ended_on: LAST_CITY_DAY,
+        successor: 'Fixture Birch County',
+        proof: ENDED_PROOF,
+      },
+    ]);
+  });
+
+  it('an office that leaves the edition with its government keeps its holder, closed, its powers and its pay years', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, cityBundle()), { now: NOW });
+    const live = { retired: false, holders: 1, until: null, powers: 1, pay_years: 1 };
+    expect(await cityOffice()).toEqual(live);
+    const ended = withoutCityOffice(cityEnded(cityBundle()));
+    const second = await loadFixture(db, input(1, ended), { now: LATER });
+    expect(second.result.status).toBe('loaded');
+    const closed = { retired: true, holders: 1, until: LAST_CITY_DAY, powers: 1, pay_years: 1 };
+    expect(await cityOffice()).toEqual(closed);
+    const changes = await changesOf(second.bundleId);
+    const holder = only(changes.filter((change) => change.table_name === 'officeholders'));
+    expect(holder).toMatchObject({ op: 'update', before: { until: null } });
+    expect(
+      changes.filter((change) => ['office_powers', 'office_pay_years'].includes(change.table_name)),
+    ).toEqual([]);
+
+    // The same edition again changes nothing.
+    const again = await loadFixture(db, input(2, ended), { now: LATER });
+    expect(again.result.status).toBe('loaded');
+    expect(await changesOf(again.bundleId)).toEqual([]);
+
+    await revertBundle(db, second.bundleId, THIRD);
+    expect(await cityOffice()).toEqual(live);
+  });
+
+  it('an office merely absent from an edition loses its holder, powers and pay years', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, cityBundle()), { now: NOW });
+    await loadFixture(db, input(1, withoutCityOffice(cityBundle())), { now: LATER });
+    expect(await cityOffice()).toEqual({
+      retired: true,
+      holders: 0,
+      until: null,
+      powers: 0,
+      pay_years: 0,
+    });
+  });
+
+  it('an office still in the edition has its holder closed once, and later editions change nothing', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, cityBundle()), { now: NOW });
+    const second = await loadFixture(db, input(1, cityEnded(cityBundle())), { now: LATER });
+    expect(second.result.status).toBe('loaded');
+    expect(await cityOffice()).toMatchObject({ retired: false, until: LAST_CITY_DAY });
+    const changed = (await office(officeSlug(1))).changed_at;
+    expect(changed).toBe(LATER.toISOString());
+
+    const third = await loadFixture(db, input(2, cityEnded(cityBundle())), { now: THIRD });
+    expect(third.result.status).toBe('loaded');
+    expect(await changesOf(third.bundleId)).toEqual([]);
+    expect((await office(officeSlug(1))).changed_at).toBe(changed);
+
+    // A holder, a power and a pay year the edition stops naming stay as they are.
+    const fewer = cityEnded(cityBundle());
+    for (const name of ['officeholders', 'office_powers', 'office_pay_years'] as const) {
+      fewer[name] = rowsOf(fewer, name).filter((row) => row.office_key !== officeSlug(1));
+    }
+    const fourth = await loadFixture(db, input(3, fewer), { now: THIRD });
+    expect(fourth.result.status).toBe('loaded');
+    expect(await changesOf(fourth.bundleId)).toEqual([]);
+  });
+
+  it('a government whose last day is still ahead keeps its holder in office', async () => {
+    const db = getTestDb();
+    const files = cityEnded(cityBundle(), '2027-01-31');
+    await loadFixture(db, input(0, files), { now: NOW });
+    expect(await cityOffice()).toMatchObject({ holders: 1, until: null });
+    // Once the day has come, the same edition closes the holder.
+    const after = new Date('2027-02-01T18:00:00Z');
+    const { result } = await loadFixture(db, input(1, files), { now: after });
+    expect(result.status).toBe('loaded');
+    expect(await cityOffice()).toMatchObject({ holders: 1, until: '2027-01-31' });
+  });
+
+  it('a holder the file names under another key is not kept twice', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, cityEnded(cityBundle())), { now: NOW });
+    const files = cityEnded(cityBundle());
+    const holder = holderRow(files, 1);
+    holder.since = '2023-01-02';
+    holder.source_key = officeholderKey(officeSlug(1), String(holder.person_key), '2023-01-02');
+    const { result } = await loadFixture(db, input(1, files), { now: LATER });
+    expect(result.status).toBe('loaded');
+    expect(await cityOffice()).toMatchObject({ holders: 1, until: LAST_CITY_DAY });
+  });
+
+  it('a removed holder of an ended government goes, though no edition names the office', async () => {
+    const db = getTestDb();
+    const files = cityBundle();
+    const key = String(holderRow(files, 1).source_key);
+    await loadFixture(db, input(0, files), { now: NOW });
+    const ended = withoutCityOffice(cityEnded(cityBundle()));
+    await loadFixture(db, input(1, ended), { now: LATER });
+    expect(await cityOffice()).toMatchObject({ holders: 1 });
+    await insertSuppression(db, { targetTable: 'officeholders', targetKey: key, field: '*' });
+    const { result } = await loadFixture(db, input(2, ended), { now: THIRD });
+    expect(result.status).toBe('loaded');
+    expect(await cityOffice()).toMatchObject({ holders: 0, powers: 1, pay_years: 1 });
+  });
+
+  it('a successor no row names rejects the bundle', async () => {
+    const db = getTestDb();
+    const files = cityEnded(cityBundle());
+    placeRow(files, 'Fixture Cedar City').successor_key = 'census:999999';
+    const { result } = await loadFixture(db, input(0, files), { now: NOW });
+    expect(result.status).toBe('rejected');
+    expect(result.stats.gates.find((gate) => gate.name === 'references')?.passed).toBe(false);
   });
 });
 

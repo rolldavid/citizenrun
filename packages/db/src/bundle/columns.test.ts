@@ -269,6 +269,11 @@ describe('the loader columns', () => {
     expect(columnType('jurisdictions', 'government_employees_year')).toBe('int');
   });
 
+  it("records a government's last day and its successor", () => {
+    expect(columnType('jurisdictions', 'ended_on')).toBe('date');
+    expect(columnType('jurisdictions', 'successor_id')).toBe('uuid');
+  });
+
   it("records the proof of a person's party", () => {
     const person = LOADER_COLUMNS.people.map((column) => [column.name, column.type]);
     expect(person).toEqual(expect.arrayContaining([['field_meta', 'jsonb']]));

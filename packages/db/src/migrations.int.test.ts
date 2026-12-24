@@ -4192,6 +4192,19 @@ describe('the approved facts migrations', () => {
       { name: 'term_ended_on', type: 'date', nullable: 'YES', default: null },
     ]);
   });
+
+  it('a jurisdiction has a nullable last day and a successor that is a jurisdiction', async () => {
+    expect(await columnsOf('jurisdictions', ['ended_on', 'successor_id'])).toEqual([
+      { name: 'ended_on', type: 'date', nullable: 'YES', default: null },
+      { name: 'successor_id', type: 'uuid', nullable: 'YES', default: null },
+    ]);
+    const validated = await rows<{ validated: boolean }>(
+      sql`select convalidated as validated from pg_constraint
+          where conrelid = 'public.jurisdictions'::regclass
+            and conname = 'jurisdictions_successor_id_fkey'`,
+    );
+    expect(validated).toEqual([{ validated: true }]);
+  });
 });
 
 // T-office_pay_years and B-office_pay_years (D-1024): the table the pay years migration adds, its
