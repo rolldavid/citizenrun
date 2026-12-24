@@ -26,22 +26,25 @@ describe('tile keys', () => {
       'district_id',
       'name',
       'n',
-      'o',
-      'e',
-      'p',
       'd',
+      'kind',
+      'level',
+      'rank',
+      'slug',
+      'title',
     ]);
-    expect(TILE_KEYS_READ.perIssue).toEqual(['n', 'o', 'e', 'p', 'd']);
+    expect(TILE_KEYS_READ.perIssue).toEqual(['n', 'd']);
+    expect(TILE_KEYS_READ.filterPrefixes).toEqual(['c:', 'l:', 't:']);
     expect(TILE_METRIC_KEYS).toEqual(['o', 'e', 'p', 'd']);
   });
 
   it('concrete names for two issues', () => {
     const names = tileKeysReadFor(['climate', 'schools']);
-    expect(names).toHaveLength(11 + 10);
-    expect(names.slice(0, 11)).toEqual(TILE_KEYS_READ.plain);
+    expect(names).toHaveLength(13 + 4);
+    expect(names.slice(0, 13)).toEqual(TILE_KEYS_READ.plain);
     expect(names).toContain('d:schools');
     expect(names).toContain('n:climate');
-    expect(new Set(names).size).toBe(21);
+    expect(new Set(names).size).toBe(17);
     expect(() => tileKeysReadFor(['Climate'])).toThrow(RangeError);
   });
 });
