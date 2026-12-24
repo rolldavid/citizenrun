@@ -313,24 +313,14 @@ export const SELECTORS = {
       'explore.sort',
       (sort: 'opportunity' | 'impact' | 'ease' | 'pay' | 'deadline') => `explore.sort-${sort}`,
     ),
-    // The three sort chips under the issue chips.
-    sortChip: derived(
-      'explore.sort-chip',
-      (sort: 'ease' | 'impact' | 'pay') => `explore.sort-chip-${sort}`,
-    ),
+    // The button that names the order in force, and the menu it opens.
+    sortOpen: 'explore.sort-open',
     filterOpen: 'explore.filter-open',
-    // The filter sheet, with its footer's buttons.
-    filter: derived(
-      'explore.filter',
-      (part: 'apply' | 'clear' | 'close') => `explore.filter-${part}`,
-    ),
+    // The filters, with the buttons of their foot.
+    filter: derived('explore.filter', (part: 'apply' | 'clear') => `explore.filter-${part}`),
     filterWhere: derived(
       'explore.filter-where',
       (scope: 'mine' | 'state' | 'nation') => `explore.filter-where-${scope}`,
-    ),
-    filterIssue: derived(
-      'explore.filter-issue',
-      (issueId: string) => `explore.filter-issue-${issueId}`,
     ),
     filterMinPay: 'explore.filter-min-pay',
     filterMinPayOption: derived(
@@ -338,25 +328,27 @@ export const SELECTORS = {
       (dollars: 'any' | '10000' | '40000' | '80000') => `explore.filter-min-pay-${dollars}`,
     ),
     filterFitsDayJob: 'explore.filter-fits-day-job',
-    filterHours: derived(
-      'explore.filter-hours',
-      (hours: 'any' | '10' | '20' | '40') => `explore.filter-hours-${hours}`,
-    ),
     filterDeadline: derived(
       'explore.filter-deadline',
       (days: 'any' | '30' | '90') => `explore.filter-deadline-${days}`,
     ),
-    filterImpact: derived(
-      'explore.filter-impact',
-      (score: 'any' | '25' | '51') => `explore.filter-impact-${score}`,
+    filterLevel: derived(
+      'explore.filter-level',
+      (level: 'federal' | 'state' | 'county' | 'local' | 'special') =>
+        `explore.filter-level-${level}`,
     ),
-    filterEase: derived(
-      'explore.filter-ease',
-      (score: 'any' | '34' | '67') => `explore.filter-ease-${score}`,
+    filterShow: derived(
+      'explore.filter-show',
+      (kind: 'office' | 'candidate' | 'post') => `explore.filter-show-${kind}`,
     ),
     resultsSentence: 'explore.results-sentence',
     locationOff: 'explore.location-off',
     locationOffSet: 'explore.location-off-set',
+    // Above a visitor's grid: the ZIP field, or what the ZIP code covers.
+    zipCard: 'explore.zip-card',
+    zipField: 'explore.zip-field',
+    zipClear: 'explore.zip-clear',
+    zipSignUp: 'explore.zip-sign-up',
     emptyClear: 'explore.empty-clear',
     searchField: 'explore.search-field',
     searchResults: 'explore.search-results',

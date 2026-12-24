@@ -555,6 +555,52 @@ describe('ChipRow', () => {
     expect(scroll).toHaveBeenLastCalledWith({ left: 0, top: 0, behavior: 'smooth' });
   });
 
+  it('a row that scrolls on a wider screen says at each end that it goes on', () => {
+    drawn.scrollers = [];
+    drawn.views = [];
+    setViewport(EXPANDED[0], EXPANDED[1]);
+    renderWithProviders(<ChipRow {...STATES.myIssues} overflow="scroll" testID={PROBE} />);
+    const group = screen.getByRole('radiogroup');
+    expect(within(group).getAllByRole('radio')).toHaveLength(IDS.length);
+    expect(tabStops(group)).toHaveLength(1);
+    expect(drawn.scrollers.at(-1)?.['showsHorizontalScrollIndicator']).toBe(false);
+    // Nothing is said of the ends before the row was laid out.
+    expect(screen.queryByTestId(`${PROBE}-next`)).toBeNull();
+
+    const scroll = layOutScroller(PROBE, 400);
+    const call = (name: string, ...args: unknown[]): void => {
+      const handler = drawn.scrollers.at(-1)?.[name];
+      if (typeof handler !== 'function') throw new Error(`the row takes no ${name}`);
+      act(() => {
+        Reflect.apply(handler, undefined, args);
+      });
+    };
+    const at = (x: number): void => {
+      call('onScroll', { nativeEvent: { contentOffset: { x, y: 0 } } });
+    };
+    call('onContentSizeChange', 1000, 44);
+    expect(screen.queryByTestId(`${PROBE}-back`)).toBeNull();
+    const next = screen.getByTestId(`${PROBE}-next`);
+    // The arrow is a pointer's: no Tab stop, and no reader comes to it.
+    expect(next.tabIndex).toBe(-1);
+    expect(next.closest('[aria-hidden="true"]')).toBeTruthy();
+    scroll.mockClear();
+    fireEvent.click(next);
+    expect(scroll).toHaveBeenLastCalledWith({ left: 300, top: 0, behavior: 'smooth' });
+    at(300);
+    expect(screen.getByTestId(`${PROBE}-back`)).toBeTruthy();
+    expect(screen.getByTestId(`${PROBE}-next`)).toBeTruthy();
+    at(600);
+    expect(screen.queryByTestId(`${PROBE}-next`)).toBeNull();
+    fireEvent.click(screen.getByTestId(`${PROBE}-back`));
+    expect(scroll).toHaveBeenLastCalledWith({ left: 300, top: 0, behavior: 'smooth' });
+    // A row with room for every chip says nothing at either end.
+    at(0);
+    call('onContentSizeChange', 380, 44);
+    expect(screen.queryByTestId(`${PROBE}-next`)).toBeNull();
+    expect(screen.queryByTestId(`${PROBE}-back`)).toBeNull();
+  });
+
   it('wide never cuts a chip', () => {
     drawState('myIssues', EXPANDED);
     // Until every chip is measured nothing a person can reach is drawn: never a cut chip.

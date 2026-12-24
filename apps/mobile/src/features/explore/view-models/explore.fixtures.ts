@@ -9,6 +9,7 @@ import type {
   PersonSummary,
   PostView,
   UserSummary,
+  ZipPlace,
 } from '@citizenrun/shared';
 
 import { FIXTURE_USER_ID, noop } from '@/lib/view-models/__fixtures__/common';
@@ -38,6 +39,7 @@ import type {
   ExploreReadyData,
   ExploreSearch,
   ExploreViewModel,
+  ExploreVisitor,
 } from './explore.types';
 import {
   FIXTURE_BROKEN_MAP_META,
@@ -317,7 +319,7 @@ function sortedBy(
     .sort((a, b) => (read(b) ?? 0) - (read(a) ?? 0));
 }
 
-/** The grid sorted by one of the three chips, with nothing else filtered. */
+/** The grid in one of the orders, with nothing filtered. */
 function sortedData(
   sort: 'ease' | 'impact' | 'pay',
   offices: readonly OfficeSummary[],
@@ -325,8 +327,7 @@ function sortedData(
   return {
     ...GRID_DATA,
     filters: { ...DEFAULT_EXPLORE_FILTERS, sort },
-    activeFilterCount: 1,
-    sortChip: { selected: sort, onSelect: noop },
+    activeFilterCount: 0,
     grid: { ...GRID_DATA.grid, items: cellsOf(offices), source: 'offices' },
     total: offices.length,
   };
@@ -403,13 +404,14 @@ const GRID_DATA: ExploreReadyData = {
   selectedIssueId: null,
   filters: DEFAULT_EXPLORE_FILTERS,
   activeFilterCount: 0,
-  sortChip: { selected: null, onSelect: noop },
+  onSelectSort: noop,
   grid: {
     items: cellsOf(FIXTURE_EXPLORE_OFFICES),
     status: 'ready',
     onEndReached: noop,
     onRetryMore: noop,
     source: 'mix',
+    errorCode: null,
   },
   total: null,
   pendingTotal: null,
@@ -426,6 +428,8 @@ const GRID_DATA: ExploreReadyData = {
   onApplyFilters: noop,
   onClearFilters: noop,
   onRefresh: noop,
+  onHoverCell: noop,
+  markedCells: [],
 };
 
 function ready(data: ExploreReadyData): Ready {
@@ -562,8 +566,7 @@ export const exploreGridPosts = ready({
 export const exploreGridFiltered = ready({
   ...GRID_DATA,
   filters: { ...DEFAULT_EXPLORE_FILTERS, sort: 'ease', minPayCents: 4000000 },
-  activeFilterCount: 2,
-  sortChip: { selected: 'ease', onSelect: noop },
+  activeFilterCount: 1,
   grid: { ...GRID_DATA.grid, items: cellsOf(BY_EASE.slice(0, 5)), source: 'offices' },
   total: 38,
 }) satisfies ExploreViewModel;
@@ -571,8 +574,7 @@ export const exploreGridFiltered = ready({
 export const exploreNoResults = ready({
   ...GRID_DATA,
   filters: { ...DEFAULT_EXPLORE_FILTERS, sort: 'ease', minPayCents: 8000000, fitsDayJob: true },
-  activeFilterCount: 3,
-  sortChip: { selected: 'ease', onSelect: noop },
+  activeFilterCount: 2,
   grid: { ...GRID_DATA.grid, items: [], status: 'end', source: 'offices' },
   total: 0,
 }) satisfies ExploreViewModel;
@@ -795,7 +797,7 @@ export const exploreMapClearedFromOffice = ready(
   ),
 );
 
-// The three sorts under the issue chips (D-943 item 4): each orders the office list by its score.
+// Three of the orders of the sort menu: each orders the office list by its score.
 export const exploreSortEasiest = ready(
   sortedData(
     'ease',
@@ -838,3 +840,104 @@ export const exploreSortImpactNoIssues = ready({
   visitor: null,
   viewerIssueIds: [],
 }) satisfies ExploreViewModel;
+
+/** The person's own districts, counted: the heading of the mixed grid says how many offices they hold. */
+export const exploreGridCounted = ready({
+  ...exploreGrid.data,
+  total: 38,
+}) satisfies ExploreViewModel;
+
+/** The offices of one level that pay a set sum, with the filters open and counted. */
+export const exploreFiltersSet = ready({
+  ...GRID_DATA,
+  filters: { ...DEFAULT_EXPLORE_FILTERS, minPayCents: 4000000, level: 'county' },
+  activeFilterCount: 2,
+  filtersOpen: true,
+  pendingTotal: 38,
+  grid: { ...GRID_DATA.grid, source: 'offices' },
+  total: 38,
+}) satisfies ExploreViewModel;
+
+/** Too many requests in a short time: what was read stays under the notice. */
+export const exploreRateLimited = ready({
+  ...exploreGrid.data,
+  grid: { ...exploreGrid.data.grid, status: 'moreFailed', errorCode: 'rate_limited' },
+}) satisfies ExploreViewModel;
+
+const VISITOR_ZIP = '00000';
+
+const ZIP_PLACE: ZipPlace = {
+  state: 'ZZ',
+  placeName: 'Fixture City',
+  districts: [
+    {
+      district: {
+        id: '01890000-0000-7000-8000-000000000501',
+        tileId: 501,
+        name: 'Fixture City',
+        level: 'local',
+        geometryQuality: 'exact',
+      },
+      approximate: false,
+      outline: null,
+      labelPoint: [-80, 35.5],
+    },
+  ],
+  bbox: [-80.1, 35.4, -79.9, 35.6],
+  officeCount: 38,
+  precision: 'approx',
+};
+
+const VISITOR: ExploreVisitor = {
+  zip: { status: 'none', code: null, place: null, onSubmit: () => true, onClear: noop },
+  reachedLimit: false,
+  signUpHref: '/sign-in?next=%2Fexplore',
+};
+
+/** A person with no account and no ZIP code: the whole country, and the field that takes a code. */
+const VISITOR_DATA: ExploreReadyData = {
+  ...exploreGrid.data,
+  visitor: VISITOR,
+  viewerIssueIds: [],
+  hasLocation: false,
+};
+
+function visitorZip(zip: Partial<ExploreVisitor['zip']>): ExploreReadyData {
+  return { ...VISITOR_DATA, visitor: { ...VISITOR, zip: { ...VISITOR.zip, ...zip } } };
+}
+
+export const exploreVisitor = ready(VISITOR_DATA) satisfies ExploreViewModel;
+
+export const exploreVisitorZip = ready({
+  ...visitorZip({ status: 'ready', code: VISITOR_ZIP, place: ZIP_PLACE }),
+  hasLocation: true,
+  total: 38,
+}) satisfies ExploreViewModel;
+
+export const exploreVisitorZipUnknown = ready(
+  visitorZip({ status: 'unknown', code: VISITOR_ZIP }),
+) satisfies ExploreViewModel;
+
+export const exploreVisitorZipFailed = ready(
+  visitorZip({ status: 'failed', code: VISITOR_ZIP }),
+) satisfies ExploreViewModel;
+
+/** The list ended at the most a visitor reads. */
+export const exploreVisitorListEnd = ready({
+  ...VISITOR_DATA,
+  visitor: { ...VISITOR, reachedLimit: true },
+  grid: { ...VISITOR_DATA.grid, status: 'end' },
+}) satisfies ExploreViewModel;
+
+/** The day's reading was done while the list was open: what was read stays. */
+export const exploreVisitorDailyLimit = ready({
+  ...VISITOR_DATA,
+  grid: { ...VISITOR_DATA.grid, status: 'moreFailed', errorCode: 'daily_limit_reached' },
+}) satisfies ExploreViewModel;
+
+/** The day's reading was done before Explore had anything to show. */
+export const exploreDailyLimit = {
+  status: 'error',
+  code: 'daily_limit_reached',
+  onRetry: noop,
+} satisfies ExploreViewModel;

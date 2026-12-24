@@ -29,19 +29,22 @@ import {
   buildSearchSections,
   cellsOf,
   exploreParams,
-  filtersForSortChip,
   filtersForVisitor,
   firstOpenSequenceOf,
   gridSourceOf,
   highlightOf,
   initialLevel,
   isZipText,
+  listsOfficesOnly,
   officeCellsOf,
   officeEntryOf,
   officeListParams,
+  mixOfKinds,
   pagedStatusOf,
+  personSubjectOf,
+  settledFilters,
   sheetPlaceOf,
-  sortChipOf,
+  sortsFor,
   toExploreCell,
   usersOf,
 } from './explore.build';
@@ -163,7 +166,8 @@ const PLACE: Extract<MapSelection, { kind: 'place' }> = {
 describe('activeFilterCount', () => {
   it('counts the filters that differ from the defaults', () => {
     expect(activeFilterCount(D)).toBe(0);
-    expect(activeFilterCount({ ...D, sort: 'ease' })).toBe(1);
+    // The order is no filter: the sort button says it.
+    expect(activeFilterCount({ ...D, sort: 'ease' })).toBe(0);
     expect(
       activeFilterCount({
         ...D,
@@ -173,6 +177,10 @@ describe('activeFilterCount', () => {
         scope: 'nation',
       }),
     ).toBe(4);
+    expect(activeFilterCount({ ...D, level: 'county' })).toBe(1);
+    // The kinds left out are one filter, however many they are.
+    const show = { office: true, candidate: false, post: false };
+    expect(activeFilterCount({ ...D, show })).toBe(1);
   });
 });
 
@@ -181,6 +189,14 @@ describe('gridSourceOf', () => {
     expect(gridSourceOf(D)).toBe('mix');
     expect(gridSourceOf({ ...D, sort: 'pay' })).toBe('offices');
     expect(gridSourceOf({ ...D, scope: 'nation' })).toBe('offices');
+    expect(gridSourceOf({ ...D, level: 'state' })).toBe('offices');
+    // Offices alone are the office list's; any other mix of kinds is the mixed grid's.
+    expect(gridSourceOf({ ...D, show: { office: true, candidate: false, post: false } })).toBe(
+      'offices',
+    );
+    expect(gridSourceOf({ ...D, show: { office: false, candidate: true, post: false } })).toBe(
+      'mix',
+    );
   });
 });
 
@@ -203,6 +219,8 @@ describe('officeListParams', () => {
       'schools,transit,climate',
     );
     expect(officeListParams(D, null, [], 20)).not.toHaveProperty('issue');
+    expect(officeListParams({ ...D, level: 'county' }, null, [], 20).level).toBe('county');
+    expect(officeListParams(D, null, [], 20)).not.toHaveProperty('level');
     expect(
       officeListParams(
         { ...D, scope: 'state', maxHours: 40, deadlineWithin: 90, minImpact: 25, minEase: 34 },
@@ -616,32 +634,70 @@ describe('the fixture offices', () => {
   });
 });
 
-describe('the sort chips', () => {
-  it('the selected chip sorts', () => {
-    const filters = filtersForSortChip(DEFAULT_EXPLORE_FILTERS, 'ease');
-    expect(filters).toEqual({ ...DEFAULT_EXPLORE_FILTERS, sort: 'ease' });
-    expect(sortChipOf(filters)).toBe('ease');
-    // A sort other than the default leaves the mixed grid for the office list, sorted by it.
-    expect(gridSourceOf(filters)).toBe('offices');
-    expect(officeListParams(filters, null, [], 20).sort).toBe('ease');
-    // Another chip replaces it: one sort at a time.
-    expect(filtersForSortChip(filters, 'pay').sort).toBe('pay');
+describe('the orders', () => {
+  it('a visitor, who has no issues, is not offered the impact on them', () => {
+    expect(sortsFor(false)).toEqual(['opportunity', 'ease', 'impact', 'pay', 'deadline']);
+    expect(sortsFor(true)).toEqual(['opportunity', 'ease', 'pay', 'deadline']);
   });
 
-  it('pressing it again returns to the default', () => {
-    const chosen = filtersForSortChip({ ...DEFAULT_EXPLORE_FILTERS, minEase: 34 }, 'impact');
-    const back = filtersForSortChip(chosen, 'impact');
-    expect(back).toEqual({ ...DEFAULT_EXPLORE_FILTERS, minEase: 34 });
-    expect(sortChipOf(back)).toBeNull();
-  });
-
-  it("the filter sheet's sort and the chip agree", () => {
-    for (const sort of ['ease', 'impact', 'pay'] as const) {
-      expect(sortChipOf({ ...DEFAULT_EXPLORE_FILTERS, sort })).toBe(sort);
+  it('an order leaves the mixed grid for the office list, in that order', () => {
+    for (const sort of ['ease', 'impact', 'pay', 'deadline'] as const) {
+      const filters = { ...D, sort };
+      expect(listsOfficesOnly(filters)).toBe(true);
+      expect(gridSourceOf(filters)).toBe('offices');
+      expect(officeListParams(filters, null, [], 20).sort).toBe(sort);
     }
-    // The sheet's other sorts light no chip.
-    expect(sortChipOf({ ...DEFAULT_EXPLORE_FILTERS, sort: 'deadline' })).toBeNull();
-    expect(sortChipOf(DEFAULT_EXPLORE_FILTERS)).toBeNull();
+    expect(listsOfficesOnly(D)).toBe(false);
+  });
+});
+
+describe('the kinds shown', () => {
+  const show = { office: false, candidate: false, post: true };
+  const [office] = FIXTURE_EXPLORE_OFFICES;
+  if (office === undefined) throw new Error('no fixture office');
+  const cells = exploreFixtures.exploreGrid.data.grid.items;
+
+  it('a filter on offices brings the offices back', () => {
+    expect(settledFilters({ ...D, show })).toEqual({ ...D, show });
+    expect(settledFilters({ ...D, show, level: 'county' })).toEqual({ ...D, level: 'county' });
+    expect(settledFilters({ ...D, show, sort: 'pay' })).toEqual({ ...D, sort: 'pay' });
+    const candidates = { office: true, candidate: true, post: false };
+    expect(settledFilters({ ...D, show: candidates, sort: 'pay' }).show).toEqual(candidates);
+  });
+
+  it('every kind shown leaves the grid as it was read', () => {
+    expect(mixOfKinds({ cells, pages: [['office']], filters: D, hasNextPage: true })).toEqual({
+      cells,
+      ended: false,
+      needsMore: false,
+    });
+  });
+
+  it('reads on while too few of the chosen kind were found, and stops when pages hold none', () => {
+    const filters = { ...D, show };
+    const found = mixOfKinds({ cells, pages: [['office', 'post']], filters, hasNextPage: true });
+    expect(found.cells.length).toBeGreaterThan(0);
+    expect(found.cells.every((cell) => cell.kind === 'post')).toBe(true);
+    expect(found).toMatchObject({ ended: false, needsMore: true });
+    // The API has no more pages: there is nothing to read on for.
+    expect(mixOfKinds({ cells, pages: [['post']], filters, hasNextPage: false }).needsMore).toBe(
+      false,
+    );
+    // Two pages with none may still be followed by one with some; three are the end.
+    const none = ['office', 'candidate'];
+    expect(mixOfKinds({ cells, pages: [none, none], filters, hasNextPage: true })).toMatchObject({
+      ended: false,
+      needsMore: true,
+    });
+    expect(
+      mixOfKinds({ cells, pages: [['post'], none, none, none], filters, hasNextPage: true }),
+    ).toMatchObject({ ended: true, needsMore: false });
+  });
+
+  it('nothing is asked for before the first page has come', () => {
+    expect(
+      mixOfKinds({ cells: [], pages: [], filters: { ...D, show }, hasNextPage: false }).needsMore,
+    ).toBe(false);
   });
 });
 
@@ -660,5 +716,25 @@ describe("a visitor's Explore", () => {
     expect(filtersForVisitor(mine, true)).toEqual(mine);
     expect(filtersForVisitor(mine, false)).toEqual({ ...mine, scope: null });
     expect(filtersForVisitor(DEFAULT_EXPLORE_FILTERS, false)).toEqual(DEFAULT_EXPLORE_FILTERS);
+  });
+
+  it('an order by the issues of a person who has none is the default one', () => {
+    const personal = { ...DEFAULT_EXPLORE_FILTERS, sort: 'impact' } as const;
+    expect(filtersForVisitor(personal, true).sort).toBe('opportunity');
+    expect(filtersForVisitor(personal, false)).toEqual(DEFAULT_EXPLORE_FILTERS);
+  });
+
+  it('a person is named to the sign-up prompt with their photo, or none', () => {
+    const [cell] = exploreFixtures.exploreGrid.data.grid.items.filter(
+      (each) => each.kind === 'candidate',
+    );
+    if (cell?.kind !== 'candidate') throw new Error('the fixture has no candidate');
+    const { person } = cell.candidacy;
+    expect(personSubjectOf(person)).toEqual({
+      kind: 'person',
+      title: person.name,
+      detail: null,
+      image: person.photo,
+    });
   });
 });

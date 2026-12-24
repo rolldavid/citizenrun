@@ -29,8 +29,8 @@ export type ExploreMapPaneProps = {
   stale: boolean;
   ctx: CardContext;
   /**
-   * 'over': the sheet of a selected place lies over the map. 'beside': the results column draws it.
-   * 'side': the wide map, with the place's panel over its left side.
+   * 'over': the sheet of a selected place lies over the map. 'beside': the results draw it, beside
+   * the map or under it. 'side': the wide map, with the place's panel over its left side.
    */
   sheet: 'over' | 'beside' | 'side';
   /** The wide-map button's state; null where the map has no list beside it to hide. */
@@ -44,6 +44,8 @@ export type ExploreSheetProps = {
   ctx: CardContext;
   /** True moves focus to the place's name when the panel opens. */
   focusHeading?: boolean;
+  /** Where the sheet form first stands. Default 'half'. */
+  initialDetent?: 'peek' | 'half' | 'full';
   onCoveredHeightChange?: (height: number) => void;
 };
 
@@ -68,14 +70,15 @@ export function mapIssueOf(map: ExploreMap, selectedIssueId: string | null): str
 }
 
 /**
- * The offices of the selected place, as C-MapSheet: a sheet over the map on a phone and a tablet,
- * a panel in the results column on a desktop. It draws once the sheet's code has loaded.
+ * The offices of the selected place, as C-MapSheet: a sheet over the map on a phone, a sheet over
+ * the results on a tablet, a panel in the results column on a desktop. It draws once the sheet's code has loaded.
  */
 export function ExploreSheet({
   sheet,
   issueId,
   ctx,
   focusHeading = false,
+  initialDetent,
   onCoveredHeightChange,
 }: ExploreSheetProps): JSX.Element | null {
   const { t } = useExploreT();
@@ -87,6 +90,7 @@ export function ExploreSheet({
     <parts.MapSheet
       {...presentSheet(sheet, { issueId }, t, ctx, focusHeading)}
       testID={EXPLORE_TEST_IDS.mapSheet}
+      {...(initialDetent === undefined ? {} : { initialDetent })}
       {...(onCoveredHeightChange === undefined ? {} : { onCoveredHeightChange })}
     />
   );

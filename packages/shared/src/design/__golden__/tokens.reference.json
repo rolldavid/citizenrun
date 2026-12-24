@@ -1453,6 +1453,33 @@
         "capitals",
         "sans",
         false
+      ],
+      "displayHeroMedium": [
+        44,
+        48,
+        700,
+        -0.03,
+        "sentence",
+        "sans",
+        true
+      ],
+      "lead": [
+        20,
+        28,
+        400,
+        -0.01,
+        "sentence",
+        "sans",
+        false
+      ],
+      "leadCompact": [
+        17,
+        24,
+        400,
+        0,
+        "sentence",
+        "sans",
+        false
       ]
     },
     "maxFontSizeMultiplier": 1.3,
@@ -1580,6 +1607,11 @@
       "two": 488,
       "three": 664,
       "four": 880
+    },
+    "explore": {
+      "fieldMin": 200,
+      "fieldMax": 320,
+      "mapHeight": 400
     },
     "drawingEmpty": 200,
     "deadlineRingMin": 96,

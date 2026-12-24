@@ -67,6 +67,16 @@ describe('the Explore fixtures', () => {
         'exploreSortImpact',
         'exploreSortPay',
         'exploreSortImpactNoIssues',
+        'exploreGridCounted',
+        'exploreFiltersSet',
+        'exploreRateLimited',
+        'exploreVisitor',
+        'exploreVisitorZip',
+        'exploreVisitorZipUnknown',
+        'exploreVisitorZipFailed',
+        'exploreVisitorListEnd',
+        'exploreVisitorDailyLimit',
+        'exploreDailyLimit',
       ].sort(),
     );
   });
@@ -166,8 +176,8 @@ describe('the Explore fixtures', () => {
     expect(readyData(fixtures.exploreGrid).issues).toHaveLength(19);
     expect(readyData(fixtures.exploreGrid).viewerIssueIds).toHaveLength(3);
     expect(readyData(fixtures.exploreGridFiltered).grid.items).toHaveLength(5);
-    expect(readyData(fixtures.exploreGridFiltered).activeFilterCount).toBe(2);
-    expect(readyData(fixtures.exploreNoResults).activeFilterCount).toBe(3);
+    expect(readyData(fixtures.exploreGridFiltered).activeFilterCount).toBe(1);
+    expect(readyData(fixtures.exploreNoResults).activeFilterCount).toBe(2);
     expect(readyData(fixtures.exploreLocationOff).hasLocation).toBe(false);
     const selected = readyData(fixtures.exploreMapSelected).map;
     expect(selected.sheet?.offices.items).toHaveLength(6);

@@ -8,10 +8,12 @@ import type { ViewStyle } from 'react-native';
 
 import { navigateTo } from '@/lib/navigation';
 import { EmptyState } from '@/ui/components/empty-state';
+import { Button } from '@/ui/components/button';
 import { MediaGrid } from '@/ui/components/media-grid';
 import type { MediaGridProps } from '@/ui/components/media-grid';
 import { Notice } from '@/ui/components/notice';
 import { Skeleton } from '@/ui/components/skeleton';
+import { Text } from '@/ui/components/text';
 import { useFontsReady } from '@/ui/fonts';
 import { presentPostCell } from '@/ui/present/post-cell';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -22,6 +24,7 @@ import type { ExploreCell, ExploreReadyData } from '../view-models/explore.types
 
 import { candidateCellPresenter } from './candidate-cell';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
+import { ExploreVisitorNotice } from './explore-visitor-notice';
 import { exploreCellPresenter } from './present-explore';
 import { useExploreT } from './use-explore-t';
 
@@ -30,7 +33,9 @@ export type ExploreGridProps = {
   /** The pull's refresh is running. */
   refreshing: boolean;
   ctx: CardContext;
-  /** 'edge': a phone's grid, from edge to edge with a pip between cells. 'column': cells a step apart. */
+  /** How many tiles stand in a row. */
+  columns: 2 | 3 | 4 | 5;
+  /** 'edge': from edge to edge with a pip between the tiles, on the narrowest phones. 'column': a step apart. */
   form: 'edge' | 'column';
 };
 
@@ -38,26 +43,75 @@ export type ExploreGridProps = {
 const RESTORE_KEY = '/explore#grid';
 
 const UNDER_NOTICE: ViewStyle = { paddingBottom: space.x3, gap: space.x3 };
+const LIST_END: ViewStyle = { alignItems: 'center', gap: space.x2, paddingVertical: space.x6 };
+const LIST_END_BUTTON: ViewStyle = { paddingTop: space.x2 };
 
 /** What stands in a cell until the app's faces have loaded: a canvas is never drawn in a fallback face. */
 function CellWait({ width }: { width: number }): JSX.Element {
   return <Skeleton shape="cell" width={width} />;
 }
 
+/** The way in for a person with no account, from a limit they have reached. */
+function useSignUp(
+  data: ExploreReadyData,
+  testID: string,
+): { label: string; onPress: () => void; testID: string } | null {
+  const { t } = useExploreT();
+  const { visitor } = data;
+  return visitor === null
+    ? null
+    : {
+        label: t('common:ui.visitor.signUp'),
+        onPress: () => {
+          navigateTo(visitor.signUpHref);
+        },
+        testID,
+      };
+}
+
+/** Why the grid stopped, while what it has read stays: too many requests, or the day's reading is done. */
+function LimitNotice({ data }: { data: ExploreReadyData }): JSX.Element {
+  const { t } = useExploreT();
+  const signUp = useSignUp(data, EXPLORE_TEST_IDS.limitSignUp);
+  if (data.grid.errorCode === 'rate_limited') {
+    return (
+      <Notice kind="warning" text={t('explore:rateLimited')} testID={EXPLORE_TEST_IDS.limit} />
+    );
+  }
+  return (
+    <Notice
+      kind="info"
+      text={
+        signUp === null
+          ? t('common:ui.dailyLimit.accountBody')
+          : t('common:ui.dailyLimit.visitorBody')
+      }
+      {...(signUp === null ? {} : { action: signUp })}
+      testID={EXPLORE_TEST_IDS.limit}
+    />
+  );
+}
+
 /**
- * What stands above the grid's first cell: the notice that says the device cannot draw the map,
- * then the notice that says the offices are the whole country's.
+ * What stands above the grid's first cell: why the grid stopped, when it did; the notice that says
+ * the device cannot draw the map; then a visitor's ZIP code, or for a person with an account and no
+ * place, the notice that says the offices are the whole country's.
  */
 function GridHeader({ data, edge }: { data: ExploreReadyData; edge: boolean }): JSX.Element | null {
   const { t } = useExploreT();
   const { gutter } = useBreakpoint();
+  const { visitor } = data;
   const noMap = data.map.status === 'unsupported';
-  if (data.hasLocation && !noMap) {
+  const limited =
+    data.grid.errorCode === 'rate_limited' ||
+    (data.grid.errorCode === 'daily_limit_reached' && data.grid.items.length > 0);
+  if (visitor === null && data.hasLocation && !noMap && !limited) {
     return null;
   }
   return (
-    // A phone's grid runs to the screen's edges; what stands above it keeps to the gutter.
+    // An edge to edge grid runs to the screen's edges; what stands above it keeps to the gutter.
     <View style={[UNDER_NOTICE, edge ? { paddingHorizontal: gutter } : null]}>
+      {limited ? <LimitNotice data={data} /> : null}
       {noMap ? (
         <Notice
           kind="info"
@@ -65,7 +119,9 @@ function GridHeader({ data, edge }: { data: ExploreReadyData; edge: boolean }): 
           testID={EXPLORE_TEST_IDS.mapUnsupported}
         />
       ) : null}
-      {data.hasLocation ? null : (
+      {visitor !== null ? (
+        <ExploreVisitorNotice visitor={visitor} />
+      ) : data.hasLocation ? null : (
         <Notice
           kind="info"
           text={t('explore:locationOff')}
@@ -83,13 +139,78 @@ function GridHeader({ data, edge }: { data: ExploreReadyData; edge: boolean }): 
   );
 }
 
+/** The end of a visitor's list that stops at the most they read: there is more, with an account. */
+function VisitorListEnd({ data }: { data: ExploreReadyData }): JSX.Element | null {
+  const { t } = useExploreT();
+  const signUp = useSignUp(data, EXPLORE_TEST_IDS.listEndSignUp);
+  if (signUp === null) return null;
+  return (
+    <View style={LIST_END} testID={EXPLORE_TEST_IDS.listEnd}>
+      <Text role="bodyStrong" align="center">
+        {t('explore:visitor.listEnd')}
+      </Text>
+      <Text role="caption" tone="secondary" align="center">
+        {t('explore:visitor.listEndBody')}
+      </Text>
+      <View style={LIST_END_BUTTON}>
+        <Button variant="primary" {...signUp} />
+      </View>
+    </View>
+  );
+}
+
+/** The grid with nothing in it: the day's reading is done, or nothing matches. */
+function NothingHere({ data }: { data: ExploreReadyData }): JSX.Element {
+  const { t } = useExploreT();
+  const signUp = useSignUp(data, EXPLORE_TEST_IDS.limitSignUp);
+  if (data.grid.errorCode === 'daily_limit_reached') {
+    return (
+      <EmptyState
+        title={
+          signUp === null
+            ? t('common:ui.dailyLimit.accountTitle')
+            : t('common:ui.dailyLimit.visitorTitle')
+        }
+        body={
+          signUp === null
+            ? t('common:ui.dailyLimit.accountBody')
+            : t('common:ui.dailyLimit.visitorBody')
+        }
+        {...(signUp === null ? {} : { action: signUp })}
+        testID={EXPLORE_TEST_IDS.limit}
+      />
+    );
+  }
+  const offices = data.grid.source === 'offices' || data.filters.show.office;
+  return (
+    <EmptyState
+      kind="empty"
+      art="chair"
+      title={offices ? t('explore:empty.title') : t('explore:search.empty')}
+      body={t('explore:empty.body')}
+      action={{
+        label: t('explore:empty.clear'),
+        onPress: data.onClearFilters,
+        variant: 'secondary',
+        testID: EXPLORE_TEST_IDS.emptyClear,
+      }}
+    />
+  );
+}
+
 /**
  * The grid of office thumbnails, candidates and posts. An office's cell carries its thumbnail and
  * its row card, and a candidate's carries its filing's statement thumbnail and its row card; the
  * grid decides which one it draws (D-521, D-572). A post's cell is its first photo, or its video's
  * poster, with nothing over it. With nothing to show it says so and offers to clear the filters.
  */
-export function ExploreGrid({ data, refreshing, ctx, form }: ExploreGridProps): JSX.Element {
+export function ExploreGrid({
+  data,
+  refreshing,
+  ctx,
+  columns,
+  form,
+}: ExploreGridProps): JSX.Element {
   const { t } = useExploreT();
   const theme = useTheme();
   const fontsReady = useFontsReady();
@@ -127,34 +248,29 @@ export function ExploreGrid({ data, refreshing, ctx, form }: ExploreGridProps): 
   }, [grid.items, present, presentCandidate, t, fontsReady]);
 
   const header = <GridHeader data={data} edge={edge} />;
+  // The day's reading is done: trying again helps no one, so the grid ends where it stands.
+  const usedUp = grid.errorCode === 'daily_limit_reached';
+  const status = usedUp ? 'end' : grid.status;
   // A grid that ended with no cell has nothing to show.
-  const none = cells.length === 0 && grid.status === 'end';
+  const none = cells.length === 0 && status === 'end';
 
   return (
     <MediaGrid
-      columns={2}
+      columns={columns}
       gap={edge ? 'pip' : 'x2'}
       cells={cells}
+      onCellHover={data.onHoverCell}
+      marked={data.markedCells}
       // The list draws its empty state only while it is ready: a list that ended with nothing is that.
-      status={none ? 'ready' : grid.status}
+      status={none ? 'ready' : status}
       header={header}
       empty={
         <View>
           {header}
-          <EmptyState
-            kind="empty"
-            art="chair"
-            title={t('explore:empty.title')}
-            body={t('explore:empty.body')}
-            action={{
-              label: t('explore:empty.clear'),
-              onPress: data.onClearFilters,
-              variant: 'secondary',
-              testID: EXPLORE_TEST_IDS.emptyClear,
-            }}
-          />
+          <NothingHere data={data} />
         </View>
       }
+      {...(data.visitor?.reachedLimit === true ? { end: <VisitorListEnd data={data} /> } : {})}
       onEndReached={grid.onEndReached}
       onRetryMore={grid.onRetryMore}
       onRefresh={data.onRefresh}

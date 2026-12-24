@@ -1,16 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { JSX, Ref } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { LayoutChangeEvent, ScrollViewInstance, ViewInstance, ViewStyle } from 'react-native';
+import { Defs, LinearGradient, Rect, Stop, Svg } from 'react-native-svg';
 
+import { elevationStyle } from '@/ui/elevation';
 import { useReducedMotion } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { size, space } from '@/ui/tokens';
+import { useTheme } from '@/ui/theme';
+import { radius, size, space } from '@/ui/tokens';
 
 import { Chip } from './chip';
+import { Icon } from './icon';
 import { IssueChip } from './issue-chip';
 import { KeyGroup } from './key-group';
 import type { KeyGroupKey } from './key-group';
+import { Pressable } from './pressable';
 import { Popover } from './popover';
 
 export type ChipRowProps = {
@@ -25,6 +30,11 @@ export type ChipRowProps = {
   moreLabel: string;
   /** The accessible name of the row. */
   label: string;
+  /**
+   * Of a row on a screen wider than a phone. Default 'more': the chips that fit, then the More chip.
+   * 'scroll': every chip in one line that scrolls sideways under a fade.
+   */
+  overflow?: 'more' | 'scroll';
   testID: string;
 };
 
@@ -37,6 +47,38 @@ const WRAPPING: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space
 const GLOW_ROOM = space.x4;
 // A sideways scroller grows down its column unless it is told not to.
 const SCROLLER: ViewStyle = { flexGrow: 0, marginBottom: -GLOW_ROOM };
+// The scrolling row inside a wider row: the room a chip's shadow and its focus ring take at the
+// sides and above, given inside what scrolls and taken back outside.
+const RING_ROOM = space.x2;
+const INLINE: ViewStyle = {
+  marginTop: -RING_ROOM,
+  marginHorizontal: -RING_ROOM,
+};
+/** Which ends of the row hold chips out of sight. */
+type Hidden = { before: boolean; after: boolean };
+const NONE_HIDDEN: Hidden = { before: false, after: false };
+/** The part of the row's window one press of an end's arrow moves it by. */
+const STEP_SHARE = 0.75;
+const END: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  width: space.x8 + size.buttonSmall,
+};
+const ARROW_BOX: ViewStyle = {
+  position: 'absolute',
+  top: RING_ROOM,
+  height: size.chip,
+  width: size.buttonSmall,
+  justifyContent: 'center',
+};
+const ARROW: ViewStyle = {
+  width: size.buttonSmall,
+  height: size.buttonSmall,
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: radius.full,
+};
 /** How often the scroller reports where it is, in milliseconds: once a frame. */
 const SCROLL_REPORT_MS = 16;
 // The row never draws lower than one chip while its chips are being measured.
@@ -66,6 +108,14 @@ const UNSEEN = {
   accessibilityElementsHidden: true,
   importantForAccessibility: 'no-hide-descendants',
 } as const;
+const HIDDEN_FROM_READERS = {
+  'aria-hidden': true,
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+} as const;
+const ROW_END_FILL: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
+/** Where the fade has become the page's ground: the arrow stands on the rest. */
+const FADE_SHARE = space.x8 / (space.x8 + size.buttonSmall);
 /** The width of the popover that holds the chips a row has no room for. */
 const MORE_WIDTH = size.exploreResults.two;
 
@@ -206,8 +256,80 @@ type RowView = {
   scroller: ScrollViewInstance | null;
   places: Map<string, { x: number; width: number }>;
   windowWidth: number | null;
+  contentWidth: number;
   scrolled: number;
 };
+
+/** Which ends hold more than a point of the row out of sight. */
+function hiddenEndsOf(row: RowView): Hidden {
+  if (row.windowWidth === null) return NONE_HIDDEN;
+  return {
+    before: row.scrolled > 1,
+    after: row.contentWidth - row.windowWidth - row.scrolled > 1,
+  };
+}
+
+/**
+ * The end of a row that goes on out of sight: the row fades into the page there, and an arrow over
+ * the end moves it along. The arrow is for a pointer alone: a keyboard and a screen reader reach
+ * every chip through the group.
+ */
+function RowEnd({
+  side,
+  label,
+  onPress,
+  testID,
+}: {
+  side: 'before' | 'after';
+  /** The row's own name. No reader comes to the arrow, and a control always has a name. */
+  label: string;
+  onPress: () => void;
+  testID: string;
+}): JSX.Element {
+  const theme = useTheme();
+  const id = `row-end-${useId().replace(/[^A-Za-z0-9]/g, '')}`;
+  const after = side === 'after';
+  const ground = theme.color.bg;
+  return (
+    <View
+      style={[END, after ? { right: 0 } : { left: 0 }]}
+      pointerEvents="box-none"
+      {...HIDDEN_FROM_READERS}
+    >
+      <View style={ROW_END_FILL} pointerEvents="none">
+        <Svg width="100%" height="100%">
+          <Defs>
+            <LinearGradient id={id} x1={after ? '0' : '1'} y1="0" x2={after ? '1' : '0'} y2="0">
+              <Stop offset="0" stopColor={ground} stopOpacity={0} />
+              <Stop offset={FADE_SHARE} stopColor={ground} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill={`url(#${id})`} />
+        </Svg>
+      </View>
+      <View style={[ARROW_BOX, after ? { right: 0 } : { left: 0 }]}>
+        <Pressable
+          role="button"
+          label={label}
+          focusable={false}
+          radius={radius.full}
+          testID={testID}
+          onPress={onPress}
+        >
+          <View
+            style={[
+              ARROW,
+              { backgroundColor: theme.color.surface },
+              elevationStyle(theme.name, 'raised'),
+            ]}
+          >
+            <Icon name={after ? 'chevronRight' : 'back'} size="small" tone="primary" />
+          </View>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
 
 /**
  * Scrolls the row so the chip `id` is wholly in view, a gutter clear of either edge. False where
@@ -228,35 +350,62 @@ function showChip(row: RowView, id: string | null, gutter: number, animated: boo
   return true;
 }
 
-/** The row on a phone: every chip in one line that scrolls sideways, starting at the gutter. */
-function ScrollingRow({ chips, selectedId, onSelect, label, testID }: ChipRowProps): JSX.Element {
-  const { gutter } = useBreakpoint();
+/**
+ * Every chip in one line that scrolls sideways. On a phone it starts at the gutter and runs to the
+ * screen's edges; `inline`, inside a wider row, it fades out at an end that holds more.
+ */
+function ScrollingRow({
+  chips,
+  selectedId,
+  onSelect,
+  label,
+  testID,
+  inline,
+}: ChipRowProps & { inline: boolean }): JSX.Element {
+  const screen = useBreakpoint();
+  const gutter = inline ? RING_ROOM : screen.gutter;
+  // A chip brought into view stands clear of the fade, not under it.
+  const clear = inline ? space.x8 + size.buttonSmall : gutter;
   const reduced = useReducedMotion();
   const keys = useChoiceKeys(chips, selectedId, onSelect);
   const row = useRef<RowView>({
     scroller: null,
     places: new Map(),
     windowWidth: null,
+    contentWidth: 0,
     scrolled: 0,
   });
+  const [hidden, setHidden] = useState<Hidden>(NONE_HIDDEN);
+  const readEnds = (): void => {
+    if (!inline) return;
+    const next = hiddenEndsOf(row.current);
+    setHidden((before) =>
+      before.before === next.before && before.after === next.after ? before : next,
+    );
+  };
+  const move = (direction: 1 | -1): void => {
+    const { scroller, scrolled, windowWidth } = row.current;
+    const x = Math.max(0, scrolled + direction * (windowWidth ?? 0) * STEP_SHARE);
+    scroller?.scrollTo({ x, animated: !reduced });
+  };
   // True once the chosen chip has been brought into view for the first time.
   const settled = useRef(false);
 
   /** The first time the chosen chip's place is known, the row opens on it with no scroll to watch. */
   const settle = (): void => {
     if (!settled.current) {
-      settled.current = showChip(row.current, selectedId, gutter, false);
+      settled.current = showChip(row.current, selectedId, clear, false);
     }
   };
 
   // A new choice is brought into view by the platform's own scroll, and at once under reduced motion.
   useEffect(() => {
     if (settled.current) {
-      showChip(row.current, selectedId, gutter, !reduced);
+      showChip(row.current, selectedId, clear, !reduced);
     }
-  }, [selectedId, gutter, reduced]);
+  }, [selectedId, clear, reduced]);
 
-  return (
+  const scroller = (
     <ScrollView
       ref={(scroller) => {
         row.current.scroller = scroller;
@@ -268,9 +417,15 @@ function ScrollingRow({ chips, selectedId, onSelect, label, testID }: ChipRowPro
       onLayout={(event) => {
         row.current.windowWidth = event.nativeEvent.layout.width;
         settle();
+        readEnds();
+      }}
+      onContentSizeChange={(width) => {
+        row.current.contentWidth = width;
+        readEnds();
       }}
       onScroll={(event) => {
         row.current.scrolled = event.nativeEvent.contentOffset.x;
+        readEnds();
       }}
     >
       <KeyGroup
@@ -279,7 +434,16 @@ function ScrollingRow({ chips, selectedId, onSelect, label, testID }: ChipRowPro
         testID={testID}
         onKeyDown={keys.onKeyDown}
       >
-        <View style={[ROW, { paddingHorizontal: gutter, paddingBottom: GLOW_ROOM }]}>
+        <View
+          style={[
+            ROW,
+            {
+              paddingHorizontal: gutter,
+              paddingTop: inline ? RING_ROOM : 0,
+              paddingBottom: GLOW_ROOM,
+            },
+          ]}
+        >
           {chips.map((chip, index) => (
             <View
               key={chip.id}
@@ -304,6 +468,32 @@ function ScrollingRow({ chips, selectedId, onSelect, label, testID }: ChipRowPro
         </View>
       </KeyGroup>
     </ScrollView>
+  );
+  if (!inline) return scroller;
+  return (
+    <View style={INLINE}>
+      {scroller}
+      {hidden.before ? (
+        <RowEnd
+          side="before"
+          label={label}
+          testID={`${testID}-back`}
+          onPress={() => {
+            move(-1);
+          }}
+        />
+      ) : null}
+      {hidden.after ? (
+        <RowEnd
+          side="after"
+          label={label}
+          testID={`${testID}-next`}
+          onPress={() => {
+            move(1);
+          }}
+        />
+      ) : null}
+    </View>
   );
 }
 
@@ -461,9 +651,16 @@ function FittedRow({
  * arrow keys inside. On a phone the row scrolls sideways from the gutter, a chip may be cut by the
  * screen's edge to show there is more, and a new choice is brought wholly into view. On a wider
  * screen the row never cuts a chip, never scrolls and never wraps: it ends in the More chip, which
- * opens the rest in a popover and is selected while it holds the choice.
+ * opens the rest in a popover and is selected while it holds the choice. With `overflow: 'scroll'`
+ * it scrolls on a wider screen too, under a fade with an arrow for a pointer at an end that holds
+ * more.
  */
 export function ChipRow(props: ChipRowProps): JSX.Element {
   const compact = useBreakpoint().breakpoint === 'compact';
-  return compact ? <ScrollingRow {...props} /> : <FittedRow {...props} />;
+  if (compact) return <ScrollingRow {...props} inline={false} />;
+  return props.overflow === 'scroll' ? (
+    <ScrollingRow {...props} inline={true} />
+  ) : (
+    <FittedRow {...props} />
+  );
 }

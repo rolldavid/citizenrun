@@ -419,6 +419,8 @@ import * as uploadProgressFixtures from '@/ui/components/upload-progress.fixture
 import * as videoPlayerFixtures from '@/ui/components/video-player.fixtures';
 import * as voteRowDetailFixtures from '@/ui/components/vote-row-detail.fixtures';
 import * as voteRowFixtures from '@/ui/components/vote-row.fixtures';
+import { ZipField } from '@/ui/components/zip-field';
+import * as zipFieldFixtures from '@/ui/components/zip-field.fixtures';
 import * as winPathFixtures from '@/ui/components/win-path.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
 import { motion, ReducedMotionOverride } from '@/ui/motion';
@@ -2003,9 +2005,9 @@ function mapSheetSection(): GallerySection {
 }
 
 /**
- * One state of C-FilterSheet. An open one is an overlay on a phone and a tablet, so it waits behind
- * the button that opens it, and closes through `onClose`, or as Explore closes it once the filters
- * are applied; a closed one draws nothing.
+ * One state of C-FilterSheet. An open one is an overlay, so it waits behind the button that opens
+ * it, which is its anchor, and closes through `onClose`, or as Explore closes it once the filters are
+ * applied; a closed one draws nothing.
  */
 function FilterSheetSpecimen({
   state,
@@ -2014,6 +2016,7 @@ function FilterSheetSpecimen({
   state: string;
   fixture: FilterSheetProps;
 }): JSX.Element {
+  const anchor = useRef<HostInstance>(null);
   const [open, setOpen] = useState(false);
   if (!fixture.open) {
     return <FilterSheet {...fixture} />;
@@ -2023,15 +2026,17 @@ function FilterSheetSpecimen({
   };
   return (
     <>
-      <Button
-        variant="secondary"
-        label={`Open ${state}`}
-        testID={`gallery.open-filter-sheet-${kebab(state)}`}
-        onPress={() => {
-          setOpen(true);
-        }}
-      />
-      <FilterSheet {...fixture} open={open} onClose={close} onApply={close} />
+      <View ref={anchor} style={ANCHOR_END}>
+        <Button
+          variant="secondary"
+          label={`Open ${state}`}
+          testID={`gallery.open-filter-sheet-${kebab(state)}`}
+          onPress={() => {
+            setOpen(true);
+          }}
+        />
+      </View>
+      <FilterSheet {...fixture} anchor={anchor} open={open} onClose={close} onApply={close} />
     </>
   );
 }
@@ -2547,6 +2552,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     textFieldFixtures,
     (fixture) => <TextFieldSpecimen fixture={fixture} />,
   ),
+  section('C-ZipField', 'zip-field', 'narrow', ZipField, zipFieldFixtures),
   fixtureSection<SearchFieldProps>(
     'C-SearchField',
     'search-field',

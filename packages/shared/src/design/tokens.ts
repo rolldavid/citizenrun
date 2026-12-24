@@ -612,6 +612,8 @@ export const size = {
   actionCard: 320,
   // Explore's results column, by how many tiles stand in a row (windowFrom).
   exploreResults: { two: 488, three: 664, four: 880 },
+  // Explore's search field in its control row, and the map over the grid at medium.
+  explore: { fieldMin: 200, fieldMax: 320, mapHeight: 400 },
   filterPanel: 360, // the Filters popover
   mapPanel: 360, // the place panel over the side of the wide map
   messagesList: 360,
@@ -623,6 +625,18 @@ export const size = {
   authPanel: 420, // sign-in and the onboarding steps
   authPanelWide: 560, // the issue picker and the reveal
   landingMax: { base: 1120, wide: 1240 }, // the landing's content; wide from windowFrom.four
+  // The landing's own measures: compact, medium and expanded where a value changes with the window.
+  landing: {
+    header: { compact: 60, wide: 76 },
+    side: { compact: 20, medium: 32, expanded: 48 }, // the room at each side of its content
+    ride: { compact: 180, medium: 56, expanded: 72 }, // how far the office card hangs below the hero
+    text: 560, // the hero's words at most
+    field: 440, // the ZIP field at most
+    fieldHeight: 60,
+    card: { min: 300, max: 440, besideCanvas: 232 }, // the window's height less this holds the canvas
+    people: 400, // the words and the people beside the pictures
+    tile: { compact: 180, medium: 200 }, // a tile of the row that scrolls sideways
+  },
   dialogMax: 480,
   emptyLine: 384, // the line under the title of an empty state
   signUpDialog: 440,

@@ -6476,6 +6476,57 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/explore/exploreStale',
     auth: 'none',
   },
+  // The counted heading, the filters in force, the limits, and a person with no account.
+  {
+    id: 'explore-explore-grid-counted',
+    path: '/dev/screens/explore/exploreGridCounted',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-filters-set',
+    path: '/dev/screens/explore/exploreFiltersSet',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-rate-limited',
+    path: '/dev/screens/explore/exploreRateLimited',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-visitor',
+    path: '/dev/screens/explore/exploreVisitor',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-visitor-zip',
+    path: '/dev/screens/explore/exploreVisitorZip',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-visitor-zip-unknown',
+    path: '/dev/screens/explore/exploreVisitorZipUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-visitor-zip-failed',
+    path: '/dev/screens/explore/exploreVisitorZipFailed',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-visitor-list-end',
+    path: '/dev/screens/explore/exploreVisitorListEnd',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-visitor-daily-limit',
+    path: '/dev/screens/explore/exploreVisitorDailyLimit',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-daily-limit',
+    path: '/dev/screens/explore/exploreDailyLimit',
+    auth: 'none',
+  },
   // The live screen on the running stack, for the design review: the grid, the map once it has
   // drawn, and the map with a county selected and its sheet open.
   { id: 'explore-live-grid', path: '/explore', auth: 'user' },
@@ -7475,7 +7526,7 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/explore/exploreSearchPeopleOnly',
     auth: 'none',
   },
-  // The three sorts under the issue chips.
+  // Three of the orders of the sort menu.
   {
     id: 'explore-explore-sort-easiest',
     path: '/dev/screens/explore/exploreSortEasiest',

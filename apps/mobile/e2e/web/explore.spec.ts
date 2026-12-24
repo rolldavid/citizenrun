@@ -42,6 +42,8 @@ const SEED_USER: SeedUser = {
   email: 'seed_user_01@example.test',
   address: '198.51.100.101',
 };
+/** The one client address the visitor's journey sends. */
+const VISITOR_ADDRESS = '198.51.100.104';
 const MOBILE_DIR = resolve(import.meta.dirname, '../..');
 /** The seeded stack's facts (TC-33), written at each start of the stack. */
 const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
@@ -328,11 +330,14 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     const filtered = page.waitForResponse(
       answersGet(operationPath('listOffices'), { sort: 'ease', minPay: String(MIN_PAY_CENTS) }),
     );
-    await page.getByTestId(explore.filterOpen).click();
+    await page.getByTestId(explore.sortOpen).click();
     await page.getByTestId(explore.sort.id('ease')).click();
+    await expect(page.getByTestId(explore.sort.id('ease'))).toBeHidden();
+    await expect(page.getByTestId(explore.sortOpen)).toHaveAccessibleName('Sort: Easiest to win');
+    await page.getByTestId(explore.filterOpen).click();
     await page.getByTestId(explore.filterMinPayOption.id('40000')).click();
     if (!desktop) {
-      // The desktop panel applies each choice at once; a phone's sheet applies at its button.
+      // The desktop popover applies each choice at once; a phone's sheet applies at its button.
       await page.getByTestId(explore.filter.id('apply')).click();
     }
     const answer = await filtered;
@@ -348,10 +353,10 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
       'no card in the result says its pay is not known',
     ).toHaveCount(0);
     if (desktop) {
-      // The panel is no higher than the screen: its body scrolled to the choice, and nothing else moved.
+      // The popover is no higher than the screen: its sections scroll and its foot stays in view.
       await expect(page.getByTestId(explore.searchField)).toBeInViewport({ ratio: 1 });
       await expect(page.getByTestId(explore.filter.id('clear'))).toBeInViewport({ ratio: 1 });
-      await expect(page.getByTestId(explore.filter.id('close'))).toBeInViewport({ ratio: 1 });
+      await expect(page.getByTestId(explore.filter.id('apply'))).toBeInViewport({ ratio: 1 });
     }
     await expectNoA11yViolations(page);
     await shot(page, 'explore-filters');
@@ -360,11 +365,12 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
       await page.getByTestId(explore.filterOpen).click();
     }
     await page.getByTestId(explore.filter.id('clear')).click();
-    if (!desktop) {
-      // A phone's sheet has no close button; Escape closes it.
-      await page.keyboard.press('Escape');
-      await expect(page.getByTestId(explore.filter.id('clear'))).toBeHidden();
-    }
+    // Escape closes the filters and gives the focus back to their button.
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId(explore.filter.id('clear'))).toBeHidden();
+    await expect(page.getByTestId(explore.filterOpen)).toBeFocused();
+    await page.getByTestId(explore.sortOpen).click();
+    await page.getByTestId(explore.sort.id('opportunity')).click();
     await expectNoA11yViolations(page);
   });
 
@@ -452,14 +458,16 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     await afterMapIdle(page, () => page.getByTestId(explore.level.id('county')).click());
     await waitForMapReady(page);
     const offices = page.waitForResponse(
-      answersGet(operationPath('listOffices'), { district: null }),
+      // A county lists its offices by level; the county's own are its first group.
+      answersGet(operationPath('listOffices'), { place: null, level: 'county' }),
     );
     const centre = await mapCentre(page);
     await page.mouse.click(centre.x, centre.y);
     const answer = await offices;
     expect(answer.ok(), 'GET /v1/offices of the district answers').toBe(true);
-    sheetRows = OfficeListPageSchema.parse(await answer.json()).items;
-    selectedDistrict = new URL(answer.url()).searchParams.get('district');
+    // A group shows three rows until all are asked for.
+    sheetRows = OfficeListPageSchema.parse(await answer.json()).items.slice(0, 3);
+    selectedDistrict = new URL(answer.url()).searchParams.get('place');
     expect(sheetRows.length).toBeGreaterThan(0);
     const sheet = page.getByTestId(explore.mapSheet);
     await expect(sheet).toBeVisible();
@@ -498,7 +506,7 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
         await sheet.locator(`a[href="/office/${other.slug}"]`).first().hover();
         await expectMapChanged(page, before);
       }
-      await page.getByTestId(explore.resultsSentence).hover();
+      await page.getByTestId(explore.searchField).hover();
       await expectMapSame(page, before);
       await expectNoA11yViolations(page);
     });
@@ -583,4 +591,84 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
       await expectNoA11yViolations(page);
     });
   }
+});
+
+test.describe('with no account', () => {
+  test.use({
+    extraHTTPHeaders: { 'x-real-ip': VISITOR_ADDRESS },
+    storageState: { cookies: [], origins: [] },
+  });
+
+  test('Explore works for a visitor: order, filters, issue, search and the whole map', async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(JOURNEY_TIMEOUT_MS);
+    const desktop = testInfo.project.name.startsWith('desktop');
+    await freezeClock(page);
+    await page.goto('/explore');
+    const cells = page.getByTestId(explore.gridList).locator('a[href]');
+    await expect(cells.first()).toBeVisible();
+    await expect(page.getByTestId(explore.resultsSentence)).toHaveText(
+      'Offices across the country',
+    );
+
+    await test.step('each order the menu offers', async () => {
+      for (const sort of ['ease', 'pay', 'deadline'] as const) {
+        const sorted = page.waitForResponse(answersGet(operationPath('listOffices'), { sort }));
+        await page.getByTestId(explore.sortOpen).click();
+        await expect(page.getByTestId(explore.sort.id('impact'))).toHaveCount(0);
+        await page.getByTestId(explore.sort.id(sort)).click();
+        expect((await sorted).ok(), `GET /v1/offices sorted by ${sort} answers`).toBe(true);
+      }
+    });
+
+    await test.step('a filter and an issue', async () => {
+      const filtered = page.waitForResponse(
+        answersGet(operationPath('listOffices'), { level: 'state' }),
+      );
+      await page.getByTestId(explore.filterOpen).click();
+      await page.getByTestId(explore.filterLevel.id('state')).click();
+      await expectNoA11yViolations(page);
+      await page.getByTestId(explore.filter.id('apply')).click();
+      expect((await filtered).ok(), 'GET /v1/offices of one level answers').toBe(true);
+      await expect(page.getByTestId(explore.filter.id('apply'))).toBeHidden();
+
+      const byIssue = page.waitForResponse(
+        answersGet(operationPath('listOffices'), { level: 'state', issue: null }),
+      );
+      await page.locator(ISSUE_CHIPS).filter({ visible: true }).nth(1).click();
+      expect((await byIssue).ok(), 'GET /v1/offices with an issue answers').toBe(true);
+    });
+
+    await test.step('search', async () => {
+      await page.getByTestId(explore.searchField).fill(ELECTRIC_RATES);
+      await expect(page.getByTestId(explore.searchResult).first()).toBeVisible();
+      await expectNoA11yViolations(page);
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+    });
+
+    await test.step('the whole map, and every office of a county pressed on it', async () => {
+      await page.goto('/explore?view=map');
+      await waitForMapReady(page);
+      await afterMapIdle(page, () => page.getByTestId(explore.level.id('county')).click());
+      await waitForMapReady(page);
+      const centre = await mapCentre(page);
+      const place = page.waitForResponse(
+        answersGet(operationPath('listOffices'), { place: null, level: 'county' }),
+      );
+      if (desktop) await page.mouse.click(centre.x, centre.y);
+      else await page.touchscreen.tap(centre.x, centre.y);
+      const answer = await place;
+      expect(answer.ok(), 'GET /v1/offices of the place answers').toBe(true);
+      // One press reads no more rows of a level than it shows, and one.
+      expect(new URL(answer.url()).searchParams.get('limit')).toBe('4');
+      const sheet = page.getByTestId(explore.mapSheet);
+      await expect(sheet.locator('a[href^="/office/"]').first()).toBeVisible();
+      await expectNoA11yViolations(page);
+      await page.getByTestId(explore.mapSheetClose.id('close')).click();
+      await expect(sheet).toHaveCount(0);
+      await expect(mapLocator(page)).toBeVisible();
+    });
+  });
 });

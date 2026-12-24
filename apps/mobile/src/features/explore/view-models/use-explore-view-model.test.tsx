@@ -457,31 +457,126 @@ describe('useExploreViewModel', () => {
       { sort: 'ease', minPay: '4000000', issue: 'schools,transit', limit: '20' },
     ]);
     expect(dataOf(hook).total).toBe(38);
-    expect(dataOf(hook).activeFilterCount).toBe(2);
+    // The order is no filter: one filter is in force.
+    expect(dataOf(hook).activeFilterCount).toBe(1);
     expect(dataOf(hook).grid.items.map(idOf)).toEqual([TREASURER.id, COMMISSION.id]);
   });
 
-  it('a sort chip and the filter sheet set the one sort', async () => {
+  it('each order of the sort menu orders the office list, and the default one brings the mix back', async () => {
     const hook = await loaded();
-    expect(dataOf(hook).sortChip.selected).toBeNull();
+    for (const sort of ['pay', 'ease', 'impact', 'deadline'] as const) {
+      act(() => {
+        dataOf(hook).onSelectSort(sort);
+      });
+      await until(() => requests('GET', '/v1/offices').at(-1)?.query.sort === sort);
+      expect(dataOf(hook).filters.sort).toBe(sort);
+      expect(dataOf(hook).grid.source).toBe('offices');
+      expect(dataOf(hook).activeFilterCount).toBe(0);
+    }
     act(() => {
-      dataOf(hook).sortChip.onSelect('pay');
+      dataOf(hook).onSelectSort('opportunity');
     });
-    await until(() => dataOf(hook).filters.sort === 'pay');
-    expect(dataOf(hook).sortChip.selected).toBe('pay');
-    expect(dataOf(hook).grid.source).toBe('offices');
-    // The sheet applies another sort: the chips follow it.
+    await until(() => dataOf(hook).grid.source === 'mix');
+    // Clearing the filters leaves the order as it is.
     act(() => {
-      dataOf(hook).onApplyFilters({ ...dataOf(hook).filters, sort: 'ease' });
+      dataOf(hook).onApplyFilters({
+        ...DEFAULT_EXPLORE_FILTERS,
+        sort: 'pay',
+        minPayCents: 1000000,
+      });
     });
-    await until(() => dataOf(hook).sortChip.selected === 'ease');
-    // Pressing the selected chip returns to the default order and the mixed grid.
     act(() => {
-      dataOf(hook).sortChip.onSelect('ease');
+      dataOf(hook).onClearFilters();
     });
-    await until(() => dataOf(hook).filters.sort === 'opportunity');
-    expect(dataOf(hook).sortChip.selected).toBeNull();
+    expect(dataOf(hook).filters).toEqual({ ...DEFAULT_EXPLORE_FILTERS, sort: 'pay' });
+  });
+
+  it('a level narrows the list and shows that level on the map', async () => {
+    const hook = await withMap();
+    act(() => {
+      dataOf(hook).onApplyFilters({ ...DEFAULT_EXPLORE_FILTERS, level: 'county' });
+    });
+    await until(() => requests('GET', '/v1/offices').at(-1)?.query.level === 'county');
+    expect(dataOf(hook).activeFilterCount).toBe(1);
+    expect(propsOf(hook).level).toBe('county');
+    expect(propsOf(hook).filter.level).toBe('county');
+    // The map's own control still moves it.
+    act(() => {
+      propsOf(hook).onLevelChange('state');
+    });
+    expect(propsOf(hook).level).toBe('state');
+  });
+
+  it('counts the offices of the person’s districts for the heading of the mixed grid', async () => {
+    useRoutes({ 'GET /v1/offices': json(200, officePage([], 38)) });
+    const hook = await loaded({
+      me: fixtureMe({ issues: VIEWER_ISSUES, location: WITH_PLACE }),
+    });
+    await until(() => dataOf(hook).total === 38);
     expect(dataOf(hook).grid.source).toBe('mix');
+    expect(requests('GET', '/v1/offices').map((request) => request.query)).toEqual([
+      { sort: 'opportunity', scope: 'mine', issue: 'schools,transit', limit: '1' },
+    ]);
+  });
+
+  it('posts alone are read from the mixed grid until pages hold none', async () => {
+    useRoutes({
+      'GET /v1/explore': (_request, index) =>
+        json(200, { ...MIX_PAGE, nextCursor: `c${String(index)}` }),
+    });
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).onApplyFilters({
+        ...DEFAULT_EXPLORE_FILTERS,
+        show: { office: false, candidate: false, post: true },
+      });
+    });
+    await until(() => dataOf(hook).grid.status === 'end');
+    // Three pages in a row held no post: the list ends, and asks for no page after them.
+    const asked = requests('GET', '/v1/explore').length;
+    expect(asked).toBe(3);
+    act(() => {
+      dataOf(hook).grid.onEndReached();
+    });
+    await tick(50);
+    expect(requests('GET', '/v1/explore')).toHaveLength(asked);
+    expect(dataOf(hook).grid.items.every((cell) => cell.kind === 'post')).toBe(true);
+    expect(dataOf(hook).total).toBeNull();
+  });
+
+  it('a tile under the pointer marks its district on the map', async () => {
+    const hook = await withMap();
+    act(() => {
+      dataOf(hook).onHoverCell(TREASURER.id);
+    });
+    expect(propsOf(hook).highlight).toEqual({
+      tileId: TREASURER.district.tileId,
+      level: TREASURER.district.level,
+    });
+    act(() => {
+      dataOf(hook).onHoverCell(null);
+    });
+    expect(propsOf(hook).highlight).toBeNull();
+  });
+
+  it('a district under the pointer on the map marks its tiles in the list', async () => {
+    const hook = await withMap();
+    const { tileId, level } = TREASURER.district;
+    act(() => {
+      propsOf(hook).onHoverDistrict?.({ tileId, level });
+    });
+    expect(dataOf(hook).markedCells).toContain(TREASURER.id);
+    // A district with no tile in the list marks nothing, and so does leaving the map.
+    const other = level === 'federal' ? 'state' : 'federal';
+    act(() => {
+      propsOf(hook).onHoverDistrict?.({ tileId, level: other });
+    });
+    expect(dataOf(hook).markedCells).toEqual([]);
+    act(() => {
+      propsOf(hook).onHoverDistrict?.({ tileId, level });
+      propsOf(hook).onHoverDistrict?.(null);
+    });
+    expect(dataOf(hook).markedCells).toEqual([]);
   });
 
   it('counts pending filters after 300 ms and drops the earlier count', async () => {
@@ -1024,7 +1119,7 @@ describe('useExploreViewModel', () => {
     });
 
     act(() => {
-      dataOf(hook).sortChip.onSelect('ease');
+      dataOf(hook).onSelectSort('ease');
     });
     await until(() =>
       requests('GET', '/v1/offices').some(
@@ -1035,7 +1130,7 @@ describe('useExploreViewModel', () => {
     expect(dataOf(hook).map.sheet?.filtered).toBe(false);
 
     act(() => {
-      dataOf(hook).sortChip.onSelect('pay');
+      dataOf(hook).onSelectSort('pay');
     });
     await until(() => dataOf(hook).map.sheet?.errorCode !== null);
     expect(dataOf(hook).map.sheet?.errorCode).toBe('area_too_large');
@@ -1120,7 +1215,12 @@ describe('useExploreViewModel', () => {
       'GET /v1/map/places/d-fixture-county': json(200, place),
       'GET /v1/offices': (request) =>
         request.query.level === 'county'
-          ? json(200, officePage([TREASURER, COMMISSION, WARD_3, SCHOOL], 5))
+          ? json(
+              200,
+              request.query.cursor === undefined
+                ? { ...officePage([TREASURER, COMMISSION, WARD_3, SCHOOL], 5), nextCursor: 'rest' }
+                : officePage([WATER], null),
+            )
           : request.query.level === 'special'
             ? json(200, officePage([WATER], 2))
             : json(200, officePage([], 0)),
@@ -1175,17 +1275,26 @@ describe('useExploreViewModel', () => {
     expect(asked[0]?.query).toMatchObject({
       place: 'd-fixture-county',
       sort: 'opportunity',
-      limit: '20',
     });
+    // The three rows a level shows and one more, and no row that nobody asked to see.
+    expect(asked.map((request) => request.query.limit)).toEqual(['4', '4', '4']);
     expect(
       requests('GET', '/v1/offices').filter((request) => request.query.district !== undefined),
     ).toEqual([]);
 
+    // "Show all" shows what was read at once and reads on from there, for its own level alone.
     act(() => {
       county?.onMore();
     });
     expect(dataOf(hook).map.sheet?.byLevel?.groups[0]?.offices).toHaveLength(4);
+    await until(() => dataOf(hook).map.sheet?.byLevel?.groups[0]?.offices.length === 5);
     expect(dataOf(hook).map.sheet?.byLevel?.groups[0]?.more).toBeNull();
+    const further = requests('GET', '/v1/offices').filter(
+      (request) => request.query.cursor !== undefined,
+    );
+    expect(further.map(({ query }) => [query.level, query.limit, query.cursor])).toEqual([
+      ['county', '20', 'rest'],
+    ]);
 
     // Closing a level keeps its count and hides its rows; a level change keeps the place.
     act(() => {
