@@ -2,29 +2,14 @@ import type { JSX } from 'react';
 import { G, Svg, svgRootProps } from '@citizenrun/cards/primitives';
 import { round1 } from '../canvas.ts';
 import { LinearGradientDef, paintOf, twoStops, useCanvasId } from '../primitives/gradients.tsx';
-import { OFFICE_ART } from '../generated/index.ts';
-import type { OfficeArtId, OfficeArtRoles } from '../generated/index.ts';
-import { OFFICE_TYPE_ILLUSTRATION } from '../generated/office-type-illustrations.ts';
+import { OFFICE_ART } from '../generated/office-art.ts';
+import type { OfficeArtId } from '../generated/office-ids.ts';
+import type { OfficeArtRoles } from '../generated/types.ts';
+import { FALLBACK_ILLUSTRATION } from './illustration.ts';
 
-// CARD-art-ids: an office type's drawing is named by its illustration id, from the generated table.
 // CARD-art-gen wrappers for the office drawings. The view box and the divisor 96 are the drawings'
 // source grid, not visual sizes. A wrapper declares the gradient that paints a drawing's body and
 // hands its reference to the generated drawing as its ink (D-906).
-
-const ILLUSTRATIONS: Readonly<Record<string, string>> = OFFICE_TYPE_ILLUSTRATION;
-const FALLBACK_ILLUSTRATION = 'city-council';
-
-/** The illustration id of an office type; `city-council` for an id this build does not know. */
-export function illustrationFor(officeTypeId: string): string {
-  return Object.hasOwn(ILLUSTRATIONS, officeTypeId)
-    ? (ILLUSTRATIONS[officeTypeId] ?? FALLBACK_ILLUSTRATION)
-    : FALLBACK_ILLUSTRATION;
-}
-
-/** True when the office type is one of the generated table's; false for an id this build does not know. */
-export function hasOfficeType(officeTypeId: string): boolean {
-  return Object.hasOwn(ILLUSTRATIONS, officeTypeId);
-}
 
 /** The corners of the source grid a body's gradient runs between, in the grid's own units. */
 const BODY_LINE = { x1: 0, y1: 0, x2: 96, y2: 96 } as const;

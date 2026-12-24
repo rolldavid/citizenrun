@@ -7,6 +7,7 @@ import type { CanvasColors } from '../colors.ts';
 import { baselineFromCapTop, clipText, fitWrapped, layoutText } from '../layout-text.ts';
 import type { OfficeTopModel } from '../model/region-models.ts';
 import { CanvasText } from './canvas-text.tsx';
+import { HOLDER_COLUMN } from './holder-column.ts';
 import { capitals, capitalsWidth, KickerRegion } from './kicker.tsx';
 
 // CARD-region-office-top: the top zone of an office canvas: the kicker, the title in its column,
@@ -17,8 +18,6 @@ import { capitals, capitalsWidth, KickerRegion } from './kicker.tsx';
 
 /** The text column beside the art, from the margin. */
 const COLUMN = 484;
-/** Where the holder lines stop: a little wider than the column. */
-const HOLDER_COLUMN = 508;
 const TITLE_CAP_TOP = 154;
 /** Added to the title's size for its line step. */
 const TITLE_LEADING = 4;
@@ -86,7 +85,7 @@ export function stickerWidth(sticker: string): number {
 }
 
 /** The widest a sticker's pill may be: the holder column. */
-export const STICKER_MAX_WIDTH = HOLDER_COLUMN;
+export { HOLDER_COLUMN as STICKER_MAX_WIDTH };
 
 /** True when a line of the holder block at `baseline` keeps its air over what starts at `capTop`. */
 export function holderLineClear(baseline: number, capTop: number): boolean {

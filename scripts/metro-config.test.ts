@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -8,7 +8,8 @@ import { repoRoot } from './lib/repo-root.ts';
 // that exports English alone, which keeps every zod locale out of the web bundle (D-164). It also
 // resolves each `@citizenrun/shared/api/<name>` request that babel.config.cjs writes to the one
 // generated file that defines the name, so the web bundle carries only the operations it calls, and
-// each `@citizenrun/shared/root/<name>` request to the module of the shared package that defines it.
+// each `<entry>/root/<name>` request to the module that defines the name: the shared package's, the
+// card package's, the list package's, uuid's, a feature's or the presenters'.
 
 type Resolution = { type: string; filePath?: string };
 type ResolveContext = {
@@ -34,6 +35,50 @@ const API_INDEX: Resolution = { type: 'sourceFile', filePath: join(API, 'index.t
 const SHARED = join(repoRoot(), 'packages/shared/src');
 const ROOT_ENTRY = '@citizenrun/shared';
 const ROOT_INDEX: Resolution = { type: 'sourceFile', filePath: join(SHARED, 'index.app.ts') };
+const CARDS = join(repoRoot(), 'packages/cards/src');
+const FEATURES = join(APP, 'src/features');
+
+/** The names a feature's index exports as values, read from its text. */
+function valueNames(index: string): string[] {
+  return [...index.matchAll(/^export \{([^}]*)\}/gm)].flatMap((match) =>
+    (match[1] ?? '')
+      .split(',')
+      .map((name) => name.trim())
+      .filter((name) => name !== '' && !name.startsWith('type ')),
+  );
+}
+
+/** The app's own modules, as text: its tests are not built, so what they import is left out. */
+function appSources(): string[] {
+  return ['app', 'src'].flatMap((folder) =>
+    readdirSync(join(APP, folder), { recursive: true, encoding: 'utf8' })
+      .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
+      .map((file) => readFileSync(join(APP, folder, file), 'utf8')),
+  );
+}
+
+/** The values those modules import by name from an entry, or export again. */
+function importedValues(sources: readonly string[], entry: string): string[] {
+  const from = new RegExp(`^(?:import|export) \\{([^}]*)\\} from '${entry}';`, 'gm');
+  const names = sources.flatMap((source) =>
+    [...source.matchAll(from)].flatMap((match) =>
+      (match[1] ?? '')
+        .replace(/\/\/.*$/gm, '')
+        .split(',')
+        .map((name) => (name.trim().split(/\s+as\s+/)[0] ?? '').trim())
+        .filter((name) => name !== '' && !name.startsWith('type ')),
+    ),
+  );
+  return [...new Set(names)].sort();
+}
+
+/** The declaration of `name`, or the renaming that makes it, at the start of a line. */
+function definition(name: string): RegExp {
+  return new RegExp(
+    `^export (?:(?:async )?(?:function|const|class) ${name}\\b|\\{[^}]* as ${name}\\b)`,
+    'm',
+  );
+}
 
 function resolveRequest(): Resolve {
   const config = fromApp('./metro.config.cjs') as { resolver: { resolveRequest: Resolve } };
@@ -154,5 +199,83 @@ describe('metro.config.cjs', () => {
     const context = contextFrom(join(APP, 'src/lib/i18n.ts'));
     vi.mocked(context.resolveRequest).mockReturnValue(ROOT_INDEX);
     expect(resolve(context, `${ROOT_ENTRY}/root/NoSuchName`, 'web')).toEqual(ROOT_INDEX);
+  });
+
+  it('resolves every value the app imports from a split entry to a module that holds it', async () => {
+    const resolve = resolveRequest();
+    const entries: [string, string][] = [
+      ['@citizenrun/shared/record', join(SHARED, 'record/index.ts')],
+      ['@citizenrun/shared/funding', join(SHARED, 'funding/index.ts')],
+      ['@citizenrun/cards', join(CARDS, 'index.ts')],
+      ['@/ui/present', join(APP, 'src/ui/present/index.ts')],
+    ];
+    const sources = appSources();
+    for (const [entry, index] of entries) {
+      const names = importedValues(sources, entry);
+      expect(names.length, entry).toBeGreaterThan(3);
+      for (const name of names) {
+        const context = contextFrom(join(APP, 'src/features/office/index.ts'));
+        vi.mocked(context.resolveRequest).mockReturnValue({ type: 'sourceFile', filePath: index });
+        const { filePath } = resolve(context, `${entry}/root/${name}`, 'web');
+        expect(context.resolveRequest).toHaveBeenCalledWith(context, entry, 'web');
+        expect(filePath, `${entry}: ${name}`).not.toBe(index);
+        expect(readFileSync(filePath ?? '', 'utf8'), `${entry}: ${name}`).toMatch(definition(name));
+      }
+    }
+  });
+
+  it('resolves every value the app imports from the list package to a file of its own', () => {
+    const resolve = resolveRequest();
+    const index = join(
+      dirname(fromApp.resolve('@shopify/flash-list/package.json')),
+      'dist/index.js',
+    );
+    expect(existsSync(index)).toBe(true);
+    const names = importedValues(appSources(), '@shopify/flash-list');
+    expect(names.length).toBeGreaterThan(1);
+    for (const name of names) {
+      const context = contextFrom(join(APP, 'src/ui/components/list.tsx'));
+      vi.mocked(context.resolveRequest).mockReturnValue({ type: 'sourceFile', filePath: index });
+      const { filePath } = resolve(context, `@shopify/flash-list/root/${name}`, 'web');
+      expect(filePath, name).not.toBe(index);
+      expect(existsSync(filePath ?? ''), name).toBe(true);
+    }
+  });
+
+  it('resolves a function of uuid to the file whose default export it is', () => {
+    const resolve = resolveRequest();
+    const index = join(dirname(fromApp.resolve('uuid/package.json')), 'dist/index.js');
+    expect(existsSync(index)).toBe(true);
+    const names = importedValues([readFileSync(join(SHARED, 'ids.ts'), 'utf8')], 'uuid');
+    expect(names.length).toBeGreaterThan(0);
+    for (const name of names) {
+      const context = contextFrom(join(SHARED, 'ids.ts'));
+      vi.mocked(context.resolveRequest).mockReturnValue({ type: 'sourceFile', filePath: index });
+      expect(resolve(context, `uuid/root/${name}`, 'web')).toEqual({
+        type: 'sourceFile',
+        filePath: join(dirname(index), `${name}.js`),
+      });
+      expect(readFileSync(join(dirname(index), `${name}.js`), 'utf8')).toMatch(/^export default /m);
+      expect(readFileSync(index, 'utf8')).toMatch(
+        new RegExp(`^export \\{ default as ${name} \\} from ['"]\\./${name}\\.js['"]`, 'm'),
+      );
+    }
+  });
+
+  it('resolves every value of a feature index to the module that defines it', () => {
+    const resolve = resolveRequest();
+    const indexes = readdirSync(FEATURES)
+      .map((feature) => [feature, join(FEATURES, feature, 'index.ts')] as const)
+      .filter(([, index]) => existsSync(index));
+    expect(indexes.length).toBeGreaterThan(10);
+    for (const [feature, index] of indexes) {
+      for (const name of valueNames(readFileSync(index, 'utf8'))) {
+        const context = contextFrom(join(APP, 'app/_layout.tsx'));
+        vi.mocked(context.resolveRequest).mockReturnValue({ type: 'sourceFile', filePath: index });
+        const { filePath } = resolve(context, `@/features/${feature}/root/${name}`, 'web');
+        expect(filePath, `${feature}: ${name}`).not.toBe(index);
+        expect(readFileSync(filePath ?? '', 'utf8')).toMatch(definition(name));
+      }
+    }
   });
 });

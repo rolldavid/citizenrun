@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { publicPageVisitor } from '@/features/record/fixtures';
 import { NowOverrideContext } from '@/lib/now';
@@ -15,6 +15,7 @@ import type {
 } from '../view-models/person-funding.types';
 
 import { PersonFundingScreenView } from './person-funding-screen';
+import { loadPersonFundingPage } from '../components/person-funding-page-loader';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -103,6 +104,11 @@ function withoutLeaving(press: () => void): void {
   press();
   window.removeEventListener('click', stay, true);
 }
+
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadPersonFundingPage();
+}, 60_000);
 
 describe('PersonFundingScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {

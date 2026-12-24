@@ -2,7 +2,7 @@ import { createI18n, formatMoney, formatNumber } from '@citizenrun/shared';
 import { MONEY_CHANNELS } from '@citizenrun/shared/funding';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { publicPageVisitor, reportFlowStates } from '@/features/record/fixtures';
 import type { RecordReportFlow, ReportSheetTarget } from '@/features/record';
@@ -18,6 +18,7 @@ import * as fixtures from '../view-models/how-we-count.fixtures';
 import type { HowWeCountViewModel, TopicListState } from '../view-models/how-we-count.types';
 
 import { HowWeCountScreenView } from './how-we-count-screen';
+import { loadMethodPage } from '../components/method-page-loader';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -360,6 +361,11 @@ function numberSentences(thresholds: Money['thresholds']): string[] {
     `Committee money is split by the FEC's committee types only when it is at least ${share}% of total receipts.`,
   ];
 }
+
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadMethodPage();
+}, 60_000);
 
 describe('HowWeCountScreenView', () => {
   it('the fixtures hold the states', () => {

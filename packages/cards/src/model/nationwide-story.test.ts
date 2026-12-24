@@ -2,7 +2,7 @@ import { createI18n } from '@citizenrun/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { HEADLINE_FIXTURES } from '../__fixtures__/headline.fixtures.ts';
 import { FIXTURE_CTX } from '../__fixtures__/office.fixtures.ts';
-import { illustrationFor } from '../art/office-art.tsx';
+import { illustrationFor } from '../art/illustration.ts';
 import { OFFICE_TYPE_ILLUSTRATION } from '../generated/office-type-illustrations.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
 import { t } from '../regions/testing/support.ts';

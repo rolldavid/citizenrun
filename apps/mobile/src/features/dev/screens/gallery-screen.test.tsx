@@ -1485,18 +1485,20 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
     expect(chosen('Motion')).toEqual(['gallery.motion-reduced']);
   });
 
-  it('starts at the text scale the route passes', () => {
-    const drawRoute = (params: Record<string, string>): void => {
+  it('starts at the text scale the route passes', async () => {
+    const drawRoute = async (params: Record<string, string>): Promise<void> => {
       cleanup();
       query.params = { only: 'text', ...params };
       renderWithProviders(<GalleryRoute />);
+      // The route asks for the gallery's code when it is opened.
+      await screen.findByTestId('gallery.text-130', {}, { timeout: 15_000 });
     };
     const pressed = (testID: string): string | null =>
       screen.getByTestId(testID).getAttribute('aria-pressed');
-    drawRoute({ textScale: '1.3' });
+    await drawRoute({ textScale: '1.3' });
     expect(pressed('gallery.text-130')).toBe('true');
     expect(pressed('gallery.text-100')).toBe('false');
-    drawRoute({});
+    await drawRoute({});
     expect(pressed('gallery.text-100')).toBe('true');
     expect(pressed('gallery.text-130')).toBe('false');
   });

@@ -6,7 +6,7 @@ import {
 } from '@citizenrun/shared';
 import type { LevelId, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { validOutline } from '../art/district-shape.tsx';
-import { illustrationFor } from '../art/office-art.tsx';
+import { illustrationFor } from '../art/illustration.ts';
 import { CANVAS } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
 import { fitNumber, measureText } from '../layout-text.ts';

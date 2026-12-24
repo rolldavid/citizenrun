@@ -3,10 +3,23 @@ import { isValidElement } from 'react';
 import type { ReactElement } from 'react';
 
 import { SCREEN_FIXTURES } from '@/features/dev';
+import { loadActivityList } from '@/features/activity/components/activity-list-loader';
+import { loadExploreReady } from '@/features/explore/components/explore-ready-loader';
+import { loadCommitteePage } from '@/features/funding/components/committee-page-loader';
+import { loadPersonFundingPage } from '@/features/funding/components/person-funding-page-loader';
+import { loadInboxReady } from '@/features/messages/components/inbox-ready-loader';
+import { loadThreadReady } from '@/features/messages/components/thread-ready-loader';
+import { loadMethodPage } from '@/features/method/components/method-page-loader';
 import { loadOfficePage } from '@/features/office/components/office-page-loader';
 import { loadPostReady } from '@/features/post/components/post-ready-loader';
+import { loadStudio } from '@/features/post/components/studio-loader';
+import { loadOwnProfileReady } from '@/features/profile/components/own-profile-ready-loader';
 import { loadPersonPage } from '@/features/profile/components/person-page-loader';
 import { loadUserPage } from '@/features/profile/components/user-page-loader';
+import { loadPersonRecordPage } from '@/features/record/components/person-record-page-loader';
+import { loadRecordActionsPage } from '@/features/record/components/record-actions-page-loader';
+import { loadRecordIssuePage } from '@/features/record/components/record-issue-page-loader';
+import { loadRunPlanReady } from '@/features/run/components/run-plan-ready-loader';
 import { renderWithProviders, setViewport } from '@/test/render';
 
 /** The phone-sized window every registered fixture is drawn in. */
@@ -66,13 +79,31 @@ export function registeredFixtures(screenIds: readonly string[]): readonly Regis
 }
 
 /**
- * Loads the code of every page that loads on demand: a post, a person, an office and an account.
+ * Loads the code of every page and every ready screen that loads on demand.
  * A test that draws registered fixtures waits for this first, so each case draws the page itself
  * and not its loading blocks. The loaders stay out of the features' indexes, which other routes
  * import, so a test outside a page's feature reaches them here.
  */
 export async function loadOnDemandPages(): Promise<void> {
-  await Promise.all([loadPostReady(), loadPersonPage(), loadOfficePage(), loadUserPage()]);
+  await Promise.all([
+    loadActivityList(),
+    loadExploreReady(),
+    loadCommitteePage(),
+    loadPersonFundingPage(),
+    loadInboxReady(),
+    loadThreadReady(),
+    loadMethodPage(),
+    loadOfficePage(),
+    loadPostReady(),
+    loadStudio(),
+    loadOwnProfileReady(),
+    loadPersonPage(),
+    loadUserPage(),
+    loadPersonRecordPage(),
+    loadRecordActionsPage(),
+    loadRecordIssuePage(),
+    loadRunPlanReady(),
+  ]);
 }
 
 /** Elements whose data-testid matches, in document order. */

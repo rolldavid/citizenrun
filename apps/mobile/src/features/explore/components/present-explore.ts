@@ -3,7 +3,7 @@
 import { ThumbnailCanvas, buildOfficeThumb, runAgainstAltText } from '@citizenrun/cards';
 import type { CanvasColors, CardContext, RunAgainstData } from '@citizenrun/cards';
 import { STATE_CODES, assertNever, formatNumber } from '@citizenrun/shared';
-import type { ErrorCode, Issue, TFunction } from '@citizenrun/shared';
+import type { Issue, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
 import type { OfficeEntry } from '@/lib/view-models/common.types';
@@ -28,6 +28,7 @@ import type {
 } from '../view-models/explore.types';
 
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
+import { errorSentence } from './use-explore-t';
 
 export type ExploreScope = NonNullable<ExploreFilters['scope']>;
 export type ExploreGridCell = Extract<MediaGridProps['cells'][number], { kind: 'canvas' }>;
@@ -36,11 +37,6 @@ export type ExploreGridCell = Extract<MediaGridProps['cells'][number], { kind: '
 export const MINE_CHIP_ID = 'mine';
 
 const KNOWN_STATES: ReadonlySet<string> = new Set(STATE_CODES);
-
-/** The sentence of an error code; the one that needs a date the screen does not have is the generic one. */
-export function errorSentence(code: ErrorCode, t: TFunction): string {
-  return code === 'handle_change_too_soon' ? t('errors:generic') : t(`errors:${code}`);
-}
 
 /** What an issue is called on a chip and in a sentence: its short name, else the name it is stored with. */
 function issueLabel(issue: Issue, t: TFunction): string {

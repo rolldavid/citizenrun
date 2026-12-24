@@ -11,8 +11,7 @@ import { SectionHeader } from '@/ui/components/section-header';
 import { Switch } from '@/ui/components/switch';
 import { space } from '@/ui/tokens';
 
-import { errorSentence } from './present-run-plan';
-import { UNDER } from './run-plan-parts';
+import { errorSentence, UNDER } from './run-plan-parts';
 import type { BlockProps, WriteState } from './run-plan-parts';
 
 const BETWEEN: ViewStyle = { marginVertical: space.x3 };

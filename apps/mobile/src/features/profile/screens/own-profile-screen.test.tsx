@@ -4,7 +4,7 @@ import type { TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { createElement, useImperativeHandle, useState } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
@@ -17,6 +17,7 @@ import * as fixtures from '../view-models/own-profile.fixtures';
 import type { OwnProfileTab, OwnProfileViewModel } from '../view-models/own-profile.types';
 
 import { OwnProfileScreen, OwnProfileScreenView } from './own-profile-screen';
+import { loadOwnProfileReady } from '../components/own-profile-ready-loader';
 
 /** The two methods of the library's list that the screen's lists call. */
 type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
@@ -284,6 +285,11 @@ function altTexts(vm: ReadyProfile): string[] {
     ),
   );
 }
+
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadOwnProfileReady();
+}, 60_000);
 
 beforeEach(() => {
   markNavigationReady();

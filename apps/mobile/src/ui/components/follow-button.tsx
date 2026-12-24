@@ -4,8 +4,8 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { useDoneStamp, WidthLock } from './action-row';
 import { Button } from './button';
+import { useDoneStamp, WidthLock } from './width-lock';
 
 export type FollowButtonProps = {
   following: boolean;

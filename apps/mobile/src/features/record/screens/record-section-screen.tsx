@@ -6,12 +6,9 @@ import type { ViewStyle } from 'react-native';
 
 import { EmptyState } from '@/ui/components/empty-state';
 import { RecordSection } from '@/ui/components/record-section';
-import { Rule } from '@/ui/components/rule';
 import { Screen } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
-import { Skeleton } from '@/ui/components/skeleton';
 import {
-  RECORD_SECTION_TEST_IDS,
   presentDocuments,
   presentExecutive,
   presentRecordLens,
@@ -19,13 +16,16 @@ import {
   presentRecordService,
 } from '@/ui/present/present-record';
 import { reportControl } from '@/ui/present/present-report-sheet';
-import { size, space } from '@/ui/tokens';
+import { RECORD_SECTION_TEST_IDS } from '@/ui/present/record-section-ids';
+import { space } from '@/ui/tokens';
 
 import { QuoteHistorySheet } from '../components/quote-history-sheet';
 import { BodyDepth, DocumentsBlock, ExecutiveBlock } from '../components/record-depth';
 import { RecordLens } from '../components/record-lens';
+import { RecordLoading, SECTION } from '../components/record-section-loading';
 import { ReplyEditorHost } from '../components/reply-editor-host';
-import { ReportSheetHost, errorSentence, useRecordWords } from '../components/report-sheet-host';
+import { errorSentence, useRecordWords } from '../components/record-words';
+import { ReportSheetHost } from '../components/report-sheet-host';
 import type {
   RecordSectionData,
   RecordSectionModel,
@@ -39,51 +39,7 @@ const SECTION_SCREEN_TEST_ID = 'record.section-screen';
 /** The report sheet has one id on every screen that draws it. */
 const REPORT_SHEET_TEST_ID = 'record.report-sheet';
 
-/** The groups of lines the section shows while it loads. */
-const LOADING_GROUPS = 3;
-
-// One column, no wider than a column of long-form text: the width the ready section keeps.
-const SECTION: ViewStyle = { alignSelf: 'stretch', width: '100%', maxWidth: size.longForm };
-const AFTER_HEADER: ViewStyle = { marginTop: space.x3 };
-const LOADING_GROUP: ViewStyle = { paddingVertical: space.x3 };
 const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
-
-/** Out of a screen reader's way: every loading block after the first, which says nothing new. */
-const QUIET = {
-  'aria-hidden': true,
-  accessibilityElementsHidden: true,
-  importantForAccessibility: 'no-hide-descendants',
-} as const;
-
-/** The section while it loads: its heading, one line, then three groups of lines split by soft rules. */
-function RecordLoading(): JSX.Element {
-  const { t } = useRecordWords();
-  const title = t('record:ui.section.title');
-  return (
-    <View
-      role="region"
-      aria-label={title}
-      aria-busy={true}
-      style={SECTION}
-      testID={RECORD_SECTION_TEST_IDS.section}
-    >
-      <SectionHeader label={title} level={2} />
-      <View style={AFTER_HEADER}>
-        <Skeleton shape="line" />
-      </View>
-      <View {...QUIET}>
-        {Array.from({ length: LOADING_GROUPS }, (_each, index) => (
-          <View key={index}>
-            {index === 0 ? null : <Rule variant="soft" />}
-            <View style={LOADING_GROUP}>
-              <Skeleton shape="line" lines={3} />
-            </View>
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-}
 
 /** The section when its answer failed: its heading, the code's sentence and another try. */
 function RecordFailed({ code, onRetry }: { code: ErrorCode; onRetry: () => void }): JSX.Element {

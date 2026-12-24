@@ -10,10 +10,8 @@ import type { ViewInstance, ViewStyle } from 'react-native';
 import { EmptyState } from '@/ui/components/empty-state';
 import { FundingSection } from '@/ui/components/funding-section';
 import { MoneyRowDetail } from '@/ui/components/money-row-detail';
-import { Rule } from '@/ui/components/rule';
 import { Screen } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
-import { Skeleton } from '@/ui/components/skeleton';
 import {
   presentFundingPeriod,
   presentFundingScope,
@@ -32,9 +30,10 @@ import type {
 } from '@/ui/present/present-funding';
 import { presentLine } from '@/ui/present/present-line';
 import { reportControl } from '@/ui/present/present-report-sheet';
-import { size, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 
 import { FUNDING_TEST_IDS, REPORT_SHEET_TEST_ID } from '../components/funding-ids';
+import { FundingLoading, SECTION } from '../components/funding-section-loading';
 import { errorSentence, useFundingWords } from '../components/funding-words';
 import { LANDING, LANDING_STYLE, useLandOnce } from '../components/land-once';
 import { MoneySources } from '../components/money-sources';
@@ -45,9 +44,6 @@ import type { FundingSectionData, FundingSectionModel } from '../view-models/fun
 import { FUNDING_DEPTH_TEST_IDS } from '../view-models/test-ids';
 import { useFundingSection } from '../view-models/use-funding-section';
 
-/** The groups of rows the section shows while it loads. */
-const LOADING_GROUPS = 3;
-
 /** Where the page that says how things are counted says how donors are grouped. */
 const SOURCES_METHOD_HREF = '/how-we-count#sources';
 
@@ -57,18 +53,7 @@ const SOURCES_METHOD_HREF = '/how-we-count#sources';
  */
 type ShownDetail = { kind: 'row' | 'payment' | 'lobbying'; key: string; open: boolean };
 
-// One column, no wider than a column of long-form text: the width the ready section keeps.
-const SECTION: ViewStyle = { alignSelf: 'stretch', width: '100%', maxWidth: size.longForm };
-const AFTER_HEADER: ViewStyle = { marginTop: space.x3 };
-const LOADING_GROUP: ViewStyle = { paddingVertical: space.x3 };
 const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
-
-/** Out of a screen reader's way: every loading block after the first, which says nothing new. */
-const QUIET = {
-  'aria-hidden': true,
-  accessibilityElementsHidden: true,
-  importantForAccessibility: 'no-hide-descendants',
-} as const;
 
 const PART_TEST_IDS = {
   method: FUNDING_TEST_IDS.methodLink,
@@ -77,36 +62,6 @@ const PART_TEST_IDS = {
   notShown: FUNDING_TEST_IDS.notShown,
   footer: FUNDING_TEST_IDS.footer,
 } as const;
-
-/** The section while it loads: its heading, one line, then three groups of lines split by soft rules. */
-function FundingLoading(): JSX.Element {
-  const { t } = useFundingWords();
-  const title = t('funding:ui.section.title');
-  return (
-    <View
-      role="region"
-      aria-label={title}
-      aria-busy={true}
-      style={SECTION}
-      testID={FUNDING_TEST_IDS.section}
-    >
-      <SectionHeader label={title} level={2} />
-      <View style={AFTER_HEADER}>
-        <Skeleton shape="line" />
-      </View>
-      <View {...QUIET}>
-        {Array.from({ length: LOADING_GROUPS }, (_each, index) => (
-          <View key={index}>
-            {index === 0 ? null : <Rule variant="soft" />}
-            <View style={LOADING_GROUP}>
-              <Skeleton shape="line" lines={3} />
-            </View>
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-}
 
 /** The section when its answer failed: its heading, the code's sentence and another try. */
 function FundingFailed({ code, onRetry }: { code: ErrorCode; onRetry: () => void }): JSX.Element {

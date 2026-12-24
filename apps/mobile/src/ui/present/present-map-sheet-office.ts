@@ -5,12 +5,8 @@ import type { CardContext } from '@citizenrun/cards';
 import type { MapSheetProps } from '@/ui/components/map-sheet';
 
 import { issueShortName } from './issue-short-name';
-import {
-  officeRowClosing,
-  officeRowLine,
-  officeWinLine,
-  WIN_LINE_BUDGET,
-} from './office-row-parts';
+import { officeRowClosing, officeRowLine } from './office-row-parts';
+import { officeWinLine, WIN_LINE_BUDGET } from './office-win-line';
 
 /** One office of C-MapSheet's list. */
 export type MapSheetOffice = MapSheetProps['offices'][number];

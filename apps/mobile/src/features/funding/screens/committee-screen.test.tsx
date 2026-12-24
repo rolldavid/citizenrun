@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { publicPageVisitor, reportFlowStates } from '@/features/record/fixtures';
 import type { RecordReportFlow, ReportSheetTarget } from '@/features/record';
@@ -12,6 +12,7 @@ import * as fixtures from '../view-models/committee.fixtures';
 import type { CommitteeReadyData, CommitteeViewModel } from '../view-models/committee.types';
 
 import { CommitteeScreenView } from './committee-screen';
+import { loadCommitteePage } from '../components/committee-page-loader';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -102,6 +103,11 @@ const BLOCKS = [
   'committee.changes',
   'committee.report',
 ] as const;
+
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadCommitteePage();
+}, 60_000);
 
 describe('CommitteeScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {

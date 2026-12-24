@@ -16,10 +16,10 @@ import { List } from './list';
 import type { ListProps } from './list';
 import { ListEdgeRoom } from './list-side-room';
 import { mediaGridLayout, squareCorners } from './media-grid-layout';
+import { GridSkeletons } from './media-grid-loading';
 import { Pressable } from './pressable';
 import { SharedItemCard } from './shared-item-card';
 import type { SharedItemCardProps } from './shared-item-card';
-import { Skeleton } from './skeleton';
 
 /** A cell that holds a canvas: its thumbnail, the card's alt text, and its row card. */
 type CanvasCell = {
@@ -83,15 +83,12 @@ type GridItem =
   | { type: 'row'; cell: CanvasCell }
   | { type: 'photo'; cell: PhotoCell };
 
-/** The rows of skeletons the grid draws while it loads. */
-const LOADING_ROWS = 3;
 /** 4:5, the shape of a tile and of every canvas. */
 const CELL_RATIO = 4 / 5;
 /** The room a focus ring takes outside the control it is drawn round. */
 const RING_ROOM = rule.focus + rule.focusGap;
 
 const ROOT: ViewStyle = { flex: 1, alignSelf: 'stretch' };
-const SKELETON_CELLS: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap' };
 const OUTLINE: ViewStyle = {
   position: 'absolute',
   top: 0,
@@ -326,47 +323,6 @@ function PhotoCellView({
   );
 }
 
-/** What the grid draws while it loads: rows of cell skeletons, or row skeletons where cells are narrow. */
-function Loading({
-  columns,
-  cellWidth,
-  narrow,
-  gap,
-  square,
-}: {
-  columns: number;
-  cellWidth: number;
-  narrow: boolean;
-  gap: number;
-  square: boolean;
-}): JSX.Element {
-  const slot: ViewStyle = { paddingHorizontal: gap / 2, paddingBottom: gap };
-  if (narrow) {
-    return (
-      <View>
-        {Array.from({ length: LOADING_ROWS }, (_, index) => (
-          <View key={index} style={slot}>
-            <Skeleton shape="row" />
-          </View>
-        ))}
-      </View>
-    );
-  }
-  return (
-    <View style={SKELETON_CELLS}>
-      {Array.from({ length: columns * LOADING_ROWS }, (_, index) => (
-        <View key={index} style={slot}>
-          {square ? (
-            <Skeleton shape="block" width={cellWidth} height={cellWidth} />
-          ) : (
-            <Skeleton shape="cell" width={cellWidth} />
-          )}
-        </View>
-      ))}
-    </View>
-  );
-}
-
 /**
  * C-MediaGrid: the grid of Explore and of a profile, as rounded 4:5 tiles or as squares that make
  * one shape. It measures its own width and works out the cell width; a canvas tile 179 points wide
@@ -432,7 +388,7 @@ export function MediaGrid({
     return (
       <View style={ROOT} testID={testID} onLayout={onLayout}>
         <View style={bleed}>
-          <Loading
+          <GridSkeletons
             columns={columns}
             cellWidth={cellWidth}
             narrow={rows}

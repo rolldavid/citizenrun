@@ -1,10 +1,10 @@
 import { assertNever, formatDate, isIssueId, partyLabel } from '@citizenrun/shared';
 import type { OfficeSummary, PartyLabel, TFunction } from '@citizenrun/shared';
-import { hasOfficeType } from '../art/office-art.tsx';
+import { hasOfficeType } from '../art/illustration.ts';
 import { CANVAS } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
 import { measureText } from '../layout-text.ts';
-import { STICKER_MAX_WIDTH } from '../regions/office-top.tsx';
+import { HOLDER_COLUMN } from '../regions/holder-column.ts';
 import { canDraw, foldForCanvas } from '../text/fold.ts';
 import { camelKey } from './keys.ts';
 import type { KickerModel, OfficeTopModel } from './region-models.ts';
@@ -138,7 +138,7 @@ function openSeatLine(openSeat: NonNullable<OfficeSummary['openSeat']>, t: TFunc
 
 /** The second holder line as the top zone sets it: its face and size, and the holder column it is cut to. */
 const HOLDER_LINE = { face: 'regular', size: CANVAS.type.holderSecond } as const;
-const HOLDER_LINE_WIDTH = STICKER_MAX_WIDTH;
+const HOLDER_LINE_WIDTH = HOLDER_COLUMN;
 
 /** True when the second holder line can be drawn whole: every character is in its face and it keeps to its column. */
 function holderLineFits(line: string): boolean {

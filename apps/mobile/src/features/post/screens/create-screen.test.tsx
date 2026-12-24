@@ -15,6 +15,8 @@ import { ToastHost } from '@/ui/components/toast';
 import { size } from '@/ui/tokens';
 
 import { CreateScreenView } from './create-screen';
+import { StudioFailed, StudioWaiting } from '../components/studio-arrival';
+import { loadStudio } from '../components/studio-loader';
 
 // The image library does not load in this environment: this stands in for the view a photo is
 // drawn with.
@@ -128,9 +130,9 @@ function pressEscape(target: Element | Document = document): void {
   fireEvent.keyUp(target, { key: 'Escape' });
 }
 
+// The studio arrives on demand: loaded first, every case draws it at once.
 beforeAll(async () => {
-  // The studio arrives on demand: it is loaded once here, so no case waits for it.
-  await import('../components/studio/create-studio');
+  await loadStudio();
 }, 60_000);
 
 beforeEach(() => {
@@ -200,6 +202,34 @@ describe('CreateScreenView', () => {
       expect(nameOf(tile)).toContain(words);
     }
   });
+
+  it.each([
+    ['createStartDialog', 'post.close'],
+    ['createDialogDetails', 'post.back'],
+    ['createDetails', 'post.back'],
+  ] as const)(
+    '%s has its way out while the studio loads and when it cannot be fetched',
+    (name, wayOut) => {
+      const onBack = vi.fn();
+      const onRetry = vi.fn();
+      const vm = { ...fixture(name), onBack };
+      const [width, height] = vm.presentation === 'dialog' ? EXPANDED : COMPACT;
+      setViewport(width, height);
+
+      const waiting = renderWithProviders(<StudioWaiting vm={vm} />);
+      expect(screen.getAllByRole('progressbar')).toHaveLength(1);
+      fireEvent.click(screen.getByTestId(wayOut));
+      expect(onBack).toHaveBeenCalledTimes(1);
+      waiting.unmount();
+
+      renderWithProviders(<StudioFailed vm={vm} onRetry={onRetry} />);
+      expect(screen.queryByRole('progressbar')).toBeNull();
+      fireEvent.click(screen.getByTestId(wayOut));
+      expect(onBack).toHaveBeenCalledTimes(2);
+      fireEvent.click(screen.getByTestId('post.studio-retry'));
+      expect(onRetry).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('the name of every control holds the words in it, in every state', async () => {
     const plain = (text: string): string =>

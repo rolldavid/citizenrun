@@ -71,7 +71,7 @@ onFlowComplete:
 - assertNotVisible:
     id: 'nudge.after_follow_office'
 - assertNotVisible:
-    id: 'office.public-footer'
+    id: 'public.footer'
 - assertNotVisible:
     id: 'public.open-in-app'
 - assertNotVisible:

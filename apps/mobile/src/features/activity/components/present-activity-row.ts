@@ -6,7 +6,7 @@ import {
   localDateTimeIn,
   relativeAge,
 } from '@citizenrun/shared';
-import type { ErrorCode, NotificationView, TFunction, UserSummary } from '@citizenrun/shared';
+import type { NotificationView, TFunction, UserSummary } from '@citizenrun/shared';
 import { createElement } from 'react';
 
 import type { FollowButtonProps } from '@/ui/components/follow-button';
@@ -45,11 +45,6 @@ const YEAR_LENGTH = 4;
 const MOST_FACES = 2;
 /** A handle as it is written. */
 const AT = '@';
-
-/** The sentence of an error code; the one code whose sentence holds a date this screen does not have reads the generic sentence. */
-export function errorSentence(code: ErrorCode, t: TFunction): string {
-  return code === 'handle_change_too_soon' ? t('errors:generic') : t(`errors:${code}`);
-}
 
 function plain(value: string): string {
   return value;

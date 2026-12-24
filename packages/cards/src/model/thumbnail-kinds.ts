@@ -1,6 +1,6 @@
 import { formatDate } from '@citizenrun/shared';
 import type { CandidacyView, OfficeSummary, TFunction } from '@citizenrun/shared';
-import { illustrationFor } from '../art/office-art.tsx';
+import { illustrationFor } from '../art/illustration.ts';
 import type { CardContext } from '../feed.ts';
 import type {
   DeadlineData,

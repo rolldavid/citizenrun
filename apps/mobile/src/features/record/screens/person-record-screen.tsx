@@ -1,35 +1,23 @@
 import { assertNever, recordPageMeta } from '@citizenrun/shared';
-import { useEffect, useRef } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { goBack } from '@/lib/navigation';
+import { drawnState } from '@/lib/on-demand';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
-import { PersonRow } from '@/ui/components/person-row';
 import { Rule } from '@/ui/components/rule';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
 import { space } from '@/ui/tokens';
 
-import { errorSentence, useRecordWords } from '../components/report-sheet-host';
+import { RECORD_SCREEN_TEST_IDS } from '../components/person-record-ids';
+import { usePersonRecordPage } from '../components/person-record-page-loader';
+import { RecordLoading } from '../components/record-section-loading';
+import { errorSentence, useRecordWords } from '../components/record-words';
 import type { PersonRecordViewModel } from '../view-models/person-record.types';
-import type { PublicPageChrome } from '../view-models/public-page.types';
 import { usePersonRecordViewModel } from '../view-models/use-person-record-view-model';
-
-import { RecordSectionBlock } from './record-section-screen';
-
-type ReadyRecord = Extract<PersonRecordViewModel, { status: 'ready' }>;
-
-/** The ids of SCR-c-slug-record. */
-const RECORD_SCREEN_TEST_IDS = {
-  screen: 'record.screen',
-  screenRetry: 'record.screen-retry',
-  person: 'record.person',
-  notFound: 'record.not-found',
-  notFoundAction: 'record.not-found-action',
-} as const;
 
 const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
 const RULE: ViewStyle = { paddingVertical: space.x4 };
@@ -41,19 +29,6 @@ const QUIET = {
   accessibilityElementsHidden: true,
   importantForAccessibility: 'no-hide-descendants',
 } as const;
-
-/**
- * Tells the public page's chrome that the screen has drawn its content, once. On this page there
- * is nothing to take away when that happens, so the call changes nothing a reader sees.
- */
-function usePublicPageReady(publicPage: PublicPageChrome | null): void {
-  const told = useRef(false);
-  useEffect(() => {
-    if (publicPage === null || told.current) return;
-    told.current = true;
-    publicPage.onReady();
-  }, [publicPage]);
-}
 
 /** The screen's frame under its bar. The bar's title is the screen's heading in every state. */
 function Frame({
@@ -94,37 +69,7 @@ function PersonRecordLoading(): JSX.Element {
         <View {...QUIET} style={RULE}>
           <Rule variant="strong" />
         </View>
-        <RecordSectionBlock model={{ status: 'loading' }} />
-      </View>
-    </Frame>
-  );
-}
-
-/**
- * The screen itself: the person, a rule, and the Record section as the person's page draws it.
- * Nothing here asks the reader to do anything for the person: the only ways on are back, the
- * person's page, the rows' own taps and "Report a problem".
- */
-function PersonRecordPage({ vm }: { vm: ReadyRecord }): JSX.Element {
-  const { person, section, publicPage } = vm.data;
-  usePublicPageReady(publicPage);
-  return (
-    <Frame back={person.href} offline={vm.stale}>
-      <View style={PAGE}>
-        <PersonRow
-          image={person.photo === null ? null : { key: person.photo.key, url: person.photo.url }}
-          name={person.name}
-          handle={null}
-          line={person.line}
-          tag={null}
-          action={null}
-          href={person.href}
-          testID={RECORD_SCREEN_TEST_IDS.person}
-        />
-        <View style={RULE}>
-          <Rule variant="strong" />
-        </View>
-        <RecordSectionBlock model={section} />
+        <RecordLoading />
       </View>
     </Frame>
   );
@@ -132,7 +77,9 @@ function PersonRecordPage({ vm }: { vm: ReadyRecord }): JSX.Element {
 
 function PersonRecordStates({ vm }: { vm: PersonRecordViewModel }): JSX.Element {
   const { t } = useRecordWords();
-  switch (vm.status) {
+  // What draws the person arrives on demand: the loading blocks keep its place until then.
+  const shown = drawnState(vm, usePersonRecordPage());
+  switch (shown.status) {
     case 'loading':
       return <PersonRecordLoading />;
     case 'notFound':
@@ -161,10 +108,10 @@ function PersonRecordStates({ vm }: { vm: PersonRecordViewModel }): JSX.Element 
               kind="error"
               art="chair"
               title={t('common:states.errorTitle')}
-              body={errorSentence(vm.code, t)}
+              body={errorSentence(shown.code, t)}
               action={{
                 label: t('common:ui.retry'),
-                onPress: vm.onRetry,
+                onPress: shown.onRetry,
                 testID: RECORD_SCREEN_TEST_IDS.screenRetry,
               }}
             />
@@ -181,7 +128,7 @@ function PersonRecordStates({ vm }: { vm: PersonRecordViewModel }): JSX.Element 
               body={t('common:states.offlineBody')}
               action={{
                 label: t('common:ui.retry'),
-                onPress: vm.onRetry,
+                onPress: shown.onRetry,
                 testID: RECORD_SCREEN_TEST_IDS.screenRetry,
               }}
             />
@@ -189,9 +136,13 @@ function PersonRecordStates({ vm }: { vm: PersonRecordViewModel }): JSX.Element 
         </Frame>
       );
     case 'ready':
-      return <PersonRecordPage vm={vm} />;
+      return (
+        <Frame back={shown.vm.data.person.href} offline={shown.vm.stale}>
+          <shown.parts.PersonRecordPage vm={shown.vm} />
+        </Frame>
+      );
     default:
-      return assertNever(vm);
+      return assertNever(shown);
   }
 }
 

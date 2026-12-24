@@ -21,6 +21,8 @@ import type { ThreadMessage, ThreadReady, ThreadViewModel } from '../view-models
 
 import { ThreadScreenView } from './thread-screen';
 import { MessagesSplitPreview, ThreadScreenPreview } from './thread-screen-preview';
+import { loadThreadReady } from '../components/thread-ready-loader';
+import { loadInboxReady } from '../components/inbox-ready-loader';
 
 /** The three methods of the library's list that the screen's list calls. */
 type Handle = {
@@ -257,6 +259,11 @@ async function field(): Promise<HTMLTextAreaElement> {
   }
   return found;
 }
+
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await Promise.all([loadThreadReady(), loadInboxReady()]);
+}, 60_000);
 
 beforeAll(() => {
   markNavigationReady();
