@@ -670,6 +670,7 @@ const EXPECTED_OBJECTS = {
     'jurisdictions_state',
     'jurisdictions_parent',
     'jurisdictions_name_trgm',
+    'jurisdictions_name_near',
     'districts_geom',
     'districts_label_point',
     'districts_jurisdiction',

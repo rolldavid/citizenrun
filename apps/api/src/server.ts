@@ -16,6 +16,8 @@ import {
   installProcessErrorHandlers,
   serverErrorHandler,
 } from './lib/process-errors.ts';
+import { startSearchWarmUp } from './services/search/warm-search.ts';
+import type { SearchWarmUp } from './services/search/warm-search.ts';
 import { webAssetsFor } from './web/assets.ts';
 import { devMailboxEnabled } from './routes/dev/index.ts';
 import { DocumentError } from './web/documents/render.ts';
@@ -91,6 +93,7 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
   runtime.modelCache.start();
   // The search re-rank model likewise (L-search).
   runtime.searchRerankCache.start();
+  let searchWarmUp: SearchWarmUp | null = null;
   // Started means listening (D-807): the line is written once the port is bound, and a failed
   // bind ends in `api.start_failed`.
   const server = serve(
@@ -102,6 +105,8 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
     },
     () => {
       logger.info('api.started', { port: env.PORT });
+      // Requests are answered from here on, whatever becomes of this read (D-1102).
+      searchWarmUp = startSearchWarmUp({ db: runtime.db, log: logger });
     },
   );
   outlastProxy(server);
@@ -126,6 +131,7 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
     await drainServer(server, { hardStopMs: API_HARD_STOP_MS, logger });
     runtime.modelCache.stop();
     runtime.searchRerankCache.stop();
+    await searchWarmUp?.stop();
     await runtime.close();
     logger.info('api.stopped');
     process.exit(0);
