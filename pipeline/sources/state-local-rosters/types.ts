@@ -14,6 +14,7 @@ import {
 import type { Suffix } from '@citizenrun/shared';
 import type { FetchClass, FetchRequest, FetchResult } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { isSuspiciousDomain } from '../../crawlers/domain-guard.ts';
 
 /** The kind of local unit a directory row is about, as the directory names it. */
 export type DirectoryUnitKind =
@@ -192,7 +193,9 @@ export function officialUrl(raw: string | null | undefined): string | null {
     if (!/^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/:?#]|$)/iu.test(text)) return null;
     text = `https://${text}`;
   }
-  return parseSafeUrl(text, SOURCE_URL_MAX)?.url ?? null;
+  const parsed = parseSafeUrl(text, SOURCE_URL_MAX);
+  if (parsed === null || isSuspiciousDomain(parsed.url)) return null;
+  return parsed.url;
 }
 
 const STRING_FIELDS = [

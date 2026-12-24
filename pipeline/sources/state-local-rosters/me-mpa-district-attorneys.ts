@@ -53,6 +53,31 @@ const BLOCKED_NAME_RE =
   /\b(?:vacan\w*|unknown|unfilled|interim|acting|appointed|pending|none|tbd|open|office|attorney|district|deputy|assistant)\b/iu;
 const IsoDateSchema = z.iso.date();
 
+/** Statutory anchor county for each Maine Prosecutorial District (30-A M.R.S. § 254). */
+const ME_PROSECUTORIAL_ANCHOR_COUNTIES: Readonly<Record<string, string>> = Object.freeze({
+  '1': 'York County',
+  '2': 'Cumberland County',
+  '3': 'Oxford County',
+  '4': 'Kennebec County',
+  '5': 'Penobscot County',
+  '6': 'Sagadahoc County',
+  '7': 'Hancock County',
+  '8': 'Aroostook County',
+});
+
+/** Returns the modeled anchor county name for a Maine Prosecutorial District label or title. */
+export function meMpaAnchorCounty(seatOrTitle: string | null): string | null {
+  if (seatOrTitle === null) return null;
+  const match = /\bProsecutorial\s+District\s+([1-8])\b/iu.exec(seatOrTitle);
+  const num = match?.[1];
+  return num !== undefined ? (ME_PROSECUTORIAL_ANCHOR_COUNTIES[num] ?? null) : null;
+}
+
+/** Canonical Maine Prosecutorial District Attorney template title. */
+export function meMpaDistrictAttorneyTitle(_unitName: string, role: string): string | null {
+  return /^District Attorney, Prosecutorial District [1-8]$/u.test(role) ? role : null;
+}
+
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
