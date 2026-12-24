@@ -51,11 +51,6 @@ export const feed = {
   },
   landing: {
     title: 'See the offices you could run for.',
-    body: 'What each one pays, what it decides, and how to file. Every figure links to its source.',
-    signUp: 'Sign up',
-    sampleTitle: 'Offices across the country',
-    cardReason: 'An office you could run for',
-    end: 'Sign up to see the offices where you live.',
     promisePay: 'Get paid <n>{{pay}}</n> {{period}}.',
     promisePayHours_one: 'Get paid <n>{{pay}}</n> {{period}}, for about {{count}} hour a week.',
     promisePayHours_other: 'Get paid <n>{{pay}}</n> {{period}}, for about {{count}} hours a week.',
@@ -65,7 +60,8 @@ export const feed = {
     promiseFull_other:
       'Get paid <n>{{pay}}</n> {{period}}, for about {{count}} hours a week, to have {{impact}} impact on {{issue}}.',
     promiseVotes: 'It takes about <n>{{votes}}</n> votes to win.',
-    promiseSource: 'That one is {{office}} in {{place}}. Every figure links to its source.',
+    promiseSource: 'That one is {{office}} in {{place}}.',
+    promiseSources: '<src>See its pay and deadline sources</src>.',
     promisePlain:
       'See what each office pays, what it decides and how many votes it takes. Then follow the people running, or run.',
     exploreOffices: 'Explore offices',
@@ -87,5 +83,6 @@ export const feed = {
     countGapsTitle: 'Not known yet means not known yet',
     countGapsBody: 'We never fill a gap with a guess, and we never show a chance of winning.',
     footer: 'Free, and built from public records.',
+    corrections: 'Corrections',
   },
 } as const;

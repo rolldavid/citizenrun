@@ -510,7 +510,7 @@ test('the bar returns after 14 days', async ({ browser }) => {
   const page = await visitorPage(browser);
   const bar = page.getByTestId(appbar.close);
   const ready = async (): Promise<void> => {
-    await expect(page.getByTestId(landing.signUp)).toBeVisible();
+    await expect(page.getByTestId(landing.logIn)).toBeVisible();
     await page.waitForLoadState('networkidle');
   };
   const reloadAt = async (offset: number): Promise<void> => {

@@ -928,13 +928,13 @@ export const SELECTORS = {
   },
   // The landing page a visitor with no session sees on the web.
   landing: {
-    signUp: 'landing.sign-up',
-    sampleCard: 'landing.sample-card',
-    cardHero: 'landing.card-hero',
-    storeApple: 'landing.store-apple',
-    storeGoogle: 'landing.store-google',
+    logIn: 'landing.log-in',
+    explore: 'landing.explore',
+    zip: 'landing.zip',
+    card: 'landing.card',
+    footer: 'landing.footer',
   },
-  // The footer of the public pages and the landing page, for a visitor with no session.
+  // The footer of the public pages, for a visitor with no session.
   public: {
     footer: 'public.footer',
     signUp: 'public.sign-up',

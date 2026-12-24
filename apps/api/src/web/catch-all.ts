@@ -1,5 +1,12 @@
 import type { Context, Env, MiddlewareHandler } from 'hono';
-import { brandVariant, createI18n, landingPageMeta, routeClassOf } from '@citizenrun/shared';
+import {
+  brandVariant,
+  createI18n,
+  landingPageMeta,
+  routeClassOf,
+  safeInternalPath,
+  signInPath,
+} from '@citizenrun/shared';
 import { PAGE_READ_UNITS } from '../config/rate-limits.ts';
 import type { Deps } from '../deps.ts';
 import { readerOf, spendDailyReads } from '../middleware/daily-reads.ts';
@@ -17,7 +24,9 @@ import type { WebAssets } from './assets.ts';
 import { buildPublicPageData, renderDataBlock, renderHeadTags } from './inject.ts';
 import type { PublicPageResult } from './inject.ts';
 import { pageContextOf, pageTranslator } from './public-pages/context.ts';
+import { landingHero } from './public-pages/landing-hero.ts';
 import { landingSource } from './public-pages/landing.ts';
+import { PUBLIC_HERO_SUMMARY_ON } from './public-pages/summary.ts';
 import { officePage } from './public-pages/office.ts';
 import { personPage } from './public-pages/person.ts';
 import { postPage } from './public-pages/post.ts';
@@ -225,23 +234,31 @@ function publicPageResponse(
 
 /**
  * `/` for a logged-out visitor (E-WEB-05, D-537): the landing head with the cached default preview
- * and the office sample as the page data; no hero, which the app draws from the data.
+ * and the office sample as the page data, with the page's first view, which the app replaces. Its
+ * ways in carry the `next` of the address, as the app's do.
  */
 async function landingShell(
   c: Context<RouterEnv>,
   deps: Deps,
   assets: WebAssets,
+  summaryOn: boolean = PUBLIC_HERO_SUMMARY_ON,
 ): Promise<Response> {
   const sample = await landingSource(deps, deps.env).get(deps.clock.now());
   const ctx = pageContextOf(deps.env);
+  const signIn = signInPath(safeInternalPath(c.req.query('next') ?? null));
   const meta = landingPageMeta({
     t: ctx.t,
     origin: ctx.origin,
     appStoreId: ctx.appStoreId,
     image: sample.image,
   });
-  const head = renderHeadTags(meta, ctx.appName, { preloadSrc: null, heroCss: false });
-  const body = renderDataBlock(buildPublicPageData({ route: 'landing', offices: sample.offices }));
+  const head = renderHeadTags(meta, ctx.appName, {
+    preloadSrc: null,
+    heroCss: summaryOn ? 'landing' : false,
+  });
+  const body =
+    (summaryOn ? landingHero(sample.offices[0] ?? null, signIn, ctx) : '') +
+    renderDataBlock(buildPublicPageData({ route: 'landing', offices: sample.offices }));
   return shellResponse(c, assets, fillShellParts(assets.shell, head, body), 200);
 }
 

@@ -77,6 +77,7 @@ import * as methodTableFixtures from '@/ui/components/method-table.fixtures';
 import * as familyLinesFixtures from '@/ui/components/family-lines.fixtures';
 import * as voteRowFixtures from '@/ui/components/vote-row.fixtures';
 import * as voteRowDetailFixtures from '@/ui/components/vote-row-detail.fixtures';
+import * as zipFieldFixtures from '@/ui/components/zip-field.fixtures';
 import * as partyTalliesFixtures from '@/ui/components/party-tallies.fixtures';
 import * as largerBillsFixtures from '@/ui/components/larger-bills.fixtures';
 import * as ownWordsFixtures from '@/ui/components/own-words.fixtures';
@@ -314,6 +315,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-Toast', slug: 'toast', states: Object.keys(toastFixtures.STATES) },
   { id: 'C-FormField', slug: 'form-field', states: Object.keys(formFieldFixtures.STATES) },
   { id: 'C-TextField', slug: 'text-field', states: Object.keys(textFieldFixtures.STATES) },
+  { id: 'C-ZipField', slug: 'zip-field', states: Object.keys(zipFieldFixtures.STATES) },
   { id: 'C-SearchField', slug: 'search-field', states: Object.keys(searchFieldFixtures.STATES) },
   { id: 'C-AddressField', slug: 'address-field', states: Object.keys(addressFieldFixtures.STATES) },
   { id: 'C-HandleField', slug: 'handle-field', states: Object.keys(handleFieldFixtures.STATES) },
@@ -843,6 +845,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-Toast',
       'C-FormField',
       'C-TextField',
+      'C-ZipField',
       'C-SearchField',
       'C-AddressField',
       'C-HandleField',

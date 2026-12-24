@@ -685,7 +685,7 @@ test.describe('the public pages are taken over from the server', () => {
       await expect(cells.first()).toBeVisible();
       await expect(page.getByTestId(explore.searchField)).toBeVisible();
       await expect(page).toHaveURL((url) => url.pathname === '/explore' && url.search === '');
-      await expect(page.getByTestId(landing.signUp)).toHaveCount(0);
+      await expect(page.getByTestId(landing.logIn)).toHaveCount(0);
       await expectNoA11yViolations(page);
 
       const { claimedPerson } = seedFacts();
@@ -719,7 +719,7 @@ test.describe('the public pages are taken over from the server', () => {
         await expect(page, path).toHaveURL(
           (url) => url.pathname === '/' && url.search === `?next=${encodeURIComponent(path)}`,
         );
-        await expect(page.getByTestId(landing.signUp), path).toBeVisible();
+        await expect(page.getByTestId(landing.logIn), path).toBeVisible();
       }
       await expectNoA11yViolations(page);
       for (const path of ONBOARDING_ROUTES) {

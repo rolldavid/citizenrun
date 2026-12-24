@@ -97,18 +97,18 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   await page.setExtraHTTPHeaders({ 'x-real-ip': clientAddress(runId) });
   await freezeClock(page);
 
-  // Step 1: a visitor with no session stays on / and sees the landing page: its sign-up button, the
-  // sample's office cards (at least one; the seeded sample decides which), the public footer and the
-  // announcement bar. Its sign-up button opens the sign-in screen.
+  // Step 1: a visitor with no session stays on / and sees the landing page: "Log in", the
+  // featured office's card (the seeded sample decides which), the page's own footer and the
+  // announcement bar. "Log in" opens the sign-in screen, which offers both ways in.
   await page.goto('/');
   await expect(page).toHaveURL(new URL('/', baseURL).href);
-  await expect(page.getByTestId(landing.signUp)).toBeVisible();
-  await expect(page.getByTestId(landing.sampleCard).first()).toBeVisible();
-  await expect(page.getByTestId(SELECTORS.public.footer)).toBeVisible();
+  await expect(page.getByTestId(landing.logIn)).toBeVisible();
+  await expect(page.getByTestId(landing.card)).toBeVisible();
+  await expect(page.getByTestId(landing.footer)).toBeVisible();
   await expect(page.getByTestId(appbar.close)).toBeVisible();
   await expectNoA11yViolations(page);
   await shot(page, 'signup-welcome');
-  await page.getByTestId(landing.signUp).click();
+  await page.getByTestId(landing.logIn).click();
   await expect(page.getByTestId(auth.signIn)).toBeVisible();
 
   // Step 2: email, the address, continue. The machine time starts at the first press.

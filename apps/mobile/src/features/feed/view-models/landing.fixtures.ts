@@ -1,12 +1,18 @@
-import type { OfficeSummary } from '@citizenrun/shared';
+import type {
+  LandingHighlights,
+  LandingStripItem,
+  OfficeSummary,
+  PersonSummary,
+} from '@citizenrun/shared';
 
 import type { PublicPageChrome } from '@/features/nudges';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
+import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 
 import { LANDING_OFFICES } from './__fixtures__/landing-offices';
 import { buildLanding } from './landing.build';
-import type { LandingViewModel } from './landing.types';
+import type { LandingViewModel, LandingZip } from './landing.types';
 
 // SCR-landing's states. Every office and place here is invented: jurisdictions named Fixture ..., in
 // state codes from ISO 3166's user-assigned range (ZZ, XA to XF), so none is a real state, place,
@@ -29,41 +35,170 @@ const LANDING_CHROME: PublicPageChrome = {
   },
 };
 
-const NO_STORE_CHROME: PublicPageChrome = {
-  ...LANDING_CHROME,
-  qr: { ...LANDING_CHROME.qr, appStoreUrl: null, playStoreUrl: null },
+const IDLE_ZIP: LandingZip = {
+  value: '',
+  status: 'idle',
+  onChange: noop,
+  onSubmit: noop,
+  onWholeCountry: noop,
 };
+
+function officeAt(index: number): OfficeSummary {
+  const office = LANDING_OFFICES[index];
+  if (office === undefined) throw new Error(`No office ${String(index)} in the sample`);
+  return office;
+}
+
+/** A person who filed for an office of the sample. */
+function filing(index: number, name: string, office: OfficeSummary): LandingStripItem {
+  const id = (kind: number): string =>
+    `01890000-0000-7000-8000-0000000019${String(kind)}${String(index)}`;
+  const partyLabel: PersonSummary['partyLabel'] = {
+    kind: 'unknown',
+    key: null,
+    name: null,
+    lines: [],
+    sourceUrl: null,
+    asOf: null,
+    stale: false,
+    conflict: false,
+  };
+  return {
+    kind: 'candidate',
+    office,
+    candidacy: {
+      id: id(1),
+      person: {
+        id: id(2),
+        slug: name.toLowerCase().replaceAll(' ', '-'),
+        name,
+        party: null,
+        partyLabel,
+        photo: null,
+        photoCredit: null,
+        claimed: false,
+        rosterOnly: false,
+        retiredAt: null,
+        viewer: { following: false },
+      },
+      office: {
+        id: office.id,
+        slug: office.slug,
+        title: office.title,
+        state: office.state,
+        jurisdictionName: office.jurisdiction.name,
+        retiredAt: null,
+      },
+      electionId: id(3),
+      electionDate: '2027-04-06',
+      electionKind: 'general',
+      electionParty: null,
+      party: null,
+      partyLabel,
+      status: 'filed',
+      statusHistory: [{ status: 'filed', on: '2026-11-20', sourceUrl: null }],
+      filedOn: '2026-11-20',
+      sourceUrl: null,
+      campaignLinks: [],
+    },
+  };
+}
+
+/** The featured office with every part of its sentence known. */
+const FEATURED: OfficeSummary = {
+  ...officeAt(5),
+  hoursPerWeek: 20,
+  impact: 86,
+  impactMode: 'single_issue',
+  impactIssueId: 'property-taxes',
+  votesToWin: 2100,
+  votesEstimated: true,
+};
+const ROW: readonly OfficeSummary[] = LANDING_OFFICES.filter(
+  (office) => office.payAnnualCents !== null && office.id !== FEATURED.id,
+).slice(0, 5);
+const SAMPLE: readonly OfficeSummary[] = [FEATURED, ...ROW];
+
+/** Five people who filed and one post, as the server would send them. */
+export const LANDING_STRIP: readonly LandingStripItem[] = [
+  filing(1, 'Dana Fixture', officeAt(1)),
+  filing(2, 'Luis Fixture', officeAt(2)),
+  { kind: 'post', post: fixturePost() },
+  filing(3, 'Renee Fixture', officeAt(3)),
+  filing(4, 'Tasha Fixture', officeAt(7)),
+  filing(5, 'Omar Fixture', officeAt(9)),
+];
 
 function landing(
   overrides: {
     next?: string | null;
-    stores?: boolean;
     offices?: readonly OfficeSummary[] | null;
+    strip?: readonly LandingStripItem[];
+    pending?: boolean;
+    signedIn?: boolean;
+    zip?: Partial<LandingZip>;
   } = {},
 ): LandingViewModel {
-  const stores = overrides.stores ?? true;
-  const offices = overrides.offices === undefined ? LANDING_OFFICES : overrides.offices;
+  const offices = overrides.offices === undefined ? SAMPLE : overrides.offices;
+  const pending = overrides.pending ?? false;
+  const highlights: LandingHighlights | null = pending
+    ? null
+    : { offices: [], strip: [...(overrides.strip ?? LANDING_STRIP)] };
   return buildLanding({
     data: offices === null ? null : { offices },
+    highlights,
+    highlightsPending: pending,
     next: overrides.next ?? null,
-    appStoreUrl: stores ? APP_STORE_URL : null,
-    playStoreUrl: stores ? PLAY_STORE_URL : null,
-    publicPage: stores ? LANDING_CHROME : NO_STORE_CHROME,
+    signedIn: overrides.signedIn ?? false,
+    zip: { ...IDLE_ZIP, ...overrides.zip },
+    publicPage: LANDING_CHROME,
     askForAccount: noop,
-    openStore: noop,
+    subjectOf: {
+      office: (office) => ({
+        kind: 'office',
+        title: office.title,
+        detail: null,
+        illustration: null,
+      }),
+      candidate: ({ candidacy }) => ({
+        kind: 'person',
+        title: candidacy.person.name,
+        detail: null,
+        image: null,
+      }),
+    },
   });
 }
 
-/** The header and twelve cards. */
+/** The featured office, the row, two people and four pictures. */
 export const landingSample: LandingViewModel = landing();
 
-/** The page carried no sample: the header without the section header, and no cards. */
-export const landingNoSample: LandingViewModel = landing({ offices: null });
+/** The page was reached inside the app and its offices are on their way. */
+export const landingLoading: LandingViewModel = landing({ offices: null, pending: true });
 
-/** Both store URLs unset: C-StoreBadges draws nothing. */
-export const landingNoStores: LandingViewModel = landing({ stores: false });
+/** No office and nobody running: the words, the ZIP field, how the numbers are made. */
+export const landingNoSample: LandingViewModel = landing({ offices: null, strip: [] });
 
-/** Reached as `/?next=/explore`: both sign-up links carry it. */
+/** Two offices only: the featured one, and no row. */
+export const landingThin: LandingViewModel = landing({
+  offices: SAMPLE.slice(0, 2),
+  strip: LANDING_STRIP.slice(0, 1),
+});
+
+/** Someone with an account: one way in, to it. */
+export const landingSignedIn: LandingViewModel = landing({ signedIn: true });
+
+export const landingZipInvalid: LandingViewModel = landing({
+  zip: { value: '005', status: 'invalid' },
+});
+export const landingZipLooking: LandingViewModel = landing({
+  zip: { value: '00501', status: 'looking' },
+});
+export const landingZipFailed: LandingViewModel = landing({
+  zip: { value: '00501', status: 'failed' },
+});
+
+/** Reached as `/?next=/explore`: both ways in carry it. */
 export const landingNext: LandingViewModel = landing({ next: '/explore' });
 
 /** An office's facts when no source gives any of them. */
@@ -128,7 +263,7 @@ function longOffice(office: OfficeSummary): OfficeSummary {
 
 /** landingSample with every name and figure at its longest. */
 export const landingLongText: LandingViewModel = landing({
-  offices: LANDING_OFFICES.map(longOffice),
+  offices: SAMPLE.map(longOffice),
 });
 
 /** The same content as landingSample, a distinct object: the fixture registry draws it with the fonts not ready. */

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DonorCategoryKindSchema } from '../bundle/money-schemas.ts';
+import { DonorCategoryKindSchema } from '../bundle/donor-category-kind.ts';
 import { InstantSchema } from './common.ts';
 
 // Where the money comes from (D-946): a person's or a committee's receipts by the givers' category

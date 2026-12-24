@@ -1,4 +1,11 @@
-import { BRAND, brandVariant, routeClassOf, siteOrigin } from '@citizenrun/shared';
+import {
+  BRAND,
+  brandVariant,
+  routeClassOf,
+  safeInternalPath,
+  signInPath,
+  siteOrigin,
+} from '@citizenrun/shared';
 import type {
   BrandVariantName,
   FeedEventInput as FeedBatchEventInput,
@@ -43,13 +50,7 @@ const NOT_FOLLOWED_BY_NEXT: ReadonlySet<RouteClass> = new Set(['auth', 'onboardi
 const ONBOARDING_PREFIX = '/onboarding/';
 
 // 06a 4.6, rule N1
-export function safeInternalPath(path: string | null): string {
-  if (path === null || !path.startsWith('/')) {
-    return '/';
-  }
-  const second = path.charAt(1);
-  return second === '/' || second === '\\' ? '/' : path;
-}
+export { safeInternalPath };
 
 // A route's query parameter: the router answers an array for a name the address repeats, and the
 // first value counts.
@@ -80,7 +81,7 @@ export function welcomeHref(next: string | null): Href {
 
 // Rule N4
 export function signInHref(path: string): Href {
-  return path === '/' ? '/sign-in' : `/sign-in?next=${encodeURIComponent(path)}`;
+  return signInPath(path);
 }
 
 export function onboardingHref(step: OnboardingStepName): Href {

@@ -16,6 +16,7 @@ import {
   shadow,
   size,
   space,
+  windowFrom,
 } from './tokens.ts';
 import type {
   ColorToken,
@@ -329,6 +330,20 @@ function documentPageRules(): string[] {
 export const DOCUMENT_PAGE_CSS: string =
   FONT_FACE_CSS + '\n' + tokensCss() + '\n' + documentPageRules().join('\n');
 
+// The take-over. The hero stays in the page's flow, so a visitor whose app never starts reads
+// it as a plain page, and it is drawn over the app's root, which is set in the one box it keeps
+// once the hero is removed: the viewport's, from its top left corner. Removing the hero then
+// moves nothing of the app's. The body's margin is the one react-native-web clears when the
+// app starts; cleared here, the hero does not move when that happens. The shell stops the
+// page from scrolling, since the app scrolls inside itself; with scripting off the page
+// scrolls, so the whole hero can be read.
+const TAKE_OVER_RULES: readonly string[] = [
+  'body{margin:0}',
+  '@media (scripting:none){body{overflow:auto}}',
+  '#os-hero{position:relative;z-index:1}',
+  '#os-hero~#root{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0}',
+];
+
 /**
  * The rules of the hero the server writes into a public page, one per line. The block mirrors the
  * app's public page at each breakpoint: the band at its top is where the announcement bar and the
@@ -381,22 +396,108 @@ function publicHeroRules(): string[] {
     '.os-hero__facts dt:first-of-type,.os-hero__facts dt:first-of-type+dd{border-top:0}',
     `.os-hero__confidence,.os-hero__source{display:block;font:${meta};color:var(--text-secondary);text-align:right}`,
     `.os-hero__note{padding-top:${px(space.x3)};font:${label}}`,
-    // The take-over. The hero stays in the page's flow, so a visitor whose app never starts reads
-    // it as a plain page, and it is drawn over the app's root, which is set in the one box it keeps
-    // once the hero is removed: the viewport's, from its top left corner. Removing the hero then
-    // moves nothing of the app's. The body's margin is the one react-native-web clears when the
-    // app starts; cleared here, the hero does not move when that happens. The shell stops the
-    // page from scrolling, since the app scrolls inside itself; with scripting off the page
-    // scrolls, so the whole hero can be read.
-    'body{margin:0}',
-    '@media (scripting:none){body{overflow:auto}}',
-    '#os-hero{position:relative;z-index:1}',
-    '#os-hero~#root{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0}',
+    ...TAKE_OVER_RULES,
   ];
 }
 
 /** The stylesheet of the server-written #os-hero on the four public pages (DS-css). */
 export const PUBLIC_HERO_CSS: string = tokensCss() + '\n' + publicHeroRules().join('\n');
+
+/** `font` and `letter-spacing` of a type role. */
+function cssRole(role: TypeRole): string {
+  return `font:${cssFont(role)};letter-spacing:${String(typeRoles[role].tracking)}em`;
+}
+
+/** A glow of the hero as a background layer: its centre and its reach are shares of the window's width. */
+function heroGlowCss(token: GlowToken): string {
+  const [inX, inY] = token.centre;
+  const vw = (share: number): string => `${String(Math.round(share * 1000) / 10)}vw`;
+  const at =
+    token.corner === 'top-right'
+      ? `${vw(1 - inX)} ${vw(inY)}`
+      : `${vw(inX)} calc(100% - ${vw(inY)})`;
+  return `radial-gradient(circle ${vw(token.radius)} at ${at},${rgba(token.color, token.peak)} 0%,${rgba(token.color, 0)} ${percent(token.fadeAt)})`;
+}
+
+/**
+ * The rules of the landing's first view as the server writes it, one per line: the gradient with the
+ * lockup, the ways in, the headline and the sentence under it, and the featured office's card as an
+ * empty surface. Every measure is the app's own landing, so the app's page takes its place unmoved.
+ */
+function landingHeroRules(): string[] {
+  const { landing, landingMax } = size;
+  const from = (width: number, rules: string): string =>
+    `@media (min-width:${px(width)}){${rules}}`;
+  const side = (value: number, content: number): string =>
+    `max(${px(value)},(100vw - ${px(content)})/2)`;
+  const cap = (height: number): string =>
+    `.os-landing__name{height:${px(height)}}.os-landing__mark{height:${px(Math.round(height * 1.5))}}`;
+  const canvas = `clamp(${px(landing.card.min)},(100vh - ${px(size.getAppBar + landing.card.besideCanvas)})*.8,${px(landing.card.max)})`;
+  // The words stand beside the card from the window that leaves them as wide as the card.
+  const besideFrom = 2 * landing.card.min + space.x8 + 2 * landing.side.medium;
+  const action = `border-radius:${px(radius.control)};min-height:${px(size.button)};padding:0 ${px(space.x4)};font:${cssFont('bodyStrong')}`;
+  // Under the sentence the parts stand closer on a phone, where the card is under the words too.
+  const room = (above: number): string =>
+    px(above + space.x2 + landing.fieldHeight + space.x3 + typeRoles.label.lineHeight);
+  return [
+    `#os-hero{box-sizing:border-box;margin:0;padding-top:${px(size.getAppBar)};min-height:100vh;background:var(--bg);color:var(--on-hero);--ride:${px(landing.ride.compact)};--side:${px(landing.side.compact)};--card:min(100vw - ${px(2 * space.x3)},${px(landing.card.max)})}`,
+    '#os-hero *{box-sizing:border-box;margin:0}',
+    '.os-landing__hero{position:relative}',
+    `.os-landing__hero::before{content:"";position:absolute;inset:0 0 var(--ride);border-radius:0 0 ${px(radius.hero)} ${px(radius.hero)};background:${heroGlowCss(glow.coral)},${heroGlowCss(glow.sky)},var(--gradient-hero)}`,
+    '.os-landing--alone{--ride:0px!important}',
+    `.os-landing__header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:${px(space.x2)};min-height:${px(landing.header.compact)};padding:0 ${px(space.x2)} 0 ${px(space.x4)}}`,
+    `.os-landing__lockup{display:flex;align-items:center;gap:${px(space.x2)};fill:var(--on-hero)}`,
+    '.os-landing__lockup svg{display:block;width:auto}',
+    cap(size.wordmarkCap.appBar),
+    `.os-landing__ways{display:flex;align-items:center;gap:${px(space.x1)}}`,
+    `.os-landing__ways a{display:inline-flex;align-items:center;min-height:${px(size.buttonSmall)};padding:0 ${px(space.x3)};border-radius:${px(radius.full)};font:${cssFont('label')};color:var(--on-hero);text-decoration:none}`,
+    '#os-hero .os-landing__sign-up{display:none}',
+    `#os-hero .os-landing__explore{background:var(--on-hero);color:var(--hero-ink);border:${px(rule.control)} solid var(--on-hero)}`,
+    `#os-hero a:focus-visible{outline:${px(rule.focus)} solid var(--on-hero);outline-offset:${px(rule.focusGap)}}`,
+    `.os-landing__row{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:${px(space.x2)}}`,
+    `.os-landing__words{width:100%;max-width:calc(${px(landing.text)} + 2*var(--side));padding:0 var(--side) ${px(space.x6)};align-self:flex-start}`,
+    `.os-landing__title{${cssRole('display')}}`,
+    `.os-landing__lead{${cssRole('leadCompact')};padding-top:${px(space.x3)}}`,
+    `.os-landing__lead strong{font-weight:${String(FONT_CSS[typeRoles.leadStrong.face].weight)}}`,
+    `.os-landing__source{${cssRole('label')};padding-top:${px(space.x2)};color:var(--on-hero-secondary)}.os-landing__source a{color:var(--on-brand);text-decoration-thickness:${px(rule.underline)};text-underline-offset:0.18em}`,
+    // The room of the ZIP field and the line under it, which the app draws.
+    `.os-landing__room{height:${room(space.x3)}}`,
+    `.os-landing__card{width:var(--card);height:calc(var(--card)*1.25 + ${px(size.cardHeaderMin + size.actionRow)});flex:none;border-radius:var(--radius-card);background:var(--surface);box-shadow:var(--shadow-overlay)}`,
+    '.os-landing--alone .os-landing__card{display:none}',
+    `.os-landing--alone .os-landing__words{padding-top:${px(space.x8)};padding-bottom:${px(space.x12)}}`,
+    from(
+      breakpoints.medium,
+      `#os-hero{--side:${px(landing.side.medium)}}` +
+        `.os-landing__header{min-height:${px(landing.header.wide)};padding:0 var(--side)}` +
+        cap(size.wordmarkCap.rail) +
+        `.os-landing__ways{gap:${px(space.x3)}}.os-landing__ways a{${action}}` +
+        `#os-hero .os-landing__sign-up{display:inline-flex;border:${px(rule.control)} solid}` +
+        `.os-landing__lead{${cssRole('lead')}}`,
+    ),
+    from(
+      besideFrom,
+      `#os-hero{--ride:${px(landing.ride.medium)};--card:${px(landing.card.min)};--gap:${px(space.x8)}}` +
+        `.os-landing__row{flex-direction:row;justify-content:space-between;gap:var(--gap);padding:${px(space.x3)} var(--side) 0}` +
+        `.os-landing__words{flex:0 1 ${px(landing.text)};max-width:${px(landing.text)};align-self:center;padding:${px(space.x6)} 0 calc(var(--ride) + ${px(space.x6)})}` +
+        `.os-landing__title{${cssRole('displayHeroMedium')}}.os-landing__lead{padding-top:${px(space.x4)}}.os-landing__room{height:${room(space.x4)}}`,
+    ),
+    from(
+      breakpoints.expanded,
+      `#os-hero{--ride:${px(landing.ride.expanded)};--card:${canvas};--gap:${px(space.x8 + space.x2)};--side:${side(landing.side.expanded, landingMax.base)}}` +
+        `.os-landing__title{${cssRole('displayHero')}}`,
+    ),
+    from(landing.fiveFrom, `#os-hero{--gap:${px(2 * space.x8)}}`),
+    from(windowFrom.four, `#os-hero{--side:${side(landing.side.expanded, landingMax.wide)}}`),
+    from(
+      breakpoints.medium,
+      `.os-landing--alone .os-landing__row{justify-content:center;padding-top:${px(space.x2)}}.os-landing--alone .os-landing__words{align-self:center;padding-top:${px(space.x8)};padding-bottom:${px(space.x12)}}`,
+    ),
+    ...TAKE_OVER_RULES,
+  ];
+}
+
+/** The stylesheet of the server-written #os-hero on the landing page (DS-css). */
+export const LANDING_HERO_CSS: string = tokensCss() + '\n' + landingHeroRules().join('\n');
 
 const EMAIL_SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 

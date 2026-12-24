@@ -3,6 +3,7 @@
 import {
   OFFICE_USER_CONTENT_KEYS,
   PERSON_USER_CONTENT_KEYS,
+  LANDING_HERO_CSS,
   PUBLIC_HERO_CSS,
   PublicPageDataSchema,
 } from '@citizenrun/shared';
@@ -106,12 +107,12 @@ function metaTag(attribute: 'name' | 'property', key: string, content: string): 
 /**
  * The head tags of 03e section 10.2, in that order, one per line, every value through escapeHtml:
  * the image tags only with an image, the Smart App Banner only when set, the hero image's preload
- * only for a safe link, and `PUBLIC_HERO_CSS` written raw so its hash in the policy matches.
+ * only for a safe link, and the page's hero stylesheet written raw so its hash in the policy matches.
  */
 export function renderHeadTags(
   meta: PublicPageMeta,
   appName: string,
-  hero: { preloadSrc: string | null; heroCss: boolean },
+  hero: { preloadSrc: string | null; heroCss: boolean | 'landing' },
 ): string {
   const lines = [
     `<title>${escapeHtml(meta.title)}</title>`,
@@ -152,9 +153,10 @@ export function renderHeadTags(
       `<link rel="preload" as="image" href="${escapeHtml(hero.preloadSrc)}"${type} fetchpriority="high">`,
     );
   }
-  if (hero.heroCss) {
+  if (hero.heroCss !== false) {
     // A constant, written byte for byte: escaping would break its selectors and its hash.
-    lines.push(`<style>${PUBLIC_HERO_CSS}</style>`);
+    const css = hero.heroCss === 'landing' ? LANDING_HERO_CSS : PUBLIC_HERO_CSS;
+    lines.push(`<style>${css}</style>`);
   }
   return lines.join('\n');
 }

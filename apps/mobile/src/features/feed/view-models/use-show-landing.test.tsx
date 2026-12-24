@@ -80,4 +80,17 @@ describe('useShowLanding', () => {
     });
     expect(result.current).toBe(false);
   });
+
+  it('Home takes the page without the first view the server wrote for a visitor', () => {
+    linksFake.appPromotionSupported = true;
+    const removals = (): number =>
+      linksFake.calls.filter((call) => call.op === 'removePublicHero').length;
+    const before = removals();
+    setViewerPresence('signedOut');
+    showsWith(LANDING_PAGE);
+    expect(removals()).toBe(before);
+    setViewerPresence('signedIn');
+    showsWith(LANDING_PAGE);
+    expect(removals()).toBe(before + 1);
+  });
 });
