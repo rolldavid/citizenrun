@@ -370,8 +370,26 @@ describe('California statute pass, party', () => {
     for (const [geoid] of COUNTIES) {
       for (const [party] of PARTIES) {
         const key = `party:CA:${geoid}:${party}`;
-        // Ordered by kind (B-offices): party_member before other.
+        // Ordered by kind (B-offices): min_age, registered_voter, party_member, other.
         expect(only(officesOf(merged, key)).eligibility, key).toEqual([
+          {
+            kind: 'min_age',
+            value: '18',
+            quote:
+              '(a) A person is eligible to hold an elective civil office if, at the time of election, the person is 18 years of age and a citizen of the state.',
+            source_url:
+              'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=1020.',
+            confidence: 'low',
+          },
+          {
+            kind: 'registered_voter',
+            value: 'registered voter qualified to vote for the office',
+            quote:
+              "Unless otherwise specifically provided, no person is eligible to be elected or appointed to an elective office unless that person is a registered voter and otherwise qualified to vote for that office at the time that nomination papers are issued to the person or at the time of the person's appointment.",
+            source_url:
+              'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=201.',
+            confidence: 'low',
+          },
           {
             kind: 'party_member',
             value:

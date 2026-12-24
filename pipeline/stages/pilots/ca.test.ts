@@ -757,6 +757,8 @@ describe('California statute pass, merged', () => {
     // Elections Code § 8001, after the wave's § 7227 row.
     const member = office(run, 'Colusa County Green Party County Central Committee Member');
     expect(member.eligibility?.map((e) => [e.kind, e.source_url])).toEqual([
+      ['min_age', `${LEGINFO}?lawCode=GOV&sectionNum=1020.`],
+      ['registered_voter', `${LEGINFO}?lawCode=ELEC&sectionNum=201.`],
       ['party_member', `${LEGINFO}?lawCode=ELEC&sectionNum=8001`],
       ['other', `${LEGINFO}?lawCode=ELEC&sectionNum=7227`],
     ]);

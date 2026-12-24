@@ -233,3 +233,47 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Conditional meeting limits only. Exclude trustee and treasurer compensation under RSMo § 65.230(2) and any separate hourly wage.'
+
+  - key: mo-public-water-supply-district-directors-max
+    office_types: ['water-district-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      template_key_pattern: '^public-water-supply-district-directors$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 10000
+      period: meeting
+      annual_cap_cents: null
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=247.060
+      quote: 'Each member of the board may receive an attendance fee not to exceed one hundred dollars for attending each regularly called board meeting, or special meeting, but shall not be paid for attending more than two meetings in any calendar month, except that in a county of the first classification, a member shall not be paid for attending more than four meetings in any calendar month.'
+      citation: 'RSMo 247.060.5'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Board sets attendance fee up to $100 per meeting, capped at two meetings per calendar month (four in first-class counties) and one fee per calendar week.'
+
+  - key: mo-ambulance-district-directors-max
+    office_types: ['special-district-other']
+    applies_to:
+      jurisdiction_kind: special_district
+      template_key_pattern: '^ambulance-district-directors$'
+      special_district_functions: ['32 - HEALTH']
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 10000
+      period: meeting
+      annual_cap_cents: null
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=190.055
+      quote: 'Each board member may receive an attendance fee not to exceed one hundred dollars for attending each regularly or specially called board meeting'
+      citation: 'RSMo 190.055.4'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Board sets attendance fee up to $100 per regularly or specially called board meeting.'

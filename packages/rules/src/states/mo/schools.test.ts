@@ -164,7 +164,7 @@ describe('MO school and education rules', () => {
     expect(declaration?.closesTime?.citation.quote).toContain('5:00 p.m., the fourteenth Tuesday');
     expect(declaration?.fee?.value).toEqual({ kind: 'none' });
     expect(declaration?.signatures?.value).toEqual({ kind: 'none' });
-    expect(declaration?.whereToFile).toBeNull();
+    expect(declaration?.whereToFile?.value).toBe('the school district conducting the election');
     expect(declaration?.withdrawalDeadline?.value).toBe('2026-02-10');
     expect(declaration?.withdrawalDeadline?.citation.citation).toBe('RSMo 115.127.6');
     // The 2027 election, Tuesday 6 April, falls under the 2026 text: the sixteenth Tuesday before
