@@ -15,6 +15,7 @@ import { Text } from '@/ui/components/text';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
+import { useAnnouncer } from '@/ui/use-announcer';
 
 import { CreateNotice, PausedBanner } from '../create-notice';
 import type { CaptureMode } from '../create-notice';
@@ -31,7 +32,6 @@ import { studioLayout } from './studio-layout';
 import type { StudioLayout } from './studio-layout';
 import { DockWords, StudioDock, StudioPane } from './studio-tools';
 import type { ToolsProps } from './studio-tools';
-import { useAnnouncer } from './use-announcer';
 import { useBoxSteps } from './use-box-steps';
 import { useCoveredHeight } from './use-covered-height';
 import { useCrossfade } from './use-crossfade';
@@ -301,7 +301,7 @@ function EditStage({
   const theme = useTheme();
   const { studio } = vm;
   const { mode, stage, canvas } = layout;
-  const { announce, region } = useAnnouncer();
+  const { announce, region } = useAnnouncer('post.studio-said');
   const onStep = useBoxSteps(slide.boxes, studio.onBoxChange, announce, t);
   const box = slide.boxes.find((one) => one.id === studio.boxId) ?? null;
   const typing = studio.typingBoxId !== null;

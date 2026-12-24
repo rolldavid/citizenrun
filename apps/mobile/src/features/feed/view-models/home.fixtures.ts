@@ -688,6 +688,7 @@ function dataOf(feed: readonly FeedItem[], binders: HomeBinders = BINDERS): Home
     onToggleMute: noop,
     onCloseWhy: noop,
     upload: null,
+    postedSeq: 0,
     ownNewPost: null,
     toast: null,
     openMenuItemId: null,

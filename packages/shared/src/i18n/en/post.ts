@@ -156,6 +156,8 @@ export const post = {
   upload: {
     progress: 'Uploading {{current}} of {{total}}',
     discard: 'Discard post',
+    // Said to a screen reader when the post has been sent.
+    posted: 'Posted.',
   },
   tags: {
     title: 'Tag offices and people',

@@ -14,10 +14,13 @@ const UNSEEN: ViewStyle = {
 };
 
 /**
- * Says a short sentence to a screen reader, after a step that shows on the slide alone. A phone's
- * reader is told directly; the web's hears the live region this gives back, which is drawn once.
+ * Says a short sentence to a screen reader, after a change that only shows. A phone's reader is
+ * told directly; the web's hears the live region this gives back, which is drawn once and stays.
  */
-export function useAnnouncer(): { announce: (text: string) => void; region: JSX.Element } {
+export function useAnnouncer(testID: string): {
+  announce: (text: string) => void;
+  region: JSX.Element;
+} {
   const [said, setSaid] = useState({ text: '', turn: 0 });
   const announce = useCallback((text: string): void => {
     AccessibilityInfo.announceForAccessibility(text);
@@ -31,7 +34,7 @@ export function useAnnouncer(): { announce: (text: string) => void; region: JSX.
       accessibilityElementsHidden={true}
       importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
-      testID="post.studio-said"
+      testID={testID}
     >
       {/* A new element for each sentence, so the same one is read again. */}
       <Text key={said.turn} role="caption">

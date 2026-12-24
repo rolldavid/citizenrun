@@ -33,6 +33,7 @@ import { HomeOverlays } from '../components/home-overlays';
 import { newSnapshotAction } from '../components/new-snapshot';
 import { homeFilingWindows, presentHomeToast } from '../components/present-home';
 import { UploadRow } from '../components/upload-row';
+import { UploadSaid } from '../components/upload-said';
 import type { HomeData, HomeViewModel } from '../view-models/home.types';
 import { useHomeViewModel } from '../view-models/use-home-view-model';
 const HOME_NAMESPACES = [
@@ -348,6 +349,7 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
           setSources((last) => (last ? { ...last, open: false } : null));
         }}
       />
+      <UploadSaid upload={data.upload} postedSeq={data.postedSeq} />
       <HomeOverlays
         data={data}
         row={selected}
