@@ -693,6 +693,7 @@ const EXPECTED_OBJECTS = {
     'offices_state_deadline',
     'office_powers_power',
     'office_issues_issue',
+    'office_issues_list',
     'elections_deadline',
     'elections_date',
     'elections_opens',
