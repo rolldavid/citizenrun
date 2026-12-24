@@ -25,6 +25,8 @@ import {
  * that is whole. A place has up to five groups, and each row read is part of a visitor's day.
  */
 export const PLACE_GROUP_FIRST = PLACE_PREVIEW_ROWS + 1;
+/** How many of a place's levels stand open at first; each other level shows its name and count until it is opened. */
+export const PLACE_OPEN_LEVELS = 2;
 /** The rows each later request of a group reads, from "Show all" on. */
 export const PLACE_GROUP_PAGE = 20;
 
@@ -44,7 +46,13 @@ export function placeGroupOrder(own: Level): readonly Level[] {
   return [own, ...LEVEL_ORDER.slice(at + 1), ...LEVEL_ORDER.slice(0, at).reverse()];
 }
 
-type Choices = { districtId: string | null; closed: readonly Level[]; all: readonly Level[] };
+type Choices = {
+  districtId: string | null;
+  /** The levels the person has opened (true) or closed (false); any other stands as it first did. */
+  open: Readonly<Partial<Record<Level, boolean>>>;
+  /** The levels whose every row was asked for. */
+  all: readonly Level[];
+};
 
 function uniqueOffices(pages: readonly { items: readonly OfficeSummary[] }[]): OfficeSummary[] {
   const seen = new Set<string>();
@@ -69,9 +77,9 @@ export function usePlaceGroups(input: {
 }): ExplorePlace | null {
   const { districtId, filters, selectedIssueId, officeTypes, toEntry } = input;
   // What the person opened and closed belongs to one place: another place starts as it is drawn.
-  const [stored, setChoices] = useState<Choices>({ districtId, closed: [], all: [] });
+  const [stored, setChoices] = useState<Choices>({ districtId, open: {}, all: [] });
   const choices: Choices =
-    stored.districtId === districtId ? stored : { districtId, closed: [], all: [] };
+    stored.districtId === districtId ? stored : { districtId, open: {}, all: [] };
 
   const params = useMemo(
     () => placeFilterParams(filters, selectedIssueId),
@@ -83,8 +91,17 @@ export function usePlaceGroups(input: {
     [counts.data, officeTypes],
   );
 
+  // `groups` holds only levels with an office, so no empty one takes a place here.
+  const openAtFirst =
+    place === null
+      ? []
+      : placeGroupOrder(place.level)
+          .filter((level) => place.groups.some((group) => group.level === level))
+          .slice(0, PLACE_OPEN_LEVELS);
+  const isOpen = (level: Level): boolean => choices.open[level] ?? openAtFirst.includes(level);
+
   const rowsParams = (level: Level): Parameters<typeof usePlaceGroup>[0] => {
-    if (districtId === null || place === null || choices.closed.includes(level)) return null;
+    if (districtId === null || place === null || !isOpen(level)) return null;
     if (!place.groups.some((group) => group.level === level)) return null;
     return placeGroupListParams(districtId, level, filters, selectedIssueId, PLACE_GROUP_FIRST);
   };
@@ -109,15 +126,11 @@ export function usePlaceGroups(input: {
       : { ...unread, status: 'loading', errorCode: null };
   }
 
-  const toggle = (list: 'closed' | 'all', level: Level): void => {
+  const choose = (change: (base: Choices) => Partial<Choices>): void => {
     setChoices((before) => {
       const base: Choices =
-        before.districtId === districtId ? before : { districtId, closed: [], all: [] };
-      const has = base[list].includes(level);
-      return {
-        ...base,
-        [list]: has ? base[list].filter((each) => each !== level) : [...base[list], level],
-      };
+        before.districtId === districtId ? before : { districtId, open: {}, all: [] };
+      return { ...base, ...change(base) };
     });
   };
 
@@ -126,7 +139,7 @@ export function usePlaceGroups(input: {
     if (group === undefined) return [];
     const query = rows[level];
     const read = query.data === undefined ? [] : uniqueOffices(query.data.pages);
-    const open = !choices.closed.includes(level);
+    const open = isOpen(level);
     const showsAll = choices.all.includes(level);
     const shown = showsAll ? read : read.slice(0, PLACE_PREVIEW_ROWS);
     // More to show: rows read and held back, or rows the server has not sent yet.
@@ -144,10 +157,10 @@ export function usePlaceGroups(input: {
         failed,
         more: query.data === undefined ? null : heldBack ? 'all' : furtherPages ? 'next' : null,
         onToggle: () => {
-          toggle('closed', level);
+          choose((base) => ({ open: { ...base.open, [level]: !open } }));
         },
         onMore: () => {
-          if (!showsAll) toggle('all', level);
+          if (!showsAll) choose((base) => ({ all: [...base.all, level] }));
           if (query.hasNextPage && !query.isFetching) void query.fetchNextPage();
         },
         onRetry: () => {
