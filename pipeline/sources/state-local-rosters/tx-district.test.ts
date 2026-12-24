@@ -159,13 +159,13 @@ it('places only on the exact single-seat state trial court, including multi-coun
     { refs: m.refs.concat(m.refs) },
     { units: m.units.slice(1) },
     { today: '2026-12-28' },
-    { today: '2027-01-01' },
+    { today: '2028-11-07' },
   ]) {
     expect(placeDirectoryRows({ ...m, ...input }).holdings).toEqual([]);
   }
 });
-it('stops before fetching after year end and refuses a changed printed file', async () => {
-  expect((await readTexasDistrictJudges({ today: '2027-01-01' } as RunContext)).kind).toBe(
+it('stops before fetching after the district court period ends and refuses a changed printed file', async () => {
+  expect((await readTexasDistrictJudges({ today: '2028-11-07' } as RunContext)).kind).toBe(
     'not_found',
   );
   const ctx = {
@@ -224,7 +224,7 @@ it('requires the same county, regular judge, court label and full name for each 
   ]) {
     expect(txStatutoryRows(table(lawOne, second), indexed(), today)?.rows).toEqual([]);
   }
-  expect((await readTexasStatutoryJudges({ today: '2027-01-01' } as RunContext)).kind).toBe(
+  expect((await readTexasStatutoryJudges({ today: '2028-11-07' } as RunContext)).kind).toBe(
     'not_found',
   );
 });

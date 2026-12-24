@@ -113,10 +113,14 @@ describe('Texas current party precinct directories', () => {
       ['9.3.2026', '2027-01-02'],
       ['9.31.2026', today],
       ['12.22.2026', today],
-      ['1.2.2027', '2027-02-01'],
+      ['1.2.2028', '2028-02-01'],
     ] as const) {
       expect(txChairRows(bexar, html.replace('9.3.2026', date), csv, day).kind).toBe('format');
     }
+    // Extended through 2027 into early 2028.
+    expect(txChairRows(bexar, html.replace('9.3.2026', '1.2.2027'), csv, '2027-02-01').kind).toBe(
+      'ok',
+    );
   });
   it('requires fresh success, the exact party, office type and reviewed map with no fallback', () => {
     const { html, csv } = sample(bexar);
