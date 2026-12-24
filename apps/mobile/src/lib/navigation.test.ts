@@ -8,8 +8,10 @@ import { storageFake } from '@/test/platform/storage';
 import {
   activeItemFor,
   clearRememberedNext,
+  closeRunPlanSheet,
   dismissTo,
   goBack,
+  holdRunPlanSheet,
   isAtLocation,
   isNavigationReady,
   markNavigationReady,
@@ -35,6 +37,7 @@ import {
   tabRootFor,
   takeClaimDialogRequest,
   takeSearchFocusRequest,
+  trackCurrentPath,
   visitorMayStay,
 } from './navigation';
 import type { GuardInput, GuardResult, GuardSession, NavItemId } from './navigation';
@@ -417,6 +420,50 @@ describe('the router calls', () => {
     markNavigationReady();
     dismissTo('/settings');
     expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/settings' }]);
+  });
+});
+
+describe('closing the plan before a link', () => {
+  const OFFICE = '/office/county-treasurer';
+  const PLAN = `${OFFICE}/run`;
+
+  it('closes the sheet over the office when a link opens another page', () => {
+    markNavigationReady();
+    trackCurrentPath(PLAN);
+    holdRunPlanSheet(OFFICE);
+    for (const target of [
+      '/messages',
+      'fixture-scheme://messages/5d2c9b1e',
+      'https://example.test/office/county-sheriff',
+      '/office/county-sheriff/run',
+    ]) {
+      resetRouterMock();
+      closeRunPlanSheet(target);
+      expect(routerCalls, target).toEqual([{ op: 'dismissTo', path: OFFICE }]);
+    }
+  });
+
+  it('keeps the plan when the link is the plan itself', () => {
+    markNavigationReady();
+    trackCurrentPath(PLAN);
+    holdRunPlanSheet(OFFICE);
+    for (const target of [PLAN, `https://example.test${PLAN}?from=mail`]) {
+      closeRunPlanSheet(target);
+    }
+    expect(routerCalls).toEqual([]);
+  });
+
+  it('does nothing where no sheet is in front', () => {
+    trackCurrentPath(PLAN);
+    const release = holdRunPlanSheet(OFFICE);
+    closeRunPlanSheet('/messages'); // a cold start: no navigator yet
+    markNavigationReady();
+    trackCurrentPath('/p/5d2c9b1e'); // a page opened from the plan
+    closeRunPlanSheet('/messages');
+    trackCurrentPath(PLAN);
+    release(); // the plan as a page, or closed
+    closeRunPlanSheet('/messages');
+    expect(routerCalls).toEqual([]);
   });
 });
 

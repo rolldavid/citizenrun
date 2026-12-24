@@ -1,0 +1,67 @@
+import { cleanup, render } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { setViewport } from '@/test/render';
+import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
+
+import { redirectSystemPath } from '../../app/+native-intent';
+import MessagesRouteLayout from '../../app/messages/_layout';
+import RunPlanRoute from '../../app/office/[slug]/run';
+import { markNavigationReady, resetNavigationState, trackCurrentPath } from './navigation';
+
+// What the route files do beside showing their screens; the screens have tests of their own.
+const asked = vi.hoisted((): string[] => []);
+vi.mock('expo-router', async () => ({
+  ...(await import('@/test/router-mock')).routerModule,
+  Stack: (): null => null,
+}));
+vi.mock('expo-router/_ctx', () => ({
+  ctx: (file: string): void => {
+    asked.push(file);
+  },
+}));
+vi.mock('@/features/messages/screens/messages-layout', () => ({
+  MessagesLayout: ({ children }: { children: ReactNode }): ReactNode => children,
+}));
+vi.mock('@/features/run/screens/run-plan-screen', () => ({ RunPlanScreen: (): null => null }));
+
+afterEach(() => {
+  cleanup();
+  asked.length = 0;
+  resetRouterMock();
+  resetNavigationState();
+});
+
+describe('the messages layout', () => {
+  it('asks for the code of the thread as the inbox opens', async () => {
+    render(<MessagesRouteLayout />);
+    await vi.waitFor(() => {
+      expect(asked).toEqual(['./messages/[id].tsx']);
+    });
+  });
+});
+
+describe('a link over the plan', () => {
+  const OFFICE = '/office/county-treasurer';
+
+  function openPlan(width: number): void {
+    setViewport(width, 800);
+    setRoute(`${OFFICE}/run`, { slug: 'county-treasurer' });
+    markNavigationReady();
+    trackCurrentPath(`${OFFICE}/run`);
+    render(<RunPlanRoute />);
+  }
+
+  it('closes the sheet, then opens', () => {
+    openPlan(390);
+    expect(redirectSystemPath({ path: '/messages', initial: false })).toBe('/messages');
+    expect(routerCalls).toEqual([{ op: 'dismissTo', path: OFFICE }]);
+  });
+
+  it('opens over the plan where the plan is a page', () => {
+    openPlan(1024);
+    expect(redirectSystemPath({ path: '/messages', initial: false })).toBe('/messages');
+    expect(routerCalls).toEqual([]);
+  });
+});
