@@ -210,6 +210,8 @@ describe('OnboardingIssuesScreenView', () => {
     showAll();
     expect(screen.queryByTestId('onboarding.issues-show-all')).toBeNull();
     const all = chips();
+    // The focus goes on to the first of the rest.
+    expect(document.activeElement).toBe(all[12]);
     expect(all.map((each) => each.getAttribute('data-testid'))).toEqual(
       FIXTURE_ISSUES.map((issue) => `onboarding.issue-${issue.id}`),
     );

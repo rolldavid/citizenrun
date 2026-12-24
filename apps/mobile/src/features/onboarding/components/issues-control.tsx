@@ -24,6 +24,8 @@ export type IssuesControlProps = {
   onLimit: (limit: 'selected' | 'starred') => void;
   /** Default 2: how many chips stand in a row. */
   columns?: 2 | 3;
+  /** The chip the focus moves to once, when it is named. */
+  focusedId?: string | null;
   /** What stands under the chips: the way to the rest of them. */
   more?: ReactNode;
   testID: string;
@@ -45,6 +47,7 @@ export function IssuesControl({
   onToggleStar,
   onLimit,
   columns = 2,
+  focusedId = null,
   more,
   testID,
 }: IssuesControlProps): JSX.Element {
@@ -66,6 +69,7 @@ export function IssuesControl({
         onToggleStar={onToggleStar}
         onLimit={onLimit}
         columns={columns}
+        focusedId={focusedId}
         testID={testID}
       />
       {more}

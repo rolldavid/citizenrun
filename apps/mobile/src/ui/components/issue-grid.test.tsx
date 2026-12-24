@@ -377,4 +377,11 @@ describe('IssueGrid', () => {
     expect(rows.map((row) => row.children.length)).toEqual([3, 3]);
     expect(chipOrder(grid, PROBE)).toEqual(issues.map((issue) => issue.id));
   });
+
+  it('takes the focus to the chip that is named', () => {
+    const [first, second] = STATES.none.issues;
+    draw({ ...STATES.none, focusedId: second?.id ?? null, testID: PROBE });
+    expect(document.activeElement).toBe(screen.getByTestId(`${PROBE}-${second?.id ?? ''}`));
+    expect(document.activeElement).not.toBe(screen.getByTestId(`${PROBE}-${first?.id ?? ''}`));
+  });
 });

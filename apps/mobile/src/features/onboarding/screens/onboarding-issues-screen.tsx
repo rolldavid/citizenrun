@@ -89,6 +89,8 @@ export function OnboardingIssuesScreenView({ vm }: { vm: OnboardingIssuesViewMod
               onToggleStar={onToggleStar}
               onLimit={onLimit}
               columns={columns}
+              // The button that showed them is gone, so the focus goes on to the first of the rest.
+              focusedId={all ? (data.issues[FIRST_ISSUES]?.id ?? null) : null}
               more={
                 whole ? null : (
                   <View style={MORE}>
