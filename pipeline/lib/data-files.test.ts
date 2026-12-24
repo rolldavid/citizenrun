@@ -80,6 +80,9 @@ import {
   BundleWithholdsFileSchema,
   activeBundleWithholds,
   loadBundleWithholds,
+  SPECIAL_ELECTIONS_FILE,
+  SpecialElectionsFileSchema,
+  loadSpecialElections,
 } from './data-files.ts';
 import type {
   DataFileFinding,
@@ -3371,6 +3374,58 @@ describe('data/bundle-withholds.yaml', () => {
         { file: 'results', reason: 'Temporary hold.', expires_on: '2027-01-07' },
       ]);
       expect(Object.isFrozen(loaded)).toBe(true);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/special-elections.yaml', () => {
+  it('validates the committed special elections file and returns frozen entries', async () => {
+    const entries = await loadSpecialElections();
+    expect(entries).toHaveLength(50);
+    expect(Object.isFrozen(entries)).toBe(true);
+    expect(Object.isFrozen(entries[0])).toBe(true);
+  });
+
+  it('rejects duplicate ids, filing closes after election, http urls, and missing target keys', () => {
+    const valid = [
+      '- id: zz-2027-sample-special',
+      '  state: ZZ',
+      "  election_date: '2027-04-06'",
+      '  target:',
+      '    office_type_id: state-senate',
+      "    district_key: 'tiger:sldu:99001'",
+      '  filing:',
+      '    - track: nonpartisan',
+      "      opens_on: '2027-01-05'",
+      "      closes_on: '2027-01-12'",
+      "      closes_time: '17:00'",
+      '  source_url: https://elections.example.gov/special-2027',
+      "  quote: 'Sample District 1 special election on April 6, 2027.'",
+      "  verified_on: '2026-12-24'",
+    ].join('\n');
+    expect(problemsOf(valid, SpecialElectionsFileSchema)).toEqual([]);
+    expect(problemsOf(`${valid}\n${valid}`, SpecialElectionsFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(valid.replace('2027-01-12', '2027-04-10'), SpecialElectionsFileSchema),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(valid.replace('https://', 'http://'), SpecialElectionsFileSchema),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace("    district_key: 'tiger:sldu:99001'\n", ''),
+        SpecialElectionsFileSchema,
+      ),
+    ).not.toEqual([]);
+  });
+
+  it('returns an empty list when special-elections.yaml is absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-specials-'));
+    try {
+      await expect(loadSpecialElections(dir)).resolves.toEqual([]);
+      expect(SPECIAL_ELECTIONS_FILE).toBe('special-elections.yaml');
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

@@ -2316,6 +2316,7 @@ import {
   readMiMacombSchoolBoards,
   readMiMacombTownships,
 } from '../sources/state-local-rosters/mi-county-bulk-rosters.ts';
+import { MI_TOWNSHIP_REBUILD_READERS } from '../sources/state-local-rosters/mi-county-township-rebuild.ts';
 import {
   MN_BENTON_TOWNSHIPS,
   MN_CLAY_TOWNSHIPS,
@@ -8974,6 +8975,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MI_MACOMB_SCHOOL_BOARDS.key, readMiMacombSchoolBoards],
     [MI_MACOMB_TOWNSHIPS.key, readMiMacombTownships],
     [MI_LIVINGSTON_TOWNSHIPS.key, readMiLivingstonTownships],
+    ...MI_TOWNSHIP_REBUILD_READERS,
     [MI_WASHTENAW_DEMOCRATIC_DELEGATES.key, readMiWashtenawDemocraticDelegates],
     [MI_WASHTENAW_REPUBLICAN_DELEGATES.key, readMiWashtenawRepublicanDelegates],
     [MI_CLINTON_DEMOCRATIC_DELEGATES.key, readMiClintonDemocraticDelegates],

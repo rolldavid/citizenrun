@@ -10,6 +10,7 @@ import { EXTENDED_CHECKS_FILE } from '../templates/rule-extension.ts';
 import type { ExtendedCheck } from '../templates/rule-extension.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import { loadSpecialElections } from '../lib/data-files.ts';
 import { CERTIFICATION_FILE } from './deadlines/certification.ts';
 import { RULES_PLAUSIBLE, draftDeadlines, placeholderSlugs } from './deadlines/deadlines-state.ts';
 import { calendarInput } from './shared/calendar-input.ts';
@@ -85,6 +86,9 @@ export function makeS05Deadlines(deps: S05Deps): StageModule {
         ...(await stagePlaceholders(ctx, 's02-known', state)),
       ]);
       const { newestRetrievedOn } = await rulesFixtureInfo(repoRoot(), state);
+      const specialElections = (await loadSpecialElections()).filter(
+        (entry) => entry.state === state,
+      );
       const draft = draftDeadlines({
         state,
         today: ctx.today,
@@ -94,6 +98,7 @@ export function makeS05Deadlines(deps: S05Deps): StageModule {
         placeholders,
         rules: deps.rulesFor(state),
         newestRetrievedOn,
+        specialElections,
       });
       const receipts: ExtendedCheck[] = [];
       const input: { sha256?: string } = {};

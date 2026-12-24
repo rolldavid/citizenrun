@@ -60247,3 +60247,345 @@
   notes: 'Verified 2026-12-24: robots.txt on dlsgateway.dor.state.ma.us answered 404 (all paths allowed). Queries /gateway/DLSPublic/Search/GetData department-by-department strictly in memory (`transientStream: true`) so raw payloads carrying emails, phones, and home addresses never touch disk, bucket storage, or logs.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-gis-county-commissioners
+  kind: dataset
+  name: 'Michigan Open Data — County Commissioner Districts and Commissioners'
+  publisher: 'State of Michigan DTMB Center for Shared Solutions'
+  url: 'https://gisagocss.state.mi.us/arcgis/rest/services/OpenData/boundaries/MapServer/10/query?where=1=1&outFields=County,CountyFIPS,DistrictCode,DistrictName,Commissioner,Party&returnGeometry=false&f=json'
+  terms_url: https://gis-michigan.opendata.arcgis.com/
+  terms_read_on: 2026-12-24
+  basis: 'Official State of Michigan Open Data ArcGIS MapServer layer 10 queried without geometry for sitting county commissioners and district codes across all 83 Michigan counties.'
+  licence_spdx: null
+  attribution: 'State of Michigan DTMB Center for Shared Solutions'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [gisagocss.state.mi.us]
+  fetch_class: api
+  notes: 'Public ArcGIS REST JSON layer returning 619 county commissioner rows across 83 Michigan counties with County, CountyFIPS, DistrictCode, DistrictName, Commissioner, and Party fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-wexford-townships
+  kind: crawl_host
+  name: 'Wexford County — 2025 Township Officials Spreadsheet'
+  publisher: 'Wexford County Clerk'
+  url: https://wexfordcounty.org/wp-content/uploads/2025/06/Township-Officials-Spreadsheet-2025.pdf
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official Wexford County Clerk Township Officials Spreadsheet PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Wexford County Clerk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [wexfordcounty.org]
+  fetch_class: adapter
+  notes: 'Covers 16 Wexford County townships and sitting Supervisors, Clerks, Treasurers, and Trustees with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-oakland-county-directory
+  kind: crawl_host
+  name: 'Oakland County — 2026 County Directory'
+  publisher: 'Oakland County Executive'
+  url: https://cdn.oaklandcountymi.gov/oakland-sitefinity-prod/docs/default-source/county-executive/county-executive/2026-oakland-county-directory-web-optimized.pdf
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official 2026 Oakland County Directory PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Oakland County Executive'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [cdn.oaklandcountymi.gov]
+  fetch_class: adapter
+  notes: 'Covers 21 Oakland County townships, 31 cities, and 10 villages with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-eaton-directory
+  kind: crawl_host
+  name: 'Eaton County — Official County Directory'
+  publisher: 'Eaton County Clerk'
+  url: https://www.eatoncounty.org/DocumentCenter/View/219/County-Directory-PDF
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official Eaton County Clerk County Directory PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Eaton County Clerk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [www.eatoncounty.org]
+  fetch_class: adapter
+  notes: 'Covers 16 Eaton County townships and municipalities with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-tuscola-directory
+  kind: crawl_host
+  name: 'Tuscola County — Local Unit Contact List'
+  publisher: 'Tuscola County Clerk'
+  url: https://www.tuscolacounty.org/localgov/doc/Local%20Unit%20Contact%20List%2012092026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official Tuscola County Local Unit Contact List PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Tuscola County Clerk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [www.tuscolacounty.org]
+  fetch_class: adapter
+  notes: 'Covers 23 Tuscola County townships and municipalities with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-shiawassee-directory
+  kind: crawl_host
+  name: 'Shiawassee County — 2026 County Directory'
+  publisher: 'Shiawassee County Clerk'
+  url: https://shiawassee.net/wp-content/uploads/2026/06/2026-Directory-6-30-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official 2026 Shiawassee County Directory PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Shiawassee County Clerk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [shiawassee.net]
+  fetch_class: adapter
+  notes: 'Covers 16 Shiawassee County townships and municipalities with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-newaygo-directory
+  kind: crawl_host
+  name: 'Newaygo County — 2026 County Directory'
+  publisher: 'Newaygo County Clerk'
+  url: https://www.newaygocountymi.gov/download/2026-newaygo-county-directory/?wpdmdl=13681
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official 2026 Newaygo County Directory PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Newaygo County Clerk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [www.newaygocountymi.gov]
+  fetch_class: adapter
+  notes: 'Covers 24 Newaygo County townships and municipalities with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-marquette-directory
+  kind: crawl_host
+  name: 'Marquette County — 2026 County Directory (Local Units)'
+  publisher: 'Marquette County Clerk'
+  url: https://cms4files.revize.com/marquettemi/county_government/county_directory/DirPart52026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official 2026 Marquette County Directory Part 5 PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Marquette County Clerk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [cms4files.revize.com]
+  fetch_class: adapter
+  notes: 'Covers 19 Marquette County townships and cities with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-roscommon-directory
+  kind: crawl_host
+  name: 'Roscommon County — 2026-2027 County Directory'
+  publisher: 'Roscommon County Clerk'
+  url: https://roscommoncounty.net/DocumentCenter/View/2856/2026-2027-Directory
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official 2026-2027 Roscommon County Directory PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Roscommon County Clerk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [roscommoncounty.net]
+  fetch_class: adapter
+  notes: 'Covers 11 Roscommon County townships and village officials with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-gratiot-directory
+  kind: crawl_host
+  name: 'Gratiot County — Local Government Directory'
+  publisher: 'Gratiot County Clerk'
+  url: https://www.gratiotmi.com/DocumentCenter/View/136/Local-Government-Directory-PDF
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official Gratiot County Local Government Directory PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Gratiot County Clerk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [www.gratiotmi.com]
+  fetch_class: adapter
+  notes: 'Covers 16 Gratiot County townships and municipalities with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-oceana-directory
+  kind: crawl_host
+  name: 'Oceana County — 2025-2026 Official Directory'
+  publisher: 'Oceana County Clerk'
+  url: https://oceana.mi.us/wp-content/uploads/2025/11/2025-2026-Directory-11-17-25.pdf
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official 2025-2026 Oceana County Directory PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Oceana County Clerk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [oceana.mi.us]
+  fetch_class: adapter
+  notes: 'Covers 16 Oceana County townships and municipalities with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-manistee-directory
+  kind: crawl_host
+  name: 'Manistee County — 2025-26 Official Directory'
+  publisher: 'Manistee County Clerk'
+  url: https://www.manisteecountymi.gov/DocumentCenter/View/2734/2025-26-Official-Directory
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official 2025-26 Manistee County Official Directory PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Manistee County Clerk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [www.manisteecountymi.gov]
+  fetch_class: adapter
+  notes: 'Covers 14 Manistee County townships and municipalities with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-barry-directory
+  kind: crawl_host
+  name: 'Barry County — 2025-2026 County Directory'
+  publisher: 'Barry County Clerk'
+  url: https://cms5.revize.com/revize/barry/Public%20Information/FINAL%20DRAFT%202025%20-%202026%20Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official 2025-2026 Barry County Directory PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Barry County Clerk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [cms5.revize.com]
+  fetch_class: adapter
+  notes: 'Covers 16 Barry County townships and municipalities with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-lenawee-directory
+  kind: crawl_host
+  name: 'Lenawee County — 2025 Government Directory'
+  publisher: 'Lenawee County Clerk'
+  url: https://lenawee.mi.us/DocumentCenter/View/3884/2025-Lenawee-County-Government-Directory-pdf
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official 2025 Lenawee County Government Directory PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Lenawee County Clerk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [lenawee.mi.us]
+  fetch_class: adapter
+  notes: 'Covers 22 Lenawee County townships and municipalities with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-alcona-directory
+  kind: crawl_host
+  name: 'Alcona County — 2025 County Directory'
+  publisher: 'Alcona County Clerk'
+  url: https://alconacountymi.com/wp-content/uploads/2025/09/County-Directory-2025.pdf
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official 2025 Alcona County Directory PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Alcona County Clerk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [alconacountymi.com]
+  fetch_class: adapter
+  notes: 'Covers 11 Alcona County townships and municipalities with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-cass-directory
+  kind: crawl_host
+  name: 'Cass County — 2025 County Directory'
+  publisher: 'Cass County Clerk'
+  url: https://www.casscountymi.org/DocumentCenter/View/4685/County-Telephone-Directory-2025
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official 2025 Cass County Directory PDF. Streamed in memory and strips all telephone numbers, addresses, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Cass County Clerk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [www.casscountymi.org]
+  fetch_class: adapter
+  notes: 'Covers 15 Cass County townships and municipalities with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-menominee-directory
+  kind: crawl_host
+  name: 'Menominee County — 2025 County Directory'
+  publisher: 'Menominee County Clerk'
+  url: https://www.ingallstonmi.gov/download/13592/2025-menominee-county-directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official 2025 Menominee County Directory PDF hosted by Ingallston Township. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Menominee County Clerk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [www.ingallstonmi.gov]
+  fetch_class: adapter
+  notes: 'Covers 14 Menominee County townships and municipalities with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-benzie-directory
+  kind: crawl_host
+  name: 'Benzie County — Local Officials Directory'
+  publisher: 'Benzie County Clerk'
+  url: https://irp.cdn-website.com/d4f60923/files/uploaded/Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Official Benzie County Local Officials Directory PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Benzie County Clerk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [irp.cdn-website.com]
+  fetch_class: adapter
+  notes: 'Covers 12 Benzie County townships and municipalities with zero contact PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
