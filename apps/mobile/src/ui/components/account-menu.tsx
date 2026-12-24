@@ -8,9 +8,11 @@ import type { ThemeChoice } from '@/ui/theme';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
-import { Avatar } from './avatar';
+import { Avatar, avatarInitials, avatarSide } from './avatar';
 import type { AvatarProps } from './avatar';
+import { WordSpace } from './fact-row';
 import { Icon } from './icon';
+import { OverTarget } from './list-row';
 import { Menu } from './menu';
 import { Pressable } from './pressable';
 import { Text } from './text';
@@ -88,17 +90,23 @@ export function AccountMenu({
     dark: t('settings:appearance.dark'),
   }[themeChoice];
   const labeled = variant === 'labeled';
+  const avatarSize = labeled ? 'sm' : 'xs';
+  const side = avatarSide(avatarSize);
+  // Initials are for the eye alone: they lie over the button and never in it, so the button's name
+  // holds every word in it (C-ListRow).
+  const lettered = account.image === null && avatarInitials(account.name, account.handle) !== '';
   const held = open ? { backgroundColor: theme.color.hoverBg } : null;
   const avatar = (
     <Avatar
-      size={labeled ? 'sm' : 'xs'}
+      size={avatarSize}
       image={account.image}
       name={account.name}
       handle={account.handle}
       decorative={true}
     />
   );
-  const control = (
+  const face = lettered ? <View style={{ width: side, height: side }} /> : avatar;
+  const target = (
     <Pressable
       ref={button}
       role="button"
@@ -114,13 +122,14 @@ export function AccountMenu({
     >
       {labeled ? (
         <View style={[ROW, held]}>
-          {avatar}
+          {face}
           <View style={WORDS}>
             {shown === null ? null : (
               <Text role="label" numberOfLines={1}>
                 {shown}
               </Text>
             )}
+            {account.name === null || handle === null ? null : <WordSpace />}
             {account.name === null || handle === null ? null : (
               <Text role="meta" tone="secondary" numberOfLines={1}>
                 {handle}
@@ -130,9 +139,17 @@ export function AccountMenu({
           <Icon name="chevronUp" size="small" tone="secondary" />
         </View>
       ) : (
-        <View style={[SQUARE, held]}>{avatar}</View>
+        <View style={[SQUARE, held]}>{face}</View>
       )}
     </Pressable>
+  );
+  const control = lettered ? (
+    <View>
+      {target}
+      <OverTarget left={labeled ? space.x2 : (size.target - side) / 2}>{avatar}</OverTarget>
+    </View>
+  ) : (
+    target
   );
   return (
     <>
