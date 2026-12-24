@@ -219,5 +219,6 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   { key: 'nudges:after_post.text', reason: NUDGE_TEXT },
   { key: 'nudges:activity_empty.text', reason: NUDGE_TEXT },
   { key: 'nudges:bar.text', reason: BAR_COPY },
+  { key: 'nudges:bar.textShort', reason: BAR_COPY },
   { key: 'nudges:bar.button', reason: BAR_COPY },
 ];
