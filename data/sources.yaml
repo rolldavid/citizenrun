@@ -31817,8 +31817,8 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IN
-  hosts: [aimindiana.org]
-  notes: 'Two transient reads of the directory and its published table at https://aimindiana.org/wp-content/uploads/e3_aim_helper/directory.json. Only public mayor, clerk and clerk-treasurer names with municipal role and jurisdiction evidence. No contacts or membership records retained. Active municipal membership and a recent export are required. Neither establishes service dates. Supplemental only. Recheck before January 2027.'
+  hosts: [aimindiana.org, inltaptraining.azurewebsites.net]
+  notes: 'Transient reads of the AIM municipal directory table at https://aimindiana.org/wp-content/uploads/e3_aim_helper/directory.json and Purdue Indiana LTAP public local agency directory at https://inltaptraining.azurewebsites.net/data/Directory/Search for council cross-checking. Only public mayor, clerk, clerk-treasurer, and cross-checked councilmember names with municipal role and jurisdiction evidence. No contacts or membership records retained. Active municipal membership and a recent export are required. Holds 2026-voting municipalities until confirmed. Supplemental only. Valid through December 2027.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

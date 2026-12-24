@@ -2,7 +2,18 @@ import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
 import { harness } from '../../crawlers/discover.fixtures.ts';
-import { aimPage, aimRows, IN_AIM, readInAim } from '../../sources/state-local-rosters/in-aim.ts';
+import {
+  aimPage,
+  aimPeriod,
+  aimRows,
+  buildLtapCouncilIndex,
+  IN_AIM,
+  IN_LTAP,
+  isLtapCouncilTitle,
+  parseLtapResponse,
+  readInAim,
+  splitCouncilmembers,
+} from '../../sources/state-local-rosters/in-aim.ts';
 import { directoryHolderOf, mergeRosterHolders, placeDirectoryRows } from '../s09-local.ts';
 import { StoredDirectoriesSchema } from './state.ts';
 import { aimSeats } from './in-aim.ts';
@@ -338,5 +349,326 @@ describe('Indiana municipal directory', () => {
       { ...read.payload, outcomes: { [key]: 'failed' as const } },
     ])
       expect(aimSeats({ ...input, read: { ...read, payload } })).toEqual([]);
+  });
+
+  it('matches four-year template terms, skips only duplicated rows, and runs through 2027 while holding 2026-voting municipalities', () => {
+    const input = fixture();
+    const fourYearRefs = input.refs.map((r) =>
+      r.jurisdiction_kind === 'city' ? { ...r, term_years: 4 } : r,
+    );
+    const fourYearRecords = new Map(
+      [...input.records].map(([slug, o]) => [slug, { ...o, term_years: 4 }]),
+    );
+    expect(aimSeats({ ...input, refs: fourYearRefs, records: fourYearRecords })).toHaveLength(3);
+
+    const mismatchedRecords = new Map(
+      [...fourYearRecords].map(([slug, o]) => [
+        slug,
+        slug === 'in-test-city-mayor' ? { ...o, term_years: 2 } : o,
+      ]),
+    );
+    expect(aimSeats({ ...input, refs: fourYearRefs, records: mismatchedRecords })).toHaveLength(2);
+
+    // Duplicating only one officer row skips that row without wiping the remaining valid officers.
+    const dupOne = [input.read.payload.rows[0]!, ...input.read.payload.rows];
+    const partial = aimSeats({
+      ...input,
+      refs: fourYearRefs,
+      records: fourYearRecords,
+      read: { ...input.read, payload: { ...input.read.payload, rows: dupOne } },
+    });
+    expect(partial.map((h) => h.officeKey)).toEqual(['in-test-city-mayor', 'in-test-city-clerk']);
+
+    // Period runs through 2027-12-31 and stops on 2028-01-01.
+    expect(aimPeriod('2027-01-15')).toBe(true);
+    expect(aimPeriod('2027-12-31')).toBe(true);
+    expect(aimPeriod('2028-01-01')).toBe(false);
+
+    const day2027 = '2027-01-15';
+    const at2027 = day2027 + 'T16:00:00.000Z';
+    const now2027 = new Date(at2027);
+    const stamp2027 = 'Fri, 15 Jan 2027 06:30:25 GMT';
+    const rows2027 = aimRows(
+      JSON.stringify([
+        town,
+        city,
+        { ...town, Name: 'Huntertown', ClerkTreas: 'Taylor Ballot' },
+        { ...city, Name: 'Attica', Mayor: 'Chris Fountain', CityClerk: 'null', Class: '3rd', ClerkTreas: 'Pat Fountain' },
+        { ...city, Name: 'Covington', Mayor: 'Drew Fountain', CityClerk: 'null', Class: '3rd', ClerkTreas: 'Sam Fountain' },
+        { ...town, Name: 'Nonmember', MemberExpiration: '6/30/2013', ClerkTreas: 'Old Official' },
+      ]),
+      stamp2027,
+      now2027,
+    );
+    // 2026-voting Huntertown, Attica, Covington and 2013 non-member are excluded; 2027-voting places stay live.
+    expect(rows2027?.map((r) => [r.unit.name, r.officeTitle])).toEqual([
+      ['Example', 'Clerk/Treasurer'],
+      ['Sample', 'Mayor'],
+      ['Sample', 'Clerk'],
+    ]);
+    const heldRows = rows2027?.map(directoryHolderOf).filter((r) => r !== null) ?? [];
+    const payload2027 = StoredDirectoriesSchema.parse({
+      rows: heldRows,
+      outcomes: { [key]: 'ok' },
+      attempted_at: { [key]: at2027 },
+    });
+    expect(
+      aimSeats({
+        ...input,
+        refs: fourYearRefs,
+        records: fourYearRecords,
+        now: now2027,
+        read: {
+          state: 'IN',
+          source: 'directories',
+          read_on: day2027,
+          read_at: at2027,
+          payload: payload2027,
+        },
+      }),
+    ).toHaveLength(3);
+  });
+
+  it('cross-checks AIM Councilmembers with Purdue LTAP, drops contacts, holds 2026 towns, and places councils', async () => {
+    expect(splitCouncilmembers('Alice Smith, Bob Jones, Jr., Carol Lee, III')).toEqual([
+      'Alice Smith',
+      'Bob Jones, Jr.',
+      'Carol Lee, III',
+    ]);
+    expect(isLtapCouncilTitle('Town Coincil Member')).toBe(true);
+    expect(isLtapCouncilTitle('City Councel President')).toBe(true);
+    expect(isLtapCouncilTitle('Clerk-Treasurer')).toBe(false);
+    expect(isLtapCouncilTitle('Street Superintendent')).toBe(false);
+
+    const ltapTownJson = JSON.stringify({
+      recordsTotal: 4,
+      recordsFiltered: 4,
+      data: [
+        {
+          fullName: 'Robin Carter',
+          title: 'Town Coincil Member',
+          agencyName: 'Town of Example',
+          countyName: 'Fixture County',
+          email: 'robin@example.org',
+          phone: '555-0101',
+          address: '100 Main St',
+        },
+        {
+          firstName: 'Dana',
+          lastName: 'Miller',
+          title: 'Town Board Member',
+          agencyName: 'Example',
+          countyName: 'Fixture',
+          email: 'dana@example.org',
+        },
+        {
+          fullName: 'Chris Held',
+          title: 'Town Council',
+          agencyName: 'Town of Avon',
+          countyName: 'Fixture County',
+        },
+        {
+          fullName: 'Only Staff',
+          title: 'Clerk-Treasurer',
+          agencyName: 'Town of Example',
+          countyName: 'Fixture County',
+        },
+      ],
+    });
+    const ltapCityJson = JSON.stringify({
+      recordsTotal: 2,
+      recordsFiltered: 2,
+      data: [
+        {
+          fullName: 'Morgan Reid, Jr.',
+          title: 'Common Council Member',
+          agencyName: 'City of Sample',
+          countyName: 'Fixture County',
+          phone: '555-0199',
+        },
+        {
+          fullName: 'Casey Stone',
+          title: 'City Council',
+          agencyName: 'City of Sample',
+          countyName: 'Fixture County',
+        },
+      ],
+    });
+
+    const parsedTowns = parseLtapResponse(ltapTownJson, 'town');
+    const parsedCities = parseLtapResponse(ltapCityJson, 'city');
+    expect(parsedTowns?.entries).toHaveLength(3);
+    expect(parsedCities?.entries).toHaveLength(2);
+    expect(JSON.stringify(parsedTowns)).not.toMatch(/@|555-|Main St/);
+    expect(JSON.stringify(parsedCities)).not.toMatch(/555-/);
+
+    const aimWithCouncils = [
+      {
+        ...town,
+        Councilmembers: 'Robin Carter, Dana Miller, Unconfirmed Person',
+      },
+      {
+        ...city,
+        Councilmembers: 'Morgan Reid, Jr., Casey Stone, Single List Only',
+      },
+      {
+        ...town,
+        Name: 'Avon',
+        ClerkTreas: 'null',
+        Councilmembers: 'Chris Held',
+      },
+    ];
+    const index = buildLtapCouncilIndex([
+      ...(parsedTowns?.entries ?? []),
+      ...(parsedCities?.entries ?? []),
+    ]);
+    const rows = aimRows(JSON.stringify(aimWithCouncils), stamp, now, index);
+    const councilRows = rows?.filter((r) => r.officeTitle === 'Councilmember') ?? [];
+    // Only AIM+LTAP agreed names in 2027-voting municipalities survive; 2026-voting Avon and single-list names are held.
+    expect(councilRows.map((r) => [r.unit.name, r.bodyName, r.holder?.full])).toEqual([
+      ['Example', 'Town Council', 'Robin Carter'],
+      ['Example', 'Town Council', 'Dana Miller'],
+      ['Sample', 'Common Council', 'Morgan Reid, Jr.'],
+      ['Sample', 'Common Council', 'Casey Stone'],
+    ]);
+
+    // End-to-end readInAim fetches AIM + LTAP when Councilmembers are present and leaks zero contact info.
+    const { ctx } = harness({}, now);
+    const seenRequests: { url: string; method: string | undefined }[] = [];
+    const readRes = await readInAim({
+      ...ctx,
+      fetcher: {
+        ...ctx.fetcher,
+        async stream(req, consume) {
+          seenRequests.push({ url: req.url, method: req.method });
+          let bodyText = '';
+          if (req.url === IN_AIM.url) bodyText = html;
+          else if (req.url === IN_AIM.file) bodyText = JSON.stringify(aimWithCouncils);
+          else if (req.url === IN_LTAP.url) {
+            const parsedReq = JSON.parse(Buffer.from(req.body ?? []).toString('utf8')) as {
+              agencyTypeId: number;
+            };
+            bodyText = parsedReq.agencyTypeId === 1 ? ltapTownJson : ltapCityJson;
+          }
+          const bytes = Buffer.from(bodyText);
+          await consume(Readable.from([bytes]), {
+            status: 200,
+            contentType: req.url === IN_AIM.url ? 'text/html' : 'application/json',
+            etag: null,
+            lastModified: stamp,
+            contentRange: null,
+            contentLength: bytes.length,
+          });
+          return {
+            kind: 'streamed',
+            bytes: bytes.length,
+            status: 200,
+            finalUrl: req.url,
+            aborted: false,
+          };
+        },
+      },
+    });
+    expect(readRes.kind).toBe('ok');
+    expect(seenRequests).toEqual([
+      { url: IN_AIM.url, method: undefined },
+      { url: IN_AIM.file, method: undefined },
+      { url: IN_LTAP.url, method: 'POST' },
+      { url: IN_LTAP.url, method: 'POST' },
+    ]);
+    expect(JSON.stringify(readRes)).not.toMatch(/@|555-|Main St/);
+    if (readRes.kind !== 'ok') throw new Error('Expected ok read');
+
+    // Stage placement onto placeholder town-council and city-common-council offices.
+    const townCouncilOffice = office('in-test-town-council', {
+      jurisdiction_key: units[1]!.source_key,
+      district_key: 'tiger:place:1800001',
+      office_type_id: 'city-council',
+      partisan: true,
+      placeholder: true,
+      seats: 1,
+      term_years: 4,
+      title: 'Example town Council',
+    });
+    const townCouncilRef = officeRef(townCouncilOffice.slug, {
+      template_key: 'town-council',
+      office_type_id: 'city-council',
+      jurisdiction_key: units[1]!.source_key,
+      jurisdiction_kind: 'city',
+      county_geoid: '18001',
+      district_key: townCouncilOffice.district_key,
+      partisan: true,
+      schedule: 'in_muni_town',
+      track_set: 'in_muni_town_partisan',
+      seats: 1,
+      template_seats: null,
+      term_years: 4,
+    });
+    const cityCouncilOffice = office('in-test-city-common-council', {
+      jurisdiction_key: units[2]!.source_key,
+      district_key: 'tiger:place:1800002',
+      office_type_id: 'city-council',
+      partisan: true,
+      placeholder: true,
+      seats: 1,
+      term_years: null,
+      title: 'Sample city Common Council',
+    });
+    const cityCouncilRef = officeRef(cityCouncilOffice.slug, {
+      template_key: 'city-common-council',
+      office_type_id: 'city-council',
+      jurisdiction_key: units[2]!.source_key,
+      jurisdiction_kind: 'city',
+      county_geoid: '18001',
+      district_key: cityCouncilOffice.district_key,
+      partisan: true,
+      schedule: 'in_muni_municipal',
+      track_set: 'in_muni_partisan',
+      seats: 1,
+      template_seats: null,
+      term_years: null,
+    });
+
+    const storedRows = readRes.rows.map(directoryHolderOf).filter((r) => r !== null);
+    const payload = StoredDirectoriesSchema.parse({
+      rows: storedRows,
+      outcomes: { [key]: 'ok' },
+      attempted_at: { [key]: at },
+    });
+    const allRefs = [...refs, townCouncilRef, cityCouncilRef];
+    const allRecords = new Map([
+      ...records,
+      [townCouncilOffice.slug, townCouncilOffice],
+      [cityCouncilOffice.slug, cityCouncilOffice],
+    ]);
+    const holdings = aimSeats({
+      read: { state: 'IN', source: 'directories', read_on: day, read_at: at, payload },
+      now,
+      units,
+      records: allRecords,
+      refs: allRefs,
+      blocked: new Set(),
+    });
+    expect(holdings).toHaveLength(7);
+    expect(holdings.filter((h) => h.officeKey === townCouncilOffice.slug).map((h) => h.name)).toEqual([
+      'Robin Carter',
+      'Dana Miller',
+    ]);
+    expect(holdings.filter((h) => h.officeKey === cityCouncilOffice.slug).map((h) => h.name)).toEqual([
+      'Morgan Reid, Jr.',
+      'Casey Stone',
+    ]);
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings,
+      seats: new Map(allRefs.map((r) => [r.slug, r.seats])),
+      placeholderBodies: new Set([townCouncilOffice.slug, cityCouncilOffice.slug]),
+      derived: [],
+      vacancies: [],
+    });
+    expect(merged.officeholders).toHaveLength(7);
+    expect(merged.counts['roster_over_seats']).toBe(0);
   });
 });
