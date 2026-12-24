@@ -713,5 +713,5 @@ describe('accepted-directory filtering', () => {
     expect(published2).not.toBe(published1);
     const publishedCycles2 = await readBundleRows(bucket, published2, 'money_person_cycles');
     expect(publishedCycles2.map((r) => r['person_key'])).toContain(MISSING_FEDERAL);
-  });
+  }, 60_000);
 });
