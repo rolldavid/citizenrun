@@ -147,7 +147,12 @@ const GROUP_HEAD: ViewStyle = {
   paddingVertical: space.x2,
 };
 const GROUP_WORDS: ViewStyle = { flex: 1, minWidth: 0 };
-const GROUP_MORE: ViewStyle = { alignItems: 'flex-start', paddingBottom: space.x2 };
+// The button's words stand on the panel's own edge: its padding hangs outside.
+const GROUP_MORE: ViewStyle = {
+  alignItems: 'flex-start',
+  marginLeft: -space.x2,
+  paddingBottom: space.x2,
+};
 const CAUTION: ViewStyle = { paddingVertical: space.x3 };
 const PANEL: ViewStyle = { flex: 1, borderRadius: radius.card, overflow: 'hidden' };
 
@@ -271,6 +276,8 @@ type RowProps = {
   gutter: number;
   onHoverOffice: MapPlaceProps['onHoverOffice'];
   testID: string;
+  /** A row of a level's group: its tile is the smaller one. */
+  grouped?: boolean;
   /** Reaches the row's link, so the first of the rows "Show all" brings can take the focus. */
   linkRef?: Ref<ViewInstance>;
 };
@@ -280,7 +287,14 @@ type RowProps = {
  * it tells the caller when a pointer or the keyboard is on the row, so the map can show its
  * district.
  */
-function MapSheetRow({ office, gutter, onHoverOffice, testID, linkRef }: RowProps): JSX.Element {
+function MapSheetRow({
+  office,
+  gutter,
+  onHoverOffice,
+  testID,
+  grouped = false,
+  linkRef,
+}: RowProps): JSX.Element {
   const { deadline } = office;
   const inline = deadline?.inline === true && deadline.flagLabel === null;
   const enter = (): void => {
@@ -305,7 +319,11 @@ function MapSheetRow({ office, gutter, onHoverOffice, testID, linkRef }: RowProp
         {({ hovered, pressed }) => (
           <View style={[ROW, { paddingHorizontal: gutter }]}>
             <View style={LEADING}>
-              <OfficeTile illustration={office.illustration} size="lg" decorative={true} />
+              <OfficeTile
+                illustration={office.illustration}
+                size={grouped ? 'md' : 'lg'}
+                decorative={true}
+              />
             </View>
             <View style={WORDS}>
               <Text role="label">{office.title}</Text>
@@ -421,6 +439,7 @@ function LevelGroup({ group, gutter, onHoverOffice, testID }: GroupProps): JSX.E
                   gutter={gutter}
                   onHoverOffice={onHoverOffice}
                   testID={testID}
+                  grouped={true}
                   {...(index === from ? { linkRef: next } : {})}
                 />
               ))}
